@@ -89,7 +89,7 @@ public class TaktEcDeptViewDto : TaktCompanyDtoBase
     /// </summary>
     public string? Content { get; set; }
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；来自明细，用于判断 EOL）
+    /// 停产状态（字典 logistics_discontinued_status；来自明细，用于判断 EOL）
     /// </summary>
     public string DiscontinuedStatus { get; set; } = string.Empty;
     /// <summary>
@@ -119,7 +119,7 @@ public class TaktEcDeptViewDto : TaktCompanyDtoBase
     /// <summary>
     /// 采购订单发行日期
     /// </summary>
-    public DateTime? PurchaseOrderIssueDate { get; set; }
+    public DateTime? PurchaseOrderHeaderIssueDate { get; set; }
     /// <summary>
     /// 供应商
     /// </summary>
@@ -127,11 +127,11 @@ public class TaktEcDeptViewDto : TaktCompanyDtoBase
     /// <summary>
     /// 采购订单号码
     /// </summary>
-    public string? PurchaseOrderNo { get; set; }
+    public string? PurchaseOrderHeaderNo { get; set; }
     /// <summary>
     /// 受检单号
     /// </summary>
-    public string? IqcOrderNo { get; set; }
+    public string? IqcOrderHeaderNo { get; set; }
     /// <summary>
     /// 检验日期
     /// </summary>
@@ -267,7 +267,7 @@ public class TaktEcDeptViewUpdateDto
     /// <summary>
     /// 采购订单发行日期
     /// </summary>
-    public DateTime? PurchaseOrderIssueDate { get; set; }
+    public DateTime? PurchaseOrderHeaderIssueDate { get; set; }
     /// <summary>
     /// 供应商
     /// </summary>
@@ -275,11 +275,11 @@ public class TaktEcDeptViewUpdateDto
     /// <summary>
     /// 采购订单号码
     /// </summary>
-    public string? PurchaseOrderNo { get; set; }
+    public string? PurchaseOrderHeaderNo { get; set; }
     /// <summary>
     /// 受检单号
     /// </summary>
-    public string? IqcOrderNo { get; set; }
+    public string? IqcOrderHeaderNo { get; set; }
     /// <summary>
     /// 检验日期
     /// </summary>
@@ -395,7 +395,7 @@ public class TaktEcDeptViewTemplateDto
     /// <summary>
     /// 采购订单发行日期
     /// </summary>
-    public DateTime? PurchaseOrderIssueDate { get; set; }
+    public DateTime? PurchaseOrderHeaderIssueDate { get; set; }
     /// <summary>
     /// 供应商
     /// </summary>
@@ -403,11 +403,11 @@ public class TaktEcDeptViewTemplateDto
     /// <summary>
     /// 采购订单号码
     /// </summary>
-    public string? PurchaseOrderNo { get; set; }
+    public string? PurchaseOrderHeaderNo { get; set; }
     /// <summary>
     /// 受检单号
     /// </summary>
-    public string? IqcOrderNo { get; set; }
+    public string? IqcOrderHeaderNo { get; set; }
     /// <summary>
     /// 检验日期
     /// </summary>
@@ -864,7 +864,7 @@ public class TaktEcBatchQueryDto : TaktPagedQuery
     public string ProdBatch { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; }
 
@@ -1012,7 +1012,7 @@ public class TaktEcImplCtrlQueryDto : TaktPagedQuery
     public string? EcNewPurchaseType { get; set; }
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; }
 
@@ -1129,7 +1129,7 @@ public class TaktEcLegacyProductDto : TaktCompanyDtoBase
     /// </summary>
     public string? OldProductHandling { get; set; }
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string DiscontinuedStatus { get; set; } = string.Empty;
 }
@@ -1145,7 +1145,7 @@ public class TaktEcLegacyProductQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; }
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; }
 
@@ -1180,7 +1180,7 @@ public class TaktEcLegacyProductUpdateDto
     /// </summary>
     public string? EcOldPartDisposition { get; set; }
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string DiscontinuedStatus { get; set; } = string.Empty;
     /// <summary>

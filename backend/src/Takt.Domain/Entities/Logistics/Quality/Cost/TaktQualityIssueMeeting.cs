@@ -22,16 +22,16 @@ namespace Takt.Domain.Entities.Logistics.Quality.Cost;
 [SugarTable("takt_logistics_quality_issue_meeting", "质量问题会议调查试验费用明细表")]
 [SugarIndex("ix_quality_issue_meeting_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_quality_issue_meeting_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_quality_issue_meeting_line_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(QualityIssueId), OrderByType.Asc, nameof(LineNumber), OrderByType.Asc, true)]
+[SugarIndex("ix_takt_logistics_quality_issue_meeting_line_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(QualityIssueHeaderId), OrderByType.Asc, nameof(LineNumber), OrderByType.Asc, true)]
 [SugarIndex("ix_takt_logistics_quality_issue_meeting_line_number", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(LineNumber), OrderByType.Asc, false)]
 public class TaktQualityIssueMeeting : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 品质问题主表 ID（选项 TaktQualityIssues/options；DictValue=Id）
+    /// 品质问题主表 ID（选项 TaktQualityIssueHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "quality_issue_id", ColumnDescription = "品质问题主表ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "quality_issue_header_id", ColumnDescription = "品质问题主表ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long QualityIssueId { get; set; }
+    public long QualityIssueHeaderId { get; set; }
 
     /// <summary>
     /// 品质问题编码（冗余：按对应 Id 取主数据名称联动）
@@ -139,6 +139,6 @@ public class TaktQualityIssueMeeting : TaktCompanyEntityBase
     /// <summary>
     /// 质量问题主表（导航属性）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(QualityIssueId))]
-    public TaktQualityIssue? Issue { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(QualityIssueHeaderId))]
+    public TaktQualityIssueHeader? Issue { get; set; }
 }

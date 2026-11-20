@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Shared.Helpers
-// 文件名称：TaktAssyOutputProdDateEditLockHelper.cs
+// 文件名称：TaktAssyOutputHeaderProdDateEditLockHelper.cs
 // 功能描述：组立日报生产日期编辑锁定（生产日期所属月份的下月 cutoff 日之后不可新增/修改）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
@@ -13,7 +13,7 @@ namespace Takt.Shared.Helpers;
 /// <summary>
 /// 组立日报生产日期编辑截止判定（例：6 月数据在 7 月 5 日含当日可改，7 月 6 日起锁定）
 /// </summary>
-public static class TaktAssyOutputProdDateEditLockHelper
+public static class TaktAssyOutputHeaderProdDateEditLockHelper
 {
     /// <summary>
     /// 默认编辑截止日：生产日期次月的第几天（含当日仍可编辑）

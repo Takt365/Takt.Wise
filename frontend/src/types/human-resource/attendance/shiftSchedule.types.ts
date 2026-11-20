@@ -16,7 +16,7 @@ import type {
 } from '@/types/common.types';
 
 /**
- * 排班计划（ScheduleType=0 部门排班时 DeptId 必填；ScheduleType=1 人员排班时 EmployeeId 必填）
+ * 排班计划（ScheduleType=0 部门排班时 DeptId 必填；ScheduleType=1 人员排班时 EmployeeHeaderId 必填）
  * 对应前端 TaktShiftScheduleDto
  * 继承 TaktCompanyDtoBase
  * 对应前端 ShiftSchedule
@@ -55,9 +55,9 @@ export interface ShiftScheduleQuery extends TaktPagedQuery {
   deptId?: string;
 
   /**
-   * 员工（关联 TaktEmployee.Id，选项 TaktEmployees/options；ScheduleType=1 时必填）
+   * 员工（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options；ScheduleType=1 时必填）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
    * 排班日期（范围查询-开始）
@@ -122,7 +122,7 @@ export interface ShiftScheduleCreate {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
@@ -137,9 +137,9 @@ export interface ShiftScheduleCreate {
   deptId?: string;
 
   /**
-   * 员工（关联 TaktEmployee.Id，选项 TaktEmployees/options；ScheduleType=1 时必填）
+   * 员工（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options；ScheduleType=1 时必填）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
    * 排班日期
@@ -211,9 +211,9 @@ export interface ShiftScheduleTemplate {
   deptId?: string;
 
   /**
-   * 员工（关联 TaktEmployee.Id，选项 TaktEmployees/options；ScheduleType=1 时必填）
+   * 员工（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options；ScheduleType=1 时必填）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
    * 排班日期
@@ -263,7 +263,7 @@ export interface ShiftScheduleImport {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -278,9 +278,9 @@ export interface ShiftScheduleImport {
   deptId?: string;
 
   /**
-   * 员工（关联 TaktEmployee.Id，选项 TaktEmployees/options；ScheduleType=1 时必填）
+   * 员工（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options；ScheduleType=1 时必填）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
    * 排班日期
@@ -337,9 +337,9 @@ export interface ShiftScheduleExport {
   deptId?: string;
 
   /**
-   * 员工（关联 TaktEmployee.Id，选项 TaktEmployees/options；ScheduleType=1 时必填）
+   * 员工（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options；ScheduleType=1 时必填）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
    * 排班日期

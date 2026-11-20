@@ -129,7 +129,7 @@ import {
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { resolveCurrentCompanyRelatedPlantCode } from '@/composables/useCompanyRelatedPlant'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
-import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import CostTrendQueryForm from './components/CostTrendQueryForm.vue'
 import CostTrendPanel from './components/CostTrendPanel.vue'
 import { useAnalysisPeriodRangeLimit } from '@/composables/useAnalysisPeriodRangeLimit'

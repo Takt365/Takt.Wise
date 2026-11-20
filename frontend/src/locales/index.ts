@@ -7,7 +7,7 @@
 // 功能描述：国际化配置（vue-i18n）
 //           · 本地静态：import.meta.glob 按目录路径嵌套（如 locales/dashboard/workspace → dashboard.workspace.page.*）
 //           · 语言文件内顶级节点必须为 page（引用键：业务目录.page.*，勿重复 common/login 等目录名）
-//           · 后端动态：登录后或登录页租户校验通过后由 useTranslationStore 合并
+//           · 后端动态：登录后或登录页租户校验通过后由 useCultureLineStore 合并
 //           · 租户启用语言以 GetCultureOptions 为准；本目录 glob 仅决定静态包有哪些 locale 键
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
@@ -75,8 +75,8 @@ function buildStaticLocaleMessages(): Record<string, TaktLocaleMessages> {
 }
 
 /**
- * 将后端扁平翻译键合并到 vue-i18n（供 useTranslationStore 调用；同名键覆盖静态文案）
- * @param cultureCode 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+ * 将后端扁平翻译键合并到 vue-i18n（供 useCultureLineStore 调用；同名键覆盖静态文案）
+ * @param cultureCode 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
  * @param flatMessages 扁平键值（如 entity.user.name）
  */
 export function mergeDynamicLocaleMessages(
@@ -103,11 +103,30 @@ function readInitialI18nLocale(): string {
 }
 
 /**
- * 创建 i18n 实例（仅含本地静态包；动态包在登录后由 TranslationStore 增量合并）
+ * 表单新增/编辑弹窗标题去掉实体自称里的 Takt 前缀（类注释「Takt销售条件实体」会生成「Takt销售条件信息」）
+ * @param translated 已插值的文案
+ * @param key 翻译键
+ * @returns 弹窗标题
+ */
+function stripLeadingTaktFromFormDialogTitle(translated: string, key?: string): string {
+  const isFormTitle =
+    key === 'common.dialog.title.create' ||
+    key === 'common.dialog.title.edit' ||
+    /^(新增|编辑|編輯)Takt[\u4e00-\u9fff]/.test(translated) ||
+    /^Takt[\u4e00-\u9fff].+(を新規作成|を編集)$/.test(translated)
+  if (!isFormTitle) {
+    return translated
+  }
+  return translated.replace(/Takt(?=[\u4e00-\u9fff])/, '')
+}
+
+/**
+ * 创建 i18n 实例（仅含本地静态包；动态包在登录后由 CultureLineStore 增量合并）
  */
 const i18n = createI18n({
   legacy: false,
   locale: readInitialI18nLocale(),
+  postTranslation: stripLeadingTaktFromFormDialogTitle,
   /** 禁用语言回退：当前 locale 无翻译时由 missing 返回资源键 */
   fallbackLocale: false,
   fallbackWarn: false,

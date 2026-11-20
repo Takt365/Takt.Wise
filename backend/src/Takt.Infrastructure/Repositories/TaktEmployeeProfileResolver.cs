@@ -4,7 +4,7 @@
 // 文件名称：TaktEmployeeProfileResolver.cs
 // 创建时间：2026-09-12
 // 创建人：Takt365(Cursor AI)
-// 功能描述：员工档案跨公司解析（按 EmployeeId → EmployeeCode → 当前公司同行）
+// 功能描述：员工档案跨公司解析（按 EmployeeHeaderId → EmployeeCode → 当前公司同行）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -33,9 +33,9 @@ public class TaktEmployeeProfileResolver : ITaktEmployeeProfileResolver
     }
 
     /// <inheritdoc />
-    public async Task<TaktEmployee?> ResolveForCompanyAsync(long employeeId, string tenantCode, string companyCode)
+    public async Task<TaktEmployeeHeader?> ResolveForCompanyAsync(long employeeHeaderId, string tenantCode, string companyCode)
     {
-        if (employeeId <= 0
+        if (employeeHeaderId <= 0
             || string.IsNullOrWhiteSpace(tenantCode)
             || string.IsNullOrWhiteSpace(companyCode))
         {
@@ -44,8 +44,8 @@ public class TaktEmployeeProfileResolver : ITaktEmployeeProfileResolver
 
         var tenant = tenantCode.Trim();
         var company = companyCode.Trim();
-        var linked = await _dbContext.Db.Queryable<TaktEmployee>()
-            .Where(e => e.Id == employeeId && e.TenantCode == tenant && e.IsDeleted == 0)
+        var linked = await _dbContext.Db.Queryable<TaktEmployeeHeader>()
+            .Where(e => e.Id == employeeHeaderId && e.TenantCode == tenant && e.IsDeleted == 0)
             .FirstAsync();
         if (linked == null)
         {
@@ -63,7 +63,7 @@ public class TaktEmployeeProfileResolver : ITaktEmployeeProfileResolver
             return null;
         }
 
-        return await _dbContext.Db.Queryable<TaktEmployee>()
+        return await _dbContext.Db.Queryable<TaktEmployeeHeader>()
             .Where(e =>
                 e.TenantCode == tenant
                 && e.CompanyCode == company

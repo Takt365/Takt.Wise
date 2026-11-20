@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Output
-// 文件名称：TaktAssyOutputDerivedFieldsHelper.cs
+// 文件名称：TaktAssyOutputHeaderDerivedFieldsHelper.cs
 // 创建时间：2026-07-06
 // 创建人：Takt365(Cursor AI)
 // 功能描述：组立日报主表派生字段计算（标准工时回填、标准产能计算）
@@ -21,7 +21,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Output;
 /// <summary>
 /// 组立日报主表派生字段计算辅助
 /// </summary>
-internal static class TaktAssyOutputDerivedFieldsHelper
+internal static class TaktAssyOutputHeaderDerivedFieldsHelper
 {
     private const int MaxStandardOperationTimeRows = 50;
 
@@ -124,7 +124,7 @@ internal static class TaktAssyOutputDerivedFieldsHelper
     /// <returns>任务</returns>
     public static async Task ApplyStdMinutesAsync(
         ITaktApprovalRepository<TaktStandardOperationTime> standardOperationTimeRepository,
-        TaktAssyOutput entity,
+        TaktAssyOutputHeader entity,
         string tenantCode,
         string companyCode)
     {
@@ -176,7 +176,7 @@ internal static class TaktAssyOutputDerivedFieldsHelper
     /// </summary>
     /// <param name="entity">组立日报主表</param>
     /// <param name="operationRatePercent">标准生产稼动率(%)</param>
-    public static void ApplyStdCapacity(TaktAssyOutput entity, decimal operationRatePercent)
+    public static void ApplyStdCapacity(TaktAssyOutputHeader entity, decimal operationRatePercent)
     {
         ArgumentNullException.ThrowIfNull(entity);
         entity.StdCapacity = TaktProductionStatHelper.CalculateAssyStdCapacity(
@@ -197,7 +197,7 @@ internal static class TaktAssyOutputDerivedFieldsHelper
     public static async Task ApplyDerivedFieldsAsync(
         ITaktApprovalRepository<TaktStandardOperationTime> standardOperationTimeRepository,
         ITaktCompanyRepository<TaktStandardOperationRate> standardOperationRateRepository,
-        TaktAssyOutput entity,
+        TaktAssyOutputHeader entity,
         string tenantCode,
         string companyCode)
     {

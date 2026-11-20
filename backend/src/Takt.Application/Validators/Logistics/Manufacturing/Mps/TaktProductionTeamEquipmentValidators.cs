@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Manufacturing.Mps
 // 文件名称：TaktProductionTeamEquipmentValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：ProductionTeamEquipment 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktProductionTeamEquipment 生成，请按需审阅）
 // 
@@ -51,6 +51,9 @@ public class TaktProductionTeamEquipmentCreateValidator : AbstractValidator<Takt
         RuleFor(x => x.ProdEquipCode)
             .NotEmpty().WithMessage("生产设备编码不能为空").When(x => x.ProdEquipId <= 0)
             .MaximumLength(18).WithMessage("生产设备编码长度不能超过18个字符");
+        RuleFor(x => x.PlacementLocation)
+            .NotEmpty().WithMessage("安置位置不能为空")
+            .MaximumLength(40).WithMessage("安置位置长度不能超过40个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -96,6 +99,9 @@ public class TaktProductionTeamEquipmentUpdateValidator : AbstractValidator<Takt
         RuleFor(x => x.ProdEquipCode)
             .NotEmpty().WithMessage("生产设备编码不能为空").When(x => x.ProdEquipId <= 0)
             .MaximumLength(18).WithMessage("生产设备编码长度不能超过18个字符");
+        RuleFor(x => x.PlacementLocation)
+            .NotEmpty().WithMessage("安置位置不能为空")
+            .MaximumLength(40).WithMessage("安置位置长度不能超过40个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -135,6 +141,9 @@ public class TaktProductionTeamEquipmentImportValidator : AbstractValidator<Takt
         RuleFor(x => x.ProdEquipCode)
             .NotEmpty().WithMessage("生产设备编码不能为空")
             .MaximumLength(18).WithMessage("生产设备编码长度不能超过18个字符");
+        RuleFor(x => x.PlacementLocation)
+            .NotEmpty().WithMessage("安置位置不能为空")
+            .MaximumLength(40).WithMessage("安置位置长度不能超过40个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符").When(x => !string.IsNullOrWhiteSpace(x.ExtField));
         RuleFor(x => x.Remark)

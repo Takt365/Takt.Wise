@@ -94,9 +94,9 @@ export interface Asset extends CompanyDtoBase {
   userName?: string;
 
   /**
-   * 资产位置
+   * 安置位置
    */
-  assetLocation?: string;
+  placementLocation?: string;
 
   /**
    * 购买日期
@@ -159,7 +159,7 @@ export interface AssetQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -234,9 +234,9 @@ export interface AssetQuery extends TaktPagedQuery {
   userName?: string;
 
   /**
-   * 资产位置
+   * 安置位置
    */
-  assetLocation?: string;
+  placementLocation?: string;
 
   /**
    * 购买日期（范围查询-开始）
@@ -338,7 +338,7 @@ export interface AssetCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -413,9 +413,9 @@ export interface AssetCreate {
   userName?: string;
 
   /**
-   * 资产位置
+   * 安置位置
    */
-  assetLocation?: string;
+  placementLocation?: string;
 
   /**
    * 购买日期
@@ -521,7 +521,7 @@ export interface AssetTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -596,9 +596,9 @@ export interface AssetTemplate {
   userName?: string;
 
   /**
-   * 资产位置
+   * 安置位置
    */
-  assetLocation?: string;
+  placementLocation?: string;
 
   /**
    * 购买日期
@@ -670,7 +670,7 @@ export interface AssetImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -745,9 +745,9 @@ export interface AssetImport {
   userName?: string;
 
   /**
-   * 资产位置
+   * 安置位置
    */
-  assetLocation?: string;
+  placementLocation?: string;
 
   /**
    * 购买日期
@@ -824,7 +824,7 @@ export interface AssetExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -894,9 +894,9 @@ export interface AssetExport {
   userName?: string;
 
   /**
-   * 资产位置
+   * 安置位置
    */
-  assetLocation?: string;
+  placementLocation?: string;
 
   /**
    * 购买日期

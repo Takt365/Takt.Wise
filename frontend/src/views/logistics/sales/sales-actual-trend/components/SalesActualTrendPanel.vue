@@ -407,7 +407,7 @@ const trendSummaryText = computed(() => {
 /** 明细列（每月一行：金额 / 单价 / 数量 / 月份 / 涨跌） */
 const detailColumns = computed<TableColumnsType>(() => [
   {
-    title: t('entity.salescondition.materialcode'),
+    title: t('entity.salesconditionheader.materialcode'),
     dataIndex: 'materialCode',
     key: 'materialCode',
     width: 140,
@@ -415,14 +415,14 @@ const detailColumns = computed<TableColumnsType>(() => [
     fixed: 'left',
   },
   {
-    title: t('entity.salescondition.materialdescription'),
+    title: t('entity.salesconditionheader.materialdescription'),
     dataIndex: 'materialDescription',
     key: 'materialDescription',
     width: 160,
     ellipsis: true,
   },
   {
-    title: t('entity.materialdocumentitem.customercode'),
+    title: t('entity.materialdocumentline.customercode'),
     dataIndex: 'supplierCode',
     key: 'supplierCode',
     width: 120,
@@ -436,13 +436,13 @@ const detailColumns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.salesconditionitem.conditioncurrencycode'),
+    title: t('entity.salesconditionline.conditioncurrencycode'),
     dataIndex: 'currencyCode',
     key: 'currencyCode',
     width: 80,
   },
   {
-    title: t('entity.salesconditionitem.unitofmeasure'),
+    title: t('entity.salesconditionline.unitofmeasure'),
     dataIndex: 'unit',
     key: 'unit',
     width: 80,

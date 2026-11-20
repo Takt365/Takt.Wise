@@ -17,21 +17,21 @@ import type {
 
 /**
  * SOP 版本实体
- * 对应前端 TaktSopRevisionDto
+ * 对应前端 TaktSopDocRevisionDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 SopRevision
- * @description 对应后端 TaktSopRevisionDto
+ * 对应前端 SopDocRevision
+ * @description 对应后端 TaktSopDocRevisionDto
  */
-export interface SopRevision extends CompanyDtoBase {
+export interface SopDocRevision extends CompanyDtoBase {
   /**
    * SopRevisionID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  sopRevisionId: string;
+  sopDocRevisionId: string;
 
   /**
-   * SOP 文档头 ID（选项 TaktSopDocs/options；DictValue=Id）
+   * SOP 文档头 ID（选项 TaktSopDocHeaders/options；DictValue=Id）
    */
-  sopId: string;
+  sopDocHeaderId: string;
 
   /**
    * SOP 文档头 名称（填充字段）
@@ -84,23 +84,23 @@ export interface SopRevision extends CompanyDtoBase {
   effectiveRule: number;
 
   /**
-   * SOP 文档头 （主表：TaktSopDoc）
+   * SOP 文档头 （主表：TaktSopDocHeader）
    */
-  sopDoc?: SopDoc;
+  sopDocHeader?: SopDocHeader;
 
   /**
-   * 多语言正文 （子表：TaktSopContent）
+   * 多语言正文 （子表：TaktSopDocContent）
    */
-  contents?: SopContent[];
+  contents?: SopDocContent[];
 
 }
 
 
 /**
- * SopRevision 分页查询 DTO
+ * SopDocRevision 分页查询 DTO
  * 继承 TaktPagedQuery
  * 对应前端 SopRevisionQuery
- * @description 对应后端 TaktSopRevisionQueryDto
+ * @description 对应后端 TaktSopDocRevisionQueryDto
  */
 export interface SopRevisionQuery extends TaktPagedQuery {
   /**
@@ -114,7 +114,7 @@ export interface SopRevisionQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -124,9 +124,9 @@ export interface SopRevisionQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * SOP 文档头 ID（选项 TaktSopDocs/options；DictValue=Id）
+   * SOP 文档头 ID（选项 TaktSopDocHeaders/options；DictValue=Id）
    */
-  sopId?: string;
+  sopDocHeaderId?: string;
 
   /**
    * 版本号（主版本.次版本，如 1.0、A.01）
@@ -192,9 +192,9 @@ export interface SopRevisionQuery extends TaktPagedQuery {
 
 
 /**
- * 创建SopRevision DTO
+ * 创建SopDocRevision DTO
  * 对应前端 SopRevisionCreate
- * @description 对应后端 TaktSopRevisionCreateDto
+ * @description 对应后端 TaktSopDocRevisionCreateDto
  */
 export interface SopRevisionCreate {
   /**
@@ -208,7 +208,7 @@ export interface SopRevisionCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -218,9 +218,9 @@ export interface SopRevisionCreate {
   plantCode: string;
 
   /**
-   * SOP 文档头 ID（选项 TaktSopDocs/options；DictValue=Id）
+   * SOP 文档头 ID（选项 TaktSopDocHeaders/options；DictValue=Id）
    */
-  sopId: string;
+  sopDocHeaderId: string;
 
   /**
    * 版本号（主版本.次版本，如 1.0、A.01）
@@ -281,16 +281,16 @@ export interface SopRevisionCreate {
 
 
 /**
- * 更新SopRevision DTO
- * 继承 TaktSopRevisionCreateDto，添加 SopRevisionId 字段
+ * 更新SopDocRevision DTO
+ * 继承 TaktSopDocRevisionCreateDto，添加 SopDocRevisionId 字段
  * 对应前端 SopRevisionUpdate
- * @description 对应后端 TaktSopRevisionUpdateDto
+ * @description 对应后端 TaktSopDocRevisionUpdateDto
  */
 export interface SopRevisionUpdate extends SopRevisionCreate {
   /**
    * SopRevisionID（标识要更新的实体）
    */
-  sopRevisionId: string;
+  sopDocRevisionId: string;
 
   /**
    * 多语言正文（子表，级联保存）
@@ -301,7 +301,7 @@ export interface SopRevisionUpdate extends SopRevisionCreate {
 
 
 /**
- * SopRevision 状态更新 DTO
+ * SopDocRevision 状态更新 DTO
  * 对应前端 SopRevisionStatus
  * @description 对应后端 TaktSopRevisionStatusDto
  */
@@ -309,7 +309,7 @@ export interface SopRevisionStatus {
   /**
    * SopRevisionID
    */
-  sopRevisionId: string;
+  sopDocRevisionId: string;
 
   /**
    * 版本状态（字典 sys_lifecycle_status；1=编制中，2=审核中，3=已生效，4=已废止）
@@ -320,9 +320,9 @@ export interface SopRevisionStatus {
 
 
 /**
- * SopRevision 导入模板行 DTO
+ * SopDocRevision 导入模板行 DTO
  * 对应前端 SopRevisionTemplate
- * @description 对应后端 TaktSopRevisionTemplateDto
+ * @description 对应后端 TaktSopDocRevisionTemplateDto
  */
 export interface SopRevisionTemplate {
   /**
@@ -336,7 +336,7 @@ export interface SopRevisionTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -346,9 +346,9 @@ export interface SopRevisionTemplate {
   plantCode?: string;
 
   /**
-   * SOP 文档头 ID（选项 TaktSopDocs/options；DictValue=Id）
+   * SOP 文档头 ID（选项 TaktSopDocHeaders/options；DictValue=Id）
    */
-  sopId?: string;
+  sopDocHeaderId?: string;
 
   /**
    * 版本号（主版本.次版本，如 1.0、A.01）
@@ -409,9 +409,9 @@ export interface SopRevisionTemplate {
 
 
 /**
- * SopRevision 导入 DTO（独立实现，不继承 TemplateDto）
+ * SopDocRevision 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SopRevisionImport
- * @description 对应后端 TaktSopRevisionImportDto
+ * @description 对应后端 TaktSopDocRevisionImportDto
  */
 export interface SopRevisionImport {
   /**
@@ -425,7 +425,7 @@ export interface SopRevisionImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -435,9 +435,9 @@ export interface SopRevisionImport {
   plantCode?: string;
 
   /**
-   * SOP 文档头 ID（选项 TaktSopDocs/options；DictValue=Id）
+   * SOP 文档头 ID（选项 TaktSopDocHeaders/options；DictValue=Id）
    */
-  sopId?: string;
+  sopDocHeaderId?: string;
 
   /**
    * 版本号（主版本.次版本，如 1.0、A.01）
@@ -498,15 +498,15 @@ export interface SopRevisionImport {
 
 
 /**
- * SopRevision 导出 DTO（独立实现，不继承响应 Dto）
+ * SopDocRevision 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 SopRevisionExport
- * @description 对应后端 TaktSopRevisionExportDto
+ * @description 对应后端 TaktSopDocRevisionExportDto
  */
 export interface SopRevisionExport {
   /**
    * SopRevisionID
    */
-  sopRevisionId: string;
+  sopDocRevisionId: string;
 
   /**
    * 公司代码
@@ -519,9 +519,9 @@ export interface SopRevisionExport {
   plantCode: string;
 
   /**
-   * SOP 文档头 ID（选项 TaktSopDocs/options；DictValue=Id）
+   * SOP 文档头 ID（选项 TaktSopDocHeaders/options；DictValue=Id）
    */
-  sopId: string;
+  sopDocHeaderId: string;
 
   /**
    * 版本号（主版本.次版本，如 1.0、A.01）

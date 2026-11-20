@@ -90,6 +90,44 @@ public class TaktProfitCenterService : TaktServiceBase, ITaktProfitCenterService
         return dto;    }
 
     /// <summary>
+    /// 获取利润中心下拉选项（启用项；DictValue=ProfitCenterCode）
+    /// </summary>
+    /// <param name="plantCode">工厂代码（本表无工厂列，不参与过滤）</param>
+    /// <param name="keyword">编码或名称关键字</param>
+    /// <returns>下拉选项</returns>
+    public async Task<List<TaktSelectOption>> GetProfitCenterOptionsAsync(string? plantCode = null, string? keyword = null)
+    {
+        EnsureThreeLayerContext();
+        _ = plantCode;
+        var list = await _profitCenterRepository.GetListAsync(
+            x => x.TenantCode == CurrentTenantCode
+                && x.CompanyCode == CurrentCompanyCode
+                && x.ProfitCenterStatus == 1,
+            x => x.SortOrder,
+            false);
+        var term = keyword?.Trim();
+        if (!string.IsNullOrEmpty(term))
+        {
+            list = list
+                .Where(x =>
+                    (x.ProfitCenterCode ?? string.Empty).Contains(term, StringComparison.OrdinalIgnoreCase)
+                    || (x.ProfitCenterName ?? string.Empty).Contains(term, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+        return list
+            .OrderBy(x => x.SortOrder)
+            .ThenBy(x => x.ProfitCenterCode)
+            .Select(x => new TaktSelectOption
+            {
+                DictValue = x.ProfitCenterCode,
+                DictLabel = string.IsNullOrWhiteSpace(x.ProfitCenterName) ? x.ProfitCenterCode : x.ProfitCenterName,
+                ExtValue = x.ProfitCenterCode,
+                SortOrder = x.SortOrder,
+            })
+            .ToList();
+    }
+
+    /// <summary>
     /// 获取利润中心树形选项列表（懒加载：仅 parentId 直接子级一层）
     /// </summary>
     /// <param name="parentId">父级ID（0=根）</param>

@@ -129,10 +129,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('employeeId')">
+      <div v-show="isFieldVisible('employeeHeaderId')">
       <a-form-item :label="t('entity.shiftschedule.employeeid')">
         <a-input
-          v-model:value="advancedQueryForm.employeeId"
+          v-model:value="advancedQueryForm.employeeHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.shiftschedule.employeeid') })"
           show-count
           :maxlength="20"
@@ -337,7 +337,7 @@ const advancedQueryVisible = ref(false)
 const advancedQueryForm = ref({
   scheduleType: undefined as number | undefined,
   deptId: '',
-  employeeId: '',
+  employeeHeaderId: '',
   scheduleDateStart: '',
   scheduleDateEnd: '',
   shiftId: '',
@@ -351,7 +351,7 @@ const advancedQueryForm = ref({
 const queryFieldsMeta = computed(() => [
   { key: 'scheduleType', label: t('entity.shiftschedule.scheduletype') },
   { key: 'deptId', label: t('entity.shiftschedule.deptid') },
-  { key: 'employeeId', label: t('entity.shiftschedule.employeeid') },
+  { key: 'employeeHeaderId', label: t('entity.shiftschedule.employeeid') },
   { key: 'scheduleDateStart', label: t('common.page.entity.createdatstart').replace(t('common.page.entity.createdat'), t('entity.shiftschedule.scheduledate')) },
   { key: 'scheduleDateEnd', label: t('common.page.entity.createdatend').replace(t('common.page.entity.createdat'), t('entity.shiftschedule.scheduledate')) },
   { key: 'shiftId', label: t('entity.shiftschedule.shiftid') },
@@ -400,7 +400,7 @@ function buildListQuery(overrides?: Partial<ShiftScheduleQuery>): ShiftScheduleQ
     query.scheduleType = form.scheduleType
   }
   assignTrimmed('deptId', form.deptId)
-  assignTrimmed('employeeId', form.employeeId)
+  assignTrimmed('employeeHeaderId', form.employeeHeaderId)
   assignTrimmed('scheduleDateStart', form.scheduleDateStart)
   assignTrimmed('scheduleDateEnd', form.scheduleDateEnd)
   assignTrimmed('shiftId', form.shiftId)
@@ -449,12 +449,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.shiftschedule.employeeid'),
-    dataIndex: 'employeeId',
-    key: 'employeeId',
+    dataIndex: 'employeeHeaderId',
+    key: 'employeeHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getShiftScheduleField(record, 'employeeId') ?? ''
+    customRender: ({ record }: { record: any }) => getShiftScheduleField(record, 'employeeHeaderId') ?? ''
   },
   {
     title: t('entity.shiftschedule.scheduledate'),
@@ -584,7 +584,7 @@ function handleReset() {
   advancedQueryForm.value = {
   scheduleType: undefined as number | undefined,
   deptId: '',
-  employeeId: '',
+  employeeHeaderId: '',
   scheduleDateStart: '',
   scheduleDateEnd: '',
   shiftId: '',
@@ -765,7 +765,7 @@ function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
   scheduleType: undefined as number | undefined,
   deptId: '',
-  employeeId: '',
+  employeeHeaderId: '',
   scheduleDateStart: '',
   scheduleDateEnd: '',
   shiftId: '',

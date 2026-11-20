@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/assurance-calibration/components -->
 <!-- 文件名称：AssuranceCalibrationPanel.vue -->
-<!-- 功能描述：品质业务主表主表实体右侧明细 qualityAssuranceCalibration 独立 CRUD（按主表选中 qualityAssuranceId 分页） -->
+<!-- 功能描述：品质业务主表主表实体右侧明细 qualityAssuranceCalibration 独立 CRUD（按主表选中 qualityAssuranceHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -72,7 +72,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="single"
         :show-row-selection="true"
         @change="handleTableChange"
@@ -406,8 +406,8 @@ function handleColumnSettingReset() {
 const importVisible = ref(false)
 
 const entityIdName = 'qualityAssuranceCalibrationId'
-const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.qualityAssuranceId)
-const masterQualityAssuranceId = computed(() => selecmedMasterRow.value?.qualityAssuranceId ?? '')
+const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.qualityAssuranceHeaderId)
+const masterQualityAssuranceId = computed(() => selecmedMasterRow.value?.qualityAssuranceHeaderId ?? '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
@@ -563,7 +563,7 @@ function onClickRow(record: QualityAssuranceCalibration) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -579,7 +579,7 @@ function buildListQuery(overrides?: Partial<QualityAssuranceCalibrationQuery>): 
   const query: QualityAssuranceCalibrationQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    qualityAssuranceId: masterQualityAssuranceId.value,
+    qualityAssuranceHeaderId: masterQualityAssuranceId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -647,7 +647,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterQualityAssuranceId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

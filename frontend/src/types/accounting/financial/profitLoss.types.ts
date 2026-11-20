@@ -25,7 +25,7 @@ import type {
 export interface ProfitLoss extends CompanyDtoBase {
 
   /**
-   * 会计期间编码（YYYYMM；利润表报告期）
+   * 会计期间（YYYY-MM；Length=7；利润表报告期）
    */
   periodCode?: string;
 
@@ -123,7 +123,7 @@ export interface ProfitLossExport {
   plantCode: string;
 
   /**
-   * 会计期间编码（YYYYMM；利润表报告期）
+   * 会计期间（YYYY-MM；Length=7；利润表报告期）
    */
   periodCode: string;
 

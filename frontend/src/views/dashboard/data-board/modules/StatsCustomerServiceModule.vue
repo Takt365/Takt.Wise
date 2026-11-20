@@ -77,7 +77,7 @@ const requestStat = ref<ServiceRequestStat>({ ...EMPTY_REQUEST_STAT })
 /** 订单统计 */
 const orderStat = ref<ServiceOrderStat>({ ...EMPTY_ORDER_STAT })
 /** 工单统计 */
-const ticketStat = ref<ServiceTicketStat>({ ...EMPTY_TICKET_STAT })
+const helpTicketStat = ref<ServiceTicketStat>({ ...EMPTY_TICKET_STAT })
 /** 合同统计 */
 const contractStat = ref<ServiceContractStat>({ ...EMPTY_CONTRACT_STAT })
 
@@ -99,19 +99,19 @@ const metricItems = computed(() =>
     {
       key: 'tickets',
       title: t('dashboard.data-board.page.customerservice.tickets'),
-      value: ticketStat.value.monthTicketCount,
+      value: helpTicketStat.value.monthTicketCount,
       routePath: DASHBOARD_STATS_ROUTE.serviceTicket,
     },
     {
       key: 'openTickets',
       title: t('dashboard.data-board.page.customerservice.opentickets'),
-      value: ticketStat.value.monthOpenTicketCount,
+      value: helpTicketStat.value.monthOpenTicketCount,
       routePath: DASHBOARD_STATS_ROUTE.serviceTicket,
     },
     {
       key: 'closedTickets',
       title: t('dashboard.data-board.page.customerservice.closedtickets'),
-      value: ticketStat.value.monthClosedTicketCount,
+      value: helpTicketStat.value.monthClosedTicketCount,
       routePath: DASHBOARD_STATS_ROUTE.serviceTicket,
     },
     {
@@ -188,7 +188,7 @@ async function loadData(): Promise<void> {
     ])
     requestStat.value = request
     orderStat.value = order
-    ticketStat.value = ticket
+    helpTicketStat.value = ticket
     contractStat.value = contract
   } finally {
     loading.value = false

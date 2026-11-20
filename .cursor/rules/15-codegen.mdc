@@ -39,7 +39,7 @@ alwaysApply: false
 
 ## 二、三种 CRUD 形态（脚本识别）
 
-与 `TaktGenTable.GenTemplateCategory`、规则 `12-crud` / `10` / `11` 对齐。
+与 `TaktGenHeader.GenTemplateType`、规则 `12-crud` / `10` / `11` 对齐。
 
 | 形态 | 模板 | 实体特征 | 后端生成 | 前端 Vue 生成 |
 |------|------|----------|----------|---------------|
@@ -49,7 +49,7 @@ alwaysApply: false
 
 识别逻辑（`generate-services-from-dtos.cjs` → `identifyCrudType`）：
 
-1. 实体文件含 `NavigateType.OneToMany` → **MasterDetail**
+1. 实体文件含 `NavigateType.OneToMany` → **Line**（主子表）
 2. 否则含 `public … ParentId {` → **Tree**
 3. 否则 → **Single**
 
@@ -63,7 +63,7 @@ alwaysApply: false
 - 输出：`TaktXxxDto`、`QueryDto`、`Create`/`Update`、`Import`/`Export`/`Template`/`Status`/`Sort`
 - 树表：额外 `TaktXxxTreeDto`（`ParentId` 实体）
 - 主子表：响应 `List<子Dto>`；Create/Update `List<子CreateDto>`
-- **转置**（仅 `Translation` 等，见 `generate-transposed-support.cjs`）：`*TransposedDto` / `*TransposedQueryDto` / `*TransposedResultDto` / `*TransposedBatchDto`
+- **转置**（仅 `CultureLine` 等，见 `generate-transposed-support.cjs`）：`*TransposedDto` / `*TransposedQueryDto` / `*TransposedResultDto` / `*TransposedBatchDto`
 
 ### 3.2 服务（`generate-services-from-dtos.cjs`）
 
@@ -109,7 +109,7 @@ alwaysApply: false
 |------|------|
 | `generate-vue-crud-from-api.cjs` | 单表 CRUD |
 | `generate-vue-tree-from-api.cjs` | 树表（ParentId + getXxxTree） |
-| `generate-vue-master-detail-from-api.cjs` | 主子表（展开行 + 表单 Tab） |
+| `generate-vue-header-line-from-api.cjs` | 主子表（展开行 + 表单 Tab） |
 
 **共享基础设施**：`generate-vue-common.cjs`（三脚本互不 `require`）
 
@@ -200,7 +200,7 @@ alwaysApply: false
 - [ ] 菜单 Permission 与控制器 TaktPermission、前端 v-permission 一致（`16-permission-i18n`）
 - [ ] Mapster / 特殊字段映射（密码 hash、导航属性）
 - [ ] 树表 / 排除实体：按 13-vue-view、14-vue-form 手工补全或增强
-- [ ] 主子表：确认子表独立 API 是否需要（复杂子表参照 dict + DictDataWindow）
+- [ ] 主子表：确认子表独立 API 是否需要（复杂子表参照 dict + DictLineWindow）
 - [ ] 03-format-blank-lines（生成文件若隔行空行须整理）
 ```
 

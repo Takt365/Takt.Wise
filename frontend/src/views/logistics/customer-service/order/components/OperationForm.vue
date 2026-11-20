@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/customer-service/order/components -->
 <!-- 文件名称：OperationForm.vue -->
-<!-- 功能描述：APS 排程订单子表 apsOperation 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：APS 排程订单子表 apsOperation 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
 /**
- * APS 排程订单子表 apsOperation 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * APS 排程订单子表 apsOperation 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/customer-service/order/components
  */
 import { useI18n } from 'vue-i18n'

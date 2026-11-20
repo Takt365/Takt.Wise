@@ -33,32 +33,32 @@ public class TaktBomCostOptionService : TaktServiceBase, ITaktBomCostOptionServi
     /// <summary>
     /// BOM 成本明细按年分表基表名
     /// </summary>
-    private const string BomItemYearShardBaseTable = "takt_logistics_manufacturing_bom_material_cost_item";
-    private readonly ITaktCompanyRepository<TaktBomMaterialCostItem> _bomMaterialCostItemRepository;
-    private readonly ITaktCompanyRepository<TaktBomMaterialCost> _bomMaterialCostRepository;
+    private const string BomItemYearShardBaseTable = "takt_logistics_manufacturing_bom_material_cost_line";
+    private readonly ITaktCompanyRepository<TaktBomMaterialCostLine> _bomMaterialCostLineRepository;
+    private readonly ITaktCompanyRepository<TaktBomMaterialCostHeader> _bomMaterialCostHeaderRepository;
     private readonly ITaktTenantRepository<TaktModelDestination> _modelDestinationRepository;
     private readonly ITaktTenantRepository<TaktCompany> _companyRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="bomMaterialCostItemRepository">BOM 成本明细仓储</param>
-    /// <param name="bomMaterialCostRepository">BOM 成本汇总仓储</param>
+    /// <param name="bomMaterialCostLineRepository">BOM 成本明细仓储</param>
+    /// <param name="bomMaterialCostHeaderRepository">BOM 成本汇总仓储</param>
     /// <param name="modelDestinationRepository">型号目的地仓储（机种名）</param>
     /// <param name="companyRepository">公司仓储（RelatedPlant）</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktBomCostOptionService(
-        ITaktCompanyRepository<TaktBomMaterialCostItem> bomMaterialCostItemRepository,
-        ITaktCompanyRepository<TaktBomMaterialCost> bomMaterialCostRepository,
+        ITaktCompanyRepository<TaktBomMaterialCostLine> bomMaterialCostLineRepository,
+        ITaktCompanyRepository<TaktBomMaterialCostHeader> bomMaterialCostHeaderRepository,
         ITaktTenantRepository<TaktModelDestination> modelDestinationRepository,
         ITaktTenantRepository<TaktCompany> companyRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _bomMaterialCostItemRepository = bomMaterialCostItemRepository;
-        _bomMaterialCostRepository = bomMaterialCostRepository;
+        _bomMaterialCostLineRepository = bomMaterialCostLineRepository;
+        _bomMaterialCostHeaderRepository = bomMaterialCostHeaderRepository;
         _modelDestinationRepository = modelDestinationRepository;
         _companyRepository = companyRepository;
     }
@@ -83,7 +83,7 @@ public class TaktBomCostOptionService : TaktServiceBase, ITaktBomCostOptionServi
         {
             return new List<TaktSelectOption>();
         }
-        var exists = await _bomMaterialCostRepository.ExistsAsync(x =>
+        var exists = await _bomMaterialCostHeaderRepository.ExistsAsync(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
             && x.PlantCode == relatedPlant
@@ -219,7 +219,7 @@ public class TaktBomCostOptionService : TaktServiceBase, ITaktBomCostOptionServi
         if (models.Count > 0 || !string.IsNullOrEmpty(productFilter))
         {
             var headers = await LoadHeaderOptionsAsync(queryDto, requireModelCode: models.Count > 0, requireProductCode: true);
-            IEnumerable<TaktBomMaterialCost> scoped = headers;
+            IEnumerable<TaktBomMaterialCostHeader> scoped = headers;
             if (!string.IsNullOrEmpty(productFilter))
             {
                 scoped = scoped.Where(h =>
@@ -264,7 +264,7 @@ public class TaktBomCostOptionService : TaktServiceBase, ITaktBomCostOptionServi
     }
 
     /// <summary>
-    /// 头表选项公共加载：期间合集 = 核算日落在期间内且 IsDeleted=0 的主表并集（不用 CostingPeriod 字符串）
+    /// 头表选项公共加载：期间合集 = 核算日落在期间内且 IsDeleted=0 的主表并集（不用 PeriodCode 字符串）
     /// </summary>
     /// <param name="queryDto">选项查询</param>
     /// <param name="requireModelCode">是否要求 ModelCode 非空</param>
@@ -272,7 +272,7 @@ public class TaktBomCostOptionService : TaktServiceBase, ITaktBomCostOptionServi
     /// <param name="modelKeyword">机种远程搜索；空则不按关键字收窄</param>
     /// <param name="modelCodesMatchingName">名称命中的机种编码（与关键字 OR）</param>
     /// <returns>未删除头表行</returns>
-    private async Task<List<TaktBomMaterialCost>> LoadHeaderOptionsAsync(
+    private async Task<List<TaktBomMaterialCostHeader>> LoadHeaderOptionsAsync(
         TaktBomCostOptionDto queryDto,
         bool requireModelCode,
         bool requireProductCode,
@@ -285,13 +285,13 @@ public class TaktBomCostOptionService : TaktServiceBase, ITaktBomCostOptionServi
         if (string.IsNullOrEmpty(plant)
             || !TryResolveOptionsPeriod(queryDto, out _, out _, out var rangeStart, out var rangeEndExclusive))
         {
-            return new List<TaktBomMaterialCost>();
+            return new List<TaktBomMaterialCostHeader>();
         }
         var materialType = NormalizeMaterialTypeFilter(queryDto.MaterialType);
         var models = ParseModelFilters(queryDto);
-        var exp = Expressionable.Create<TaktBomMaterialCost>();
+        var exp = Expressionable.Create<TaktBomMaterialCostHeader>();
         // 期间合集 = 核算日落在 [起, 止月下一月) 且未软删的主表并集。
-        // 禁止用 CostingPeriod 字符串区间：否则 6 无数据、7/8 已删时，仍可能被脏 CostingPeriod 行混入。
+        // 禁止用 PeriodCode 字符串区间：否则 6 无数据、7/8 已删时，仍可能被脏 PeriodCode 行混入。
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
@@ -336,7 +336,7 @@ public class TaktBomCostOptionService : TaktServiceBase, ITaktBomCostOptionServi
                     && (x.ModelCode.Contains(kw) || nameCodes.Contains(x.ModelCode)));
             }
         }
-        return await _bomMaterialCostRepository.GetListAsync(exp.ToExpression());
+        return await _bomMaterialCostHeaderRepository.GetListAsync(exp.ToExpression());
     }
 
     /// <summary>
@@ -624,7 +624,7 @@ public class TaktBomCostOptionService : TaktServiceBase, ITaktBomCostOptionServi
             """);
         var script = sql.ToString();
         TaktSqlExecutorValidator.Validate(script);
-        var raw = await _bomMaterialCostItemRepository.QueryReadOnlySqlAsync(script, parameters);
+        var raw = await _bomMaterialCostLineRepository.QueryReadOnlySqlAsync(script, parameters);
         var result = new List<(string Code, string Description)>(raw.Count);
         foreach (var row in raw)
         {
@@ -654,7 +654,7 @@ public class TaktBomCostOptionService : TaktServiceBase, ITaktBomCostOptionServi
     private async Task<string?> ResolveBomItemPhysicalTableAsync(int year)
     {
         var table = BuildBomItemYearTable(year);
-        return await _bomMaterialCostItemRepository.PhysicalTableExistsAsync(table) ? table : null;
+        return await _bomMaterialCostLineRepository.PhysicalTableExistsAsync(table) ? table : null;
     }
 
     /// <summary>

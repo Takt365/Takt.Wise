@@ -1,8 +1,8 @@
 <!-- ======================================== -->
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/engineering-change/source-ec/components -->
-<!-- 文件名称：SourceEcDetailForm.vue -->
-<!-- 功能描述：设变来源明细列表子表 sourceEcDetail 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 文件名称：SourceEcLineForm.vue -->
+<!-- 功能描述：设变来源明细列表子表 sourceEcLine 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -103,7 +103,7 @@
                   show-count
                   :maxlength="20"
                   allow-clear
-                  :disabled="!!formData?.sourceEcDetailId"
+                  :disabled="!!formData?.sourceEcLineId"
                 />
               </a-form-item>
             </a-col>
@@ -158,7 +158,7 @@
                   show-count
                   :maxlength="20"
                   allow-clear
-                  :disabled="!!formData?.sourceEcDetailId"
+                  :disabled="!!formData?.sourceEcLineId"
                 />
               </a-form-item>
             </a-col>
@@ -223,7 +223,7 @@
                   show-count
                   :maxlength="20"
                   allow-clear
-                  :disabled="!!formData?.sourceEcDetailId"
+                  :disabled="!!formData?.sourceEcLineId"
                 />
               </a-form-item>
             </a-col>
@@ -348,18 +348,18 @@
 
 <script setup lang="ts">
 /**
- * 设变来源明细列表子表 sourceEcDetail 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 设变来源明细列表子表 sourceEcLine 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/engineering-change/source-ec/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useSourceEcDetailI18n } from '../composables/useSourceEcDetailI18n'
+import { useSourceEcLineI18n } from '../composables/useSourceEcLineI18n'
 
 /** 实体字段 i18n */
-const pi = useSourceEcDetailI18n()
+const pi = useSourceEcLineI18n()
 
-import type { SourceEcDetailCreate } from '@/types/logistics/manufacturing/engineering-change/sourceEcDetail.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import type { SourceEcLineCreate } from '@/types/logistics/manufacturing/engineering-change/sourceEcLine.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -402,7 +402,7 @@ const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNu
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SourceEcDetailCreate & { sourceEcDetailId?: string }> | null
+  formData?: Partial<SourceEcLineCreate & { sourceEcLineId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
   /** 主表选中行 Id（Create/Update 提交时写入外键） */
@@ -428,18 +428,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sourceEcDetailId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sourceEcLineId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sourceEcDetailId) {
+    if (val?.sourceEcLineId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -463,7 +463,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.sourceEcDetailId) {
+    if (!props.formData?.sourceEcLineId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -519,7 +519,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 sourceEcId） */
+/** 映射为 Create/Update DTO（含主表外键 sourceEcHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
@@ -568,20 +568,20 @@ function getValues(): Record<string, any> {
     const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
     if (scopedPlant) payload.plantCode = scopedPlant
   }
-  if (props.formData?.sourceEcDetailId) {
-    payload.sourceEcDetailId = props.formData.sourceEcDetailId
+  if (props.formData?.sourceEcLineId) {
+    payload.sourceEcLineId = props.formData.sourceEcLineId
   }
-  payload.sourceEcId = props.masterId
+  payload.sourceEcHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {
     const masterCode = masterRow.sourceEcCode ?? masterRow.SourceEcCode
-    const masterName = masterRow.sourceEcName ?? masterRow.SourceEcName
+    const masterName = masterRow.sourceEcHeaderName ?? masterRow.SourceEcHeaderName
     if (masterCode != null && masterCode !== '' && !payload.sourceEcCode) {
       payload.sourceEcCode = masterCode
     }
-    if (masterName != null && masterName !== '' && !payload.sourceEcName) {
-      payload.sourceEcName = masterName
+    if (masterName != null && masterName !== '' && !payload.sourceEcHeaderName) {
+      payload.sourceEcHeaderName = masterName
     }
     const masterPlant = masterRow.plantCode ?? masterRow.PlantCode
     if (masterPlant != null && masterPlant !== '' && !payload.plantCode) {
@@ -602,7 +602,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sourceEcDetailId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sourceEcLineId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Materials
 // 文件名称：TaktMaterialGroupService.cs
-// 创建时间：2026-08-13
+// 创建时间：2026-11-11
 // 创建人：Takt365(Cursor AI)
 // 功能描述：物料组主数据应用服务实现
 // 
@@ -354,16 +354,22 @@ public class TaktMaterialGroupService : TaktServiceBase, ITaktMaterialGroupServi
             exp = exp.And(x => x.MaterialGroupName != null && x.MaterialGroupName.Contains(materialGroupName));
         }
 
-        if (queryDto?.SortOrder.HasValue == true)
-        {
-            var sortOrder = queryDto.SortOrder.Value;
-            exp = exp.And(x => x.SortOrder == sortOrder);
-        }
-
         if (!string.IsNullOrWhiteSpace(queryDto?.MaterialGroupDescription))
         {
             var materialGroupDescription = queryDto.MaterialGroupDescription;
             exp = exp.And(x => x.MaterialGroupDescription != null && x.MaterialGroupDescription.Contains(materialGroupDescription));
+        }
+
+        if (queryDto?.MaterialGroupCategory.HasValue == true)
+        {
+            var materialGroupCategory = queryDto.MaterialGroupCategory.Value;
+            exp = exp.And(x => x.MaterialGroupCategory == materialGroupCategory);
+        }
+
+        if (queryDto?.SortOrder.HasValue == true)
+        {
+            var sortOrder = queryDto.SortOrder.Value;
+            exp = exp.And(x => x.SortOrder == sortOrder);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.ExtField))
@@ -416,11 +422,15 @@ public class TaktMaterialGroupService : TaktServiceBase, ITaktMaterialGroupServi
         {
             return true;
         }
-        if (queryDto.SortOrder.HasValue)
+        if (!string.IsNullOrWhiteSpace(queryDto.MaterialGroupDescription))
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.MaterialGroupDescription))
+        if (queryDto.MaterialGroupCategory.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.SortOrder.HasValue)
         {
             return true;
         }

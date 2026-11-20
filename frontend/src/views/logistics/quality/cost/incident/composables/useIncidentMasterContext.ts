@@ -7,38 +7,38 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { QualityIncident } from '@/types/logistics/quality/cost/incident.types'
+import type { QualityIncidentHeader } from '@/types/logistics/quality/cost/incident.types'
 
 /** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
-export type QualityIncidentRowRecord = QualityIncident | Record<string, unknown>
+export type QualityIncidentHeaderRowRecord = QualityIncidentHeader | Record<string, unknown>
 
 /** 主表选中行上下文 */
-export interface QualityIncidentMasterContext {
+export interface QualityIncidentHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
-  selecmedMasterRow: Ref<QualityIncidentRowRecord | null>
+  selecmedMasterRow: Ref<QualityIncidentHeaderRowRecord | null>
 }
 
-const qualityIncidentMasterContextKey: InjectionKey<QualityIncidentMasterContext> = Symbol('incidentMasterContext')
+const qualityIncidentHeaderMasterContextKey: InjectionKey<QualityIncidentHeaderMasterContext> = Symbol('incidentMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
- * @returns {QualityIncidentMasterContext} 主表上下文
+ * @returns {QualityIncidentHeaderMasterContext} 主表上下文
  */
-export function provideQualityIncidentMasterContext(): QualityIncidentMasterContext {
-  const selecmedMasterRow = ref<QualityIncidentRowRecord | null>(null)
-  const ctx: QualityIncidentMasterContext = { selecmedMasterRow }
-  provide(qualityIncidentMasterContextKey, ctx)
+export function provideQualityIncidentHeaderMasterContext(): QualityIncidentHeaderMasterContext {
+  const selecmedMasterRow = ref<QualityIncidentHeaderRowRecord | null>(null)
+  const ctx: QualityIncidentHeaderMasterContext = { selecmedMasterRow }
+  provide(qualityIncidentHeaderMasterContextKey, ctx)
   return ctx
 }
 
 /**
  * 在明细面板 inject 主表选中行
- * @returns {QualityIncidentMasterContext} 主表上下文
+ * @returns {QualityIncidentHeaderMasterContext} 主表上下文
  */
-export function useQualityIncidentMasterContext(): QualityIncidentMasterContext {
-  const ctx = inject(qualityIncidentMasterContextKey)
+export function useQualityIncidentHeaderMasterContext(): QualityIncidentHeaderMasterContext {
+  const ctx = inject(qualityIncidentHeaderMasterContextKey)
   if (!ctx) {
-    throw new Error('useQualityIncidentMasterContext must be used within incident index')
+    throw new Error('useQualityIncidentHeaderMasterContext must be used within incident index')
   }
   return ctx
 }

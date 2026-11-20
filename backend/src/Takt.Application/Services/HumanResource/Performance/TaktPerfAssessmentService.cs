@@ -272,10 +272,10 @@ public class TaktPerfAssessmentService : TaktServiceBase, ITaktPerfAssessmentSer
         {
             var keywords = queryDto.KeyWords;
             exp = exp.And(x =>
-                SqlFunc.ToString(x.EmployeeId).Contains(keywords)
+                SqlFunc.ToString(x.EmployeeHeaderId).Contains(keywords)
                 || (x.EmployeeName != null && x.EmployeeName.Contains(keywords))
                 || (x.AssessmentPeriod != null && x.AssessmentPeriod.Contains(keywords))
-                || SqlFunc.ToString(x.SchemeMetricId).Contains(keywords)
+                || SqlFunc.ToString(x.PerfPlanId).Contains(keywords)
                 || SqlFunc.ToString(x.SelfScore).Contains(keywords)
                 || (x.SelfEvaluationNotes != null && x.SelfEvaluationNotes.Contains(keywords))
                 || SqlFunc.ToString(x.SupervisorScore).Contains(keywords)
@@ -295,9 +295,9 @@ public class TaktPerfAssessmentService : TaktServiceBase, ITaktPerfAssessmentSer
             );
         }
 
-        if (queryDto?.EmployeeId.HasValue == true)
+        if (queryDto?.EmployeeHeaderId.HasValue == true)
         {
-            exp = exp.And(x => x.EmployeeId == queryDto.EmployeeId);
+            exp = exp.And(x => x.EmployeeHeaderId == queryDto.EmployeeHeaderId);
         }
 
         if (!string.IsNullOrEmpty(queryDto?.EmployeeName))
@@ -310,9 +310,9 @@ public class TaktPerfAssessmentService : TaktServiceBase, ITaktPerfAssessmentSer
             exp = exp.And(x => x.AssessmentPeriod != null && x.AssessmentPeriod.Contains(queryDto.AssessmentPeriod));
         }
 
-        if (queryDto?.SchemeMetricId.HasValue == true)
+        if (queryDto?.PerfPlanId.HasValue == true)
         {
-            exp = exp.And(x => x.SchemeMetricId == queryDto.SchemeMetricId);
+            exp = exp.And(x => x.PerfPlanId == queryDto.PerfPlanId);
         }
 
         if (queryDto?.SelfScore.HasValue == true)

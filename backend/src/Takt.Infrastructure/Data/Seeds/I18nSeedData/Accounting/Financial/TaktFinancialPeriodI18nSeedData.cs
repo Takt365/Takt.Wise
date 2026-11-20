@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Accounting.Financial
 // 文件名称：TaktFinancialPeriodI18nSeedData.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
-// 功能描述：TaktFinancialPeriod 实体字段国际化种子（无对应 frontend locales；TranslationText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：FinancialPeriod 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -43,9 +43,9 @@ public class TaktFinancialPeriodI18nSeedData : ITaktSeedDataCoordinator
             return (0, 0);
         }
 
-        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktTranslation>>();
-        var cultureRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCulture>>();
-        var cultureIdByCode = (await cultureRepository.GetListAsync(c => c.TenantCode == tenantCode))
+        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureLine>>();
+        var cultureHeaderRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureHeader>>();
+        var cultureHeaderIdByCode = (await cultureHeaderRepository.GetListAsync(c => c.TenantCode == tenantCode))
             .ToDictionary(c => c.CultureCode, c => c.Id);
         int insertCount = 0;
         int updateCount = 0;
@@ -54,16 +54,16 @@ public class TaktFinancialPeriodI18nSeedData : ITaktSeedDataCoordinator
 
         foreach (var item in GetFinancialPeriodTranslations())
         {
-            if (!cultureIdByCode.TryGetValue(item.CultureCode, out var cultureId))
+            if (!cultureHeaderIdByCode.TryGetValue(item.CultureCode, out var cultureHeaderId))
             {
                 TaktLogger.Warning("未找到区域文化 {CultureCode}，跳过翻译 {I18nKey}", item.CultureCode, item.I18nKey);
                 continue;
             }
 
-            var (translation, i, u) = await CreateOrUpdateTranslationAsync(
+            var (cultureLine, i, u) = await CreateOrUpdateCultureLineAsync(
                 repository,
                 tenantCode,
-                cultureId,
+                cultureHeaderId,
                 item);
             insertCount += i;
             updateCount += u;
@@ -77,138 +77,138 @@ public class TaktFinancialPeriodI18nSeedData : ITaktSeedDataCoordinator
     /// TaktFinancialPeriod 实体翻译列表（en-US / ja-JP / zh-CN / zh-HK）
     /// I18nKey：entity.financialperiod._self / entity.financialperiod.{{field}}；ResourceGroup=Financial；ResourceType=frontend
     /// </summary>
-    private static List<TranslationSeedItem> GetFinancialPeriodTranslations()
+    private static List<CultureLineSeedItem> GetFinancialPeriodTranslations()
     {
-        return new List<TranslationSeedItem>
+        return new List<CultureLineSeedItem>
         {
             // entity.financialperiod._self
-            new TranslationSeedItem("entity.financialperiod._self", "en-US", "Financial Period Information_us", "实体名称"),
+            new CultureLineSeedItem("entity.financialperiod._self", "en-US", "Financial Period Information_us", "实体名称"),
             // entity.financialperiod._self
-            new TranslationSeedItem("entity.financialperiod._self", "ja-JP", "财务期间信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.financialperiod._self", "ja-JP", "财务期间信息_jp", "实体名称"),
             // entity.financialperiod._self
-            new TranslationSeedItem("entity.financialperiod._self", "zh-CN", "财务期间信息", "实体名称"),
+            new CultureLineSeedItem("entity.financialperiod._self", "zh-CN", "财务期间信息", "实体名称"),
             // entity.financialperiod._self
-            new TranslationSeedItem("entity.financialperiod._self", "zh-HK", "财务期间信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.financialperiod._self", "zh-HK", "财务期间信息_hk", "实体名称"),
 
             // entity.financialperiod.countrycode
-            new TranslationSeedItem("entity.financialperiod.countrycode", "en-US", "国家代码_us", "国家代码（字典 sys_country_code；DictValue=ISO alpha-2）"),
+            new CultureLineSeedItem("entity.financialperiod.countrycode", "en-US", "国家代码_us", "国家代码（字典 sys_country_code；DictValue=ISO alpha-2）"),
             // entity.financialperiod.countrycode
-            new TranslationSeedItem("entity.financialperiod.countrycode", "ja-JP", "国家代码_jp", "国家代码（字典 sys_country_code；DictValue=ISO alpha-2）"),
+            new CultureLineSeedItem("entity.financialperiod.countrycode", "ja-JP", "国家代码_jp", "国家代码（字典 sys_country_code；DictValue=ISO alpha-2）"),
             // entity.financialperiod.countrycode
-            new TranslationSeedItem("entity.financialperiod.countrycode", "zh-CN", "国家代码", "国家代码（字典 sys_country_code；DictValue=ISO alpha-2）"),
+            new CultureLineSeedItem("entity.financialperiod.countrycode", "zh-CN", "国家代码", "国家代码（字典 sys_country_code；DictValue=ISO alpha-2）"),
             // entity.financialperiod.countrycode
-            new TranslationSeedItem("entity.financialperiod.countrycode", "zh-HK", "国家代码_hk", "国家代码（字典 sys_country_code；DictValue=ISO alpha-2）"),
+            new CultureLineSeedItem("entity.financialperiod.countrycode", "zh-HK", "国家代码_hk", "国家代码（字典 sys_country_code；DictValue=ISO alpha-2）"),
 
             // entity.financialperiod.financialyearcode
-            new TranslationSeedItem("entity.financialperiod.financialyearcode", "en-US", "财务年度编码_us", "财务年度编码（如 FY2000、FY2027；日本/香港 FY2027=2026/4/1～2027/3/31；中国 FY2027=2027/1/1～2027/12/31）"),
+            new CultureLineSeedItem("entity.financialperiod.financialyearcode", "en-US", "财务年度编码_us", "财务年度编码（如 FY2000、FY2027；日本/香港 FY2027=2026/4/1～2027/3/31；中国 FY2027=2027/1/1～2027/12/31）"),
             // entity.financialperiod.financialyearcode
-            new TranslationSeedItem("entity.financialperiod.financialyearcode", "ja-JP", "财务年度编码_jp", "财务年度编码（如 FY2000、FY2027；日本/香港 FY2027=2026/4/1～2027/3/31；中国 FY2027=2027/1/1～2027/12/31）"),
+            new CultureLineSeedItem("entity.financialperiod.financialyearcode", "ja-JP", "财务年度编码_jp", "财务年度编码（如 FY2000、FY2027；日本/香港 FY2027=2026/4/1～2027/3/31；中国 FY2027=2027/1/1～2027/12/31）"),
             // entity.financialperiod.financialyearcode
-            new TranslationSeedItem("entity.financialperiod.financialyearcode", "zh-CN", "财务年度编码", "财务年度编码（如 FY2000、FY2027；日本/香港 FY2027=2026/4/1～2027/3/31；中国 FY2027=2027/1/1～2027/12/31）"),
+            new CultureLineSeedItem("entity.financialperiod.financialyearcode", "zh-CN", "财务年度编码", "财务年度编码（如 FY2000、FY2027；日本/香港 FY2027=2026/4/1～2027/3/31；中国 FY2027=2027/1/1～2027/12/31）"),
             // entity.financialperiod.financialyearcode
-            new TranslationSeedItem("entity.financialperiod.financialyearcode", "zh-HK", "财务年度编码_hk", "财务年度编码（如 FY2000、FY2027；日本/香港 FY2027=2026/4/1～2027/3/31；中国 FY2027=2027/1/1～2027/12/31）"),
+            new CultureLineSeedItem("entity.financialperiod.financialyearcode", "zh-HK", "财务年度编码_hk", "财务年度编码（如 FY2000、FY2027；日本/香港 FY2027=2026/4/1～2027/3/31；中国 FY2027=2027/1/1～2027/12/31）"),
 
             // entity.financialperiod.periodcode
-            new TranslationSeedItem("entity.financialperiod.periodcode", "en-US", "会计期间编码_us", "会计期间编码（YYYYMM，如 201101、202704）"),
+            new CultureLineSeedItem("entity.financialperiod.periodcode", "en-US", "会计期间_us", "会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）"),
             // entity.financialperiod.periodcode
-            new TranslationSeedItem("entity.financialperiod.periodcode", "ja-JP", "会计期间编码_jp", "会计期间编码（YYYYMM，如 201101、202704）"),
+            new CultureLineSeedItem("entity.financialperiod.periodcode", "ja-JP", "会计期间_jp", "会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）"),
             // entity.financialperiod.periodcode
-            new TranslationSeedItem("entity.financialperiod.periodcode", "zh-CN", "会计期间编码", "会计期间编码（YYYYMM，如 201101、202704）"),
+            new CultureLineSeedItem("entity.financialperiod.periodcode", "zh-CN", "会计期间", "会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）"),
             // entity.financialperiod.periodcode
-            new TranslationSeedItem("entity.financialperiod.periodcode", "zh-HK", "会计期间编码_hk", "会计期间编码（YYYYMM，如 201101、202704）"),
+            new CultureLineSeedItem("entity.financialperiod.periodcode", "zh-HK", "会计期间_hk", "会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）"),
 
             // entity.financialperiod.calendaryear
-            new TranslationSeedItem("entity.financialperiod.calendaryear", "en-US", "自然年_us", "自然年（日历年份）"),
+            new CultureLineSeedItem("entity.financialperiod.calendaryear", "en-US", "自然年_us", "自然年（日历年份）"),
             // entity.financialperiod.calendaryear
-            new TranslationSeedItem("entity.financialperiod.calendaryear", "ja-JP", "自然年_jp", "自然年（日历年份）"),
+            new CultureLineSeedItem("entity.financialperiod.calendaryear", "ja-JP", "自然年_jp", "自然年（日历年份）"),
             // entity.financialperiod.calendaryear
-            new TranslationSeedItem("entity.financialperiod.calendaryear", "zh-CN", "自然年", "自然年（日历年份）"),
+            new CultureLineSeedItem("entity.financialperiod.calendaryear", "zh-CN", "自然年", "自然年（日历年份）"),
             // entity.financialperiod.calendaryear
-            new TranslationSeedItem("entity.financialperiod.calendaryear", "zh-HK", "自然年_hk", "自然年（日历年份）"),
+            new CultureLineSeedItem("entity.financialperiod.calendaryear", "zh-HK", "自然年_hk", "自然年（日历年份）"),
 
             // entity.financialperiod.calendarmonth
-            new TranslationSeedItem("entity.financialperiod.calendarmonth", "en-US", "自然月_us", "自然月（1～12）"),
+            new CultureLineSeedItem("entity.financialperiod.calendarmonth", "en-US", "自然月_us", "自然月（1～12）"),
             // entity.financialperiod.calendarmonth
-            new TranslationSeedItem("entity.financialperiod.calendarmonth", "ja-JP", "自然月_jp", "自然月（1～12）"),
+            new CultureLineSeedItem("entity.financialperiod.calendarmonth", "ja-JP", "自然月_jp", "自然月（1～12）"),
             // entity.financialperiod.calendarmonth
-            new TranslationSeedItem("entity.financialperiod.calendarmonth", "zh-CN", "自然月", "自然月（1～12）"),
+            new CultureLineSeedItem("entity.financialperiod.calendarmonth", "zh-CN", "自然月", "自然月（1～12）"),
             // entity.financialperiod.calendarmonth
-            new TranslationSeedItem("entity.financialperiod.calendarmonth", "zh-HK", "自然月_hk", "自然月（1～12）"),
+            new CultureLineSeedItem("entity.financialperiod.calendarmonth", "zh-HK", "自然月_hk", "自然月（1～12）"),
 
             // entity.financialperiod.financialquartercode
-            new TranslationSeedItem("entity.financialperiod.financialquartercode", "en-US", "财季编码_us", "财季编码（随国家财年规则变化；日本/香港 Q1=4～6 月；中国 Q1=1～3 月；美国 Q1=10～12 月）"),
+            new CultureLineSeedItem("entity.financialperiod.financialquartercode", "en-US", "财季编码_us", "财季编码（随国家财年规则变化；日本/香港 Q1=4～6 月；中国 Q1=1～3 月；美国 Q1=10～12 月）"),
             // entity.financialperiod.financialquartercode
-            new TranslationSeedItem("entity.financialperiod.financialquartercode", "ja-JP", "财季编码_jp", "财季编码（随国家财年规则变化；日本/香港 Q1=4～6 月；中国 Q1=1～3 月；美国 Q1=10～12 月）"),
+            new CultureLineSeedItem("entity.financialperiod.financialquartercode", "ja-JP", "财季编码_jp", "财季编码（随国家财年规则变化；日本/香港 Q1=4～6 月；中国 Q1=1～3 月；美国 Q1=10～12 月）"),
             // entity.financialperiod.financialquartercode
-            new TranslationSeedItem("entity.financialperiod.financialquartercode", "zh-CN", "财季编码", "财季编码（随国家财年规则变化；日本/香港 Q1=4～6 月；中国 Q1=1～3 月；美国 Q1=10～12 月）"),
+            new CultureLineSeedItem("entity.financialperiod.financialquartercode", "zh-CN", "财季编码", "财季编码（随国家财年规则变化；日本/香港 Q1=4～6 月；中国 Q1=1～3 月；美国 Q1=10～12 月）"),
             // entity.financialperiod.financialquartercode
-            new TranslationSeedItem("entity.financialperiod.financialquartercode", "zh-HK", "财季编码_hk", "财季编码（随国家财年规则变化；日本/香港 Q1=4～6 月；中国 Q1=1～3 月；美国 Q1=10～12 月）"),
+            new CultureLineSeedItem("entity.financialperiod.financialquartercode", "zh-HK", "财季编码_hk", "财季编码（随国家财年规则变化；日本/香港 Q1=4～6 月；中国 Q1=1～3 月；美国 Q1=10～12 月）"),
 
             // entity.financialperiod.isbuiltin
-            new TranslationSeedItem("entity.financialperiod.isbuiltin", "en-US", "是否内置_us", "是否内置（字典 sys_yes_no；1=是，0=否）"),
+            new CultureLineSeedItem("entity.financialperiod.isbuiltin", "en-US", "是否内置_us", "是否内置（字典 sys_yes_no；1=是，0=否）"),
             // entity.financialperiod.isbuiltin
-            new TranslationSeedItem("entity.financialperiod.isbuiltin", "ja-JP", "是否内置_jp", "是否内置（字典 sys_yes_no；1=是，0=否）"),
+            new CultureLineSeedItem("entity.financialperiod.isbuiltin", "ja-JP", "是否内置_jp", "是否内置（字典 sys_yes_no；1=是，0=否）"),
             // entity.financialperiod.isbuiltin
-            new TranslationSeedItem("entity.financialperiod.isbuiltin", "zh-CN", "是否内置", "是否内置（字典 sys_yes_no；1=是，0=否）"),
+            new CultureLineSeedItem("entity.financialperiod.isbuiltin", "zh-CN", "是否内置", "是否内置（字典 sys_yes_no；1=是，0=否）"),
             // entity.financialperiod.isbuiltin
-            new TranslationSeedItem("entity.financialperiod.isbuiltin", "zh-HK", "是否内置_hk", "是否内置（字典 sys_yes_no；1=是，0=否）"),
+            new CultureLineSeedItem("entity.financialperiod.isbuiltin", "zh-HK", "是否内置_hk", "是否内置（字典 sys_yes_no；1=是，0=否）"),
         };
     }
 
     /// <summary>
-    /// 填充 TaktTranslation 全部业务字段（含租户基类字段）
+    /// 填充 TaktCultureLine 全部业务字段（含租户基类字段）
     /// </summary>
-    private static void ApplyTranslationFields(
-        TaktTranslation translation,
+    private static void ApplyCultureLineFields(
+        TaktCultureLine cultureLine,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        translation.TenantCode = tenantCode;
-        translation.CultureId = cultureId;
-        translation.CultureCode = item.CultureCode;
-        translation.I18nKey = item.I18nKey;
-        translation.TranslationText = item.TranslationText;
-        translation.ResourceGroup = "Financial";
-        translation.ResourceType = "frontend";
-        translation.ContextNote = item.ContextNote;
-        translation.ExtField = null;
-        translation.Remark = null;
-        translation.IsDeleted = 0;
-        translation.DeletedBy = null;
-        translation.DeletedAt = null;
+        cultureLine.TenantCode = tenantCode;
+        cultureLine.CultureHeaderId = cultureHeaderId;
+        cultureLine.CultureCode = item.CultureCode;
+        cultureLine.I18nKey = item.I18nKey;
+        cultureLine.CultureLineText = item.CultureLineText;
+        cultureLine.ResourceGroup = "Financial";
+        cultureLine.ResourceType = "frontend";
+        cultureLine.ContextNote = item.ContextNote;
+        cultureLine.ExtField = null;
+        cultureLine.Remark = null;
+        cultureLine.IsDeleted = 0;
+        cultureLine.DeletedBy = null;
+        cultureLine.DeletedAt = null;
     }
 
-    private static async Task<(TaktTranslation Translation, int InsertCount, int UpdateCount)> CreateOrUpdateTranslationAsync(
-        ITaktTenantSeedRepository<TaktTranslation> repository,
+    private static async Task<(TaktCultureLine CultureLine, int InsertCount, int UpdateCount)> CreateOrUpdateCultureLineAsync(
+        ITaktTenantSeedRepository<TaktCultureLine> repository,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        var translation = await repository.FirstAsync(t =>
+        var cultureLine = await repository.FirstAsync(t =>
             t.TenantCode == tenantCode &&
             t.I18nKey == item.I18nKey &&
             t.CultureCode == item.CultureCode);
 
-        if (translation == null)
+        if (cultureLine == null)
         {
-            translation = new TaktTranslation();
-            ApplyTranslationFields(translation, tenantCode, cultureId, item);
-            translation = await repository.CreateAsync(translation);
-            return (translation, 1, 0);
+            cultureLine = new TaktCultureLine();
+            ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+            cultureLine = await repository.CreateAsync(cultureLine);
+            return (cultureLine, 1, 0);
         }
 
-        ApplyTranslationFields(translation, tenantCode, cultureId, item);
-        await repository.UpdateAsync(translation);
-        return (translation, 0, 1);
+        ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+        await repository.UpdateAsync(cultureLine);
+        return (cultureLine, 0, 1);
     }
 
     /// <summary>
-    /// 翻译种子项（对应 TaktTranslation 全部可写字段，CultureId 由 SeedAsync 解析）
+    /// 翻译种子项（对应 TaktCultureLine 全部可写字段，CultureHeaderId 由 SeedAsync 解析）
     /// </summary>
-    private sealed record TranslationSeedItem(
+    private sealed record CultureLineSeedItem(
         string I18nKey,
         string CultureCode,
-        string TranslationText,
+        string CultureLineText,
         string? ContextNote);
 }

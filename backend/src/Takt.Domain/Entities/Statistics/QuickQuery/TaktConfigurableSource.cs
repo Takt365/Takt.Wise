@@ -52,7 +52,7 @@ public class TaktConfigurableSource : TaktCompanyEntityBase
     /// 排序号（回填）（多表 FROM 顺序）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
 
     // ========================================
     // 导航属性区域

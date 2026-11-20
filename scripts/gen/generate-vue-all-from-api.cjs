@@ -20,7 +20,7 @@ const SCRIPTS_DIR = SCRIPTS_GEN_DIR;
 const VUE_PIPELINE = [
   { script: 'generate-vue-crud-from-api.cjs', label: '单表 CRUD' },
   { script: 'generate-vue-tree-from-api.cjs', label: '树表 TREE' },
-  { script: 'generate-vue-master-detail-from-api.cjs', label: '主子表 Master-Detail' },
+  { script: 'generate-vue-header-line-from-api.cjs', label: '主子表 Header-Line' },
 ];
 
 /**
@@ -49,10 +49,10 @@ function printAllUsage() {
 按顺序执行三模板 Vue 生成（各脚本仅处理匹配模板，其余自动跳过）:
   1. generate-vue-crud-from-api.cjs     单表 CRUD
   2. generate-vue-tree-from-api.cjs     树表 TREE（仅 tree API，禁止 list 探测）
-  3. generate-vue-master-detail-from-api.cjs  主子表 Master-Detail
+  3. generate-vue-header-line-from-api.cjs  主子表 Header-Line
 
 参数:
-  --<实体名>            如 --Plant、--CostCenter、--DictType
+  --<实体名>            如 --Plant、--CostCenter、--DictHeader
   --view-path <路径>    覆盖 views 输出目录
   --dry-run             仅预览
 

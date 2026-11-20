@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Mps
 // 文件名称：TaktProductionTeamEquipmentService.cs
-// 创建时间：2026-08-22
+// 创建时间：2026-11-10
 // 创建人：Takt365(Cursor AI)
 // 功能描述：生产班组设备组应用服务实现
 // 
@@ -415,6 +415,7 @@ public class TaktProductionTeamEquipmentService : TaktServiceBase, ITaktProducti
                 || (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.TeamCode != null && x.TeamCode.Contains(keywords))
                 || (x.ProdEquipCode != null && x.ProdEquipCode.Contains(keywords))
+                || (x.PlacementLocation != null && x.PlacementLocation.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
             );
@@ -460,6 +461,12 @@ public class TaktProductionTeamEquipmentService : TaktServiceBase, ITaktProducti
         {
             var prodEquipCode = queryDto.ProdEquipCode;
             exp = exp.And(x => x.ProdEquipCode != null && x.ProdEquipCode.Contains(prodEquipCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlacementLocation))
+        {
+            var placementLocation = queryDto.PlacementLocation;
+            exp = exp.And(x => x.PlacementLocation != null && x.PlacementLocation.Contains(placementLocation));
         }
 
         if (queryDto?.EquipQuantity.HasValue == true)
@@ -541,6 +548,10 @@ public class TaktProductionTeamEquipmentService : TaktServiceBase, ITaktProducti
             return true;
         }
         if (!string.IsNullOrWhiteSpace(queryDto.ProdEquipCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PlacementLocation))
         {
             return true;
         }

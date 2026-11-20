@@ -69,7 +69,7 @@ public class TaktProductionDispatchDto : TaktCompanyDtoBase
     public string? ApsOperationName { get; set; }
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
@@ -121,7 +121,7 @@ public class TaktProductionDispatchQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -153,7 +153,7 @@ public class TaktProductionDispatchQueryDto : TaktPagedQuery
     public long? ApsOperationId { get; set; }
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
@@ -233,7 +233,7 @@ public class TaktProductionDispatchCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -268,7 +268,7 @@ public class TaktProductionDispatchCreateDto
     public long? ApsOperationId { get; set; }
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
@@ -373,7 +373,7 @@ public class TaktProductionDispatchTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -405,7 +405,7 @@ public class TaktProductionDispatchTemplateDto
     public long? ApsOperationId { get; set; }
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
@@ -462,7 +462,7 @@ public class TaktProductionDispatchImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -494,7 +494,7 @@ public class TaktProductionDispatchImportDto
     public long? ApsOperationId { get; set; }
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
@@ -584,7 +584,7 @@ public class TaktProductionDispatchExportDto
     public long? ApsOperationId { get; set; }
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 

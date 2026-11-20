@@ -135,10 +135,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('execId')">
+      <div v-show="isFieldVisible('sopExecHeaderId')">
       <a-form-item :label="t('entity.sopesdcheck.execid')">
         <a-input
-          v-model:value="advancedQueryForm.execId"
+          v-model:value="advancedQueryForm.sopExecHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopesdcheck.execid') })"
           show-count
           :maxlength="20"
@@ -146,10 +146,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('employeeId')">
+      <div v-show="isFieldVisible('employeeHeaderId')">
       <a-form-item :label="t('entity.sopesdcheck.employeeid')">
         <a-input
-          v-model:value="advancedQueryForm.employeeId"
+          v-model:value="advancedQueryForm.employeeHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopesdcheck.employeeid') })"
           show-count
           :maxlength="20"
@@ -333,7 +333,7 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import SopEsdCheckForm from './components/EsdCheckForm.vue'
 import { getSopEsdCheckList, getSopEsdCheckById, createSopEsdCheck, updateSopEsdCheck, deleteSopEsdCheckById, deleteSopEsdCheckBatch, getSopEsdCheckTemplate, importSopEsdCheck, exportSopEsdCheck } from '@/api/logistics/manufacturing/sop/esdCheck.api'
 import type { SopEsdCheck, SopEsdCheckQuery } from '@/types/logistics/manufacturing/sop/esdCheck.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -384,8 +384,8 @@ const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
   workstationId: '',
-  execId: '',
-  employeeId: '',
+  sopExecHeaderId: '',
+  employeeHeaderId: '',
   deviceCode: '',
   resistanceValue: undefined as number | undefined,
   isCompliant: undefined as number | undefined,
@@ -400,8 +400,8 @@ const advancedQueryForm = ref({
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
   { key: 'workstationId', label: t('entity.sopesdcheck.workstationid') },
-  { key: 'execId', label: t('entity.sopesdcheck.execid') },
-  { key: 'employeeId', label: t('entity.sopesdcheck.employeeid') },
+  { key: 'sopExecHeaderId', label: t('entity.sopesdcheck.execid') },
+  { key: 'employeeHeaderId', label: t('entity.sopesdcheck.employeeid') },
   { key: 'deviceCode', label: t('entity.sopesdcheck.devicecode') },
   { key: 'resistanceValue', label: t('entity.sopesdcheck.resistancevalue') },
   { key: 'isCompliant', label: t('entity.sopesdcheck.iscompliant') },
@@ -428,7 +428,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
@@ -453,8 +453,8 @@ function buildListQuery(overrides?: Partial<SopEsdCheckQuery>): SopEsdCheckQuery
     }
   }
   assignTrimmed('workstationId', form.workstationId)
-  assignTrimmed('execId', form.execId)
-  assignTrimmed('employeeId', form.employeeId)
+  assignTrimmed('sopExecHeaderId', form.sopExecHeaderId)
+  assignTrimmed('employeeHeaderId', form.employeeHeaderId)
   assignTrimmed('deviceCode', form.deviceCode)
   if (form.resistanceValue !== undefined && form.resistanceValue !== null) {
     query.resistanceValue = form.resistanceValue
@@ -476,7 +476,7 @@ function buildListQuery(overrides?: Partial<SopEsdCheckQuery>): SopEsdCheckQuery
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -503,21 +503,21 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.sopesdcheck.execid'),
-    dataIndex: 'execId',
-    key: 'execId',
+    dataIndex: 'sopExecHeaderId',
+    key: 'sopExecHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopEsdCheckField(record, 'execId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopEsdCheckField(record, 'sopExecHeaderId') ?? ''
   },
   {
     title: t('entity.sopesdcheck.employeeid'),
-    dataIndex: 'employeeId',
-    key: 'employeeId',
+    dataIndex: 'employeeHeaderId',
+    key: 'employeeHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopEsdCheckField(record, 'employeeId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopEsdCheckField(record, 'employeeHeaderId') ?? ''
   },
   {
     title: t('entity.sopesdcheck.devicecode'),
@@ -671,8 +671,8 @@ function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
   workstationId: '',
-  execId: '',
-  employeeId: '',
+  sopExecHeaderId: '',
+  employeeHeaderId: '',
   deviceCode: '',
   resistanceValue: undefined as number | undefined,
   isCompliant: undefined as number | undefined,
@@ -854,8 +854,8 @@ function handleAdvancedQuerySubmit() {
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
   workstationId: '',
-  execId: '',
-  employeeId: '',
+  sopExecHeaderId: '',
+  employeeHeaderId: '',
   deviceCode: '',
   resistanceValue: undefined as number | undefined,
   isCompliant: undefined as number | undefined,

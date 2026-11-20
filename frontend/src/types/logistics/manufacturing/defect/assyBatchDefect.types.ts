@@ -65,12 +65,12 @@ export interface AssyBatchDefect extends CompanyDtoBase {
   prodOrderQtyGroup?: string;
 
   /**
-   * 累计生实实绩（汇总 TaktAssyDefect.ProdActualQty）
+   * 累计生实实绩（汇总 TaktAssyDefectHeader.ProdActualQty）
    */
   prodActualQty?: number;
 
   /**
-   * 累计无不良数量（汇总 TaktAssyDefect.GoodQuantity）
+   * 累计无不良数量（汇总 TaktAssyDefectHeader.GoodQuantity）
    */
   goodQuantity?: number;
 
@@ -178,12 +178,12 @@ export interface AssyBatchDefectExport {
   prodOrderQtyGroup?: string;
 
   /**
-   * 累计生实实绩（汇总 TaktAssyDefect.ProdActualQty）
+   * 累计生实实绩（汇总 TaktAssyDefectHeader.ProdActualQty）
    */
   prodActualQty: number;
 
   /**
-   * 累计无不良数量（汇总 TaktAssyDefect.GoodQuantity）
+   * 累计无不良数量（汇总 TaktAssyDefectHeader.GoodQuantity）
    */
   goodQuantity: number;
 

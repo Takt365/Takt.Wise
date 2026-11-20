@@ -109,10 +109,10 @@ public class TaktLocalizationService : ITaktLocalizationService
 
         if (CanUseDatabaseLocalization())
         {
-            var translation = GetFromDatabase(key, targetCulture);
-            if (!string.IsNullOrEmpty(translation))
+            var cultureLine = GetFromDatabase(key, targetCulture);
+            if (!string.IsNullOrEmpty(cultureLine))
             {
-                return args.Length > 0 ? string.Format(translation, args) : translation;
+                return args.Length > 0 ? string.Format(cultureLine, args) : cultureLine;
             }
 
             var resxFallback = GetFromResx(key, targetCulture);
@@ -121,7 +121,7 @@ public class TaktLocalizationService : ITaktLocalizationService
                 return args.Length > 0 ? string.Format(resxFallback, args) : resxFallback;
             }
 
-            TaktLogger.Warning("翻译键未找到：{Key}，语言：{Culture}", key, targetCulture);
+            TaktLogger.Warning("翻译键未找到：{Key}，语言：{CultureHeader}", key, targetCulture);
             return key;
         }
 
@@ -130,7 +130,7 @@ public class TaktLocalizationService : ITaktLocalizationService
 
         if (localizedString.ResourceNotFound)
         {
-            TaktLogger.Warning("翻译键未找到：{Key}，语言：{Culture}", key, targetCulture);
+            TaktLogger.Warning("翻译键未找到：{Key}，语言：{CultureHeader}", key, targetCulture);
             return key;
         }
 
@@ -215,7 +215,7 @@ public class TaktLocalizationService : ITaktLocalizationService
     }
 
     /// <summary>
-    /// 从数据库获取翻译（按完整 BCP47 CultureCode 与有效 CultureId 匹配）
+    /// 从数据库获取翻译（按完整 BCP47 CultureCode 与有效 CultureHeaderId 匹配）
     /// </summary>
     /// <param name="key">国际化键</param>
     /// <param name="culture">语言代码</param>
@@ -226,14 +226,14 @@ public class TaktLocalizationService : ITaktLocalizationService
         {
             var cultureCode = string.IsNullOrWhiteSpace(culture) ? _options.DefaultCulture : culture.Trim();
 
-            var translation = _dbContext!.Db.Queryable<Takt.Domain.Entities.Foundation.TaktTranslation>()
+            var cultureLine = _dbContext!.Db.Queryable<Takt.Domain.Entities.Foundation.TaktCultureLine>()
                 .Where(x => x.I18nKey == key
                     && x.CultureCode == cultureCode
-                    && x.CultureId > 0)
-                .Select(x => x.TranslationText)
+                    && x.CultureHeaderId > 0)
+                .Select(x => x.CultureLineText)
                 .First();
 
-            return translation;
+            return cultureLine;
         }
         catch (Exception ex)
         {

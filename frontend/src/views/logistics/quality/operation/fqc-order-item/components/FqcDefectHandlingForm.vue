@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/operation/fqc-order-item/components -->
 <!-- 文件名称：FqcDefectHandlingForm.vue -->
-<!-- 功能描述：FQC出货检验单明细实体子表 fqcDefectHandling 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：FQC出货检验单明细实体子表 fqcDefectHandling 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -33,11 +33,8 @@
               >
                 <a-input
                   v-model:value="formState.fqcDefectHandlingCode"
-                  :placeholder="pi.ph('fqcDefectHandlingCode')"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
-                  :disabled="!!formData?.fqcDefectHandlingId"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -332,10 +329,11 @@
 
 <script setup lang="ts">
 /**
- * FQC出货检验单明细实体子表 fqcDefectHandling 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * FQC出货检验单明细实体子表 fqcDefectHandling 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/quality/operation/fqc-order-item/components
  */
 import { useI18n } from 'vue-i18n'
+import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useFqcDefectHandlingI18n } from '../composables/useFqcDefectHandlingI18n'
 
@@ -343,7 +341,7 @@ import { useFqcDefectHandlingI18n } from '../composables/useFqcDefectHandlingI18
 const pi = useFqcDefectHandlingI18n()
 
 import type { FqcDefectHandlingCreate } from '@/types/logistics/quality/operation/fqcDefectHandling.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -373,7 +371,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   defectType: 0,
   handlingMethod: 0,
@@ -381,17 +379,27 @@ const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   verifyStatus: 0
 }
 
-/** 写入表单默认值（新增 / resetFields / 弹窗再次打开时） */
+/** 写入表单默认值（新增 / resetFields / 弹窗再次打开时）；FQC 不良处理编码规则 LG-QLT-FQC-DEF（前缀 23 + 8 位） */
 function applyFormDefaults(target: Record<string, unknown>) {
   Object.assign(target, FORM_FIELD_DEFAULTS)
+  target.numberingRuleCode = 'LG-QLT-FQC-DEF'
 }
 
+/** 是否编辑态 */
+const isEditMode = computed(() => !!props.formData?.fqcDefectHandlingId)
+
+useTaktFormNumbering({
+  formState,
+  isEdit: isEditMode,
+  businessCodeField: 'fqcDefectHandlingCode',
+})
+
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 fqcDefectHandlingId 才视为编辑） */
@@ -545,7 +553,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 fqcOrderItemId） */
+/** 映射为 Create/Update DTO（含主表外键 fqcOrderLineId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
@@ -577,7 +585,7 @@ function getValues(): Record<string, any> {
     payload.isObsolete = typeof rawisObsolete === 'number' ? rawisObsolete : Number(rawisObsolete)
   }
   if ('sortOrder' in payload) delete payload.sortOrder
-  payload.fqcOrderItemId = props.masterId
+  payload.fqcOrderLineId = props.masterId
   return payload
 }
 

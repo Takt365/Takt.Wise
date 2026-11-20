@@ -67,13 +67,13 @@ public class TaktTrackingLog : TaktCompanyEntityBase
     /// 长任务阻塞时长（毫秒）
     /// </summary>
     [SugarColumn(ColumnName = "duration_ms", ColumnDescription = "阻塞时长毫秒", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int DurationMs { get; set; }
+    public int DurationMs { get; set; } = 0;
 
     /// <summary>
     /// PerformanceEntry.startTime（毫秒，相对页面导航起点）
     /// </summary>
     [SugarColumn(ColumnName = "performance_start_ms", ColumnDescription = "Performance开始毫秒", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = false, DefaultValue = "0")]
-    public decimal PerformanceStartMs { get; set; }
+    public decimal PerformanceStartMs { get; set; } = 0m;
 
     /// <summary>
     /// PerformanceEntry.name

@@ -52,7 +52,7 @@ public class TaktFlowAddSign : TaktCompanyEntityBase
     /// 完成后是否回到加签节点（字典 sys_yes_no；0=否 1=是）
     /// </summary>
     [SugarColumn(ColumnName = "return_to_sign_node", ColumnDescription = "回到加签节点", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int ReturnToSignNode { get; set; }
+    public int ReturnToSignNode { get; set; } = 0;
     /// <summary>
     /// 加签原因
     /// </summary>
@@ -62,7 +62,7 @@ public class TaktFlowAddSign : TaktCompanyEntityBase
     /// 是否已处理（字典 sys_yes_no；0=否 1=是）
     /// </summary>
     [SugarColumn(ColumnName = "is_handled", ColumnDescription = "是否已处理", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int IsHandled { get; set; }
+    public int IsHandled { get; set; } = 0;
     // ========================================
     // 导航属性区域
     // ========================================

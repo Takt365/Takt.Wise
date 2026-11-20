@@ -58,22 +58,22 @@ public class TaktSalaryItem : TaktCompanyEntityBase
     /// 默认金额（元）
     /// </summary>
     [SugarColumn(ColumnName = "default_amount", ColumnDescription = "默认金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal DefaultAmount { get; set; }
+    public decimal DefaultAmount { get; set; } = 0m;
     /// <summary>
     /// 默认比例（%，0~100）
     /// </summary>
     [SugarColumn(ColumnName = "default_rate", ColumnDescription = "默认比例", ColumnDataType = "decimal", Length = 8, DecimalDigits = 4, IsNullable = false, DefaultValue = "0")]
-    public decimal DefaultRate { get; set; }
+    public decimal DefaultRate { get; set; } = 0m;
     /// <summary>
     /// 默认行权/授予价格（元；item_type=5 股权激励时使用）
     /// </summary>
     [SugarColumn(ColumnName = "strike_price", ColumnDescription = "默认行权价格", ColumnDataType = "decimal", Length = 18, DecimalDigits = 4, IsNullable = false, DefaultValue = "0")]
-    public decimal StrikePrice { get; set; }
+    public decimal StrikePrice { get; set; } = 0m;
     /// <summary>
     /// 默认归属年限（年；item_type=5 股权激励时使用）
     /// </summary>
     [SugarColumn(ColumnName = "vesting_years", ColumnDescription = "默认归属年限", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int VestingYears { get; set; }
+    public int VestingYears { get; set; } = 0;
     /// <summary>
     /// 是否扣款项（字典 sys_yes_no；0=否 1=是）
     /// </summary>
@@ -98,7 +98,7 @@ public class TaktSalaryItem : TaktCompanyEntityBase
     /// 排序号（回填）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
     /// <summary>
     /// 状态（字典 sys_normal_disable；0=禁用 1=启用 2=锁定）
     /// </summary>

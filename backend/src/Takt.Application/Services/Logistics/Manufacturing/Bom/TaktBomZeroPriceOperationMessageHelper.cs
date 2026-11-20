@@ -93,7 +93,7 @@ public static class TaktBomZeroPriceOperationMessageHelper
     public static string BuildAverageSuccess(TaktBomCalculateAverageResultDto result)
     {
         ArgumentNullException.ThrowIfNull(result);
-        return $"{result.CostingPeriod} 计算平均成本完成：扫描 {result.ScannedRowCount}，正成本行 {result.PositiveProductCostRowCount}，机种更新 {result.ModelCodeUpdatedCount}，类型更新 {result.MaterialTypeUpdatedCount}，平均更新 {result.AverageUpdatedCount}，分组 {result.ModelGroupCount}（有成本 {result.GroupsWithProductCostCount}，无成本 {result.GroupsWithoutProductCostCount}）";
+        return $"{result.PeriodCode} 计算平均成本完成：扫描 {result.ScannedRowCount}，正成本行 {result.PositiveProductCostRowCount}，机种更新 {result.ModelCodeUpdatedCount}，类型更新 {result.MaterialTypeUpdatedCount}，平均更新 {result.AverageUpdatedCount}，分组 {result.ModelGroupCount}（有成本 {result.GroupsWithProductCostCount}，无成本 {result.GroupsWithoutProductCostCount}）";
     }
 
     /// <summary>
@@ -101,7 +101,7 @@ public static class TaktBomZeroPriceOperationMessageHelper
     /// </summary>
     /// <param name="result">结果</param>
     /// <returns>正文</returns>
-    public static string BuildPurchaseConditionBackfillSuccess(TaktBomCalculatePurchaseConditionBackfillResultDto result)
+    public static string BuildPurchaseConditionHeaderBackfillSuccess(TaktBomCalculatePurchaseConditionHeaderBackfillResultDto result)
     {
         ArgumentNullException.ThrowIfNull(result);
         return $"{result.ProcessedMonth} 回填采购价完成：扫描 {result.ScannedRowCount} 行，更新 {result.UpdatedRowCount}，无价格 {result.SkippedNoPriceCount}，未变化 {result.UnchangedRowCount}";
@@ -116,6 +116,17 @@ public static class TaktBomZeroPriceOperationMessageHelper
     {
         ArgumentNullException.ThrowIfNull(result);
         return $"{result.ProcessedMonth} 最近采购成本完成：扫描 {result.ScannedRowCount}，刷新 {result.RefreshedGroupCount} 组，跳过 {result.SkippedGroupCount} 组";
+    }
+
+    /// <summary>
+    /// 标准成本完成
+    /// </summary>
+    /// <param name="result">结果</param>
+    /// <returns>正文</returns>
+    public static string BuildStandardCostSuccess(TaktBomCalculateCostResultDto result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        return $"{result.ProcessedMonth} 标准成本完成：扫描 {result.ScannedRowCount}，刷新 {result.RefreshedGroupCount} 组，跳过 {result.SkippedGroupCount} 组";
     }
 
     /// <summary>
@@ -137,6 +148,17 @@ public static class TaktBomZeroPriceOperationMessageHelper
                 ? "批量回填替代价格完成"
                 : "回填移动价格完成";
         return $"{result.ProcessedMonth} {head}：组件 {result.ComponentProcessedCount}，扫描 {result.ScannedRowCount}，更新 {result.UpdatedRowCount}，未变化 {result.UnchangedRowCount}，无建议价 {result.SkippedNoPriceCount}，产品月成本 {result.ProductMonthlyCostUpdatedCount}，机种月成本 {result.ModelMonthlyAverageUpdatedCount}";
+    }
+
+    /// <summary>
+    /// 标准价格回填完成
+    /// </summary>
+    /// <param name="result">结果</param>
+    /// <returns>正文</returns>
+    public static string BuildStandardPriceBackfillSuccess(TaktBomMaterialZeroPriceStandardBackfillResultDto result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        return $"{result.ProcessedMonth} 回填标准价格完成：扫描 {result.ScannedRowCount}，更新 {result.UpdatedRowCount}，未变化 {result.UnchangedRowCount}，无标准价 {result.SkippedNoPriceCount}";
     }
 
     /// <summary>

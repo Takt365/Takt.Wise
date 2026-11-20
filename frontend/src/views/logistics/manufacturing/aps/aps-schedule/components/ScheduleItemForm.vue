@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/aps/aps-schedule/components -->
 <!-- 文件名称：ScheduleItemForm.vue -->
-<!-- 功能描述：APS排程主表子表 apsScheduleItem 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：APS排程主表子表 apsScheduleLine 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -36,17 +36,17 @@
 
 <script setup lang="ts">
 /**
- * APS排程主表子表 apsScheduleItem 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * APS排程主表子表 apsScheduleLine 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/aps/aps-schedule/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useApsScheduleItemI18n } from '../composables/useScheduleItemI18n'
+import { useApsScheduleLineI18n } from '../composables/useScheduleItemI18n'
 
 /** 实体字段 i18n */
-const pi = useApsScheduleItemI18n()
+const pi = useApsScheduleLineI18n()
 
-import type { ApsScheduleItemCreate } from '@/types/logistics/manufacturing/aps/scheduleItem.types'
+import type { ApsScheduleLineCreate } from '@/types/logistics/manufacturing/aps/scheduleItem.types'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -59,7 +59,7 @@ const formFields = []
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<ApsScheduleItemCreate & { apsScheduleItemId?: string }> | null
+  formData?: Partial<ApsScheduleLineCreate & { apsScheduleLineId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
   /** 主表选中行 Id（Create/Update 提交时写入外键） */
@@ -84,11 +84,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 apsScheduleItemId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 apsScheduleLineId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.apsScheduleItemId) {
+    if (val?.apsScheduleLineId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -117,25 +117,25 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 apsScheduleId） */
+/** 映射为 Create/Update DTO（含主表外键 apsScheduleHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('sortOrder' in payload) delete payload.sortOrder
 
-  if (props.formData?.apsScheduleItemId) {
-    payload.apsScheduleItemId = props.formData.apsScheduleItemId
+  if (props.formData?.apsScheduleLineId) {
+    payload.apsScheduleLineId = props.formData.apsScheduleLineId
   }
-  payload.apsScheduleId = props.masterId
+  payload.apsScheduleHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {
     const masterCode = masterRow.apsScheduleCode ?? masterRow.ApsScheduleCode
-    const masterName = masterRow.apsScheduleName ?? masterRow.ApsScheduleName
+    const masterName = masterRow.apsScheduleHeaderName ?? masterRow.ApsScheduleHeaderName
     if (masterCode != null && masterCode !== '' && !payload.apsScheduleCode) {
       payload.apsScheduleCode = masterCode
     }
-    if (masterName != null && masterName !== '' && !payload.apsScheduleName) {
-      payload.apsScheduleName = masterName
+    if (masterName != null && masterName !== '' && !payload.apsScheduleHeaderName) {
+      payload.apsScheduleHeaderName = masterName
     }
     const masterPlant = masterRow.plantCode ?? masterRow.PlantCode
     if (masterPlant != null && masterPlant !== '' && !payload.plantCode) {

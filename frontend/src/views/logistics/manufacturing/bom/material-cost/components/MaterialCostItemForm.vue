@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/bom/material-cost/components -->
 <!-- 文件名称：MaterialCostItemForm.vue -->
-<!-- 功能描述：BOM 物料成本主表子表 bomMaterialCostItem 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：BOM 物料成本主表子表 bomMaterialCostLine 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -35,18 +35,18 @@
 
 <script setup lang="ts">
 /**
- * BOM 物料成本主表子表 bomMaterialCostItem 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * BOM 物料成本主表子表 bomMaterialCostLine 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/bom/material-cost/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useBomMaterialCostItemI18n } from '../composables/useMaterialCostItemI18n'
+import { useBomMaterialCostLineI18n } from '../composables/useMaterialCostItemI18n'
 
 /** 实体字段 i18n */
-const pi = useBomMaterialCostItemI18n()
+const pi = useBomMaterialCostLineI18n()
 
-import type { BomMaterialCostItemCreate } from '@/types/logistics/manufacturing/bom/materialCostItem.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import type { BomMaterialCostLineCreate } from '@/types/logistics/manufacturing/bom/materialCostItem.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -55,11 +55,11 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["plantCode","bomLevel","bomItemCode","productCode","lineNumber","productDescription","componentCode","componentDescription","componentQuantity","batchIndicator","productionRelated","purchaseType","specialProcurementType","profitCenterCode","movingAveragePrice","movingPriceUnit","movingPriceCurrencyCode","purchaseOrganization","purchaseGroup","supplierCode","netPurchasePrice","purchasePriceUnit","purchaseCurrencyCode","costingDate"]
+const formFields = ["plantCode","bomLevel","bomItemCode","productCode","lineNumber","productDescription","componentCode","componentDescription","componentQuantity","batchIndicator","productionRelated","purchaseType","specialProcurementType","profitCenterCode","movingAveragePrice","movingPriceUnit","movingPriceCurrencyCode","standardPrice","standardPriceUnit","standardCurrencyCode","purchaseOrganization","supplierCode","purchaseGroup","netPurchasePrice","purchasePriceUnit","purchaseCurrencyCode","periodCode","costingDate"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<BomMaterialCostItemCreate & { bomMaterialCostItemId?: string }> | null
+  formData?: Partial<BomMaterialCostLineCreate & { bomMaterialCostLineId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -73,10 +73,13 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   lineNumber: 10,
   movingPriceCurrencyCode: "CNY",
+  standardPrice: 0,
+  standardPriceUnit: 1,
+  standardCurrencyCode: "CNY",
   purchaseCurrencyCode: "CNY"
 }
 
@@ -105,25 +108,25 @@ function applyScopeDefaults(target: Record<string, unknown>, force = false) {
 watch(
   () => tenantStore.currentCompanyRelatedPlant,
   () => {
-    if (!props.formData?.bomMaterialCostItemId) {
+    if (!props.formData?.bomMaterialCostLineId) {
       applyScopeDefaults(formState, true)
     }
   },
 )
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 bomMaterialCostItemId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 bomMaterialCostLineId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.bomMaterialCostItemId) {
+    if (val?.bomMaterialCostLineId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -266,6 +269,39 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
+  standardPrice: [{
+    validator: async (_rule, value) => {
+      if (value === undefined || value === null || value === '') {
+        return Promise.reject(pi.ph('standardPrice'))
+      }
+      const num = typeof value === 'number' ? value : Number(value)
+      if (!Number.isFinite(num)) {
+        return Promise.reject(pi.ph('standardPrice'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change'
+  }],
+  standardPriceUnit: [{
+    validator: async (_rule, value) => {
+      if (value === undefined || value === null || value === '') {
+        return Promise.reject(pi.ph('standardPriceUnit'))
+      }
+      const num = typeof value === 'number' ? value : Number(value)
+      if (!Number.isFinite(num)) {
+        return Promise.reject(pi.ph('standardPriceUnit'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change'
+  }],
+  standardCurrencyCode: [
+    {
+      required: true,
+      message: pi.ph('standardCurrencyCode'),
+      trigger: 'change'
+    }
+  ],
   purchaseOrganization: [
     {
       required: true,
@@ -338,6 +374,10 @@ async function validate() {
 /** 映射为 Create/Update DTO（无汇总表外键；由明细业务键再 Sync 汇总） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
+  const costingDateText = payload.costingDate != null ? String(payload.costingDate) : ''
+  if (costingDateText.length >= 7) {
+    payload.periodCode = costingDateText.slice(0, 7)
+  }
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
     payload.lineNumber = typeof rawlineNumber === 'number' ? rawlineNumber : Number(rawlineNumber)
@@ -354,6 +394,14 @@ function getValues(): Record<string, any> {
     const rawmovingPriceUnit = payload.movingPriceUnit
     payload.movingPriceUnit = typeof rawmovingPriceUnit === 'number' ? rawmovingPriceUnit : Number(rawmovingPriceUnit)
   }
+  if ('standardPrice' in payload) {
+    const rawstandardPrice = payload.standardPrice
+    payload.standardPrice = typeof rawstandardPrice === 'number' ? rawstandardPrice : Number(rawstandardPrice)
+  }
+  if ('standardPriceUnit' in payload) {
+    const rawstandardPriceUnit = payload.standardPriceUnit
+    payload.standardPriceUnit = typeof rawstandardPriceUnit === 'number' ? rawstandardPriceUnit : Number(rawstandardPriceUnit)
+  }
   if ('netPurchasePrice' in payload) {
     const rawnetPurchasePrice = payload.netPurchasePrice
     payload.netPurchasePrice = typeof rawnetPurchasePrice === 'number' ? rawnetPurchasePrice : Number(rawnetPurchasePrice)
@@ -363,7 +411,7 @@ function getValues(): Record<string, any> {
     payload.purchasePriceUnit = typeof rawpurchasePriceUnit === 'number' ? rawpurchasePriceUnit : Number(rawpurchasePriceUnit)
   }
   if ('sortOrder' in payload) delete payload.sortOrder
-  if ('bomMaterialCostId' in payload) delete payload.bomMaterialCostId
+  if ('bomMaterialCostHeaderId' in payload) delete payload.bomMaterialCostHeaderId
   return payload
 }
 
@@ -374,7 +422,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.bomMaterialCostItemId)
+  applyScopeDefaults(formState, !props.formData?.bomMaterialCostLineId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

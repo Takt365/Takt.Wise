@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/sales/customer -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt客户信息实体 <para>业务唯一键：TenantCode+CompanyCode+SalesOrganization+CustomerCode管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：客户信息实体 <para>业务唯一键：TenantCode+CompanyCode+SalesOrganization+CustomerCode管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -131,13 +131,13 @@
         <template v-else-if="column.key === 'paymentTerms'">
           <TaktDictTag
             :value="getCustomerDictValue(record, 'paymentTerms')"
-            dict-type="accounting_financial_payment_terms_param"
+            dict-type="accounting_payment_terms"
           />
         </template>
         <template v-else-if="column.key === 'paymentMethod'">
           <TaktDictTag
             :value="getCustomerDictValue(record, 'paymentMethod')"
-            dict-type="accounting_financial_payment_method"
+            dict-type="accounting_payment_method"
           />
         </template>
         <template v-else-if="column.key === 'currencyCode'">
@@ -173,13 +173,13 @@
         <template v-else-if="column.key === 'creditLevel'">
           <TaktDictTag
             :value="getCustomerDictValue(record, 'creditLevel')"
-            dict-type="logistics_sales_credit_rating"
+            dict-type="logistics_credit_rating"
           />
         </template>
         <template v-else-if="column.key === 'customerLevel'">
           <TaktDictTag
             :value="getCustomerDictValue(record, 'customerLevel')"
-            dict-type="logistics_sales_customer_level"
+            dict-type="logistics_customer_level"
           />
         </template>
       </template>
@@ -623,8 +623,8 @@
       <a-form-item :label="pi.queryLabel('paymentTerms')">
         <TaktSelect
           v-model:value="advancedQueryForm.paymentTerms"
-          dict-type="accounting_financial_payment_terms_param"
-          :placeholder="pi.queryPh('paymentTerms', 'select')"
+          dict-type="accounting_payment_terms"
+                  :placeholder="pi.queryPh('paymentTerms', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -633,8 +633,8 @@
       <a-form-item :label="pi.queryLabel('paymentMethod')">
         <TaktSelect
           v-model:value="advancedQueryForm.paymentMethod"
-          dict-type="accounting_financial_payment_method"
-          :placeholder="pi.queryPh('paymentMethod', 'select')"
+          dict-type="accounting_payment_method"
+                  :placeholder="pi.queryPh('paymentMethod', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -788,7 +788,7 @@
       <a-form-item :label="pi.queryLabel('creditLevel')">
         <TaktSelect
           v-model:value="advancedQueryForm.creditLevel"
-          dict-type="logistics_sales_credit_rating"
+          dict-type="logistics_credit_rating"
           :placeholder="pi.queryPh('creditLevel', 'select')"
           allow-clear
         />
@@ -798,7 +798,7 @@
       <a-form-item :label="pi.queryLabel('customerLevel')">
         <TaktSelect
           v-model:value="advancedQueryForm.customerLevel"
-          dict-type="logistics_sales_customer_level"
+          dict-type="logistics_customer_level"
           :placeholder="pi.queryPh('customerLevel', 'select')"
           allow-clear
         />
@@ -931,7 +931,7 @@ import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth
 import CustomerForm from './components/CustomerForm.vue'
 import { getCustomerList, getCustomerById, createCustomer, updateCustomer, deleteCustomerById, deleteCustomerBatch, getCustomerTemplate, importCustomer, exportCustomer, updateCustomerStatus } from '@/api/logistics/sales/customer.api'
 import type { Customer, CustomerQuery } from '@/types/logistics/sales/customer.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -1044,7 +1044,7 @@ function createEmptyAdvancedQueryForm() {
     ...form,
     customerTitle: undefined as number | undefined,
     customerCategory: undefined as number | undefined,
-    paymentMethod: undefined as number | undefined,
+    paymentMethod: undefined as string | undefined,
     creditLevel: undefined as number | undefined,
     customerLevel: undefined as number | undefined,
     customerStatus: undefined as number | undefined,  }
@@ -1085,7 +1085,7 @@ function applyListPeriod(query: object): void {
 }
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 
 /**
@@ -1137,7 +1137,7 @@ function buildListQuery(overrides?: Partial<CustomerQuery>): CustomerQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 

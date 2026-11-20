@@ -41,7 +41,7 @@ description: >-
 | Vue 虚拟列表/主键 string/递归 | `07-overflow-vue.mdc` | `07-overflow-vue` |
 | 前后端联调溢出 | `08-overflow-fullstack.mdc` | `08-overflow-fullstack` |
 | 审批流 / FlowEngine / 设计器 | `09-workflow.mdc` | `09-workflow` |
-| 主子表 OneToMany | `10-master-detail.mdc` | `10-master-detail`（先 `12-crud`） |
+| 主子表 Header-Line | `10-header-line.mdc` | `10-header-line`（先 `12-crud`；一对一 Header/Line；一对多 Header/业务子表） |
 | 树表 ParentId 懒加载 | `11-tree-table.mdc` | `11-tree-table`（先 `12-crud`） |
 | 任意列表 CRUD | `12-crud.mdc` | `12-crud` |
 | `index.vue` 列表壳 | `13-vue-view.mdc` | `13-vue-view` |

@@ -74,7 +74,7 @@ export interface EcPc extends CompanyDtoBase {
   ecNewMaterialCodeGroup?: string;
 
   /**
-   * 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料；冗余：来自 TaktEcDetail.DiscontinuedStatus）
+   * 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料；冗余：来自 TaktEcDetail.DiscontinuedStatus）
    */
   discontinuedStatus: string;
   /**
@@ -151,7 +151,7 @@ export interface EcPcQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -196,7 +196,7 @@ export interface EcPcQuery extends TaktPagedQuery {
   ecNewMaterialCodeGroup?: string;
 
   /**
-   * 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料；冗余：来自 TaktEcDetail.DiscontinuedStatus）
+   * 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料；冗余：来自 TaktEcDetail.DiscontinuedStatus）
    */
   discontinuedStatus?: string;
   /**
@@ -285,7 +285,7 @@ export interface EcPcCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -335,7 +335,7 @@ export interface EcPcCreate {
   ecNewMaterialCodeGroup?: string;
 
   /**
-   * 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料；冗余：来自 TaktEcDetail.DiscontinuedStatus）
+   * 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料；冗余：来自 TaktEcDetail.DiscontinuedStatus）
    */
   discontinuedStatus: string;
   /**
@@ -418,7 +418,7 @@ export interface EcPcDiscontinuedStatus {
    */
   ecPcId: string;
   /**
-   * 根物料停产状态（字典 logistics_materials_material_discontinued_status；Z0=在产；停产按钮默认 ZQ）
+   * 根物料停产状态（字典 logistics_discontinued_status；Z0=在产；停产按钮默认 ZQ）
    */
   discontinuedStatus: string;
   /**
@@ -464,7 +464,7 @@ export interface EcPcTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -509,7 +509,7 @@ export interface EcPcTemplate {
   ecNewMaterialCodeGroup?: string;
 
   /**
-   * 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料；冗余：来自 TaktEcDetail.DiscontinuedStatus）
+   * 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料；冗余：来自 TaktEcDetail.DiscontinuedStatus）
    */
   discontinuedStatus?: string;
   /**
@@ -583,7 +583,7 @@ export interface EcPcImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -628,7 +628,7 @@ export interface EcPcImport {
   ecNewMaterialCodeGroup?: string;
 
   /**
-   * 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料；冗余：来自 TaktEcDetail.DiscontinuedStatus）
+   * 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料；冗余：来自 TaktEcDetail.DiscontinuedStatus）
    */
   discontinuedStatus?: string;
   /**
@@ -707,7 +707,7 @@ export interface EcPcExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -747,7 +747,7 @@ export interface EcPcExport {
   ecNewMaterialCodeGroup?: string;
 
   /**
-   * 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料；冗余：来自 TaktEcDetail.DiscontinuedStatus）
+   * 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料；冗余：来自 TaktEcDetail.DiscontinuedStatus）
    */
   discontinuedStatus: string;
   /**

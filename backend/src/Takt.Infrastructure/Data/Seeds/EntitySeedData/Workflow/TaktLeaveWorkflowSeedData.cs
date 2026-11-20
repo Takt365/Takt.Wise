@@ -74,7 +74,7 @@ public class TaktLeaveWorkflowSeedData : ITaktSeedDataCoordinator
         var configuredCompanyCodes = database.CompanyCodes;
         var companyRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCompany>>();
         var userRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktUser>>();
-        var employeeRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktEmployee>>();
+        var employeeRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktEmployeeHeader>>();
         var deptRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktDept>>();
         var formRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktFlowForm>>();
         var schemeRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktFlowScheme>>();
@@ -340,7 +340,7 @@ public class TaktLeaveWorkflowSeedData : ITaktSeedDataCoordinator
     /// 构建流程实例表单 JSON（与 leave_form 字段一致）
     /// </summary>
     private static string BuildFrmData(
-        TaktEmployee employee,
+        TaktEmployeeHeader employee,
         TaktDept? dept,
         string leaveType,
         DateTime startDate,
@@ -349,7 +349,7 @@ public class TaktLeaveWorkflowSeedData : ITaktSeedDataCoordinator
     {
         var payload = new
         {
-            employeeId = employee.Id.ToString(),
+            employeeHeaderId = employee.Id.ToString(),
             employeeName = employee.EmployeeName,
             deptId = dept?.Id.ToString(),
             deptName = dept?.DeptName1,
@@ -368,9 +368,9 @@ public class TaktLeaveWorkflowSeedData : ITaktSeedDataCoordinator
     {
         var rules = new object[]
         {
-            new { field = "employeeId", title = "员工ID", type = "input", props = new { disabled = true } },
+            new { field = "employeeHeaderId", title = "员工ID", type = "input", props = new { disabled = true } },
             new { field = "employeeName", title = "员工姓名", type = "input", props = new { disabled = true } },
-            new { field = "leaveType", title = "请假类型", type = "select", props = new { dictType = "sys_leave_type" } },
+            new { field = "leaveType", title = "请假类型", type = "select", props = new { dictHeader = "sys_leave_type" } },
             new { field = "startDate", title = "开始日期", type = "datePicker", props = new { valueFormat = "YYYY-MM-DD" } },
             new { field = "endDate", title = "结束日期", type = "datePicker", props = new { valueFormat = "YYYY-MM-DD" } },
             new { field = "reason", title = "请假事由", type = "textarea", props = new { rows = 3 } }
@@ -387,9 +387,9 @@ public class TaktLeaveWorkflowSeedData : ITaktSeedDataCoordinator
         {
             fields = new object[]
             {
-                new { dbColumnName = "employee_id", csharpColumnName = "employeeId", columnDescription = "员工ID", dataType = "bigint", displayType = "input" },
+                new { dbColumnName = "employee_header_id", csharpColumnName = "employeeHeaderId", columnDescription = "员工ID", dataType = "bigint", displayType = "input" },
                 new { dbColumnName = "employee_name", csharpColumnName = "employeeName", columnDescription = "员工姓名", dataType = "nvarchar", displayType = "input" },
-                new { dbColumnName = "leave_type", csharpColumnName = "leaveType", columnDescription = "请假类型", dataType = "nvarchar", displayType = "select", dictTypeCode = "sys_leave_type" },
+                new { dbColumnName = "leave_type", csharpColumnName = "leaveType", columnDescription = "请假类型", dataType = "nvarchar", displayType = "select", dictHeaderCode = "sys_leave_type" },
                 new { dbColumnName = "start_date", csharpColumnName = "startDate", columnDescription = "开始日期", dataType = "date", displayType = "date" },
                 new { dbColumnName = "end_date", csharpColumnName = "endDate", columnDescription = "结束日期", dataType = "date", displayType = "date" },
                 new { dbColumnName = "reason", csharpColumnName = "reason", columnDescription = "请假事由", dataType = "nvarchar", displayType = "textarea" }
@@ -532,7 +532,7 @@ public class TaktLeaveWorkflowSeedData : ITaktSeedDataCoordinator
         string companyCode,
         string plantCode,
         string cultureCode,
-        TaktEmployee employee,
+        TaktEmployeeHeader employee,
         TaktDept? dept,
         TaktUser initiator,
         string leaveType,
@@ -546,7 +546,7 @@ public class TaktLeaveWorkflowSeedData : ITaktSeedDataCoordinator
         var leave = await repository.FirstAsync(l =>
             l.TenantCode == tenantCode
             && l.CompanyCode == companyCode
-            && l.EmployeeId == employee.Id
+            && l.EmployeeHeaderId == employee.Id
             && l.StartDate == startDate.Date);
         if (leave == null)
         {
@@ -554,7 +554,7 @@ public class TaktLeaveWorkflowSeedData : ITaktSeedDataCoordinator
             {
                 TenantCode = tenantCode,
                 CompanyCode = companyCode,
-                EmployeeId = employee.Id,
+                EmployeeHeaderId = employee.Id,
                 EmployeeName = employee.EmployeeName,
                 DeptId = dept?.Id,
                 DeptName = dept?.DeptName1,

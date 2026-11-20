@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/bom/routing-item -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：工艺路线明细表实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：工艺路线明细表实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getRoutingItemId"
+      :master-row-key="getRoutingLineId"
       :master-row-selection="rowSelection"
-      master-id-column-key="routingItemId"
+      master-id-column-key="routingLineId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -76,54 +76,54 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'baseUnit'">
           <TaktDictTag
-            :value="getRoutingItemDictValue(record, 'baseUnit')"
+            :value="getRoutingLineDictValue(record, 'baseUnit')"
             dict-type="logistics_materials_unit_of_measure_code"
           />
         </template>
         <template v-else-if="column.key === 'timeUnit'">
           <TaktDictTag
-            :value="getRoutingItemDictValue(record, 'timeUnit')"
+            :value="getRoutingLineDictValue(record, 'timeUnit')"
             dict-type="logistics_manufacturing_time_unit"
           />
         </template>
         <template v-else-if="column.key === 'pointsUnit'">
           <TaktDictTag
-            :value="getRoutingItemDictValue(record, 'pointsUnit')"
+            :value="getRoutingLineDictValue(record, 'pointsUnit')"
             dict-type="logistics_manufacturing_points_unit"
           />
         </template>
         <template v-else-if="column.key === 'pointsToMinutesRate'">
           <TaktDictTag
-            :value="getRoutingItemDictValue(record, 'pointsToMinutesRate')"
+            :value="getRoutingLineDictValue(record, 'pointsToMinutesRate')"
             dict-type="logistics_manufacturing_points_to_minutes_rate"
           />
         </template>
         <template v-else-if="column.key === 'isInspection'">
           <TaktDictTag
-            :value="getRoutingItemDictValue(record, 'isInspection')"
+            :value="getRoutingLineDictValue(record, 'isInspection')"
             dict-type="sys_yes_no"
           />
         </template>
         <template v-else-if="column.key === 'processSegmentType'">
           <TaktDictTag
-            :value="getRoutingItemDictValue(record, 'processSegmentType')"
+            :value="getRoutingLineDictValue(record, 'processSegmentType')"
             dict-type="logistics_manufacturing_process_segment_type"
           />
         </template>
         <template v-else-if="column.key === 'isObsolete'">
           <TaktDictTag
-            :value="getRoutingItemDictValue(record, 'isObsolete')"
+            :value="getRoutingLineDictValue(record, 'isObsolete')"
             dict-type="sys_yes_no"
           />
         </template>
       </template>
       <template #detail>
-        <RoutingItemArgumentPanel
-          ref="routingItemArgumentPanelRef"
+        <RoutingLineArgumentPanel
+          ref="routingLineArgumentPanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -135,8 +135,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <RoutingItemForm
-        :key="formData?.routingItemId ?? 'create'"
+      <RoutingLineForm
+        :key="formData?.routingLineId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -163,11 +163,11 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('routingId')">
-      <a-form-item :label="pi.queryLabel('routingId')">
+      <div v-show="isFieldVisible('routingHeaderId')">
+      <a-form-item :label="pi.queryLabel('routingHeaderId')">
         <a-input
-          v-model:value="advancedQueryForm.routingId"
-          :placeholder="pi.queryPh('routingId', 'required')"
+          v-model:value="advancedQueryForm.routingHeaderId"
+          :placeholder="pi.queryPh('routingHeaderId', 'required')"
           show-count
           :maxlength="20"
           allow-clear
@@ -431,7 +431,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'routingItemId'"
+      :id-column-key="'routingLineId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -443,7 +443,7 @@
 
 <script setup lang="ts">
 /**
- * 工艺路线明细表实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 工艺路线明细表实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/bom/routing-item
  */
 import { message, Modal } from 'ant-design-vue'
@@ -452,32 +452,32 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import RoutingItemForm from './components/RoutingItemForm.vue'
-import RoutingItemArgumentPanel from './components/RoutingItemArgumentPanel.vue'
-import { provideRoutingItemMasterContext, type RoutingItemRowRecord } from './composables/useRoutingItemMasterContext'
-import { getRoutingItemList, getRoutingItemById, createRoutingItem, updateRoutingItem, deleteRoutingItemById, deleteRoutingItemBatch, getRoutingItemTemplate, importRoutingItem, exportRoutingItem } from '@/api/logistics/manufacturing/bom/routingItem.api'
-import type { RoutingItem, RoutingItemQuery } from '@/types/logistics/manufacturing/bom/routingItem.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import RoutingLineForm from './components/RoutingLineForm.vue'
+import RoutingLineArgumentPanel from './components/RoutingLineArgumentPanel.vue'
+import { provideRoutingLineMasterContext, type RoutingLineRowRecord } from './composables/useRoutingLineMasterContext'
+import { getRoutingLineList, getRoutingLineById, createRoutingLine, updateRoutingLine, deleteRoutingLineById, deleteRoutingLineBatch, getRoutingLineTemplate, importRoutingLine, exportRoutingLine } from '@/api/logistics/manufacturing/bom/routingLine.api'
+import type { RoutingLine, RoutingLineQuery } from '@/types/logistics/manufacturing/bom/routingLine.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useRoutingItemI18n,
+  useRoutingLineI18n,
   ROUTINGITEM_LIST_FIELDS,
   ROUTINGITEM_QUERY_STRING_FIELDS,
   ROUTINGITEM_QUERY_FIELDS,
   ROUTINGITEM_SELF_I18N_KEY,
-} from './composables/useRoutingItemI18n'
+} from './composables/useRoutingLineI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useRoutingItemI18n()
+const pi = useRoutingLineI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktRoutingItem')
+const excelNames = taktExcelEntityNames('TaktRoutingLine')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -488,7 +488,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<RoutingItem[]>([])
+const dataSource = ref<RoutingLine[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -496,9 +496,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<RoutingItemRowRecord | null>(null)
+const selecmedRow = ref<RoutingLineRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<RoutingItemRowRecord[]>([])
+const selecmedRows = ref<RoutingLineRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -507,7 +507,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<RoutingItem> | null>(null)
+const formData = ref<Partial<RoutingLine> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -602,27 +602,27 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'routingItemId'
+const entityIdName = 'routingLineId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideRoutingItemMasterContext()
-const routingItemArgumentPanelRef = ref<InstanceType<typeof RoutingItemArgumentPanel> | null>(null)
+const { selecmedMasterRow } = provideRoutingLineMasterContext()
+const routingLineArgumentPanelRef = ref<InstanceType<typeof RoutingLineArgumentPanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {RoutingItemQuery} 查询 DTO
+ * @returns {RoutingLineQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<RoutingItemQuery>): RoutingItemQuery {
+function buildListQuery(overrides?: Partial<RoutingLineQuery>): RoutingLineQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: RoutingItemQuery = {
+  const query: RoutingLineQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -630,7 +630,7 @@ function buildListQuery(overrides?: Partial<RoutingItemQuery>): RoutingItemQuery
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof RoutingItemQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof RoutingLineQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -674,7 +674,7 @@ function buildListQuery(overrides?: Partial<RoutingItemQuery>): RoutingItemQuery
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -682,9 +682,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: RoutingItemRowRecord | null) {
+function syncMasterSelection(record: RoutingLineRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getRoutingItemId(record) : ''
+  selecmedMasterKey.value = record ? getRoutingLineId(record) : ''
 }
 
 /**
@@ -692,8 +692,8 @@ function syncMasterSelection(record: RoutingItemRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as RoutingItemRowRecord
-  const key = getRoutingItemId(row)
+  const row = record as unknown as RoutingLineRowRecord
+  const key = getRoutingLineId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -710,16 +710,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadRoutingItemDetail(record: RoutingItemRowRecord): Promise<RoutingItem | null> {
-  const id = getRoutingItemId(record)
+async function loadRoutingLineDetail(record: RoutingLineRowRecord): Promise<RoutingLine | null> {
+  const id = getRoutingLineId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getRoutingItemById(id)
-    const index = dataSource.value.findIndex((row) => getRoutingItemId(row) === id)
+    const detail = await getRoutingLineById(id)
+    const index = dataSource.value.findIndex((row) => getRoutingLineId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as RoutingItem
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as RoutingLine
     }
     return detail
   } catch (error: any) {
@@ -732,22 +732,22 @@ async function loadRoutingItemDetail(record: RoutingItemRowRecord): Promise<Rout
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'routingItemId',
-    key: 'routingItemId',
+    dataIndex: 'routingLineId',
+    key: 'routingLineId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getRoutingItemField(record, 'routingItemId') ?? ''
+    customRender: ({ record }: { record: any }) => getRoutingLineField(record, 'routingLineId') ?? ''
   },
   {
-    title: pi.label('routingId'),
-    dataIndex: 'routingId',
-    key: 'routingId',
+    title: pi.label('routingHeaderId'),
+    dataIndex: 'routingHeaderId',
+    key: 'routingHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingItemField(record, 'routingId') ?? ''
+    customRender: ({ record }: { record: any }) => getRoutingLineField(record, 'routingHeaderId') ?? ''
   },
   {
     title: pi.label('routingCode'),
@@ -756,7 +756,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingItemField(record, 'routingCode') ?? ''
+    customRender: ({ record }: { record: any }) => getRoutingLineField(record, 'routingCode') ?? ''
   },
   {
     title: pi.label('lineNumber'),
@@ -765,7 +765,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingItemField(record, 'lineNumber') ?? ''
+    customRender: ({ record }: { record: any }) => getRoutingLineField(record, 'lineNumber') ?? ''
   },
   {
     title: pi.label('baseUnit'),
@@ -782,7 +782,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingItemField(record, 'baseQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getRoutingLineField(record, 'baseQuantity') ?? ''
   },
   {
     title: pi.label('standardMinutes'),
@@ -791,7 +791,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingItemField(record, 'standardMinutes') ?? ''
+    customRender: ({ record }: { record: any }) => getRoutingLineField(record, 'standardMinutes') ?? ''
   },
   {
     title: pi.label('timeUnit'),
@@ -808,7 +808,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingItemField(record, 'standardShorts') ?? ''
+    customRender: ({ record }: { record: any }) => getRoutingLineField(record, 'standardShorts') ?? ''
   },
   {
     title: pi.label('pointsUnit'),
@@ -833,7 +833,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingItemField(record, 'convertedMinutes') ?? ''
+    customRender: ({ record }: { record: any }) => getRoutingLineField(record, 'convertedMinutes') ?? ''
   },
   {
     title: pi.label('setupMinutes'),
@@ -842,7 +842,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingItemField(record, 'setupMinutes') ?? ''
+    customRender: ({ record }: { record: any }) => getRoutingLineField(record, 'setupMinutes') ?? ''
   },
   {
     title: pi.label('teardownMinutes'),
@@ -851,7 +851,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingItemField(record, 'teardownMinutes') ?? ''
+    customRender: ({ record }: { record: any }) => getRoutingLineField(record, 'teardownMinutes') ?? ''
   },
   {
     title: pi.label('isInspection'),
@@ -868,7 +868,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingItemField(record, 'processDescription') ?? ''
+    customRender: ({ record }: { record: any }) => getRoutingLineField(record, 'processDescription') ?? ''
   },
   {
     title: pi.label('processSegmentType'),
@@ -885,7 +885,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingItemField(record, 'extJson') ?? ''
+    customRender: ({ record }: { record: any }) => getRoutingLineField(record, 'extJson') ?? ''
   },
   {
     title: pi.label('isObsolete'),
@@ -903,7 +903,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:bom:routing:update',
-        onClick: (record: RoutingItemRowRecord) => handleEdit(record)
+        onClick: (record: RoutingLineRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -911,14 +911,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:bom:routing:delete',
-        onClick: (record: RoutingItemRowRecord) => handleDeleteOne(record)
+        onClick: (record: RoutingLineRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getRoutingItemId = (record: RoutingItemRowRecord): string => {
+const getRoutingLineId = (record: RoutingLineRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -927,14 +927,14 @@ const getRoutingItemId = (record: RoutingItemRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getRoutingItemField = (record: any, field: string): any => record?.[field]
+const getRoutingLineField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getRoutingItemDictValue = (
-  record: RoutingItemRowRecord,
+const getRoutingLineDictValue = (
+  record: RoutingLineRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -946,7 +946,7 @@ const getRoutingItemDictValue = (
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: RoutingItemRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: RoutingLineRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -956,16 +956,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: RoutingItemRowRecord, selecmed: boolean) => {
+  onSelect: (record: RoutingLineRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getRoutingItemId(selecmedRow.value) === getRoutingItemId(record)) {
+    } else if (selecmedRow.value && getRoutingLineId(selecmedRow.value) === getRoutingLineId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: RoutingItemRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: RoutingLineRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -980,11 +980,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getRoutingItemList(buildListQuery())
+    const res = await getRoutingLineList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[RoutingItem] 加载数据失败', { error })
+    logger.error('[RoutingLine] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -1007,7 +1007,7 @@ function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
   cultureCode: '',
-  routingId: '',
+  routingHeaderId: '',
   routingCode: '',
   lineNumber: undefined as number | undefined,
   baseUnit: '',
@@ -1042,11 +1042,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: RoutingItemRowRecord) {
+async function handleEdit(record: RoutingLineRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadRoutingItemDetail(record)
+    const detail = await loadRoutingLineDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -1076,17 +1076,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateRoutingItem(id, payload as any)
+      await updateRoutingLine(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createRoutingItem(payload as any)
+      await createRoutingLine(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  routingItemArgumentPanelRef.value?.reload?.()
+  routingLineArgumentPanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -1107,13 +1107,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getRoutingItemTemplate(sheetName, fileName)
+  const res = await getRoutingLineTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importRoutingItem(file, sheetName)
+  const raw = await importRoutingLine(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1122,7 +1122,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    routingItemArgumentPanelRef.value?.reload?.()
+    routingLineArgumentPanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -1140,7 +1140,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportRoutingItem(
+    const exportMeta = await exportRoutingLine(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1165,21 +1165,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[RoutingItem] 导出失败', { error })
+    logger.error('[RoutingLine] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: RoutingItemRowRecord) {
+async function handleDeleteOne(record: RoutingLineRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteRoutingItemById((record as any)[entityIdName])
+      await deleteRoutingLineById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1202,7 +1202,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteRoutingItemBatch(ids)
+      await deleteRoutingLineBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1227,7 +1227,7 @@ function handleAdvancedQuerySubmit() {
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
   cultureCode: '',
-  routingId: '',
+  routingHeaderId: '',
   routingCode: '',
   lineNumber: undefined as number | undefined,
   baseUnit: '',

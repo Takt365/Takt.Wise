@@ -1,0 +1,44 @@
+// ========================================
+// 项目名称：节拍智控 · TaktWise (TDF)
+// 命名空间：@/views/logistics/manufacturing/aps/work-center/composables
+// 文件名称：useWorkCenterHeaderMasterContext.ts
+// 功能描述：工作中心主表选中行上下文（供右侧明细面板读取）
+// 版权信息：Copyright (c) 2025 Takt  All rights reserved.
+// ========================================
+
+import type { InjectionKey, Ref } from 'vue'
+import type { WorkCenterHeader } from '@/types/logistics/manufacturing/aps/workCenterHeader.types'
+
+/** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
+export type WorkCenterHeaderRowRecord = WorkCenterHeader | Record<string, unknown>
+
+/** 主表选中行上下文 */
+export interface WorkCenterHeaderMasterContext {
+  /** 当前选中的主表行（右侧明细依赖） */
+  selecmedMasterRow: Ref<WorkCenterHeaderRowRecord | null>
+}
+
+const workCenterHeaderMasterContextKey: InjectionKey<WorkCenterHeaderMasterContext> = Symbol('work-centerMasterContext')
+
+/**
+ * 在主表页 provide 选中行上下文
+ * @returns {WorkCenterHeaderMasterContext} 主表上下文
+ */
+export function provideWorkCenterHeaderMasterContext(): WorkCenterHeaderMasterContext {
+  const selecmedMasterRow = ref<WorkCenterHeaderRowRecord | null>(null)
+  const ctx: WorkCenterHeaderMasterContext = { selecmedMasterRow }
+  provide(workCenterHeaderMasterContextKey, ctx)
+  return ctx
+}
+
+/**
+ * 在明细面板 inject 主表选中行
+ * @returns {WorkCenterHeaderMasterContext} 主表上下文
+ */
+export function useWorkCenterHeaderMasterContext(): WorkCenterHeaderMasterContext {
+  const ctx = inject(workCenterHeaderMasterContextKey)
+  if (!ctx) {
+    throw new Error('useWorkCenterHeaderMasterContext must be used within work-center index')
+  }
+  return ctx
+}

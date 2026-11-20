@@ -12,7 +12,7 @@
 
 export default {
   page: {
-    sourceEcInput: {
+    sourceEcHeaderInput: {
       title: 'Import from Source EC',
       openButton: 'Source Import',
       searchPlaceholder: 'EC No. / Title / Model',

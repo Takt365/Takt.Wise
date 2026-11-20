@@ -20,8 +20,8 @@ export const SOPEXECSTEP_SELF_I18N_KEY = buildEntitySelfI18nKey(SOPEXECSTEP_ENTI
 
 /** 列表业务列（不含主键） */
 export const SOPEXECSTEP_LIST_FIELDS = [
-  'execId',
-  'stepId',
+  'sopExecHeaderId',
+  'sopDocStepId',
   'stepNo',
   'startedAt',
   'endedAt',
@@ -33,8 +33,8 @@ export const SOPEXECSTEP_LIST_FIELDS = [
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const SOPEXECSTEP_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'execId',
-  'stepId',
+  'sopExecHeaderId',
+  'sopDocStepId',
   'stepNo',
   'startedAt',
   'endedAt',
@@ -58,7 +58,7 @@ export const SOPEXECSTEP_PLACEHOLDER = {
   companyCode: 'optional',
   cultureCode: 'optional',
   plantCode: 'optional',
-  stepId: 'select',
+  sopDocStepId: 'select',
   stepNo: 'select',
   startedAt: 'select',
   endedAt: 'optional',
@@ -74,7 +74,7 @@ export type SopExecStepField = keyof typeof SOPEXECSTEP_PLACEHOLDER
 /** 高级查询可 trim 的字符串字段 */
 export const SOPEXECSTEP_QUERY_STRING_FIELDS = [
   'cultureCode',
-  'stepId',
+  'sopDocStepId',
   'startedAtStart',
   'startedAtEnd',
   'endedAtStart',

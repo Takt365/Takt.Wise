@@ -83,7 +83,7 @@ const { t } = useI18n()
 
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.gentable.tablename') })
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.genheader.tablename') })
 )
 /** 快捷查询关键字（表名/表注释） */
 const queryKeyword = ref('')
@@ -114,7 +114,7 @@ onMounted(() => {
 /** 表格列定义 */
 const columns = computed<TableColumnsType>(() => [
   {
-    title: t('entity.gentable.tablename'),
+    title: t('entity.genheader.tablename'),
     dataIndex: 'tableName',
     key: 'tableName',
     width: 240,
@@ -124,7 +124,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: DatabaseTableInfo }) => record.tableName ?? ''
   },
   {
-    title: t('entity.gentable.tablecomment'),
+    title: t('entity.genheader.tablecomment'),
     dataIndex: 'tableComment',
     key: 'tableComment',
     width: 280,

@@ -90,7 +90,7 @@ public class TaktSalaryFormula : TaktCompanyEntityBase
     /// 执行顺序（同一 set_code 内从小到大；应发=1 … 实发=5）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "执行顺序", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
     /// <summary>
     /// 状态（字典 sys_normal_disable；0=禁用 1=启用 2=锁定）
     /// </summary>

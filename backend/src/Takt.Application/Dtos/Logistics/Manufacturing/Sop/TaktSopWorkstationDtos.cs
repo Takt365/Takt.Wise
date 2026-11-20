@@ -47,7 +47,7 @@ public class TaktSopWorkstationDto : TaktCompanyDtoBase
     public string WorkstationName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenter { get; set; } = string.Empty;
 
@@ -57,7 +57,7 @@ public class TaktSopWorkstationDto : TaktCompanyDtoBase
     public string? ProductionLine { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工位类型（字典 sys_workstation_type；1=装配，2=检验，3=包装，4=测试，5=其他）
+    /// 工位类型（字典 sys_workstation_type；1=SMT，2=DIP，3=AI，4=后焊，5=修理，6=组装，7=检验，8=测试，9=包装，10=加工，11=其他）
     /// </summary>
     public int WorkstationType { get; set; } = 0;
 
@@ -99,7 +99,7 @@ public class TaktSopWorkstationQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -119,7 +119,7 @@ public class TaktSopWorkstationQueryDto : TaktPagedQuery
     public string? WorkstationName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenter { get; set; } = string.Empty;
 
@@ -129,7 +129,7 @@ public class TaktSopWorkstationQueryDto : TaktPagedQuery
     public string? ProductionLine { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工位类型（字典 sys_workstation_type；1=装配，2=检验，3=包装，4=测试，5=其他）
+    /// 工位类型（字典 sys_workstation_type；1=SMT，2=DIP，3=AI，4=后焊，5=修理，6=组装，7=检验，8=测试，9=包装，10=加工，11=其他）
     /// </summary>
     public int? WorkstationType { get; set; }
 
@@ -189,7 +189,7 @@ public class TaktSopWorkstationCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -212,7 +212,7 @@ public class TaktSopWorkstationCreateDto
     public string WorkstationName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenter { get; set; } = string.Empty;
 
@@ -222,7 +222,7 @@ public class TaktSopWorkstationCreateDto
     public string? ProductionLine { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工位类型（字典 sys_workstation_type；1=装配，2=检验，3=包装，4=测试，5=其他）
+    /// 工位类型（字典 sys_workstation_type；1=SMT，2=DIP，3=AI，4=后焊，5=修理，6=组装，7=检验，8=测试，9=包装，10=加工，11=其他）
     /// </summary>
     public int WorkstationType { get; set; } = 0;
 
@@ -336,7 +336,7 @@ public class TaktSopWorkstationTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -356,7 +356,7 @@ public class TaktSopWorkstationTemplateDto
     public string? WorkstationName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenter { get; set; } = string.Empty;
 
@@ -366,7 +366,7 @@ public class TaktSopWorkstationTemplateDto
     public string? ProductionLine { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工位类型（字典 sys_workstation_type；1=装配，2=检验，3=包装，4=测试，5=其他）
+    /// 工位类型（字典 sys_workstation_type；1=SMT，2=DIP，3=AI，4=后焊，5=修理，6=组装，7=检验，8=测试，9=包装，10=加工，11=其他）
     /// </summary>
     public int? WorkstationType { get; set; }
 
@@ -408,7 +408,7 @@ public class TaktSopWorkstationImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -428,7 +428,7 @@ public class TaktSopWorkstationImportDto
     public string? WorkstationName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenter { get; set; } = string.Empty;
 
@@ -438,7 +438,7 @@ public class TaktSopWorkstationImportDto
     public string? ProductionLine { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工位类型（字典 sys_workstation_type；1=装配，2=检验，3=包装，4=测试，5=其他）
+    /// 工位类型（字典 sys_workstation_type；1=SMT，2=DIP，3=AI，4=后焊，5=修理，6=组装，7=检验，8=测试，9=包装，10=加工，11=其他）
     /// </summary>
     public int? WorkstationType { get; set; }
 
@@ -501,7 +501,7 @@ public class TaktSopWorkstationExportDto
     public string WorkstationName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenter { get; set; } = string.Empty;
 
@@ -511,7 +511,7 @@ public class TaktSopWorkstationExportDto
     public string? ProductionLine { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工位类型（字典 sys_workstation_type；1=装配，2=检验，3=包装，4=测试，5=其他）
+    /// 工位类型（字典 sys_workstation_type；1=SMT，2=DIP，3=AI，4=后焊，5=修理，6=组装，7=检验，8=测试，9=包装，10=加工，11=其他）
     /// </summary>
     public int WorkstationType { get; set; } = 0;
 

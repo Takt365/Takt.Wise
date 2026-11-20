@@ -191,7 +191,7 @@ public class TaktFinancialPeriodSeedData : ITaktSeedDataCoordinator
         return new FinancialPeriodSeedItem(
             countryCode,
             financialYearCode,
-            $"{calendarYear:D4}{calendarMonth:D2}",
+            $"{calendarYear:D4}-{calendarMonth:D2}",
             calendarYear,
             calendarMonth,
             financialQuarterCode);
@@ -253,7 +253,8 @@ public class TaktFinancialPeriodSeedData : ITaktSeedDataCoordinator
         var period = await repository.FirstAsync(x =>
             x.TenantCode == tenantCode
             && x.CountryCode == seed.CountryCode
-            && x.PeriodCode == seed.PeriodCode);
+            && x.CalendarYear == seed.CalendarYear
+            && x.CalendarMonth == seed.CalendarMonth);
         if (period == null)
         {
             period = new TaktFinancialPeriod
@@ -271,6 +272,11 @@ public class TaktFinancialPeriodSeedData : ITaktSeedDataCoordinator
             return (period, 1, 0);
         }
         var needUpdate = false;
+        if (period.PeriodCode != seed.PeriodCode)
+        {
+            period.PeriodCode = seed.PeriodCode;
+            needUpdate = true;
+        }
         if (period.FinancialYearCode != seed.FinancialYearCode)
         {
             period.FinancialYearCode = seed.FinancialYearCode;

@@ -12,7 +12,7 @@
 
 import type { Ref } from 'vue'
 import { resolveCurrentCompanyRelatedPlantCode } from '@/composables/useCompanyRelatedPlant'
-import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 
 /**
  * 分析页工厂/期间默认值（挂载、重置、公司切换时调用；与成本差异推移一致）

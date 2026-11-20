@@ -300,7 +300,7 @@ function appendEntityIdProperty(lines, idProp, options = {}) {
  *   forImport=true 时字段可空（Excel 导入）
  *   公司/审批：CompanyCode + CultureCode + PlantCode
  *   租户组合 1：RelatedPlant + CultureCode（TaktPlant 除外 RelatedPlant）
- *   组合 2 Culture：CultureCode（Query/Create/Template/Import 必须）
+ *   组合 2 CultureHeader：CultureCode（Query/Create/Template/Import 必须）
  *   组合 3 Plant：RelatedPlant（同上必须）
  *   组合 4 Core：仅 TenantCode
  */
@@ -319,7 +319,7 @@ function appendTenantCompanyCreateImportProperties(lines, entityBase, options = 
     lines.push(`    public ${stringType} CompanyCode { get; set; } = string.Empty;`);
     lines.push('');
     lines.push('    /// <summary>');
-    lines.push('    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）');
+    lines.push('    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）');
     lines.push('    /// </summary>');
     lines.push(`    public ${stringType} CultureCode { get; set; } = string.Empty;`);
     lines.push('');
@@ -344,7 +344,7 @@ function appendTenantCompanyCreateImportProperties(lines, entityBase, options = 
   // 组合 1 / 2：有语言 → CultureCode（Query/Create/Template/Import 必须）
   if (entityBaseHasCultureCode(entityBase)) {
     lines.push('    /// <summary>');
-    lines.push('    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）');
+    lines.push('    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）');
     lines.push('    /// </summary>');
     lines.push(`    public ${stringType} CultureCode { get; set; } = string.Empty;`);
     lines.push('');
@@ -497,7 +497,7 @@ function appendTenantCompanyQueryProperties(lines, entityBase, entityShort = '')
 
   if (isCompanyOrApprovalEntityBase(entityBase)) {
     appendQueryStringProperty(lines, 'CompanyCode', '公司（选项 TaktCompanies/options；DictValue=CompanyCode）');
-    appendQueryStringProperty(lines, 'CultureCode', '区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）');
+    appendQueryStringProperty(lines, 'CultureCode', '区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）');
     appendQueryStringProperty(
       lines,
       'PlantCode',
@@ -516,7 +516,7 @@ function appendTenantCompanyQueryProperties(lines, entityBase, entityShort = '')
     );
   }
   if (entityBaseHasCultureCode(entityBase)) {
-    appendQueryStringProperty(lines, 'CultureCode', '区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）');
+    appendQueryStringProperty(lines, 'CultureCode', '区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）');
   }
 }
 
@@ -1459,7 +1459,7 @@ function generateAggregateDtoFileContent(entity, entityRegistry, options = {}) {
       lines.push('    public string PlantCode { get; set; } = string.Empty;');
       lines.push('');
       lines.push('    /// <summary>');
-      lines.push('    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）');
+      lines.push('    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）');
       lines.push('    /// </summary>');
       lines.push('    public string CultureCode { get; set; } = string.Empty;');
       lines.push('');
@@ -1473,7 +1473,7 @@ function generateAggregateDtoFileContent(entity, entityRegistry, options = {}) {
       }
       if (entityBaseHasCultureCode(entity.entityBase)) {
         lines.push('    /// <summary>');
-        lines.push('    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）');
+        lines.push('    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）');
         lines.push('    /// </summary>');
         lines.push('    public string CultureCode { get; set; } = string.Empty;');
         lines.push('');
@@ -1679,7 +1679,7 @@ function printUsage() {
   - 对应 TaktUserDtos.cs、TaktOnlineDtos.cs、TaktMessageDtos.cs、TaktHolidayDtos.cs 及八张关联 *Dtos.cs
   - 主子表：响应 TaktXxxDto 含 List<子Dto>；Create 级联 List<子CreateDto>?；Update 级联 new List<子UpdateDto>?（含主键，新增行主键为 0）；导入/模板仍为 List<子CreateDto>?
   - 子表明细 IsObsolete：各 DTO 变体均含 IsObsolete；另生成 TaktXxxObsoleteDto + UpdateXxxObsoleteAsync（作废/撤销）
-  - 转置（仅 Translation）：TaktTranslationTransposedDto/Query/Result/Batch
+  - 转置（仅 CultureLine）：TaktCultureLineTransposedDto/Query/Result/Batch
   - 输出目录: backend/src/Takt.Application/Dtos/{与实体相同的模块路径}/
   - 仅扫描 Takt.Domain/Entities 下真实实体；无实体则不生成 DTO（禁止虚拟/手写规格表）
   - 聚合实体 → TaktXxxDto / TaktXxxQueryDto / TaktXxxCreateDto / TaktXxxUpdateDto
@@ -1699,14 +1699,14 @@ function printUsage() {
       3) 主子表 List<子CreateDto>?、RBAC 反向 *Ids/*Codes（与 CreateDto 一致）
       4) ExtField、Remark
     租户四组合（Query/Create/Template/Import 必须）：
-    Core 仅 TenantCode；Culture 必含 CultureCode；Plant 必含 RelatedPlant；
+    Core 仅 TenantCode；CultureHeader 必含 CultureCode；Plant 必含 RelatedPlant；
     默认 TenantEntity 必含 RelatedPlant + CultureCode；
     公司/审批级含 TenantCode + CompanyCode + CultureCode + PlantCode；
-    租户级实体若自身声明 CultureCode（User/Translation 等）作为业务字段生成；
+    租户级实体若自身声明 CultureCode（User/CultureLine 等）作为业务字段生成；
     TenantCode / CompanyCode / CultureCode / PlantCode / RelatedPlant 由登录或公司切换注入，不加 [Required]
     ❌ 禁止再生成 CompanyDefaultCulture（与 CultureCode 重复）
     ❌ PlantCode（工厂代码，公司/审批行）≠ RelatedPlant（关联工厂，租户行）
-    Entity→Dto：Core/Culture/Plant/TenantEntity → 对应 *DtoBase；Company/Approval 同理
+    Entity→Dto：Core/CultureHeader/Plant/TenantEntity → 对应 *DtoBase；Company/Approval 同理
   - QueryDto 日期：实体含 DateTime/DateOnly 业务字段 → 各字段 XxxStart/XxxEnd；
     且始终追加 CreatedAtStart/CreatedAtEnd（基类创建时间）
   - 生成前自动执行 generate-entity-rbac-navigations（rbac-parent-config → 实体导航属性区域）

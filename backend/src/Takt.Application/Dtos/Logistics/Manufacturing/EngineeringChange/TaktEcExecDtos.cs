@@ -108,7 +108,7 @@ public class TaktEcExecDto : TaktCompanyDtoBase
     /// <summary>
     /// 采购订单发行日期
     /// </summary>
-    public DateTime? PurchaseOrderIssueDate { get; set; }
+    public DateTime? PurchaseOrderHeaderIssueDate { get; set; }
 
     /// <summary>
     /// 供应商
@@ -118,12 +118,12 @@ public class TaktEcExecDto : TaktCompanyDtoBase
     /// <summary>
     /// 采购订单号码
     /// </summary>
-    public string? PurchaseOrderNo { get; set; } = string.Empty;
+    public string? PurchaseOrderHeaderNo { get; set; } = string.Empty;
 
     /// <summary>
     /// 受检单号
     /// </summary>
-    public string? IqcOrderNo { get; set; } = string.Empty;
+    public string? IqcOrderHeaderNo { get; set; } = string.Empty;
 
     /// <summary>
     /// 检验/检查日期
@@ -204,7 +204,7 @@ public class TaktEcExecQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -279,12 +279,12 @@ public class TaktEcExecQueryDto : TaktPagedQuery
     /// <summary>
     /// 采购订单发行日期（范围查询-开始）
     /// </summary>
-    public DateTime? PurchaseOrderIssueDateStart { get; set; }
+    public DateTime? PurchaseOrderHeaderIssueDateStart { get; set; }
 
     /// <summary>
     /// 采购订单发行日期（范围查询-结束）
     /// </summary>
-    public DateTime? PurchaseOrderIssueDateEnd { get; set; }
+    public DateTime? PurchaseOrderHeaderIssueDateEnd { get; set; }
 
     /// <summary>
     /// 供应商
@@ -294,12 +294,12 @@ public class TaktEcExecQueryDto : TaktPagedQuery
     /// <summary>
     /// 采购订单号码
     /// </summary>
-    public string? PurchaseOrderNo { get; set; } = string.Empty;
+    public string? PurchaseOrderHeaderNo { get; set; } = string.Empty;
 
     /// <summary>
     /// 受检单号
     /// </summary>
-    public string? IqcOrderNo { get; set; } = string.Empty;
+    public string? IqcOrderHeaderNo { get; set; } = string.Empty;
 
     /// <summary>
     /// 检验/检查日期（范围查询-开始）
@@ -417,7 +417,7 @@ public class TaktEcExecCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -485,7 +485,7 @@ public class TaktEcExecCreateDto
     /// <summary>
     /// 采购订单发行日期
     /// </summary>
-    public DateTime? PurchaseOrderIssueDate { get; set; }
+    public DateTime? PurchaseOrderHeaderIssueDate { get; set; }
 
     /// <summary>
     /// 供应商
@@ -495,12 +495,12 @@ public class TaktEcExecCreateDto
     /// <summary>
     /// 采购订单号码
     /// </summary>
-    public string? PurchaseOrderNo { get; set; } = string.Empty;
+    public string? PurchaseOrderHeaderNo { get; set; } = string.Empty;
 
     /// <summary>
     /// 受检单号
     /// </summary>
-    public string? IqcOrderNo { get; set; } = string.Empty;
+    public string? IqcOrderHeaderNo { get; set; } = string.Empty;
 
     /// <summary>
     /// 检验/检查日期
@@ -670,7 +670,7 @@ public class TaktEcTemplateDto
     /// <summary>
     /// 采购订单发行日期
     /// </summary>
-    public DateTime? PurchaseOrderIssueDate { get; set; }
+    public DateTime? PurchaseOrderHeaderIssueDate { get; set; }
 
     /// <summary>
     /// 供应商
@@ -680,12 +680,12 @@ public class TaktEcTemplateDto
     /// <summary>
     /// 采购订单号码
     /// </summary>
-    public string? PurchaseOrderNo { get; set; } = string.Empty;
+    public string? PurchaseOrderHeaderNo { get; set; } = string.Empty;
 
     /// <summary>
     /// 受检单号
     /// </summary>
-    public string? IqcOrderNo { get; set; } = string.Empty;
+    public string? IqcOrderHeaderNo { get; set; } = string.Empty;
 
     /// <summary>
     /// 检验/检查日期
@@ -770,7 +770,7 @@ public class TaktEcExecImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -836,7 +836,7 @@ public class TaktEcExecImportDto
     /// <summary>
     /// 采购订单发行日期
     /// </summary>
-    public DateTime? PurchaseOrderIssueDate { get; set; }
+    public DateTime? PurchaseOrderHeaderIssueDate { get; set; }
 
     /// <summary>
     /// 供应商
@@ -846,12 +846,12 @@ public class TaktEcExecImportDto
     /// <summary>
     /// 采购订单号码
     /// </summary>
-    public string? PurchaseOrderNo { get; set; } = string.Empty;
+    public string? PurchaseOrderHeaderNo { get; set; } = string.Empty;
 
     /// <summary>
     /// 受检单号
     /// </summary>
-    public string? IqcOrderNo { get; set; } = string.Empty;
+    public string? IqcOrderHeaderNo { get; set; } = string.Empty;
 
     /// <summary>
     /// 检验/检查日期
@@ -1008,7 +1008,7 @@ public class TaktEcExecExportDto
     /// <summary>
     /// 采购订单发行日期
     /// </summary>
-    public DateTime? PurchaseOrderIssueDate { get; set; }
+    public DateTime? PurchaseOrderHeaderIssueDate { get; set; }
 
     /// <summary>
     /// 供应商
@@ -1018,12 +1018,12 @@ public class TaktEcExecExportDto
     /// <summary>
     /// 采购订单号码
     /// </summary>
-    public string? PurchaseOrderNo { get; set; } = string.Empty;
+    public string? PurchaseOrderHeaderNo { get; set; } = string.Empty;
 
     /// <summary>
     /// 受检单号
     /// </summary>
-    public string? IqcOrderNo { get; set; } = string.Empty;
+    public string? IqcOrderHeaderNo { get; set; } = string.Empty;
 
     /// <summary>
     /// 检验/检查日期
@@ -1207,7 +1207,7 @@ public class TaktEcExecTransposedQueryDto : TaktPagedQuery
     public int? IsImplemented { get; set; }
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; }
 

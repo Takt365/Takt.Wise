@@ -25,9 +25,9 @@ export interface EcTeSourcePlantCode {
 /**
  * 未导入来源设变列表项
  */
-export interface EcTeSourceEcInputItem {
+export interface EcTeSourceEcHeaderInputItem {
   /** 设变来源主表 ID */
-  sourceEcId: string;
+  sourceEcHeaderId: string;
   /** 设变号码 */
   sourceEcCode: string;
   /** 机种 */
@@ -47,7 +47,7 @@ export interface EcTeSourceEcInputItem {
 /**
  * 未导入来源设变分页查询
  */
-export interface EcTeSourceEcInputQuery extends TaktPagedQuery {
+export interface EcTeSourceEcHeaderInputQuery extends TaktPagedQuery {
   /** 目标工厂代码（可选；服务端按当前公司代码 1:1 映射） */
   plantCode?: string;
   /** 设变号码（模糊） */
@@ -71,7 +71,7 @@ export interface EcTeImportFromSource {
   /** @deprecated 请传 cultureCode；兼容旧入参 */
   companyDefaultCulture?: string;
   /** 待导入来源设变 ID 列表 */
-  sourceEcIds: string[];
+  sourceEcHeaderIds: string[];
 }
 
 /**
@@ -95,7 +95,7 @@ export interface EcTeDraftFromSource {
   /** 目标工厂代码（可选；服务端按来源设变公司代码 1:1 映射） */
   plantCode?: string;
   /** 来源设变主表 ID */
-  sourceEcId: string;
+  sourceEcHeaderId: string;
   /** 区域文化编码（写入设变主表 CultureCode；优先于 companyDefaultCulture） */
   cultureCode?: string;
   /** @deprecated 请传 cultureCode；兼容旧入参 */

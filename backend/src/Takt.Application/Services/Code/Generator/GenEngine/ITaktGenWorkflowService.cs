@@ -19,32 +19,32 @@ namespace Takt.Application.Services.Code.Generator.GenEngine;
 /// </summary>
 /// <remarks>
 /// 两大流程：
-/// 1. 数据表存在：通过 TaktDatabaseInfos 选表 → 导入为 TaktGenTable + TaktGenTableColumn → 根据模板生成代码。
-/// 2. 数据表不存在：创建 TaktGenTable + TaktGenTableColumn → 生成代码 → 按实体初始化数据表。
+/// 1. 数据表存在：通过 TaktDatabaseInfos 选表 → 导入为 TaktGenHeader + TaktGenLine → 根据模板生成代码。
+/// 2. 数据表不存在：创建 TaktGenHeader + TaktGenLine → 生成代码 → 按实体初始化数据表。
 /// </remarks>
 public interface ITaktGenWorkflowService
 {
     /// <summary>
-    /// 从数据库导入指定表：读取表及列元数据，写入 TaktGenTable、TaktGenTableColumn（用于“数据表存在”流程：导入）
+    /// 从数据库导入指定表：读取表及列元数据，写入 TaktGenHeader、TaktGenLine（用于“数据表存在”流程：导入）
     /// </summary>
     /// <param name="tenantCode">租户编码</param>
     /// <param name="tableName">要导入的数据表名</param>
     /// <param name="tableOverrides">表配置覆盖（可选，用于补充实体类名、业务名等）</param>
     /// <returns>导入后的表配置 DTO（含表 ID，可用于后续生成代码）</returns>
-    Task<TaktGenTableDto> ImportTableFromDatabaseAsync(string tenantCode, string tableName, TaktGenTableCreateDto? tableOverrides = null);
+    Task<TaktGenHeaderDto> ImportTableFromDatabaseAsync(string tenantCode, string tableName, TaktGenHeaderCreateDto? tableOverrides = null);
 
     /// <summary>
     /// 从数据库同步指定表的列元数据：已存在列更新库表字段属性，新增列插入，库表已删除列物理移除（保留用户生成配置）
     /// </summary>
     /// <param name="tableId">代码生成表配置 ID</param>
     /// <returns>同步后的表配置 DTO（含列列表）</returns>
-    Task<TaktGenTableDto> SyncTableColumnsFromDatabaseAsync(long tableId);
+    Task<TaktGenHeaderDto> SyncTableColumnsFromDatabaseAsync(long tableId);
 
     /// <summary>
     /// 按实体类型初始化数据表（无表流程：代码生成后，手动指定实体类型全名）。与项目内 TaktTableInitializer 一致，使用 SqlSugar CodeFirst.InitTables。
     /// </summary>
     /// <param name="tenantCode">租户编码</param>
-    /// <param name="entityTypeFullName">实体类型全名（如 Takt.Domain.Entities.Code.Generator.TaktGenTable，对应生成的实体文件中的类）</param>
+    /// <param name="entityTypeFullName">实体类型全名（如 Takt.Domain.Entities.Code.Generator.TaktGenHeader，对应生成的实体文件中的类）</param>
     /// <returns>任务</returns>
     Task InitializeTableFromEntityTypeAsync(string tenantCode, string entityTypeFullName);
 
@@ -76,7 +76,7 @@ public interface ITaktGenWorkflowService
     Task<TaktCodeGenPreviewResultDto> GeneratePreviewFilesAsync(
         long tableId,
         IReadOnlyDictionary<string, string> templates,
-        Func<TaktGenTableDto, string, string?>? resolveTargetRelativePath = null,
+        Func<TaktGenHeaderDto, string, string?>? resolveTargetRelativePath = null,
         string? targetBasePath = null,
         string? sqlCreateBy = null,
         IReadOnlyDictionary<string, string>? pathMappings = null);

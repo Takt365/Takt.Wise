@@ -64,7 +64,7 @@ export interface ApsOrder extends CompanyDtoBase {
   unitOfMeasure: string;
 
   /**
-   * 工艺路线编码（关联 TaktRouting.RoutingCode，选项 TaktRoutings/options，DictValue=RoutingCode）
+   * 工艺路线编码（关联 TaktRoutingHeader.RoutingCode，选项 TaktRoutingHeaders/options，DictValue=RoutingCode）
    */
   routingCode?: string;
 
@@ -86,12 +86,12 @@ export interface ApsOrder extends CompanyDtoBase {
   /**
    * 关联 APS 排程批次 ID（可选）
    */
-  apsScheduleId?: string;
+  apsScheduleHeaderId?: string;
 
   /**
    * 关联 APS 排程批次 名称（填充字段）
    */
-  apsScheduleName?: string;
+  apsScheduleHeaderName?: string;
 
   /**
    * APS 工序排程列表 （子表：TaktApsOperation）
@@ -158,7 +158,7 @@ export interface ApsOrderQuery extends TaktPagedQuery {
   unitOfMeasure?: string;
 
   /**
-   * 工艺路线编码（关联 TaktRouting.RoutingCode，选项 TaktRoutings/options，DictValue=RoutingCode）
+   * 工艺路线编码（关联 TaktRoutingHeader.RoutingCode，选项 TaktRoutingHeaders/options，DictValue=RoutingCode）
    */
   routingCode?: string;
 
@@ -190,7 +190,7 @@ export interface ApsOrderQuery extends TaktPagedQuery {
   /**
    * 关联 APS 排程批次 ID（可选）
    */
-  apsScheduleId?: string;
+  apsScheduleHeaderId?: string;
 
   /**
    * 创建时间（范围查询-开始）
@@ -235,7 +235,7 @@ export interface ApsOrderCreate {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
@@ -279,7 +279,7 @@ export interface ApsOrderCreate {
   unitOfMeasure: string;
 
   /**
-   * 工艺路线编码（关联 TaktRouting.RoutingCode，选项 TaktRoutings/options，DictValue=RoutingCode）
+   * 工艺路线编码（关联 TaktRoutingHeader.RoutingCode，选项 TaktRoutingHeaders/options，DictValue=RoutingCode）
    */
   routingCode?: string;
 
@@ -301,7 +301,7 @@ export interface ApsOrderCreate {
   /**
    * 关联 APS 排程批次 ID（可选）
    */
-  apsScheduleId?: string;
+  apsScheduleHeaderId?: string;
 
   /**
    * APS 工序排程列表（子表，级联保存）
@@ -411,7 +411,7 @@ export interface ApsOrderTemplate {
   unitOfMeasure?: string;
 
   /**
-   * 工艺路线编码（关联 TaktRouting.RoutingCode，选项 TaktRoutings/options，DictValue=RoutingCode）
+   * 工艺路线编码（关联 TaktRoutingHeader.RoutingCode，选项 TaktRoutingHeaders/options，DictValue=RoutingCode）
    */
   routingCode?: string;
 
@@ -433,7 +433,7 @@ export interface ApsOrderTemplate {
   /**
    * 关联 APS 排程批次 ID（可选）
    */
-  apsScheduleId?: string;
+  apsScheduleHeaderId?: string;
 
   /**
    * APS 工序排程列表（子表，级联保存）
@@ -473,7 +473,7 @@ export interface ApsOrderImport {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -517,7 +517,7 @@ export interface ApsOrderImport {
   unitOfMeasure?: string;
 
   /**
-   * 工艺路线编码（关联 TaktRouting.RoutingCode，选项 TaktRoutings/options，DictValue=RoutingCode）
+   * 工艺路线编码（关联 TaktRoutingHeader.RoutingCode，选项 TaktRoutingHeaders/options，DictValue=RoutingCode）
    */
   routingCode?: string;
 
@@ -539,7 +539,7 @@ export interface ApsOrderImport {
   /**
    * 关联 APS 排程批次 ID（可选）
    */
-  apsScheduleId?: string;
+  apsScheduleHeaderId?: string;
 
   /**
    * APS 工序排程列表（子表，级联保存）
@@ -615,7 +615,7 @@ export interface ApsOrderExport {
   unitOfMeasure: string;
 
   /**
-   * 工艺路线编码（关联 TaktRouting.RoutingCode，选项 TaktRoutings/options，DictValue=RoutingCode）
+   * 工艺路线编码（关联 TaktRoutingHeader.RoutingCode，选项 TaktRoutingHeaders/options，DictValue=RoutingCode）
    */
   routingCode?: string;
 
@@ -637,7 +637,7 @@ export interface ApsOrderExport {
   /**
    * 关联 APS 排程批次 ID（可选）
    */
-  apsScheduleId?: string;
+  apsScheduleHeaderId?: string;
 
   /**
    * 扩展字段JSON

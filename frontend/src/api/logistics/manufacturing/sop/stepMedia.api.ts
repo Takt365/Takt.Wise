@@ -16,7 +16,7 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SopStepMedia,
+  SopDocStepMedia,
   SopStepMediaCreate,
   SopStepMediaSort,
   SopStepMediaUpdate
@@ -24,9 +24,9 @@ import type {
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktSopStepMedias
+ * @description TaktSopDocStepMedias
  */
-const SOP_STEP_MEDIA_API_BASE = 'TaktSopStepMedias';
+const SOP_STEP_MEDIA_API_BASE = 'TaktSopDocStepMedias';
 
 // ========================================
 // 基础 CRUD
@@ -35,10 +35,10 @@ const SOP_STEP_MEDIA_API_BASE = 'TaktSopStepMedias';
 /**
  * 获取SOP工步多媒体列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<SopStepMedia>>} 分页结果
+ * @returns {Promise<TaktPagedResult<SopDocStepMedia>>} 分页结果
  */
-export function getSopStepMediaList(queryDto: any): Promise<TaktPagedResult<SopStepMedia>> {
-  return request<TaktPagedResult<SopStepMedia>>({
+export function getSopStepMediaList(queryDto: any): Promise<TaktPagedResult<SopDocStepMedia>> {
+  return request<TaktPagedResult<SopDocStepMedia>>({
     url: `${SOP_STEP_MEDIA_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -48,10 +48,10 @@ export function getSopStepMediaList(queryDto: any): Promise<TaktPagedResult<SopS
 /**
  * 根据ID获取SOP工步多媒体
  * @param {string} id SOP工步多媒体ID
- * @returns {Promise<SopStepMedia>} SOP工步多媒体DTO
+ * @returns {Promise<SopDocStepMedia>} SOP工步多媒体DTO
  */
-export function getSopStepMediaById(id: string): Promise<SopStepMedia> {
-  return request<SopStepMedia>({
+export function getSopStepMediaById(id: string): Promise<SopDocStepMedia> {
+  return request<SopDocStepMedia>({
     url: `${SOP_STEP_MEDIA_API_BASE}/${id}`,
     method: 'get',
   });
@@ -60,10 +60,10 @@ export function getSopStepMediaById(id: string): Promise<SopStepMedia> {
 /**
  * 创建SOP工步多媒体
  * @param {SopStepMediaCreate} dto 创建DTO
- * @returns {Promise<SopStepMedia>} SOP工步多媒体DTO
+ * @returns {Promise<SopDocStepMedia>} SOP工步多媒体DTO
  */
-export function createSopStepMedia(dto: SopStepMediaCreate): Promise<SopStepMedia> {
-  return request<SopStepMedia>({
+export function createSopDocStepMedia(dto: SopStepMediaCreate): Promise<SopDocStepMedia> {
+  return request<SopDocStepMedia>({
     url: `${SOP_STEP_MEDIA_API_BASE}`,
     method: 'post',
     data: dto,
@@ -74,10 +74,10 @@ export function createSopStepMedia(dto: SopStepMediaCreate): Promise<SopStepMedi
  * 更新SOP工步多媒体
  * @param {string} id SOP工步多媒体ID
  * @param {SopStepMediaUpdate} dto 更新DTO
- * @returns {Promise<SopStepMedia>} SOP工步多媒体DTO
+ * @returns {Promise<SopDocStepMedia>} SOP工步多媒体DTO
  */
-export function updateSopStepMedia(id: string, dto: SopStepMediaUpdate): Promise<SopStepMedia> {
-  return request<SopStepMedia>({
+export function updateSopDocStepMedia(id: string, dto: SopStepMediaUpdate): Promise<SopDocStepMedia> {
+  return request<SopDocStepMedia>({
     url: `${SOP_STEP_MEDIA_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -112,10 +112,10 @@ export function deleteSopStepMediaBatch(ids: string[]): Promise<void> {
 /**
  * 更新SOP工步多媒体排序
  * @param {SopStepMediaSort} dto 排序DTO
- * @returns {Promise<SopStepMedia>} SOP工步多媒体DTO
+ * @returns {Promise<SopDocStepMedia>} SOP工步多媒体DTO
  */
-export function updateSopStepMediaSort(dto: SopStepMediaSort): Promise<SopStepMedia> {
-  return request<SopStepMedia>({
+export function updateSopStepMediaSort(dto: SopStepMediaSort): Promise<SopDocStepMedia> {
+  return request<SopDocStepMedia>({
     url: `${SOP_STEP_MEDIA_API_BASE}/sort`,
     method: 'put',
     data: dto,
@@ -175,7 +175,7 @@ export function getSopStepMediaTemplate(sheetName?: string, templateName?: strin
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importSopStepMedia(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importSopDocStepMedia(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -199,7 +199,7 @@ export function importSopStepMedia(file: globalThis.File, sheetName?: string): P
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportSopStepMedia(
+export function exportSopDocStepMedia(
   query?: any,
   sheetName?: string,
   exportName?: string

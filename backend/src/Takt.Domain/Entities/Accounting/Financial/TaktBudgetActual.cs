@@ -28,9 +28,9 @@ namespace Takt.Domain.Entities.Accounting.Financial;
 public class TaktBudgetActual : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 会计期间编码（YYYYMM）
+    /// 会计期间（YYYY-MM；Length=7）
     /// </summary>
-    [SugarColumn(ColumnName = "period_code", ColumnDescription = "会计期间", ColumnDataType = "varchar", Length = 6, IsNullable = false)]
+    [SugarColumn(ColumnName = "period_code", ColumnDescription = "会计期间", ColumnDataType = "varchar", Length = 7, IsNullable = false)]
     public string PeriodCode { get; set; } = string.Empty;
     /// <summary>
     /// 成本中心编码（选项 TaktCostCenters/options；空串表示公司级）

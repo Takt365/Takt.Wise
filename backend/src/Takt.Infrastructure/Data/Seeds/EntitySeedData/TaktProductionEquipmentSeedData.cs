@@ -55,7 +55,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
         var configuration = serviceProvider.GetRequiredService<IConfiguration>();
         var database = configuration.RequireDatabase();
         var repository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktProductionEquipment>>();
-        var employeeRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktEmployee>>();
+        var employeeRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktEmployeeHeader>>();
         var companyRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCompany>>();
         var companies = await companyRepository.GetListAsync(
             c => c.TenantCode == tenantCode && c.CompanyStatus == 1);
@@ -173,7 +173,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 MaintenanceIntervalHours = 500m,
                 CumulativeRunHours = 0m,
                 InterfaceType = "SMEMA",
-                StorageLocation = "SMT1-印刷",
+                PlacementLocation = "SMT1-印刷",
                 SortOrder = 1,
                 ProdEquipStatus = 1,
             },
@@ -224,7 +224,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 MaintenanceIntervalHours = 1000m,
                 CumulativeRunHours = 0m,
                 InterfaceType = "SMEMA",
-                StorageLocation = "SMT1-贴片",
+                PlacementLocation = "SMT1-贴片",
                 SortOrder = 2,
                 ProdEquipStatus = 1,
             },
@@ -274,7 +274,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 MaintenanceIntervalHours = 2000m,
                 CumulativeRunHours = 0m,
                 InterfaceType = "SMEMA",
-                StorageLocation = "SMT1-回流",
+                PlacementLocation = "SMT1-回流",
                 SortOrder = 3,
                 ProdEquipStatus = 1,
             },
@@ -324,7 +324,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 MaintenanceIntervalHours = 1000m,
                 CumulativeRunHours = 0m,
                 InterfaceType = "SMEMA",
-                StorageLocation = "SMT1-AOI",
+                PlacementLocation = "SMT1-AOI",
                 SortOrder = 4,
                 ProdEquipStatus = 1,
             },
@@ -376,7 +376,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 MaintenanceIntervalHours = 500m,
                 CumulativeRunHours = 0m,
                 InterfaceType = "SMEMA",
-                StorageLocation = "SMT2-印刷",
+                PlacementLocation = "SMT2-印刷",
                 SortOrder = 5,
                 ProdEquipStatus = 1,
             },
@@ -426,7 +426,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 MaintenanceIntervalHours = 1000m,
                 CumulativeRunHours = 0m,
                 InterfaceType = "SMEMA",
-                StorageLocation = "SMT2-SPI",
+                PlacementLocation = "SMT2-SPI",
                 SortOrder = 6,
                 ProdEquipStatus = 1,
             },
@@ -477,7 +477,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 MaintenanceIntervalHours = 1000m,
                 CumulativeRunHours = 0m,
                 InterfaceType = "SMEMA",
-                StorageLocation = "SMT2-贴片",
+                PlacementLocation = "SMT2-贴片",
                 SortOrder = 7,
                 ProdEquipStatus = 1,
             },
@@ -528,7 +528,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 MaintenanceIntervalHours = 1000m,
                 CumulativeRunHours = 0m,
                 InterfaceType = "SMEMA",
-                StorageLocation = "SMT2-贴片2",
+                PlacementLocation = "SMT2-贴片2",
                 SortOrder = 8,
                 ProdEquipStatus = 1,
             },
@@ -578,7 +578,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 MaintenanceIntervalHours = 2000m,
                 CumulativeRunHours = 0m,
                 InterfaceType = "SMEMA",
-                StorageLocation = "SMT2-回流",
+                PlacementLocation = "SMT2-回流",
                 SortOrder = 9,
                 ProdEquipStatus = 1,
             },
@@ -628,7 +628,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 MaintenanceIntervalHours = 1000m,
                 CumulativeRunHours = 0m,
                 InterfaceType = "SMEMA",
-                StorageLocation = "SMT2-AOI",
+                PlacementLocation = "SMT2-AOI",
                 SortOrder = 10,
                 ProdEquipStatus = 1,
             },
@@ -678,7 +678,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 EquipmentRunStatus = 1,
                 MaintenanceIntervalHours = 1000m,
                 CumulativeRunHours = 0m,
-                StorageLocation = "AI1-插件",
+                PlacementLocation = "AI1-插件",
                 SortOrder = 11,
                 ProdEquipStatus = 1,
             },
@@ -728,7 +728,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 EquipmentRunStatus = 1,
                 MaintenanceIntervalHours = 1000m,
                 CumulativeRunHours = 0m,
-                StorageLocation = "AI2-插件",
+                PlacementLocation = "AI2-插件",
                 SortOrder = 12,
                 ProdEquipStatus = 1,
             },
@@ -778,7 +778,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 EquipmentRunStatus = 1,
                 MaintenanceIntervalHours = 1000m,
                 CumulativeRunHours = 0m,
-                StorageLocation = "AI1-径向",
+                PlacementLocation = "AI1-径向",
                 SortOrder = 13,
                 ProdEquipStatus = 1,
             },
@@ -828,7 +828,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 EquipmentRunStatus = 1,
                 MaintenanceIntervalHours = 1000m,
                 CumulativeRunHours = 0m,
-                StorageLocation = "AI2-径向",
+                PlacementLocation = "AI2-径向",
                 SortOrder = 14,
                 ProdEquipStatus = 1,
             },
@@ -879,7 +879,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 EquipmentRunStatus = 1,
                 MaintenanceIntervalHours = 1500m,
                 CumulativeRunHours = 0m,
-                StorageLocation = "MI1-选焊",
+                PlacementLocation = "MI1-选焊",
                 SortOrder = 15,
                 ProdEquipStatus = 1,
             },
@@ -929,7 +929,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 MaintenanceIntervalHours = 2000m,
                 CumulativeRunHours = 0m,
                 InterfaceType = "SMEMA",
-                StorageLocation = "MI1-回流",
+                PlacementLocation = "MI1-回流",
                 SortOrder = 16,
                 ProdEquipStatus = 1,
             },
@@ -979,7 +979,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
                 MaintenanceIntervalHours = 2000m,
                 CumulativeRunHours = 0m,
                 InterfaceType = "SMEMA",
-                StorageLocation = "MI2-回流",
+                PlacementLocation = "MI2-回流",
                 SortOrder = 17,
                 ProdEquipStatus = 1,
             },
@@ -1094,7 +1094,7 @@ public class TaktProductionEquipmentSeedData : ITaktSeedDataCoordinator
         target.MaintenanceIntervalHours = seed.MaintenanceIntervalHours;
         target.CumulativeRunHours = seed.CumulativeRunHours;
         target.InterfaceType = seed.InterfaceType;
-        target.StorageLocation = seed.StorageLocation;
+        target.PlacementLocation = seed.PlacementLocation;
         ApplyEquipAdministrator(target, equipAdministratorId, equipAdministratorName);
         target.SortOrder = seed.SortOrder;
         target.ProdEquipStatus = seed.ProdEquipStatus;

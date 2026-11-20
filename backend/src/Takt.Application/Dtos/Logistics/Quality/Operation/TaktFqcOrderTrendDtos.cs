@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Quality.Operation
-// 文件名称：TaktFqcOrderTrendDtos.cs
+// 文件名称：TaktFqcOrderHeaderTrendDtos.cs
 // 创建时间：2026-07-18
 // 创建人：Takt365(Cursor AI)
 // 功能描述：FQC 成品检验月推移转置分析 DTO（独立于检验单 CRUD）
@@ -15,7 +15,7 @@ namespace Takt.Application.Dtos.Logistics.Quality.Operation;
 /// <summary>
 /// FQC 检验月推移查询
 /// </summary>
-public class TaktFqcOrderMonthlyTrendQueryDto : TaktQualityInspectionMonthlyTrendQueryDto
+public class TaktFqcOrderHeaderMonthlyTrendQueryDto : TaktQualityInspectionMonthlyTrendQueryDto
 {
     /// <summary>
     /// 客户编码（可选）
@@ -26,7 +26,7 @@ public class TaktFqcOrderMonthlyTrendQueryDto : TaktQualityInspectionMonthlyTren
 /// <summary>
 /// FQC 检验月推移转置行（工厂×客户）
 /// </summary>
-public class TaktFqcOrderMonthlyTrendDto : TaktQualityInspectionMonthlyTrendDto
+public class TaktFqcOrderHeaderMonthlyTrendDto : TaktQualityInspectionMonthlyTrendDto
 {
     /// <summary>
     /// 客户编码（空串表示无客户）

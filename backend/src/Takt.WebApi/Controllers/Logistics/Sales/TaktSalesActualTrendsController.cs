@@ -20,7 +20,7 @@ using Takt.Shared.Options;
 namespace Takt.WebApi.Controllers.Logistics.Sales;
 
 /// <summary>
-/// 销售实绩推移转置分析控制器（与销售发票 CRUD 分离）
+/// 销售实绩推移转置分析控制器（与销售开票 CRUD 分离）
 /// </summary>
 [ApiModule(4, "后勤管理")]
 [Route("api/[controller]", Name = "销售实绩推移")]
@@ -38,7 +38,7 @@ public class TaktSalesActualTrendsController : TaktControllerBase
     }
 
     /// <summary>
-    /// 推移查询栏：销售发票行工厂去重选项
+    /// 推移查询栏：销售开票行工厂去重选项
     /// </summary>
     /// <returns>下拉选项</returns>
     [TaktPermission("logistics:sales:actual:trend:list", "销售实绩推移工厂选项")]
@@ -127,17 +127,17 @@ public class TaktSalesActualTrendsController : TaktControllerBase
     }
 
     /// <summary>
-    /// 销售发票金额统计（数据看板近三月；按开票日期）
+    /// 销售开票金额统计（数据看板近三月；按开票日期）
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
-    /// <returns>销售发票统计</returns>
+    /// <returns>销售开票统计</returns>
     [TaktPermission("logistics:sales:actual:trend:list", "销售实绩发票统计")]
     [HttpGet("invoice-stat")]
-    public async Task<IActionResult> GetSalesActualTrendInvoiceStatAsync([FromQuery] TaktSalesInvoiceStatQueryDto queryDto)
+    public async Task<IActionResult> GetSalesActualTrendBillingStatAsync([FromQuery] TaktSalesBillingStatQueryDto queryDto)
     {
         try
         {
-            var result = await _salesActualTrendService.GetSalesActualTrendInvoiceStatAsync(queryDto);
+            var result = await _salesActualTrendService.GetSalesActualTrendBillingStatAsync(queryDto);
             return Success(result, "查询成功");
         }
         catch (Exception ex)

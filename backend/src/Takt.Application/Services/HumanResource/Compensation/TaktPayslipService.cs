@@ -272,7 +272,7 @@ public class TaktPayslipService : TaktServiceBase, ITaktPayslipService
         {
             var keywords = queryDto.KeyWords;
             exp = exp.And(x =>
-                SqlFunc.ToString(x.EmployeeId).Contains(keywords)
+                SqlFunc.ToString(x.EmployeeHeaderId).Contains(keywords)
                 || (x.EmployeeName != null && x.EmployeeName.Contains(keywords))
                 || (x.PayPeriod != null && x.PayPeriod.Contains(keywords))
                 || SqlFunc.ToString(x.BaseSalary).Contains(keywords)
@@ -297,9 +297,9 @@ public class TaktPayslipService : TaktServiceBase, ITaktPayslipService
             );
         }
 
-        if (queryDto?.EmployeeId.HasValue == true)
+        if (queryDto?.EmployeeHeaderId.HasValue == true)
         {
-            exp = exp.And(x => x.EmployeeId == queryDto.EmployeeId);
+            exp = exp.And(x => x.EmployeeHeaderId == queryDto.EmployeeHeaderId);
         }
 
         if (!string.IsNullOrEmpty(queryDto?.EmployeeName))

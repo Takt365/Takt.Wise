@@ -45,13 +45,13 @@ public class TaktProductionTeam : TaktCompanyEntityBase
     public string TeamCategory { get; set; } = "A";
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options；DictValue=Id）
+    /// 班组长（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "team_leader_employee_id", ColumnDescription = "班组长ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? TeamLeaderEmployeeId { get; set; }
     /// <summary>
-    /// 班组长名称（冗余：按 TeamLeaderEmployeeId 取 TaktEmployee.EmployeeName 联动）
+    /// 班组长名称（冗余：按 TeamLeaderEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     [SugarColumn(ColumnName = "team_leader_name", ColumnDescription = "班组长名称", ColumnDataType = "nvarchar", Length = 80, IsNullable = true)]
     public string? TeamLeaderName { get; set; }

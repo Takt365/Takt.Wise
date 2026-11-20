@@ -83,7 +83,7 @@ public class TaktCostCenter : TaktCompanyEntityBase
     /// 排序号（回填）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
     /// <summary>
     /// 成本中心状态（字典 sys_normal_disable；1=启用，0=禁用）
     /// </summary>

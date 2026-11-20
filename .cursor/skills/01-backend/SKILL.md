@@ -96,6 +96,6 @@ Domain → Shared
 - **代码生成**：`15-codegen`
 - Helper：`04-utils-csharp`
 - 溢出/分页/导出：`06-overflow-csharp`、`08-overflow-fullstack`
-- 主子表：`10-master-detail`
+- 主子表：`10-header-line`
 - 树表：`11-tree-table`
 - 工作流引擎：`09-workflow`（非普通 CRUD 控制器）

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/human-resource/talent
 // 文件名称：jobPosting.api.ts
-// 创建时间：2026-06-24
+// 创建时间：2026-06-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：human-resource/talent 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -16,17 +16,17 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  TalentJobPosting,
-  TalentJobPostingCreate,
-  TalentJobPostingStatus,
-  TalentJobPostingUpdate
+  JobPosting,
+  JobPostingCreate,
+  JobPostingStatus,
+  JobPostingUpdate
 } from '@/types/human-resource/talent/jobPosting.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktTalentJobPostings
+ * @description TaktJobPostings
  */
-const TALENT_JOB_POSTING_API_BASE = 'TaktTalentJobPostings';
+const JOB_POSTING_API_BASE = 'TaktJobPostings';
 
 // ========================================
 // 基础 CRUD
@@ -35,11 +35,11 @@ const TALENT_JOB_POSTING_API_BASE = 'TaktTalentJobPostings';
 /**
  * 获取职位发布列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<TalentJobPosting>>} 分页结果
+ * @returns {Promise<TaktPagedResult<JobPosting>>} 分页结果
  */
-export function getTalentJobPostingList(queryDto: any): Promise<TaktPagedResult<TalentJobPosting>> {
-  return request<TaktPagedResult<TalentJobPosting>>({
-    url: `${TALENT_JOB_POSTING_API_BASE}/list`,
+export function getJobPostingList(queryDto: any): Promise<TaktPagedResult<JobPosting>> {
+  return request<TaktPagedResult<JobPosting>>({
+    url: `${JOB_POSTING_API_BASE}/list`,
     method: 'get',
     params: queryDto,
   });
@@ -48,23 +48,23 @@ export function getTalentJobPostingList(queryDto: any): Promise<TaktPagedResult<
 /**
  * 根据ID获取职位发布
  * @param {string} id 职位发布ID
- * @returns {Promise<TalentJobPosting>} 职位发布DTO
+ * @returns {Promise<JobPosting>} 职位发布DTO
  */
-export function getTalentJobPostingById(id: string): Promise<TalentJobPosting> {
-  return request<TalentJobPosting>({
-    url: `${TALENT_JOB_POSTING_API_BASE}/${id}`,
+export function getJobPostingById(id: string): Promise<JobPosting> {
+  return request<JobPosting>({
+    url: `${JOB_POSTING_API_BASE}/${id}`,
     method: 'get',
   });
 }
 
 /**
  * 创建职位发布
- * @param {TalentJobPostingCreate} dto 创建DTO
- * @returns {Promise<TalentJobPosting>} 职位发布DTO
+ * @param {JobPostingCreate} dto 创建DTO
+ * @returns {Promise<JobPosting>} 职位发布DTO
  */
-export function createTalentJobPosting(dto: TalentJobPostingCreate): Promise<TalentJobPosting> {
-  return request<TalentJobPosting>({
-    url: `${TALENT_JOB_POSTING_API_BASE}`,
+export function createJobPosting(dto: JobPostingCreate): Promise<JobPosting> {
+  return request<JobPosting>({
+    url: `${JOB_POSTING_API_BASE}`,
     method: 'post',
     data: dto,
   });
@@ -73,12 +73,12 @@ export function createTalentJobPosting(dto: TalentJobPostingCreate): Promise<Tal
 /**
  * 更新职位发布
  * @param {string} id 职位发布ID
- * @param {TalentJobPostingUpdate} dto 更新DTO
- * @returns {Promise<TalentJobPosting>} 职位发布DTO
+ * @param {JobPostingUpdate} dto 更新DTO
+ * @returns {Promise<JobPosting>} 职位发布DTO
  */
-export function updateTalentJobPosting(id: string, dto: TalentJobPostingUpdate): Promise<TalentJobPosting> {
-  return request<TalentJobPosting>({
-    url: `${TALENT_JOB_POSTING_API_BASE}/${id}`,
+export function updateJobPosting(id: string, dto: JobPostingUpdate): Promise<JobPosting> {
+  return request<JobPosting>({
+    url: `${JOB_POSTING_API_BASE}/${id}`,
     method: 'put',
     data: dto,
   });
@@ -89,9 +89,9 @@ export function updateTalentJobPosting(id: string, dto: TalentJobPostingUpdate):
  * @param {string} id 职位发布ID
  * @returns {Promise<void>} 操作结果
  */
-export function deleteTalentJobPostingById(id: string): Promise<void> {
+export function deleteJobPostingById(id: string): Promise<void> {
   return request({
-    url: `${TALENT_JOB_POSTING_API_BASE}/${id}`,
+    url: `${JOB_POSTING_API_BASE}/${id}`,
     method: 'delete',
   });
 }
@@ -101,9 +101,9 @@ export function deleteTalentJobPostingById(id: string): Promise<void> {
  * @param {string[]} ids ID列表
  * @returns {Promise<void>} 操作结果
  */
-export function deleteTalentJobPostingBatch(ids: string[]): Promise<void> {
+export function deleteJobPostingBatch(ids: string[]): Promise<void> {
   return request({
-    url: `${TALENT_JOB_POSTING_API_BASE}/batch`,
+    url: `${JOB_POSTING_API_BASE}/batch`,
     method: 'delete',
     data: ids,
   });
@@ -111,12 +111,12 @@ export function deleteTalentJobPostingBatch(ids: string[]): Promise<void> {
 
 /**
  * 更新职位发布状态
- * @param {TalentJobPostingStatus} dto 状态 DTO
- * @returns {Promise<TalentJobPosting>} 职位发布DTO
+ * @param {JobPostingStatus} dto 状态 DTO
+ * @returns {Promise<JobPosting>} 职位发布DTO
  */
-export function updateTalentJobPostingStatus(dto: TalentJobPostingStatus): Promise<TalentJobPosting> {
-  return request<TalentJobPosting>({
-    url: `${TALENT_JOB_POSTING_API_BASE}/status`,
+export function updateJobPostingStatus(dto: JobPostingStatus): Promise<JobPosting> {
+  return request<JobPosting>({
+    url: `${JOB_POSTING_API_BASE}/status`,
     method: 'put',
     data: dto,
   });
@@ -130,14 +130,14 @@ export function updateTalentJobPostingStatus(dto: TalentJobPostingStatus): Promi
  * 获取职位发布选项列表
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getTalentJobPostingOptions(
+export function getJobPostingOptions(
   plantCode?: string,
   keyword?: string
 ): Promise<TaktSelectOption[]> {
   const plant = plantCode?.trim()
   const kw = keyword?.trim()
   return request<TaktSelectOption[]>({
-    url: `${TALENT_JOB_POSTING_API_BASE}/options`,
+    url: `${JOB_POSTING_API_BASE}/options`,
     method: 'get',
     params: {
       
@@ -157,9 +157,9 @@ export function getTalentJobPostingOptions(
  * @param {string} templateName templateName
  * @returns {Promise<Blob>} Excel文件
  */
-export function getTalentJobPostingTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
+export function getJobPostingTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
   return request<Blob>({
-    url: `${TALENT_JOB_POSTING_API_BASE}/template`,
+    url: `${JOB_POSTING_API_BASE}/template`,
     method: 'get',
     params: {
       sheetName,
@@ -175,12 +175,12 @@ export function getTalentJobPostingTemplate(sheetName?: string, templateName?: s
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importTalentJobPosting(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importJobPosting(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
   return request({
-    url: `${TALENT_JOB_POSTING_API_BASE}/import`,
+    url: `${JOB_POSTING_API_BASE}/import`,
     method: 'post',
     data: formData,
     headers: {
@@ -199,13 +199,13 @@ export function importTalentJobPosting(file: globalThis.File, sheetName?: string
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportTalentJobPosting(
+export function exportJobPosting(
   query?: any,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {
   return request<Blob>({
-    url: `${TALENT_JOB_POSTING_API_BASE}/export`,
+    url: `${JOB_POSTING_API_BASE}/export`,
     method: 'get',
     params: {
       ...query,

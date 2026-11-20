@@ -21,17 +21,17 @@ namespace Takt.Domain.Entities.Routine.MeetingCenter;
 [SugarTable("takt_routine_meeting_center_minutes", "会后纪要表")]
 [SugarIndex("ix_meeting_minutes_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_meeting_minutes_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_meeting_minutes_meeting_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MeetingId), OrderByType.Asc, false)]
+[SugarIndex("ix_meeting_minutes_meeting_header_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MeetingHeaderId), OrderByType.Asc, false)]
 public class TaktMeetingMinutes : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 会议 ID（选项 TaktMeetings/options；DictValue=Id）
+    /// 会议 ID（选项 TaktMeetingHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "meeting_id", ColumnDescription = "会议ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "meeting_header_id", ColumnDescription = "会议ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MeetingId { get; set; }
+    public long MeetingHeaderId { get; set; }
     /// <summary>
-    /// 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+    /// 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
     /// </summary>
     [SugarColumn(ColumnName = "meeting_title", ColumnDescription = "会议标题", ColumnDataType = "nvarchar", Length = 200, IsNullable = false)]
     public string MeetingTitle { get; set; } = string.Empty;
@@ -84,6 +84,6 @@ public class TaktMeetingMinutes : TaktCompanyEntityBase
     /// <summary>
     /// 会议（主表）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(MeetingId))]
-    public TaktMeeting? Meeting { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(MeetingHeaderId))]
+    public TaktMeetingHeader? MeetingHeader { get; set; }
 }

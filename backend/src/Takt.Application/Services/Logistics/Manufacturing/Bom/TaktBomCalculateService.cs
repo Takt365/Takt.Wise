@@ -36,11 +36,11 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// <summary>
     /// 明细年表基表名（按年分表时拼接年份）
     /// </summary>
-    private const string BomItemYearShardBaseTable = "takt_logistics_manufacturing_bom_material_cost_item";
+    private const string BomItemYearShardBaseTable = "takt_logistics_manufacturing_bom_material_cost_line";
     /// <summary>
     /// 与 TaktCompanyEntityBase.ExtField nvarchar(4000) 对齐
     /// </summary>
-    private const int BomMaterialCostExtFieldMaxLength = 4000;
+    private const int BomMaterialCostHeaderExtFieldMaxLength = 4000;
     /// <summary>
     /// 旧成本 JSON 键格式：核算日，如 2026/6/30
     /// </summary>
@@ -48,11 +48,11 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// <summary>
     /// BOM 成本明细仓储
     /// </summary>
-    private readonly ITaktCompanyRepository<TaktBomMaterialCostItem> _bomMaterialCostItemRepository;
+    private readonly ITaktCompanyRepository<TaktBomMaterialCostLine> _bomMaterialCostLineRepository;
     /// <summary>
     /// BOM 成本汇总仓储
     /// </summary>
-    private readonly ITaktCompanyRepository<TaktBomMaterialCost> _bomMaterialCostRepository;
+    private readonly ITaktCompanyRepository<TaktBomMaterialCostHeader> _bomMaterialCostHeaderRepository;
     /// <summary>
     /// 公司仓储（RelatedPlant）
     /// </summary>
@@ -60,11 +60,11 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// <summary>
     /// 采购价格主表仓储
     /// </summary>
-    private readonly ITaktCompanyRepository<TaktPurchaseCondition> _purchaseConditionRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseConditionHeader> _purchaseConditionHeaderRepository;
     /// <summary>
     /// 采购价格条件行仓储
     /// </summary>
-    private readonly ITaktCompanyRepository<TaktPurchaseConditionItem> _purchaseConditionItemRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseConditionLine> _purchaseConditionLineRepository;
     /// <summary>
     /// 采购阶梯数量仓储
     /// </summary>
@@ -81,22 +81,22 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="bomMaterialCostItemRepository">BOM 成本明细仓储</param>
-    /// <param name="bomMaterialCostRepository">BOM 成本汇总仓储</param>
+    /// <param name="bomMaterialCostLineRepository">BOM 成本明细仓储</param>
+    /// <param name="bomMaterialCostHeaderRepository">BOM 成本汇总仓储</param>
     /// <param name="companyRepository">公司仓储（RelatedPlant）</param>
-    /// <param name="purchaseConditionRepository">采购价格主表仓储</param>
-    /// <param name="purchaseConditionItemRepository">采购价格条件行仓储</param>
+    /// <param name="purchaseConditionHeaderRepository">采购价格主表仓储</param>
+    /// <param name="purchaseConditionLineRepository">采购价格条件行仓储</param>
     /// <param name="purchaseConditionScaleQuantityRepository">采购阶梯数量仓储</param>
     /// <param name="purchaseConditionScaleValueRepository">采购阶梯价格仓储</param>
     /// <param name="configuration">配置（公司代码与工厂代码同序映射）</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktBomCalculateService(
-        ITaktCompanyRepository<TaktBomMaterialCostItem> bomMaterialCostItemRepository,
-        ITaktCompanyRepository<TaktBomMaterialCost> bomMaterialCostRepository,
+        ITaktCompanyRepository<TaktBomMaterialCostLine> bomMaterialCostLineRepository,
+        ITaktCompanyRepository<TaktBomMaterialCostHeader> bomMaterialCostHeaderRepository,
         ITaktTenantRepository<TaktCompany> companyRepository,
-        ITaktCompanyRepository<TaktPurchaseCondition> purchaseConditionRepository,
-        ITaktCompanyRepository<TaktPurchaseConditionItem> purchaseConditionItemRepository,
+        ITaktCompanyRepository<TaktPurchaseConditionHeader> purchaseConditionHeaderRepository,
+        ITaktCompanyRepository<TaktPurchaseConditionLine> purchaseConditionLineRepository,
         ITaktCompanyRepository<TaktPurchaseConditionScaleQuantity> purchaseConditionScaleQuantityRepository,
         ITaktCompanyRepository<TaktPurchaseConditionScaleValue> purchaseConditionScaleValueRepository,
         IConfiguration configuration,
@@ -104,11 +104,11 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _bomMaterialCostItemRepository = bomMaterialCostItemRepository;
-        _bomMaterialCostRepository = bomMaterialCostRepository;
+        _bomMaterialCostLineRepository = bomMaterialCostLineRepository;
+        _bomMaterialCostHeaderRepository = bomMaterialCostHeaderRepository;
         _companyRepository = companyRepository;
-        _purchaseConditionRepository = purchaseConditionRepository;
-        _purchaseConditionItemRepository = purchaseConditionItemRepository;
+        _purchaseConditionHeaderRepository = purchaseConditionHeaderRepository;
+        _purchaseConditionLineRepository = purchaseConditionLineRepository;
         _purchaseConditionScaleQuantityRepository = purchaseConditionScaleQuantityRepository;
         _purchaseConditionScaleValueRepository = purchaseConditionScaleValueRepository;
         _configuration = configuration;
@@ -179,7 +179,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         {
             return new List<TaktSelectOption>();
         }
-        var costPlants = await _bomMaterialCostRepository.GetListAsync(
+        var costPlants = await _bomMaterialCostHeaderRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode == relatedPlant);
@@ -232,11 +232,25 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     }
 
     /// <summary>
+    /// 计算标准成本：与产品月计算同一快照口径，行金额=组件数量×(标准价格÷标准价格单位)，写入主表 StandardCost
+    /// </summary>
+    /// <param name="queryDto">工厂/物料类型/机种可选；须单个核算月</param>
+    /// <returns>合计统计</returns>
+    public Task<TaktBomCalculateCostResultDto> SumBomCalculateStandardCostAsync(
+        TaktBomCalculateQueryDto queryDto)
+    {
+        return ExecuteBomCalculateCostAsync(
+            queryDto,
+            forceRecalculate: false,
+            writeStandardCost: true);
+    }
+
+    /// <summary>
     /// 按组件编码+核算日回填 BOM 明细采购组织（主表工厂编码）、采购组、供应商、净价、采购货币、采购价格单位
     /// </summary>
     /// <param name="queryDto">工厂/物料类型/机种可选；须单个核算月</param>
     /// <returns>回填统计</returns>
-    public async Task<TaktBomCalculatePurchaseConditionBackfillResultDto> BackfillBomCalculatePurchaseConditionAsync(
+    public async Task<TaktBomCalculatePurchaseConditionHeaderBackfillResultDto> BackfillBomCalculatePurchaseConditionHeaderAsync(
         TaktBomCalculateQueryDto queryDto)
     {
         EnsureThreeLayerContext();
@@ -252,7 +266,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             itemRows,
             prepared.Query);
         var yearTable = await ResolveBomItemPhysicalTableAsync(prepared.Query.CostingDateStart!.Value.Year);
-        var lookup = await LoadPurchaseConditionLookupAsync(scopedRows);
+        var lookup = await LoadPurchaseConditionHeaderLookupAsync(scopedRows);
         var updated = 0;
         var skippedNoPrice = 0;
         var unchanged = 0;
@@ -264,32 +278,32 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 continue;
             }
             var headers = lookup.FindHeaders(row.ComponentCode);
-            var header = TaktBomCalculatePurchaseConditionHelper.ResolveNearestHeader(headers, row.CostingDate);
+            var header = TaktBomCalculatePurchaseConditionHeaderHelper.ResolveNearestHeader(headers, row.CostingDate);
             if (header == null)
             {
                 skippedNoPrice = checked(skippedNoPrice + 1);
                 continue;
             }
-            var item = TaktBomCalculatePurchaseConditionHelper.ResolveActiveItem(lookup.FindItems(header.Id));
+            var item = TaktBomCalculatePurchaseConditionHeaderHelper.ResolveActiveItem(lookup.FindItems(header.Id));
             if (item == null)
             {
                 skippedNoPrice = checked(skippedNoPrice + 1);
                 continue;
             }
-            var netPrice = TaktBomCalculatePurchaseConditionHelper.ResolveNetPrice(
+            var netPrice = TaktBomCalculatePurchaseConditionHeaderHelper.ResolveNetPrice(
                 item,
                 lookup.FindQuantityScales(item.Id),
                 lookup.FindValueScales(item.Id),
                 row.ComponentQuantity);
-            if (!TaktBomCalculatePurchaseConditionHelper.ApplyPurchaseFields(row, header, item, netPrice))
+            if (!TaktBomCalculatePurchaseConditionHeaderHelper.ApplyPurchaseFields(row, header, item, netPrice))
             {
                 unchanged = checked(unchanged + 1);
                 continue;
             }
-            await _bomMaterialCostItemRepository.UpdateAsync(row, yearTable);
+            await _bomMaterialCostLineRepository.UpdateAsync(row, yearTable);
             updated = checked(updated + 1);
         }
-        return new TaktBomCalculatePurchaseConditionBackfillResultDto
+        return new TaktBomCalculatePurchaseConditionHeaderBackfillResultDto
         {
             ScannedRowCount = scopedRows.Count,
             UpdatedRowCount = updated,
@@ -312,6 +326,58 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     }
 
     /// <summary>
+    /// Quartz 采购价格合计：判定日所在自然月，只查当前公司对应工厂（2300→C100，2400→H100）
+    /// </summary>
+    /// <param name="asOfDate">判定日；默认今天</param>
+    /// <returns>合计统计；当月无明细时仍返回统计（扫描 0）</returns>
+    public async Task<TaktBomCalculateCostResultDto?> RunScheduledBomCalculateLatestPurchaseCostAsync(DateTime? asOfDate = null)
+    {
+        return await ExecuteBomCalculateCostAsync(
+            BuildScheduledCurrentMonthQuery(asOfDate),
+            forceRecalculate: false,
+            writeLatestPurchaseCost: true);
+    }
+
+    /// <summary>
+    /// Quartz 标准成本：判定日所在自然月，只查当前公司对应工厂（2300→C100，2400→H100）
+    /// </summary>
+    /// <param name="asOfDate">判定日；默认今天</param>
+    /// <returns>合计统计；当月无明细时仍返回统计（扫描 0）</returns>
+    public async Task<TaktBomCalculateCostResultDto?> RunScheduledBomCalculateStandardCostAsync(DateTime? asOfDate = null)
+    {
+        return await ExecuteBomCalculateCostAsync(
+            BuildScheduledCurrentMonthQuery(asOfDate),
+            forceRecalculate: false,
+            writeStandardCost: true);
+    }
+
+    /// <summary>
+    /// Quartz 采购价格重算：判定日所在自然月，只查当前公司对应工厂（2300→C100，2400→H100）
+    /// </summary>
+    /// <param name="asOfDate">判定日；默认今天</param>
+    /// <returns>重算统计；当月无明细时仍返回统计（扫描 0）</returns>
+    public async Task<TaktBomCalculateCostResultDto?> RunScheduledBomCalculateLatestPurchaseCostRecalculateAsync(DateTime? asOfDate = null)
+    {
+        return await ExecuteBomCalculateCostAsync(
+            BuildScheduledCurrentMonthQuery(asOfDate),
+            forceRecalculate: true,
+            writeLatestPurchaseCost: true);
+    }
+
+    /// <summary>
+    /// Quartz 标准成本重算：判定日所在自然月，只查当前公司对应工厂（2300→C100，2400→H100）
+    /// </summary>
+    /// <param name="asOfDate">判定日；默认今天</param>
+    /// <returns>重算统计；当月无明细时仍返回统计（扫描 0）</returns>
+    public async Task<TaktBomCalculateCostResultDto?> RunScheduledBomCalculateStandardCostRecalculateAsync(DateTime? asOfDate = null)
+    {
+        return await ExecuteBomCalculateCostAsync(
+            BuildScheduledCurrentMonthQuery(asOfDate),
+            forceRecalculate: true,
+            writeStandardCost: true);
+    }
+
+    /// <summary>
     /// Quartz 重算成本：判定日所在自然月，只查当前公司对应工厂（2300→C100，2400→H100）
     /// </summary>
     /// <param name="asOfDate">判定日；默认今天</param>
@@ -324,10 +390,10 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     }
 
     /// <summary>
-    /// 计算平均成本：按主表已有机种/物料类型分组重算机种月均（空机种/空类型由 QT_SYNC_BV_BK 回填，此处不写）
+    /// 计算平均成本：按主表已有机种/物料类型分组重算机种月均（空机种/空类型由 QT_SYNC_BOM_HEADER_BK 回填，此处不写）
     /// （固定口径：核算月 &lt; 2026-06 用产品月成本，≥ 2026-06 用产品月计算；比较后有变化才落库并写 ExtField；忽略查询栏 MaterialType）
     /// </summary>
-    /// <param name="queryDto">工厂 + 核算期间；机种可选；MaterialType 忽略</param>
+    /// <param name="queryDto">工厂 + 会计期间；机种可选；MaterialType 忽略</param>
     /// <returns>平均结果</returns>
     public async Task<TaktBomCalculateAverageResultDto> CalculateBomCalculateAverageAsync(
         TaktBomCalculateAverageQueryDto queryDto)
@@ -335,17 +401,17 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         EnsureThreeLayerContext();
         ArgumentNullException.ThrowIfNull(queryDto);
         ArgumentException.ThrowIfNullOrWhiteSpace(queryDto.PlantCode);
-        ArgumentException.ThrowIfNullOrWhiteSpace(queryDto.CostingPeriod);
+        ArgumentException.ThrowIfNullOrWhiteSpace(queryDto.PeriodCode);
         var plant = queryDto.PlantCode.Trim();
-        var periodKey = queryDto.CostingPeriod.Trim();
+        var periodKey = queryDto.PeriodCode.Trim();
         var modelFilters = ParseModelCodes(null, queryDto.ModelCode);
         // 平均成本固定扫该工厂+期间下全部 MaterialType（ROH/HALB/FERT/空类型等），不按查询栏类型过滤
-        var headerExp = Expressionable.Create<TaktBomMaterialCost>();
+        var headerExp = Expressionable.Create<TaktBomMaterialCostHeader>();
         headerExp = headerExp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
             && x.PlantCode == plant
-            && x.CostingPeriod == periodKey);
+            && x.PeriodCode == periodKey);
         if (modelFilters.Count == 1)
         {
             var model = modelFilters[0];
@@ -356,7 +422,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             var models = modelFilters.ToList();
             headerExp = headerExp.And(x => models.Contains(x.ModelCode));
         }
-        var headers = await _bomMaterialCostRepository.GetListAsync(headerExp.ToExpression(), includeSoftDeleted: true);
+        var headers = await _bomMaterialCostHeaderRepository.GetListAsync(headerExp.ToExpression(), includeSoftDeleted: true);
         if (modelFilters.Count > 1)
         {
             var modelSet = new HashSet<string>(modelFilters, StringComparer.OrdinalIgnoreCase);
@@ -377,12 +443,12 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         var groupsWithProductCost = 0;
         var groupsWithoutProductCost = 0;
         var positiveProductCostRows = headers.Count(h =>
-            TaktBomMaterialCostItemModelEnrichmentHelper.ResolveProductAmountForModelAverage(h) > 0m);
+            TaktBomMaterialCostLineModelEnrichmentHelper.ResolveProductAmountForModelAverage(h) > 0m);
         foreach (var grp in groups)
         {
             var list = grp.ToList();
             if (list.Exists(h =>
-                TaktBomMaterialCostItemModelEnrichmentHelper.ResolveProductAmountForModelAverage(h) > 0m))
+                TaktBomMaterialCostLineModelEnrichmentHelper.ResolveProductAmountForModelAverage(h) > 0m))
             {
                 groupsWithProductCost = checked(groupsWithProductCost + 1);
             }
@@ -402,7 +468,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             PositiveProductCostRowCount = positiveProductCostRows,
             GroupsWithProductCostCount = groupsWithProductCost,
             GroupsWithoutProductCostCount = groupsWithoutProductCost,
-            CostingPeriod = periodKey,
+            PeriodCode = periodKey,
             ProcessedPlants = plant,
         };
     }
@@ -416,13 +482,13 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     {
         EnsureThreeLayerContext();
         var plant = ResolveCurrentCompanyPlantCode();
-        var asOf = TaktBomMaterialCostItemLineCostHelper.NormalizeCostingDate(asOfDate ?? DateTime.Today);
-        var periodKey = TaktBomMaterialCostItemLineCostHelper.ToPeriodKey(asOf);
-        var periodHeaders = await _bomMaterialCostRepository.GetListAsync(
+        var asOf = TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(asOfDate ?? DateTime.Today);
+        var periodKey = TaktBomMaterialCostLineCostHelper.ToPeriodKey(asOf);
+        var periodHeaders = await _bomMaterialCostHeaderRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode == plant
-                && x.CostingPeriod == periodKey,
+                && x.PeriodCode == periodKey,
             includeSoftDeleted: true);
         if (periodHeaders.Count == 0)
         {
@@ -432,7 +498,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             new TaktBomCalculateAverageQueryDto
             {
                 PlantCode = plant,
-                CostingPeriod = periodKey,
+                PeriodCode = periodKey,
             });
         result.ProcessedPlants = plant;
         return result;
@@ -442,13 +508,15 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// 计算/重算成本或最近采购成本核心（按查询所选物料类型过滤，空=全部类型；产品月计算路径再刷新机种月均）
     /// </summary>
     /// <param name="queryDto">计算/重算查询（工厂/物料类型/机种可选；须单个核算月）</param>
-    /// <param name="forceRecalculate">为 true 时先把旧产品月计算写入 ExtField，ResetGroupCount 计入已同步组</param>
+    /// <param name="forceRecalculate">为 true 时重置已同步组；产品月计算路径同时把旧值归档到 ExtField</param>
     /// <param name="writeLatestPurchaseCost">为 true 时只写最近采购成本，不改产品月计算、不刷新机种月均</param>
+    /// <param name="writeStandardCost">为 true 时只写标准成本，不改产品月计算、不刷新机种月均</param>
     /// <returns>统计</returns>
     private async Task<TaktBomCalculateCostResultDto> ExecuteBomCalculateCostAsync(
         TaktBomCalculateQueryDto queryDto,
         bool forceRecalculate,
-        bool writeLatestPurchaseCost = false)
+        bool writeLatestPurchaseCost = false,
+        bool writeStandardCost = false)
     {
         EnsureThreeLayerContext();
         ArgumentNullException.ThrowIfNull(queryDto);
@@ -468,7 +536,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         var processRecordCount = prepared.Query.ProcessRecordCount;
         var itemRows = await LoadItemsForCalculateQueryAsync(prepared.Query);
         TaktLogger.Information(
-            "[BomMaterialCost] 明细已加载 Target={Target} Period={Period} Plant={Plant} Rows={Rows} Tenant={Tenant} Company={Company}",
+            "[BomMaterialCostHeader] 明细已加载 Target={Target} Period={Period} Plant={Plant} Rows={Rows} Tenant={Tenant} Company={Company}",
             ResolveLogTargetDatabase(),
             periodKey,
             prepared.Query.PlantCode ?? string.Empty,
@@ -482,7 +550,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 {
                     var plant = r.PlantCode!.Trim();
                     var product = r.ProductCode!.Trim();
-                    var period = TaktBomMaterialCostItemLineCostHelper.ToPeriodKey(r.CostingDate);
+                    var period = TaktBomMaterialCostLineCostHelper.ToPeriodKey(r.CostingDate);
                     return $"{plant}|{product}|{period}";
                 },
                 StringComparer.OrdinalIgnoreCase)
@@ -493,7 +561,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                     PlantCode: latest.PlantCode!.Trim(),
                     ProductCode: latest.ProductCode!.Trim(),
                     CostingDate: latest.CostingDate,
-                    Period: TaktBomMaterialCostItemLineCostHelper.ToPeriodKey(latest.CostingDate));
+                    Period: TaktBomMaterialCostLineCostHelper.ToPeriodKey(latest.CostingDate));
             })
             .Where(k => string.Equals(k.Period, periodKey, StringComparison.Ordinal))
             .OrderBy(k => k.PlantCode, StringComparer.OrdinalIgnoreCase)
@@ -531,7 +599,16 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         }
         if (syncKeys.Count > 0)
         {
-            if (writeLatestPurchaseCost)
+            if (writeStandardCost)
+            {
+                await SyncStandardCostFromItemsBatchAsync(
+                    syncKeys,
+                    Array.Empty<TaktModelDestination>(),
+                    Array.Empty<TaktMaterialPlant>(),
+                    Array.Empty<TaktGeneralMaterial>(),
+                    filterMaterialType);
+            }
+            else if (writeLatestPurchaseCost)
             {
                 await SyncLatestPurchaseCostFromItemsBatchAsync(
                     syncKeys,
@@ -542,7 +619,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             }
             else
             {
-                await SyncBomMaterialCostFromItemsBatchAsync(
+                await SyncBomMaterialCostHeaderFromItemsBatchAsync(
                     syncKeys,
                     Array.Empty<TaktModelDestination>(),
                     Array.Empty<TaktMaterialPlant>(),
@@ -556,7 +633,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             ScannedRowCount = itemRows.Count,
             RefreshedGroupCount = syncKeys.Count,
             SkippedGroupCount = skippedCount + Math.Max(0, totalMatchedGroupCount - syncKeys.Count),
-            ResetGroupCount = forceRecalculate && !writeLatestPurchaseCost ? syncKeys.Count : 0,
+            ResetGroupCount = forceRecalculate ? syncKeys.Count : 0,
             ProcessedMonthCount = 1,
             ProcessedMonth = prepared.ProcessedMonth,
             ProcessedPlants = plantCodes.Count > 0
@@ -574,7 +651,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     {
         EnsureThreeLayerContext();
         var plant = ResolveCurrentCompanyPlantCode();
-        var asOf = TaktBomMaterialCostItemLineCostHelper.NormalizeCostingDate(asOfDate ?? DateTime.Today);
+        var asOf = TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(asOfDate ?? DateTime.Today);
         var costingStart = new DateTime(asOf.Year, asOf.Month, 1);
         var costingEnd = new DateTime(
             asOf.Year,
@@ -658,11 +735,11 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         {
             return new List<string>();
         }
-        List<TaktBomMaterialCost> headers;
+        List<TaktBomMaterialCostHeader> headers;
         if (modelCodes.Count == 1)
         {
             var modelCode = modelCodes[0];
-            headers = await _bomMaterialCostRepository.GetListAsync(
+            headers = await _bomMaterialCostHeaderRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
                     && x.PlantCode == plantCode
@@ -672,7 +749,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         else
         {
             var models = modelCodes.ToList();
-            headers = await _bomMaterialCostRepository.GetListAsync(
+            headers = await _bomMaterialCostHeaderRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
                     && x.PlantCode == plantCode
@@ -697,7 +774,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// </summary>
     /// <param name="query">查询</param>
     /// <returns>明细行</returns>
-    private async Task<List<TaktBomMaterialCostItem>> LoadItemsForCalculateQueryAsync(TaktBomCalculateQueryDto query)
+    private async Task<List<TaktBomMaterialCostLine>> LoadItemsForCalculateQueryAsync(TaktBomCalculateQueryDto query)
     {
         ArgumentNullException.ThrowIfNull(query);
         var start = query.CostingDateStart
@@ -705,7 +782,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         var end = query.CostingDateEnd
             ?? throw new TaktBusinessException("请选择核算月份后再计算");
         var yearTable = await ResolveBomItemPhysicalTableAsync(start.Year);
-        var exp = Expressionable.Create<TaktBomMaterialCostItem>();
+        var exp = Expressionable.Create<TaktBomMaterialCostLine>();
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
@@ -734,7 +811,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             }
         }
         // 明细无软删业务（IsDeleted 恒为 0）；读隔离默认即可
-        return await _bomMaterialCostItemRepository.GetListAsync(exp.ToExpression(), yearTable);
+        return await _bomMaterialCostLineRepository.GetListAsync(exp.ToExpression(), yearTable);
     }
 
     /// <summary>
@@ -747,7 +824,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// <param name="archiveOldCost">为 true 时将旧产品月计算写入 ExtField</param>
     /// <param name="filterMaterialType">所选物料类型；空=不按类型改写</param>
     /// <returns>任务</returns>
-    private async Task SyncBomMaterialCostFromItemsBatchAsync(
+    private async Task SyncBomMaterialCostHeaderFromItemsBatchAsync(
         IEnumerable<(string PlantCode, string ProductCode, DateTime CostingDate)> keys,
         IReadOnlyList<TaktModelDestination>? destinations,
         IReadOnlyList<TaktMaterialPlant>? materialPlants,
@@ -761,7 +838,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             .Select(k => (
                 PlantCode: k.PlantCode.Trim(),
                 ProductCode: k.ProductCode.Trim(),
-                Period: TaktBomMaterialCostItemLineCostHelper.ToPeriodKey(k.CostingDate),
+                Period: TaktBomMaterialCostLineCostHelper.ToPeriodKey(k.CostingDate),
                 CostingDate: k.CostingDate))
             .GroupBy(k => $"{k.PlantCode}|{k.ProductCode}|{k.Period}", StringComparer.OrdinalIgnoreCase)
             .Select(g => g.OrderByDescending(x => x.CostingDate).First())
@@ -775,9 +852,9 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             var sample = plantPeriodGroup.First();
             var plant = sample.PlantCode;
             var periodKey = sample.Period;
-            var (monthStart, monthEnd) = TaktBomMaterialCostItemLineCostHelper.ResolvePeriodDateRange(periodKey);
+            var (monthStart, monthEnd) = TaktBomMaterialCostLineCostHelper.ResolvePeriodDateRange(periodKey);
             var yearTable = await ResolveBomItemPhysicalTableAsync(monthStart.Year);
-            var monthItems = await _bomMaterialCostItemRepository.GetListAsync(
+            var monthItems = await _bomMaterialCostLineRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
                     && x.PlantCode == plant
@@ -785,18 +862,18 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                     && x.CostingDate <= monthEnd
                     && x.ProductCode != null,
                 yearTable);
-            var headerCache = await _bomMaterialCostRepository.GetListAsync(
+            var headerCache = await _bomMaterialCostHeaderRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
                     && x.PlantCode == plant
-                    && x.CostingPeriod == periodKey
+                    && x.PeriodCode == periodKey
                     && x.ProductCode != null,
                 includeSoftDeleted: true);
             var averageKeys = new HashSet<(string MaterialType, string ModelCode)>();
             var done = 0;
             var total = plantPeriodGroup.Count();
             TaktLogger.Information(
-                "[BomMaterialCost] 合计批次开始 Target={Target} Plant={Plant} Period={Period} Products={Products} ItemRows={ItemRows} Headers={Headers}",
+                "[BomMaterialCostHeader] 合计批次开始 Target={Target} Plant={Plant} Period={Period} Products={Products} ItemRows={ItemRows} Headers={Headers}",
                 ResolveLogTargetDatabase(),
                 plant,
                 periodKey,
@@ -811,9 +888,9 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                     product = key.ProductCode;
                 }
                 var productItems = monthItems
-                    .Where(x => TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(x.ProductCode, product))
+                    .Where(x => TaktBomMaterialCostLineCostHelper.ProductCodeMatches(x.ProductCode, product))
                     .ToList();
-                var avgKey = await SyncBomMaterialCostFromItemsAsync(
+                var avgKey = await SyncBomMaterialCostHeaderFromItemsAsync(
                     plant,
                     product,
                     key.CostingDate,
@@ -833,7 +910,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 if (done == 1 || done == total || done % 50 == 0)
                 {
                     TaktLogger.Information(
-                        "[BomMaterialCost] 合计进度 Target={Target} Plant={Plant} Period={Period} Done={Done}/{Total}",
+                        "[BomMaterialCostHeader] 合计进度 Target={Target} Plant={Plant} Period={Period} Done={Done}/{Total}",
                         ResolveLogTargetDatabase(),
                         plant,
                         periodKey,
@@ -846,7 +923,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 await RefreshModelMonthlyAverageForPeriodAsync(plant, materialType, modelCode, periodKey);
             }
             TaktLogger.Information(
-                "[BomMaterialCost] 合计批次完成 Target={Target} Plant={Plant} Period={Period} Products={Products} ModelAvgGroups={AvgGroups}",
+                "[BomMaterialCostHeader] 合计批次完成 Target={Target} Plant={Plant} Period={Period} Products={Products} ModelAvgGroups={AvgGroups}",
                 ResolveLogTargetDatabase(),
                 plant,
                 periodKey,
@@ -877,7 +954,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             .Select(k => (
                 PlantCode: k.PlantCode.Trim(),
                 ProductCode: k.ProductCode.Trim(),
-                Period: TaktBomMaterialCostItemLineCostHelper.ToPeriodKey(k.CostingDate),
+                Period: TaktBomMaterialCostLineCostHelper.ToPeriodKey(k.CostingDate),
                 CostingDate: k.CostingDate))
             .GroupBy(k => $"{k.PlantCode}|{k.ProductCode}|{k.Period}", StringComparer.OrdinalIgnoreCase)
             .Select(g => g.OrderByDescending(x => x.CostingDate).First())
@@ -891,9 +968,9 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             var sample = plantPeriodGroup.First();
             var plant = sample.PlantCode;
             var periodKey = sample.Period;
-            var (monthStart, monthEnd) = TaktBomMaterialCostItemLineCostHelper.ResolvePeriodDateRange(periodKey);
+            var (monthStart, monthEnd) = TaktBomMaterialCostLineCostHelper.ResolvePeriodDateRange(periodKey);
             var yearTable = await ResolveBomItemPhysicalTableAsync(monthStart.Year);
-            var monthItems = await _bomMaterialCostItemRepository.GetListAsync(
+            var monthItems = await _bomMaterialCostLineRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
                     && x.PlantCode == plant
@@ -901,11 +978,11 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                     && x.CostingDate <= monthEnd
                     && x.ProductCode != null,
                 yearTable);
-            var headerCache = await _bomMaterialCostRepository.GetListAsync(
+            var headerCache = await _bomMaterialCostHeaderRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
                     && x.PlantCode == plant
-                    && x.CostingPeriod == periodKey
+                    && x.PeriodCode == periodKey
                     && x.ProductCode != null,
                 includeSoftDeleted: true);
             foreach (var key in plantPeriodGroup)
@@ -916,7 +993,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                     product = key.ProductCode;
                 }
                 var productItems = monthItems
-                    .Where(x => TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(x.ProductCode, product))
+                    .Where(x => TaktBomMaterialCostLineCostHelper.ProductCodeMatches(x.ProductCode, product))
                     .ToList();
                 await SyncLatestPurchaseCostFromItemsAsync(
                     plant,
@@ -953,8 +1030,8 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         IReadOnlyList<TaktMaterialPlant>? materialPlants,
         IReadOnlyList<TaktGeneralMaterial>? generalMaterials,
         string? filterMaterialType,
-        IReadOnlyList<TaktBomMaterialCostItem>? preloadedProductItems = null,
-        List<TaktBomMaterialCost>? headerCache = null)
+        IReadOnlyList<TaktBomMaterialCostLine>? preloadedProductItems = null,
+        List<TaktBomMaterialCostHeader>? headerCache = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(plantCode);
         ArgumentException.ThrowIfNullOrWhiteSpace(productCode);
@@ -965,20 +1042,20 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         {
             product = productCode.Trim();
         }
-        var periodKey = TaktBomMaterialCostItemLineCostHelper.ToPeriodKey(costingDate);
-        List<TaktBomMaterialCostItem> productItems;
+        var periodKey = TaktBomMaterialCostLineCostHelper.ToPeriodKey(costingDate);
+        List<TaktBomMaterialCostLine> productItems;
         if (preloadedProductItems != null)
         {
             productItems = preloadedProductItems.ToList();
         }
         else
         {
-            var (monthStart, monthEnd) = TaktBomMaterialCostItemLineCostHelper.ResolvePeriodDateRange(periodKey);
+            var (monthStart, monthEnd) = TaktBomMaterialCostLineCostHelper.ResolvePeriodDateRange(periodKey);
             var yearTable = await ResolveBomItemPhysicalTableAsync(monthStart.Year);
-            var variants = TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants(product).ToList();
+            var variants = TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(product).ToList();
             var monthItems = variants.Count == 0
-                ? new List<TaktBomMaterialCostItem>()
-                : await _bomMaterialCostItemRepository.GetListAsync(
+                ? new List<TaktBomMaterialCostLine>()
+                : await _bomMaterialCostLineRepository.GetListAsync(
                     x => x.TenantCode == CurrentTenantCode
                         && x.CompanyCode == CurrentCompanyCode
                         && x.PlantCode == plant
@@ -988,14 +1065,14 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                         && variants.Contains(x.ProductCode),
                     yearTable);
             productItems = monthItems
-                .Where(x => TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(x.ProductCode, product))
+                .Where(x => TaktBomMaterialCostLineCostHelper.ProductCodeMatches(x.ProductCode, product))
                 .ToList();
         }
         // 主表匹配键：工厂+产品+核算日（有明细时取期间最后核算日）
         var matchCostingDate = costingDate;
         if (productItems.Count > 0)
         {
-            matchCostingDate = TaktBomMaterialCostItemLineCostHelper.ResolveLatestCostingDate(
+            matchCostingDate = TaktBomMaterialCostLineCostHelper.ResolveLatestCostingDate(
                 productItems, plant, product, periodKey) ?? costingDate;
         }
         var existing = headerCache != null
@@ -1035,26 +1112,26 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 plant,
                 product,
                 existing.ModelCode);
-            await _bomMaterialCostRepository.UpdateAsync(existing);
+            await _bomMaterialCostHeaderRepository.UpdateAsync(existing);
             return;
         }
-        var snapshot = TaktBomMaterialCostItemLineCostHelper.ResolvePeriodSnapshot(
+        var snapshot = TaktBomMaterialCostLineCostHelper.ResolvePeriodSnapshot(
             productItems, plant, product, periodKey);
         var latestCostingDate = matchCostingDate;
-        var latestPurchaseCost = TaktBomMaterialCostItemLineCostHelper.SumSnapshotPurchaseCost(snapshot);
+        var latestPurchaseCost = TaktBomMaterialCostLineCostHelper.SumSnapshotPurchaseCost(snapshot);
         var productDescription = snapshot.FirstOrDefault()?.ProductDescription
             ?? productItems.OrderByDescending(x => x.CostingDate).First().ProductDescription
             ?? string.Empty;
-        var purchaseCurrency = TaktBomMaterialCostItemLineCostHelper
-            .FilterBomMaterialCostItemRows(
-                TaktBomMaterialCostItemLineCostHelper.ExcludePcbSectHierarchyRows(snapshot))
+        var purchaseCurrency = TaktBomMaterialCostLineCostHelper
+            .FilterBomMaterialCostLineRows(
+                TaktBomMaterialCostLineCostHelper.ExcludePcbSectHierarchyRows(snapshot))
             .Select(x => x.PurchaseCurrencyCode)
             .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c))
             ?? string.Empty;
         // 明细有而主表无：回填新建主表行
         if (existing == null)
         {
-            existing = new TaktBomMaterialCost
+            existing = new TaktBomMaterialCostHeader
             {
                 PlantCode = plant,
                 ModelCode = modelCode,
@@ -1066,7 +1143,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 LatestPurchaseCost = latestPurchaseCost,
                 ModelMonthlyAverageCost = 0,
                 CurrencyCode = purchaseCurrency,
-                CostingPeriod = periodKey,
+                PeriodCode = periodKey,
                 CostingDate = latestCostingDate.Date,
             };
             existing.ExtField = AppendLatestPurchaseOperationHistory(
@@ -1077,7 +1154,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 plant,
                 product,
                 modelCode);
-            existing = await _bomMaterialCostRepository.CreateAsync(existing);
+            existing = await _bomMaterialCostHeaderRepository.CreateAsync(existing);
             headerCache?.Add(existing);
             return;
         }
@@ -1096,7 +1173,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         }
         var oldLatest = existing.LatestPurchaseCost;
         existing.LatestPurchaseCost = latestPurchaseCost;
-        existing.CostingPeriod = periodKey;
+        existing.PeriodCode = periodKey;
         existing.CostingDate = latestCostingDate.Date;
         existing.ExtField = AppendLatestPurchaseOperationHistory(
             existing.ExtField,
@@ -1106,7 +1183,244 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             plant,
             product,
             existing.ModelCode);
-        await _bomMaterialCostRepository.UpdateAsync(existing);
+        await _bomMaterialCostHeaderRepository.UpdateAsync(existing);
+    }
+
+    /// <summary>
+    /// 按工厂+产品+核算月批量写入标准成本
+    /// </summary>
+    /// <param name="keys">待同步键</param>
+    /// <param name="destinations">型号目的地</param>
+    /// <param name="materialPlants">工厂物料</param>
+    /// <param name="generalMaterials">通用物料</param>
+    /// <param name="filterMaterialType">所选物料类型；空=不按类型改写</param>
+    /// <returns>任务</returns>
+    private async Task SyncStandardCostFromItemsBatchAsync(
+        IEnumerable<(string PlantCode, string ProductCode, DateTime CostingDate)> keys,
+        IReadOnlyList<TaktModelDestination>? destinations,
+        IReadOnlyList<TaktMaterialPlant>? materialPlants,
+        IReadOnlyList<TaktGeneralMaterial>? generalMaterials,
+        string? filterMaterialType)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        var distinct = keys
+            .Where(k => !string.IsNullOrWhiteSpace(k.PlantCode) && !string.IsNullOrWhiteSpace(k.ProductCode))
+            .Select(k => (
+                PlantCode: k.PlantCode.Trim(),
+                ProductCode: k.ProductCode.Trim(),
+                Period: TaktBomMaterialCostLineCostHelper.ToPeriodKey(k.CostingDate),
+                CostingDate: k.CostingDate))
+            .GroupBy(k => $"{k.PlantCode}|{k.ProductCode}|{k.Period}", StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.OrderByDescending(x => x.CostingDate).First())
+            .ToList();
+        var destList = destinations ?? Array.Empty<TaktModelDestination>();
+        foreach (var plantPeriodGroup in distinct.GroupBy(
+                     k => $"{k.PlantCode}|{k.Period}",
+                     StringComparer.OrdinalIgnoreCase))
+        {
+            var sample = plantPeriodGroup.First();
+            var plant = sample.PlantCode;
+            var periodKey = sample.Period;
+            var (monthStart, monthEnd) = TaktBomMaterialCostLineCostHelper.ResolvePeriodDateRange(periodKey);
+            var yearTable = await ResolveBomItemPhysicalTableAsync(monthStart.Year);
+            var monthItems = await _bomMaterialCostLineRepository.GetListAsync(
+                x => x.TenantCode == CurrentTenantCode
+                    && x.CompanyCode == CurrentCompanyCode
+                    && x.PlantCode == plant
+                    && x.CostingDate >= monthStart
+                    && x.CostingDate <= monthEnd
+                    && x.ProductCode != null,
+                yearTable);
+            var headerCache = await _bomMaterialCostHeaderRepository.GetListAsync(
+                x => x.TenantCode == CurrentTenantCode
+                    && x.CompanyCode == CurrentCompanyCode
+                    && x.PlantCode == plant
+                    && x.PeriodCode == periodKey
+                    && x.ProductCode != null,
+                includeSoftDeleted: true);
+            foreach (var key in plantPeriodGroup)
+            {
+                var product = TaktStringHelper.NormalizeSapNumericMaterialCode(key.ProductCode);
+                if (string.IsNullOrWhiteSpace(product))
+                {
+                    product = key.ProductCode;
+                }
+                var productItems = monthItems
+                    .Where(x => TaktBomMaterialCostLineCostHelper.ProductCodeMatches(x.ProductCode, product))
+                    .ToList();
+                await SyncStandardCostFromItemsAsync(
+                    plant,
+                    product,
+                    key.CostingDate,
+                    destList,
+                    materialPlants,
+                    generalMaterials,
+                    filterMaterialType,
+                    productItems,
+                    headerCache);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 按工厂+产品+核算月把明细标准成本写入主表（不改产品月计算、不刷新机种月均）
+    /// </summary>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="productCode">产品</param>
+    /// <param name="costingDate">核算日</param>
+    /// <param name="destinations">型号目的地</param>
+    /// <param name="materialPlants">工厂物料</param>
+    /// <param name="generalMaterials">通用物料</param>
+    /// <param name="filterMaterialType">所选物料类型；空则用解析结果，解析不到再保留已有值</param>
+    /// <param name="preloadedProductItems">已按产品筛好的明细；空则按产品变体查库</param>
+    /// <param name="headerCache">同工厂同月主表缓存；空则按产品查库</param>
+    /// <returns>任务</returns>
+    private async Task SyncStandardCostFromItemsAsync(
+        string plantCode,
+        string productCode,
+        DateTime costingDate,
+        IReadOnlyList<TaktModelDestination> destinations,
+        IReadOnlyList<TaktMaterialPlant>? materialPlants,
+        IReadOnlyList<TaktGeneralMaterial>? generalMaterials,
+        string? filterMaterialType,
+        IReadOnlyList<TaktBomMaterialCostLine>? preloadedProductItems = null,
+        List<TaktBomMaterialCostHeader>? headerCache = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(plantCode);
+        ArgumentException.ThrowIfNullOrWhiteSpace(productCode);
+        ArgumentNullException.ThrowIfNull(destinations);
+        var plant = plantCode.Trim();
+        var product = TaktStringHelper.NormalizeSapNumericMaterialCode(productCode.Trim());
+        if (string.IsNullOrWhiteSpace(product))
+        {
+            product = productCode.Trim();
+        }
+        var periodKey = TaktBomMaterialCostLineCostHelper.ToPeriodKey(costingDate);
+        List<TaktBomMaterialCostLine> productItems;
+        if (preloadedProductItems != null)
+        {
+            productItems = preloadedProductItems.ToList();
+        }
+        else
+        {
+            var (monthStart, monthEnd) = TaktBomMaterialCostLineCostHelper.ResolvePeriodDateRange(periodKey);
+            var yearTable = await ResolveBomItemPhysicalTableAsync(monthStart.Year);
+            var variants = TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(product).ToList();
+            var monthItems = variants.Count == 0
+                ? new List<TaktBomMaterialCostLine>()
+                : await _bomMaterialCostLineRepository.GetListAsync(
+                    x => x.TenantCode == CurrentTenantCode
+                        && x.CompanyCode == CurrentCompanyCode
+                        && x.PlantCode == plant
+                        && x.CostingDate >= monthStart
+                        && x.CostingDate <= monthEnd
+                        && x.ProductCode != null
+                        && variants.Contains(x.ProductCode),
+                    yearTable);
+            productItems = monthItems
+                .Where(x => TaktBomMaterialCostLineCostHelper.ProductCodeMatches(x.ProductCode, product))
+                .ToList();
+        }
+        var matchCostingDate = costingDate;
+        if (productItems.Count > 0)
+        {
+            matchCostingDate = TaktBomMaterialCostLineCostHelper.ResolveLatestCostingDate(
+                productItems, plant, product, periodKey) ?? costingDate;
+        }
+        var existing = headerCache != null
+            ? FindHeaderInCache(headerCache, plant, product, matchCostingDate)
+            : await FindHeaderByProductCostingDateAsync(plant, product, matchCostingDate);
+        var modelCode = existing != null && !string.IsNullOrWhiteSpace(existing.ModelCode)
+            ? existing.ModelCode.Trim()
+            : string.Empty;
+        var materialType = existing != null && !string.IsNullOrWhiteSpace(existing.MaterialType)
+            ? existing.MaterialType.Trim()
+            : string.Empty;
+        if (string.IsNullOrWhiteSpace(materialType) && !string.IsNullOrWhiteSpace(filterMaterialType))
+        {
+            materialType = filterMaterialType.Trim() ?? string.Empty;
+        }
+        if (productItems.Count == 0)
+        {
+            if (existing == null)
+            {
+                return;
+            }
+            var oldCost = existing.StandardCost;
+            existing.StandardCost = 0;
+            existing.ExtField = AppendStandardCostOperationHistory(
+                existing.ExtField,
+                oldCost,
+                0m,
+                periodKey,
+                plant,
+                product,
+                existing.ModelCode);
+            await _bomMaterialCostHeaderRepository.UpdateAsync(existing);
+            return;
+        }
+        var snapshot = TaktBomMaterialCostLineCostHelper.ResolvePeriodSnapshot(
+            productItems, plant, product, periodKey);
+        var standardCost = TaktBomMaterialCostLineCostHelper.SumSnapshotStandardCost(snapshot);
+        var productDescription = snapshot.FirstOrDefault()?.ProductDescription
+            ?? productItems.OrderByDescending(x => x.CostingDate).First().ProductDescription
+            ?? string.Empty;
+        if (existing == null)
+        {
+            existing = new TaktBomMaterialCostHeader
+            {
+                PlantCode = plant,
+                ModelCode = modelCode,
+                MaterialType = materialType,
+                ProductCode = product,
+                ProductDescription = productDescription,
+                ProductMonthlyCost = 0,
+                ProductMonthlyCalculation = 0,
+                LatestPurchaseCost = 0,
+                StandardCost = standardCost,
+                ModelMonthlyAverageCost = 0,
+                CurrencyCode = string.Empty,
+                PeriodCode = periodKey,
+                CostingDate = matchCostingDate.Date,
+            };
+            existing.ExtField = AppendStandardCostOperationHistory(
+                null,
+                0m,
+                standardCost,
+                periodKey,
+                plant,
+                product,
+                modelCode);
+            existing = await _bomMaterialCostHeaderRepository.CreateAsync(existing);
+            headerCache?.Add(existing);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(existing.ModelCode) && !string.IsNullOrWhiteSpace(modelCode))
+        {
+            existing.ModelCode = modelCode;
+        }
+        if (string.IsNullOrWhiteSpace(existing.MaterialType) && !string.IsNullOrWhiteSpace(materialType))
+        {
+            existing.MaterialType = materialType;
+        }
+        existing.ProductCode = product;
+        if (!string.IsNullOrWhiteSpace(productDescription))
+        {
+            existing.ProductDescription = productDescription;
+        }
+        var oldStandard = existing.StandardCost;
+        existing.StandardCost = standardCost;
+        existing.PeriodCode = periodKey;
+        existing.CostingDate = matchCostingDate.Date;
+        existing.ExtField = AppendStandardCostOperationHistory(
+            existing.ExtField,
+            oldStandard,
+            standardCost,
+            periodKey,
+            plant,
+            product,
+            existing.ModelCode);
+        await _bomMaterialCostHeaderRepository.UpdateAsync(existing);
     }
 
     /// <summary>
@@ -1124,7 +1438,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// <param name="headerCache">同工厂同月主表缓存（批量路径）；空则按产品查库</param>
     /// <param name="skipAverageRefresh">为 true 时不刷新机种月均（由批量末尾去重刷新）</param>
     /// <returns>需刷新机种月均的 (物料类型, 机种)；无需则 null</returns>
-    private async Task<(string MaterialType, string ModelCode)?> SyncBomMaterialCostFromItemsAsync(
+    private async Task<(string MaterialType, string ModelCode)?> SyncBomMaterialCostHeaderFromItemsAsync(
         string plantCode,
         string productCode,
         DateTime costingDate,
@@ -1133,8 +1447,8 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         IReadOnlyList<TaktGeneralMaterial>? generalMaterials,
         bool archiveOldCost,
         string? filterMaterialType,
-        IReadOnlyList<TaktBomMaterialCostItem>? preloadedProductItems = null,
-        List<TaktBomMaterialCost>? headerCache = null,
+        IReadOnlyList<TaktBomMaterialCostLine>? preloadedProductItems = null,
+        List<TaktBomMaterialCostHeader>? headerCache = null,
         bool skipAverageRefresh = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(plantCode);
@@ -1146,20 +1460,20 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         {
             product = productCode.Trim();
         }
-        var periodKey = TaktBomMaterialCostItemLineCostHelper.ToPeriodKey(costingDate);
-        List<TaktBomMaterialCostItem> productItems;
+        var periodKey = TaktBomMaterialCostLineCostHelper.ToPeriodKey(costingDate);
+        List<TaktBomMaterialCostLine> productItems;
         if (preloadedProductItems != null)
         {
             productItems = preloadedProductItems.ToList();
         }
         else
         {
-            var (monthStart, monthEnd) = TaktBomMaterialCostItemLineCostHelper.ResolvePeriodDateRange(periodKey);
+            var (monthStart, monthEnd) = TaktBomMaterialCostLineCostHelper.ResolvePeriodDateRange(periodKey);
             var yearTable = await ResolveBomItemPhysicalTableAsync(monthStart.Year);
-            var variants = TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants(product).ToList();
+            var variants = TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(product).ToList();
             var monthItems = variants.Count == 0
-                ? new List<TaktBomMaterialCostItem>()
-                : await _bomMaterialCostItemRepository.GetListAsync(
+                ? new List<TaktBomMaterialCostLine>()
+                : await _bomMaterialCostLineRepository.GetListAsync(
                     x => x.TenantCode == CurrentTenantCode
                         && x.CompanyCode == CurrentCompanyCode
                         && x.PlantCode == plant
@@ -1169,14 +1483,14 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                         && variants.Contains(x.ProductCode),
                     yearTable);
             productItems = monthItems
-                .Where(x => TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(x.ProductCode, product))
+                .Where(x => TaktBomMaterialCostLineCostHelper.ProductCodeMatches(x.ProductCode, product))
                 .ToList();
         }
         // 主表匹配键：工厂+产品+核算日（有明细时取期间最后核算日）
         var matchCostingDate = costingDate;
         if (productItems.Count > 0)
         {
-            matchCostingDate = TaktBomMaterialCostItemLineCostHelper.ResolveLatestCostingDate(
+            matchCostingDate = TaktBomMaterialCostLineCostHelper.ResolveLatestCostingDate(
                 productItems, plant, product, periodKey) ?? costingDate;
         }
         var existing = headerCache != null
@@ -1206,7 +1520,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             existing.ProductMonthlyCalculation = 0;
             existing.ModelMonthlyAverageCost = 0;
             existing.CostingDate = matchCostingDate.Date;
-            existing.CostingPeriod = periodKey;
+            existing.PeriodCode = periodKey;
             if (!string.IsNullOrWhiteSpace(modelCode))
             {
                 existing.ModelCode = modelCode;
@@ -1221,7 +1535,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 plant,
                 product,
                 existing.ModelCode);
-            await _bomMaterialCostRepository.UpdateAsync(existing);
+            await _bomMaterialCostHeaderRepository.UpdateAsync(existing);
             var zeroType = existing.MaterialType?.Trim() ?? string.Empty;
             var zeroModel = existing.ModelCode?.Trim() ?? string.Empty;
             if (!skipAverageRefresh)
@@ -1233,12 +1547,12 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 ? null
                 : (zeroType, zeroModel);
         }
-        var snapshot = TaktBomMaterialCostItemLineCostHelper.ResolvePeriodSnapshot(
+        var snapshot = TaktBomMaterialCostLineCostHelper.ResolvePeriodSnapshot(
             productItems, plant, product, periodKey);
         var latestCostingDate = matchCostingDate;
-        var productMonthlyCost = TaktBomMaterialCostItemLineCostHelper.SumSnapshotCost(snapshot);
+        var productMonthlyCost = TaktBomMaterialCostLineCostHelper.SumSnapshotCost(snapshot);
         var currency = snapshot
-            .Select(TaktBomMaterialCostItemLineCostHelper.ResolveCurrency)
+            .Select(TaktBomMaterialCostLineCostHelper.ResolveCurrency)
             .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c))
             ?? productItems
                 .Select(x => x.MovingPriceCurrencyCode)
@@ -1250,7 +1564,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         // 明细有而主表无：回填新建主表行（补齐机种/物料类型后写入产品月计算）
         if (existing == null)
         {
-            existing = new TaktBomMaterialCost
+            existing = new TaktBomMaterialCostHeader
             {
                 PlantCode = plant,
                 ModelCode = modelCode,
@@ -1261,7 +1575,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 ProductMonthlyCalculation = productMonthlyCost,
                 ModelMonthlyAverageCost = 0,
                 CurrencyCode = currency,
-                CostingPeriod = periodKey,
+                PeriodCode = periodKey,
                 CostingDate = latestCostingDate.Date,
             };
             existing.ExtField = AppendProductCostOperationHistory(
@@ -1273,7 +1587,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 plant,
                 product,
                 modelCode);
-            existing = await _bomMaterialCostRepository.CreateAsync(existing);
+            existing = await _bomMaterialCostHeaderRepository.CreateAsync(existing);
             headerCache?.Add(existing);
         }
         else
@@ -1294,7 +1608,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             existing.ProductDescription = productDescription;
             existing.ProductMonthlyCalculation = productMonthlyCost;
             existing.CurrencyCode = currency;
-            existing.CostingPeriod = periodKey;
+            existing.PeriodCode = periodKey;
             existing.CostingDate = latestCostingDate.Date;
             existing.ExtField = AppendProductCostOperationHistory(
                 existing.ExtField,
@@ -1305,7 +1619,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 plant,
                 product,
                 existing.ModelCode);
-            await _bomMaterialCostRepository.UpdateAsync(existing);
+            await _bomMaterialCostHeaderRepository.UpdateAsync(existing);
         }
         var effectiveModel = string.IsNullOrWhiteSpace(existing.ModelCode)
             ? (modelCode ?? string.Empty)
@@ -1326,8 +1640,8 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// <summary>
     /// 在主表缓存中按工厂+产品+核算日查找（与业务唯一键一致；ModelCode 不参与匹配）
     /// </summary>
-    private static TaktBomMaterialCost? FindHeaderInCache(
-        List<TaktBomMaterialCost> headers,
+    private static TaktBomMaterialCostHeader? FindHeaderInCache(
+        List<TaktBomMaterialCostHeader> headers,
         string plantCode,
         string productCode,
         DateTime costingDate)
@@ -1337,7 +1651,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         return headers.FirstOrDefault(x =>
             string.Equals((x.PlantCode ?? string.Empty).Trim(), plantCode, StringComparison.OrdinalIgnoreCase)
             && x.CostingDate.Date == day
-            && TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(x.ProductCode, productCode));
+            && TaktBomMaterialCostLineCostHelper.ProductCodeMatches(x.ProductCode, productCode));
     }
 
     /// <summary>
@@ -1347,19 +1661,19 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// <param name="productCode">产品</param>
     /// <param name="costingDate">核算日</param>
     /// <returns>主表行；没有则 null</returns>
-    private async Task<TaktBomMaterialCost?> FindHeaderByProductCostingDateAsync(
+    private async Task<TaktBomMaterialCostHeader?> FindHeaderByProductCostingDateAsync(
         string plantCode,
         string productCode,
         DateTime costingDate)
     {
-        var variants = TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants(productCode).ToList();
+        var variants = TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(productCode).ToList();
         if (variants.Count == 0)
         {
             return null;
         }
         var dayStart = costingDate.Date;
         var dayEnd = dayStart.AddDays(1);
-        var list = await _bomMaterialCostRepository.GetListAsync(
+        var list = await _bomMaterialCostHeaderRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode == plantCode
@@ -1369,7 +1683,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 && variants.Contains(x.ProductCode),
             includeSoftDeleted: true);
         return list.FirstOrDefault(x =>
-            TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(x.ProductCode, productCode));
+            TaktBomMaterialCostLineCostHelper.ProductCodeMatches(x.ProductCode, productCode));
     }
 
     /// <summary>
@@ -1393,11 +1707,11 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         var mt = materialType.Trim();
         var model = modelCode.Trim();
         var plant = plantCode.Trim();
-        var headers = await _bomMaterialCostRepository.GetListAsync(
+        var headers = await _bomMaterialCostHeaderRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode == plant
-                && x.CostingPeriod == periodKey,
+                && x.PeriodCode == periodKey,
             includeSoftDeleted: true);
         var matched = headers
             .Where(h =>
@@ -1414,7 +1728,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// </summary>
     /// <param name="headers">同组主表行</param>
     /// <returns>实际更新行数</returns>
-    private async Task<int> ApplyModelMonthlyAverageAndSaveAsync(List<TaktBomMaterialCost> headers)
+    private async Task<int> ApplyModelMonthlyAverageAndSaveAsync(List<TaktBomMaterialCostHeader> headers)
     {
         ArgumentNullException.ThrowIfNull(headers);
         if (headers.Count == 0)
@@ -1422,13 +1736,13 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             return 0;
         }
         // 按产品去重；核算月&lt;2026-06 用产品月成本，≥2026-06 用产品月计算 → 算术平均
-        var average = TaktBomMaterialCostItemModelEnrichmentHelper.ComputeModelMonthlyAverageFromHeaders(headers);
+        var average = TaktBomMaterialCostLineModelEnrichmentHelper.ComputeModelMonthlyAverageFromHeaders(headers);
         var updated = 0;
         var now = DateTime.Now;
         var operatorUserId = CurrentUserId ?? 0L;
         foreach (var header in headers)
         {
-            var current = TaktBomMaterialCostItemLineCostHelper.RoundCost(header.ModelMonthlyAverageCost);
+            var current = TaktBomMaterialCostLineCostHelper.RoundCost(header.ModelMonthlyAverageCost);
             // 先全量算 average，再比较：仅新旧相等才跳过（不是「原值非 0 就跳过」）
             if (current == average)
             {
@@ -1438,15 +1752,15 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
                 header.ExtField,
                 current,
                 average,
-                header.CostingPeriod,
+                header.PeriodCode,
                 header.PlantCode,
                 header.ProductCode,
                 header.ModelCode,
                 header.MaterialType);
             // 全量写回：不要求 IsDeleted=0（软删主表同样更新机种月均）
-            var rows = await _bomMaterialCostRepository.UpdateAsync(
+            var rows = await _bomMaterialCostHeaderRepository.UpdateAsync(
                 x => x.Id == header.Id,
-                x => new TaktBomMaterialCost
+                x => new TaktBomMaterialCostHeader
                 {
                     ModelMonthlyAverageCost = average,
                     ExtField = nextExt,
@@ -1496,7 +1810,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             return string.Empty;
         }
         var mt = string.IsNullOrWhiteSpace(materialType)
-            ? TaktBomMaterialCostItemLineCostHelper.FertMaterialTypeCode
+            ? TaktBomMaterialCostLineCostHelper.FertMaterialTypeCode
             : materialType.Trim();
         return $"{mt}|{model}";
     }
@@ -1517,7 +1831,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         return string.IsNullOrEmpty(actual)
             && string.Equals(
                 expected,
-                TaktBomMaterialCostItemLineCostHelper.FertMaterialTypeCode,
+                TaktBomMaterialCostLineCostHelper.FertMaterialTypeCode,
                 StringComparison.OrdinalIgnoreCase);
     }
 
@@ -1574,10 +1888,10 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         {
             return new Dictionary<string, (string MaterialType, string ModelCode)>(StringComparer.OrdinalIgnoreCase);
         }
-        var headers = await _bomMaterialCostRepository.GetListAsync(
+        var headers = await _bomMaterialCostHeaderRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
-                && x.CostingPeriod == periodKey
+                && x.PeriodCode == periodKey
                 && plants.Contains(x.PlantCode),
             includeSoftDeleted: true);
         foreach (var header in headers)
@@ -1640,8 +1954,8 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// <param name="itemRows">核算月明细</param>
     /// <param name="query">规范化查询</param>
     /// <returns>待回填行</returns>
-    private async Task<List<TaktBomMaterialCostItem>> FilterBomCalculateItemRowsForPurchaseBackfillAsync(
-        List<TaktBomMaterialCostItem> itemRows,
+    private async Task<List<TaktBomMaterialCostLine>> FilterBomCalculateItemRowsForPurchaseBackfillAsync(
+        List<TaktBomMaterialCostLine> itemRows,
         TaktBomCalculateQueryDto query)
     {
         ArgumentNullException.ThrowIfNull(itemRows);
@@ -1663,14 +1977,14 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             .Where(p => !string.IsNullOrWhiteSpace(p))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-        var periodKey = TaktBomMaterialCostItemLineCostHelper.ToPeriodKey(
+        var periodKey = TaktBomMaterialCostLineCostHelper.ToPeriodKey(
             query.CostingDateStart ?? DateTime.Today);
         var headerScope = await LoadBomHeaderScopeLookupAsync(periodKey, plantCodes);
         var allowedProducts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var product in productCodes)
         {
             var plant = itemRows
-                .First(r => TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(r.ProductCode, product))
+                .First(r => TaktBomMaterialCostLineCostHelper.ProductCodeMatches(r.ProductCode, product))
                 .PlantCode?.Trim() ?? string.Empty;
             var (headerType, headerModel) = ResolveBomHeaderScope(headerScope, plant, product);
             if (!MatchesSelecmedMaterialType(headerType, filterMaterialType))
@@ -1690,7 +2004,8 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             .Where(r =>
                 !string.IsNullOrWhiteSpace(r.PlantCode)
                 && !string.IsNullOrWhiteSpace(r.ProductCode)
-                && allowedProducts.Contains(r.ProductCode))
+                && allowedProducts.Contains(r.ProductCode)
+                && TaktBomMaterialCostLineCostHelper.QualifiesForBomPriceBackfill(r))
             .GroupBy(
                 r => $"{r.PlantCode!.Trim()}|{r.ProductCode!.Trim()}",
                 StringComparer.OrdinalIgnoreCase)
@@ -1708,13 +2023,13 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// </summary>
     /// <param name="itemRows">待回填明细</param>
     /// <returns>查找表</returns>
-    private async Task<BomCalculatePurchaseConditionLookup> LoadPurchaseConditionLookupAsync(
-        IReadOnlyList<TaktBomMaterialCostItem> itemRows)
+    private async Task<BomCalculatePurchaseConditionHeaderLookup> LoadPurchaseConditionHeaderLookupAsync(
+        IReadOnlyList<TaktBomMaterialCostLine> itemRows)
     {
         ArgumentNullException.ThrowIfNull(itemRows);
-        var lookup = new BomCalculatePurchaseConditionLookup();
+        var lookup = new BomCalculatePurchaseConditionHeaderLookup();
         var materialCodes = itemRows
-            .SelectMany(r => TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants(r.ComponentCode))
+            .SelectMany(r => TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(r.ComponentCode))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
         if (materialCodes.Count == 0)
@@ -1722,11 +2037,11 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             return lookup;
         }
         const int chunkSize = 200;
-        var headers = new List<TaktPurchaseCondition>();
+        var headers = new List<TaktPurchaseConditionHeader>();
         for (var i = 0; i < materialCodes.Count; i += chunkSize)
         {
             var chunk = materialCodes.Skip(i).Take(chunkSize).ToList();
-            var part = await _purchaseConditionRepository.GetListAsync(
+            var part = await _purchaseConditionHeaderRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
                     && chunk.Contains(x.MaterialCode));
@@ -1741,14 +2056,14 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         {
             return lookup;
         }
-        var items = new List<TaktPurchaseConditionItem>();
+        var items = new List<TaktPurchaseConditionLine>();
         for (var i = 0; i < headerIds.Count; i += chunkSize)
         {
             var chunk = headerIds.Skip(i).Take(chunkSize).ToList();
-            var part = await _purchaseConditionItemRepository.GetListAsync(
+            var part = await _purchaseConditionLineRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
-                    && chunk.Contains(x.PurchaseConditionId)
+                    && chunk.Contains(x.PurchaseConditionHeaderId)
                     && x.IsObsolete == 0);
             if (part.Count > 0)
             {
@@ -1767,13 +2082,13 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             var qtyPart = await _purchaseConditionScaleQuantityRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
-                    && chunk.Contains(x.PurchaseConditionItemId)
+                    && chunk.Contains(x.PurchaseConditionLineId)
                     && x.IsObsolete == 0);
             lookup.AddQuantityScales(qtyPart);
             var valuePart = await _purchaseConditionScaleValueRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
-                    && chunk.Contains(x.PurchaseConditionItemId)
+                    && chunk.Contains(x.PurchaseConditionLineId)
                     && x.IsObsolete == 0);
             lookup.AddValueScales(valuePart);
         }
@@ -1783,16 +2098,16 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// <summary>
     /// 采购价格内存查找（按物料 / 主表 Id / 条件行 Id）
     /// </summary>
-    private sealed class BomCalculatePurchaseConditionLookup
+    private sealed class BomCalculatePurchaseConditionHeaderLookup
     {
         /// <summary>
         /// 物料编码 → 主表
         /// </summary>
-        private readonly Dictionary<string, List<TaktPurchaseCondition>> _headersByMaterial = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, List<TaktPurchaseConditionHeader>> _headersByMaterial = new(StringComparer.OrdinalIgnoreCase);
         /// <summary>
         /// 主表 Id → 条件行
         /// </summary>
-        private readonly Dictionary<long, List<TaktPurchaseConditionItem>> _itemsByHeaderId = new();
+        private readonly Dictionary<long, List<TaktPurchaseConditionLine>> _itemsByHeaderId = new();
         /// <summary>
         /// 条件行 Id → 数量等级
         /// </summary>
@@ -1806,16 +2121,16 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         /// 登记主表（同一物料的 10/18 位编码都可命中）
         /// </summary>
         /// <param name="headers">主表</param>
-        public void AddHeaders(IReadOnlyList<TaktPurchaseCondition> headers)
+        public void AddHeaders(IReadOnlyList<TaktPurchaseConditionHeader> headers)
         {
             ArgumentNullException.ThrowIfNull(headers);
             foreach (var header in headers)
             {
-                foreach (var code in TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants(header.MaterialCode))
+                foreach (var code in TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(header.MaterialCode))
                 {
                     if (!_headersByMaterial.TryGetValue(code, out var list))
                     {
-                        list = new List<TaktPurchaseCondition>();
+                        list = new List<TaktPurchaseConditionHeader>();
                         _headersByMaterial[code] = list;
                     }
                     if (!list.Exists(h => h.Id == header.Id))
@@ -1830,15 +2145,15 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         /// 登记条件行
         /// </summary>
         /// <param name="items">条件行</param>
-        public void AddItems(IReadOnlyList<TaktPurchaseConditionItem> items)
+        public void AddItems(IReadOnlyList<TaktPurchaseConditionLine> items)
         {
             ArgumentNullException.ThrowIfNull(items);
             foreach (var item in items)
             {
-                if (!_itemsByHeaderId.TryGetValue(item.PurchaseConditionId, out var list))
+                if (!_itemsByHeaderId.TryGetValue(item.PurchaseConditionHeaderId, out var list))
                 {
-                    list = new List<TaktPurchaseConditionItem>();
-                    _itemsByHeaderId[item.PurchaseConditionId] = list;
+                    list = new List<TaktPurchaseConditionLine>();
+                    _itemsByHeaderId[item.PurchaseConditionHeaderId] = list;
                 }
                 list.Add(item);
             }
@@ -1853,10 +2168,10 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             ArgumentNullException.ThrowIfNull(rows);
             foreach (var row in rows)
             {
-                if (!_quantityByItemId.TryGetValue(row.PurchaseConditionItemId, out var list))
+                if (!_quantityByItemId.TryGetValue(row.PurchaseConditionLineId, out var list))
                 {
                     list = new List<TaktPurchaseConditionScaleQuantity>();
-                    _quantityByItemId[row.PurchaseConditionItemId] = list;
+                    _quantityByItemId[row.PurchaseConditionLineId] = list;
                 }
                 list.Add(row);
             }
@@ -1871,10 +2186,10 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             ArgumentNullException.ThrowIfNull(rows);
             foreach (var row in rows)
             {
-                if (!_valueByItemId.TryGetValue(row.PurchaseConditionItemId, out var list))
+                if (!_valueByItemId.TryGetValue(row.PurchaseConditionLineId, out var list))
                 {
                     list = new List<TaktPurchaseConditionScaleValue>();
-                    _valueByItemId[row.PurchaseConditionItemId] = list;
+                    _valueByItemId[row.PurchaseConditionLineId] = list;
                 }
                 list.Add(row);
             }
@@ -1885,11 +2200,11 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         /// </summary>
         /// <param name="componentCode">组件编码</param>
         /// <returns>主表列表</returns>
-        public IReadOnlyList<TaktPurchaseCondition> FindHeaders(string componentCode)
+        public IReadOnlyList<TaktPurchaseConditionHeader> FindHeaders(string componentCode)
         {
             var seen = new HashSet<long>();
-            var result = new List<TaktPurchaseCondition>();
-            foreach (var code in TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants(componentCode))
+            var result = new List<TaktPurchaseConditionHeader>();
+            foreach (var code in TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(componentCode))
             {
                 if (!_headersByMaterial.TryGetValue(code, out var list))
                 {
@@ -1911,11 +2226,11 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         /// </summary>
         /// <param name="headerId">主表 Id</param>
         /// <returns>条件行</returns>
-        public IReadOnlyList<TaktPurchaseConditionItem> FindItems(long headerId)
+        public IReadOnlyList<TaktPurchaseConditionLine> FindItems(long headerId)
         {
             return _itemsByHeaderId.TryGetValue(headerId, out var list)
                 ? list
-                : Array.Empty<TaktPurchaseConditionItem>();
+                : Array.Empty<TaktPurchaseConditionLine>();
         }
 
         /// <summary>
@@ -1980,12 +2295,12 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         var entry = new JsonObject
         {
             ["at"] = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture),
-            ["costing_period"] = periodKey?.Trim() ?? string.Empty,
+            ["period_code"] = periodKey?.Trim() ?? string.Empty,
             ["plant_code"] = plantCode?.Trim() ?? string.Empty,
             ["product_code"] = productCode?.Trim() ?? string.Empty,
             ["model_code"] = modelCode?.Trim() ?? string.Empty,
-            ["old_product_monthly_calculation"] = TaktBomMaterialCostItemLineCostHelper.RoundCost(oldCalc),
-            ["new_product_monthly_calculation"] = TaktBomMaterialCostItemLineCostHelper.RoundCost(newCalc),
+            ["old_product_monthly_calculation"] = TaktBomMaterialCostLineCostHelper.RoundCost(oldCalc),
+            ["new_product_monthly_calculation"] = TaktBomMaterialCostLineCostHelper.RoundCost(newCalc),
         };
         return TaktBomExtFieldBackfillHistoryHelper.Append(extField, scope, entry);
     }
@@ -2006,13 +2321,13 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         var entry = new JsonObject
         {
             ["at"] = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture),
-            ["costing_period"] = periodKey?.Trim() ?? string.Empty,
+            ["period_code"] = periodKey?.Trim() ?? string.Empty,
             ["plant_code"] = plantCode?.Trim() ?? string.Empty,
             ["product_code"] = productCode?.Trim() ?? string.Empty,
             ["model_code"] = modelCode?.Trim() ?? string.Empty,
             ["material_type"] = materialType?.Trim() ?? string.Empty,
-            ["old_model_monthly_average_cost"] = TaktBomMaterialCostItemLineCostHelper.RoundCost(oldAvg),
-            ["new_model_monthly_average_cost"] = TaktBomMaterialCostItemLineCostHelper.RoundCost(newAvg),
+            ["old_model_monthly_average_cost"] = TaktBomMaterialCostLineCostHelper.RoundCost(oldAvg),
+            ["new_model_monthly_average_cost"] = TaktBomMaterialCostLineCostHelper.RoundCost(newAvg),
         };
         return TaktBomExtFieldBackfillHistoryHelper.Append(
             extField,
@@ -2035,12 +2350,12 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         var entry = new JsonObject
         {
             ["at"] = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture),
-            ["costing_period"] = periodKey?.Trim() ?? string.Empty,
+            ["period_code"] = periodKey?.Trim() ?? string.Empty,
             ["plant_code"] = plantCode?.Trim() ?? string.Empty,
             ["product_code"] = productCode?.Trim() ?? string.Empty,
             ["model_code"] = modelCode?.Trim() ?? string.Empty,
-            ["old_latest_purchase_cost"] = TaktBomMaterialCostItemLineCostHelper.RoundCost(oldCost),
-            ["new_latest_purchase_cost"] = TaktBomMaterialCostItemLineCostHelper.RoundCost(newCost),
+            ["old_latest_purchase_cost"] = TaktBomMaterialCostLineCostHelper.RoundCost(oldCost),
+            ["new_latest_purchase_cost"] = TaktBomMaterialCostLineCostHelper.RoundCost(newCost),
         };
         return TaktBomExtFieldBackfillHistoryHelper.Append(
             extField,
@@ -2049,10 +2364,38 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     }
 
     /// <summary>
+    /// 追加标准成本履历到 ExtField._bk.std_cost（仅追加）
+    /// </summary>
+    private static string? AppendStandardCostOperationHistory(
+        string? extField,
+        decimal oldCost,
+        decimal newCost,
+        string periodKey,
+        string plantCode,
+        string productCode,
+        string? modelCode)
+    {
+        var entry = new JsonObject
+        {
+            ["at"] = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture),
+            ["period_code"] = periodKey?.Trim() ?? string.Empty,
+            ["plant_code"] = plantCode?.Trim() ?? string.Empty,
+            ["product_code"] = productCode?.Trim() ?? string.Empty,
+            ["model_code"] = modelCode?.Trim() ?? string.Empty,
+            ["old_standard_cost"] = TaktBomMaterialCostLineCostHelper.RoundCost(oldCost),
+            ["new_standard_cost"] = TaktBomMaterialCostLineCostHelper.RoundCost(newCost),
+        };
+        return TaktBomExtFieldBackfillHistoryHelper.Append(
+            extField,
+            TaktBomExtFieldBackfillHistoryHelper.ScopeStandardCost,
+            entry);
+    }
+
+    /// <summary>
     /// 重算前把当前产品月计算写入 ExtField JSON（键=旧核算日 yyyy/M/d，值=旧计算）
     /// </summary>
     /// <param name="existing">已有主表行</param>
-    private static void ArchiveOldProductMonthlyCost(TaktBomMaterialCost existing)
+    private static void ArchiveOldProductMonthlyCost(TaktBomMaterialCostHeader existing)
     {
         ArgumentNullException.ThrowIfNull(existing);
         existing.ExtField = AppendOldCostToExtField(
@@ -2075,7 +2418,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         var key = oldCostingDate.ToString(OldCostDateFormat, CultureInfo.InvariantCulture);
         obj[key] = JsonValue.Create(decimal.Round(oldCost, 5, MidpointRounding.AwayFromZero));
         var json = obj.ToJsonString();
-        while (json.Length > BomMaterialCostExtFieldMaxLength && obj.Count > 1)
+        while (json.Length > BomMaterialCostHeaderExtFieldMaxLength && obj.Count > 1)
         {
             var oldestKey = obj
                 .Select(p => p.Key)
@@ -2092,7 +2435,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             obj.Remove(oldestKey);
             json = obj.ToJsonString();
         }
-        if (json.Length > BomMaterialCostExtFieldMaxLength)
+        if (json.Length > BomMaterialCostHeaderExtFieldMaxLength)
         {
             return previous;
         }
@@ -2155,6 +2498,6 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     private async Task<string?> ResolveBomItemPhysicalTableAsync(int year)
     {
         var table = BuildBomItemYearTable(year);
-        return await _bomMaterialCostItemRepository.PhysicalTableExistsAsync(table) ? table : null;
+        return await _bomMaterialCostLineRepository.PhysicalTableExistsAsync(table) ? table : null;
     }
 }

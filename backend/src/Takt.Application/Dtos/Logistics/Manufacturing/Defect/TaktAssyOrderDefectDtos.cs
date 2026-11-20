@@ -72,12 +72,12 @@ public class TaktAssyOrderDefectDto : TaktCompanyDtoBase
     public decimal ProdOrderQty { get; set; }
 
     /// <summary>
-    /// 累计生实实绩（汇总 TaktAssyDefect.ProdActualQty）
+    /// 累计生实实绩（汇总 TaktAssyDefectHeader.ProdActualQty）
     /// </summary>
     public decimal ProdActualQty { get; set; }
 
     /// <summary>
-    /// 累计无不良数量（汇总 TaktAssyDefect.GoodQuantity）
+    /// 累计无不良数量（汇总 TaktAssyDefectHeader.GoodQuantity）
     /// </summary>
     public decimal GoodQuantity { get; set; }
 
@@ -134,7 +134,7 @@ public class TaktAssyOrderDefectQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -179,12 +179,12 @@ public class TaktAssyOrderDefectQueryDto : TaktPagedQuery
     public decimal? ProdOrderQty { get; set; }
 
     /// <summary>
-    /// 累计生实实绩（汇总 TaktAssyDefect.ProdActualQty）
+    /// 累计生实实绩（汇总 TaktAssyDefectHeader.ProdActualQty）
     /// </summary>
     public decimal? ProdActualQty { get; set; }
 
     /// <summary>
-    /// 累计无不良数量（汇总 TaktAssyDefect.GoodQuantity）
+    /// 累计无不良数量（汇总 TaktAssyDefectHeader.GoodQuantity）
     /// </summary>
     public decimal? GoodQuantity { get; set; }
 
@@ -264,7 +264,7 @@ public class TaktAssyOrderDefectCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -314,12 +314,12 @@ public class TaktAssyOrderDefectCreateDto
     public decimal ProdOrderQty { get; set; }
 
     /// <summary>
-    /// 累计生实实绩（汇总 TaktAssyDefect.ProdActualQty）
+    /// 累计生实实绩（汇总 TaktAssyDefectHeader.ProdActualQty）
     /// </summary>
     public decimal ProdActualQty { get; set; }
 
     /// <summary>
-    /// 累计无不良数量（汇总 TaktAssyDefect.GoodQuantity）
+    /// 累计无不良数量（汇总 TaktAssyDefectHeader.GoodQuantity）
     /// </summary>
     public decimal GoodQuantity { get; set; }
 
@@ -429,7 +429,7 @@ public class TaktAssyOrderDefectTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -474,12 +474,12 @@ public class TaktAssyOrderDefectTemplateDto
     public decimal? ProdOrderQty { get; set; }
 
     /// <summary>
-    /// 累计生实实绩（汇总 TaktAssyDefect.ProdActualQty）
+    /// 累计生实实绩（汇总 TaktAssyDefectHeader.ProdActualQty）
     /// </summary>
     public decimal? ProdActualQty { get; set; }
 
     /// <summary>
-    /// 累计无不良数量（汇总 TaktAssyDefect.GoodQuantity）
+    /// 累计无不良数量（汇总 TaktAssyDefectHeader.GoodQuantity）
     /// </summary>
     public decimal? GoodQuantity { get; set; }
 
@@ -541,7 +541,7 @@ public class TaktAssyOrderDefectImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -586,12 +586,12 @@ public class TaktAssyOrderDefectImportDto
     public decimal? ProdOrderQty { get; set; }
 
     /// <summary>
-    /// 累计生实实绩（汇总 TaktAssyDefect.ProdActualQty）
+    /// 累计生实实绩（汇总 TaktAssyDefectHeader.ProdActualQty）
     /// </summary>
     public decimal? ProdActualQty { get; set; }
 
     /// <summary>
-    /// 累计无不良数量（汇总 TaktAssyDefect.GoodQuantity）
+    /// 累计无不良数量（汇总 TaktAssyDefectHeader.GoodQuantity）
     /// </summary>
     public decimal? GoodQuantity { get; set; }
 
@@ -699,12 +699,12 @@ public class TaktAssyOrderDefectExportDto
     public decimal ProdOrderQty { get; set; }
 
     /// <summary>
-    /// 累计生实实绩（汇总 TaktAssyDefect.ProdActualQty）
+    /// 累计生实实绩（汇总 TaktAssyDefectHeader.ProdActualQty）
     /// </summary>
     public decimal ProdActualQty { get; set; }
 
     /// <summary>
-    /// 累计无不良数量（汇总 TaktAssyDefect.GoodQuantity）
+    /// 累计无不良数量（汇总 TaktAssyDefectHeader.GoodQuantity）
     /// </summary>
     public decimal GoodQuantity { get; set; }
 

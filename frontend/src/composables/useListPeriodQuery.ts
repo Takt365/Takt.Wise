@@ -12,7 +12,7 @@
 
 import { ref } from 'vue'
 import { useAnalysisPeriodRangeLimit } from '@/composables/useAnalysisPeriodRangeLimit'
-import { TAKT_ANALYSIS_PERIOD_MAX_MONTHS } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+import { TAKT_ANALYSIS_PERIOD_MAX_MONTHS } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 
 /** 制造页生产期间文案（流水线生成页使用 common.page.form.periodRange） */
 export const PROD_PERIOD_I18N_KEY = 'logistics.manufacturing.output.prod-date.page.periodRange'

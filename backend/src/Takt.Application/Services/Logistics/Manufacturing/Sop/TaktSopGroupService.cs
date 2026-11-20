@@ -134,12 +134,12 @@ public class TaktSopGroupService : TaktServiceBase, ITaktSopGroupService
     {
         var entity = dto.Adapt<TaktSopGroup>();
         entity.IsBuiltIn = 0;
-        var isUnique_ix_takt_logistics_manufacturing_sop_sop_group_unique = await _uniqueValidator.IsUniqueAsync(
+        var isUnique_ix_takt_logistics_manufacturing_sop_group_unique = await _uniqueValidator.IsUniqueAsync(
             _sopGroupRepository,
             x => x.PlantCode == entity.PlantCode
                 && x.SopGroupCategory == entity.SopGroupCategory
                 && x.SopGroupCode == entity.SopGroupCode);
-        if (!isUnique_ix_takt_logistics_manufacturing_sop_sop_group_unique)
+        if (!isUnique_ix_takt_logistics_manufacturing_sop_group_unique)
         {
             throw new TaktBusinessException("SOP组主数据的PlantCode、SopGroupCategory、SopGroupCode已存在");
         }
@@ -170,13 +170,13 @@ public class TaktSopGroupService : TaktServiceBase, ITaktSopGroupService
         var originalIsBuiltIn = entity.IsBuiltIn;
         dto.Adapt(entity);
         entity.IsBuiltIn = originalIsBuiltIn;
-        var isUnique_ix_takt_logistics_manufacturing_sop_sop_group_unique = await _uniqueValidator.IsUniqueAsync(
+        var isUnique_ix_takt_logistics_manufacturing_sop_group_unique = await _uniqueValidator.IsUniqueAsync(
             _sopGroupRepository,
             x => x.PlantCode == entity.PlantCode
                 && x.SopGroupCategory == entity.SopGroupCategory
                 && x.SopGroupCode == entity.SopGroupCode,
             id);
-        if (!isUnique_ix_takt_logistics_manufacturing_sop_sop_group_unique)
+        if (!isUnique_ix_takt_logistics_manufacturing_sop_group_unique)
         {
             throw new TaktBusinessException("SOP组主数据的PlantCode、SopGroupCategory、SopGroupCode已存在");
         }
@@ -337,12 +337,12 @@ public class TaktSopGroupService : TaktServiceBase, ITaktSopGroupService
                 {
                     throw new TaktBusinessException("与Excel中其他行重复（PlantCode、SopGroupCategory、SopGroupCode）");
                 }
-                var isUnique_ix_takt_logistics_manufacturing_sop_sop_group_unique = await _uniqueValidator.IsUniqueAsync(
+                var isUnique_ix_takt_logistics_manufacturing_sop_group_unique = await _uniqueValidator.IsUniqueAsync(
                     _sopGroupRepository,
                     x => x.PlantCode == entity.PlantCode
                         && x.SopGroupCategory == entity.SopGroupCategory
                         && x.SopGroupCode == entity.SopGroupCode);
-                if (!isUnique_ix_takt_logistics_manufacturing_sop_sop_group_unique)
+                if (!isUnique_ix_takt_logistics_manufacturing_sop_group_unique)
                 {
                     throw new TaktBusinessException("SOP组主数据的PlantCode、SopGroupCategory、SopGroupCode已存在");
                 }

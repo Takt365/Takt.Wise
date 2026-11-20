@@ -198,7 +198,7 @@ api / utils → config
 
 - 用户可见文案一律 `t('...')` / `$t('...')`，禁止硬编码。
 - ❌ 禁止在 `locales/entity` 重复后端 `ResourceKey`（动态实体翻译仅走后端）。
-- **`TaktSelect` `dict-type`**：与后端 `DictTypeCode` 一致，小写蛇形。
+- **`TaktSelect` `dict-type`**：与后端 `DictHeaderCode` 一致，小写蛇形。
 
 ### 6.2 静态翻译（强制）
 
@@ -270,7 +270,7 @@ export default { title: '用户管理' };
 
 ### 6.3 动态翻译（后端种子）
 
-- 键与后端 `TaktTranslation.I18nKey` **完全一致**（小写、点号分段、段内无下划线）。
+- 键与后端 `TaktCultureLine.I18nKey` **完全一致**（小写、点号分段、段内无下划线）。
 - 结构同 `00-project` §1.6：`用途.目录[.子目录…].末段`；**`menu.*` 随菜单层级加深而加长**（如 `menu.logistics.manufacturing.ecn.quality`）。
 - 常见：`entity.{段}.{字段}`、`common.page.*`、`menu.*`、`org.dept.{编码}`。
 - 列表/表单列标题优先 `entity.*`；页面壳、工作台用 `common.page.*`；菜单标题用 `menu.*` 且与菜单种子 `I18nKey` 一致。

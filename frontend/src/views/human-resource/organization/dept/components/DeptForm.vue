@@ -380,7 +380,7 @@ const pi = useDeptI18n()
 
 import type { DeptCreate } from '@/types/human-resource/organization/dept.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -437,7 +437,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({ parentId: '0' })
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   isBuiltIn: 0,
   deptStatus: 1
@@ -461,11 +461,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 deptId 才视为编辑） */

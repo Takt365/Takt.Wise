@@ -19,7 +19,7 @@ const ANT_TABLE_HEADER_FALLBACK_PX = 56;
 /**
  * 监听表格容器尺寸，输出 Ant Design Table scroll.y（容器高度减表头）
  * @param containerRef 绑定 takt-single-table__body 的 DOM
- * @param enabled 是否启用（如 masterDetailLr 且非 virtual）
+ * @param enabled 是否启用（如 headerLineLr 且非 virtual）
  * @returns 响应式 scroll.y（px）
  */
 export function useTaktTableContainerScrollY(

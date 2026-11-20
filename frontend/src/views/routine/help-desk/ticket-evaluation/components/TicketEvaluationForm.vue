@@ -41,12 +41,12 @@
               </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ticketevaluation.ticketid')"
-                name="ticketId"
+                :label="t('entity.helpticketevaluation.ticketid')"
+                name="helpTicketHeaderId"
               >
                 <a-input
-                  v-model:value="formState.ticketId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.ticketid') })"
+                  v-model:value="formState.helpTicketHeaderId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.ticketid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -55,24 +55,24 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ticketevaluation.score')"
+                :label="t('entity.helpticketevaluation.score')"
                 name="score"
               >
                 <a-input-number
                   v-model:value="formState.score"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.score') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.score') })"
                   style="width: 100%"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ticketevaluation.comment')"
+                :label="t('entity.helpticketevaluation.comment')"
                 name="comment"
               >
                 <a-input
                   v-model:value="formState.comment"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.comment') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.comment') })"
                   show-count
                   :maxlength="1000"
                   allow-clear
@@ -81,12 +81,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ticketevaluation.evaluatorid')"
+                :label="t('entity.helpticketevaluation.evaluatorid')"
                 name="evaluatorId"
               >
                 <a-input
                   v-model:value="formState.evaluatorId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.evaluatorid') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.evaluatorid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -95,12 +95,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ticketevaluation.evaluatorname')"
+                :label="t('entity.helpticketevaluation.evaluatorname')"
                 name="evaluatorName"
               >
                 <a-input
                   v-model:value="formState.evaluatorName"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.evaluatorname') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.evaluatorname') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -109,12 +109,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ticketevaluation.evaluatedat')"
+                :label="t('entity.helpticketevaluation.evaluatedat')"
                 name="evaluatedAt"
               >
                 <a-date-picker
                   v-model:value="formState.evaluatedAt"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.ticketevaluation.evaluatedat') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.helpticketevaluation.evaluatedat') })"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -185,7 +185,7 @@
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import type { TicketEvaluationCreate } from '@/types/routine/help-desk/ticketEvaluation.types'
+import type { TicketEvaluationCreate } from '@/types/routine/help-desk/helpTicketEvaluation.types'
 import { RiQuestionLine } from '@remixicon/vue'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -223,11 +223,11 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","ticketId","score","comment","evaluatorId","evaluatorName","evaluatedAt","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","helpTicketHeaderId","score","comment","evaluatorId","evaluatorName","evaluatedAt","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<TicketEvaluationCreate & { ticketEvaluationId?: string }> | null
+  formData?: Partial<TicketEvaluationCreate & { helpTicketEvaluationId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -246,11 +246,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 ticketEvaluationId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 helpTicketEvaluationId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.ticketEvaluationId) {
+    if (val?.helpTicketEvaluationId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -274,7 +274,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
   () => {
-    const isCreate = !props.formData?.ticketEvaluationId
+    const isCreate = !props.formData?.helpTicketEvaluationId
     if (isCreate) {
       applyScopeDefaults(formState, true)
     }
@@ -283,21 +283,21 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  ticketId: [
+  helpTicketHeaderId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.ticketid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.ticketid') }),
       trigger: 'blur'
     }
   ],
   score: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.ticketevaluation.score') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.helpticketevaluation.score') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.ticketevaluation.score') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.helpticketevaluation.score') }))
       }
       return Promise.resolve()
     },
@@ -306,14 +306,14 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   evaluatorId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.evaluatorid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.evaluatorid') }),
       trigger: 'blur'
     }
   ],
   evaluatedAt: [
     {
       required: true,
-      message: t('common.page.form.placeholder.select', { field: t('entity.ticketevaluation.evaluatedat') }),
+      message: t('common.page.form.placeholder.select', { field: t('entity.helpticketevaluation.evaluatedat') }),
       trigger: 'change'
     }
   ],
@@ -343,7 +343,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.ticketEvaluationId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.helpTicketEvaluationId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

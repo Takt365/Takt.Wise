@@ -25,7 +25,7 @@ import { consumeOAuthState, consumePkceVerifier } from '@/utils/oauth';
 import { useUserStore } from '@/stores/identity/useUserStore';
 import { useTenantStore } from '@/stores/identity/useTenantStore';
 import { useMenuStore } from '@/stores/identity/useMenuStore';
-import { useTranslationStore } from '@/stores/foundation/useTranslationStore';
+import { useCultureLineStore } from '@/stores/foundation/useCultureLineStore';
 import i18n from '@/locales';
 import { EventBus } from '@/utils/eventBus';
 import { ensureMenuAndRoutesLoaded } from '@/router';
@@ -100,7 +100,7 @@ onMounted(async () => {
     tenantStore.resetCompanySelection();
     await userStore.loadUserProfile(true);
 
-    await useTranslationStore().loadTranslationMessagesAsync(String(i18n.global.locale.value));
+    await useCultureLineStore().loadCultureLineMessagesAsync(String(i18n.global.locale.value));
     menuStore.syncMenusFromUserProfile();
     await ensureMenuAndRoutesLoaded();
 

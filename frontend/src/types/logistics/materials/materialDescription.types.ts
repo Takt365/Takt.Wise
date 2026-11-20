@@ -54,7 +54,7 @@ export interface MaterialDescription extends TenantDtoBase {
   materialLongDescription?: string;
 
   /**
-   * 语言（区域文化编码；选项 TaktCultures/options，DictValue=CultureCode；存 BCP47 如 zh-CN）
+   * 语言（区域文化编码；选项 TaktCultureHeaders/options，DictValue=CultureCode；存 BCP47 如 zh-CN）
    */
 
 }
@@ -97,7 +97,7 @@ export interface MaterialDescriptionQuery extends TaktPagedQuery {
   materialLongDescription?: string;
 
   /**
-   * 语言（区域文化编码；选项 TaktCultures/options，DictValue=CultureCode；存 BCP47 如 zh-CN）
+   * 语言（区域文化编码；选项 TaktCultureHeaders/options，DictValue=CultureCode；存 BCP47 如 zh-CN）
    */
   cultureCode?: string;
 
@@ -165,7 +165,7 @@ export interface MaterialDescriptionCreate {
   materialLongDescription?: string;
 
   /**
-   * 语言（区域文化编码；选项 TaktCultures/options，DictValue=CultureCode；存 BCP47 如 zh-CN）
+   * 语言（区域文化编码；选项 TaktCultureHeaders/options，DictValue=CultureCode；存 BCP47 如 zh-CN）
    */
   cultureCode: string;
 
@@ -237,7 +237,7 @@ export interface MaterialDescriptionTemplate {
   materialLongDescription?: string;
 
   /**
-   * 语言（区域文化编码；选项 TaktCultures/options，DictValue=CultureCode；存 BCP47 如 zh-CN）
+   * 语言（区域文化编码；选项 TaktCultureHeaders/options，DictValue=CultureCode；存 BCP47 如 zh-CN）
    */
   cultureCode?: string;
 
@@ -295,7 +295,7 @@ export interface MaterialDescriptionImport {
   materialLongDescription?: string;
 
   /**
-   * 语言（区域文化编码；选项 TaktCultures/options，DictValue=CultureCode；存 BCP47 如 zh-CN）
+   * 语言（区域文化编码；选项 TaktCultureHeaders/options，DictValue=CultureCode；存 BCP47 如 zh-CN）
    */
   cultureCode?: string;
 
@@ -353,7 +353,7 @@ export interface MaterialDescriptionExport {
   materialLongDescription?: string;
 
   /**
-   * 语言（区域文化编码；选项 TaktCultures/options，DictValue=CultureCode；存 BCP47 如 zh-CN）
+   * 语言（区域文化编码；选项 TaktCultureHeaders/options，DictValue=CultureCode；存 BCP47 如 zh-CN）
    */
   cultureCode: string;
 

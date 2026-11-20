@@ -2,24 +2,24 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/procurement/purchase-inquiry/composables
 // 文件名称：usePurchaseInquiryI18n.ts
-// 功能描述：采购询价实体字段清单 + usePurchaseInquiryI18n（字段名映射一次，文案由 entity.purchaseinquiry.* 种子动态解析）
+// 功能描述：采购询价实体字段清单 + usePurchaseInquiryHeaderI18n（字段名映射一次，文案由 entity.purchaseinquiryheader.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import type { PurchaseInquiryQuery } from '@/types/logistics/procurement/purchaseInquiry.types'
+import type { PurchaseInquiryHeaderQuery } from '@/types/logistics/procurement/purchaseInquiryHeader.types'
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktPurchaseInquiryI18nSeedData 一致的实体 slug */
-export const PURCHASEINQUIRY_ENTITY_SLUG = 'purchaseinquiry'
+/** 与 TaktPurchaseInquiryHeaderI18nSeedData 一致的实体 slug */
+export const PURCHASEINQUIRYHEADER_ENTITY_SLUG = 'purchaseinquiryheader'
 
-/** entity.purchaseinquiry._self 静态属性（导入组件 entity-i18n-key 等） */
-export const PURCHASEINQUIRY_SELF_I18N_KEY = buildEntitySelfI18nKey(PURCHASEINQUIRY_ENTITY_SLUG)
+/** entity.purchaseinquiryheader._self 静态属性（导入组件 entity-i18n-key 等） */
+export const PURCHASEINQUIRYHEADER_SELF_I18N_KEY = buildEntitySelfI18nKey(PURCHASEINQUIRYHEADER_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
-export const PURCHASEINQUIRY_LIST_FIELDS = [
+export const PURCHASEINQUIRYHEADER_LIST_FIELDS = [
   'purchaseInquiryCode',
   'inquiryDate',
   'quoteDeadlineDate',
@@ -41,17 +41,20 @@ export const PURCHASEINQUIRY_LIST_FIELDS = [
   'convertedQuantity',
   'convertedAmount',
   'inquiryReason',
+  'plannedDeliveryTime',
+  'minOrderQuantity',
   'inquiryStatus',
   'convertedStatus',
 ] as const
 
 /** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
-export const PURCHASEINQUIRY_PLACEHOLDER = {
+export const PURCHASEINQUIRYHEADER_PLACEHOLDER = {
   tenantCode: 'optional',
   companyCode: 'optional',
   cultureCode: 'optional',
   plantCode: 'optional',
-  purchaseInquiryCode: 'required',
+  numberingRuleCode: 'select',
+  purchaseInquiryCode: 'optional',
   inquiryDate: 'select',
   quoteDeadlineDate: 'optional',
   inquiryEmployeeId: 'optional',
@@ -72,6 +75,8 @@ export const PURCHASEINQUIRY_PLACEHOLDER = {
   convertedQuantity: 'select',
   convertedAmount: 'select',
   inquiryReason: 'optional',
+  plannedDeliveryTime: 'optional',
+  minOrderQuantity: 'optional',
   inquiryStatus: 'select',
   convertedStatus: 'select',
   extField: 'optional',
@@ -79,10 +84,10 @@ export const PURCHASEINQUIRY_PLACEHOLDER = {
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
 /** 表单 ph() 可接受的字段（与 PLACEHOLDER 键一致，避免与 LIST_FIELDS 导航列混用） */
-export type PurchaseInquiryField = keyof typeof PURCHASEINQUIRY_PLACEHOLDER
+export type PurchaseInquiryHeaderField = keyof typeof PURCHASEINQUIRYHEADER_PLACEHOLDER
 
 /** 高级查询可 trim 的字符串字段 */
-export const PURCHASEINQUIRY_QUERY_STRING_FIELDS = [
+export const PURCHASEINQUIRYHEADER_QUERY_STRING_FIELDS = [
   'cultureCode',
   'purchaseInquiryCode',
   'inquiryDateStart',
@@ -104,15 +109,15 @@ export const PURCHASEINQUIRY_QUERY_STRING_FIELDS = [
   'createdAtEnd',
   'extField',
   'remark',
-] as const satisfies readonly (keyof PurchaseInquiryQuery)[]
+] as const satisfies readonly (keyof PurchaseInquiryHeaderQuery)[]
 
-export type PurchaseInquiryQueryField =
-  | (typeof PURCHASEINQUIRY_QUERY_STRING_FIELDS)[number]
-  | 'taxRate' | 'taxAmount' | 'chainScheme' | 'totalQuantity' | 'totalAmount' | 'convertedQuantity' | 'convertedAmount' | 'inquiryStatus' | 'convertedStatus'
+export type PurchaseInquiryHeaderQueryField =
+  | (typeof PURCHASEINQUIRYHEADER_QUERY_STRING_FIELDS)[number]
+  | 'taxRate' | 'taxAmount' | 'chainScheme' | 'totalQuantity' | 'totalAmount' | 'convertedQuantity' | 'convertedAmount' | 'plannedDeliveryTime' | 'minOrderQuantity' | 'inquiryStatus' | 'convertedStatus'
 
 /** 高级查询抽屉全部字段（含数值） */
-export const PURCHASEINQUIRY_QUERY_FIELDS: readonly PurchaseInquiryQueryField[] = [
-  ...PURCHASEINQUIRY_QUERY_STRING_FIELDS,
+export const PURCHASEINQUIRYHEADER_QUERY_FIELDS: readonly PurchaseInquiryHeaderQueryField[] = [
+  ...PURCHASEINQUIRYHEADER_QUERY_STRING_FIELDS,
   'taxRate',
   'taxAmount',
   'chainScheme',
@@ -120,21 +125,23 @@ export const PURCHASEINQUIRY_QUERY_FIELDS: readonly PurchaseInquiryQueryField[] 
   'totalAmount',
   'convertedQuantity',
   'convertedAmount',
+  'plannedDeliveryTime',
+  'minOrderQuantity',
   'inquiryStatus',
   'convertedStatus',
 ]
 
 /**
- * 采购询价实体字段 i18n：index / purchase-inquiry-form 统一入口
+ * 采购询价实体字段 i18n：index / PurchaseInquiryHeaderForm 统一入口
  */
-export function usePurchaseInquiryI18n() {
-  const ef = useEntityFieldI18n(PURCHASEINQUIRY_ENTITY_SLUG)
+export function usePurchaseInquiryHeaderI18n() {
+  const ef = useEntityFieldI18n(PURCHASEINQUIRYHEADER_ENTITY_SLUG)
 
-  function ph(field: PurchaseInquiryField): string {
-    return ef.placeholder(field, PURCHASEINQUIRY_PLACEHOLDER[field])
+  function ph(field: PurchaseInquiryHeaderField): string {
+    return ef.placeholder(field, PURCHASEINQUIRYHEADER_PLACEHOLDER[field])
   }
 
-  function queryPh(field: PurchaseInquiryQueryField, kind: EntityFieldPlaceholderKind): string {
+  function queryPh(field: PurchaseInquiryHeaderQueryField, kind: EntityFieldPlaceholderKind): string {
     return ef.queryPlaceholder(field, kind)
   }
 

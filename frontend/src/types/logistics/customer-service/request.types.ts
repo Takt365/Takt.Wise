@@ -17,26 +17,21 @@ import type {
 
 /**
  * 服务请求实体
- * 对应前端 TaktCustomerServiceRequestDto
+ * 对应前端 TaktCustomerServiceContractRequestDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 CustomerServiceRequest
- * @description 对应后端 TaktCustomerServiceRequestDto
+ * 对应前端 CustomerServiceContractRequest
+ * @description 对应后端 TaktCustomerServiceContractRequestDto
  */
-export interface CustomerServiceRequest extends CompanyDtoBase {
+export interface CustomerServiceContractRequest extends CompanyDtoBase {
   /**
    * CustomerServiceRequestID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  customerServiceRequestId: string;
+  customerServiceContractRequestId: string;
 
   /**
    * 服务请求单号（组合唯一索引）
    */
   serviceRequestCode: string;
-
-  /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId: string;
 
   /**
    * 客户端名称（填充字段）
@@ -56,7 +51,7 @@ export interface CustomerServiceRequest extends CompanyDtoBase {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同名称（填充字段）
@@ -154,18 +149,18 @@ export interface CustomerServiceRequest extends CompanyDtoBase {
   sortOrder: number;
 
   /**
-   * 关联服务合同 （主表：TaktCustomerServiceContract）
+   * 关联服务合同 （主表：TaktCustomerServiceContractHeader）
    */
-  customerServiceContract?: CustomerServiceContract;
+  customerServiceContractHeader?: CustomerServiceContractHeader;
 
 }
 
 
 /**
- * CustomerServiceRequest 分页查询 DTO
+ * CustomerServiceContractRequest 分页查询 DTO
  * 继承 TaktPagedQuery
  * 对应前端 CustomerServiceRequestQuery
- * @description 对应后端 TaktCustomerServiceRequestQueryDto
+ * @description 对应后端 TaktCustomerServiceContractRequestQueryDto
  */
 export interface CustomerServiceRequestQuery extends TaktPagedQuery {
   /**
@@ -179,7 +174,7 @@ export interface CustomerServiceRequestQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -194,11 +189,6 @@ export interface CustomerServiceRequestQuery extends TaktPagedQuery {
   serviceRequestCode?: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId?: string;
-
-  /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
    */
   clientCode?: string;
@@ -211,7 +201,7 @@ export interface CustomerServiceRequestQuery extends TaktPagedQuery {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -347,11 +337,11 @@ export interface CustomerServiceRequestQuery extends TaktPagedQuery {
 
 
 /**
- * 创建CustomerServiceRequest DTO
- * 对应前端 CustomerServiceRequestCreate
- * @description 对应后端 TaktCustomerServiceRequestCreateDto
+ * 创建CustomerServiceContractRequest DTO
+ * 对应前端 CustomerServiceContractRequestCreate
+ * @description 对应后端 TaktCustomerServiceContractRequestCreateDto
  */
-export interface CustomerServiceRequestCreate {
+export interface CustomerServiceContractRequestCreate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -363,7 +353,7 @@ export interface CustomerServiceRequestCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -378,11 +368,6 @@ export interface CustomerServiceRequestCreate {
   serviceRequestCode: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId: string;
-
-  /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
    */
   clientCode: string;
@@ -395,7 +380,7 @@ export interface CustomerServiceRequestCreate {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -496,30 +481,30 @@ export interface CustomerServiceRequestCreate {
 
 
 /**
- * 更新CustomerServiceRequest DTO
- * 继承 TaktCustomerServiceRequestCreateDto，添加 CustomerServiceRequestId 字段
- * 对应前端 CustomerServiceRequestUpdate
- * @description 对应后端 TaktCustomerServiceRequestUpdateDto
+ * 更新CustomerServiceContractRequest DTO
+ * 继承 TaktCustomerServiceContractRequestCreateDto，添加 CustomerServiceContractRequestId 字段
+ * 对应前端 CustomerServiceContractRequestUpdate
+ * @description 对应后端 TaktCustomerServiceContractRequestUpdateDto
  */
-export interface CustomerServiceRequestUpdate extends CustomerServiceRequestCreate {
+export interface CustomerServiceContractRequestUpdate extends CustomerServiceContractRequestCreate {
   /**
    * CustomerServiceRequestID（标识要更新的实体）
    */
-  customerServiceRequestId: string;
+  customerServiceContractRequestId: string;
 
 }
 
 
 /**
- * CustomerServiceRequest 状态更新 DTO
- * 对应前端 CustomerServiceRequestStatus
- * @description 对应后端 TaktCustomerServiceRequestStatusDto
+ * CustomerServiceContractRequest 状态更新 DTO
+ * 对应前端 CustomerServiceContractRequestStatus
+ * @description 对应后端 TaktCustomerServiceContractRequestStatusDto
  */
-export interface CustomerServiceRequestStatus {
+export interface CustomerServiceContractRequestStatus {
   /**
    * CustomerServiceRequestID
    */
-  customerServiceRequestId: string;
+  customerServiceContractRequestId: string;
 
   /**
    * 请求状态（0=草稿，1=已提交，2=处理中，3=已完成，4=已关闭，5=已取消）
@@ -530,7 +515,7 @@ export interface CustomerServiceRequestStatus {
 
 
 /**
- * CustomerServiceRequest 排序更新 DTO
+ * CustomerServiceContractRequest 排序更新 DTO
  * 对应前端 CustomerServiceRequestSort
  * @description 对应后端 TaktCustomerServiceRequestSortDto
  */
@@ -538,7 +523,7 @@ export interface CustomerServiceRequestSort {
   /**
    * CustomerServiceRequestID
    */
-  customerServiceRequestId: string;
+  customerServiceContractRequestId: string;
 
   /**
    * 排序号（回填）（越小越靠前）
@@ -549,9 +534,9 @@ export interface CustomerServiceRequestSort {
 
 
 /**
- * CustomerServiceRequest 导入模板行 DTO
+ * CustomerServiceContractRequest 导入模板行 DTO
  * 对应前端 CustomerServiceRequestTemplate
- * @description 对应后端 TaktCustomerServiceRequestTemplateDto
+ * @description 对应后端 TaktCustomerServiceContractRequestTemplateDto
  */
 export interface CustomerServiceRequestTemplate {
   /**
@@ -565,7 +550,7 @@ export interface CustomerServiceRequestTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -580,11 +565,6 @@ export interface CustomerServiceRequestTemplate {
   serviceRequestCode?: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId?: string;
-
-  /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
    */
   clientCode?: string;
@@ -597,7 +577,7 @@ export interface CustomerServiceRequestTemplate {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -698,9 +678,9 @@ export interface CustomerServiceRequestTemplate {
 
 
 /**
- * CustomerServiceRequest 导入 DTO（独立实现，不继承 TemplateDto）
+ * CustomerServiceContractRequest 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 CustomerServiceRequestImport
- * @description 对应后端 TaktCustomerServiceRequestImportDto
+ * @description 对应后端 TaktCustomerServiceContractRequestImportDto
  */
 export interface CustomerServiceRequestImport {
   /**
@@ -714,7 +694,7 @@ export interface CustomerServiceRequestImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -729,11 +709,6 @@ export interface CustomerServiceRequestImport {
   serviceRequestCode?: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId?: string;
-
-  /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
    */
   clientCode?: string;
@@ -746,7 +721,7 @@ export interface CustomerServiceRequestImport {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -847,15 +822,15 @@ export interface CustomerServiceRequestImport {
 
 
 /**
- * CustomerServiceRequest 导出 DTO（独立实现，不继承响应 Dto）
+ * CustomerServiceContractRequest 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 CustomerServiceRequestExport
- * @description 对应后端 TaktCustomerServiceRequestExportDto
+ * @description 对应后端 TaktCustomerServiceContractRequestExportDto
  */
 export interface CustomerServiceRequestExport {
   /**
    * CustomerServiceRequestID
    */
-  customerServiceRequestId: string;
+  customerServiceContractRequestId: string;
 
   /**
    * 公司代码
@@ -868,7 +843,7 @@ export interface CustomerServiceRequestExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -876,11 +851,6 @@ export interface CustomerServiceRequestExport {
    * 服务请求单号（组合唯一索引）
    */
   serviceRequestCode: string;
-
-  /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId: string;
 
   /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
@@ -895,7 +865,7 @@ export interface CustomerServiceRequestExport {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/logistics/procurement
 // 文件名称：manufacturerMaterial.types.ts
-// 创建时间：2026-08-06
+// 创建时间：2026-11-10
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/procurement 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -16,9 +16,9 @@ import type {
 } from '@/types/common.types';
 
 /**
- * Takt制造商物料实体（租户内共享）
+ * Takt制造商物料实体（租户内共享） 组合 4：无关联工厂、无语言（TaktTenantCoreEntityBase；仅租户）
  * 对应前端 TaktManufacturerMaterialDto
- * 继承 TaktTenantCoreDtoBase（组合 4）
+ * 继承 TaktTenantCoreDtoBase
  * 对应前端 ManufacturerMaterial
  * @description 对应后端 TaktManufacturerMaterialDto
  */
@@ -69,12 +69,12 @@ export interface ManufacturerMaterial extends TenantCoreDtoBase {
   materialCode: string;
 
   /**
-   * 物料描述（回填：随物料）
+   * 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
    */
   materialDescription: string;
 
   /**
-   * 制造商物料编码（制造商内部的物料编码）
+   * 制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）
    */
   manufacturerMaterialCode: string;
 
@@ -89,6 +89,7 @@ export interface ManufacturerMaterial extends TenantCoreDtoBase {
   manufacturerMaterialSpecification?: string;
 
 }
+
 
 /**
  * ManufacturerMaterial 分页查询 DTO
@@ -143,12 +144,12 @@ export interface ManufacturerMaterialQuery extends TaktPagedQuery {
   materialCode?: string;
 
   /**
-   * 物料描述（回填：随物料）
+   * 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
    */
   materialDescription?: string;
 
   /**
-   * 制造商物料编码（制造商内部的物料编码）
+   * 制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）
    */
   manufacturerMaterialCode?: string;
 
@@ -183,6 +184,7 @@ export interface ManufacturerMaterialQuery extends TaktPagedQuery {
   remark?: string;
 
 }
+
 
 /**
  * 创建ManufacturerMaterial DTO
@@ -236,14 +238,19 @@ export interface ManufacturerMaterialCreate {
   materialCode: string;
 
   /**
-   * 物料描述（回填：随物料）
+   * 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
    */
   materialDescription: string;
 
   /**
-   * 制造商物料编码（制造商内部的物料编码）
+   * 制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）
    */
   manufacturerMaterialCode: string;
+
+  /**
+   * 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+   */
+  numberingRuleCode?: string;
 
   /**
    * 制造商物料描述
@@ -267,6 +274,7 @@ export interface ManufacturerMaterialCreate {
 
 }
 
+
 /**
  * 更新ManufacturerMaterial DTO
  * 继承 TaktManufacturerMaterialCreateDto，添加 ManufacturerMaterialId 字段
@@ -280,6 +288,7 @@ export interface ManufacturerMaterialUpdate extends ManufacturerMaterialCreate {
   manufacturerMaterialId: string;
 
 }
+
 
 /**
  * ManufacturerMaterial 导入模板行 DTO
@@ -333,12 +342,12 @@ export interface ManufacturerMaterialTemplate {
   materialCode?: string;
 
   /**
-   * 物料描述（回填：随物料）
+   * 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
    */
   materialDescription?: string;
 
   /**
-   * 制造商物料编码（制造商内部的物料编码）
+   * 制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）
    */
   manufacturerMaterialCode?: string;
 
@@ -363,6 +372,7 @@ export interface ManufacturerMaterialTemplate {
   remark?: string;
 
 }
+
 
 /**
  * ManufacturerMaterial 导入 DTO（独立实现，不继承 TemplateDto）
@@ -416,12 +426,12 @@ export interface ManufacturerMaterialImport {
   materialCode?: string;
 
   /**
-   * 物料描述（回填：随物料）
+   * 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
    */
   materialDescription?: string;
 
   /**
-   * 制造商物料编码（制造商内部的物料编码）
+   * 制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）
    */
   manufacturerMaterialCode?: string;
 
@@ -446,6 +456,7 @@ export interface ManufacturerMaterialImport {
   remark?: string;
 
 }
+
 
 /**
  * ManufacturerMaterial 导出 DTO（独立实现，不继承响应 Dto）
@@ -499,12 +510,12 @@ export interface ManufacturerMaterialExport {
   materialCode: string;
 
   /**
-   * 物料描述（回填：随物料）
+   * 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
    */
   materialDescription: string;
 
   /**
-   * 制造商物料编码（制造商内部的物料编码）
+   * 制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）
    */
   manufacturerMaterialCode: string;
 

@@ -1,8 +1,8 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 脚本名称：generate-dict-i18n-seed.cjs
-// 功能描述：从 TaktDictDataSeedData.cs 全量生成 TaktDictI18nSeedData.cs（dict.* 翻译键）
-// TranslationText：DictLabel + 语言后缀（en-US/_us、ja-JP/_jp、zh-CN/_cn、zh-HK/_hk）
+// 功能描述：从 TaktDictLineSeedData.cs 全量生成 TaktDictI18nSeedData.cs（dict.* 翻译键）
+// CultureLineText：DictLabel + 语言后缀（en-US/_us、ja-JP/_jp、zh-CN/_cn、zh-HK/_hk）
 // 用法: node scripts/generate-dict-i18n-seed.cjs [--all|-all]
 // ========================================
 
@@ -19,7 +19,7 @@ function printUsage() {
   node scripts/generate-dict-i18n-seed.cjs [--all|-all]
 
 说明:
-  - 固定从 TaktDictDataSeedData.cs 全量生成 dict.* 翻译种子
+  - 固定从 TaktDictLineSeedData.cs 全量生成 dict.* 翻译种子
   - 仅支持无参或 --all / -all，不支持其他参数
 
 示例:
@@ -34,7 +34,7 @@ console.log('🚀 全量生成字典 i18n 种子（--all）...\n');
 const root = path.join(__dirname, '../..');
 const dictSeedPath = path.join(
   root,
-  'backend/src/Takt.Infrastructure/Data/Seeds/EntitySeedData/TaktDictDataSeedData.cs',
+  'backend/src/Takt.Infrastructure/Data/Seeds/EntitySeedData/TaktDictLineSeedData.cs',
 );
 const outPath = path.join(
   root,
@@ -42,7 +42,7 @@ const outPath = path.join(
 );
 
 const content = fs.readFileSync(dictSeedPath, 'utf8');
-// 元组：DictTypeCode, DictLabel, DictValue, I18nKey, ListClass, CssClass, IsDefault, Remark, SortOrder, CultureCode[, ExtLabel, ExtValue]
+// 元组：DictHeaderCode, DictLabel, DictValue, I18nKey, ListClass, CssClass, IsDefault, Remark, SortOrder, CultureCode[, ExtLabel, ExtValue]
 // 仅匹配至 CultureCode；扩展字段可选，不参与 i18n 解析
 const lineRegex =
   /\("([^"]*)","([^"]*)","([^"]*)","([^"]*)",\d+,\d+,\d+,"([^"]*)",\d+,"[^"]*"/g;
@@ -78,7 +78,7 @@ if (unique.length === 0) {
 
 const cultures = ['en-US', 'ja-JP', 'zh-CN', 'zh-HK'];
 
-/** 各语言 TranslationText 后缀（与 DictLabel 基准文案拼接） */
+/** 各语言 CultureLineText 后缀（与 DictLabel 基准文案拼接） */
 const CULTURE_TRANSLATION_SUFFIX = {
   'en-US': '_us',
   'ja-JP': '_jp',
@@ -92,12 +92,12 @@ function esc(s) {
 }
 
 /**
- * 为 TranslationText 追加语言后缀（如 低 → 低_us）
+ * 为 CultureLineText 追加语言后缀（如 低 → 低_us）
  * @param {string} text 基准文案
  * @param {string} culture BCP47
  * @returns {string}
  */
-function withCultureTranslationSuffix(text, culture) {
+function withCultureCultureLineSuffix(text, culture) {
   const base = (text || '').trim();
   if (!base) {
     return base;
@@ -110,20 +110,20 @@ function withCultureTranslationSuffix(text, culture) {
 }
 
 /**
- * DictLabel 为基准；sys_culture_code / sys_country_code 的 TranslationText 与 DictLabel 相同
+ * DictLabel 为基准；sys_culture_code / sys_country_code 的 CultureLineText 与 DictLabel 相同
  * （本族语/本国语言全球统一展示，不做 UI 语言后缀）
  * @param {{ dictLabel: string, i18nKey: string }} item
  * @param {string} culture
  * @returns {string}
  */
-function resolveTranslationText(item, culture) {
+function resolveCultureLineText(item, culture) {
   if (
     item.i18nKey.startsWith('dict.sys.culture.code.')
     || item.i18nKey.startsWith('dict.sys.country.code.')
   ) {
     return (item.dictLabel || '').trim();
   }
-  return withCultureTranslationSuffix(item.dictLabel, culture);
+  return withCultureCultureLineSuffix(item.dictLabel, culture);
 }
 
 const today = new Date().toISOString().slice(0, 10);
@@ -137,7 +137,7 @@ lines.push('// 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData');
 lines.push('// 文件名称：TaktDictI18nSeedData.cs');
 lines.push(`// 创建时间：${today}`);
 lines.push('// 创建人：Takt365(Cursor AI)');
-lines.push('// 功能描述：字典项国际化翻译种子（dict.* 键，与 TaktDictDataSeedData I18nKey 对齐）');
+lines.push('// 功能描述：字典项国际化翻译种子（dict.* 键，与 TaktDictLineSeedData I18nKey 对齐）');
 lines.push('// ');
 lines.push('// 版权信息：Copyright (c) 2025 Takt  All rights reserved.');
 lines.push('// 免责声明：此软件使用 MIT License，作者不承担任何使用风险.');
@@ -155,7 +155,7 @@ lines.push('');
 lines.push('/// <summary>');
 lines.push('/// 字典项国际化翻译种子（键前缀 dict.*）');
 lines.push('/// 幂等性：存在则更新，不存在则创建');
-lines.push('/// TranslationText 为字典显示标签；ContextNote 为 TaktDictDataSeedData.Remark');
+lines.push('/// CultureLineText 为字典显示标签；ContextNote 为 TaktDictLineSeedData.Remark');
 lines.push('/// 部门类字典项 I18nKey 复用 org.dept.*，由 TaktDeptI18nSeedData 提供翻译，不在此重复');
 lines.push('/// </summary>');
 lines.push('public class TaktDictI18nSeedData : ITaktSeedDataCoordinator');
@@ -184,13 +184,13 @@ lines.push('            return (0, 0);');
 lines.push('        }');
 lines.push('');
 lines.push(
-  '        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktTranslation>>();',
+  '        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureLine>>();',
 );
 lines.push(
-  '        var cultureRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCulture>>();',
+  '        var cultureHeaderRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureHeader>>();',
 );
 lines.push(
-  '        var cultureIdByCode = (await cultureRepository.GetListAsync(c => c.TenantCode == tenantCode))',
+  '        var cultureHeaderIdByCode = (await cultureHeaderRepository.GetListAsync(c => c.TenantCode == tenantCode))',
 );
 lines.push('            .ToDictionary(c => c.CultureCode, c => c.Id);');
 lines.push('        int insertCount = 0;');
@@ -200,7 +200,7 @@ lines.push('        TaktLogger.Information("正在为租户 {TenantCode} 初始�
 lines.push('');
 lines.push('        foreach (var row in GetDictTranslations())');
 lines.push('        {');
-lines.push('            if (!cultureIdByCode.TryGetValue(row.CultureCode, out var cultureId))');
+lines.push('            if (!cultureHeaderIdByCode.TryGetValue(row.CultureCode, out var cultureHeaderId))');
 lines.push('            {');
 lines.push(
   '                TaktLogger.Warning("未找到区域文化 {CultureCode}，跳过翻译 {I18nKey}", row.CultureCode, row.I18nKey);',
@@ -209,10 +209,10 @@ lines.push('                continue;');
 lines.push('            }');
 lines.push('');
 lines.push(
-  '            var item = new TranslationSeedItem(row.I18nKey, row.CultureCode, row.TranslationText, row.ContextNote);',
+  '            var item = new CultureLineSeedItem(row.I18nKey, row.CultureCode, row.CultureLineText, row.ContextNote);',
 );
 lines.push(
-  '            var (_, i, u) = await CreateOrUpdateTranslationAsync(repository, tenantCode, cultureId, item);',
+  '            var (_, i, u) = await CreateOrUpdateCultureLineAsync(repository, tenantCode, cultureHeaderId, item);',
 );
 lines.push('            insertCount += i;');
 lines.push('            updateCount += u;');
@@ -229,7 +229,7 @@ lines.push('    /// <summary>');
 lines.push('    /// 字典项翻译列表（en-US / ja-JP / zh-CN / zh-HK）');
 lines.push('    /// </summary>');
 lines.push(
-  '    private static List<(string I18nKey, string CultureCode, string TranslationText, string? ContextNote)> GetDictTranslations()',
+  '    private static List<(string I18nKey, string CultureCode, string CultureLineText, string? ContextNote)> GetDictTranslations()',
 );
 lines.push('    {');
 lines.push('        return new List<(string, string, string, string?)>');
@@ -241,7 +241,7 @@ for (const item of unique) {
     lines.push('');
   }
   for (const culture of cultures) {
-    const text = resolveTranslationText(item, culture);
+    const text = resolveCultureLineText(item, culture);
     lines.push(`            // ${item.i18nKey}`);
     lines.push(
       `            ("${esc(item.i18nKey)}", "${culture}", "${esc(text)}", "${esc(item.remark)}"),`,
@@ -254,62 +254,62 @@ lines.push('        };');
 lines.push('    }');
 lines.push('');
 lines.push('    /// <summary>');
-lines.push('    /// 填充 TaktTranslation 全部业务字段（含租户基类字段）');
+lines.push('    /// 填充 TaktCultureLine 全部业务字段（含租户基类字段）');
 lines.push('    /// </summary>');
-lines.push('    private static void ApplyTranslationFields(');
-lines.push('        TaktTranslation translation,');
+lines.push('    private static void ApplyCultureLineFields(');
+lines.push('        TaktCultureLine cultureLine,');
 lines.push('        string tenantCode,');
-lines.push('        long cultureId,');
-lines.push('        TranslationSeedItem item)');
+lines.push('        long cultureHeaderId,');
+lines.push('        CultureLineSeedItem item)');
 lines.push('    {');
-lines.push('        translation.TenantCode = tenantCode;');
-lines.push('        translation.CultureId = cultureId;');
-lines.push('        translation.CultureCode = item.CultureCode;');
-lines.push('        translation.I18nKey = item.I18nKey;');
-lines.push('        translation.TranslationText = item.TranslationText;');
-lines.push(`        translation.ResourceGroup = "${dictResourceGroup}";`);
-lines.push(`        translation.ResourceType = "${dictResourceType}";`);
-lines.push('        translation.ContextNote = item.ContextNote;');
-lines.push('        translation.ExtField = null;');
-lines.push('        translation.Remark = null;');
-lines.push('        translation.IsDeleted = 0;');
-lines.push('        translation.DeletedBy = null;');
-lines.push('        translation.DeletedAt = null;');
+lines.push('        cultureLine.TenantCode = tenantCode;');
+lines.push('        cultureLine.CultureHeaderId = cultureHeaderId;');
+lines.push('        cultureLine.CultureCode = item.CultureCode;');
+lines.push('        cultureLine.I18nKey = item.I18nKey;');
+lines.push('        cultureLine.CultureLineText = item.CultureLineText;');
+lines.push(`        cultureLine.ResourceGroup = "${dictResourceGroup}";`);
+lines.push(`        cultureLine.ResourceType = "${dictResourceType}";`);
+lines.push('        cultureLine.ContextNote = item.ContextNote;');
+lines.push('        cultureLine.ExtField = null;');
+lines.push('        cultureLine.Remark = null;');
+lines.push('        cultureLine.IsDeleted = 0;');
+lines.push('        cultureLine.DeletedBy = null;');
+lines.push('        cultureLine.DeletedAt = null;');
 lines.push('    }');
 lines.push('');
 lines.push(
-  '    private static async Task<(TaktTranslation Translation, int InsertCount, int UpdateCount)> CreateOrUpdateTranslationAsync(',
+  '    private static async Task<(TaktCultureLine CultureLine, int InsertCount, int UpdateCount)> CreateOrUpdateCultureLineAsync(',
 );
-lines.push('        ITaktTenantSeedRepository<TaktTranslation> repository,');
+lines.push('        ITaktTenantSeedRepository<TaktCultureLine> repository,');
 lines.push('        string tenantCode,');
-lines.push('        long cultureId,');
-lines.push('        TranslationSeedItem item)');
+lines.push('        long cultureHeaderId,');
+lines.push('        CultureLineSeedItem item)');
 lines.push('    {');
-lines.push('        var translation = await repository.FirstAsync(t =>');
+lines.push('        var cultureLine = await repository.FirstAsync(t =>');
 lines.push('            t.TenantCode == tenantCode &&');
 lines.push('            t.I18nKey == item.I18nKey &&');
 lines.push('            t.CultureCode == item.CultureCode);');
 lines.push('');
-lines.push('        if (translation == null)');
+lines.push('        if (cultureLine == null)');
 lines.push('        {');
-lines.push('            translation = new TaktTranslation();');
-lines.push('            ApplyTranslationFields(translation, tenantCode, cultureId, item);');
-lines.push('            translation = await repository.CreateAsync(translation);');
-lines.push('            return (translation, 1, 0);');
+lines.push('            cultureLine = new TaktCultureLine();');
+lines.push('            ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);');
+lines.push('            cultureLine = await repository.CreateAsync(cultureLine);');
+lines.push('            return (cultureLine, 1, 0);');
 lines.push('        }');
 lines.push('');
-lines.push('        ApplyTranslationFields(translation, tenantCode, cultureId, item);');
-lines.push('        await repository.UpdateAsync(translation);');
-lines.push('        return (translation, 0, 1);');
+lines.push('        ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);');
+lines.push('        await repository.UpdateAsync(cultureLine);');
+lines.push('        return (cultureLine, 0, 1);');
 lines.push('    }');
 lines.push('');
 lines.push('    /// <summary>');
-lines.push('    /// 翻译种子项（CultureId 由 SeedAsync 解析）');
+lines.push('    /// 翻译种子项（CultureHeaderId 由 SeedAsync 解析）');
 lines.push('    /// </summary>');
-lines.push('    private sealed record TranslationSeedItem(');
+lines.push('    private sealed record CultureLineSeedItem(');
 lines.push('        string I18nKey,');
 lines.push('        string CultureCode,');
-lines.push('        string TranslationText,');
+lines.push('        string CultureLineText,');
 lines.push('        string? ContextNote);');
 lines.push('}');
 lines.push('');

@@ -4,7 +4,7 @@
 // 文件名称：TaktMenuLevel3SeedData.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt 三级菜单种子数据。
+// 功能描述： 三级菜单种子数据。
 //           在二级菜单（TaktMenuLevel2SeedData）已存在的前提下，按父级 MenuCode 挂载更细粒度的页面或目录：
 //           含日常业务页、基础任务页、财务/物料/销售/生产/质量/人力各子模块等。
 // 
@@ -212,6 +212,26 @@ public class TaktMenuLevel3SeedData
             insertCount += insertAF3Ex;
             updateCount += updateAF3Ex;
 
+            var (insertAF3Ip, updateAF3Ip) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "ACCOUNTING_FINANCIAL_INVENTORY_PROVISION", menu =>
+            {
+                menu.MenuName = "存货跌价准备";
+                menu.MenuCode = "ACCOUNTING_FINANCIAL_INVENTORY_PROVISION";
+                menu.I18nKey = "menu.accounting.financial.inventory.provision";
+                menu.Icon = "RiRefund2Line";
+                menu.ParentId = accountingFinancialMenu.Id;
+                menu.MenuType = 1;
+                menu.Permission = "accounting:financial:inventory:provision:list";
+                menu.RoutePath = "/accounting/financial/inventory-provision";
+                menu.ComponentPath = "accounting/financial/inventory-provision/index";
+                menu.SortOrder = 5;
+                menu.MenuStatus = 1;
+                menu.IsVisible = 1;
+                menu.IsCached = 0;
+                menu.IsExternal = 0;
+            });
+            insertCount += insertAF3Ip;
+            updateCount += updateAF3Ip;
+
             var (insertAF4, updateAF4) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "ACCOUNTING_FINANCIAL_EXCHANGE_RATE", menu =>
             {
                 menu.MenuName = "汇率维护";
@@ -223,7 +243,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "accounting:financial:exchange:rate:list";
                 menu.RoutePath = "/accounting/financial/exchange-rate";
                 menu.ComponentPath = "accounting/financial/exchange-rate/index";
-                menu.SortOrder = 5;
+                menu.SortOrder = 6;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -243,7 +263,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "accounting:financial:balance:sheet:list";
                 menu.RoutePath = "/accounting/financial/balance-sheet";
                 menu.ComponentPath = "accounting/financial/balance-sheet/index";
-                menu.SortOrder = 6;
+                menu.SortOrder = 7;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -263,7 +283,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "accounting:financial:profit:loss:list";
                 menu.RoutePath = "/accounting/financial/profit-loss";
                 menu.ComponentPath = "accounting/financial/profit-loss/index";
-                menu.SortOrder = 7;
+                menu.SortOrder = 8;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -283,7 +303,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "accounting:financial:purchase:sales:inventory:list";
                 menu.RoutePath = "/accounting/financial/purchase-sales-inventory";
                 menu.ComponentPath = "accounting/financial/purchase-sales-inventory/index";
-                menu.SortOrder = 8;
+                menu.SortOrder = 9;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -303,7 +323,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "accounting:financial:budget:actual:list";
                 menu.RoutePath = "/accounting/financial/budget-actual";
                 menu.ComponentPath = "accounting/financial/budget-actual/index";
-                menu.SortOrder = 9;
+                menu.SortOrder = 10;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -323,7 +343,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "accounting:financial:company:list";
                 menu.RoutePath = "/accounting/financial/company";
                 menu.ComponentPath = "accounting/financial/company/index";
-                menu.SortOrder = 10;
+                menu.SortOrder = 11;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -343,7 +363,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "accounting:financial:period:list";
                 menu.RoutePath = "/accounting/financial/period";
                 menu.ComponentPath = "accounting/financial/period/index";
-                menu.SortOrder = 11;
+                menu.SortOrder = 12;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -363,7 +383,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "accounting:financial:bank:list";
                 menu.RoutePath = "/accounting/financial/bank";
                 menu.ComponentPath = "accounting/financial/bank/index";
-                menu.SortOrder = 12;
+                menu.SortOrder = 13;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -383,7 +403,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "accounting:financial:tax:code:list";
                 menu.RoutePath = "/accounting/financial/tax-code";
                 menu.ComponentPath = "accounting/financial/tax-code/index";
-                menu.SortOrder = 13;
+                menu.SortOrder = 14;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -403,7 +423,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "accounting:financial:tax:condition:list";
                 menu.RoutePath = "/accounting/financial/tax-condition";
                 menu.ComponentPath = "accounting/financial/tax-condition/index";
-                menu.SortOrder = 14;
+                menu.SortOrder = 15;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -411,6 +431,86 @@ public class TaktMenuLevel3SeedData
             });
             insertCount += insertAFTaxCondition;
             updateCount += updateAFTaxCondition;
+
+            var (insertAFAcctVoucher, updateAFAcctVoucher) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "ACCOUNTING_FINANCIAL_ACCOUNTING_VOUCHER", menu =>
+            {
+                menu.MenuName = "会计凭证";
+                menu.MenuCode = "ACCOUNTING_FINANCIAL_ACCOUNTING_VOUCHER";
+                menu.I18nKey = "menu.accounting.financial.accounting.voucher";
+                menu.Icon = "RiFileTextLine";
+                menu.ParentId = accountingFinancialMenu.Id;
+                menu.MenuType = 1;
+                menu.Permission = "accounting:financial:accounting:voucher:list";
+                menu.RoutePath = "/accounting/financial/accounting-voucher";
+                menu.ComponentPath = "accounting/financial/accounting-voucher/index";
+                menu.SortOrder = 16;
+                menu.MenuStatus = 1;
+                menu.IsVisible = 1;
+                menu.IsCached = 0;
+                menu.IsExternal = 0;
+            });
+            insertCount += insertAFAcctVoucher;
+            updateCount += updateAFAcctVoucher;
+
+            var (insertAFRecvVoucher, updateAFRecvVoucher) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "ACCOUNTING_FINANCIAL_RECEIVABLE_VOUCHER", menu =>
+            {
+                menu.MenuName = "应收凭证";
+                menu.MenuCode = "ACCOUNTING_FINANCIAL_RECEIVABLE_VOUCHER";
+                menu.I18nKey = "menu.accounting.financial.receivable.voucher";
+                menu.Icon = "RiFileList3Line";
+                menu.ParentId = accountingFinancialMenu.Id;
+                menu.MenuType = 1;
+                menu.Permission = "accounting:financial:receivable:voucher:list";
+                menu.RoutePath = "/accounting/financial/receivable-voucher";
+                menu.ComponentPath = "accounting/financial/receivable-voucher/index";
+                menu.SortOrder = 17;
+                menu.MenuStatus = 1;
+                menu.IsVisible = 1;
+                menu.IsCached = 0;
+                menu.IsExternal = 0;
+            });
+            insertCount += insertAFRecvVoucher;
+            updateCount += updateAFRecvVoucher;
+
+            var (insertAFPayVoucher, updateAFPayVoucher) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "ACCOUNTING_FINANCIAL_PAYABLE_VOUCHER", menu =>
+            {
+                menu.MenuName = "应付凭证";
+                menu.MenuCode = "ACCOUNTING_FINANCIAL_PAYABLE_VOUCHER";
+                menu.I18nKey = "menu.accounting.financial.payable.voucher";
+                menu.Icon = "RiFileList2Line";
+                menu.ParentId = accountingFinancialMenu.Id;
+                menu.MenuType = 1;
+                menu.Permission = "accounting:financial:payable:voucher:list";
+                menu.RoutePath = "/accounting/financial/payable-voucher";
+                menu.ComponentPath = "accounting/financial/payable-voucher/index";
+                menu.SortOrder = 18;
+                menu.MenuStatus = 1;
+                menu.IsVisible = 1;
+                menu.IsCached = 0;
+                menu.IsExternal = 0;
+            });
+            insertCount += insertAFPayVoucher;
+            updateCount += updateAFPayVoucher;
+
+            var (insertAFGlVoucher, updateAFGlVoucher) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "ACCOUNTING_FINANCIAL_GENERAL_LEDGER_VOUCHER", menu =>
+            {
+                menu.MenuName = "总账凭证";
+                menu.MenuCode = "ACCOUNTING_FINANCIAL_GENERAL_LEDGER_VOUCHER";
+                menu.I18nKey = "menu.accounting.financial.general.ledger.voucher";
+                menu.Icon = "RiBookOpenLine";
+                menu.ParentId = accountingFinancialMenu.Id;
+                menu.MenuType = 1;
+                menu.Permission = "accounting:financial:general:ledger:voucher:list";
+                menu.RoutePath = "/accounting/financial/general-ledger-voucher";
+                menu.ComponentPath = "accounting/financial/general-ledger-voucher/index";
+                menu.SortOrder = 19;
+                menu.MenuStatus = 1;
+                menu.IsVisible = 1;
+                menu.IsCached = 0;
+                menu.IsExternal = 0;
+            });
+            insertCount += insertAFGlVoucher;
+            updateCount += updateAFGlVoucher;
         }
 
         // ========== 控制会计下的三级菜单 (ACCOUNTING_CONTROLLING) ==========
@@ -584,7 +684,7 @@ public class TaktMenuLevel3SeedData
             insertCount += insertLM3;
             updateCount += updateLM3;
 
-            // TaktWarehouse 主表；TaktStorageLocation 为子表，在仓库页右栏维护，无独立菜单
+            // TaktWarehouseHeader 主表；TaktWarehouseBinLocation 为子表，在仓库页右栏维护，无独立菜单
             var (insertLM3Wh, updateLM3Wh) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_MATERIALS_WAREHOUSE", menu =>
             {
                 menu.MenuName = "仓库信息";
@@ -645,7 +745,7 @@ public class TaktMenuLevel3SeedData
             insertCount += insertLM5;
             updateCount += updateLM5;
 
-            // TaktMaterialDocument：物料凭证
+            // TaktMaterialDocumentHeader：物料凭证
             var (insertLM7, updateLM7) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_MATERIALS_MATERIAL_DOCUMENT", menu =>
             {
                 menu.MenuName = "物料凭证";
@@ -708,18 +808,18 @@ public class TaktMenuLevel3SeedData
             insertCount += insertLMOutTrend;
             updateCount += updateLMOutTrend;
 
-            // TaktMaterialMovingPrice：按工厂/期间/物料/评估类别维护移动价格
-            var (insertLM8, updateLM8) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_MATERIALS_MATERIAL_MOVING_PRICE", menu =>
+            // TaktMaterialValuation：按工厂/会计期间/物料维护物料评估
+            var (insertLM8, updateLM8) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_MATERIALS_MATERIAL_VALUATION", menu =>
             {
-                menu.MenuName = "移动价格";
-                menu.MenuCode = "LOGISTICS_MATERIALS_MATERIAL_MOVING_PRICE";
-                menu.I18nKey = "menu.logistics.materials.material.moving.price";
+                menu.MenuName = "物料评估";
+                menu.MenuCode = "LOGISTICS_MATERIALS_MATERIAL_VALUATION";
+                menu.I18nKey = "menu.logistics.materials.material.valuation";
                 menu.Icon = "RiPriceTag3Line";
                 menu.ParentId = logisticsMaterialMenu.Id;
                 menu.MenuType = 1;
-                menu.Permission = "logistics:materials:material:moving:price:list";
-                menu.RoutePath = "/logistics/materials/material-moving-price";
-                menu.ComponentPath = "logistics/materials/material-moving-price/index";
+                menu.Permission = "logistics:materials:material:valuation:list";
+                menu.RoutePath = "/logistics/materials/material-valuation";
+                menu.ComponentPath = "logistics/materials/material-valuation/index";
                 menu.SortOrder = 11;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -749,27 +849,6 @@ public class TaktMenuLevel3SeedData
             });
             insertCount += insertLM9;
             updateCount += updateLM9;
-
-            // TaktInventoryReserve：存货跌价准备
-            var (insertLM10, updateLM10) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_MATERIALS_INVENTORY_RESERVE", menu =>
-            {
-                menu.MenuName = "存货跌价准备";
-                menu.MenuCode = "LOGISTICS_MATERIALS_INVENTORY_RESERVE";
-                menu.I18nKey = "menu.logistics.materials.inventory.reserve";
-                menu.Icon = "RiRefund2Line";
-                menu.ParentId = logisticsMaterialMenu.Id;
-                menu.MenuType = 1;
-                menu.Permission = "logistics:materials:inventory:reserve:list";
-                menu.RoutePath = "/logistics/materials/inventory-reserve";
-                menu.ComponentPath = "logistics/materials/inventory-reserve/index";
-                menu.SortOrder = 13;
-                menu.MenuStatus = 1;
-                menu.IsVisible = 1;
-                menu.IsCached = 0;
-                menu.IsExternal = 0;
-            });
-            insertCount += insertLM10;
-            updateCount += updateLM10;
 
             var (insertLM3Mg, updateLM3Mg) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_MATERIALS_MATERIAL_GROUP", menu =>
             {
@@ -876,17 +955,17 @@ public class TaktMenuLevel3SeedData
             insertCount += insert08;
             updateCount += update08;
 
-            var (insert08Price, update08Price) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_PROCUREMENT_CONDITION", menu =>
+            var (insert08Price, update08Price) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_PROCUREMENT_PURCHASE_CONDITION", menu =>
             {
                 menu.MenuName = "采购条件";
-                menu.MenuCode = "LOGISTICS_PROCUREMENT_CONDITION";
-                menu.I18nKey = "menu.logistics.procurement.condition";
+                menu.MenuCode = "LOGISTICS_PROCUREMENT_PURCHASE_CONDITION";
+                menu.I18nKey = "menu.logistics.procurement.purchase.condition";
                 menu.Icon = "RiPriceTag3Line";
                 menu.ParentId = logisticsProcurementMenu.Id;
                 menu.MenuType = 1;
-                menu.Permission = "logistics:procurement:condition:list";
-                menu.RoutePath = "/logistics/procurement/condition";
-                menu.ComponentPath = "logistics/procurement/condition/index";
+                menu.Permission = "logistics:procurement:purchase:condition:list";
+                menu.RoutePath = "/logistics/procurement/purchase-condition";
+                menu.ComponentPath = "logistics/procurement/purchase-condition/index";
                 menu.SortOrder = 5;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -1463,17 +1542,17 @@ public class TaktMenuLevel3SeedData
             insertCount += insertLM1;
             updateCount += updateLM1;
 
-            var (insertLM3, updateLM3) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_MAINTENANCE_WORKORDER", menu =>
+            var (insertLM3, updateLM3) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_MAINTENANCE_TICKET", menu =>
             {
                 menu.MenuName = "维护工单";
-                menu.MenuCode = "LOGISTICS_MAINTENANCE_WORKORDER";
-                menu.I18nKey = "menu.logistics.maintenance.workorder";
+                menu.MenuCode = "LOGISTICS_MAINTENANCE_TICKET";
+                menu.I18nKey = "menu.logistics.maintenance.ticket";
                 menu.Icon = "RiToolsLine";
                 menu.ParentId = logisticsMaintenanceMenu.Id;
                 menu.MenuType = 1;
-                menu.Permission = "logistics:maintenance:workorder:list";
-                menu.RoutePath = "/logistics/maintenance/work-order";
-                menu.ComponentPath = "logistics/maintenance/work-order/index";
+                menu.Permission = "logistics:maintenance:ticket:list";
+                menu.RoutePath = "/logistics/maintenance/ticket";
+                menu.ComponentPath = "logistics/maintenance/ticket/index";
                 menu.SortOrder = 2;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -1648,17 +1727,17 @@ public class TaktMenuLevel3SeedData
             insertCount += insertLS5SalesPriceDev;
             updateCount += updateLS5SalesPriceDev;
 
-            var (insertLS6, updateLS6) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_SALES_INVOICE", menu =>
+            var (insertLS6, updateLS6) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_SALES_BILLING", menu =>
             {
-                menu.MenuName = "销售发票";
-                menu.MenuCode = "LOGISTICS_SALES_INVOICE";
-                menu.I18nKey = "menu.logistics.sales.invoice";
+                menu.MenuName = "销售开票";
+                menu.MenuCode = "LOGISTICS_SALES_BILLING";
+                menu.I18nKey = "menu.logistics.sales.billing";
                 menu.Icon = "RiBillLine";
                 menu.ParentId = logisticsSalesMenu.Id;
                 menu.MenuType = 1;
-                menu.Permission = "logistics:sales:invoice:list";
-                menu.RoutePath = "/logistics/sales/sales-invoice";
-                menu.ComponentPath = "logistics/sales/sales-invoice/index";
+                menu.Permission = "logistics:sales:billing:list";
+                menu.RoutePath = "/logistics/sales/billing";
+                menu.ComponentPath = "logistics/sales/billing/index";
                 menu.SortOrder = 6;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -2270,13 +2349,13 @@ public class TaktMenuLevel3SeedData
             {
                 menu.MenuName = "加班管理";
                 menu.MenuCode = "HUMAN_RESOURCE_ATTENDANCE_OVERTIME";
-                menu.I18nKey = "menu.human.resource.attendance.overtime";
+                menu.I18nKey = "menu.human.resource.attendance.overtimeHeader";
                 menu.Icon = "RiTimeLine";
                 menu.ParentId = hrAttendanceMenu.Id;
                 menu.MenuType = 1;
-                menu.Permission = "human:resource:attendance:overtime:list";
-                menu.RoutePath = "/human-resource/attendance/overtime";
-                menu.ComponentPath = "human-resource/attendance/overtime/index";
+                menu.Permission = "human:resource:attendance:overtimeHeader:list";
+                menu.RoutePath = "/human-resource/attendance/overtimeHeader";
+                menu.ComponentPath = "human-resource/attendance/overtimeHeader/index";
                 menu.SortOrder = 6;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -2285,6 +2364,27 @@ public class TaktMenuLevel3SeedData
             });
             insertCount += insertHRAL6;
             updateCount += updateHRAL6;
+
+            // TaktTripHeader 主表；TaktTripLine 为子表，在出差页右栏维护，无独立菜单
+            var (insertHRAL7, updateHRAL7) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "HUMAN_RESOURCE_ATTENDANCE_TRIP", menu =>
+            {
+                menu.MenuName = "出差管理";
+                menu.MenuCode = "HUMAN_RESOURCE_ATTENDANCE_TRIP";
+                menu.I18nKey = "menu.human.resource.attendance.trip";
+                menu.Icon = "RiPlaneLine";
+                menu.ParentId = hrAttendanceMenu.Id;
+                menu.MenuType = 1;
+                menu.Permission = "human:resource:attendance:trip:list";
+                menu.RoutePath = "/human-resource/attendance/trip";
+                menu.ComponentPath = "human-resource/attendance/trip/index";
+                menu.SortOrder = 7;
+                menu.MenuStatus = 1;
+                menu.IsVisible = 1;
+                menu.IsCached = 0;
+                menu.IsExternal = 0;
+            });
+            insertCount += insertHRAL7;
+            updateCount += updateHRAL7;
         }
         // ========== 薪酬管理下的三级菜单 (HUMAN_RESOURCE_COMPENSATION，与 Compensation 实体对齐) ==========
         if (hrCompensationMenu != null)
@@ -2349,17 +2449,17 @@ public class TaktMenuLevel3SeedData
             insertCount += insertHRC3;
             updateCount += updateHRC3;
 
-            var (insertHRC4, updateHRC4) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "HUMAN_RESOURCE_COMPENSATION_EMP_SALARY", menu =>
+            var (insertHRC4, updateHRC4) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "HUMAN_RESOURCE_COMPENSATION_SALARY_DETERMINATION", menu =>
             {
                 menu.MenuName = "员工定薪";
-                menu.MenuCode = "HUMAN_RESOURCE_COMPENSATION_EMP_SALARY";
-                menu.I18nKey = "menu.human.resource.compensation.emp.salary";
+                menu.MenuCode = "HUMAN_RESOURCE_COMPENSATION_SALARY_DETERMINATION";
+                menu.I18nKey = "menu.human.resource.compensation.salary.determination";
                 menu.Icon = "RiUserSettingsLine";
                 menu.ParentId = hrCompensationMenu.Id;
                 menu.MenuType = 1;
-                menu.Permission = "human:resource:compensation:emp:salary:list";
-                menu.RoutePath = "/human-resource/compensation/emp-salary";
-                menu.ComponentPath = "human-resource/compensation/emp-salary/index";
+                menu.Permission = "human:resource:compensation:salary:determination:list";
+                menu.RoutePath = "/human-resource/compensation/salary-determination";
+                menu.ComponentPath = "human-resource/compensation/salary-determination/index";
                 menu.SortOrder = 4;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -2453,17 +2553,17 @@ public class TaktMenuLevel3SeedData
             insertCount += insertHRB1;
             updateCount += updateHRB1;
 
-            var (insertHRB2, updateHRB2) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "HUMAN_RESOURCE_BENEFITS_EMP_BENEFIT_PLAN", menu =>
+            var (insertHRB2, updateHRB2) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "HUMAN_RESOURCE_BENEFITS_BENEFIT_PLAN", menu =>
             {
                 menu.MenuName = "员工福利方案";
-                menu.MenuCode = "HUMAN_RESOURCE_BENEFITS_EMP_BENEFIT_PLAN";
-                menu.I18nKey = "menu.human.resource.benefits.emp.benefit.plan";
+                menu.MenuCode = "HUMAN_RESOURCE_BENEFITS_BENEFIT_PLAN";
+                menu.I18nKey = "menu.human.resource.benefits.benefit.plan";
                 menu.Icon = "RiUserHeartLine";
                 menu.ParentId = hrBenefitsMenu.Id;
                 menu.MenuType = 1;
-                menu.Permission = "human:resource:benefits:emp:benefit:plan:list";
-                menu.RoutePath = "/human-resource/benefits/emp-benefit-plan";
-                menu.ComponentPath = "human-resource/benefits/emp-benefit-plan/index";
+                menu.Permission = "human:resource:benefits:benefit:plan:list";
+                menu.RoutePath = "/human-resource/benefits/benefit-plan";
+                menu.ComponentPath = "human-resource/benefits/benefit-plan/index";
                 menu.SortOrder = 2;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -2517,17 +2617,17 @@ public class TaktMenuLevel3SeedData
             insertCount += insertHRP1;
             updateCount += updateHRP1;
 
-            var (insertHRP2, updateHRP2) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "HUMAN_RESOURCE_PERFORMANCE_PERF_SCHEME", menu =>
+            var (insertHRP2, updateHRP2) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "HUMAN_RESOURCE_PERFORMANCE_PERF_PLAN", menu =>
             {
                 menu.MenuName = "绩效方案";
-                menu.MenuCode = "HUMAN_RESOURCE_PERFORMANCE_PERF_SCHEME";
-                menu.I18nKey = "menu.human.resource.performance.perf.scheme";
+                menu.MenuCode = "HUMAN_RESOURCE_PERFORMANCE_PERF_PLAN";
+                menu.I18nKey = "menu.human.resource.performance.perf.plan";
                 menu.Icon = "RiFileChartLine";
                 menu.ParentId = hrPerformanceMenu.Id;
                 menu.MenuType = 1;
-                menu.Permission = "human:resource:performance:perf:scheme:list";
-                menu.RoutePath = "/human-resource/performance/perf-scheme";
-                menu.ComponentPath = "human-resource/performance/perf-scheme/index";
+                menu.Permission = "human:resource:performance:perf:plan:list";
+                menu.RoutePath = "/human-resource/performance/perf-plan";
+                menu.ComponentPath = "human-resource/performance/perf-plan/index";
                 menu.SortOrder = 2;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -2665,17 +2765,17 @@ public class TaktMenuLevel3SeedData
         // ========== 人才管理下的三级菜单 (HUMAN_RESOURCE_TALENT) ==========
         if (hrTalentMenu != null)
         {
-            var (insertHRT0, updateHRT0) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "HUMAN_RESOURCE_TALENT_STAFFING_REQUIREMENT", menu =>
+            var (insertHRT0, updateHRT0) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "HUMAN_RESOURCE_TALENT_STAFFING_REQUISITION", menu =>
             {
                 menu.MenuName = "用人需求";
-                menu.MenuCode = "HUMAN_RESOURCE_TALENT_STAFFING_REQUIREMENT";
-                menu.I18nKey = "menu.human.resource.talent.staffing.requirement";
+                menu.MenuCode = "HUMAN_RESOURCE_TALENT_STAFFING_REQUISITION";
+                menu.I18nKey = "menu.human.resource.talent.staffing.requisition";
                 menu.Icon = "RiFileList3Line";
                 menu.ParentId = hrTalentMenu.Id;
                 menu.MenuType = 1;
-                menu.Permission = "human:resource:talent:staffing:requirement:list";
-                menu.RoutePath = "/human-resource/talent/staffing-requirement";
-                menu.ComponentPath = "human-resource/talent/staffing-requirement/index";
+                menu.Permission = "human:resource:talent:staffing:requisition:list";
+                menu.RoutePath = "/human-resource/talent/staffing-requisition";
+                menu.ComponentPath = "human-resource/talent/staffing-requisition/index";
                 menu.SortOrder = 1;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -2705,17 +2805,17 @@ public class TaktMenuLevel3SeedData
             insertCount += insertHRT2;
             updateCount += updateHRT2;
 
-            var (insertHRT5, updateHRT5) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "HUMAN_RESOURCE_TALENT_OFFER", menu =>
+            var (insertHRT5, updateHRT5) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "HUMAN_RESOURCE_TALENT_HIRING", menu =>
             {
-                menu.MenuName = "录用";
-                menu.MenuCode = "HUMAN_RESOURCE_TALENT_OFFER";
-                menu.I18nKey = "menu.human.resource.talent.offer";
+                menu.MenuName = "正式录用";
+                menu.MenuCode = "HUMAN_RESOURCE_TALENT_HIRING";
+                menu.I18nKey = "menu.human.resource.talent.hiring";
                 menu.Icon = "RiCheckboxCircleLine";
                 menu.ParentId = hrTalentMenu.Id;
                 menu.MenuType = 1;
-                menu.Permission = "human:resource:talent:offer:list";
-                menu.RoutePath = "/human-resource/talent/offer";
-                menu.ComponentPath = "human-resource/talent/offer/index";
+                menu.Permission = "human:resource:talent:hiring:list";
+                menu.RoutePath = "/human-resource/talent/hiring";
+                menu.ComponentPath = "human-resource/talent/hiring/index";
                 menu.SortOrder = 3;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -3005,7 +3105,7 @@ public class TaktMenuLevel3SeedData
 
             var (insertHd3, updateHd3) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "ROUTINE_HELP_DESK_KNOWLEDGE", menu =>
             {
-                menu.MenuName = "知识库（FAQ）";
+                menu.MenuName = "知识库";
                 menu.MenuCode = "ROUTINE_HELP_DESK_KNOWLEDGE";
                 menu.I18nKey = "menu.routine.help.desk.knowledge";
                 menu.Icon = "RiBookOpenLine";
@@ -3022,46 +3122,6 @@ public class TaktMenuLevel3SeedData
             });
             insertCount += insertHd3;
             updateCount += updateHd3;
-
-            var (insertHd4, updateHd4) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "ROUTINE_HELP_DESK_MY_ASSET", menu =>
-            {
-                menu.MenuName = "我的资产";
-                menu.MenuCode = "ROUTINE_HELP_DESK_MY_ASSET";
-                menu.I18nKey = "menu.routine.help.desk.my.asset";
-                menu.Icon = "RiDeviceLine";
-                menu.ParentId = routineHelpDeskMenu.Id;
-                menu.MenuType = 1;
-                menu.Permission = "routine:help:desk:my:asset:list";
-                menu.RoutePath = "/routine/help-desk/my-asset";
-                menu.ComponentPath = "routine/help-desk/my-asset/index";
-                menu.SortOrder = 4;
-                menu.MenuStatus = 1;
-                menu.IsVisible = 1;
-                menu.IsCached = 0;
-                menu.IsExternal = 0;
-            });
-            insertCount += insertHd4;
-            updateCount += updateHd4;
-
-            var (insertHd5, updateHd5) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "ROUTINE_HELP_DESK_IT_ASSET", menu =>
-            {
-                menu.MenuName = "IT设备保修";
-                menu.MenuCode = "ROUTINE_HELP_DESK_IT_ASSET";
-                menu.I18nKey = "menu.routine.help.desk.it.asset";
-                menu.Icon = "RiDeviceLine";
-                menu.ParentId = routineHelpDeskMenu.Id;
-                menu.MenuType = 1;
-                menu.Permission = "routine:help:desk:it:asset:list";
-                menu.RoutePath = "/routine/help-desk/it-asset";
-                menu.ComponentPath = "routine/help-desk/it-asset/index";
-                menu.SortOrder = 5;
-                menu.MenuStatus = 1;
-                menu.IsVisible = 1;
-                menu.IsCached = 0;
-                menu.IsExternal = 0;
-            });
-            insertCount += insertHd5;
-            updateCount += updateHd5;
         }
 
         return (insertCount, updateCount);

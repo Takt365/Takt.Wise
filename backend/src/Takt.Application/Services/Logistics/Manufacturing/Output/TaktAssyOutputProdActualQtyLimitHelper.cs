@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Output
-// 文件名称：TaktAssyOutputProdActualQtyLimitHelper.cs
+// 文件名称：TaktAssyOutputHeaderProdActualQtyLimitHelper.cs
 // 功能描述：组立日报明细生产实际累计不得超过工单数量（跨生产日期、同工单号汇总）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
@@ -19,7 +19,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Output;
 /// <summary>
 /// 组立日报工单生产实际上限校验（同工单号全量明细 ProdActualQty 汇总）
 /// </summary>
-internal static class TaktAssyOutputProdActualQtyLimitHelper
+internal static class TaktAssyOutputHeaderProdActualQtyLimitHelper
 {
     /// <summary>
     /// 解析工单数量上限（优先生产工单主数据，否则取组立日报主表快照）
@@ -31,7 +31,7 @@ internal static class TaktAssyOutputProdActualQtyLimitHelper
     /// <returns>工单数量上限</returns>
     public static async Task<decimal> ResolveProdOrderQtyLimitAsync(
         ITaktCompanyRepository<TaktProductionOrder> productionOrderRepository,
-        TaktAssyOutput master,
+        TaktAssyOutputHeader master,
         string tenantCode,
         string companyCode)
     {
@@ -79,17 +79,17 @@ internal static class TaktAssyOutputProdActualQtyLimitHelper
     /// <param name="companyCode">公司编码</param>
     /// <param name="master">组立日报主表</param>
     /// <param name="proposedMasterProdActualTotal">本次保存后主表下明细生产实际合计</param>
-    /// <param name="replaceAssyOutputId">被替换明细所属主表 Id（更新/先删后插时传入）</param>
+    /// <param name="replaceAssyOutputHeaderId">被替换明细所属主表 Id（更新/先删后插时传入）</param>
     /// <returns>任务</returns>
     /// <exception cref="TaktBusinessException">累计生产实际超过工单数量时抛出</exception>
     public static async Task EnsureProdActualQtyNotExceedForMasterAsync(
-        ITaktCompanyRepository<TaktAssyOutputDetail> detailRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> detailRepository,
         ITaktCompanyRepository<TaktProductionOrder> productionOrderRepository,
         string tenantCode,
         string companyCode,
-        TaktAssyOutput master,
+        TaktAssyOutputHeader master,
         decimal proposedMasterProdActualTotal,
-        long replaceAssyOutputId)
+        long replaceAssyOutputHeaderId)
     {
         ArgumentNullException.ThrowIfNull(detailRepository);
         ArgumentNullException.ThrowIfNull(productionOrderRepository);
@@ -105,12 +105,12 @@ internal static class TaktAssyOutputProdActualQtyLimitHelper
             return;
         }
         var existingTotal = await SumProdActualQtyByProdOrderCodeAsync(detailRepository, tenantCode, companyCode, prodOrderCode);
-        var replacedMasterTotal = replaceAssyOutputId > 0
+        var replacedMasterTotal = replaceAssyOutputHeaderId > 0
             ? await detailRepository.SumAsync(
                 x => x.ProdActualQty,
                 x => x.TenantCode == tenantCode
                     && x.CompanyCode == companyCode
-                    && x.AssyOutputId == replaceAssyOutputId)
+                    && x.AssyOutputHeaderId == replaceAssyOutputHeaderId)
             : 0m;
         var newTotal = existingTotal - replacedMasterTotal + proposedMasterProdActualTotal;
         ThrowIfExceedsLimit(prodOrderCode, newTotal, limit);
@@ -129,11 +129,11 @@ internal static class TaktAssyOutputProdActualQtyLimitHelper
     /// <returns>任务</returns>
     /// <exception cref="TaktBusinessException">累计生产实际超过工单数量时抛出</exception>
     public static async Task EnsureProdActualQtyNotExceedForDetailAsync(
-        ITaktCompanyRepository<TaktAssyOutputDetail> detailRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> detailRepository,
         ITaktCompanyRepository<TaktProductionOrder> productionOrderRepository,
         string tenantCode,
         string companyCode,
-        TaktAssyOutput master,
+        TaktAssyOutputHeader master,
         decimal proposedDetailProdActualQty,
         long? replaceDetailId = null)
     {
@@ -174,8 +174,8 @@ internal static class TaktAssyOutputProdActualQtyLimitHelper
     /// <param name="updateDtos">本次提交的明细更新项</param>
     /// <returns>合并后的生产实际合计</returns>
     public static decimal CalculateMasterProdActualTotalAfterDetailUpdates(
-        IReadOnlyList<TaktAssyOutputDetail> existingDetails,
-        IReadOnlyList<TaktAssyOutputDetailCreateDto> updateDtos)
+        IReadOnlyList<TaktAssyOutputLine> existingDetails,
+        IReadOnlyList<TaktAssyOutputLineCreateDto> updateDtos)
     {
         ArgumentNullException.ThrowIfNull(existingDetails);
         ArgumentNullException.ThrowIfNull(updateDtos);
@@ -207,7 +207,7 @@ internal static class TaktAssyOutputProdActualQtyLimitHelper
     /// 按工单号汇总已持久化明细生产实际
     /// </summary>
     private static async Task<decimal> SumProdActualQtyByProdOrderCodeAsync(
-        ITaktCompanyRepository<TaktAssyOutputDetail> detailRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> detailRepository,
         string tenantCode,
         string companyCode,
         string prodOrderCode)

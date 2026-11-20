@@ -2,15 +2,15 @@
 // 项目名称：节拍智控 · TaktWise (TDF)
 // 命名空间：@/views/logistics/sales/condition/composables
 // 文件名称：useConditionMasterContext.ts
-// 功能描述：Takt销售条件主表选中行上下文（供右侧明细面板读取）
+// 功能描述：销售条件主表选中行上下文（供右侧明细面板读取）
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { SalesCondition } from '@/types/logistics/sales/condition.types'
+import type { SalesConditionHeader } from '@/types/logistics/sales/conditionHeader.types'
 
 /** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
-export type SalesConditionRowRecord = SalesCondition | Record<string, unknown>
+export type SalesConditionRowRecord = SalesConditionHeader | Record<string, unknown>
 
 /** 主表选中行上下文 */
 export interface SalesConditionMasterContext {

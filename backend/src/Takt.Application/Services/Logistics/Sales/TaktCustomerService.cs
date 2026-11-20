@@ -32,6 +32,7 @@ public class TaktCustomerService : TaktServiceBase, ITaktCustomerService
     private readonly ITaktCompanyRepository<TaktCustomer> _customerRepository;
     private readonly ITaktSortOrderGenerator _sortOrderGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
+    private readonly ITaktNumberingGenerator _numberingGenerator;
 
     /// <summary>
     /// 构造函数
@@ -39,12 +40,14 @@ public class TaktCustomerService : TaktServiceBase, ITaktCustomerService
     /// <param name="customerRepository">客户信息仓储</param>
     /// <param name="sortOrderGenerator">排序号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="numberingGenerator">业务编码生成器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktCustomerService(
         ITaktCompanyRepository<TaktCustomer> customerRepository,
         ITaktSortOrderGenerator sortOrderGenerator,
         ITaktUniqueValidator uniqueValidator,
+        ITaktNumberingGenerator numberingGenerator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -52,6 +55,7 @@ public class TaktCustomerService : TaktServiceBase, ITaktCustomerService
         _customerRepository = customerRepository;
         _sortOrderGenerator = sortOrderGenerator;
         _uniqueValidator = uniqueValidator;
+        _numberingGenerator = numberingGenerator;
     }
 
     /// <summary>
@@ -133,6 +137,16 @@ public class TaktCustomerService : TaktServiceBase, ITaktCustomerService
     public async Task<TaktCustomerDto> CreateCustomerAsync(TaktCustomerCreateDto dto)
     {
         var entity = dto.Adapt<TaktCustomer>();
+        var existingRows = await _customerRepository.GetListAsync(
+            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode);
+        var generated = await _numberingGenerator.GenerateNextAsync(
+            "LG-CUS",
+            existingRows.Select(x => (string?)x.CustomerCode).ToList());
+        if (string.IsNullOrWhiteSpace(generated.BusinessCode))
+        {
+            throw new TaktBusinessException("客户编码生成失败");
+        }
+        entity.CustomerCode = generated.BusinessCode;
         var isUnique_ix_takt_logistics_sales_customer_customer_code_unique = await _uniqueValidator.IsUniqueAsync(
             _customerRepository,
             x => x.SalesOrganization == entity.SalesOrganization
@@ -654,9 +668,9 @@ public class TaktCustomerService : TaktServiceBase, ITaktCustomerService
             exp = exp.And(x => x.PaymentTerms != null && x.PaymentTerms.Contains(paymentTerms));
         }
 
-        if (queryDto?.PaymentMethod.HasValue == true)
+        if (!string.IsNullOrWhiteSpace(queryDto?.PaymentMethod))
         {
-            var paymentMethod = queryDto.PaymentMethod.Value;
+            var paymentMethod = queryDto.PaymentMethod;
             exp = exp.And(x => x.PaymentMethod == paymentMethod);
         }
 
@@ -966,7 +980,7 @@ public class TaktCustomerService : TaktServiceBase, ITaktCustomerService
         {
             return true;
         }
-        if (queryDto.PaymentMethod.HasValue)
+        if (!string.IsNullOrWhiteSpace(queryDto.PaymentMethod))
         {
             return true;
         }

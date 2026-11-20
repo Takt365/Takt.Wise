@@ -39,10 +39,10 @@ public class TaktMeetingAttendeeDto : TaktCompanyDtoBase
     /// 会议 ID（选项 TaktMeetings/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MeetingId { get; set; }
+    public long MeetingHeaderId { get; set; }
 
     /// <summary>
-    /// 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+    /// 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
     /// </summary>
     public string MeetingTitle { get; set; } = string.Empty;
 
@@ -94,9 +94,9 @@ public class TaktMeetingAttendeeDto : TaktCompanyDtoBase
 
     /// <summary>
     /// 会议（主表）
-    /// （主表：TaktMeeting）
+    /// （主表：TaktMeetingHeader）
     /// </summary>
-    public TaktMeetingDto? Meeting { get; set; }
+    public TaktMeetingHeaderDto? MeetingHeader { get; set; }
 
 }
 
@@ -121,7 +121,7 @@ public class TaktMeetingAttendeeQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -134,7 +134,7 @@ public class TaktMeetingAttendeeQueryDto : TaktPagedQuery
     /// 会议 ID（选项 TaktMeetings/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MeetingId { get; set; }
+    public long? MeetingHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）
@@ -233,7 +233,7 @@ public class TaktMeetingAttendeeCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -246,7 +246,7 @@ public class TaktMeetingAttendeeCreateDto
     /// 会议 ID（选项 TaktMeetings/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MeetingId { get; set; }
+    public long MeetingHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）
@@ -393,7 +393,7 @@ public class TaktMeetingAttendeeTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -406,7 +406,7 @@ public class TaktMeetingAttendeeTemplateDto
     /// 会议 ID（选项 TaktMeetings/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MeetingId { get; set; }
+    public long? MeetingHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）
@@ -482,7 +482,7 @@ public class TaktMeetingAttendeeImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -495,7 +495,7 @@ public class TaktMeetingAttendeeImportDto
     /// 会议 ID（选项 TaktMeetings/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MeetingId { get; set; }
+    public long? MeetingHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）
@@ -582,7 +582,7 @@ public class TaktMeetingAttendeeExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -590,7 +590,7 @@ public class TaktMeetingAttendeeExportDto
     /// 会议 ID（选项 TaktMeetings/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MeetingId { get; set; }
+    public long MeetingHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）

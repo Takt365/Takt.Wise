@@ -57,12 +57,12 @@
       entity-scope="company"
       :columns="columns"
       :visible-column-keys="visibleColumnKeys"
-      :id-column-key="'ticketEvaluationId'"
+      :id-column-key="'helpTicketEvaluationId'"
       table-mode="single"
       :data-source="dataSource"
       :loading="loading"
       :stripe="true"
-      :row-key="getTicketEvaluationId"
+      :row-key="getHelpTicketEvaluationId"
       :row-selection="rowSelection"
       :custom-row="onClickRow"
 
@@ -92,7 +92,7 @@
       @cancel="handleFormCancel"
     >
       <TicketEvaluationForm
-        :key="formData?.ticketEvaluationId ?? 'create'"
+        :key="formData?.helpTicketEvaluationId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -109,11 +109,11 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('ticketId')">
-      <a-form-item :label="t('entity.ticketevaluation.ticketid')">
+      <div v-show="isFieldVisible('helpTicketHeaderId')">
+      <a-form-item :label="t('entity.helpticketevaluation.ticketid')">
         <a-input
-          v-model:value="advancedQueryForm.ticketId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.ticketid') })"
+          v-model:value="advancedQueryForm.helpTicketHeaderId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.ticketid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -121,19 +121,19 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('score')">
-      <a-form-item :label="t('entity.ticketevaluation.score')">
+      <a-form-item :label="t('entity.helpticketevaluation.score')">
         <a-input-number
           v-model:value="advancedQueryForm.score"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.score') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.score') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('comment')">
-      <a-form-item :label="t('entity.ticketevaluation.comment')">
+      <a-form-item :label="t('entity.helpticketevaluation.comment')">
         <a-input
           v-model:value="advancedQueryForm.comment"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.comment') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.comment') })"
           show-count
           :maxlength="1000"
           allow-clear
@@ -141,10 +141,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('evaluatorId')">
-      <a-form-item :label="t('entity.ticketevaluation.evaluatorid')">
+      <a-form-item :label="t('entity.helpticketevaluation.evaluatorid')">
         <a-input
           v-model:value="advancedQueryForm.evaluatorId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.evaluatorid') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.evaluatorid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -152,10 +152,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('evaluatorName')">
-      <a-form-item :label="t('entity.ticketevaluation.evaluatorname')">
+      <a-form-item :label="t('entity.helpticketevaluation.evaluatorname')">
         <a-input
           v-model:value="advancedQueryForm.evaluatorName"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.evaluatorname') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.evaluatorname') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -163,10 +163,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('evaluatedAtStart')">
-      <a-form-item :label="t('entity.ticketevaluation.evaluatedatstart')">
+      <a-form-item :label="t('entity.helpticketevaluation.evaluatedatstart')">
         <a-input
           v-model:value="advancedQueryForm.evaluatedAtStart"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketevaluation.evaluatedatstart') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketevaluation.evaluatedatstart') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -174,10 +174,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('evaluatedAtEnd')">
-      <a-form-item :label="t('entity.ticketevaluation.evaluatedatend')">
+      <a-form-item :label="t('entity.helpticketevaluation.evaluatedatend')">
         <a-date-picker
           v-model:value="advancedQueryForm.evaluatedAtEnd"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.ticketevaluation.evaluatedatend') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.helpticketevaluation.evaluatedatend') })"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
@@ -251,14 +251,14 @@
     <!-- 导入对话框 -->
     <TaktModal
       v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: t('entity.ticketevaluation._self') })"
+      :title="t('common.dialog.title.import', { entity: t('entity.helpticketevaluation._self') })"
       :width="600"
       :footer="null"
       :cancel-text="t('common.page.button.close')"
       @cancel="handleImportCancel"
     >
       <TaktImportFile
-        entity-i18n-key="entity.ticketevaluation._self"
+        entity-i18n-key="entity.helpticketevaluation._self"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -274,7 +274,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'ticketEvaluationId'"
+      :id-column-key="'helpTicketEvaluationId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -296,8 +296,8 @@ import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import TicketEvaluationForm from './components/TicketEvaluationForm.vue'
-import { getTicketEvaluationList, getTicketEvaluationById, createTicketEvaluation, updateTicketEvaluation, deleteTicketEvaluationById, deleteTicketEvaluationBatch, getTicketEvaluationTemplate, importTicketEvaluation, exportTicketEvaluation } from '@/api/routine/help-desk/ticketEvaluation.api'
-import type { TicketEvaluation, TicketEvaluationQuery } from '@/types/routine/help-desk/ticketEvaluation.types'
+import { getTicketEvaluationList, getTicketEvaluationById, createTicketEvaluation, updateTicketEvaluation, deleteTicketEvaluationById, deleteTicketEvaluationBatch, getTicketEvaluationTemplate, importTicketEvaluation, exportTicketEvaluation } from '@/api/routine/help-desk/helpTicketEvaluation.api'
+import type { HelpTicketEvaluation, TicketEvaluationQuery } from '@/types/routine/help-desk/helpTicketEvaluation.types'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -305,10 +305,10 @@ import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktTicketEvaluation')
+const excelNames = taktExcelEntityNames('TaktHelpTicketEvaluation')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.ticketevaluation._self') })
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.helpticketevaluation._self') })
 )
 
 /** 快捷查询关键字 */
@@ -316,7 +316,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<TicketEvaluation[]>([])
+const dataSource = ref<HelpTicketEvaluation[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -324,9 +324,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<TicketEvaluation | null>(null)
+const selecmedRow = ref<HelpTicketEvaluation | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<TicketEvaluation[]>([])
+const selecmedRows = ref<HelpTicketEvaluation[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -335,7 +335,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<TicketEvaluation> | null>(null)
+const formData = ref<Partial<HelpTicketEvaluation> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -347,7 +347,7 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  ticketId: '',
+  helpTicketHeaderId: '',
   score: undefined as number | undefined,
   comment: '',
   evaluatorId: '',
@@ -361,13 +361,13 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'ticketId', label: t('entity.ticketevaluation.ticketid') },
-  { key: 'score', label: t('entity.ticketevaluation.score') },
-  { key: 'comment', label: t('entity.ticketevaluation.comment') },
-  { key: 'evaluatorId', label: t('entity.ticketevaluation.evaluatorid') },
-  { key: 'evaluatorName', label: t('entity.ticketevaluation.evaluatorname') },
-  { key: 'evaluatedAtStart', label: t('entity.ticketevaluation.evaluatedatstart') },
-  { key: 'evaluatedAtEnd', label: t('entity.ticketevaluation.evaluatedatend') },
+  { key: 'helpTicketHeaderId', label: t('entity.helpticketevaluation.ticketid') },
+  { key: 'score', label: t('entity.helpticketevaluation.score') },
+  { key: 'comment', label: t('entity.helpticketevaluation.comment') },
+  { key: 'evaluatorId', label: t('entity.helpticketevaluation.evaluatorid') },
+  { key: 'evaluatorName', label: t('entity.helpticketevaluation.evaluatorname') },
+  { key: 'evaluatedAtStart', label: t('entity.helpticketevaluation.evaluatedatstart') },
+  { key: 'evaluatedAtEnd', label: t('entity.helpticketevaluation.evaluatedatend') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -381,7 +381,7 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'ticketEvaluationId'
+const entityIdName = 'helpTicketEvaluationId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
@@ -409,7 +409,7 @@ function buildListQuery(overrides?: Partial<TicketEvaluationQuery>): TicketEvalu
       query[key] = v as never
     }
   }
-  assignTrimmed('ticketId', form.ticketId)
+  assignTrimmed('helpTicketHeaderId', form.helpTicketHeaderId)
   if (form.score !== undefined && form.score !== null) {
     query.score = form.score
   }
@@ -434,25 +434,25 @@ onMounted(async () => {
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'ticketEvaluationId',
-    key: 'ticketEvaluationId',
+    dataIndex: 'helpTicketEvaluationId',
+    key: 'helpTicketEvaluationId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getTicketEvaluationField(record, 'ticketEvaluationId') ?? ''
+    customRender: ({ record }: { record: any }) => getTicketEvaluationField(record, 'helpTicketEvaluationId') ?? ''
   },
   {
-    title: t('entity.ticketevaluation.ticketid'),
-    dataIndex: 'ticketId',
-    key: 'ticketId',
+    title: t('entity.helpticketevaluation.ticketid'),
+    dataIndex: 'helpTicketHeaderId',
+    key: 'helpTicketHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTicketEvaluationField(record, 'ticketId') ?? ''
+    customRender: ({ record }: { record: any }) => getTicketEvaluationField(record, 'helpTicketHeaderId') ?? ''
   },
   {
-    title: t('entity.ticketevaluation.score'),
+    title: t('entity.helpticketevaluation.score'),
     dataIndex: 'score',
     key: 'score',
     width: 120,
@@ -461,7 +461,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketEvaluationField(record, 'score') ?? ''
   },
   {
-    title: t('entity.ticketevaluation.comment'),
+    title: t('entity.helpticketevaluation.comment'),
     dataIndex: 'comment',
     key: 'comment',
     width: 120,
@@ -470,7 +470,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketEvaluationField(record, 'comment') ?? ''
   },
   {
-    title: t('entity.ticketevaluation.evaluatorid'),
+    title: t('entity.helpticketevaluation.evaluatorid'),
     dataIndex: 'evaluatorId',
     key: 'evaluatorId',
     width: 120,
@@ -479,7 +479,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketEvaluationField(record, 'evaluatorId') ?? ''
   },
   {
-    title: t('entity.ticketevaluation.evaluatorname'),
+    title: t('entity.helpticketevaluation.evaluatorname'),
     dataIndex: 'evaluatorName',
     key: 'evaluatorName',
     width: 120,
@@ -488,7 +488,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketEvaluationField(record, 'evaluatorName') ?? ''
   },
   {
-    title: t('entity.ticketevaluation.evaluatedat'),
+    title: t('entity.helpticketevaluation.evaluatedat'),
     dataIndex: 'evaluatedAt',
     key: 'evaluatedAt',
     width: 120,
@@ -497,7 +497,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketEvaluationField(record, 'evaluatedAt') ?? ''
   },
   {
-    title: t('entity.ticketevaluation.ticket'),
+    title: t('entity.helpticketevaluation.ticket'),
     dataIndex: 'ticket',
     key: 'ticket',
     width: 120,
@@ -513,7 +513,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'routine:help:desk:ticket:evaluation:update',
-        onClick: (record: TicketEvaluation) => handleEdit(record)
+        onClick: (record: HelpTicketEvaluation) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -521,14 +521,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'routine:help:desk:ticket:evaluation:delete',
-        onClick: (record: TicketEvaluation) => handleDeleteOne(record)
+        onClick: (record: HelpTicketEvaluation) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getTicketEvaluationId = (record: any): string => record?.[entityIdName] ?? ''
+const getHelpTicketEvaluationId = (record: any): string => record?.[entityIdName] ?? ''
 /**
  * 读取行字段值
  * @param record 行数据
@@ -539,34 +539,34 @@ const getTicketEvaluationField = (record: any, field: string): any => record?.[f
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: TicketEvaluation[]) => {
+  onChange: (keys: (string | number)[], rows: HelpTicketEvaluation[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: TicketEvaluation, selecmed: boolean) => {
+  onSelect: (record: HelpTicketEvaluation, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
-    } else if (selecmedRow.value && getTicketEvaluationId(selecmedRow.value) === getTicketEvaluationId(record)) {
+    } else if (selecmedRow.value && getHelpTicketEvaluationId(selecmedRow.value) === getHelpTicketEvaluationId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: TicketEvaluation[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: HelpTicketEvaluation[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   }
 }))
 
 /** 行点击切换选中（与 rowSelection 联动） */
-const onClickRow = (record: TicketEvaluation) => ({
+const onClickRow = (record: HelpTicketEvaluation) => ({
   onClick: () => {
-    const key = getTicketEvaluationId(record)
+    const key = getHelpTicketEvaluationId(record)
     const index = selecmedRowKeys.value.indexOf(key)
     if (index > -1) {
       selecmedRowKeys.value.splice(index, 1)
     } else {
       selecmedRowKeys.value.push(key)
     }
-    selecmedRows.value = dataSource.value.filter((item) => selecmedRowKeys.value.includes(getTicketEvaluationId(item)))
+    selecmedRows.value = dataSource.value.filter((item) => selecmedRowKeys.value.includes(getHelpTicketEvaluationId(item)))
     selecmedRow.value = selecmedRowKeys.value.length === 1 ? (selecmedRows.value[0] ?? null) : null
     if (rowSelection.value.onChange) {
       rowSelection.value.onChange(selecmedRowKeys.value, selecmedRows.value)
@@ -582,7 +582,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[TicketEvaluation] 加载数据失败', { error })
+    logger.error('[HelpTicketEvaluation] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -604,7 +604,7 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  ticketId: '',
+  helpTicketHeaderId: '',
   score: undefined as number | undefined,
   comment: '',
   evaluatorId: '',
@@ -622,14 +622,14 @@ function handleReset() {
 
 /** 打开新增弹窗 */
 function handleCreate() {
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.ticketevaluation._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.helpticketevaluation._self') })
   formData.value = null
   formVisible.value = true
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗 */
-function handleEdit(record: TicketEvaluation) {
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.ticketevaluation._self') })
+function handleEdit(record: HelpTicketEvaluation) {
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.helpticketevaluation._self') })
   formData.value = { ...record }
   formVisible.value = true
 }
@@ -639,7 +639,7 @@ function handleUpdate() {
   if (selecmedRow.value) {
     handleEdit(selecmedRow.value)
   } else {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.ticketevaluation._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.helpticketevaluation._self') }))
   }
 }
 /** 提交新增/编辑表单 */
@@ -657,10 +657,10 @@ async function handleFormSubmit() {
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
       await updateTicketEvaluation(id, payload as any)
-      message.success(t('common.feedback.updated', { target: t('entity.ticketevaluation._self') }))
+      message.success(t('common.feedback.updated', { target: t('entity.helpticketevaluation._self') }))
     } else {
       await createTicketEvaluation(payload as any)
-      message.success(t('common.feedback.created', { target: t('entity.ticketevaluation._self') }))
+      message.success(t('common.feedback.created', { target: t('entity.helpticketevaluation._self') }))
     }
     formVisible.value = false
     formData.value = null
@@ -730,24 +730,24 @@ async function handleExport() {
     link.click()
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
-    message.success(t('common.feedback.export.success', { target: t('entity.ticketevaluation._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.helpticketevaluation._self') }))
   } catch (error: any) {
-    logger.error('[TicketEvaluation] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.ticketevaluation._self') }))
+    logger.error('[HelpTicketEvaluation] 导出失败', { error })
+    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.helpticketevaluation._self') }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: TicketEvaluation) {
+async function handleDeleteOne(record: HelpTicketEvaluation) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.entity', { entity: t('entity.ticketevaluation._self'), name: t('common.tip.this.target', { target: t('entity.ticketevaluation._self') }) }),
+    content: t('common.tip.confirm.delete.entity', { entity: t('entity.helpticketevaluation._self'), name: t('common.tip.this.target', { target: t('entity.helpticketevaluation._self') }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       await deleteTicketEvaluationById((record as any)[entityIdName])
-      message.success(t('common.feedback.deleted', { target: t('entity.ticketevaluation._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.helpticketevaluation._self') }))
       loadData()
     }
   })
@@ -755,18 +755,18 @@ async function handleDeleteOne(record: TicketEvaluation) {
 /** 批量删除选中行 */
 async function handleDelete() {
   if (selecmedRows.value.length === 0) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.ticketevaluation._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.helpticketevaluation._self') }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.count', { entity: t('entity.ticketevaluation._self'), count: selecmedRows.value.length }),
+    content: t('common.tip.confirm.delete.count', { entity: t('entity.helpticketevaluation._self'), count: selecmedRows.value.length }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
       await deleteTicketEvaluationBatch(ids)
-      message.success(t('common.feedback.deleted', { target: t('entity.ticketevaluation._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.helpticketevaluation._self') }))
       loadData()
     }
   })
@@ -785,7 +785,7 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  ticketId: '',
+  helpTicketHeaderId: '',
   score: undefined as number | undefined,
   comment: '',
   evaluatorId: '',

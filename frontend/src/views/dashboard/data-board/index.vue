@@ -87,11 +87,11 @@ import DataBoardModuleCard from './components/DataBoardModuleCard.vue'
 import StatsOverviewModule from './modules/StatsOverviewModule.vue'
 import StatsChangeModule from './modules/StatsChangeModule.vue'
 import StatsOnlineModule from './modules/StatsOnlineModule.vue'
-import StatsSalesInvoiceModule from './modules/StatsSalesInvoiceModule.vue'
-import StatsSalesOrderModule from './modules/StatsSalesOrderModule.vue'
+import StatsSalesBillingModule from './modules/StatsSalesBillingModule.vue'
+import StatsSalesOrderModule from './modules/StatsSalesOrderHeaderModule.vue'
 import StatsAssyOphModule from './modules/StatsAssyOphModule.vue'
 import StatsPcbaOphModule from './modules/StatsPcbaOphModule.vue'
-import StatsAssyDefectModule from './modules/StatsAssyDefectModule.vue'
+import StatsAssyDefectHeaderModule from './modules/StatsAssyDefectHeaderModule.vue'
 import StatsPcbaModule from './modules/StatsPcbaModule.vue'
 import StatsQualityCostModule from './modules/StatsQualityCostModule.vue'
 import StatsQualityOperationModule from './modules/StatsQualityOperationModule.vue'
@@ -99,9 +99,9 @@ import StatsQualityComplaintModule from './modules/StatsQualityComplaintModule.v
 import StatsHelpDeskModule from './modules/StatsHelpDeskModule.vue'
 import StatsMeetingNoticeModule from './modules/StatsMeetingNoticeModule.vue'
 import StatsCustomerServiceModule from './modules/StatsCustomerServiceModule.vue'
-import StatsPurchaseInvoiceModule from './modules/StatsPurchaseInvoiceModule.vue'
-import StatsPurchaseOrderModule from './modules/StatsPurchaseOrderModule.vue'
-import StatsPurchaseRequestModule from './modules/StatsPurchaseRequestModule.vue'
+import StatsPurchaseInvoiceHeaderModule from './modules/StatsPurchaseInvoiceHeaderModule.vue'
+import StatsPurchaseOrderHeaderModule from './modules/StatsPurchaseOrderHeaderModule.vue'
+import StatsPurchaseRequestHeaderModule from './modules/StatsPurchaseRequestHeaderModule.vue'
 import StatsInventoryModule from './modules/StatsInventoryModule.vue'
 import StatsCustomModule from './modules/StatsCustomModule.vue'
 import type { DataBoardModuleItem, DataBoardModuleKey } from '@/types/dashboard/dataBoard.types'
@@ -118,11 +118,11 @@ const moduleComponents: Record<DataBoardModuleKey, unknown> = {
   overview: markRaw(StatsOverviewModule),
   change: markRaw(StatsChangeModule),
   online: markRaw(StatsOnlineModule),
-  salesInvoice: markRaw(StatsSalesInvoiceModule),
-  salesOrder: markRaw(StatsSalesOrderModule),
+  salesBillingHeader: markRaw(StatsSalesBillingModule),
+  salesOrderHeader: markRaw(StatsSalesOrderModule),
   assyOph: markRaw(StatsAssyOphModule),
   pcbaOph: markRaw(StatsPcbaOphModule),
-  assyDefect: markRaw(StatsAssyDefectModule),
+  assyDefectHeader: markRaw(StatsAssyDefectHeaderModule),
   pcba: markRaw(StatsPcbaModule),
   qualityCost: markRaw(StatsQualityCostModule),
   qualityOperation: markRaw(StatsQualityOperationModule),
@@ -130,9 +130,9 @@ const moduleComponents: Record<DataBoardModuleKey, unknown> = {
   helpDesk: markRaw(StatsHelpDeskModule),
   meetingNotice: markRaw(StatsMeetingNoticeModule),
   customerService: markRaw(StatsCustomerServiceModule),
-  purchaseInvoice: markRaw(StatsPurchaseInvoiceModule),
-  purchaseOrder: markRaw(StatsPurchaseOrderModule),
-  purchaseRequest: markRaw(StatsPurchaseRequestModule),
+  purchaseInvoiceHeader: markRaw(StatsPurchaseInvoiceHeaderModule),
+  purchaseOrderHeader: markRaw(StatsPurchaseOrderHeaderModule),
+  purchaseRequestHeader: markRaw(StatsPurchaseRequestHeaderModule),
   inventory: markRaw(StatsInventoryModule),
   custom: markRaw(StatsCustomModule)
 }
@@ -145,7 +145,7 @@ function loadModules(): DataBoardModuleItem[] {
       if (Array.isArray(parsed) && parsed.length > 0) {
         const validKeys = new Set(Object.keys(moduleComponents))
         const migrated = parsed.map((item) => {
-          if (item.moduleKey === 'pcbaInspection' || item.moduleKey === 'pcbaRepair') {
+          if (item.moduleKey === 'pcbaInspectionHeader' || item.moduleKey === 'pcbaRepairHeader') {
             return { ...item, moduleKey: 'pcba' as DataBoardModuleKey }
           }
           return item as DataBoardModuleItem

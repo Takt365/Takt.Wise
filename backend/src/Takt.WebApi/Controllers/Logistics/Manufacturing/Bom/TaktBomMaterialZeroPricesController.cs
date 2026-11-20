@@ -121,6 +121,30 @@ public class TaktBomMaterialZeroPricesController : TaktControllerBase
     }
 
     /// <summary>
+    /// 回填标准价格（物料评估同工厂同会计期间；仅标准价为 0 的展开行）
+    /// </summary>
+    /// <param name="dto">工厂+核算月；机种可选</param>
+    /// <returns>统计</returns>
+    [TaktPermission("logistics:manufacturing:bom:material:zeroprice:update", "回填零材料成本标准价")]
+    [HttpPost("backfill-standard-price")]
+    public async Task<IActionResult> BackfillBomMaterialZeroPriceStandardAsync(
+        [FromBody] TaktBomMaterialZeroPriceStandardBackfillDto dto)
+    {
+        try
+        {
+            var result = await _bomMaterialZeroPriceService.BackfillBomMaterialZeroPriceStandardAsync(dto);
+            await TaktBomZeroPriceOperationMessageHelper.TryNotifyAsync(
+                _messageService,
+                TaktBomZeroPriceOperationMessageHelper.BuildStandardPriceBackfillSuccess(result));
+            return Success(result, "回填成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
     /// 手工替换更新移动平均价（原组件 ← 新组件价/单位/币种）
     /// </summary>
     /// <param name="dto">原组件 + 新组件 + 价/单位/币种</param>

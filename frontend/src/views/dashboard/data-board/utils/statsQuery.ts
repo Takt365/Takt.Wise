@@ -45,11 +45,11 @@ export const DASHBOARD_STATS_API = {
   /** 服务台工单件数统计（TaktTickets/ticket-stat） */
   helpDeskTicketStat: 'TaktTickets/ticket-stat',
   /** 销售订单列表 */
-  salesOrderList: 'TaktSalesOrders/list',
-  /** 销售订单统计（TaktSalesOrders/order-stat） */
-  salesOrderStat: 'TaktSalesOrders/order-stat',
-  /** 销售发票统计（销售实绩推移；TaktSalesActualTrends/invoice-stat） */
-  salesInvoiceStat: 'TaktSalesActualTrends/invoice-stat',
+  salesOrderList: 'TaktSalesOrderHeaders/list',
+  /** 销售订单统计（TaktSalesOrderHeaders/order-stat） */
+  salesOrderStat: 'TaktSalesOrderHeaders/order-stat',
+  /** 销售开票统计（销售实绩推移；TaktSalesActualTrends/invoice-stat） */
+  salesBillingStat: 'TaktSalesActualTrends/invoice-stat',
   /** 设变部门执行行数统计（8 张部门表；TaktEcKanbans/dept-execution-count） */
   ecDeptExecutionCount: 'TaktEcKanbans/dept-execution-count',
   /** 设变实施路径 / 卡点部门（TaktEcKanban / ITaktEcKanbanService） */
@@ -58,28 +58,28 @@ export const DASHBOARD_STATS_API = {
   ecStat: 'TaktEcTes/stat',
   productionOrderList: 'TaktProductionOrders/list',
   personnelOperationRateList: 'TaktPersonnelOperationRates/list',
-  assyOutputProductionStat: 'TaktAssyOutputStats/production-stat',
-  pcbaOutputProductionStat: 'TaktPcbaOutputStats/production-stat',
-  /** 组立不良统计（TaktAssyDefects/defect-stat） */
-  assyDefectStat: 'TaktAssyDefects/defect-stat',
+  assyOutputHeaderProductionStat: 'TaktAssyOutputHeaderStats/production-stat',
+  pcbaOutputHeaderProductionStat: 'TaktPcbaOutputHeaderStats/production-stat',
+  /** 组立不良统计（TaktAssyDefectHeaders/defect-stat） */
+  assyDefectHeaderStat: 'TaktAssyDefectHeaders/defect-stat',
   /** PCBA 不良看板统计（检查数 + 修理数；TaktPcbaDefectBoardStats/board-stat） */
   pcbaDefectBoardStat: 'TaktPcbaDefectBoardStats/board-stat',
   /** 月生产不良推移（TaktDefectMonthlyTrends/monthly-trend-analysis） */
   defectMonthlyTrend: 'TaktDefectMonthlyTrends/monthly-trend-analysis',
-  /** IQC 检验统计（TaktIqcOrders/inspection-stat） */
-  iqcOrderStat: 'TaktIqcOrders/inspection-stat',
-  /** IPQC 检验统计（TaktIpqcOrders/inspection-stat） */
-  ipqcOrderStat: 'TaktIpqcOrders/inspection-stat',
-  /** FQC 检验统计（TaktFqcOrders/inspection-stat） */
-  fqcOrderStat: 'TaktFqcOrders/inspection-stat',
-  /** 品质业务金额统计（TaktQualityAssurances/cost-stat） */
-  qualityAssuranceCostStat: 'TaktQualityAssurances/cost-stat',
-  /** 品质事故金额统计（TaktQualityIncidents/cost-stat） */
-  qualityIncidentCostStat: 'TaktQualityIncidents/cost-stat',
-  /** 品质应对金额统计（TaktQualityIssues/cost-stat） */
-  qualityIssueCostStat: 'TaktQualityIssues/cost-stat',
-  /** 客诉件数统计（TaktCustomerComplaints/complaint-stat） */
-  customerComplaintStat: 'TaktCustomerComplaints/complaint-stat',
+  /** IQC 检验统计（TaktIqcOrderHeaders/inspection-stat） */
+  iqcOrderHeaderStat: 'TaktIqcOrderHeaders/inspection-stat',
+  /** IPQC 检验统计（TaktIpqcOrderHeaders/inspection-stat） */
+  ipqcOrderHeaderStat: 'TaktIpqcOrderHeaders/inspection-stat',
+  /** FQC 检验统计（TaktFqcOrderHeaders/inspection-stat） */
+  fqcOrderHeaderStat: 'TaktFqcOrderHeaders/inspection-stat',
+  /** 品质业务金额统计（TaktQualityAssuranceHeaders/cost-stat） */
+  qualityAssuranceCostStat: 'TaktQualityAssuranceHeaders/cost-stat',
+  /** 品质事故金额统计（TaktQualityIncidentHeaders/cost-stat） */
+  qualityIncidentHeaderCostStat: 'TaktQualityIncidentHeaders/cost-stat',
+  /** 品质应对金额统计（TaktQualityIssueHeaders/cost-stat） */
+  qualityIssueCostStat: 'TaktQualityIssueHeaders/cost-stat',
+  /** 客诉件数统计（TaktCustomerComplaintHeaders/complaint-stat） */
+  customerComplaintHeaderStat: 'TaktCustomerComplaintHeaders/complaint-stat',
   /** 客户服务请求统计 */
   serviceRequestStat: 'TaktCustomerServiceStats/request-stat',
   /** 客户服务订单统计 */
@@ -88,14 +88,14 @@ export const DASHBOARD_STATS_API = {
   serviceTicketStat: 'TaktCustomerServiceStats/ticket-stat',
   /** 客户服务合同统计 */
   serviceContractStat: 'TaktCustomerServiceStats/contract-stat',
-  /** 采购订单统计（TaktPurchaseOrders/order-stat） */
-  purchaseOrderStat: 'TaktPurchaseOrders/order-stat',
+  /** 采购订单统计（TaktPurchaseOrderHeaders/order-stat） */
+  purchaseOrderHeaderStat: 'TaktPurchaseOrderHeaders/order-stat',
   /** 采购发票统计（采购实绩推移；TaktPurchaseActualTrends/invoice-stat） */
-  purchaseInvoiceStat: 'TaktPurchaseActualTrends/invoice-stat',
-  /** 采购申请统计（TaktPurchaseRequests/request-stat） */
-  purchaseRequestStat: 'TaktPurchaseRequests/request-stat',
-  /** 在库金额统计（TaktMaterialMovingPrices/stock-stat） */
-  materialMovingPriceStockStat: 'TaktMaterialMovingPrices/stock-stat',
+  purchaseInvoiceHeaderStat: 'TaktPurchaseActualTrends/invoice-stat',
+  /** 采购申请统计（TaktPurchaseRequestHeaders/request-stat） */
+  purchaseRequestHeaderStat: 'TaktPurchaseRequestHeaders/request-stat',
+  /** 在库金额统计（TaktMaterialValuations/stock-stat） */
+  materialMovingPriceStockStat: 'TaktMaterialValuations/stock-stat',
 } as const;
 
 /** 看板指标对应 list 权限（无权限时不发请求） */
@@ -111,33 +111,33 @@ export const DASHBOARD_STATS_PERMISSION = {
   helpDeskMyTicketList: 'routine:help:desk:my:ticket:list',
   salesOrderList: 'logistics:sales:order:list',
   salesOrderStat: 'logistics:sales:order:list',
-  salesInvoiceStat: 'logistics:sales:actual:trend:list',
+  salesBillingStat: 'logistics:sales:actual:trend:list',
   ecDeptExecutionCount: 'logistics:manufacturing:engineering:change:kanban:list',
   ecKanbanList: 'logistics:manufacturing:engineering:change:kanban:list',
   ecList: 'logistics:manufacturing:engineering:change:te:list',
   productionOrderList: 'logistics:manufacturing:output:production:order:list',
   personnelOperationRateList: 'logistics:manufacturing:output:personnel:operation:rate:list',
-  assyOutputList: 'logistics:manufacturing:output:mfg1:list',
-  pcbaOutputList: 'logistics:manufacturing:output:mfg2:list',
-  assyDefectList: 'logistics:manufacturing:defect:mfg1:list',
-  pcbaInspectionList: 'logistics:manufacturing:defect:mfg2:inspection:list',
-  pcbaRepairList: 'logistics:manufacturing:defect:mfg2:repair:list',
+  assyOutputHeaderList: 'logistics:manufacturing:output:mfg1:list',
+  pcbaOutputHeaderList: 'logistics:manufacturing:output:mfg2:list',
+  assyDefectHeaderList: 'logistics:manufacturing:defect:mfg1:list',
+  pcbaInspectionHeaderList: 'logistics:manufacturing:defect:mfg2:inspection:list',
+  pcbaRepairHeaderList: 'logistics:manufacturing:defect:mfg2:repair:list',
   defectMonthlyTrendList: 'logistics:manufacturing:defect:monthly:list',
-  iqcOrderList: 'logistics:quality:operation:iqc:order:list',
-  ipqcOrderList: 'logistics:quality:operation:ipqc:order:list',
-  fqcOrderList: 'logistics:quality:operation:fqc:order:list',
+  iqcOrderHeaderList: 'logistics:quality:operation:iqc:order:list',
+  ipqcOrderHeaderList: 'logistics:quality:operation:ipqc:order:list',
+  fqcOrderHeaderList: 'logistics:quality:operation:fqc:order:list',
   qualityAssuranceList: 'logistics:quality:cost:assurance:list',
-  qualityIncidentList: 'logistics:quality:cost:incident:list',
+  qualityIncidentHeaderList: 'logistics:quality:cost:incident:list',
   qualityIssueList: 'logistics:quality:cost:issue:list',
-  customerComplaintList: 'logistics:quality:complaint:customer:list',
+  customerComplaintHeaderList: 'logistics:quality:complaint:customer:list',
   serviceRequestStat: 'logistics:customer:service:request:query',
   serviceOrderStat: 'logistics:customer:service:order:query',
   serviceTicketStat: 'logistics:customer:service:ticket:query',
   serviceContractStat: 'logistics:customer:service:contract:query',
-  purchaseOrderStat: 'logistics:procurement:purchase:order:list',
-  purchaseInvoiceStat: 'logistics:procurement:purchase:actual:trend:list',
-  purchaseRequestStat: 'logistics:procurement:purchase:request:list',
-  materialMovingPriceList: 'logistics:materials:material:moving:price:list',
+  purchaseOrderHeaderStat: 'logistics:procurement:purchase:order:list',
+  purchaseInvoiceHeaderStat: 'logistics:procurement:purchase:actual:trend:list',
+  purchaseRequestHeaderStat: 'logistics:procurement:purchase:request:list',
+  materialMovingPriceList: 'logistics:materials:material:valuation:list',
 } as const;
 
 /** 看板质量/不良/客服用指标跳转路由 */
@@ -149,29 +149,29 @@ export const DASHBOARD_STATS_ROUTE = {
   helpDeskTicket: '/routine/help-desk/ticket',
   helpDeskMyTicket: '/routine/help-desk/my-ticket',
   online: '/foundation/online',
-  assyOutput: '/logistics/manufacturing/output/assy-output',
-  pcbaOutput: '/logistics/manufacturing/output/pcba-output',
-  assyDefect: '/logistics/manufacturing/defect/assy-defect',
-  pcbaInspection: '/logistics/manufacturing/defect/pcba-inspection',
-  pcbaRepair: '/logistics/manufacturing/defect/pcba-repair',
+  assyOutputHeader: '/logistics/manufacturing/output/assy-output',
+  pcbaOutputHeader: '/logistics/manufacturing/output/pcba-output',
+  assyDefectHeader: '/logistics/manufacturing/defect/assy-defect',
+  pcbaInspectionHeader: '/logistics/manufacturing/defect/pcba-inspection',
+  pcbaRepairHeader: '/logistics/manufacturing/defect/pcba-repair',
   defectMonthlyTrend: '/logistics/manufacturing/defect/defect-monthly',
-  iqcOrder: '/logistics/quality/operation/iqc-order',
-  ipqcOrder: '/logistics/quality/operation/ipqc-order',
-  fqcOrder: '/logistics/quality/operation/fqc-order',
-  qualityAssurance: '/logistics/quality/cost/assurance',
-  qualityIncident: '/logistics/quality/cost/incident',
-  qualityIssue: '/logistics/quality/cost/issue',
-  customerComplaint: '/logistics/quality/complaint/customer-complaint',
+  iqcOrderHeader: '/logistics/quality/operation/iqc-order',
+  ipqcOrderHeader: '/logistics/quality/operation/ipqc-order',
+  fqcOrderHeader: '/logistics/quality/operation/fqc-order',
+  qualityAssuranceHeader: '/logistics/quality/cost/assurance',
+  qualityIncidentHeader: '/logistics/quality/cost/incident',
+  qualityIssueHeader: '/logistics/quality/cost/issue',
+  customerComplaintHeader: '/logistics/quality/complaint/customer-complaint',
   serviceRequest: '/logistics/customer-service/request',
   serviceOrder: '/logistics/customer-service/order',
   serviceTicket: '/logistics/customer-service/ticket',
   serviceContract: '/logistics/customer-service/contract',
-  purchaseOrder: '/logistics/procurement/purchase-order',
-  purchaseInvoice: '/logistics/procurement/purchase-invoice',
-  purchaseRequest: '/logistics/procurement/purchase-request',
-  salesOrder: '/logistics/sales/order',
-  salesInvoice: '/logistics/sales/sales-invoice',
-  materialMovingPrice: '/logistics/materials/material-moving-price',
+  purchaseOrderHeader: '/logistics/procurement/purchase-order',
+  purchaseInvoiceHeader: '/logistics/procurement/purchase-invoice',
+  purchaseRequestHeader: '/logistics/procurement/purchase-request',
+  salesOrderHeader: '/logistics/sales/order',
+  salesBillingHeader: '/logistics/sales/billing',
+  materialMovingPrice: '/logistics/materials/material-valuation',
 } as const;
 
 /** 日期区间 */

@@ -40,9 +40,9 @@ export default {
     costRecalculateFailed: 'コスト処理に失敗しました',
     costRecalculateConfirmTitle: 'コストを再計算しますか？',
     costRecalculateConfirmContent: '当該原価月をいったんゼロにして明細から再集計し、完了後に集計を更新します。',
-    backfillPurchaseConditionSuccess:
+    backfillPurchaseConditionHeaderSuccess:
       '{month} 反映完了：更新 {updated} 行、スキップ {skipped} 行（スキャン {scanned} 行）',
-    backfillPurchaseConditionFailed: '購買価格の反映に失敗しました',
+    backfillPurchaseConditionHeaderFailed: '購買価格の反映に失敗しました',
     refreshModelFieldsSuccess:
       '{month} 機種価格反映完了：スキャン {scanned}、機種更新 {modelUpdated}、平均更新 {averageUpdated}（{groups} グループ）',
     refreshModelFieldsFailed: '機種価格の反映に失敗しました',

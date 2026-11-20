@@ -4,28 +4,28 @@
 // 文件名称：generate-transposed-support.cjs
 // 创建时间：2026-05-23
 // 创建人：Takt365(Cursor AI)
-// 功能描述：翻译转置 DTO / 服务 / 控制器代码生成（仅 TaktTranslation）
+// 功能描述：翻译转置 DTO / 服务 / 控制器代码生成（仅 TaktCultureLine）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
 /**
- * 支持转置表格编辑的实体（当前仅 Translation；DictData 走标准 CRUD，不生成转置）
+ * 支持转置表格编辑的实体（当前仅 CultureLine；DictLine 走标准 CRUD，不生成转置）
  * @type {Record<string, object>}
  */
 const TRANSPOSABLE_ENTITY_CONFIG = {
-  Translation: {
-    entityName: 'TaktTranslation',
-    /** 转置列头来源：多对一主表 TaktCulture（区域文化） */
+  CultureLine: {
+    entityName: 'TaktCultureLine',
+    /** 转置列头来源：多对一主表 TaktCultureHeader（区域文化） */
     masterTable: {
-      entity: 'TaktCulture',
-      short: 'Culture',
+      entity: 'TaktCultureHeader',
+      short: 'CultureHeader',
       sortField: 'SortOrder',
       codeField: 'CultureCode',
-      idField: 'CultureId',
+      idField: 'CultureHeaderId',
     },
-    rowId: { name: 'TranslationId', adapt: 'Id', summary: '翻译ID（分组内首条记录 Id，新建为 0）' },
+    rowId: { name: 'CultureLineId', adapt: 'Id', summary: '翻译ID（分组内首条记录 Id，新建为 0）' },
     groupKeyFields: ['I18nKey', 'ResourceGroup', 'ResourceType'],
     rowFields: [
       { name: 'I18nKey', type: 'string', summary: '翻译键（转置行键）', required: true },
@@ -34,19 +34,19 @@ const TRANSPOSABLE_ENTITY_CONFIG = {
       { name: 'ContextNote', type: 'string?', summary: '上下文注释' },
     ],
     queryFields: [
-      { name: 'CultureId', type: 'long?', summary: '文化ID' },
+      { name: 'CultureHeaderId', type: 'long?', summary: '文化ID' },
       { name: 'CultureCode', type: 'string?', summary: '文化编码' },
       { name: 'I18nKey', type: 'string?', summary: '翻译键' },
-      { name: 'TranslationText', type: 'string?', summary: '翻译文本' },
+      { name: 'CultureLineText', type: 'string?', summary: '翻译文本' },
       { name: 'ResourceGroup', type: 'string?', summary: '资源分组' },
       { name: 'ResourceType', type: 'string?', summary: '资源类别' },
       { name: 'ContextNote', type: 'string?', summary: '上下文注释' },
     ],
     batchScopeFields: [],
-    valueEntityField: 'TranslationText',
+    valueEntityField: 'CultureLineText',
     orderBy: 'I18nKey',
     needsCultureRepo: true,
-    needsTranslationRepo: false,
+    needsCultureLineRepo: false,
   },
 };
 
@@ -197,12 +197,12 @@ function buildTransposedQueryExpressionBody(entityShort, dtoBase, cfg) {
   lines.push(`                    && (string.IsNullOrEmpty(queryDto.KeyWords)`);
   lines.push(`                        || (${v}.CultureCode != null && ${v}.CultureCode.Contains(queryDto.KeyWords))`);
   lines.push(`                        || (${v}.I18nKey != null && ${v}.I18nKey.Contains(queryDto.KeyWords))`);
-  lines.push(`                        || (${v}.TranslationText != null && ${v}.TranslationText.Contains(queryDto.KeyWords))`);
+  lines.push(`                        || (${v}.CultureLineText != null && ${v}.CultureLineText.Contains(queryDto.KeyWords))`);
   lines.push(`                        || (${v}.ContextNote != null && ${v}.ContextNote.Contains(queryDto.KeyWords)))`);
-  lines.push(`                    && (!queryDto.CultureId.HasValue || ${v}.CultureId == queryDto.CultureId.Value)`);
+  lines.push(`                    && (!queryDto.CultureHeaderId.HasValue || ${v}.CultureHeaderId == queryDto.CultureHeaderId.Value)`);
   lines.push(`                    && (string.IsNullOrEmpty(queryDto.CultureCode) || (${v}.CultureCode != null && ${v}.CultureCode.Contains(queryDto.CultureCode)))`);
   lines.push(`                    && (string.IsNullOrEmpty(queryDto.I18nKey) || (${v}.I18nKey != null && ${v}.I18nKey.Contains(queryDto.I18nKey)))`);
-  lines.push(`                    && (string.IsNullOrEmpty(queryDto.TranslationText) || (${v}.TranslationText != null && ${v}.TranslationText.Contains(queryDto.TranslationText)))`);
+  lines.push(`                    && (string.IsNullOrEmpty(queryDto.CultureLineText) || (${v}.CultureLineText != null && ${v}.CultureLineText.Contains(queryDto.CultureLineText)))`);
   lines.push(`                    && (string.IsNullOrEmpty(queryDto.ResourceGroup) || (${v}.ResourceGroup != null && ${v}.ResourceGroup.Contains(queryDto.ResourceGroup)))`);
   lines.push(`                    && (string.IsNullOrEmpty(queryDto.ResourceType) || (${v}.ResourceType != null && ${v}.ResourceType.Contains(queryDto.ResourceType)))`);
   lines.push(`                    && (string.IsNullOrEmpty(queryDto.ContextNote) || (${v}.ContextNote != null && ${v}.ContextNote.Contains(queryDto.ContextNote)));`);
@@ -210,7 +210,7 @@ function buildTransposedQueryExpressionBody(entityShort, dtoBase, cfg) {
 }
 
 /**
- * 服务实现中的转置方法（子表 Translation + 主表 Culture 列头）
+ * 服务实现中的转置方法（子表 CultureLine + 主表 CultureHeader 列头）
  */
 function generateTransposedServiceImplementation(entityShort, desc, repoField, entityName, dtoBase) {
   const cfg = getTransposableConfig(entityShort);
@@ -226,23 +226,23 @@ function generateTransposedServiceImplementation(entityShort, desc, repoField, e
   }
   const names = transposedClassNames(entityShort);
   const master = cfg.masterTable;
-  const cultureRepoField = `_${master.short.charAt(0).toLowerCase()}${master.short.slice(1)}Repository`;
-  const cultureEntity = master.entity;
-  const masterDesc = master.short === 'Culture' ? '区域文化' : master.short;
+  const cultureHeaderRepoField = `_${master.short.charAt(0).toLowerCase()}${master.short.slice(1)}Repository`;
+  const cultureHeaderEntity = master.entity;
+  const masterDesc = master.short === 'CultureHeader' ? '区域文化' : master.short;
 
-  const ctorFields = `    private readonly ITaktTenantRepository<${cultureEntity}> ${cultureRepoField};\n`;
-  const ctorParams = `        ITaktTenantRepository<${cultureEntity}> ${master.short.charAt(0).toLowerCase()}${master.short.slice(1)}Repository,\n`;
-  const ctorAssigns = `        ${cultureRepoField} = ${master.short.charAt(0).toLowerCase()}${master.short.slice(1)}Repository;\n`;
+  const ctorFields = `    private readonly ITaktTenantRepository<${cultureHeaderEntity}> ${cultureHeaderRepoField};\n`;
+  const ctorParams = `        ITaktTenantRepository<${cultureHeaderEntity}> ${master.short.charAt(0).toLowerCase()}${master.short.slice(1)}Repository,\n`;
+  const ctorAssigns = `        ${cultureHeaderRepoField} = ${master.short.charAt(0).toLowerCase()}${master.short.slice(1)}Repository;\n`;
   const ctorParamDocs = `    /// <param name="${master.short.charAt(0).toLowerCase()}${master.short.slice(1)}Repository">${masterDesc}仓储（转置列头主表）</param>\n`;
 
   const transposedQueryExpr = buildTransposedQueryExpressionBody(entityShort, dtoBase, cfg);
 
-  const cultureListPredicate = 'x => x.TenantCode == CurrentTenantCode';
+  const cultureHeaderListPredicate = 'x => x.TenantCode == CurrentTenantCode';
 
   const fillRowFromGroup = `            var first = g.First();
             var row = new ${names.row}
             {
-                TranslationId = first.Id,
+                CultureLineId = first.Id,
                 I18nKey = first.I18nKey,
                 ResourceGroup = first.ResourceGroup,
                 ResourceType = first.ResourceType,
@@ -261,7 +261,7 @@ function generateTransposedServiceImplementation(entityShort, desc, repoField, e
             {
                 var cultureCode = kvp.Key;
                 var text = kvp.Value ?? string.Empty;
-                if (!cultureMap.TryGetValue(cultureCode, out var culture))
+                if (!cultureHeaderMap.TryGetValue(cultureCode, out var culture))
                 {
                     continue;
                 }
@@ -274,7 +274,7 @@ function generateTransposedServiceImplementation(entityShort, desc, repoField, e
                 var entity = existing.FirstOrDefault();
                 if (entity != null)
                 {
-                    entity.TranslationText = text;
+                    entity.CultureLineText = text;
                     entity.ContextNote = row.ContextNote;
                     entity.${master.idField} = culture.Id;
                     entity.${master.codeField} = cultureCode;
@@ -288,7 +288,7 @@ function generateTransposedServiceImplementation(entityShort, desc, repoField, e
                         ${master.idField} = culture.Id,
                         ${master.codeField} = cultureCode,
                         I18nKey = row.I18nKey,
-                        TranslationText = text,
+                        CultureLineText = text,
                         ResourceGroup = row.ResourceGroup,
                         ResourceType = row.ResourceType,
                         ContextNote = row.ContextNote
@@ -305,10 +305,10 @@ function generateTransposedServiceImplementation(entityShort, desc, repoField, e
     /// <summary>
     /// 获取转置列头主表（${masterDesc}，仅启用项）
     /// </summary>
-    private async Task<List<${cultureEntity}>> GetTransposedMasterCulturesAsync()
+    private async Task<List<${cultureHeaderEntity}>> GetTransposedMasterCulturesAsync()
     {
-        return await ${cultureRepoField}.GetListAsync(
-            ${cultureListPredicate},
+        return await ${cultureHeaderRepoField}.GetListAsync(
+            ${cultureHeaderListPredicate},
             x => x.${master.sortField},
             false);
     }
@@ -356,7 +356,7 @@ ${fillRowFromGroup}
             return 0;
         }
         var cultures = await GetTransposedMasterCulturesAsync();
-        var cultureMap = cultures.ToDictionary(c => c.${master.codeField}, c => c);
+        var cultureHeaderMap = cultures.ToDictionary(c => c.${master.codeField}, c => c);
         var affected = 0;
 ${saveLoop}
         return affected;

@@ -28,9 +28,9 @@ namespace Takt.Domain.Entities.Accounting.Financial;
 public class TaktBalanceSheet : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 会计期间编码（YYYYMM；资产负债表日所属报告期）
+    /// 会计期间（YYYY-MM；Length=7；资产负债表日所属报告期）
     /// </summary>
-    [SugarColumn(ColumnName = "period_code", ColumnDescription = "会计期间", ColumnDataType = "varchar", Length = 6, IsNullable = false)]
+    [SugarColumn(ColumnName = "period_code", ColumnDescription = "会计期间", ColumnDataType = "varchar", Length = 7, IsNullable = false)]
     public string PeriodCode { get; set; } = string.Empty;
     /// <summary>
     /// 报表项目编码（资产负债表行项目；可与总账科目多对一映射）

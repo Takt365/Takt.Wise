@@ -31,7 +31,7 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
 {
     private readonly ITaktApprovalRepository<TaktMaintenanceNotification> _maintenanceNotificationRepository;
     private readonly ITaktCompanyRepository<TaktEquipment> _equipmentRepository;
-    private readonly ITaktApprovalRepository<TaktMaintenanceWorkOrder> _maintenanceWorkOrderRepository;
+    private readonly ITaktApprovalRepository<TaktMaintenanceTicketHeader> _maintenanceTicketHeaderRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
     /// <summary>
@@ -39,14 +39,14 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
     /// </summary>
     /// <param name="maintenanceNotificationRepository">维护通知单仓储</param>
     /// <param name="equipmentRepository">工厂设备仓储</param>
-    /// <param name="maintenanceWorkOrderRepository">维护工单仓储</param>
+    /// <param name="maintenanceTicketHeaderRepository">维护工单仓储</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktMaintenanceNotificationService(
         ITaktApprovalRepository<TaktMaintenanceNotification> maintenanceNotificationRepository,
         ITaktCompanyRepository<TaktEquipment> equipmentRepository,
-        ITaktApprovalRepository<TaktMaintenanceWorkOrder> maintenanceWorkOrderRepository,
+        ITaktApprovalRepository<TaktMaintenanceTicketHeader> maintenanceTicketHeaderRepository,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
@@ -54,7 +54,7 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
     {
         _maintenanceNotificationRepository = maintenanceNotificationRepository;
         _equipmentRepository = equipmentRepository;
-        _maintenanceWorkOrderRepository = maintenanceWorkOrderRepository;
+        _maintenanceTicketHeaderRepository = maintenanceTicketHeaderRepository;
         _uniqueValidator = uniqueValidator;
     }
 
@@ -129,7 +129,7 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
     {
         var entity = dto.Adapt<TaktMaintenanceNotification>();
         await StampMaintenanceNotificationEquipmentAsync(entity, dto);
-        await StampMaintenanceNotificationMaintenanceWorkOrderAsync(entity, dto);
+        await StampMaintenanceNotificationMaintenanceTicketHeaderAsync(entity, dto);
         var isUnique_ix_takt_logistics_maintenance_notification_code_unique = await _uniqueValidator.IsUniqueAsync(
             _maintenanceNotificationRepository,
             x => x.PlantCode == entity.PlantCode
@@ -157,7 +157,7 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
         }
         dto.Adapt(entity);
         await StampMaintenanceNotificationEquipmentAsync(entity, dto);
-        await StampMaintenanceNotificationMaintenanceWorkOrderAsync(entity, dto);
+        await StampMaintenanceNotificationMaintenanceTicketHeaderAsync(entity, dto);
         var isUnique_ix_takt_logistics_maintenance_notification_code_unique = await _uniqueValidator.IsUniqueAsync(
             _maintenanceNotificationRepository,
             x => x.PlantCode == entity.PlantCode
@@ -258,7 +258,7 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
                 var entity = rows[i].Adapt<TaktMaintenanceNotification>();
                 var importDto = rows[i].Adapt<TaktMaintenanceNotificationCreateDto>();
                 await StampMaintenanceNotificationEquipmentAsync(entity, importDto);
-                await StampMaintenanceNotificationMaintenanceWorkOrderAsync(entity, importDto);
+                await StampMaintenanceNotificationMaintenanceTicketHeaderAsync(entity, importDto);
                 var importKey = $"{entity.PlantCode}|{entity.NotificationCode}";
                 if (!importSeenKeys.Add(importKey))
                 {
@@ -401,18 +401,18 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
     /// <param name="entity">当前实体</param>
     /// <param name="dto">创建 DTO</param>
     /// <returns>任务</returns>
-    private async Task StampMaintenanceNotificationMaintenanceWorkOrderAsync(TaktMaintenanceNotification entity, TaktMaintenanceNotificationCreateDto dto)
+    private async Task StampMaintenanceNotificationMaintenanceTicketHeaderAsync(TaktMaintenanceNotification entity, TaktMaintenanceNotificationCreateDto dto)
     {
-        if (dto.MaintenanceWorkOrderId is not > 0)
+        if (dto.MaintenanceTicketHeaderId is not > 0)
         {
             return;
         }
-        var master = await _maintenanceWorkOrderRepository.GetByIdAsync(dto.MaintenanceWorkOrderId.Value);
+        var master = await _maintenanceTicketHeaderRepository.GetByIdAsync(dto.MaintenanceTicketHeaderId.Value);
         if (master == null)
         {
             throw new TaktBusinessException("维护工单不存在");
         }
-        entity.MaintenanceWorkOrderId = master.Id;
+        entity.MaintenanceTicketHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -475,7 +475,7 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
                 || (x.FaultDescription != null && x.FaultDescription.Contains(keywords))
                 || (x.ReportedByEmployeeName != null && x.ReportedByEmployeeName.Contains(keywords))
                 || (x.CostCenterCode != null && x.CostCenterCode.Contains(keywords))
-                || (x.MaintenanceWorkOrderCode != null && x.MaintenanceWorkOrderCode.Contains(keywords))
+                || (x.MaintenanceTicketHeaderCode != null && x.MaintenanceTicketHeaderCode.Contains(keywords))
                 || (x.NotificationImages != null && x.NotificationImages.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
@@ -560,16 +560,16 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
             exp = exp.And(x => x.CostCenterCode != null && x.CostCenterCode.Contains(costCenterCode));
         }
 
-        if (queryDto?.MaintenanceWorkOrderId.HasValue == true)
+        if (queryDto?.MaintenanceTicketHeaderId.HasValue == true)
         {
-            var maintenanceWorkOrderId = queryDto.MaintenanceWorkOrderId.Value;
-            exp = exp.And(x => x.MaintenanceWorkOrderId == maintenanceWorkOrderId);
+            var maintenanceTicketHeaderId = queryDto.MaintenanceTicketHeaderId.Value;
+            exp = exp.And(x => x.MaintenanceTicketHeaderId == maintenanceTicketHeaderId);
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto?.MaintenanceWorkOrderCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaintenanceTicketHeaderCode))
         {
-            var maintenanceWorkOrderCode = queryDto.MaintenanceWorkOrderCode;
-            exp = exp.And(x => x.MaintenanceWorkOrderCode != null && x.MaintenanceWorkOrderCode.Contains(maintenanceWorkOrderCode));
+            var maintenanceTicketHeaderCode = queryDto.MaintenanceTicketHeaderCode;
+            exp = exp.And(x => x.MaintenanceTicketHeaderCode != null && x.MaintenanceTicketHeaderCode.Contains(maintenanceTicketHeaderCode));
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.NotificationImages))
@@ -708,11 +708,11 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
         {
             return true;
         }
-        if (queryDto.MaintenanceWorkOrderId.HasValue)
+        if (queryDto.MaintenanceTicketHeaderId.HasValue)
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.MaintenanceWorkOrderCode))
+        if (!string.IsNullOrWhiteSpace(queryDto.MaintenanceTicketHeaderCode))
         {
             return true;
         }

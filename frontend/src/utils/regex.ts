@@ -87,7 +87,7 @@ export const RegexPatterns = {
   /** 昵称（中文、英文、数字、下划线、横线、点，2-20 位） */
   NICK_NAME: /^[\u4e00-\u9fa5a-zA-Z0-9_.-]{2,20}$/,
 
-  /** 员工姓名（中文、英文、数字、空格、点、横线，2-80 位；与 TaktEmployee.EmployeeName 对齐） */
+  /** 员工姓名（中文、英文、数字、空格、点、横线，2-80 位；与 TaktEmployeeHeader.EmployeeName 对齐） */
   EMPLOYEE_NAME: /^[\u4e00-\u9fa5a-zA-Z0-9\s.-]{2,80}$/,
   
   /** 英文名（英文字母、数字、空格、横线、点、单引号，2-100位，必须以字母开头和结尾） */
@@ -308,7 +308,7 @@ export const LOGIN_PASSWORD_MAX_LENGTH = 20;
 /** 邮箱最小长度（RFC 5322 最短合法地址如 a@b.co） */
 export const EMAIL_MIN_LENGTH = 6;
 
-/** 邮箱最大长度（与 TaktEmployee.email varchar(100) 一致） */
+/** 邮箱最大长度（与 TaktEmployeeHeader.email varchar(100) 一致） */
 export const EMAIL_MAX_LENGTH = 100;
 
 /** 用户昵称最小长度 */
@@ -320,7 +320,7 @@ export const USER_NICK_NAME_MAX_LENGTH = 20;
 /** 员工姓名最小长度 */
 export const EMPLOYEE_NAME_MIN_LENGTH = 2;
 
-/** 员工姓名最大长度（与 TaktEmployee.EmployeeName nvarchar(80) 一致） */
+/** 员工姓名最大长度（与 TaktEmployeeHeader.EmployeeName nvarchar(80) 一致） */
 export const EMPLOYEE_NAME_MAX_LENGTH = 80;
 
 /** 中国大陆手机号位数 */
@@ -335,7 +335,7 @@ export const PHONE_US_LENGTH = 10;
 /** 日本手机号位数 */
 export const PHONE_JP_LENGTH = 11;
 
-/** 公司默认文化 BCP47（与 TaktCultureSeedData 一致） */
+/** 公司默认文化 BCP47（与 TaktCultureHeaderSeedData 一致） */
 export type TaktPhoneCultureCode = 'zh-CN' | 'zh-HK' | 'en-US' | 'ja-JP';
 
 /** 公司默认文化 → 手机号正则键（与后端 TaktRegexHelper 对齐） */

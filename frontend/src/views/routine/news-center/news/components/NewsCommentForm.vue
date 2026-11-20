@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/routine/news-center/news-comment/components -->
 <!-- 文件名称：NewsCommentForm.vue -->
-<!-- 功能描述：新闻中心主实体 支持分类、置顶、推荐、社交统计子表 newsComment 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：新闻中心主实体 支持分类、置顶、推荐、社交统计子表 newsComment 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -240,7 +240,7 @@
 
 <script setup lang="ts">
 /**
- * 新闻中心主实体 支持分类、置顶、推荐、社交统计子表 newsComment 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 新闻中心主实体 支持分类、置顶、推荐、社交统计子表 newsComment 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/routine/news-center/news-comment/components
  */
 import { useI18n } from 'vue-i18n'
@@ -251,7 +251,7 @@ import { useNewsCommentI18n } from '../composables/useNewsCommentI18n'
 const pi = useNewsCommentI18n()
 
 import type { NewsCommentCreate } from '@/types/routine/news-center/newsComment.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -314,7 +314,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   commentStatus: 0
 }
@@ -325,11 +325,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 newsCommentId 才视为编辑） */
@@ -482,7 +482,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 newsId） */
+/** 映射为 Create/Update DTO（含主表外键 newsHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
@@ -556,7 +556,7 @@ function getValues(): Record<string, any> {
     payload.newsCommentId = props.formData.newsCommentId
     delete payload.numberingRuleCode
   }
-  payload.newsId = props.masterId
+  payload.newsHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {

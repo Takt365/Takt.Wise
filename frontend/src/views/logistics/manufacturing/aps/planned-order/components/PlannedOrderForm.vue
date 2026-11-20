@@ -27,6 +27,28 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item :label="pi.label('plannedProductionTime')" name="plannedProductionTime">
+                <a-input-number
+                  v-model:value="formState.plannedProductionTime"
+                  :placeholder="pi.ph('plannedProductionTime')"
+                  :min="0"
+                  :precision="0"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('minOrderQuantity')" name="minOrderQuantity">
+                <a-input-number
+                  v-model:value="formState.minOrderQuantity"
+                  :placeholder="pi.ph('minOrderQuantity')"
+                  :min="0"
+                  :precision="4"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
               <a-col :span="12">
                 <a-form-item
                   :label="t('common.page.entity.culturecode')"
@@ -114,7 +136,7 @@ import { usePlannedOrderI18n } from '../composables/usePlannedOrderI18n'
 const pi = usePlannedOrderI18n()
 import type { PlannedOrderCreate } from '@/types/logistics/manufacturing/aps/plannedOrder.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -169,15 +191,16 @@ const formRef = ref()
 const formState = reactive<Record<string, any>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  target.plannedProductionTime = 0
+  target.minOrderQuantity = 0
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 plannedOrderId 才视为编辑） */

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Maintenance
 // 文件名称：TaktMaintenanceHistoryValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：MaintenanceHistory 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktMaintenanceHistory 生成，请按需审阅）
 // 
@@ -41,9 +41,9 @@ public class TaktMaintenanceHistoryCreateValidator : AbstractValidator<TaktMaint
         RuleFor(x => x.PlantCode)
             .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.EquipmentId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.MaintenanceWorkOrderId)
+        RuleFor(x => x.MaintenanceTicketHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("来源维护工单ID不能为负数");
-        RuleFor(x => x.WorkOrderCode)
+        RuleFor(x => x.TicketCode)
             .NotEmpty().WithMessage("来源维护工单号不能为空")
             .MaximumLength(50).WithMessage("来源维护工单号长度不能超过50个字符");
         RuleFor(x => x.EquipmentId)
@@ -86,9 +86,9 @@ public class TaktMaintenanceHistoryUpdateValidator : AbstractValidator<TaktMaint
         RuleFor(x => x.PlantCode)
             .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.EquipmentId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.MaintenanceWorkOrderId)
+        RuleFor(x => x.MaintenanceTicketHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("来源维护工单ID不能为负数");
-        RuleFor(x => x.WorkOrderCode)
+        RuleFor(x => x.TicketCode)
             .NotEmpty().WithMessage("来源维护工单号不能为空")
             .MaximumLength(50).WithMessage("来源维护工单号长度不能超过50个字符");
         RuleFor(x => x.EquipmentId)
@@ -125,9 +125,9 @@ public class TaktMaintenanceHistoryImportValidator : AbstractValidator<TaktMaint
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符").When(x => !string.IsNullOrWhiteSpace(x.CultureCode));
         RuleFor(x => x.PlantCode)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
-        RuleFor(x => x.MaintenanceWorkOrderId)
+        RuleFor(x => x.MaintenanceTicketHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("来源维护工单ID不能为负数");
-        RuleFor(x => x.WorkOrderCode)
+        RuleFor(x => x.TicketCode)
             .NotEmpty().WithMessage("来源维护工单号不能为空")
             .MaximumLength(50).WithMessage("来源维护工单号长度不能超过50个字符");
         RuleFor(x => x.EquipmentId)

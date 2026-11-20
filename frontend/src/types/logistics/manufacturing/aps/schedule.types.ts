@@ -17,26 +17,26 @@ import type {
 
 /**
  * APS排程主表（高级计划与排程）
- * 对应前端 TaktApsScheduleDto
+ * 对应前端 TaktApsScheduleHeaderDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 ApsSchedule
- * @description 对应后端 TaktApsScheduleDto
+ * 对应前端 ApsScheduleHeader
+ * @description 对应后端 TaktApsScheduleHeaderDto
  */
-export interface ApsSchedule extends CompanyDtoBase {
+export interface ApsScheduleHeader extends CompanyDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
   /**
-   * 来源 MRP 头表 ID（Planning 层上游，关联 TaktMaterialRequirementsPlanning.Id）
+   * 来源 MRP 头表 ID（Planning 层上游，关联 TaktMaterialRequirementsPlanningHeader.Id）
    */
-  materialRequirementsPlanningId?: string;
+  materialRequirementsPlanningHeaderId?: string;
 
   /**
    * 来源 MRP 编码（冗余）
@@ -161,7 +161,7 @@ export interface ApsSchedule extends CompanyDtoBase {
   /**
    * 排程明细列表（主子表关系）（子表，级联保存）
    */
-  items?: ApsScheduleItemCreate[];
+  items?: ApsScheduleLineCreate[];
 
   /**
    * 扩展字段JSON
@@ -176,15 +176,15 @@ export interface ApsSchedule extends CompanyDtoBase {
 }
 
 /**
- * ApsSchedule 导出 DTO（独立实现，不继承响应 Dto）
- * 对应前端 ApsScheduleExport
- * @description 对应后端 TaktApsScheduleExportDto
+ * ApsScheduleHeader 导出 DTO（独立实现，不继承响应 Dto）
+ * 对应前端 ApsScheduleHeaderExport
+ * @description 对应后端 TaktApsScheduleHeaderExportDto
  */
-export interface ApsScheduleExport {
+export interface ApsScheduleHeaderExport {
   /**
-   * ApsScheduleID
+   * ApsScheduleHeaderID
    */
-  apsScheduleId: string;
+  apsScheduleHeaderId: string;
 
   /**
    * 公司代码
@@ -192,9 +192,9 @@ export interface ApsScheduleExport {
   companyCode: string;
 
   /**
-   * 来源 MRP 头表 ID（Planning 层上游，关联 TaktMaterialRequirementsPlanning.Id）
+   * 来源 MRP 头表 ID（Planning 层上游，关联 TaktMaterialRequirementsPlanningHeader.Id）
    */
-  materialRequirementsPlanningId?: string;
+  materialRequirementsPlanningHeaderId?: string;
 
   /**
    * 来源 MRP 编码（冗余）

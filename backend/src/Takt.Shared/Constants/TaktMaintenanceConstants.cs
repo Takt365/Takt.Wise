@@ -4,7 +4,7 @@
 // 文件名称：TaktMaintenanceConstants.cs
 // 创建时间：2026-06-16
 // 创建人：Takt365(Cursor AI)
-// 功能描述：工厂维护模块常量（工单状态对齐字典 sys_ticket_status；与实体 WorkOrderStatus 列 int 一致）
+// 功能描述：工厂维护模块常量（工单状态对齐字典 sys_ticket_status；与实体 TicketStatus 列 int 一致）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -55,10 +55,10 @@ public static class TaktMaintenanceConstants
     /// <summary>
     /// 维护工单是否应触发履历归档（已完工/已结算/已关闭）
     /// </summary>
-    /// <param name="workOrderStatus">工单状态</param>
+    /// <param name="ticketStatus">工单状态</param>
     /// <returns>是否应归档</returns>
-    public static bool ShouldArchiveWorkOrderToHistory(int workOrderStatus)
+    public static bool ShouldArchiveWorkOrderToHistory(int ticketStatus)
     {
-        return workOrderStatus is WorkOrderCompleted or WorkOrderSettled or WorkOrderClosed;
+        return ticketStatus is WorkOrderCompleted or WorkOrderSettled or WorkOrderClosed;
     }
 }

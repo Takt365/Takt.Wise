@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Procurement
 // 文件名称：TaktSourceOfSupplyService.cs
-// 创建时间：2026-07-21
+// 创建时间：2026-11-12
 // 创建人：Takt365(Cursor AI)
-// 功能描述：货源清单清单应用服务实现
+// 功能描述：货源清单应用服务实现
 // 
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -25,46 +25,50 @@ using Takt.Shared.Options;
 namespace Takt.Application.Services.Logistics.Procurement;
 
 /// <summary>
-/// 货源清单清单应用服务
+/// 货源清单应用服务
 /// </summary>
 public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplyService
 {
     private readonly ITaktCompanyRepository<TaktSourceOfSupply> _sourceOfSupplyRepository;
-    private readonly ITaktSortOrderGenerator _sortOrderGenerator;
+    private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
-    private readonly ITaktNumberingGenerator _numberingGenerator;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="sourceOfSupplyRepository">货源清单清单仓储</param>
-    /// <param name="sortOrderGenerator">排序号生成器</param>
+    /// <param name="sourceOfSupplyRepository">货源清单仓储</param>
+    /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
-    /// <param name="numberingGenerator">业务编码生成器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktSourceOfSupplyService(
         ITaktCompanyRepository<TaktSourceOfSupply> sourceOfSupplyRepository,
-        ITaktSortOrderGenerator sortOrderGenerator,
+        ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
-        ITaktNumberingGenerator numberingGenerator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
         _sourceOfSupplyRepository = sourceOfSupplyRepository;
-        _sortOrderGenerator = sortOrderGenerator;
+        _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
-        _numberingGenerator = numberingGenerator;
     }
 
     /// <summary>
-    /// 获取货源清单清单列表（分页）
+    /// 获取货源清单列表（分页；无业务查询条件时返回空结果）
     /// </summary>
     /// <param name="queryDto">查询DTO</param>
     /// <returns>分页结果</returns>
     public async Task<TaktPagedResult<TaktSourceOfSupplyDto>> GetSourceOfSupplyListAsync(TaktSourceOfSupplyQueryDto queryDto)
     {
+        if (!HasAnyListQueryFilter(queryDto))
+        {
+            return TaktPagedResult<TaktSourceOfSupplyDto>.Create(
+                new List<TaktSourceOfSupplyDto>(),
+                0,
+                queryDto.PageIndex,
+                queryDto.PageSize);
+        }
         var predicate = QueryExpression(queryDto);
         var (data, total) = await _sourceOfSupplyRepository.GetPagedAsync(
             queryDto.PageIndex,
@@ -78,9 +82,9 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
     }
 
     /// <summary>
-    /// 根据ID获取货源清单清单
+    /// 根据ID获取货源清单
     /// </summary>
-    /// <param name="id">货源清单清单ID</param>
+    /// <param name="id">货源清单ID</param>
     /// <returns>DTO</returns>
     public async Task<TaktSourceOfSupplyDto?> GetSourceOfSupplyByIdAsync(long id)
     {
@@ -93,7 +97,7 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
     }
 
     /// <summary>
-    /// 获取货源清单清单选项列表
+    /// 获取货源清单选项列表
     /// </summary>
     /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
     /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
@@ -101,74 +105,58 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
     public async Task<List<TaktSelectOption>> GetSourceOfSupplyOptionsAsync(string? plantCode = null, string? keyword = null)
     {
         EnsureThreeLayerContext();
+        var normalizedPlantCode = plantCode?.Trim();
+        var normalizedKeyword = keyword?.Trim();
+        var predicate = Expressionable.Create<TaktSourceOfSupply>()
+            .And(x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode)
+            .AndIF(!string.IsNullOrEmpty(normalizedPlantCode), x => x.PlantCode == normalizedPlantCode)
+            .AndIF(!string.IsNullOrEmpty(normalizedKeyword), x =>
+                (x.MaterialCode != null && x.MaterialCode.Contains(normalizedKeyword!)))
+            .ToExpression();
         var list = await _sourceOfSupplyRepository.GetListAsync(
-            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.SourceStatus == 1,
-            x => x.SourceOfSupplyCode,
+            predicate,
+            x => x.MaterialCode ?? string.Empty,
             false);
         return list.Select(e => new TaktSelectOption
         {
-            DictValue = e.Id,
-            DictLabel = e.SourceOfSupplyCode,
+            DictValue = e.MaterialCode,
+            DictLabel = e.MaterialCode,
         }).ToList();
     }
 
     /// <summary>
-    /// 创建货源清单清单
+    /// 创建货源清单
     /// </summary>
     /// <param name="dto">创建DTO</param>
     /// <returns>DTO</returns>
     public async Task<TaktSourceOfSupplyDto> CreateSourceOfSupplyAsync(TaktSourceOfSupplyCreateDto dto)
     {
         var entity = dto.Adapt<TaktSourceOfSupply>();
-        if (!string.IsNullOrWhiteSpace(dto.NumberingRuleCode))
-        {
-            var existingRows = await _sourceOfSupplyRepository.GetListAsync(
-                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode);
-            var generated = await _numberingGenerator.GenerateNextAsync(
-                dto.NumberingRuleCode.Trim(),
-                existingRows.Select(x => (string?)x.SourceOfSupplyCode).ToList());
-            if (string.IsNullOrWhiteSpace(generated.BusinessCode))
-            {
-                throw new TaktBusinessException("业务编码生成失败");
-            }
-            entity.SourceOfSupplyCode = generated.BusinessCode;
-        }
-        else if (string.IsNullOrWhiteSpace(entity.SourceOfSupplyCode))
-        {
-            throw new TaktBusinessException("货源清单编码不能为空");
-        }
-        var isUnique_ix_takt_logistics_procurement_source_of_supply_unique = await _uniqueValidator.IsUniqueAsync(
+        var isUnique_ix_source_of_supply_material_line_supplier_unique = await _uniqueValidator.IsUniqueAsync(
             _sourceOfSupplyRepository,
-            x => x.PlantCode == entity.PlantCode
-                && x.MaterialCode == entity.MaterialCode
-                && x.SupplierCode == entity.SupplierCode
-                && x.ValidFrom == entity.ValidFrom);
-        if (!isUnique_ix_takt_logistics_procurement_source_of_supply_unique)
+            x => x.MaterialCode == entity.MaterialCode
+                && x.LineNumber == entity.LineNumber
+                && x.SupplierCode == entity.SupplierCode);
+        if (!isUnique_ix_source_of_supply_material_line_supplier_unique)
         {
-            throw new TaktBusinessException("货源清单清单的PlantCode、MaterialCode、SupplierCode、ValidFrom已存在");
+            throw new TaktBusinessException("货源清单的MaterialCode、LineNumber、SupplierCode已存在");
         }
-        var isUnique_ix_takt_logistics_procurement_source_of_supply_code_unique = await _uniqueValidator.IsUniqueAsync(
-            _sourceOfSupplyRepository,
-            x => x.SourceOfSupplyCode == entity.SourceOfSupplyCode);
-        if (!isUnique_ix_takt_logistics_procurement_source_of_supply_code_unique)
+        if (entity.LineNumber <= 0)
         {
-            throw new TaktBusinessException("货源清单清单的SourceOfSupplyCode已存在");
-        }
-        if (entity.SortOrder <= 0)
-        {
-            var maxSort = await _sourceOfSupplyRepository.GetMaxIntAsync(
-                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode,
-                x => x.SortOrder);
-            entity.SortOrder = _sortOrderGenerator.GenerateNext(maxSort);
+          var maxLine = await _sourceOfSupplyRepository.GetMaxIntAsync(
+              x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.MaterialCode == entity.MaterialCode,
+              x => x.LineNumber);
+          var businessCode = entity.Id.ToString();
+          entity.LineNumber = _lineNumberGenerator.GenerateNextForGroup(businessCode, entity.MaterialCode, maxLine);
         }
         entity = await _sourceOfSupplyRepository.CreateAsync(entity);
         return await GetSourceOfSupplyByIdAsync(entity.Id) ?? entity.Adapt<TaktSourceOfSupplyDto>();
     }
 
     /// <summary>
-    /// 更新货源清单清单
+    /// 更新货源清单
     /// </summary>
-    /// <param name="id">货源清单清单ID</param>
+    /// <param name="id">货源清单ID</param>
     /// <param name="dto">更新DTO</param>
     /// <returns>DTO</returns>
     public async Task<TaktSourceOfSupplyDto> UpdateSourceOfSupplyAsync(long id, TaktSourceOfSupplyUpdateDto dto)
@@ -176,48 +164,39 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
         var entity = await _sourceOfSupplyRepository.GetByIdAsync(id);
         if (entity == null)
         {
-            throw new TaktBusinessException("货源清单清单不存在");
+            throw new TaktBusinessException("货源清单不存在");
         }
         dto.Adapt(entity);
-        var isUnique_ix_takt_logistics_procurement_source_of_supply_unique = await _uniqueValidator.IsUniqueAsync(
+        var isUnique_ix_source_of_supply_material_line_supplier_unique = await _uniqueValidator.IsUniqueAsync(
             _sourceOfSupplyRepository,
-            x => x.PlantCode == entity.PlantCode
-                && x.MaterialCode == entity.MaterialCode
-                && x.SupplierCode == entity.SupplierCode
-                && x.ValidFrom == entity.ValidFrom,
+            x => x.MaterialCode == entity.MaterialCode
+                && x.LineNumber == entity.LineNumber
+                && x.SupplierCode == entity.SupplierCode,
             id);
-        if (!isUnique_ix_takt_logistics_procurement_source_of_supply_unique)
+        if (!isUnique_ix_source_of_supply_material_line_supplier_unique)
         {
-            throw new TaktBusinessException("货源清单清单的PlantCode、MaterialCode、SupplierCode、ValidFrom已存在");
-        }
-        var isUnique_ix_takt_logistics_procurement_source_of_supply_code_unique = await _uniqueValidator.IsUniqueAsync(
-            _sourceOfSupplyRepository,
-            x => x.SourceOfSupplyCode == entity.SourceOfSupplyCode,
-            id);
-        if (!isUnique_ix_takt_logistics_procurement_source_of_supply_code_unique)
-        {
-            throw new TaktBusinessException("货源清单清单的SourceOfSupplyCode已存在");
+            throw new TaktBusinessException("货源清单的MaterialCode、LineNumber、SupplierCode已存在");
         }
         await _sourceOfSupplyRepository.UpdateAsync(entity);
-        return await GetSourceOfSupplyByIdAsync(id) ?? throw new TaktBusinessException("货源清单清单不存在");
+        return await GetSourceOfSupplyByIdAsync(id) ?? throw new TaktBusinessException("货源清单不存在");
     }
 
     /// <summary>
-    /// 删除货源清单清单
+    /// 删除货源清单
     /// </summary>
-    /// <param name="id">货源清单清单ID</param>
+    /// <param name="id">货源清单ID</param>
     /// <returns>任务</returns>
     public async Task DeleteSourceOfSupplyByIdAsync(long id)
     {
         var deleted = await _sourceOfSupplyRepository.DeleteAsync(id);
         if (!deleted)
         {
-            throw new TaktBusinessException("货源清单清单不存在或已删除");
+            throw new TaktBusinessException("货源清单不存在或已删除");
         }
     }
 
     /// <summary>
-    /// 批量删除货源清单清单
+    /// 批量删除货源清单
     /// </summary>
     /// <param name="ids">ID列表</param>
     /// <returns>任务</returns>
@@ -235,40 +214,6 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
     }
 
     /// <summary>
-    /// 更新货源清单清单状态
-    /// </summary>
-    /// <param name="dto">状态DTO</param>
-    /// <returns>DTO</returns>
-    public async Task<TaktSourceOfSupplyDto> UpdateSourceOfSupplyStatusAsync(TaktSourceOfSupplyStatusDto dto)
-    {
-        var entity = await _sourceOfSupplyRepository.GetByIdAsync(dto.SourceOfSupplyId);
-        if (entity == null)
-        {
-            throw new TaktBusinessException("货源清单清单不存在");
-        }
-        entity.SourceStatus = dto.SourceStatus;
-        await _sourceOfSupplyRepository.UpdateAsync(entity);
-        return await GetSourceOfSupplyByIdAsync(dto.SourceOfSupplyId) ?? throw new TaktBusinessException("货源清单清单不存在");
-    }
-
-    /// <summary>
-    /// 更新货源清单清单排序
-    /// </summary>
-    /// <param name="dto">排序DTO</param>
-    /// <returns>DTO</returns>
-    public async Task<TaktSourceOfSupplyDto> UpdateSourceOfSupplySortAsync(TaktSourceOfSupplySortDto dto)
-    {
-        var entity = await _sourceOfSupplyRepository.GetByIdAsync(dto.SourceOfSupplyId);
-        if (entity == null)
-        {
-            throw new TaktBusinessException("货源清单清单不存在");
-        }
-        entity.SortOrder = dto.SortOrder;
-        await _sourceOfSupplyRepository.UpdateAsync(entity);
-        return await GetSourceOfSupplyByIdAsync(dto.SourceOfSupplyId) ?? throw new TaktBusinessException("货源清单清单不存在");
-    }
-
-    /// <summary>
     /// 获取导入模板
     /// </summary>
     /// <param name="sheetName">工作表名称</param>
@@ -277,12 +222,12 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
     public async Task<(string fileName, byte[] content)> GetSourceOfSupplyTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSourceOfSupplyTemplateDto>(
-            sheetName ?? "货源清单清单导入模板",
-            fileName ?? "货源清单清单导入模板.xlsx");
+            sheetName ?? "货源清单导入模板",
+            fileName ?? "货源清单导入模板.xlsx");
     }
 
     /// <summary>
-    /// 导入货源清单清单
+    /// 导入货源清单
     /// </summary>
     /// <param name="fileStream">Excel 文件流</param>
     /// <param name="sheetName">工作表名称</param>
@@ -292,47 +237,39 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSourceOfSupplyImportDto>(fileStream, sheetName ?? "货源清单清单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSourceOfSupplyImportDto>(fileStream, sheetName ?? "货源清单导入模板");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
             return (0, 0, errors);
         }
         var importSeenKeys = new HashSet<string>(StringComparer.Ordinal);
-        var importSortMax = await _sourceOfSupplyRepository.GetMaxIntAsync(
-            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode,
-            x => x.SortOrder);
         for (var i = 0; i < rows.Count; i++)
         {
             try
             {
                 var entity = rows[i].Adapt<TaktSourceOfSupply>();
-                var importKey = $"{entity.PlantCode}|{entity.MaterialCode}|{entity.SupplierCode}|{entity.ValidFrom}";
+                var importKey = $"{entity.MaterialCode}|{entity.LineNumber}|{entity.SupplierCode}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（PlantCode、MaterialCode、SupplierCode、ValidFrom）");
+                    throw new TaktBusinessException("与Excel中其他行重复（MaterialCode、LineNumber、SupplierCode）");
                 }
-                var isUnique_ix_takt_logistics_procurement_source_of_supply_unique = await _uniqueValidator.IsUniqueAsync(
+                var isUnique_ix_source_of_supply_material_line_supplier_unique = await _uniqueValidator.IsUniqueAsync(
                     _sourceOfSupplyRepository,
-                    x => x.PlantCode == entity.PlantCode
-                        && x.MaterialCode == entity.MaterialCode
-                        && x.SupplierCode == entity.SupplierCode
-                        && x.ValidFrom == entity.ValidFrom);
-                if (!isUnique_ix_takt_logistics_procurement_source_of_supply_unique)
+                    x => x.MaterialCode == entity.MaterialCode
+                        && x.LineNumber == entity.LineNumber
+                        && x.SupplierCode == entity.SupplierCode);
+                if (!isUnique_ix_source_of_supply_material_line_supplier_unique)
                 {
-                    throw new TaktBusinessException("货源清单清单的PlantCode、MaterialCode、SupplierCode、ValidFrom已存在");
+                    throw new TaktBusinessException("货源清单的MaterialCode、LineNumber、SupplierCode已存在");
                 }
-                var isUnique_ix_takt_logistics_procurement_source_of_supply_code_unique = await _uniqueValidator.IsUniqueAsync(
-                    _sourceOfSupplyRepository,
-                    x => x.SourceOfSupplyCode == entity.SourceOfSupplyCode);
-                if (!isUnique_ix_takt_logistics_procurement_source_of_supply_code_unique)
+                if (entity.LineNumber <= 0)
                 {
-                    throw new TaktBusinessException("货源清单清单的SourceOfSupplyCode已存在");
-                }
-                if (entity.SortOrder <= 0)
-                {
-                    entity.SortOrder = _sortOrderGenerator.GenerateNext(importSortMax);
-                    importSortMax = entity.SortOrder;
+                  var maxLine = await _sourceOfSupplyRepository.GetMaxIntAsync(
+                      x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.MaterialCode == entity.MaterialCode,
+                      x => x.LineNumber);
+                  var businessCode = entity.Id.ToString();
+                  entity.LineNumber = _lineNumberGenerator.GenerateNextForGroup(businessCode, entity.MaterialCode, maxLine);
                 }
                 await _sourceOfSupplyRepository.CreateAsync(entity);
                 success += 1;
@@ -347,7 +284,7 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
     }
 
     /// <summary>
-    /// 导出货源清单清单
+    /// 导出货源清单
     /// </summary>
     /// <param name="query">查询条件</param>
     /// <param name="sheetName">工作表名称</param>
@@ -355,20 +292,28 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
     /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportSourceOfSupplyAsync(TaktSourceOfSupplyQueryDto? query = null, string? sheetName = null, string? fileName = null)
     {
-        var predicate = QueryExpression(query ?? new TaktSourceOfSupplyQueryDto());
+        var queryDto = query ?? new TaktSourceOfSupplyQueryDto();
+        if (!HasAnyListQueryFilter(queryDto))
+        {
+            return await TaktExcelHelper.ExportAsync(
+                new List<TaktSourceOfSupplyExportDto>(),
+                sheetName ?? "货源清单数据",
+                fileName ?? "货源清单导出.xlsx");
+        }
+        var predicate = QueryExpression(queryDto);
         var list = await _sourceOfSupplyRepository.GetListAsync(predicate);
         if (list == null || list.Count == 0)
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSourceOfSupplyExportDto>(),
-                sheetName ?? "货源清单清单数据",
-                fileName ?? "货源清单清单导出.xlsx");
+                sheetName ?? "货源清单数据",
+                fileName ?? "货源清单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSourceOfSupplyExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "货源清单清单数据",
-            fileName ?? "货源清单清单导出.xlsx");
+            sheetName ?? "货源清单数据",
+            fileName ?? "货源清单导出.xlsx");
     }
 
     // ========================================
@@ -376,7 +321,7 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
     // ========================================
 
     /// <summary>
-    /// 构建货源清单清单查询表达式
+    /// 构建货源清单查询表达式
     /// </summary>
     /// <param name="queryDto">查询DTO</param>
     /// <returns>查询表达式</returns>
@@ -384,154 +329,325 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
     {
         var exp = Expressionable.Create<TaktSourceOfSupply>();
 
-        if (!string.IsNullOrEmpty(queryDto?.KeyWords))
+        if (!string.IsNullOrWhiteSpace(queryDto?.KeyWords))
         {
-            var keywords = queryDto.KeyWords;
+            var keywords = queryDto.KeyWords!.Trim();
             exp = exp.And(x =>
-                (x.PlantCode != null && x.PlantCode.Contains(keywords))
-                || (x.SourceOfSupplyCode != null && x.SourceOfSupplyCode.Contains(keywords))
+                (x.CultureCode != null && x.CultureCode.Contains(keywords))
+                || (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.MaterialCode != null && x.MaterialCode.Contains(keywords))
                 || (x.SupplierCode != null && x.SupplierCode.Contains(keywords))
-                || (x.PurchaseGroup != null && x.PurchaseGroup.Contains(keywords))
-                || SqlFunc.ToString(x.IsFixed).Contains(keywords)
-                || SqlFunc.ToString(x.IsBlocked).Contains(keywords)
-                || (x.PurchaseUnit != null && x.PurchaseUnit.Contains(keywords))
-                || SqlFunc.ToString(x.MinOrderQuantity).Contains(keywords)
-                || SqlFunc.ToString(x.RoundingValue).Contains(keywords)
-                || SqlFunc.ToString(x.PlannedDeliveryTimeDays).Contains(keywords)
-                || (x.AgreementNumber != null && x.AgreementNumber.Contains(keywords))
-                || SqlFunc.ToString(x.AgreementLineNumber).Contains(keywords)
-                || SqlFunc.ToString(x.SortOrder).Contains(keywords)
-                || SqlFunc.ToString(x.SourceStatus).Contains(keywords)
-                || (x.CultureCode != null && x.CultureCode.Contains(keywords))
+                || (x.PurchasingOrganization != null && x.PurchasingOrganization.Contains(keywords))
+                || (x.PurchasingDocumentCategory != null && x.PurchasingDocumentCategory.Contains(keywords))
+                || (x.OrderUnit != null && x.OrderUnit.Contains(keywords))
+                || (x.LogicalSystem != null && x.LogicalSystem.Contains(keywords))
+                || (x.SpecialStock != null && x.SpecialStock.Contains(keywords))
+                || (x.CentralContractCode != null && x.CentralContractCode.Contains(keywords))
+                || (x.CentralContractItem != null && x.CentralContractItem.Contains(keywords))
+                || (x.MpnMaterialCode != null && x.MpnMaterialCode.Contains(keywords))
+                || (x.AgreementCode != null && x.AgreementCode.Contains(keywords))
+                || (x.AgreementItem != null && x.AgreementItem.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
-                || SqlFunc.ToString(x.ValidFrom).Contains(keywords)
-                || SqlFunc.ToString(x.ValidTo).Contains(keywords)
-                || SqlFunc.ToString(x.CreatedAt).Contains(keywords)
             );
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PlantCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.CultureCode))
         {
-            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(queryDto.PlantCode));
+            var cultureCode = queryDto.CultureCode;
+            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(cultureCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.SourceOfSupplyCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlantCode))
         {
-            exp = exp.And(x => x.SourceOfSupplyCode != null && x.SourceOfSupplyCode.Contains(queryDto.SourceOfSupplyCode));
+            var plantCode = queryDto.PlantCode;
+            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MaterialCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialCode))
         {
-            exp = exp.And(x => x.MaterialCode != null && x.MaterialCode.Contains(queryDto.MaterialCode));
+            var materialCode = queryDto.MaterialCode;
+            exp = exp.And(x => x.MaterialCode != null && x.MaterialCode.Contains(materialCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.SupplierCode))
+        if (queryDto?.LineNumber.HasValue == true)
         {
-            exp = exp.And(x => x.SupplierCode != null && x.SupplierCode.Contains(queryDto.SupplierCode));
+            var lineNumber = queryDto.LineNumber.Value;
+            exp = exp.And(x => x.LineNumber == lineNumber);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PurchaseGroup))
+        if (!string.IsNullOrWhiteSpace(queryDto?.SupplierCode))
         {
-            exp = exp.And(x => x.PurchaseGroup != null && x.PurchaseGroup.Contains(queryDto.PurchaseGroup));
+            var supplierCode = queryDto.SupplierCode;
+            exp = exp.And(x => x.SupplierCode != null && x.SupplierCode.Contains(supplierCode));
         }
 
-        if (queryDto?.IsFixed.HasValue == true)
+        if (queryDto?.FixedSupplier.HasValue == true)
         {
-            exp = exp.And(x => x.IsFixed == queryDto.IsFixed);
+            var fixedSupplier = queryDto.FixedSupplier.Value;
+            exp = exp.And(x => x.FixedSupplier == fixedSupplier);
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.PurchasingOrganization))
+        {
+            var purchasingOrganization = queryDto.PurchasingOrganization;
+            exp = exp.And(x => x.PurchasingOrganization != null && x.PurchasingOrganization.Contains(purchasingOrganization));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.PurchasingDocumentCategory))
+        {
+            var purchasingDocumentCategory = queryDto.PurchasingDocumentCategory;
+            exp = exp.And(x => x.PurchasingDocumentCategory != null && x.PurchasingDocumentCategory.Contains(purchasingDocumentCategory));
+        }
+
+        if (queryDto?.ControlIndicator.HasValue == true)
+        {
+            var controlIndicator = queryDto.ControlIndicator.Value;
+            exp = exp.And(x => x.ControlIndicator == controlIndicator);
+        }
+
+        if (queryDto?.MaterialPlanning.HasValue == true)
+        {
+            var materialPlanning = queryDto.MaterialPlanning.Value;
+            exp = exp.And(x => x.MaterialPlanning == materialPlanning);
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.OrderUnit))
+        {
+            var orderUnit = queryDto.OrderUnit;
+            exp = exp.And(x => x.OrderUnit != null && x.OrderUnit.Contains(orderUnit));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.LogicalSystem))
+        {
+            var logicalSystem = queryDto.LogicalSystem;
+            exp = exp.And(x => x.LogicalSystem != null && x.LogicalSystem.Contains(logicalSystem));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.SpecialStock))
+        {
+            var specialStock = queryDto.SpecialStock;
+            exp = exp.And(x => x.SpecialStock != null && x.SpecialStock.Contains(specialStock));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.CentralContractCode))
+        {
+            var centralContractCode = queryDto.CentralContractCode;
+            exp = exp.And(x => x.CentralContractCode != null && x.CentralContractCode.Contains(centralContractCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.CentralContractItem))
+        {
+            var centralContractItem = queryDto.CentralContractItem;
+            exp = exp.And(x => x.CentralContractItem != null && x.CentralContractItem.Contains(centralContractItem));
+        }
+
+        if (queryDto?.FixedSupplyingPlant.HasValue == true)
+        {
+            var fixedSupplyingPlant = queryDto.FixedSupplyingPlant.Value;
+            exp = exp.And(x => x.FixedSupplyingPlant == fixedSupplyingPlant);
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.MpnMaterialCode))
+        {
+            var mpnMaterialCode = queryDto.MpnMaterialCode;
+            exp = exp.And(x => x.MpnMaterialCode != null && x.MpnMaterialCode.Contains(mpnMaterialCode));
         }
 
         if (queryDto?.IsBlocked.HasValue == true)
         {
-            exp = exp.And(x => x.IsBlocked == queryDto.IsBlocked);
+            var isBlocked = queryDto.IsBlocked.Value;
+            exp = exp.And(x => x.IsBlocked == isBlocked);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PurchaseUnit))
+        if (!string.IsNullOrWhiteSpace(queryDto?.AgreementCode))
         {
-            exp = exp.And(x => x.PurchaseUnit != null && x.PurchaseUnit.Contains(queryDto.PurchaseUnit));
+            var agreementCode = queryDto.AgreementCode;
+            exp = exp.And(x => x.AgreementCode != null && x.AgreementCode.Contains(agreementCode));
         }
 
-        if (queryDto?.MinOrderQuantity.HasValue == true)
+        if (!string.IsNullOrWhiteSpace(queryDto?.AgreementItem))
         {
-            exp = exp.And(x => x.MinOrderQuantity == queryDto.MinOrderQuantity);
+            var agreementItem = queryDto.AgreementItem;
+            exp = exp.And(x => x.AgreementItem != null && x.AgreementItem.Contains(agreementItem));
         }
 
-        if (queryDto?.RoundingValue.HasValue == true)
+        if (queryDto?.FixedAgreementTerms.HasValue == true)
         {
-            exp = exp.And(x => x.RoundingValue == queryDto.RoundingValue);
+            var fixedAgreementTerms = queryDto.FixedAgreementTerms.Value;
+            exp = exp.And(x => x.FixedAgreementTerms == fixedAgreementTerms);
         }
 
-        if (queryDto?.PlannedDeliveryTimeDays.HasValue == true)
+        if (!string.IsNullOrWhiteSpace(queryDto?.ExtField))
         {
-            exp = exp.And(x => x.PlannedDeliveryTimeDays == queryDto.PlannedDeliveryTimeDays);
+            var extField = queryDto.ExtField;
+            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(extField));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.AgreementNumber))
+        if (!string.IsNullOrWhiteSpace(queryDto?.Remark))
         {
-            exp = exp.And(x => x.AgreementNumber != null && x.AgreementNumber.Contains(queryDto.AgreementNumber));
-        }
-
-        if (queryDto?.AgreementLineNumber.HasValue == true)
-        {
-            exp = exp.And(x => x.AgreementLineNumber == queryDto.AgreementLineNumber);
-        }
-
-        if (queryDto?.SortOrder.HasValue == true)
-        {
-            exp = exp.And(x => x.SortOrder == queryDto.SortOrder);
-        }
-
-        if (queryDto?.SourceStatus.HasValue == true)
-        {
-            exp = exp.And(x => x.SourceStatus == queryDto.SourceStatus);
-        }
-
-        if (!string.IsNullOrEmpty(queryDto?.CultureCode))
-        {
-            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(queryDto.CultureCode));
-        }
-
-        if (!string.IsNullOrEmpty(queryDto?.ExtField))
-        {
-            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(queryDto.ExtField));
-        }
-
-        if (!string.IsNullOrEmpty(queryDto?.Remark))
-        {
-            exp = exp.And(x => x.Remark != null && x.Remark.Contains(queryDto.Remark));
+            var remark = queryDto.Remark;
+            exp = exp.And(x => x.Remark != null && x.Remark.Contains(remark));
         }
 
         if (queryDto?.ValidFromStart.HasValue == true)
         {
-            exp = exp.And(x => x.ValidFrom >= queryDto.ValidFromStart);
+            var validFromStart = queryDto.ValidFromStart.Value;
+            exp = exp.And(x => x.ValidFrom >= validFromStart);
         }
 
         if (queryDto?.ValidFromEnd.HasValue == true)
         {
-            exp = exp.And(x => x.ValidFrom <= queryDto.ValidFromEnd);
+            var validFromEnd = queryDto.ValidFromEnd.Value;
+            exp = exp.And(x => x.ValidFrom <= validFromEnd);
         }
 
         if (queryDto?.ValidToStart.HasValue == true)
         {
-            exp = exp.And(x => x.ValidTo >= queryDto.ValidToStart);
+            var validToStart = queryDto.ValidToStart.Value;
+            exp = exp.And(x => x.ValidTo >= validToStart);
         }
 
         if (queryDto?.ValidToEnd.HasValue == true)
         {
-            exp = exp.And(x => x.ValidTo <= queryDto.ValidToEnd);
+            var validToEnd = queryDto.ValidToEnd.Value;
+            exp = exp.And(x => x.ValidTo <= validToEnd);
         }
 
         if (queryDto?.CreatedAtStart.HasValue == true)
         {
-            exp = exp.And(x => x.CreatedAt >= queryDto.CreatedAtStart);
+            var createdAtStart = queryDto.CreatedAtStart.Value;
+            exp = exp.And(x => x.CreatedAt >= createdAtStart);
         }
 
         if (queryDto?.CreatedAtEnd.HasValue == true)
         {
-            exp = exp.And(x => x.CreatedAt <= queryDto.CreatedAtEnd);
+            var createdAtEnd = queryDto.CreatedAtEnd.Value;
+            exp = exp.And(x => x.CreatedAt <= createdAtEnd);
         }
 
         return exp.ToExpression();
+    }
+
+    /// <summary>
+    /// 是否存在任一业务查询条件（KeyWords / 字段 / 日期范围）；无参时列表与导出返回空，避免全表扫描
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>有条件为 true</returns>
+    private static bool HasAnyListQueryFilter(TaktSourceOfSupplyQueryDto? queryDto)
+    {
+        if (queryDto == null)
+        {
+            return false;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.CultureCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PlantCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.MaterialCode))
+        {
+            return true;
+        }
+        if (queryDto.LineNumber.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.SupplierCode))
+        {
+            return true;
+        }
+        if (queryDto.FixedSupplier.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PurchasingOrganization))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PurchasingDocumentCategory))
+        {
+            return true;
+        }
+        if (queryDto.ControlIndicator.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.MaterialPlanning.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.OrderUnit))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.LogicalSystem))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.SpecialStock))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.CentralContractCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.CentralContractItem))
+        {
+            return true;
+        }
+        if (queryDto.FixedSupplyingPlant.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.MpnMaterialCode))
+        {
+            return true;
+        }
+        if (queryDto.IsBlocked.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.AgreementCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.AgreementItem))
+        {
+            return true;
+        }
+        if (queryDto.FixedAgreementTerms.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ExtField))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.Remark))
+        {
+            return true;
+        }
+        if (queryDto.ValidFromStart.HasValue || queryDto.ValidFromEnd.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ValidToStart.HasValue || queryDto.ValidToEnd.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.CreatedAtStart.HasValue || queryDto.CreatedAtEnd.HasValue)
+        {
+            return true;
+        }
+        return false;
     }
 }

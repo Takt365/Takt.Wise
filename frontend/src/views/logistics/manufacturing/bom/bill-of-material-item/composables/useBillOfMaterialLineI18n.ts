@@ -1,0 +1,129 @@
+// ========================================
+// 项目名称：节拍智控·TaktWise
+// 命名空间：@/views/logistics/manufacturing/bom/bill-of-material-item/composables
+// 文件名称：useBillOfMaterialLineI18n.ts
+// 功能描述：物料清单明细实体字段清单 + useBillOfMaterialLineI18n（字段名映射一次，文案由 entity.billofmaterialline.* 种子动态解析）
+//
+// 版权信息：Copyright (c) 2025 Takt  All rights reserved.
+// 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+// ========================================
+
+import type { BillOfMaterialLineQuery } from '@/types/logistics/manufacturing/bom/billOfMaterialLine.types'
+import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
+import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
+
+/** 与 TaktBillOfMaterialLineI18nSeedData 一致的实体 slug */
+export const BILLOFMATERIALITEM_ENTITY_SLUG = 'billofmaterialline'
+
+/** entity.billofmaterialline._self 静态属性（导入组件 entity-i18n-key 等） */
+export const BILLOFMATERIALITEM_SELF_I18N_KEY = buildEntitySelfI18nKey(BILLOFMATERIALITEM_ENTITY_SLUG)
+
+/** 列表业务列（不含主键） */
+export const BILLOFMATERIALITEM_LIST_FIELDS = [
+  'billOfMaterialHeaderId',
+  'bomCode',
+  'lineNumber',
+  'materialCode',
+  'materialDescription',
+  'usageQuantity',
+  'materialUnit',
+  'scrapRate',
+  'actualUsageQuantity',
+  'operationSeq',
+  'workCenter',
+  'position',
+  'substituteGroup',
+  'substitutePriority',
+  'isOptional',
+  'isPhantom',
+  'isObsolete',
+] as const
+
+/** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
+export const BILLOFMATERIALITEM_PLACEHOLDER = {
+  tenantCode: 'optional',
+  companyCode: 'optional',
+  cultureCode: 'optional',
+  plantCode: 'optional',
+  billOfMaterialHeaderId: 'required',
+  bomCode: 'optional',
+  lineNumber: 'select',
+  materialCode: 'select',
+  materialDescription: 'optional',
+  usageQuantity: 'select',
+  materialUnit: 'select',
+  scrapRate: 'select',
+  actualUsageQuantity: 'select',
+  operationSeq: 'select',
+  workCenter: 'optional',
+  position: 'optional',
+  substituteGroup: 'optional',
+  substitutePriority: 'select',
+  isOptional: 'select',
+  isPhantom: 'select',
+  isObsolete: 'select',
+  extField: 'optional',
+  remark: 'optional',
+} as const satisfies Record<string, EntityFieldPlaceholderKind>
+
+/** 表单 ph() 可接受的字段（与 PLACEHOLDER 键一致，避免与 LIST_FIELDS 导航列混用） */
+export type BillOfMaterialLineField = keyof typeof BILLOFMATERIALITEM_PLACEHOLDER
+
+/** 高级查询可 trim 的字符串字段 */
+export const BILLOFMATERIALITEM_QUERY_STRING_FIELDS = [
+  'cultureCode',
+  'billOfMaterialHeaderId',
+  'bomCode',
+  'materialCode',
+  'materialDescription',
+  'materialUnit',
+  'workCenter',
+  'position',
+  'substituteGroup',
+  'createdAtStart',
+  'createdAtEnd',
+  'extField',
+  'remark',
+] as const satisfies readonly (keyof BillOfMaterialLineQuery)[]
+
+export type BillOfMaterialLineQueryField =
+  | (typeof BILLOFMATERIALITEM_QUERY_STRING_FIELDS)[number]
+  | 'lineNumber' | 'usageQuantity' | 'scrapRate' | 'actualUsageQuantity' | 'operationSeq' | 'substitutePriority' | 'isOptional' | 'isPhantom' | 'isObsolete'
+
+/** 高级查询抽屉全部字段（含数值） */
+export const BILLOFMATERIALITEM_QUERY_FIELDS: readonly BillOfMaterialLineQueryField[] = [
+  ...BILLOFMATERIALITEM_QUERY_STRING_FIELDS,
+  'lineNumber',
+  'usageQuantity',
+  'scrapRate',
+  'actualUsageQuantity',
+  'operationSeq',
+  'substitutePriority',
+  'isOptional',
+  'isPhantom',
+  'isObsolete',
+]
+
+/**
+ * Takt物料清单明细实体字段 i18n：index / bill-of-material-item-form 统一入口
+ */
+export function useBillOfMaterialLineI18n() {
+  const ef = useEntityFieldI18n(BILLOFMATERIALITEM_ENTITY_SLUG)
+
+  function ph(field: BillOfMaterialLineField): string {
+    return ef.placeholder(field, BILLOFMATERIALITEM_PLACEHOLDER[field])
+  }
+
+  function queryPh(field: BillOfMaterialLineQueryField, kind: EntityFieldPlaceholderKind): string {
+    return ef.queryPlaceholder(field, kind)
+  }
+
+  return {
+    t: ef.t,
+    label: ef.label,
+    queryLabel: ef.queryLabel,
+    queryPh,
+    self: ef.self,
+    ph,
+  }
+}

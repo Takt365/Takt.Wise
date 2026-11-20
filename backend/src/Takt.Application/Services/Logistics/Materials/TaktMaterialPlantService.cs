@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Materials
 // 文件名称：TaktMaterialPlantService.cs
-// 创建时间：2026-08-05
+// 创建时间：2026-11-10
 // 创建人：Takt365(Cursor AI)
 // 功能描述：工厂物料应用服务实现
 // 
@@ -51,12 +51,20 @@ public class TaktMaterialPlantService : TaktServiceBase, ITaktMaterialPlantServi
     }
 
     /// <summary>
-    /// 获取工厂物料列表（分页）
+    /// 获取工厂物料列表（分页；无业务查询条件时返回空结果）
     /// </summary>
     /// <param name="queryDto">查询DTO</param>
     /// <returns>分页结果</returns>
     public async Task<TaktPagedResult<TaktMaterialPlantDto>> GetMaterialPlantListAsync(TaktMaterialPlantQueryDto queryDto)
     {
+        if (!HasAnyListQueryFilter(queryDto))
+        {
+            return TaktPagedResult<TaktMaterialPlantDto>.Create(
+                new List<TaktMaterialPlantDto>(),
+                0,
+                queryDto.PageIndex,
+                queryDto.PageSize);
+        }
         var predicate = QueryExpression(queryDto);
         var (data, total) = await _materialPlantRepository.GetPagedAsync(
             queryDto.PageIndex,
@@ -93,15 +101,70 @@ public class TaktMaterialPlantService : TaktServiceBase, ITaktMaterialPlantServi
     public async Task<List<TaktSelectOption>> GetMaterialPlantOptionsAsync(string? plantCode = null, string? keyword = null)
     {
         EnsureThreeLayerContext();
-        var list = await _materialPlantRepository.GetListAsync(
-            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.MaterialStatus == 1,
+        var plant = plantCode?.Trim() ?? string.Empty;
+        var key = keyword?.Trim() ?? string.Empty;
+        var list = await QueryMaterialPlantOptionsAsync(plant, key);
+        return list.Select(e =>
+        {
+            var code = e.MaterialCode ?? string.Empty;
+            var description = e.MaterialDescription?.Trim() ?? string.Empty;
+            return new TaktSelectOption
+            {
+                DictValue = code,
+                DictLabel = string.IsNullOrEmpty(description) ? code : $"{code} {description}",
+                ExtValue = e.PlantCode,
+                ExtLabel = description,
+            };
+        }).ToList();
+    }
+
+    /// <summary>
+    /// 按工厂与关键字查询启用中的工厂物料（DictValue=MaterialCode，ExtValue=PlantCode）
+    /// </summary>
+    /// <param name="plantCode">工厂代码；空则不按工厂过滤</param>
+    /// <param name="keyword">物料编码或描述关键字；空则不过滤</param>
+    /// <returns>工厂物料行</returns>
+    private async Task<List<TaktMaterialPlant>> QueryMaterialPlantOptionsAsync(string plantCode, string keyword)
+    {
+        var tenantCode = CurrentTenantCode;
+        var companyCode = CurrentCompanyCode;
+        if (plantCode.Length > 0 && keyword.Length > 0)
+        {
+            return await _materialPlantRepository.GetListAsync(
+                x => x.TenantCode == tenantCode
+                    && x.CompanyCode == companyCode
+                    && x.MaterialStatus == 1
+                    && x.PlantCode == plantCode
+                    && ((x.MaterialCode != null && x.MaterialCode.Contains(keyword))
+                        || (x.MaterialDescription != null && x.MaterialDescription.Contains(keyword))),
+                x => x.MaterialCode ?? string.Empty,
+                false);
+        }
+        if (plantCode.Length > 0)
+        {
+            return await _materialPlantRepository.GetListAsync(
+                x => x.TenantCode == tenantCode
+                    && x.CompanyCode == companyCode
+                    && x.MaterialStatus == 1
+                    && x.PlantCode == plantCode,
+                x => x.MaterialCode ?? string.Empty,
+                false);
+        }
+        if (keyword.Length > 0)
+        {
+            return await _materialPlantRepository.GetListAsync(
+                x => x.TenantCode == tenantCode
+                    && x.CompanyCode == companyCode
+                    && x.MaterialStatus == 1
+                    && ((x.MaterialCode != null && x.MaterialCode.Contains(keyword))
+                        || (x.MaterialDescription != null && x.MaterialDescription.Contains(keyword))),
+                x => x.MaterialCode ?? string.Empty,
+                false);
+        }
+        return await _materialPlantRepository.GetListAsync(
+            x => x.TenantCode == tenantCode && x.CompanyCode == companyCode && x.MaterialStatus == 1,
             x => x.MaterialCode ?? string.Empty,
             false);
-        return list.Select(e => new TaktSelectOption
-        {
-            DictValue = e.MaterialCode,
-            DictLabel = e.MaterialCode,
-        }).ToList();
     }
 
     /// <summary>
@@ -270,7 +333,15 @@ public class TaktMaterialPlantService : TaktServiceBase, ITaktMaterialPlantServi
     /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportMaterialPlantAsync(TaktMaterialPlantQueryDto? query = null, string? sheetName = null, string? fileName = null)
     {
-        var predicate = QueryExpression(query ?? new TaktMaterialPlantQueryDto());
+        var queryDto = query ?? new TaktMaterialPlantQueryDto();
+        if (!HasAnyListQueryFilter(queryDto))
+        {
+            return await TaktExcelHelper.ExportAsync(
+                new List<TaktMaterialPlantExportDto>(),
+                sheetName ?? "工厂物料数据",
+                fileName ?? "工厂物料导出.xlsx");
+        }
+        var predicate = QueryExpression(queryDto);
         var list = await _materialPlantRepository.GetListAsync(predicate);
         if (list == null || list.Count == 0)
         {
@@ -299,11 +370,12 @@ public class TaktMaterialPlantService : TaktServiceBase, ITaktMaterialPlantServi
     {
         var exp = Expressionable.Create<TaktMaterialPlant>();
 
-        if (!string.IsNullOrEmpty(queryDto?.KeyWords))
+        if (!string.IsNullOrWhiteSpace(queryDto?.KeyWords))
         {
-            var keywords = queryDto.KeyWords;
+            var keywords = queryDto.KeyWords!.Trim();
             exp = exp.And(x =>
-                (x.PlantCode != null && x.PlantCode.Contains(keywords))
+                (x.CultureCode != null && x.CultureCode.Contains(keywords))
+                || (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.MaterialCode != null && x.MaterialCode.Contains(keywords))
                 || (x.MaterialDescription != null && x.MaterialDescription.Contains(keywords))
                 || (x.MaterialSpecification != null && x.MaterialSpecification.Contains(keywords))
@@ -314,266 +386,275 @@ public class TaktMaterialPlantService : TaktServiceBase, ITaktMaterialPlantServi
                 || (x.BaseUnit != null && x.BaseUnit.Contains(keywords))
                 || (x.PurchaseGroup != null && x.PurchaseGroup.Contains(keywords))
                 || (x.PurchaseType != null && x.PurchaseType.Contains(keywords))
-                || SqlFunc.ToString(x.SpecialProcurement).Contains(keywords)
-                || SqlFunc.ToString(x.IsBulk).Contains(keywords)
-                || SqlFunc.ToString(x.MinOrderQuantity).Contains(keywords)
-                || SqlFunc.ToString(x.RoundingValue).Contains(keywords)
-                || SqlFunc.ToString(x.PlannedDeliveryTimeDays).Contains(keywords)
-                || SqlFunc.ToString(x.InHouseProductionDays).Contains(keywords)
                 || (x.Manufacturer != null && x.Manufacturer.Contains(keywords))
                 || (x.ManufacturerMaterialCode != null && x.ManufacturerMaterialCode.Contains(keywords))
                 || (x.CurrencyCode != null && x.CurrencyCode.Contains(keywords))
                 || (x.PriceControl != null && x.PriceControl.Contains(keywords))
-                || SqlFunc.ToString(x.PriceUnit).Contains(keywords)
                 || (x.Valuation != null && x.Valuation.Contains(keywords))
-                || SqlFunc.ToString(x.MovingPrice).Contains(keywords)
                 || (x.DifferenceCode != null && x.DifferenceCode.Contains(keywords))
                 || (x.ProfitCenter != null && x.ProfitCenter.Contains(keywords))
-                || SqlFunc.ToString(x.CurrentStock).Contains(keywords)
-                || (x.ProductionLocation != null && x.ProductionLocation.Contains(keywords))
-                || (x.PurchasingLocation != null && x.PurchasingLocation.Contains(keywords))
-                || (x.StorageLocation != null && x.StorageLocation.Contains(keywords))
-                || SqlFunc.ToString(x.RequiresInspection).Contains(keywords)
-                || SqlFunc.ToString(x.IsBatch).Contains(keywords)
+                || (x.ProductionWarehouseCode != null && x.ProductionWarehouseCode.Contains(keywords))
+                || (x.PurchasingWarehouseCode != null && x.PurchasingWarehouseCode.Contains(keywords))
+                || (x.BinLocation != null && x.BinLocation.Contains(keywords))
                 || (x.DiscontinuedStatus != null && x.DiscontinuedStatus.Contains(keywords))
-                || SqlFunc.ToString(x.MaterialStatus).Contains(keywords)
-                || (x.CultureCode != null && x.CultureCode.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
-                || SqlFunc.ToString(x.CreatedAt).Contains(keywords)
             );
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PlantCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.CultureCode))
         {
-            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(queryDto.PlantCode));
+            var cultureCode = queryDto.CultureCode;
+            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(cultureCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MaterialCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlantCode))
         {
-            exp = exp.And(x => x.MaterialCode != null && x.MaterialCode.Contains(queryDto.MaterialCode));
+            var plantCode = queryDto.PlantCode;
+            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MaterialDescription))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialCode))
         {
-            exp = exp.And(x => x.MaterialDescription != null && x.MaterialDescription.Contains(queryDto.MaterialDescription));
+            var materialCode = queryDto.MaterialCode;
+            exp = exp.And(x => x.MaterialCode != null && x.MaterialCode.Contains(materialCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MaterialSpecification))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialDescription))
         {
-            exp = exp.And(x => x.MaterialSpecification != null && x.MaterialSpecification.Contains(queryDto.MaterialSpecification));
+            var materialDescription = queryDto.MaterialDescription;
+            exp = exp.And(x => x.MaterialDescription != null && x.MaterialDescription.Contains(materialDescription));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.IndustrySector))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialSpecification))
         {
-            exp = exp.And(x => x.IndustrySector != null && x.IndustrySector.Contains(queryDto.IndustrySector));
+            var materialSpecification = queryDto.MaterialSpecification;
+            exp = exp.And(x => x.MaterialSpecification != null && x.MaterialSpecification.Contains(materialSpecification));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MaterialHierarchy))
+        if (!string.IsNullOrWhiteSpace(queryDto?.IndustrySector))
         {
-            exp = exp.And(x => x.MaterialHierarchy != null && x.MaterialHierarchy.Contains(queryDto.MaterialHierarchy));
+            var industrySector = queryDto.IndustrySector;
+            exp = exp.And(x => x.IndustrySector != null && x.IndustrySector.Contains(industrySector));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MaterialGroup))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialHierarchy))
         {
-            exp = exp.And(x => x.MaterialGroup != null && x.MaterialGroup.Contains(queryDto.MaterialGroup));
+            var materialHierarchy = queryDto.MaterialHierarchy;
+            exp = exp.And(x => x.MaterialHierarchy != null && x.MaterialHierarchy.Contains(materialHierarchy));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MaterialType))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialGroup))
         {
-            exp = exp.And(x => x.MaterialType != null && x.MaterialType.Contains(queryDto.MaterialType));
+            var materialGroup = queryDto.MaterialGroup;
+            exp = exp.And(x => x.MaterialGroup != null && x.MaterialGroup.Contains(materialGroup));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.BaseUnit))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialType))
         {
-            exp = exp.And(x => x.BaseUnit != null && x.BaseUnit.Contains(queryDto.BaseUnit));
+            var materialType = queryDto.MaterialType;
+            exp = exp.And(x => x.MaterialType != null && x.MaterialType.Contains(materialType));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PurchaseGroup))
+        if (!string.IsNullOrWhiteSpace(queryDto?.BaseUnit))
         {
-            exp = exp.And(x => x.PurchaseGroup != null && x.PurchaseGroup.Contains(queryDto.PurchaseGroup));
+            var baseUnit = queryDto.BaseUnit;
+            exp = exp.And(x => x.BaseUnit != null && x.BaseUnit.Contains(baseUnit));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PurchaseType))
+        if (!string.IsNullOrWhiteSpace(queryDto?.PurchaseGroup))
         {
-            exp = exp.And(x => x.PurchaseType != null && x.PurchaseType.Contains(queryDto.PurchaseType));
+            var purchaseGroup = queryDto.PurchaseGroup;
+            exp = exp.And(x => x.PurchaseGroup != null && x.PurchaseGroup.Contains(purchaseGroup));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.PurchaseType))
+        {
+            var purchaseType = queryDto.PurchaseType;
+            exp = exp.And(x => x.PurchaseType != null && x.PurchaseType.Contains(purchaseType));
         }
 
         if (queryDto?.SpecialProcurement.HasValue == true)
         {
-            exp = exp.And(x => x.SpecialProcurement == queryDto.SpecialProcurement);
+            var specialProcurement = queryDto.SpecialProcurement.Value;
+            exp = exp.And(x => x.SpecialProcurement == specialProcurement);
         }
 
         if (queryDto?.IsBulk.HasValue == true)
         {
-            exp = exp.And(x => x.IsBulk == queryDto.IsBulk);
+            var isBulk = queryDto.IsBulk.Value;
+            exp = exp.And(x => x.IsBulk == isBulk);
         }
 
         if (queryDto?.MinOrderQuantity.HasValue == true)
         {
-            exp = exp.And(x => x.MinOrderQuantity == queryDto.MinOrderQuantity);
+            var minOrderQuantity = queryDto.MinOrderQuantity.Value;
+            exp = exp.And(x => x.MinOrderQuantity == minOrderQuantity);
         }
 
         if (queryDto?.RoundingValue.HasValue == true)
         {
-            exp = exp.And(x => x.RoundingValue == queryDto.RoundingValue);
+            var roundingValue = queryDto.RoundingValue.Value;
+            exp = exp.And(x => x.RoundingValue == roundingValue);
         }
 
         if (queryDto?.PlannedDeliveryTimeDays.HasValue == true)
         {
-            exp = exp.And(x => x.PlannedDeliveryTimeDays == queryDto.PlannedDeliveryTimeDays);
+            var plannedDeliveryTimeDays = queryDto.PlannedDeliveryTimeDays.Value;
+            exp = exp.And(x => x.PlannedDeliveryTimeDays == plannedDeliveryTimeDays);
         }
 
         if (queryDto?.InHouseProductionDays.HasValue == true)
         {
-            exp = exp.And(x => x.InHouseProductionDays == queryDto.InHouseProductionDays);
+            var inHouseProductionDays = queryDto.InHouseProductionDays.Value;
+            exp = exp.And(x => x.InHouseProductionDays == inHouseProductionDays);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.Manufacturer))
+        if (!string.IsNullOrWhiteSpace(queryDto?.Manufacturer))
         {
-            exp = exp.And(x => x.Manufacturer != null && x.Manufacturer.Contains(queryDto.Manufacturer));
+            var manufacturer = queryDto.Manufacturer;
+            exp = exp.And(x => x.Manufacturer != null && x.Manufacturer.Contains(manufacturer));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.ManufacturerMaterialCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ManufacturerMaterialCode))
         {
-            exp = exp.And(x => x.ManufacturerMaterialCode != null && x.ManufacturerMaterialCode.Contains(queryDto.ManufacturerMaterialCode));
+            var manufacturerMaterialCode = queryDto.ManufacturerMaterialCode;
+            exp = exp.And(x => x.ManufacturerMaterialCode != null && x.ManufacturerMaterialCode.Contains(manufacturerMaterialCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.CurrencyCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.CurrencyCode))
         {
-            exp = exp.And(x => x.CurrencyCode != null && x.CurrencyCode.Contains(queryDto.CurrencyCode));
+            var currencyCode = queryDto.CurrencyCode;
+            exp = exp.And(x => x.CurrencyCode != null && x.CurrencyCode.Contains(currencyCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PriceControl))
+        if (!string.IsNullOrWhiteSpace(queryDto?.PriceControl))
         {
-            exp = exp.And(x => x.PriceControl != null && x.PriceControl.Contains(queryDto.PriceControl));
+            var priceControl = queryDto.PriceControl;
+            exp = exp.And(x => x.PriceControl != null && x.PriceControl.Contains(priceControl));
         }
 
         if (queryDto?.PriceUnit.HasValue == true)
         {
-            exp = exp.And(x => x.PriceUnit == queryDto.PriceUnit);
+            var priceUnit = queryDto.PriceUnit.Value;
+            exp = exp.And(x => x.PriceUnit == priceUnit);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.Valuation))
+        if (!string.IsNullOrWhiteSpace(queryDto?.Valuation))
         {
-            exp = exp.And(x => x.Valuation != null && x.Valuation.Contains(queryDto.Valuation));
+            var valuation = queryDto.Valuation;
+            exp = exp.And(x => x.Valuation != null && x.Valuation.Contains(valuation));
         }
 
         if (queryDto?.MovingPrice.HasValue == true)
         {
-            exp = exp.And(x => x.MovingPrice == queryDto.MovingPrice);
+            var movingPrice = queryDto.MovingPrice.Value;
+            exp = exp.And(x => x.MovingPrice == movingPrice);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.DifferenceCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.DifferenceCode))
         {
-            exp = exp.And(x => x.DifferenceCode != null && x.DifferenceCode.Contains(queryDto.DifferenceCode));
+            var differenceCode = queryDto.DifferenceCode;
+            exp = exp.And(x => x.DifferenceCode != null && x.DifferenceCode.Contains(differenceCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.ProfitCenter))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ProfitCenter))
         {
-            exp = exp.And(x => x.ProfitCenter != null && x.ProfitCenter.Contains(queryDto.ProfitCenter));
+            var profitCenter = queryDto.ProfitCenter;
+            exp = exp.And(x => x.ProfitCenter != null && x.ProfitCenter.Contains(profitCenter));
         }
 
         if (queryDto?.CurrentStock.HasValue == true)
         {
-            exp = exp.And(x => x.CurrentStock == queryDto.CurrentStock);
+            var currentStock = queryDto.CurrentStock.Value;
+            exp = exp.And(x => x.CurrentStock == currentStock);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.ProductionLocation))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ProductionWarehouseCode))
         {
-            exp = exp.And(x => x.ProductionLocation != null && x.ProductionLocation.Contains(queryDto.ProductionLocation));
+            var productionWarehouseCode = queryDto.ProductionWarehouseCode;
+            exp = exp.And(x => x.ProductionWarehouseCode != null && x.ProductionWarehouseCode.Contains(productionWarehouseCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PurchasingLocation))
+        if (!string.IsNullOrWhiteSpace(queryDto?.PurchasingWarehouseCode))
         {
-            exp = exp.And(x => x.PurchasingLocation != null && x.PurchasingLocation.Contains(queryDto.PurchasingLocation));
+            var purchasingWarehouseCode = queryDto.PurchasingWarehouseCode;
+            exp = exp.And(x => x.PurchasingWarehouseCode != null && x.PurchasingWarehouseCode.Contains(purchasingWarehouseCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.StorageLocation))
+        if (!string.IsNullOrWhiteSpace(queryDto?.BinLocation))
         {
-            exp = exp.And(x => x.StorageLocation != null && x.StorageLocation.Contains(queryDto.StorageLocation));
+            var binLocation = queryDto.BinLocation;
+            exp = exp.And(x => x.BinLocation != null && x.BinLocation.Contains(binLocation));
         }
 
         if (queryDto?.RequiresInspection.HasValue == true)
         {
-            exp = exp.And(x => x.RequiresInspection == queryDto.RequiresInspection);
+            var requiresInspection = queryDto.RequiresInspection.Value;
+            exp = exp.And(x => x.RequiresInspection == requiresInspection);
         }
 
         if (queryDto?.IsBatch.HasValue == true)
         {
-            exp = exp.And(x => x.IsBatch == queryDto.IsBatch);
+            var isBatch = queryDto.IsBatch.Value;
+            exp = exp.And(x => x.IsBatch == isBatch);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.DiscontinuedStatus))
+        if (!string.IsNullOrWhiteSpace(queryDto?.DiscontinuedStatus))
         {
-            exp = exp.And(x => x.DiscontinuedStatus != null && x.DiscontinuedStatus.Contains(queryDto.DiscontinuedStatus));
+            var discontinuedStatus = queryDto.DiscontinuedStatus;
+            exp = exp.And(x => x.DiscontinuedStatus != null && x.DiscontinuedStatus.Contains(discontinuedStatus));
         }
 
         if (queryDto?.MaterialStatus.HasValue == true)
         {
-            exp = exp.And(x => x.MaterialStatus == queryDto.MaterialStatus);
+            var materialStatus = queryDto.MaterialStatus.Value;
+            exp = exp.And(x => x.MaterialStatus == materialStatus);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.CultureCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ExtField))
         {
-            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(queryDto.CultureCode));
+            var extField = queryDto.ExtField;
+            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(extField));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.ExtField))
+        if (!string.IsNullOrWhiteSpace(queryDto?.Remark))
         {
-            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(queryDto.ExtField));
+            var remark = queryDto.Remark;
+            exp = exp.And(x => x.Remark != null && x.Remark.Contains(remark));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.Remark))
+        if (queryDto?.CreatedAtStart.HasValue == true)
         {
-            exp = exp.And(x => x.Remark != null && x.Remark.Contains(queryDto.Remark));
+            var createdAtStart = queryDto.CreatedAtStart.Value;
+            exp = exp.And(x => x.CreatedAt >= createdAtStart);
         }
 
-        var rangeStart = queryDto?.CreatedAtStart;
-        var rangeEnd = queryDto?.CreatedAtEnd;
-        if (!rangeStart.HasValue && !rangeEnd.HasValue && !HasFiltersBesidesDefaultListScope(queryDto))
+        if (queryDto?.CreatedAtEnd.HasValue == true)
         {
-            var monthBounds = GetCurrentMonthRangeBounds();
-            rangeStart = monthBounds.Start;
-            rangeEnd = monthBounds.End;
-        }
-
-        if (rangeStart.HasValue)
-        {
-            exp = exp.And(x => x.CreatedAt >= rangeStart.Value);
-        }
-
-        if (rangeEnd.HasValue)
-        {
-            exp = exp.And(x => x.CreatedAt <= rangeEnd.Value);
+            var createdAtEnd = queryDto.CreatedAtEnd.Value;
+            exp = exp.And(x => x.CreatedAt <= createdAtEnd);
         }
 
         return exp.ToExpression();
     }
 
     /// <summary>
-    /// 当前自然月起止（含月末最后一刻），用于列表无参默认过滤、避免全表扫描
-    /// </summary>
-    /// <returns>起、止</returns>
-    private static (DateTime Start, DateTime End) GetCurrentMonthRangeBounds()
-    {
-        var today = DateTime.Today;
-        var start = new DateTime(today.Year, today.Month, 1);
-        var end = start.AddMonths(1).AddTicks(-1);
-        return (start, end);
-    }
-    /// <summary>
-    /// 是否存在除默认当前月/当前期间外的查询条件（有参则不强制默认范围）
+    /// 是否存在任一业务查询条件（KeyWords / 字段 / 日期范围）；无参时列表与导出返回空，避免全表扫描
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
-    /// <returns>有其它条件为 true</returns>
-    private static bool HasFiltersBesidesDefaultListScope(TaktMaterialPlantQueryDto? queryDto)
+    /// <returns>有条件为 true</returns>
+    private static bool HasAnyListQueryFilter(TaktMaterialPlantQueryDto? queryDto)
     {
         if (queryDto == null)
         {
             return false;
         }
         if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.CultureCode))
         {
             return true;
         }
@@ -685,15 +766,15 @@ public class TaktMaterialPlantService : TaktServiceBase, ITaktMaterialPlantServi
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.ProductionLocation))
+        if (!string.IsNullOrWhiteSpace(queryDto.ProductionWarehouseCode))
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.PurchasingLocation))
+        if (!string.IsNullOrWhiteSpace(queryDto.PurchasingWarehouseCode))
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.StorageLocation))
+        if (!string.IsNullOrWhiteSpace(queryDto.BinLocation))
         {
             return true;
         }
@@ -718,6 +799,10 @@ public class TaktMaterialPlantService : TaktServiceBase, ITaktMaterialPlantServi
             return true;
         }
         if (!string.IsNullOrWhiteSpace(queryDto.Remark))
+        {
+            return true;
+        }
+        if (queryDto.CreatedAtStart.HasValue || queryDto.CreatedAtEnd.HasValue)
         {
             return true;
         }

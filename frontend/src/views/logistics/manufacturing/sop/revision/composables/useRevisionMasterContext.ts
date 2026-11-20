@@ -7,10 +7,10 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { SopRevision } from '@/types/logistics/manufacturing/sop/revision.types'
+import type { SopDocRevision } from '@/types/logistics/manufacturing/sop/revision.types'
 
 /** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
-export type SopRevisionRowRecord = SopRevision | Record<string, unknown>
+export type SopRevisionRowRecord = SopDocRevision | Record<string, unknown>
 
 /** 主表选中行上下文 */
 export interface SopRevisionMasterContext {

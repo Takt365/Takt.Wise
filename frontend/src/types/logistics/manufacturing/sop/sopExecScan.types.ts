@@ -24,19 +24,19 @@ import type {
  */
 export interface SopExecScan extends CompanyDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
   /**
    * 执行追溯 ID（序列化为 string 以避免 Javascript 精度问题）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 工步执行明细 ID（序列化为 string 以避免 Javascript 精度问题）
@@ -46,7 +46,7 @@ export interface SopExecScan extends CompanyDtoBase {
   /**
    * 工步 ID（序列化为 string 以避免 Javascript 精度问题）
    */
-  stepId?: string;
+  sopDocStepId?: string;
 
   /**
    * 扫描条码
@@ -99,7 +99,7 @@ export interface SopExecScanExport {
   /**
    * 执行追溯 ID（序列化为 string 以避免 Javascript 精度问题）
    */
-  execId: string;
+  sopExecHeaderId: string;
 
   /**
    * 工步执行明细 ID（序列化为 string 以避免 Javascript 精度问题）
@@ -109,7 +109,7 @@ export interface SopExecScanExport {
   /**
    * 工步 ID（序列化为 string 以避免 Javascript 精度问题）
    */
-  stepId: string;
+  sopDocStepId: string;
 
   /**
    * 扫描条码

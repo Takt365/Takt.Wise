@@ -89,13 +89,13 @@ public class TaktBomMaterialUsagesController : TaktControllerBase
     [HttpGet("common-material/component-options")]
     public async Task<IActionResult> GetBomCommonMaterialComponentOptionsAsync(
         [FromQuery] string? plantCode = null,
-        [FromQuery] string? costingPeriod = null,
+        [FromQuery] string? periodCode = null,
         [FromQuery] string? keyword = null)
     {
         try
         {
             var result = await _bomMaterialUsageService.GetBomMaterialUsageComponentOptionsAsync(
-                plantCode, costingPeriod, keyword);
+                plantCode, periodCode, keyword);
             return Success(result, "查询成功");
         }
         catch (Exception ex)
@@ -115,13 +115,13 @@ public class TaktBomMaterialUsagesController : TaktControllerBase
     [HttpGet("dedicated-material/component-options")]
     public async Task<IActionResult> GetBomDedicatedMaterialComponentOptionsAsync(
         [FromQuery] string? plantCode = null,
-        [FromQuery] string? costingPeriod = null,
+        [FromQuery] string? periodCode = null,
         [FromQuery] string? keyword = null)
     {
         try
         {
             var result = await _bomMaterialUsageService.GetBomMaterialUsageComponentOptionsAsync(
-                plantCode, costingPeriod, keyword);
+                plantCode, periodCode, keyword);
             return Success(result, "查询成功");
         }
         catch (Exception ex)

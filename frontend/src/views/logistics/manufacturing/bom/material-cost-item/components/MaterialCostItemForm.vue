@@ -65,7 +65,7 @@
                   show-count
                   :maxlength="4"
                   allow-clear
-                  :disabled="!!formData?.bomMaterialCostItemId"
+                  :disabled="!!formData?.bomMaterialCostLineId"
                 />
               </a-form-item>
             </a-col>
@@ -78,7 +78,7 @@
                   v-model:value="formState.productCode"
                   api-url="TaktMaterialPlants/options"
                   :placeholder="pi.ph('productCode')"
-                  :disabled="!!formData?.bomMaterialCostItemId"
+                  :disabled="!!formData?.bomMaterialCostLineId"
                 />
               </a-form-item>
             </a-col>
@@ -93,7 +93,7 @@
                   :min="1"
                   :step="10"
                   style="width: 100%"
-                  :disabled="!!formData?.bomMaterialCostItemId"
+                  :disabled="!!formData?.bomMaterialCostLineId"
                 />
               </a-form-item>
             </a-col>
@@ -118,7 +118,7 @@
                   v-model:value="formState.componentCode"
                   api-url="TaktMaterialPlants/options"
                   :placeholder="pi.ph('componentCode')"
-                  :disabled="!!formData?.bomMaterialCostItemId"
+                  :disabled="!!formData?.bomMaterialCostLineId"
                 />
               </a-form-item>
             </a-col>
@@ -221,7 +221,7 @@
                   v-model:value="formState.profitCenterCode"
                   api-url="TaktProfitCenters/options"
                   :placeholder="pi.ph('profitCenterCode')"
-                  :disabled="!!formData?.bomMaterialCostItemId"
+                  :disabled="!!formData?.bomMaterialCostLineId"
                 />
               </a-form-item>
             </a-col>
@@ -258,7 +258,7 @@
                   v-model:value="formState.movingPriceCurrencyCode"
                   dict-type="accounting_financial_currency_code"
                   :placeholder="pi.ph('movingPriceCurrencyCode')"
-                  :disabled="!!formData?.bomMaterialCostItemId"
+                  :disabled="!!formData?.bomMaterialCostLineId"
                 />
               </a-form-item>
             </a-col>
@@ -278,18 +278,6 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('purchaseGroup')"
-                name="purchaseGroup"
-              >
-                <TaktSelect
-                  v-model:value="formState.purchaseGroup"
-                  api-url="TaktPurchaseGroups/options"
-                  :placeholder="pi.ph('purchaseGroup')"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('supplierCode')"
                 name="supplierCode"
               >
@@ -297,7 +285,19 @@
                   v-model:value="formState.supplierCode"
                   api-url="TaktSuppliers/options"
                   :placeholder="pi.ph('supplierCode')"
-                  :disabled="!!formData?.bomMaterialCostItemId"
+                  :disabled="!!formData?.bomMaterialCostLineId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('purchaseGroup')"
+                name="purchaseGroup"
+              >
+                <TaktSelect
+                  v-model:value="formState.purchaseGroup"
+                  api-url="TaktPurchaseGroups/options"
+                  :placeholder="pi.ph('purchaseGroup')"
                 />
               </a-form-item>
             </a-col>
@@ -344,7 +344,21 @@
                   v-model:value="formState.purchaseCurrencyCode"
                   dict-type="accounting_financial_currency_code"
                   :placeholder="pi.ph('purchaseCurrencyCode')"
-                  :disabled="!!formData?.bomMaterialCostItemId"
+                  :disabled="!!formData?.bomMaterialCostLineId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('periodCode')"
+                name="periodCode"
+              >
+                <a-input
+                  v-model:value="formState.periodCode"
+                  :placeholder="pi.ph('periodCode')"
+                  show-count
+                  :maxlength="7"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -468,13 +482,13 @@
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useBomMaterialCostItemI18n } from '../composables/useMaterialCostItemI18n'
+import { useBomMaterialCostLineI18n } from '../composables/useMaterialCostItemI18n'
 
 /** 实体字段 i18n */
-const pi = useBomMaterialCostItemI18n()
-import type { BomMaterialCostItemCreate } from '@/types/logistics/manufacturing/bom/materialCostItem.types'
+const pi = useBomMaterialCostLineI18n()
+import type { BomMaterialCostLineCreate } from '@/types/logistics/manufacturing/bom/materialCostItem.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -509,7 +523,7 @@ const activeTab = ref('tab-0')
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<BomMaterialCostItemCreate & { bomMaterialCostItemId?: string }> | null
+  formData?: Partial<BomMaterialCostLineCreate & { bomMaterialCostLineId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -523,7 +537,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   lineNumber: 10,
   movingPriceCurrencyCode: "CNY",
@@ -536,18 +550,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 bomMaterialCostItemId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 bomMaterialCostLineId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.bomMaterialCostItemId) {
+    if (val?.bomMaterialCostLineId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -567,11 +581,19 @@ watch(
   { immediate: true }
 )
 
+watch(
+  () => formState.costingDate,
+  (value) => {
+    const text = value != null ? String(value) : ''
+    formState.periodCode = text.length >= 7 ? text.slice(0, 7) : ''
+  },
+)
+
 /** 公司/租户切换时，新增态表单同步隔离字段 */
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
   () => {
-    if (!props.formData?.bomMaterialCostItemId) {
+    if (!props.formData?.bomMaterialCostLineId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -773,6 +795,10 @@ async function validate() {
 /** 映射为 Create/Update DTO */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
+  const costingDateText = payload.costingDate != null ? String(payload.costingDate) : ''
+  if (costingDateText.length >= 7) {
+    payload.periodCode = costingDateText.slice(0, 7)
+  }
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
     payload.lineNumber = typeof rawlineNumber === 'number' ? rawlineNumber : Number(rawlineNumber)
@@ -808,7 +834,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.bomMaterialCostItemId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.bomMaterialCostLineId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

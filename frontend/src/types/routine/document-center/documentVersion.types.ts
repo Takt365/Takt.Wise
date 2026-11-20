@@ -29,9 +29,9 @@ export interface DocumentVersion extends CompanyDtoBase {
   documentVersionId: string;
 
   /**
-   * 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+   * 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
    */
-  documentId: string;
+  documentHeaderId: string;
 
   /**
    * 文档 名称（填充字段）
@@ -84,9 +84,9 @@ export interface DocumentVersion extends CompanyDtoBase {
   isObsolete: number;
 
   /**
-   * 文档（主表） （主表：TaktDocument）
+   * 文档（主表） （主表：TaktDocumentHeader）
    */
-  document?: Document;
+  document?: DocumentHeader;
 
 }
 
@@ -109,7 +109,7 @@ export interface DocumentVersionQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -119,9 +119,9 @@ export interface DocumentVersionQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+   * 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
    */
-  documentId?: string;
+  documentHeaderId?: string;
 
   /**
    * 行号（固定步长=10）
@@ -208,7 +208,7 @@ export interface DocumentVersionCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -218,9 +218,9 @@ export interface DocumentVersionCreate {
   plantCode: string;
 
   /**
-   * 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+   * 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
    */
-  documentId: string;
+  documentHeaderId: string;
 
   /**
    * 行号（固定步长=10）
@@ -326,7 +326,7 @@ export interface DocumentVersionTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -336,9 +336,9 @@ export interface DocumentVersionTemplate {
   plantCode?: string;
 
   /**
-   * 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+   * 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
    */
-  documentId?: string;
+  documentHeaderId?: string;
 
   /**
    * 行号（固定步长=10）
@@ -410,7 +410,7 @@ export interface DocumentVersionImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -420,9 +420,9 @@ export interface DocumentVersionImport {
   plantCode?: string;
 
   /**
-   * 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+   * 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
    */
-  documentId?: string;
+  documentHeaderId?: string;
 
   /**
    * 行号（固定步长=10）
@@ -499,14 +499,14 @@ export interface DocumentVersionExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
   /**
-   * 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+   * 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
    */
-  documentId: string;
+  documentHeaderId: string;
 
   /**
    * 行号（固定步长=10）

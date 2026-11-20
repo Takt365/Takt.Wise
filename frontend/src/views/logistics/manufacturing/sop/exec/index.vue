@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/exec -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：SOP 工位执行追溯实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：SOP 工位执行追溯实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -20,10 +20,10 @@
       :master-loading="loading"
       :master-row-key="getSopExecId"
       :master-row-selection="rowSelection"
-      master-id-column-key="sopExecId"
+      master-id-column-key="sopExecHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -99,7 +99,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -112,7 +112,7 @@
       @cancel="handleFormCancel"
     >
       <SopExecForm
-        :key="formData?.sopExecId ?? 'create'"
+        :key="formData?.sopExecHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -181,12 +181,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('routingItemId')">
-      <a-form-item :label="pi.queryLabel('routingItemId')">
+      <div v-show="isFieldVisible('routingLineId')">
+      <a-form-item :label="pi.queryLabel('routingLineId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.routingItemId"
-          api-url="TaktRoutingItems/options"
-          :placeholder="pi.queryPh('routingItemId', 'select')"
+          v-model:value="advancedQueryForm.routingLineId"
+          api-url="TaktRoutingLines/options"
+          :placeholder="pi.queryPh('routingLineId', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -211,32 +211,32 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('employeeId')">
-      <a-form-item :label="pi.queryLabel('employeeId')">
+      <div v-show="isFieldVisible('employeeHeaderId')">
+      <a-form-item :label="pi.queryLabel('employeeHeaderId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.employeeId"
-          api-url="TaktEmployees/options"
-          :placeholder="pi.queryPh('employeeId', 'select')"
+          v-model:value="advancedQueryForm.employeeHeaderId"
+          api-url="TaktEmployeeHeaders/options"
+          :placeholder="pi.queryPh('employeeHeaderId', 'select')"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('sopId')">
-      <a-form-item :label="pi.queryLabel('sopId')">
+      <div v-show="isFieldVisible('sopDocHeaderId')">
+      <a-form-item :label="pi.queryLabel('sopDocHeaderId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.sopId"
-          api-url="TaktSopDocs/options"
-          :placeholder="pi.queryPh('sopId', 'select')"
+          v-model:value="advancedQueryForm.sopDocHeaderId"
+          api-url="TaktSopDocHeaders/options"
+          :placeholder="pi.queryPh('sopDocHeaderId', 'select')"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('revisionId')">
-      <a-form-item :label="pi.queryLabel('revisionId')">
+      <div v-show="isFieldVisible('sopDocRevisionId')">
+      <a-form-item :label="pi.queryLabel('sopDocRevisionId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.revisionId"
-          api-url="TaktSopRevisions/options"
-          :placeholder="pi.queryPh('revisionId', 'select')"
+          v-model:value="advancedQueryForm.sopDocRevisionId"
+          api-url="TaktSopDocRevisions/options"
+          :placeholder="pi.queryPh('sopDocRevisionId', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -314,12 +314,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('currentStepId')">
-      <a-form-item :label="pi.queryLabel('currentStepId')">
+      <div v-show="isFieldVisible('currentSopDocStepId')">
+      <a-form-item :label="pi.queryLabel('currentSopDocStepId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.currentStepId"
-          api-url="TaktSopSteps/options"
-          :placeholder="pi.queryPh('currentStepId', 'select')"
+          v-model:value="advancedQueryForm.currentSopDocStepId"
+          api-url="TaktSopDocSteps/options"
+          :placeholder="pi.queryPh('currentSopDocStepId', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -416,7 +416,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'sopExecId'"
+      :id-column-key="'sopExecHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -428,7 +428,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 工位执行追溯实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * SOP 工位执行追溯实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/sop/exec
  */
 import { message, Modal } from 'ant-design-vue'
@@ -440,9 +440,9 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import SopExecForm from './components/ExecForm.vue'
 import SopExecStepPanel from './components/ExecStepPanel.vue'
 import { provideSopExecMasterContext, type SopExecRowRecord } from './composables/useExecMasterContext'
-import { getSopExecList, getSopExecById, createSopExec, updateSopExec, deleteSopExecById, deleteSopExecBatch, getSopExecTemplate, importSopExec, exportSopExec, updateSopExecStatus } from '@/api/logistics/manufacturing/sop/exec.api'
-import type { SopExec, SopExecQuery } from '@/types/logistics/manufacturing/sop/exec.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { getSopExecList, getSopExecById, createSopExecHeader, updateSopExecHeader, deleteSopExecById, deleteSopExecBatch, getSopExecTemplate, importSopExecHeader, exportSopExecHeader, updateSopExecStatus } from '@/api/logistics/manufacturing/sop/execHeader.api'
+import type { SopExecHeader, SopExecQuery } from '@/types/logistics/manufacturing/sop/execHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -462,7 +462,7 @@ const pi = useSopExecI18n()
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSopExec')
+const excelNames = taktExcelEntityNames('TaktSopExecHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -473,7 +473,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<SopExec[]>([])
+const dataSource = ref<SopExecHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -492,7 +492,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<SopExec> | null>(null)
+const formData = ref<Partial<SopExecHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -559,14 +559,14 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'sopExecId'
+const entityIdName = 'sopExecHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
 const { selecmedMasterRow } = provideSopExecMasterContext()
 const sopExecStepPanelRef = ref<InstanceType<typeof SopExecStepPanel> | null>(null)
@@ -610,7 +610,7 @@ function buildListQuery(overrides?: Partial<SopExecQuery>): SopExecQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -646,7 +646,7 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadSopExecDetail(record: SopExecRowRecord): Promise<SopExec | null> {
+async function loadSopExecDetail(record: SopExecRowRecord): Promise<SopExecHeader | null> {
   const id = getSopExecId(record)
   if (!id) {
     return null
@@ -655,7 +655,7 @@ async function loadSopExecDetail(record: SopExecRowRecord): Promise<SopExec | nu
     const detail = await getSopExecById(id)
     const index = dataSource.value.findIndex((row) => getSopExecId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SopExec
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SopExecHeader
     }
     return detail
   } catch (error: any) {
@@ -668,13 +668,13 @@ async function loadSopExecDetail(record: SopExecRowRecord): Promise<SopExec | nu
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'sopExecId',
-    key: 'sopExecId',
+    dataIndex: 'sopExecHeaderId',
+    key: 'sopExecHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSopExecField(record, 'sopExecId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopExecField(record, 'sopExecHeaderId') ?? ''
   },
   {
     title: pi.label('productionOrderId'),
@@ -713,13 +713,13 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopExecField(record, 'materialCode') ?? ''
   },
   {
-    title: pi.label('routingItemId'),
-    dataIndex: 'routingItemId',
-    key: 'routingItemId',
+    title: pi.label('routingLineId'),
+    dataIndex: 'routingLineId',
+    key: 'routingLineId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopExecField(record, 'routingItemId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopExecField(record, 'routingLineId') ?? ''
   },
   {
     title: pi.label('processSegmentType'),
@@ -739,31 +739,31 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopExecField(record, 'workstationId') ?? ''
   },
   {
-    title: pi.label('employeeId'),
-    dataIndex: 'employeeId',
-    key: 'employeeId',
+    title: pi.label('employeeHeaderId'),
+    dataIndex: 'employeeHeaderId',
+    key: 'employeeHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopExecField(record, 'employeeId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopExecField(record, 'employeeHeaderId') ?? ''
   },
   {
-    title: pi.label('sopId'),
-    dataIndex: 'sopId',
-    key: 'sopId',
+    title: pi.label('sopDocHeaderId'),
+    dataIndex: 'sopDocHeaderId',
+    key: 'sopDocHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopExecField(record, 'sopId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopExecField(record, 'sopDocHeaderId') ?? ''
   },
   {
-    title: pi.label('revisionId'),
-    dataIndex: 'revisionId',
-    key: 'revisionId',
+    title: pi.label('sopDocRevisionId'),
+    dataIndex: 'sopDocRevisionId',
+    key: 'sopDocRevisionId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopExecField(record, 'revisionId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopExecField(record, 'sopDocRevisionId') ?? ''
   },
   {
     title: pi.label('revision'),
@@ -809,13 +809,13 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: pi.label('currentStepId'),
-    dataIndex: 'currentStepId',
-    key: 'currentStepId',
+    title: pi.label('currentSopDocStepId'),
+    dataIndex: 'currentSopDocStepId',
+    key: 'currentSopDocStepId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopExecField(record, 'currentStepId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopExecField(record, 'currentSopDocStepId') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -906,7 +906,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[SopExec] 加载数据失败', { error })
+    logger.error('[SopExecHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -934,12 +934,12 @@ function handleReset() {
   workOrderCode: '',
   serialNumber: '',
   materialCode: '',
-  routingItemId: '',
+  routingLineId: '',
   processSegmentType: undefined as number | undefined,
   workstationId: '',
-  employeeId: '',
-  sopId: '',
-  revisionId: '',
+  employeeHeaderId: '',
+  sopDocHeaderId: '',
+  sopDocRevisionId: '',
   revision: '',
   startedAtStart: '',
   startedAtEnd: '',
@@ -947,7 +947,7 @@ function handleReset() {
   endedAtEnd: '',
   selfCheckResult: undefined as number | undefined,
   execStatus: undefined as number | undefined,
-  currentStepId: '',
+  currentSopDocStepId: '',
   createdAtStart: '',
   createdAtEnd: '',
   extField: '',
@@ -999,10 +999,10 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateSopExec(id, payload as any)
+      await updateSopExecHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createSopExec(payload as any)
+      await createSopExecHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1036,7 +1036,7 @@ async function handleDownloadTemplate(sheetName?: string, fileName?: string): Pr
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importSopExec(file, sheetName)
+  const raw = await importSopExecHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1063,7 +1063,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportSopExec(
+    const exportMeta = await exportSopExecHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1088,7 +1088,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[SopExec] 导出失败', { error })
+    logger.error('[SopExecHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
@@ -1155,12 +1155,12 @@ function handleAdvancedQueryReset() {
   workOrderCode: '',
   serialNumber: '',
   materialCode: '',
-  routingItemId: '',
+  routingLineId: '',
   processSegmentType: undefined as number | undefined,
   workstationId: '',
-  employeeId: '',
-  sopId: '',
-  revisionId: '',
+  employeeHeaderId: '',
+  sopDocHeaderId: '',
+  sopDocRevisionId: '',
   revision: '',
   startedAtStart: '',
   startedAtEnd: '',
@@ -1168,7 +1168,7 @@ function handleAdvancedQueryReset() {
   endedAtEnd: '',
   selfCheckResult: undefined as number | undefined,
   execStatus: undefined as number | undefined,
-  currentStepId: '',
+  currentSopDocStepId: '',
   createdAtStart: '',
   createdAtEnd: '',
   extField: '',

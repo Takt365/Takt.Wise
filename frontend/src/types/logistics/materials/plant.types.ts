@@ -216,7 +216,7 @@ export interface Plant extends TenantCultureDtoBase {
   /**
    * 物料需求计划（MRP 范围/控制；对齐）
    */
-  materialRequirementsPlanning: string;
+  materialRequirementsPlanningHeader: string;
 
   /**
    * 分销渠道
@@ -284,7 +284,7 @@ export interface PlantQuery extends TaktPagedQuery {
   tenantCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -486,7 +486,7 @@ export interface PlantQuery extends TaktPagedQuery {
   /**
    * 物料需求计划（MRP 范围/控制；对齐）
    */
-  materialRequirementsPlanning?: string;
+  materialRequirementsPlanningHeader?: string;
 
   /**
    * 分销渠道
@@ -573,7 +573,7 @@ export interface PlantCreate {
   tenantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -765,7 +765,7 @@ export interface PlantCreate {
   /**
    * 物料需求计划（MRP 范围/控制；对齐）
    */
-  materialRequirementsPlanning: string;
+  materialRequirementsPlanningHeader: string;
 
   /**
    * 分销渠道
@@ -890,7 +890,7 @@ export interface PlantTemplate {
   tenantCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -1082,7 +1082,7 @@ export interface PlantTemplate {
   /**
    * 物料需求计划（MRP 范围/控制；对齐）
    */
-  materialRequirementsPlanning?: string;
+  materialRequirementsPlanningHeader?: string;
 
   /**
    * 分销渠道
@@ -1154,7 +1154,7 @@ export interface PlantImport {
   tenantCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -1346,7 +1346,7 @@ export interface PlantImport {
   /**
    * 物料需求计划（MRP 范围/控制；对齐）
    */
-  materialRequirementsPlanning?: string;
+  materialRequirementsPlanningHeader?: string;
 
   /**
    * 分销渠道
@@ -1418,7 +1418,7 @@ export interface PlantExport {
   plantId: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -1610,7 +1610,7 @@ export interface PlantExport {
   /**
    * 物料需求计划（MRP 范围/控制；对齐）
    */
-  materialRequirementsPlanning: string;
+  materialRequirementsPlanningHeader: string;
 
   /**
    * 分销渠道

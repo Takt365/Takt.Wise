@@ -35,12 +35,12 @@
         :span="24"
       >
         <a-form-item
-          :label="t('entity.employee.mobile')"
+          :label="t('entity.employeeheader.mobile')"
           name="mobile"
         >
           <a-input
             v-model:value="formState.mobile"
-            :placeholder="t('common.page.form.placeholder.required', { field: t('entity.employee.mobile') })"
+            :placeholder="t('common.page.form.placeholder.required', { field: t('entity.employeeheader.mobile') })"
             :disabled="loading"
             :maxlength="11"
             allow-clear
@@ -52,12 +52,12 @@
         :span="24"
       >
         <a-form-item
-          :label="t('entity.employee.email')"
+          :label="t('entity.employeeheader.email')"
           name="email"
         >
           <a-input
             v-model:value="formState.email"
-            :placeholder="t('common.page.form.placeholder.required', { field: t('entity.employee.email') })"
+            :placeholder="t('common.page.form.placeholder.required', { field: t('entity.employeeheader.email') })"
             :disabled="loading"
             :maxlength="100"
             allow-clear
@@ -70,7 +70,7 @@
 
 <script setup lang="ts">
 /**
- * 个人资料表单：仅可改昵称（TaktUser）与手机/邮箱（TaktEmployee）
+ * 个人资料表单：仅可改昵称（TaktUser）与手机/邮箱（TaktEmployeeHeader）
  */
 import { useI18n } from 'vue-i18n'
 import type { FormInstance, Rule } from 'ant-design-vue/es/form'
@@ -102,7 +102,7 @@ const formRef = ref<FormInstance>()
 
 /** 是否已绑定员工（决定是否维护手机/邮箱） */
 const hasEmployee = computed(() => {
-  const id = props.formData?.employeeId
+  const id = props.formData?.employeeHeaderId
   if (id == null || id === '') {
     return false
   }
@@ -149,13 +149,13 @@ const formRules = computed<Record<string, Rule[]>>(() => {
       {
         required: true,
         whitespace: true,
-        message: t('common.validation.required', { field: t('entity.employee.mobile') }),
+        message: t('common.validation.required', { field: t('entity.employeeheader.mobile') }),
         trigger: 'blur',
       },
       {
         max: 11,
         message: t('common.validation.length.between', {
-          field: t('entity.employee.mobile'),
+          field: t('entity.employeeheader.mobile'),
           min: 1,
           max: 11,
         }),
@@ -166,20 +166,20 @@ const formRules = computed<Record<string, Rule[]>>(() => {
       {
         required: true,
         whitespace: true,
-        message: t('common.validation.required', { field: t('entity.employee.email') }),
+        message: t('common.validation.required', { field: t('entity.employeeheader.email') }),
         trigger: 'blur',
       },
       {
         type: 'email',
         message: t('common.validation.format.invalid', {
-          field: t('entity.employee.email'),
+          field: t('entity.employeeheader.email'),
         }),
         trigger: 'blur',
       },
       {
         max: 100,
         message: t('common.validation.length.between', {
-          field: t('entity.employee.email'),
+          field: t('entity.employeeheader.email'),
           min: 1,
           max: 100,
         }),

@@ -16,16 +16,16 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SerialOutbound,
-  SerialOutboundCreate,
-  SerialOutboundUpdate
+  SerialOutboundHeader,
+  SerialOutboundHeaderCreate,
+  SerialOutboundHeaderUpdate
 } from '@/types/logistics/serial/outbound.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktSerialOutbounds
+ * @description TaktSerialOutboundHeaders
  */
-const SERIAL_OUTBOUND_API_BASE = 'TaktSerialOutbounds';
+const SERIAL_OUTBOUND_API_BASE = 'TaktSerialOutboundHeaders';
 
 // ========================================
 // 基础 CRUD
@@ -34,10 +34,10 @@ const SERIAL_OUTBOUND_API_BASE = 'TaktSerialOutbounds';
 /**
  * 获取序列号出库列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<SerialOutbound>>} 分页结果
+ * @returns {Promise<TaktPagedResult<SerialOutboundHeader>>} 分页结果
  */
-export function getSerialOutboundList(queryDto: any): Promise<TaktPagedResult<SerialOutbound>> {
-  return request<TaktPagedResult<SerialOutbound>>({
+export function getSerialOutboundHeaderList(queryDto: any): Promise<TaktPagedResult<SerialOutboundHeader>> {
+  return request<TaktPagedResult<SerialOutboundHeader>>({
     url: `${SERIAL_OUTBOUND_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -47,10 +47,10 @@ export function getSerialOutboundList(queryDto: any): Promise<TaktPagedResult<Se
 /**
  * 根据ID获取序列号出库
  * @param {string} id 序列号出库ID
- * @returns {Promise<SerialOutbound>} 序列号出库DTO
+ * @returns {Promise<SerialOutboundHeader>} 序列号出库DTO
  */
-export function getSerialOutboundById(id: string): Promise<SerialOutbound> {
-  return request<SerialOutbound>({
+export function getSerialOutboundHeaderById(id: string): Promise<SerialOutboundHeader> {
+  return request<SerialOutboundHeader>({
     url: `${SERIAL_OUTBOUND_API_BASE}/${id}`,
     method: 'get',
   });
@@ -58,11 +58,11 @@ export function getSerialOutboundById(id: string): Promise<SerialOutbound> {
 
 /**
  * 创建序列号出库
- * @param {SerialOutboundCreate} dto 创建DTO
- * @returns {Promise<SerialOutbound>} 序列号出库DTO
+ * @param {SerialOutboundHeaderCreate} dto 创建DTO
+ * @returns {Promise<SerialOutboundHeader>} 序列号出库DTO
  */
-export function createSerialOutbound(dto: SerialOutboundCreate): Promise<SerialOutbound> {
-  return request<SerialOutbound>({
+export function createSerialOutboundHeader(dto: SerialOutboundHeaderCreate): Promise<SerialOutboundHeader> {
+  return request<SerialOutboundHeader>({
     url: `${SERIAL_OUTBOUND_API_BASE}`,
     method: 'post',
     data: dto,
@@ -72,11 +72,11 @@ export function createSerialOutbound(dto: SerialOutboundCreate): Promise<SerialO
 /**
  * 更新序列号出库
  * @param {string} id 序列号出库ID
- * @param {SerialOutboundUpdate} dto 更新DTO
- * @returns {Promise<SerialOutbound>} 序列号出库DTO
+ * @param {SerialOutboundHeaderUpdate} dto 更新DTO
+ * @returns {Promise<SerialOutboundHeader>} 序列号出库DTO
  */
-export function updateSerialOutbound(id: string, dto: SerialOutboundUpdate): Promise<SerialOutbound> {
-  return request<SerialOutbound>({
+export function updateSerialOutboundHeader(id: string, dto: SerialOutboundHeaderUpdate): Promise<SerialOutboundHeader> {
+  return request<SerialOutboundHeader>({
     url: `${SERIAL_OUTBOUND_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -88,7 +88,7 @@ export function updateSerialOutbound(id: string, dto: SerialOutboundUpdate): Pro
  * @param {string} id 序列号出库ID
  * @returns {Promise<void>} 操作结果
  */
-export function deleteSerialOutboundById(id: string): Promise<void> {
+export function deleteSerialOutboundHeaderById(id: string): Promise<void> {
   return request({
     url: `${SERIAL_OUTBOUND_API_BASE}/${id}`,
     method: 'delete',
@@ -100,7 +100,7 @@ export function deleteSerialOutboundById(id: string): Promise<void> {
  * @param {string[]} ids ID列表
  * @returns {Promise<void>} 操作结果
  */
-export function deleteSerialOutboundBatch(ids: string[]): Promise<void> {
+export function deleteSerialOutboundHeaderBatch(ids: string[]): Promise<void> {
   return request({
     url: `${SERIAL_OUTBOUND_API_BASE}/batch`,
     method: 'delete',
@@ -116,7 +116,7 @@ export function deleteSerialOutboundBatch(ids: string[]): Promise<void> {
  * 获取产品序列号出库选项列表
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getSerialOutboundOptions(
+export function getSerialOutboundHeaderOptions(
   plantCode?: string,
   keyword?: string
 ): Promise<TaktSelectOption[]> {
@@ -143,7 +143,7 @@ export function getSerialOutboundOptions(
  * @param {string} templateName templateName
  * @returns {Promise<Blob>} Excel文件
  */
-export function getSerialOutboundTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
+export function getSerialOutboundHeaderTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
   return request<Blob>({
     url: `${SERIAL_OUTBOUND_API_BASE}/template`,
     method: 'get',
@@ -161,7 +161,7 @@ export function getSerialOutboundTemplate(sheetName?: string, templateName?: str
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importSerialOutbound(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importSerialOutboundHeader(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -185,7 +185,7 @@ export function importSerialOutbound(file: globalThis.File, sheetName?: string):
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportSerialOutbound(
+export function exportSerialOutboundHeader(
   query?: any,
   sheetName?: string,
   exportName?: string

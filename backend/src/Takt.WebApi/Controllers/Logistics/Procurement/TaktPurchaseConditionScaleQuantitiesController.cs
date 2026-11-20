@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Logistics.Procurement
-// 文件名称：TaktPurchaseConditionScaleQuantitiesController.cs
+// 文件名称：TaktPurchaseConditionHeaderScaleQuantitiesController.cs
 // 创建时间：2026-10-30
 // 创建人：Takt365(Cursor AI)
 // 功能描述：采购阶梯数量控制器
@@ -23,7 +23,7 @@ namespace Takt.WebApi.Controllers.Logistics.Procurement;
 /// </summary>
 [ApiModule(4, "后勤管理")]
 [Route("api/[controller]", Name = "采购阶梯数量")]
-public class TaktPurchaseConditionScaleQuantitiesController : TaktControllerBase
+public class TaktPurchaseConditionHeaderScaleQuantitiesController : TaktControllerBase
 {
     private readonly ITaktPurchaseConditionScaleQuantityService _purchaseConditionScaleQuantityService;
 
@@ -31,7 +31,7 @@ public class TaktPurchaseConditionScaleQuantitiesController : TaktControllerBase
     /// 构造函数
     /// </summary>
     /// <param name="purchaseConditionScaleQuantityService">采购阶梯数量服务</param>
-    public TaktPurchaseConditionScaleQuantitiesController(ITaktPurchaseConditionScaleQuantityService purchaseConditionScaleQuantityService)
+    public TaktPurchaseConditionHeaderScaleQuantitiesController(ITaktPurchaseConditionScaleQuantityService purchaseConditionScaleQuantityService)
     {
         _purchaseConditionScaleQuantityService = purchaseConditionScaleQuantityService;
     }

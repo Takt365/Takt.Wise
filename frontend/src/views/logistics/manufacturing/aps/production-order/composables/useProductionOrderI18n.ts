@@ -38,6 +38,8 @@ export const PRODUCTIONORDER_LIST_FIELDS = [
   'apsOrderId',
   'plannedStartTime',
   'plannedEndTime',
+  'plannedProductionTime',
+  'minOrderQuantity',
   'orderStatus',
 ] as const
 
@@ -64,6 +66,8 @@ export const PRODUCTIONORDER_PLACEHOLDER = {
   apsOrderId: 'optional',
   plannedStartTime: 'optional',
   plannedEndTime: 'optional',
+  plannedProductionTime: 'optional',
+  minOrderQuantity: 'optional',
   orderStatus: 'select',
   extField: 'optional',
   remark: 'optional',
@@ -100,7 +104,7 @@ export const PRODUCTIONORDER_QUERY_STRING_FIELDS = [
 
 export type ProductionOrderQueryField =
   | (typeof PRODUCTIONORDER_QUERY_STRING_FIELDS)[number]
-  | 'prodOrderQty' | 'producedQty' | 'priority' | 'orderStatus'
+  | 'prodOrderQty' | 'producedQty' | 'priority' | 'plannedProductionTime' | 'minOrderQuantity' | 'orderStatus'
 
 /** 高级查询抽屉全部字段（含数值） */
 export const PRODUCTIONORDER_QUERY_FIELDS: readonly ProductionOrderQueryField[] = [
@@ -108,6 +112,8 @@ export const PRODUCTIONORDER_QUERY_FIELDS: readonly ProductionOrderQueryField[] 
   'prodOrderQty',
   'producedQty',
   'priority',
+  'plannedProductionTime',
+  'minOrderQuantity',
   'orderStatus',
 ]
 

@@ -45,7 +45,7 @@
         :visible-column-keys="visibleColumnKeys"
         id-column-key="ecDetailId"
         table-mode="masterDetailDetail"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         :scroll="{ y: detailTableScrollY }"
         :data-source="dataSource"
         :loading="loading"
@@ -62,7 +62,7 @@
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'discontinuedStatus'">
-            <TaktDictTag dict-type="logistics_materials_material_discontinued_status" :value="record.discontinuedStatus" />
+            <TaktDictTag dict-type="logistics_discontinued_status" :value="record.discontinuedStatus" />
           </template>
           <template v-else-if="column.key === 'ecNewPurchaseType'">
             <TaktDictTag dict-type="logistics_procurement_type" :value="record.ecNewPurchaseType" />

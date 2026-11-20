@@ -464,7 +464,7 @@ public class TaktSignalRDispatchService : ITaktSignalRDispatchService
     /// </summary>
     /// <param name="push">推送模型</param>
     /// <returns>任务</returns>
-    public async Task PushBomMaterialCostItemRecalculateCompletedToUserAsync(TaktSignalRBomMaterialCostItemRecalculatePush push)
+    public async Task PushBomMaterialCostLineRecalculateCompletedToUserAsync(TaktSignalRBomMaterialCostLineRecalculatePush push)
     {
         ArgumentNullException.ThrowIfNull(push);
         var companyCode = push.CompanyCode?.Trim() ?? string.Empty;
@@ -493,7 +493,7 @@ public class TaktSignalRDispatchService : ITaktSignalRDispatchService
         };
 
         var userGroup = TaktSignalRGroupNames.UserGroup(companyCode, UserName);
-        await _notificationHubContext.Clients.Group(userGroup).SendAsync("BomMaterialCostItemRecalculateCompleted", payload);
+        await _notificationHubContext.Clients.Group(userGroup).SendAsync("BomMaterialCostLineRecalculateCompleted", payload);
         TaktSignalRLogging.LogWorkflowPushed("bom-material-cost-item-recalculate", companyCode, push.ProcessedMonth, UserName);
     }
 

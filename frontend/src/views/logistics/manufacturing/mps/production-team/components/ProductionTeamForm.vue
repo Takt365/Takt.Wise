@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mps/production-team/components -->
 <!-- 文件名称：ProductionTeamForm.vue -->
-<!-- 功能描述：生产班组实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：生产班组实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -40,7 +40,7 @@
 
 <script setup lang="ts">
 /**
- * 生产班组实体维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 生产班组实体维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/mps/production-team/components
  */
 import { useI18n } from 'vue-i18n'

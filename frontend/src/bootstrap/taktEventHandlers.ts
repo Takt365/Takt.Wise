@@ -15,8 +15,8 @@ import router, { resetRouterDynamicRoutes } from '@/router';
 import { useUserStore } from '@/stores/identity/useUserStore';
 import { useTenantStore } from '@/stores/identity/useTenantStore';
 import { useLocaleStore } from '@/stores/foundation/useLocaleStore';
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore';
-import { useTranslationStore } from '@/stores/foundation/useTranslationStore';
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore';
+import { useCultureLineStore } from '@/stores/foundation/useCultureLineStore';
 import { useThemeStore } from '@/stores/common/useThemeStore';
 import { useSettingStore } from '@/stores/common/useSettingStore';
 import { useMenuStore } from '@/stores/identity/useMenuStore';
@@ -104,9 +104,9 @@ function performLogout(
 
   // 重置依赖登录/租户的全局缓存（字典、翻译、菜单、权限）
   // 清空字典缓存，避免下一用户看到旧租户数据
-  useDictDataStore().resetDictData();
+  useDictLineStore().resetDictData();
   // 清空动态翻译缓存
-  useTranslationStore().resetTranslationMessages();
+  useCultureLineStore().resetCultureLineMessages();
   // 清空侧栏菜单缓存
   useMenuStore().resetMenuList();
   // 清空按钮/路由权限缓存
@@ -252,9 +252,9 @@ export function registerTaktEventHandlers(): void {
     // 加载可选语言列表
     void useLocaleStore().loadCultureOptionsAsync().catch(() => undefined);
     // 预加载全量字典
-    void useDictDataStore().loadAllDictDataAsync();
+    void useDictLineStore().loadAllDictLineAsync();
     // 加载动态翻译
-    void useTranslationStore().loadTranslationMessagesAsync();
+    void useCultureLineStore().loadCultureLineMessagesAsync();
     // 从落库拉取未读至通知中心（不依赖 SignalR）
     void useHeaderNotificationStore().hydratePersistedUnreadAsync().catch(() => undefined);
     // 建立 SignalR 连接（连接成功后 signalr store 会 HTTP 补拉待办数量）
@@ -274,17 +274,17 @@ export function registerTaktEventHandlers(): void {
     resetTaktPaginationConfig();
     void ensureTaktPaginationConfigAsync().catch(() => undefined);
     // 清空旧租户翻译
-    useTranslationStore().resetTranslationMessages();
+    useCultureLineStore().resetCultureLineMessages();
     // 清空旧租户字典（CultureCode 过滤依赖 Accept-Language + 租户数据）
-    useDictDataStore().resetDictData();
+    useDictLineStore().resetDictData();
     // 按新租户重建菜单
     EventBus.emit('menu:refresh', undefined);
     // 通知各列表页刷新数据
     EventBus.emit('table:refresh', {});
     // 加载新租户翻译
-    void useTranslationStore().loadTranslationMessagesAsync();
+    void useCultureLineStore().loadCultureLineMessagesAsync();
     // 预加载新租户字典
-    void useDictDataStore().loadAllDictDataAsync();
+    void useDictLineStore().loadAllDictLineAsync();
     // 强制刷新菜单（租户级权限变化）
     void useMenuStore().loadMenuListAsync(true).catch(() => undefined);
   });
@@ -292,7 +292,7 @@ export function registerTaktEventHandlers(): void {
   // 公司切换：除租户级资源外，还需重载用户资料、字典与 SignalR 连接
   EventBus.on('company:change', () => {
     // 清空旧公司上下文下的翻译
-    useTranslationStore().resetTranslationMessages();
+    useCultureLineStore().resetCultureLineMessages();
     // 按新公司重建菜单
     EventBus.emit('menu:refresh', undefined);
     // 通知各列表页刷新数据
@@ -300,13 +300,13 @@ export function registerTaktEventHandlers(): void {
     // 强制刷新用户资料（公司级数据权限）
     void useUserStore().loadUserProfile(true).catch(() => undefined);
     // 加载新公司翻译
-    void useTranslationStore().loadTranslationMessagesAsync();
+    void useCultureLineStore().loadCultureLineMessagesAsync();
     // 强制刷新菜单
     void useMenuStore().loadMenuListAsync(true).catch(() => undefined);
     // 按当前公司与租户同步当日假日主题色
     void useUserStore().loadHolidayThemeForCurrentSession().catch(() => undefined);
     // 重载字典（Accept-Language 下 eo + 区域项；公司切换后强制刷新）
-    void useDictDataStore().reloadAllDictDataAsync();
+    void useDictLineStore().reloadAllDictLineAsync();
     // 按新公司上下文重连 SignalR
     void useSignalRStore().reconnectSignalRAsync().catch(() => undefined);
   });
@@ -324,7 +324,7 @@ export function registerTaktEventHandlers(): void {
 
   // 语言切换：重载字典 + 偏好落库（locale ↔ setting 经 EventBus 解耦，禁止 store 互引）
   EventBus.on('locale:change', () => {
-    void useDictDataStore().reloadAllDictDataAsync();
+    void useDictLineStore().reloadAllDictLineAsync();
     useSettingStore().scheduleLocaleSync();
   });
 

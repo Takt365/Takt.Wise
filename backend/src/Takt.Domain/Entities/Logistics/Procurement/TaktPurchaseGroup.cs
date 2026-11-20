@@ -4,7 +4,7 @@
 // 文件名称：TaktPurchaseGroup.cs
 // 创建时间：2026-06-15
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt采购组主数据实体，定义采购组织分组（与物料工厂视图、采购订单 PurchaseGroup 对齐）
+// 功能描述：采购组主数据实体，定义采购组织分组（与物料工厂视图、采购订单 PurchaseGroup 对齐）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

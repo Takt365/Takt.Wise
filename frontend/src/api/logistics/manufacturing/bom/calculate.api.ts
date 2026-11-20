@@ -15,7 +15,7 @@ import type {
   BomCalculateAverageQuery,
   BomCalculateAverageResult,
   BomCalculateCostResult,
-  BomCalculatePurchaseConditionBackfillResult,
+  BomCalculatePurchaseConditionHeaderBackfillResult,
   BomCalculateQuery,
   BomCalculateSubmitted,
 } from '@/types/logistics/manufacturing/bom/calculate.types'
@@ -76,12 +76,12 @@ export function calculateBomCalculateAverage(
 /**
  * 按核算日回填 BOM 明细采购组织/采购组/供应商/净价/采购货币/采购价格单位
  * @param {BomCalculateQuery} queryDto 工厂/物料类型/机种可选；须单个核算月
- * @returns {Promise<BomCalculatePurchaseConditionBackfillResult>} 回填统计
+ * @returns {Promise<BomCalculatePurchaseConditionHeaderBackfillResult>} 回填统计
  */
 export function backfillBomCalculatePurchaseCondition(
   queryDto: BomCalculateQuery,
-): Promise<BomCalculatePurchaseConditionBackfillResult> {
-  return request<BomCalculatePurchaseConditionBackfillResult>({
+): Promise<BomCalculatePurchaseConditionHeaderBackfillResult> {
+  return request<BomCalculatePurchaseConditionHeaderBackfillResult>({
     url: `${BOM_CALCULATE_API_BASE}/purchase-price`,
     method: 'put',
     data: queryDto,
@@ -99,6 +99,22 @@ export function sumBomCalculateLatestPurchaseCost(
 ): Promise<BomCalculateCostResult> {
   return request<BomCalculateCostResult>({
     url: `${BOM_CALCULATE_API_BASE}/latest-purchase-cost`,
+    method: 'put',
+    data: queryDto,
+    timeout: 300000,
+  })
+}
+
+/**
+ * 计算标准成本（与产品月计算同一快照；行金额=组件数量×(标准价格÷标准价格单位)）
+ * @param {BomCalculateQuery} queryDto 工厂/物料类型/机种可选；须单个核算月
+ * @returns {Promise<BomCalculateCostResult>} 合计统计
+ */
+export function sumBomCalculateStandardCost(
+  queryDto: BomCalculateQuery,
+): Promise<BomCalculateCostResult> {
+  return request<BomCalculateCostResult>({
+    url: `${BOM_CALCULATE_API_BASE}/standard-cost`,
     method: 'put',
     data: queryDto,
     timeout: 300000,

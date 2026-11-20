@@ -4,7 +4,7 @@
 // 文件名称：permission-base.cjs
 // 创建时间：2026-06-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：权限前缀 buildPermissionBase；格式 领域:目录:实体词:…:操作（PascalCase 拆为冒号分段）；主子表继承主表
+// 功能描述：权限前缀 buildPermissionBase；格式 领域:目录:实体词:…:操作（PascalCase 拆为冒号分段）；*Header 主表去 Header 后缀；主子表从实体继承主表
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -12,7 +12,10 @@
 
 const { isStandaloneChildVueEntity } = require('./generate-entity-exclusions.cjs');
 const { buildMasterDetailChildRegistry } = require('./generate-vue-common.cjs');
-const { PERMISSION_PATH_PART_ALIASES } = require('./generate-script-common.cjs');
+const {
+  PERMISSION_PATH_PART_ALIASES,
+  stripDocumentHeaderSuffixFromPascal,
+} = require('./generate-script-common.cjs');
 
 /** @type {Map<string, { masterPascal: string, fieldName: string }>|undefined} */
 let masterDetailChildRegistryCache;
@@ -51,12 +54,14 @@ function pathPartToPermissionSegment(part) {
 }
 
 /**
- * 实体短名 → 权限词数组（PascalCase 按词拆段，如 StandardWageRate→['standard','wage','rate']）
+ * 实体短名 → 权限词数组（PascalCase 按词拆段；主表去掉末尾 Header）
+ * 例：StandardWageRate→['standard','wage','rate']；PurchaseConditionHeader→['purchase','condition']
  * @param {string} entityShort
  * @returns {string[]}
  */
 function entityToPermissionWords(entityShort) {
-  return pascalToKebab(entityShort).split('-').filter(Boolean);
+  const forUi = stripDocumentHeaderSuffixFromPascal(entityShort);
+  return pascalToKebab(forUi).split('-').filter(Boolean);
 }
 
 /**
@@ -121,7 +126,8 @@ function buildPermissionBaseFull(pathParts, entityShort) {
 
 /**
  * 主子表从实体：主表权限前缀 + 子实体相对主表的多余词段
- * 例：Overtime + OvertimeItem → …:overtime:item；News + NewsAttachment → …:news:attachment
+ * 例：OvertimeHeader + OvertimeLine → …:overtime:line；NewsHeader + NewsAttachment → …:news:attachment
+ * 匹配时主表按去 Header 后的业务名比较（PurchaseConditionLine ↔ PurchaseConditionHeader）
  * @param {string[]} pathParts
  * @param {string} entityShort
  * @param {string} masterPascal
@@ -129,7 +135,8 @@ function buildPermissionBaseFull(pathParts, entityShort) {
  * @returns {string|null}
  */
 function buildMasterDetailChildPermissionBase(pathParts, entityShort, masterPascal, seen) {
-  if (!entityShort.startsWith(masterPascal)) {
+  const masterBiz = stripDocumentHeaderSuffixFromPascal(masterPascal);
+  if (!entityShort.startsWith(masterBiz) && !entityShort.startsWith(masterPascal)) {
     return null;
   }
   const masterPerm = buildPermissionBase(pathParts, masterPascal, seen);

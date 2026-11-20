@@ -24,9 +24,9 @@ import type {
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktPurchaseConditionScaleQuantities
+ * @description TaktPurchaseConditionHeaderScaleQuantities
  */
-const PURCHASE_CONDITION_SCALE_QUANTITY_API_BASE = 'TaktPurchaseConditionScaleQuantities';
+const PURCHASE_CONDITION_SCALE_QUANTITY_API_BASE = 'TaktPurchaseConditionHeaderScaleQuantities';
 
 // ========================================
 // 基础 CRUD

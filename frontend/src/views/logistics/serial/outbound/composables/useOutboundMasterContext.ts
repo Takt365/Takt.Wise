@@ -7,38 +7,38 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { SerialOutbound } from '@/types/logistics/serial/outbound.types'
+import type { SerialOutboundHeader } from '@/types/logistics/serial/outbound.types'
 
 /** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
-export type SerialOutboundRowRecord = SerialOutbound | Record<string, unknown>
+export type SerialOutboundHeaderRowRecord = SerialOutboundHeader | Record<string, unknown>
 
 /** 主表选中行上下文 */
-export interface SerialOutboundMasterContext {
+export interface SerialOutboundHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
-  selecmedMasterRow: Ref<SerialOutboundRowRecord | null>
+  selecmedMasterRow: Ref<SerialOutboundHeaderRowRecord | null>
 }
 
-const serialOutboundMasterContextKey: InjectionKey<SerialOutboundMasterContext> = Symbol('outboundMasterContext')
+const serialOutboundHeaderMasterContextKey: InjectionKey<SerialOutboundHeaderMasterContext> = Symbol('outboundMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
- * @returns {SerialOutboundMasterContext} 主表上下文
+ * @returns {SerialOutboundHeaderMasterContext} 主表上下文
  */
-export function provideSerialOutboundMasterContext(): SerialOutboundMasterContext {
-  const selecmedMasterRow = ref<SerialOutboundRowRecord | null>(null)
-  const ctx: SerialOutboundMasterContext = { selecmedMasterRow }
-  provide(serialOutboundMasterContextKey, ctx)
+export function provideSerialOutboundHeaderMasterContext(): SerialOutboundHeaderMasterContext {
+  const selecmedMasterRow = ref<SerialOutboundHeaderRowRecord | null>(null)
+  const ctx: SerialOutboundHeaderMasterContext = { selecmedMasterRow }
+  provide(serialOutboundHeaderMasterContextKey, ctx)
   return ctx
 }
 
 /**
  * 在明细面板 inject 主表选中行
- * @returns {SerialOutboundMasterContext} 主表上下文
+ * @returns {SerialOutboundHeaderMasterContext} 主表上下文
  */
-export function useSerialOutboundMasterContext(): SerialOutboundMasterContext {
-  const ctx = inject(serialOutboundMasterContextKey)
+export function useSerialOutboundHeaderMasterContext(): SerialOutboundHeaderMasterContext {
+  const ctx = inject(serialOutboundHeaderMasterContextKey)
   if (!ctx) {
-    throw new Error('useSerialOutboundMasterContext must be used within outbound index')
+    throw new Error('useSerialOutboundHeaderMasterContext must be used within outbound index')
   }
   return ctx
 }

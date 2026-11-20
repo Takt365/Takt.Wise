@@ -37,6 +37,7 @@ const MANUAL_STANDALONE_SERVICE_ENTITY_NAMES = new Set([
   'TaktFileUploadEngine',
   'TaktProductionOrderFormFill',
   'TaktCustomerServiceStat',
+  'TaktHelpTicketWorkflow',
 ]);
 
 /**
@@ -59,15 +60,15 @@ const MANUAL_DTO_ENTITY_SHORT_NAMES = new Set([
  * - 权限：buildPermissionBase 不继承主表前缀（各子表独立 Permission）
  * 例：QuartzLog；ManufacturerMaterial（Vendor+Supplier）；SellerMaterial（Customer+Client）；
  *     NewsCenter 六张从表（NewsComment / NewsCommentLike / NewsFavorite / NewsLike / NewsRead / NewsShare；无附件实体）
- *     — DTO 不级联；Vue 子导航主子见 generate-vue-common（masterPascal==='News'，同 Employee）
- * ⚠️ HumanResource/Personnel 的 EmployeeAddress 等为真正主子表，由 TaktEmployee 级联；
- *    Vue 特例见 generate-vue-common（masterPascal==='Employee'），不得列入本 STANDALONE 集合
+ *     — DTO 不级联；Vue 子导航主子见 generate-vue-common（masterPascal==='NewsHeader'，同 EmployeeHeader）
+ * ⚠️ HumanResource/Personnel 的 EmployeeAddress 等为真正主子表，由 TaktEmployeeHeader 级联；
+ *    Vue 特例见 generate-vue-common（masterPascal==='EmployeeHeader'），不得列入本 STANDALONE 集合
  */
 const STANDALONE_CHILD_VUE_ENTITY_SHORT_NAMES = new Set([
   'QuartzLog',
-  'CustomerServiceRequest',
-  'CustomerServiceOrder',
-  'CustomerServiceTicket',
+  'CustomerServiceContractRequest',
+  'CustomerServiceContractOrder',
+  'CustomerServiceContractTicket',
   'ManufacturerMaterial',
   'SellerMaterial',
   'NewsComment',
@@ -152,20 +153,20 @@ function entityShortFromDtoFileName(dtoFileName) {
  * 含大量手工商业务方法的应用服务实体（禁止 generate-services / generate-controllers 覆盖）
  * 扫描阶段仍须能定位 ITaktXxxService；跳过逻辑在 process 阶段（与 generate-services-from-dtos 一致）
  * 附加 API 放同目录 *Extra*.cs 或本服务手工商文件；流水线仅生成标准 CRUD 时请勿列入本表
- * BillOfMaterial：BOM 展开见独立 Explosion；
- * DictData：CreateDictSnapshotAsync / GetDataDictAllAsync；
- * Configurable：运行时查询；EcTe / AssyOutput：来源导入扩展；FlowInstance：实例统计
+ * BillOfMaterialHeader：BOM 展开见独立 Explosion；
+ * DictLine：CreateDictSnapshotAsync / GetDataDictAllAsync；
+ * Configurable：运行时查询；EcTe / AssyOutputHeader：来源导入扩展；FlowInstance：实例统计
  * 约定：凡 *Trend / *Explosion / *Stat 分析模块须独立 DTO+Service+Controller+前端 API，禁止挂在 CRUD 服务上。
  * 短名以 Stat/Trend/Explosion 结尾时由 isAnalysisStatEntity 统一跳过流水线覆盖。
  */
 const MANUAL_SERVICE_ENTITY_SHORT_NAMES = new Set([
-  'BillOfMaterial',
-  'GenTable',
+  'BillOfMaterialHeader',
+  'GenHeader',
   'User',
-  'DictData',
+  'DictLine',
   'Configurable',
   'EcTe',
-  'AssyOutput',
+  'AssyOutputHeader',
   'FlowInstance',
 ]);
 
@@ -255,12 +256,41 @@ function isStandaloneChildVueEntity(entityShort) {
 }
 
 /**
+ * Vue 视图须手工维护（禁止 generate-vue-* 覆盖；对齐 13-vue-view §六）
+ * DictHeader/DictLine：权威页为 foundation/dict（展开行 + DictLineWindow），禁止再生成 foundation/dict-type
+ */
+const MANUAL_VUE_ENTITY_SHORT_NAMES = new Set([
+  'User',
+  'Menu',
+  'Dept',
+  'DictHeader',
+  'DictLine',
+  'CultureHeader',
+  'CultureLine',
+  'Numbering',
+  'Online',
+  'Message',
+]);
+
+/**
  * Vue 视图/表单生成脚本：是否跳过该 API 模块
  * @param {string} _apiRelPath 相对 frontend/src/api 的路径（保留参数以兼容调用方）
  * @param {string} entityShort 实体短名（如 Menu、FlowScheme）
  * @returns {boolean}
  */
 function shouldExcludeVueGeneration(_apiRelPath, entityShort) {
+  if (!entityShort) {
+    return false;
+  }
+  if (MANUAL_VUE_ENTITY_SHORT_NAMES.has(entityShort)) {
+    return true;
+  }
+  if (entityShort.startsWith('GenHeader') || entityShort === 'GenLine') {
+    return true;
+  }
+  if (/^Flow/.test(entityShort)) {
+    return true;
+  }
   return isManualDtoEntity(entityShort);
 }
 
@@ -270,6 +300,7 @@ module.exports = {
   MANUAL_DTO_ENTITY_SHORT_NAMES,
   MANUAL_SERVICE_ENTITY_SHORT_NAMES,
   STANDALONE_CHILD_VUE_ENTITY_SHORT_NAMES,
+  MANUAL_VUE_ENTITY_SHORT_NAMES,
   isRbacJunctionEntity,
   isManualDtoEntity,
   isAnalysisStatEntity,

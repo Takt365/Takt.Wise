@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/aps/aps-schedule/components -->
 <!-- 文件名称：ScheduleForm.vue -->
-<!-- 功能描述：APS排程主表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：APS排程主表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -23,13 +23,13 @@
     </div>
     <!-- 下：子表 items -->
     <TaktEditableTable
-      ref="apsScheduleItemTableRef"
-      v-model="childApsScheduleItemRows"
-      :columns="apsScheduleItemFormColumns"
-      :title="apsScheduleItemPi.self()"
-      :add-button-entity="apsScheduleItemPi.self()"
-      id-field="apsScheduleItemId"
-      :default-row="createDefaultApsScheduleItemRow"
+      ref="apsScheduleLineTableRef"
+      v-model="childApsScheduleLineRows"
+      :columns="apsScheduleLineFormColumns"
+      :title="apsScheduleLinePi.self()"
+      :add-button-entity="apsScheduleLinePi.self()"
+      id-field="apsScheduleLineId"
+      :default-row="createDefaultApsScheduleLineRow"
       :disabled="loading"
       :enable-vertical-scroll="false"
       section-border
@@ -40,17 +40,17 @@
 
 <script setup lang="ts">
 /**
- * APS排程主表维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * APS排程主表维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/aps/aps-schedule/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useApsScheduleI18n } from '../composables/useScheduleI18n'
+import { useApsScheduleHeaderI18n } from '../composables/useScheduleI18n'
 
 /** 实体字段 i18n */
-const pi = useApsScheduleI18n()
+const pi = useApsScheduleHeaderI18n()
 
-import type { ApsScheduleCreate } from '@/types/logistics/manufacturing/aps/schedule.types'
+import type { ApsScheduleHeaderCreate } from '@/types/logistics/manufacturing/aps/schedule.types'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -58,29 +58,29 @@ const { t } = useI18n()
 const formFields = []
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
-import { useApsScheduleItemI18n } from '../composables/useScheduleItemI18n'
+import { useApsScheduleLineI18n } from '../composables/useScheduleItemI18n'
 
-const apsScheduleItemPi = useApsScheduleItemI18n()
+const apsScheduleLinePi = useApsScheduleLineI18n()
 
-const childApsScheduleItemRows = ref<Record<string, unknown>[]>([])
-const apsScheduleItemTableRef = ref<{
+const childApsScheduleLineRows = ref<Record<string, unknown>[]>([])
+const apsScheduleLineTableRef = ref<{
   getRows: () => Record<string, unknown>[]
   validate: () => Promise<unknown>
   resetRows: () => void
 } | null>(null)
 
-/** 子表 apsScheduleItem 可编辑列 */
-const apsScheduleItemFormColumns = computed<TaktEditableTableColumn[]>(() => [
+/** 子表 apsScheduleLine 可编辑列 */
+const apsScheduleLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
 ,
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<ApsScheduleCreate & { apsScheduleId?: string }> | null | undefined) {
-  const rows_apsScheduleItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
-  childApsScheduleItemRows.value = rows_apsScheduleItem
+function syncChildRowsFromFormData(val: Partial<ApsScheduleHeaderCreate & { apsScheduleHeaderId?: string }> | null | undefined) {
+  const rows_apsScheduleHeaderItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
+  childApsScheduleLineRows.value = rows_apsScheduleHeaderItem
 }
 
-function createDefaultApsScheduleItemRow(): Record<string, unknown> {
+function createDefaultApsScheduleLineRow(): Record<string, unknown> {
   return {
 
   }
@@ -88,23 +88,23 @@ function createDefaultApsScheduleItemRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.apsScheduleId ?? ''
+  const masterId = props.formData?.apsScheduleHeaderId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
-    items: apsScheduleItemTableRef.value?.getRows?.() ?? childApsScheduleItemRows.value.map((rest) => ({
+    items: apsScheduleLineTableRef.value?.getRows?.() ?? childApsScheduleLineRows.value.map((rest) => ({
       ...rest,
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      apsScheduleId: masterId,
+      apsScheduleHeaderId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<ApsScheduleCreate & { apsScheduleId?: string }> | null
+  formData?: Partial<ApsScheduleHeaderCreate & { apsScheduleHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -123,11 +123,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 apsScheduleId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 apsScheduleHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.apsScheduleId) {
+    if (val?.apsScheduleHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).items
@@ -156,7 +156,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
 async function validate() {
   await formRef.value?.validate()
-  await apsScheduleItemTableRef.value?.validate?.()
+  await apsScheduleLineTableRef.value?.validate?.()
   return formState
 }
 
@@ -165,8 +165,8 @@ function getValues(): Record<string, any> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('sortOrder' in payload) delete payload.sortOrder
 
-  if (props.formData?.apsScheduleId) {
-    payload.apsScheduleId = props.formData.apsScheduleId
+  if (props.formData?.apsScheduleHeaderId) {
+    payload.apsScheduleHeaderId = props.formData.apsScheduleHeaderId
   }
   return payload
 }
@@ -178,9 +178,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.apsScheduleId)
-  childApsScheduleItemRows.value = []
-  apsScheduleItemTableRef.value?.resetRows?.()
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.apsScheduleHeaderId)
+  childApsScheduleLineRows.value = []
+  apsScheduleLineTableRef.value?.resetRows?.()
   formRef.value?.clearValidate()
 }
 

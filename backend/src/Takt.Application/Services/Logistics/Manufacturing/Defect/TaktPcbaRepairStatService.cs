@@ -1,10 +1,10 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Defect
-// 文件名称：TaktPcbaRepairStatService.cs
+// 文件名称：TaktPcbaRepairHeaderStatService.cs
 // 创建时间：2026-08-31
 // 创建人：Takt365(Cursor AI)
-// 功能描述：PCBA 改修不良看板统计服务（与 TaktPcbaRepair CRUD 分离）
+// 功能描述：PCBA 改修不良看板统计服务（与 TaktPcbaRepairHeader CRUD 分离）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -22,31 +22,31 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Defect;
 /// <summary>
 /// PCBA 改修不良看板统计服务（读改修主从表；与 CRUD 分离）
 /// </summary>
-public class TaktPcbaRepairStatService : TaktServiceBase, ITaktPcbaRepairStatService
+public class TaktPcbaRepairHeaderStatService : TaktServiceBase, ITaktPcbaRepairHeaderStatService
 {
-    private readonly ITaktCompanyRepository<TaktPcbaRepair> _pcbaRepairRepository;
-    private readonly ITaktCompanyRepository<TaktPcbaRepairDetail> _pcbaRepairDetailRepository;
+    private readonly ITaktCompanyRepository<TaktPcbaRepairHeader> _pcbaRepairHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktPcbaRepairLine> _pcbaRepairLineRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="pcbaRepairRepository">PCBA 改修主表仓储</param>
-    /// <param name="pcbaRepairDetailRepository">PCBA 改修明细仓储</param>
+    /// <param name="pcbaRepairHeaderRepository">PCBA 改修主表仓储</param>
+    /// <param name="pcbaRepairLineRepository">PCBA 改修明细仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
-    public TaktPcbaRepairStatService(
-        ITaktCompanyRepository<TaktPcbaRepair> pcbaRepairRepository,
-        ITaktCompanyRepository<TaktPcbaRepairDetail> pcbaRepairDetailRepository,
+    public TaktPcbaRepairHeaderStatService(
+        ITaktCompanyRepository<TaktPcbaRepairHeader> pcbaRepairHeaderRepository,
+        ITaktCompanyRepository<TaktPcbaRepairLine> pcbaRepairLineRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _pcbaRepairRepository = pcbaRepairRepository;
-        _pcbaRepairDetailRepository = pcbaRepairDetailRepository;
+        _pcbaRepairHeaderRepository = pcbaRepairHeaderRepository;
+        _pcbaRepairLineRepository = pcbaRepairLineRepository;
     }
 
     /// <inheritdoc />
-    public async Task<TaktPcbaRepairStatDto> GetPcbaRepairStatAsync(TaktDefectStatQueryDto queryDto)
+    public async Task<TaktPcbaRepairHeaderStatDto> GetPcbaRepairHeaderStatAsync(TaktDefectStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
         EnsureThreeLayerContext();
@@ -55,22 +55,22 @@ public class TaktPcbaRepairStatService : TaktServiceBase, ITaktPcbaRepairStatSer
             queryDto.ProdDateEnd);
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
-        Expression<Func<TaktPcbaRepair, bool>> headerPredicate = x =>
+        Expression<Func<TaktPcbaRepairHeader, bool>> headerPredicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.ProdDate >= start
             && x.ProdDate <= end;
-        var headers = await _pcbaRepairRepository.GetListAsync(headerPredicate);
+        var headers = await _pcbaRepairHeaderRepository.GetListAsync(headerPredicate);
         var repairIds = headers.Select(h => h.Id).ToList();
         var details = repairIds.Count == 0
-            ? new List<TaktPcbaRepairDetail>()
-            : await _pcbaRepairDetailRepository.GetListAsync(x =>
+            ? new List<TaktPcbaRepairLine>()
+            : await _pcbaRepairLineRepository.GetListAsync(x =>
                 x.TenantCode == tenantCode
                 && x.CompanyCode == companyCode
                 && x.IsObsolete == 0
-                && repairIds.Contains(x.PcbaRepairId));
+                && repairIds.Contains(x.PcbaRepairHeaderId));
         var detailsByHeaderId = details
-            .GroupBy(d => d.PcbaRepairId)
+            .GroupBy(d => d.PcbaRepairHeaderId)
             .ToDictionary(g => g.Key, g => g.ToList());
         var teams = headers
             .GroupBy(h => h.TeamCode ?? string.Empty, StringComparer.Ordinal)
@@ -78,7 +78,7 @@ public class TaktPcbaRepairStatService : TaktServiceBase, ITaktPcbaRepairStatSer
             .Select(g =>
             {
                 var teamDetails = g
-                    .SelectMany(h => detailsByHeaderId.TryGetValue(h.Id, out var rows) ? rows : Enumerable.Empty<TaktPcbaRepairDetail>())
+                    .SelectMany(h => detailsByHeaderId.TryGetValue(h.Id, out var rows) ? rows : Enumerable.Empty<TaktPcbaRepairLine>())
                     .ToList();
                 var baseQty = teamDetails.Sum(d => d.ProdActualQty);
                 var defectQty = teamDetails.Sum(d => d.DefectQty);
@@ -97,7 +97,7 @@ public class TaktPcbaRepairStatService : TaktServiceBase, ITaktPcbaRepairStatSer
         var monthBaseQty = teams.Sum(t => t.BaseQty);
         var monthDefectQty = teams.Sum(t => t.DefectQty);
         var monthGoodQty = Math.Max(0m, monthBaseQty - monthDefectQty);
-        return new TaktPcbaRepairStatDto
+        return new TaktPcbaRepairHeaderStatDto
         {
             StatMonth = statMonth,
             MonthBaseQty = monthBaseQty,

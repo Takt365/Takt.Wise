@@ -61,7 +61,7 @@
       <template #bodyCell="slotData">
         <template v-if="isLegacyProductColumn(slotData.column, 'discontinuedStatus')">
           <TaktDictTag
-            dict-type="logistics_materials_material_discontinued_status"
+            dict-type="logistics_discontinued_status"
             :value="legacyProductDictCellValue(slotData.record, 'discontinuedStatus', slotData.text)"
           />
         </template>
@@ -210,7 +210,7 @@ import {
   exportEcLegacyProduct,
 } from '@/api/logistics/manufacturing/engineering-change/legacyProduct.api'
 import type { EcLegacyProduct, EcLegacyProductQuery } from '@/types/logistics/manufacturing/engineering-change/legacyProduct.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine } from '@remixicon/vue'
@@ -296,7 +296,7 @@ const entityIdName = 'ecDetailId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** Pinia：字典缓存 */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数
@@ -329,7 +329,7 @@ function buildListQuery(overrides?: Partial<EcLegacyProductQuery>): EcLegacyProd
 /** 页面挂载：分页配置 + 字典 + 列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 

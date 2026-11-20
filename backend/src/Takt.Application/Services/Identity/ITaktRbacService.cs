@@ -168,17 +168,17 @@ public interface ITaktRbacService
     /// <summary>
     /// 获取员工部门关联列表
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <returns>员工-部门关联列表</returns>
-    Task<List<TaktEmployeeDeptDto>> GetEmployeeDeptIdsAsync(long employeeId);
+    Task<List<TaktEmployeeDeptDto>> GetEmployeeDeptIdsAsync(long employeeHeaderId);
 
     /// <summary>
     /// 分配员工部门（全量覆盖）
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <param name="deptIds">部门ID列表</param>
     /// <returns>是否成功</returns>
-    Task<bool> AssignEmployeeDeptsAsync(long employeeId, long[] deptIds);
+    Task<bool> AssignEmployeeDeptsAsync(long employeeHeaderId, long[] deptIds);
 
     /// <summary>
     /// 获取部门员工关联列表
@@ -198,17 +198,17 @@ public interface ITaktRbacService
     /// <summary>
     /// 获取员工岗位关联列表
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <returns>员工-岗位关联列表</returns>
-    Task<List<TaktEmployeePostDto>> GetEmployeePostIdsAsync(long employeeId);
+    Task<List<TaktEmployeePostDto>> GetEmployeePostIdsAsync(long employeeHeaderId);
 
     /// <summary>
     /// 分配员工岗位（全量覆盖）
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <param name="postIds">岗位ID列表</param>
     /// <returns>是否成功</returns>
-    Task<bool> AssignEmployeePostsAsync(long employeeId, long[] postIds);
+    Task<bool> AssignEmployeePostsAsync(long employeeHeaderId, long[] postIds);
 
     /// <summary>
     /// 获取岗位员工关联列表

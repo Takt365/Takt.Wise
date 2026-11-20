@@ -26,7 +26,7 @@ export interface EcDeptView extends CompanyDtoBase {
   content?: string;
   /** 执行内容（与 content 同源；实体 API 字段） */
   execContent?: string;
-  /** 停产状态（字典 logistics_materials_material_discontinued_status） */
+  /** 停产状态（字典 logistics_discontinued_status） */
   discontinuedStatus?: string;
   /** 录入日期（技术） */
   entryDate?: string;

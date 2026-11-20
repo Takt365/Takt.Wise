@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Mps
 // 文件名称：ITaktProductionEquipmentService.cs
-// 创建时间：2026-07-24
+// 创建时间：2026-11-10
 // 创建人：Takt365(Cursor AI)
 // 功能描述：生产设备应用服务接口
 // 

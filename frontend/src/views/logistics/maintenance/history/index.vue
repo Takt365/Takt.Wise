@@ -124,10 +124,10 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('maintenanceWorkOrderId')">
+      <div v-show="isFieldVisible('maintenanceTicketHeaderId')">
       <a-form-item :label="t('entity.maintenancehistory.maintenanceworkorderid')">
         <a-input
-          v-model:value="advancedQueryForm.maintenanceWorkOrderId"
+          v-model:value="advancedQueryForm.maintenanceTicketHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.maintenancehistory.maintenanceworkorderid') })"
           show-count
           :maxlength="20"
@@ -135,10 +135,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('workOrderCode')">
+      <div v-show="isFieldVisible('ticketCode')">
       <a-form-item :label="t('entity.maintenancehistory.workordercode')">
         <a-input
-          v-model:value="advancedQueryForm.workOrderCode"
+          v-model:value="advancedQueryForm.ticketCode"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.maintenancehistory.workordercode') })"
           show-count
           :maxlength="50"
@@ -569,7 +569,7 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import MaintenanceHistoryForm from './components/HistoryForm.vue'
 import { getMaintenanceHistoryList, getMaintenanceHistoryById, createMaintenanceHistory, updateMaintenanceHistory, deleteMaintenanceHistoryById, deleteMaintenanceHistoryBatch, getMaintenanceHistoryTemplate, importMaintenanceHistory, exportMaintenanceHistory, updateMaintenanceHistoryStatus } from '@/api/logistics/maintenance/history.api'
 import type { MaintenanceHistory, MaintenanceHistoryQuery } from '@/types/logistics/maintenance/history.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -619,8 +619,8 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  maintenanceWorkOrderId: '',
-  workOrderCode: '',
+  maintenanceTicketHeaderId: '',
+  ticketCode: '',
   equipmentId: '',
   EquipCode: '',
   maintenanceType: undefined as number | undefined,
@@ -658,8 +658,8 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'maintenanceWorkOrderId', label: t('entity.maintenancehistory.maintenanceworkorderid') },
-  { key: 'workOrderCode', label: t('entity.maintenancehistory.workordercode') },
+  { key: 'maintenanceTicketHeaderId', label: t('entity.maintenancehistory.maintenanceworkorderid') },
+  { key: 'ticketCode', label: t('entity.maintenancehistory.workordercode') },
   { key: 'equipmentId', label: t('entity.maintenancehistory.equipmentid') },
   { key: 'EquipCode', label: t('entity.maintenancehistory.EquipCode') },
   { key: 'maintenanceType', label: t('entity.maintenancehistory.maintenancetype') },
@@ -710,7 +710,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
@@ -734,8 +734,8 @@ function buildListQuery(overrides?: Partial<MaintenanceHistoryQuery>): Maintenan
       query[key] = v as never
     }
   }
-  assignTrimmed('maintenanceWorkOrderId', form.maintenanceWorkOrderId)
-  assignTrimmed('workOrderCode', form.workOrderCode)
+  assignTrimmed('maintenanceTicketHeaderId', form.maintenanceTicketHeaderId)
+  assignTrimmed('ticketCode', form.ticketCode)
   assignTrimmed('equipmentId', form.equipmentId)
   assignTrimmed('EquipCode', form.EquipCode)
   if (form.maintenanceType !== undefined && form.maintenanceType !== null) {
@@ -787,7 +787,7 @@ function buildListQuery(overrides?: Partial<MaintenanceHistoryQuery>): Maintenan
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -805,21 +805,21 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.maintenancehistory.maintenanceworkorderid'),
-    dataIndex: 'maintenanceWorkOrderId',
-    key: 'maintenanceWorkOrderId',
+    dataIndex: 'maintenanceTicketHeaderId',
+    key: 'maintenanceTicketHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceWorkOrderId') ?? ''
+    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceTicketHeaderId') ?? ''
   },
   {
     title: t('entity.maintenancehistory.workordercode'),
-    dataIndex: 'workOrderCode',
-    key: 'workOrderCode',
+    dataIndex: 'ticketCode',
+    key: 'ticketCode',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'workOrderCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'ticketCode') ?? ''
   },
   {
     title: t('entity.maintenancehistory.equipmentid'),
@@ -1046,12 +1046,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.maintenancehistory.maintenanceworkorder'),
-    dataIndex: 'maintenanceWorkOrder',
-    key: 'maintenanceWorkOrder',
+    dataIndex: 'maintenanceTicketHeader',
+    key: 'maintenanceTicketHeader',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceWorkOrder') ?? ''
+    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceTicketHeader') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -1152,8 +1152,8 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  maintenanceWorkOrderId: '',
-  workOrderCode: '',
+  maintenanceTicketHeaderId: '',
+  ticketCode: '',
   equipmentId: '',
   EquipCode: '',
   maintenanceType: undefined as number | undefined,
@@ -1358,8 +1358,8 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  maintenanceWorkOrderId: '',
-  workOrderCode: '',
+  maintenanceTicketHeaderId: '',
+  ticketCode: '',
   equipmentId: '',
   EquipCode: '',
   maintenanceType: undefined as number | undefined,

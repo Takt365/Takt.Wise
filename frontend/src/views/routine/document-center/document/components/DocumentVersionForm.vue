@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/routine/document-center/document/components -->
 <!-- 文件名称：DocumentVersionForm.vue -->
-<!-- 功能描述：文管中心主实体 支持制度、流程、模板等文档的分类、版本与权限控制子表 documentVersion 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：文管中心主实体 支持制度、流程、模板等文档的分类、版本与权限控制子表 documentVersion 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -183,7 +183,7 @@
 
 <script setup lang="ts">
 /**
- * 文管中心主实体 支持制度、流程、模板等文档的分类、版本与权限控制子表 documentVersion 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 文管中心主实体 支持制度、流程、模板等文档的分类、版本与权限控制子表 documentVersion 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/routine/document-center/document/components
  */
 import { useI18n } from 'vue-i18n'
@@ -194,7 +194,7 @@ import { useDocumentVersionI18n } from '../composables/useDocumentVersionI18n'
 const pi = useDocumentVersionI18n()
 
 import type { DocumentVersionCreate } from '@/types/routine/document-center/documentVersion.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -263,11 +263,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 documentVersionId 才视为编辑） */
@@ -374,7 +374,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 documentId） */
+/** 映射为 Create/Update DTO（含主表外键 documentHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
@@ -418,7 +418,7 @@ function getValues(): Record<string, any> {
     payload.documentVersionId = props.formData.documentVersionId
     delete payload.numberingRuleCode
   }
-  payload.documentId = props.masterId
+  payload.documentHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {

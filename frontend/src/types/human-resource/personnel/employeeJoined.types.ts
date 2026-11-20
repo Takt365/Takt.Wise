@@ -29,17 +29,17 @@ export interface EmployeeJoined extends ApprovalDtoBase {
   employeeJoinedId: string;
 
   /**
-   * 员工（选项 TaktEmployees/options；DictValue=Id）
+   * 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   employeeCode: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   employeeName: string;
 
@@ -104,7 +104,7 @@ export interface EmployeeJoined extends ApprovalDtoBase {
   employmentType: number;
 
   /**
-   * 直属上级（选项 TaktEmployees/options；DictValue=Id）
+   * 直属上级（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   directManagerId?: string;
 
@@ -114,14 +114,14 @@ export interface EmployeeJoined extends ApprovalDtoBase {
   directManagerName?: string;
 
   /**
-   * 员工主档（多对一） （主表：TaktEmployee）
+   * 员工主档（多对一） （主表：TaktEmployeeHeader）
    */
-  employee?: Employee;
+  employee?: EmployeeHeader;
 
   /**
-   * 直属上级员工（多对一） （主表：TaktEmployee）
+   * 直属上级员工（多对一） （主表：TaktEmployeeHeader）
    */
-  directManager?: Employee;
+  directManager?: EmployeeHeader;
 
 }
 
@@ -144,7 +144,7 @@ export interface EmployeeJoinedQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -154,17 +154,17 @@ export interface EmployeeJoinedQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 员工（选项 TaktEmployees/options；DictValue=Id）
+   * 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   employeeCode?: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   employeeName?: string;
 
@@ -239,7 +239,7 @@ export interface EmployeeJoinedQuery extends TaktPagedQuery {
   employmentType?: number;
 
   /**
-   * 直属上级（选项 TaktEmployees/options；DictValue=Id）
+   * 直属上级（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   directManagerId?: string;
 
@@ -328,7 +328,7 @@ export interface EmployeeJoinedCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -338,17 +338,17 @@ export interface EmployeeJoinedCreate {
   plantCode: string;
 
   /**
-   * 员工（选项 TaktEmployees/options；DictValue=Id）
+   * 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   employeeCode: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   employeeName: string;
 
@@ -408,7 +408,7 @@ export interface EmployeeJoinedCreate {
   employmentType: number;
 
   /**
-   * 直属上级（选项 TaktEmployees/options；DictValue=Id）
+   * 直属上级（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   directManagerId?: string;
 
@@ -462,7 +462,7 @@ export interface EmployeeJoinedTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -472,17 +472,17 @@ export interface EmployeeJoinedTemplate {
   plantCode?: string;
 
   /**
-   * 员工（选项 TaktEmployees/options；DictValue=Id）
+   * 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   employeeCode?: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   employeeName?: string;
 
@@ -542,7 +542,7 @@ export interface EmployeeJoinedTemplate {
   employmentType?: number;
 
   /**
-   * 直属上级（选项 TaktEmployees/options；DictValue=Id）
+   * 直属上级（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   directManagerId?: string;
 
@@ -581,7 +581,7 @@ export interface EmployeeJoinedImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -591,17 +591,17 @@ export interface EmployeeJoinedImport {
   plantCode?: string;
 
   /**
-   * 员工（选项 TaktEmployees/options；DictValue=Id）
+   * 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   employeeCode?: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   employeeName?: string;
 
@@ -661,7 +661,7 @@ export interface EmployeeJoinedImport {
   employmentType?: number;
 
   /**
-   * 直属上级（选项 TaktEmployees/options；DictValue=Id）
+   * 直属上级（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   directManagerId?: string;
 
@@ -705,22 +705,22 @@ export interface EmployeeJoinedExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
   /**
-   * 员工（选项 TaktEmployees/options；DictValue=Id）
+   * 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   employeeCode: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   employeeName: string;
 
@@ -780,7 +780,7 @@ export interface EmployeeJoinedExport {
   employmentType: number;
 
   /**
-   * 直属上级（选项 TaktEmployees/options；DictValue=Id）
+   * 直属上级（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   directManagerId?: string;
 

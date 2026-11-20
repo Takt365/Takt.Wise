@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/routine/document-center/document -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：文管中心主实体 支持制度、流程、模板等文档的分类、版本与权限控制管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：文管中心主实体 支持制度、流程、模板等文档的分类、版本与权限控制管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getDocumentId"
+      :master-row-key="getDocumentHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="documentId"
+      master-id-column-key="documentHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="approval"
       @master-change="handleTableChange"
@@ -77,31 +77,31 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'documentCategory'">
           <TaktDictTag
-            :value="getDocumentDictValue(record, 'documentCategory')"
+            :value="getDocumentHeaderDictValue(record, 'documentCategory')"
             dict-type="routine_document_center_category"
           />
         </template>
         <template v-else-if="column.key === 'confidentialLevel'">
           <TaktDictTag
-            :value="getDocumentDictValue(record, 'confidentialLevel')"
+            :value="getDocumentHeaderDictValue(record, 'confidentialLevel')"
             dict-type="routine_document_center_confidential_level"
           />
         </template>
         <template v-else-if="column.key === 'documentIsTop'">
           <TaktDictTag
-            :value="getDocumentDictValue(record, 'documentIsTop')"
+            :value="getDocumentHeaderDictValue(record, 'documentIsTop')"
             dict-type="sys_yes_no"
           />
         </template>
         <template v-else-if="column.key === 'targetScope'">
           <TaktDictTag
-            :value="getDocumentDictValue(record, 'targetScope')"
+            :value="getDocumentHeaderDictValue(record, 'targetScope')"
             dict-type="sys_publish_scope"
           />
         </template>
         <template v-else-if="column.key === 'documentStatus'">
           <TaktDictTag
-            :value="getDocumentDictValue(record, 'documentStatus')"
+            :value="getDocumentHeaderDictValue(record, 'documentStatus')"
             dict-type="sys_publish_status"
           />
         </template>
@@ -112,7 +112,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -124,8 +124,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <DocumentForm
-        :key="formData?.documentId ?? 'create'"
+      <DocumentHeaderForm
+        :key="formData?.documentHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -616,7 +616,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'documentId'"
+      :id-column-key="'documentHeaderId'"
       :action-column-key="'action'"
       entity-scope="approval"
       table-mode="masterDetailMaster"
@@ -628,7 +628,7 @@
 
 <script setup lang="ts">
 /**
- * 文管中心主实体 支持制度、流程、模板等文档的分类、版本与权限控制管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 文管中心主实体 支持制度、流程、模板等文档的分类、版本与权限控制管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/routine/document-center/document
  */
 import { message, Modal } from 'ant-design-vue'
@@ -637,12 +637,12 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import DocumentForm from './components/DocumentForm.vue'
+import DocumentHeaderForm from './components/DocumentHeaderForm.vue'
 import DocumentVersionPanel from './components/DocumentVersionPanel.vue'
-import { provideDocumentMasterContext, type DocumentRowRecord } from './composables/useDocumentMasterContext'
-import { getDocumentList, getDocumentById, createDocument, updateDocument, deleteDocumentById, deleteDocumentBatch, getDocumentTemplate, importDocument, exportDocument, updateDocumentStatus } from '@/api/routine/document-center/document.api'
-import type { Document, DocumentQuery } from '@/types/routine/document-center/document.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { provideDocumentHeaderMasterContext, type DocumentHeaderRowRecord } from './composables/useDocumentHeaderMasterContext'
+import { getDocumentHeaderList, getDocumentHeaderById, createDocumentHeader, updateDocumentHeader, deleteDocumentHeaderById, deleteDocumentHeaderBatch, getDocumentHeaderTemplate, importDocumentHeader, exportDocumentHeader, updateDocumentStatus } from '@/api/routine/document-center/documentHeader.api'
+import type { DocumentHeader, DocumentHeaderQuery } from '@/types/routine/document-center/documentHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -650,20 +650,20 @@ import { RiEditLine, RiDeleteBinLine, RiQuestionLine, RiGitBranchLine } from '@r
 import type { ToolBarAction } from '@/components/business/TaktToolsBar/index.vue'
 
 import {
-  useDocumentI18n,
+  useDocumentHeaderI18n,
   DOCUMENT_LIST_FIELDS,
   DOCUMENT_QUERY_STRING_FIELDS,
   DOCUMENT_QUERY_FIELDS,
   DOCUMENT_SELF_I18N_KEY,
-} from './composables/useDocumentI18n'
+} from './composables/useDocumentHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useDocumentI18n()
+const pi = useDocumentHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktDocument')
+const excelNames = taktExcelEntityNames('TaktDocumentHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -674,7 +674,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<Document[]>([])
+const dataSource = ref<DocumentHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -682,9 +682,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<DocumentRowRecord | null>(null)
+const selecmedRow = ref<DocumentHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<DocumentRowRecord[]>([])
+const selecmedRows = ref<DocumentHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -693,7 +693,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<Document> | null>(null)
+const formData = ref<Partial<DocumentHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -780,16 +780,16 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'documentId'
+const entityIdName = 'documentHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideDocumentMasterContext()
+const { selecmedMasterRow } = provideDocumentHeaderMasterContext()
 const documentVersionPanelRef = ref<InstanceType<typeof DocumentVersionPanel> | null>(null)
 /** 版本窗口内面板 ref */
 const documentVersionWindowPanelRef = ref<InstanceType<typeof DocumentVersionPanel> | null>(null)
@@ -823,13 +823,13 @@ const toolbarLeftActions = computed<ToolBarAction[]>(() => [
 
 /**
  * 打开版本控制窗口（选中当前文档）
- * @param {DocumentRowRecord} [record] 行；省略时用工具栏当前选中
+ * @param {DocumentHeaderRowRecord} [record] 行；省略时用工具栏当前选中
  * @returns {void}
  */
-function handleOpenVersionWindow(record?: DocumentRowRecord): void {
+function handleOpenVersionWindow(record?: DocumentHeaderRowRecord): void {
   const target = record
     ?? (selecmedRows.value.length === 1 ? selecmedRows.value[0] : null)
-    ?? (selecmedMasterRow.value as DocumentRowRecord | null)
+    ?? (selecmedMasterRow.value as DocumentHeaderRowRecord | null)
   if (!target) {
     message.warning(t('common.tip.select.to.action', {
       action: t('common.page.button.version'),
@@ -838,7 +838,7 @@ function handleOpenVersionWindow(record?: DocumentRowRecord): void {
     return
   }
   selecmedMasterRow.value = target
-  selecmedMasterKey.value = getDocumentId(target)
+  selecmedMasterKey.value = getDocumentHeaderId(target)
   versionWindowVisible.value = true
   nextTick(() => {
     documentVersionWindowPanelRef.value?.reload?.()
@@ -856,12 +856,12 @@ function handleVersionWindowClose(): void {
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {DocumentQuery} 查询 DTO
+ * @returns {DocumentHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<DocumentQuery>): DocumentQuery {
+function buildListQuery(overrides?: Partial<DocumentHeaderQuery>): DocumentHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: DocumentQuery = {
+  const query: DocumentHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -869,7 +869,7 @@ function buildListQuery(overrides?: Partial<DocumentQuery>): DocumentQuery {
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof DocumentQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof DocumentHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -907,7 +907,7 @@ function buildListQuery(overrides?: Partial<DocumentQuery>): DocumentQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -915,9 +915,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: DocumentRowRecord | null) {
+function syncMasterSelection(record: DocumentHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getDocumentId(record) : ''
+  selecmedMasterKey.value = record ? getDocumentHeaderId(record) : ''
 }
 
 /**
@@ -925,8 +925,8 @@ function syncMasterSelection(record: DocumentRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as DocumentRowRecord
-  const key = getDocumentId(row)
+  const row = record as unknown as DocumentHeaderRowRecord
+  const key = getDocumentHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -943,16 +943,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadDocumentDetail(record: DocumentRowRecord): Promise<Document | null> {
-  const id = getDocumentId(record)
+async function loadDocumentDetail(record: DocumentHeaderRowRecord): Promise<DocumentHeader | null> {
+  const id = getDocumentHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getDocumentById(id)
-    const index = dataSource.value.findIndex((row) => getDocumentId(row) === id)
+    const detail = await getDocumentHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getDocumentHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as Document
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as DocumentHeader
     }
     return detail
   } catch (error: any) {
@@ -965,13 +965,13 @@ async function loadDocumentDetail(record: DocumentRowRecord): Promise<Document |
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'documentId',
-    key: 'documentId',
+    dataIndex: 'documentHeaderId',
+    key: 'documentHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'documentId') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentHeaderId') ?? ''
   },
   {
     title: pi.label('documentCode'),
@@ -980,7 +980,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'documentCode') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentCode') ?? ''
   },
   {
     title: pi.label('documentTitle'),
@@ -989,7 +989,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'documentTitle') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentTitle') ?? ''
   },
   {
     title: pi.label('documentCategory'),
@@ -1014,7 +1014,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'version') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'version') ?? ''
   },
   {
     title: pi.label('documentContent'),
@@ -1023,7 +1023,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'documentContent') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentContent') ?? ''
   },
   {
     title: pi.label('documentSummary'),
@@ -1032,7 +1032,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'documentSummary') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentSummary') ?? ''
   },
   {
     title: pi.label('documentTags'),
@@ -1041,7 +1041,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'documentTags') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentTags') ?? ''
   },
   {
     title: pi.label('fileName'),
@@ -1050,7 +1050,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'fileName') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'fileName') ?? ''
   },
   {
     title: pi.label('accessUrl'),
@@ -1059,7 +1059,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'accessUrl') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'accessUrl') ?? ''
   },
   {
     title: pi.label('documentEffectiveTime'),
@@ -1068,7 +1068,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'documentEffectiveTime') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentEffectiveTime') ?? ''
   },
   {
     title: pi.label('documentExpireTime'),
@@ -1077,7 +1077,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'documentExpireTime') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentExpireTime') ?? ''
   },
   {
     title: pi.label('documentPublishTime'),
@@ -1086,7 +1086,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'documentPublishTime') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentPublishTime') ?? ''
   },
   {
     title: pi.label('publisherId'),
@@ -1095,7 +1095,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'publisherId') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'publisherId') ?? ''
   },
   {
     title: pi.label('publisherName'),
@@ -1104,7 +1104,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'publisherName') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'publisherName') ?? ''
   },
   {
     title: pi.label('deptId'),
@@ -1113,7 +1113,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'deptId') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'deptId') ?? ''
   },
   {
     title: pi.label('deptName'),
@@ -1122,7 +1122,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'deptName') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'deptName') ?? ''
   },
   {
     title: pi.label('documentIsTop'),
@@ -1139,7 +1139,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'documentViewCount') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentViewCount') ?? ''
   },
   {
     title: pi.label('targetScope'),
@@ -1156,7 +1156,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'targetDepartments') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'targetDepartments') ?? ''
   },
   {
     title: pi.label('targetUsers'),
@@ -1165,7 +1165,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentField(record, 'targetUsers') ?? ''
+    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'targetUsers') ?? ''
   },
   {
     title: pi.label('documentStatus'),
@@ -1183,7 +1183,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiGitBranchLine,
         permission: 'routine:document:center:version',
-        onClick: (record: DocumentRowRecord) => handleOpenVersionWindow(record)
+        onClick: (record: DocumentHeaderRowRecord) => handleOpenVersionWindow(record)
       },
       {
         key: 'update',
@@ -1191,7 +1191,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'routine:document:center:update',
-        onClick: (record: DocumentRowRecord) => handleEdit(record)
+        onClick: (record: DocumentHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -1199,14 +1199,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'routine:document:center:delete',
-        onClick: (record: DocumentRowRecord) => handleDeleteOne(record)
+        onClick: (record: DocumentHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getDocumentId = (record: DocumentRowRecord): string => {
+const getDocumentHeaderId = (record: DocumentHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -1215,14 +1215,14 @@ const getDocumentId = (record: DocumentRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getDocumentField = (record: any, field: string): any => record?.[field]
+const getDocumentHeaderField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getDocumentDictValue = (
-  record: DocumentRowRecord,
+const getDocumentHeaderDictValue = (
+  record: DocumentHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -1234,7 +1234,7 @@ const getDocumentDictValue = (
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: DocumentRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: DocumentHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -1244,16 +1244,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: DocumentRowRecord, selecmed: boolean) => {
+  onSelect: (record: DocumentHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getDocumentId(selecmedRow.value) === getDocumentId(record)) {
+    } else if (selecmedRow.value && getDocumentHeaderId(selecmedRow.value) === getDocumentHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: DocumentRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: DocumentHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -1268,11 +1268,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getDocumentList(buildListQuery())
+    const res = await getDocumentHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[Document] 加载数据失败', { error })
+    logger.error('[DocumentHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -1347,7 +1347,7 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: DocumentRowRecord) {
+async function handleEdit(record: DocumentHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
@@ -1381,10 +1381,10 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateDocument(id, payload as any)
+      await updateDocumentHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createDocument(payload as any)
+      await createDocumentHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1412,13 +1412,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getDocumentTemplate(sheetName, fileName)
+  const res = await getDocumentHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importDocument(file, sheetName)
+  const raw = await importDocumentHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1445,7 +1445,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportDocument(
+    const exportMeta = await exportDocumentHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1470,21 +1470,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[Document] 导出失败', { error })
+    logger.error('[DocumentHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: DocumentRowRecord) {
+async function handleDeleteOne(record: DocumentHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteDocumentById((record as any)[entityIdName])
+      await deleteDocumentHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1507,7 +1507,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteDocumentBatch(ids)
+      await deleteDocumentHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []

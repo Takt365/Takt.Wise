@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/assurance-calibration -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：品质业务主表管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：品质业务主表管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -53,7 +53,7 @@
     />
 
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -61,9 +61,9 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getQualityAssuranceId"
+      :master-row-key="getQualityAssuranceHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="qualityAssuranceId"
+      master-id-column-key="qualityAssuranceHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       :master-total="total"
       master-entity-scope="company"
@@ -78,7 +78,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -90,8 +90,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <QualityAssuranceForm
-        :key="formData?.qualityAssuranceId ?? 'create'"
+      <QualityAssuranceHeaderForm
+        :key="formData?.qualityAssuranceHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -109,10 +109,10 @@
     >
       <template #default="{ isFieldVisible }">
       <div v-show="isFieldVisible('qualityAssuranceCode')">
-      <a-form-item :label="t('entity.qualityassurance.code')">
+      <a-form-item :label="t('entity.qualityassuranceheader.code')">
         <a-input
           v-model:value="advancedQueryForm.qualityAssuranceCode"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.code') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.code') })"
           show-count
           :maxlength="30"
           allow-clear
@@ -120,10 +120,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('assuranceMonth')">
-      <a-form-item :label="t('entity.qualityassurance.assurancemonth')">
+      <a-form-item :label="t('entity.qualityassuranceheader.assurancemonth')">
         <a-input
           v-model:value="advancedQueryForm.assuranceMonth"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.assurancemonth') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.assurancemonth') })"
           show-count
           :maxlength="7"
           allow-clear
@@ -131,10 +131,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('customerName')">
-      <a-form-item :label="t('entity.qualityassurance.customername')">
+      <a-form-item :label="t('entity.qualityassuranceheader.customername')">
         <a-input
           v-model:value="advancedQueryForm.customerName"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.customername') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.customername') })"
           show-count
           :maxlength="50"
           allow-clear
@@ -142,20 +142,20 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('debitNoteCode')">
-      <a-form-item :label="t('entity.qualityassurance.debitnoteCode')">
+      <a-form-item :label="t('entity.qualityassuranceheader.debitnoteCode')">
         <a-textarea
           v-model:value="advancedQueryForm.debitNoteCode"
-          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.qualityassurance.debitnoteCode') })"
+          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.qualityassuranceheader.debitnoteCode') })"
           :rows="2"
           allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('recordGroupName')">
-      <a-form-item :label="t('entity.qualityassurance.recordgroupname')">
+      <a-form-item :label="t('entity.qualityassuranceheader.recordgroupname')">
         <a-input
           v-model:value="advancedQueryForm.recordGroupName"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.recordgroupname') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.recordgroupname') })"
           show-count
           :maxlength="30"
           allow-clear
@@ -163,19 +163,19 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('totalQualityCost')">
-      <a-form-item :label="t('entity.qualityassurance.totalqualitycost')">
+      <a-form-item :label="t('entity.qualityassuranceheader.totalqualitycost')">
         <a-input-number
           v-model:value="advancedQueryForm.totalQualityCost"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.totalqualitycost') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.totalqualitycost') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('currencyCode')">
-      <a-form-item :label="t('entity.qualityassurance.currencyCode')">
+      <a-form-item :label="t('entity.qualityassuranceheader.currencyCode')">
         <a-input
           v-model:value="advancedQueryForm.currencyCode"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.currencyCode') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.currencyCode') })"
           show-count
           :maxlength="3"
           allow-clear
@@ -250,14 +250,14 @@
     <!-- 导入对话框 -->
     <TaktModal
       v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: t('entity.qualityassurance._self') })"
+      :title="t('common.dialog.title.import', { entity: t('entity.qualityassuranceheader._self') })"
       :width="600"
       :footer="null"
       :cancel-text="t('common.page.button.close')"
       @cancel="handleImportCancel"
     >
       <TaktImportFile
-        entity-i18n-key="entity.qualityassurance._self"
+        entity-i18n-key="entity.qualityassuranceheader._self"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -273,7 +273,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'qualityAssuranceId'"
+      :id-column-key="'qualityAssuranceHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -285,7 +285,7 @@
 
 <script setup lang="ts">
 /**
- * 品质业务主表管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 品质业务主表管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/quality/cost/assurance-calibration
  */
 import { message, Modal } from 'ant-design-vue'
@@ -294,11 +294,11 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import QualityAssuranceForm from './components/AssuranceForm.vue'
+import QualityAssuranceHeaderForm from './components/AssuranceForm.vue'
 import QualityAssuranceCalibrationPanel from './components/AssuranceCalibrationPanel.vue'
 import { provideQualityAssuranceMasterContext } from './composables/useAssuranceMasterContext'
-import { getQualityAssuranceList, getQualityAssuranceById, createQualityAssurance, updateQualityAssurance, deleteQualityAssuranceById, deleteQualityAssuranceBatch, getQualityAssuranceTemplate, importQualityAssurance, exportQualityAssurance } from '@/api/logistics/quality/cost/assurance.api'
-import type { QualityAssurance, QualityAssuranceQuery } from '@/types/logistics/quality/cost/assurance.types'
+import { getQualityAssuranceHeaderList, getQualityAssuranceHeaderById, createQualityAssuranceHeader, updateQualityAssuranceHeader, deleteQualityAssuranceHeaderById, deleteQualityAssuranceHeaderBatch, getQualityAssuranceHeaderTemplate, importQualityAssuranceHeader, exportQualityAssuranceHeader } from '@/api/logistics/quality/cost/assuranceHeader.api'
+import type { QualityAssuranceHeader, QualityAssuranceHeaderQuery } from '@/types/logistics/quality/cost/assuranceHeader.types'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -306,10 +306,10 @@ import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktQualityAssurance')
+const excelNames = taktExcelEntityNames('TaktQualityAssuranceHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.qualityassurance._self') })
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.qualityassuranceheader._self') })
 )
 
 /** 快捷查询关键字 */
@@ -317,7 +317,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<QualityAssurance[]>([])
+const dataSource = ref<QualityAssuranceHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -325,9 +325,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<QualityAssurance | null>(null)
+const selecmedRow = ref<QualityAssuranceHeader | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<QualityAssurance[]>([])
+const selecmedRows = ref<QualityAssuranceHeader[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -336,7 +336,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<QualityAssurance> | null>(null)
+const formData = ref<Partial<QualityAssuranceHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -363,13 +363,13 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'qualityAssuranceCode', label: t('entity.qualityassurance.code') },
-  { key: 'assuranceMonth', label: t('entity.qualityassurance.assurancemonth') },
-  { key: 'customerName', label: t('entity.qualityassurance.customername') },
-  { key: 'debitNoteCode', label: t('entity.qualityassurance.debitnoteCode') },
-  { key: 'recordGroupName', label: t('entity.qualityassurance.recordgroupname') },
-  { key: 'totalQualityCost', label: t('entity.qualityassurance.totalqualitycost') },
-  { key: 'currencyCode', label: t('entity.qualityassurance.currencyCode') },
+  { key: 'qualityAssuranceCode', label: t('entity.qualityassuranceheader.code') },
+  { key: 'assuranceMonth', label: t('entity.qualityassuranceheader.assurancemonth') },
+  { key: 'customerName', label: t('entity.qualityassuranceheader.customername') },
+  { key: 'debitNoteCode', label: t('entity.qualityassuranceheader.debitnoteCode') },
+  { key: 'recordGroupName', label: t('entity.qualityassuranceheader.recordgroupname') },
+  { key: 'totalQualityCost', label: t('entity.qualityassuranceheader.totalqualitycost') },
+  { key: 'currencyCode', label: t('entity.qualityassuranceheader.currencyCode') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -383,7 +383,7 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'qualityAssuranceId'
+const entityIdName = 'qualityAssuranceHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
@@ -396,12 +396,12 @@ const qualityAssuranceCalibrationPanelRef = ref<InstanceType<typeof QualityAssur
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {QualityAssuranceQuery} 查询 DTO
+ * @returns {QualityAssuranceHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<QualityAssuranceQuery>): QualityAssuranceQuery {
+function buildListQuery(overrides?: Partial<QualityAssuranceHeaderQuery>): QualityAssuranceHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: QualityAssuranceQuery = {
+  const query: QualityAssuranceHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -409,7 +409,7 @@ function buildListQuery(overrides?: Partial<QualityAssuranceQuery>): QualityAssu
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof QualityAssuranceQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof QualityAssuranceHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -441,9 +441,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: QualityAssurance | null) {
+function syncMasterSelection(record: QualityAssuranceHeader | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getQualityAssuranceId(record) : ''
+  selecmedMasterKey.value = record ? getQualityAssuranceHeaderId(record) : ''
 }
 
 /**
@@ -451,8 +451,8 @@ function syncMasterSelection(record: QualityAssurance | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as QualityAssurance
-  const key = getQualityAssuranceId(row)
+  const row = record as unknown as QualityAssuranceHeader
+  const key = getQualityAssuranceHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -469,16 +469,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadQualityAssuranceDetail(record: QualityAssurance): Promise<QualityAssurance | null> {
-  const id = getQualityAssuranceId(record)
+async function loadQualityAssuranceDetail(record: QualityAssuranceHeader): Promise<QualityAssuranceHeader | null> {
+  const id = getQualityAssuranceHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getQualityAssuranceById(id)
-    const index = dataSource.value.findIndex((row) => getQualityAssuranceId(row) === id)
+    const detail = await getQualityAssuranceHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getQualityAssuranceHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as QualityAssurance
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as QualityAssuranceHeader
     }
     return detail
   } catch (error: any) {
@@ -491,13 +491,13 @@ async function loadQualityAssuranceDetail(record: QualityAssurance): Promise<Qua
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'qualityAssuranceId',
-    key: 'qualityAssuranceId',
+    dataIndex: 'qualityAssuranceHeaderId',
+    key: 'qualityAssuranceHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getQualityAssuranceField(record, 'qualityAssuranceId') ?? ''
+    customRender: ({ record }: { record: any }) => getQualityAssuranceHeaderField(record, 'qualityAssuranceHeaderId') ?? ''
   },
   {
     title: t('common.page.entity.plantcode'),
@@ -506,70 +506,70 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getQualityAssuranceField(record, 'plantCode') ?? ''
+    customRender: ({ record }: { record: any }) => getQualityAssuranceHeaderField(record, 'plantCode') ?? ''
   },
   {
-    title: t('entity.qualityassurance.code'),
+    title: t('entity.qualityassuranceheader.code'),
     dataIndex: 'qualityAssuranceCode',
     key: 'qualityAssuranceCode',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getQualityAssuranceField(record, 'qualityAssuranceCode') ?? ''
+    customRender: ({ record }: { record: any }) => getQualityAssuranceHeaderField(record, 'qualityAssuranceCode') ?? ''
   },
   {
-    title: t('entity.qualityassurance.assurancemonth'),
+    title: t('entity.qualityassuranceheader.assurancemonth'),
     dataIndex: 'assuranceMonth',
     key: 'assuranceMonth',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getQualityAssuranceField(record, 'assuranceMonth') ?? ''
+    customRender: ({ record }: { record: any }) => getQualityAssuranceHeaderField(record, 'assuranceMonth') ?? ''
   },
   {
-    title: t('entity.qualityassurance.customername'),
+    title: t('entity.qualityassuranceheader.customername'),
     dataIndex: 'customerName',
     key: 'customerName',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getQualityAssuranceField(record, 'customerName') ?? ''
+    customRender: ({ record }: { record: any }) => getQualityAssuranceHeaderField(record, 'customerName') ?? ''
   },
   {
-    title: t('entity.qualityassurance.debitnoteCode'),
+    title: t('entity.qualityassuranceheader.debitnoteCode'),
     dataIndex: 'debitNoteCode',
     key: 'debitNoteCode',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getQualityAssuranceField(record, 'debitNoteCode') ?? ''
+    customRender: ({ record }: { record: any }) => getQualityAssuranceHeaderField(record, 'debitNoteCode') ?? ''
   },
   {
-    title: t('entity.qualityassurance.recordgroupname'),
+    title: t('entity.qualityassuranceheader.recordgroupname'),
     dataIndex: 'recordGroupName',
     key: 'recordGroupName',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getQualityAssuranceField(record, 'recordGroupName') ?? ''
+    customRender: ({ record }: { record: any }) => getQualityAssuranceHeaderField(record, 'recordGroupName') ?? ''
   },
   {
-    title: t('entity.qualityassurance.totalqualitycost'),
+    title: t('entity.qualityassuranceheader.totalqualitycost'),
     dataIndex: 'totalQualityCost',
     key: 'totalQualityCost',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getQualityAssuranceField(record, 'totalQualityCost') ?? ''
+    customRender: ({ record }: { record: any }) => getQualityAssuranceHeaderField(record, 'totalQualityCost') ?? ''
   },
   {
-    title: t('entity.qualityassurance.currencyCode'),
+    title: t('entity.qualityassuranceheader.currencyCode'),
     dataIndex: 'currencyCode',
     key: 'currencyCode',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getQualityAssuranceField(record, 'currencyCode') ?? ''
+    customRender: ({ record }: { record: any }) => getQualityAssuranceHeaderField(record, 'currencyCode') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -579,7 +579,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:quality:cost:assurance:update',
-        onClick: (record: QualityAssurance) => handleEdit(record)
+        onClick: (record: QualityAssuranceHeader) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -587,25 +587,25 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:quality:cost:assurance:delete',
-        onClick: (record: QualityAssurance) => handleDeleteOne(record)
+        onClick: (record: QualityAssuranceHeader) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getQualityAssuranceId = (record: any): string => record?.[entityIdName] ?? ''
+const getQualityAssuranceHeaderId = (record: any): string => record?.[entityIdName] ?? ''
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getQualityAssuranceField = (record: any, field: string): any => record?.[field]
+const getQualityAssuranceHeaderField = (record: any, field: string): any => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: QualityAssurance[]) => {
+  onChange: (keys: (string | number)[], rows: QualityAssuranceHeader[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -615,16 +615,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: QualityAssurance, selecmed: boolean) => {
+  onSelect: (record: QualityAssuranceHeader, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (getQualityAssuranceId(selecmedRow.value) === getQualityAssuranceId(record)) {
+    } else if (getQualityAssuranceHeaderId(selecmedRow.value) === getQualityAssuranceHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: QualityAssurance[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: QualityAssuranceHeader[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -634,11 +634,11 @@ const rowSelection = computed(() => ({
 async function loadData() {
   loading.value = true
   try {
-    const res = await getQualityAssuranceList(buildListQuery())
+    const res = await getQualityAssuranceHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[QualityAssurance] 加载数据失败', { error })
+    logger.error('[QualityAssuranceHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -679,14 +679,14 @@ function handleReset() {
 
 /** 打开新增弹窗 */
 function handleCreate() {
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.qualityassurance._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.qualityassuranceheader._self') })
   formData.value = null
   formVisible.value = true
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: QualityAssurance) {
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.qualityassurance._self') })
+async function handleEdit(record: QualityAssuranceHeader) {
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.qualityassuranceheader._self') })
   formLoading.value = true
   try {
     const detail = await loadQualityAssuranceDetail(record)
@@ -702,7 +702,7 @@ function handleUpdate() {
   if (selecmedRow.value) {
     void handleEdit(selecmedRow.value)
   } else {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.qualityassurance._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.qualityassuranceheader._self') }))
   }
 }
 /** 提交新增/编辑表单 */
@@ -719,11 +719,11 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateQualityAssurance(id, payload as any)
-      message.success(t('common.feedback.updated', { target: t('entity.qualityassurance._self') }))
+      await updateQualityAssuranceHeader(id, payload as any)
+      message.success(t('common.feedback.updated', { target: t('entity.qualityassuranceheader._self') }))
     } else {
-      await createQualityAssurance(payload as any)
-      message.success(t('common.feedback.created', { target: t('entity.qualityassurance._self') }))
+      await createQualityAssuranceHeader(payload as any)
+      message.success(t('common.feedback.created', { target: t('entity.qualityassuranceheader._self') }))
     }
     formVisible.value = false
     formData.value = null
@@ -750,13 +750,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getQualityAssuranceTemplate(sheetName, fileName)
+  const res = await getQualityAssuranceHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件 */
 async function handleImportFile(file: File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
-  return await importQualityAssurance(file, sheetName)
+  return await importQualityAssuranceHeader(file, sheetName)
 }
 
 /** 导入完成回调：刷新列表并可选关闭对话框 */
@@ -773,7 +773,7 @@ function handleImportCancel() {
 async function handleExport() {
   try {
     loading.value = true
-    const exportMeta = await exportQualityAssurance(
+    const exportMeta = await exportQualityAssuranceHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -796,24 +796,24 @@ async function handleExport() {
     link.click()
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
-    message.success(t('common.feedback.export.success', { target: t('entity.qualityassurance._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.qualityassuranceheader._self') }))
   } catch (error: any) {
-    logger.error('[QualityAssurance] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.qualityassurance._self') }))
+    logger.error('[QualityAssuranceHeader] 导出失败', { error })
+    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.qualityassuranceheader._self') }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: QualityAssurance) {
+async function handleDeleteOne(record: QualityAssuranceHeader) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.entity', { entity: t('entity.qualityassurance._self'), name: t('common.tip.this.target', { target: t('entity.qualityassurance._self') }) }),
+    content: t('common.tip.confirm.delete.entity', { entity: t('entity.qualityassuranceheader._self'), name: t('common.tip.this.target', { target: t('entity.qualityassuranceheader._self') }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteQualityAssuranceById((record as any)[entityIdName])
-      message.success(t('common.feedback.deleted', { target: t('entity.qualityassurance._self') }))
+      await deleteQualityAssuranceHeaderById((record as any)[entityIdName])
+      message.success(t('common.feedback.deleted', { target: t('entity.qualityassuranceheader._self') }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
       selecmedRow.value = null
@@ -825,18 +825,18 @@ async function handleDeleteOne(record: QualityAssurance) {
 /** 批量删除选中行 */
 async function handleDelete() {
   if (selecmedRows.value.length === 0) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.qualityassurance._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.qualityassuranceheader._self') }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.count', { entity: t('entity.qualityassurance._self'), count: selecmedRows.value.length }),
+    content: t('common.tip.confirm.delete.count', { entity: t('entity.qualityassuranceheader._self'), count: selecmedRows.value.length }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteQualityAssuranceBatch(ids)
-      message.success(t('common.feedback.deleted', { target: t('entity.qualityassurance._self') }))
+      await deleteQualityAssuranceHeaderBatch(ids)
+      message.success(t('common.feedback.deleted', { target: t('entity.qualityassuranceheader._self') }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
       selecmedRow.value = null

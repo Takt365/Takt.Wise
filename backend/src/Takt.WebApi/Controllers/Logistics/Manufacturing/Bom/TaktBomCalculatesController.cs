@@ -33,7 +33,7 @@ public class TaktBomCalculatesController : TaktControllerBase
     /// <summary>
     /// 计算/重算后台调度
     /// </summary>
-    private readonly ITaktBomMaterialCostItemRecalculateBackgroundService _recalculateBackgroundService;
+    private readonly ITaktBomMaterialCostLineRecalculateBackgroundService _recalculateBackgroundService;
     /// <summary>
     /// 在线消息（操作结果落库；导出不落库）
     /// </summary>
@@ -47,7 +47,7 @@ public class TaktBomCalculatesController : TaktControllerBase
     /// <param name="messageService">在线消息服务</param>
     public TaktBomCalculatesController(
         ITaktBomCalculateService bomCalculateService,
-        ITaktBomMaterialCostItemRecalculateBackgroundService recalculateBackgroundService,
+        ITaktBomMaterialCostLineRecalculateBackgroundService recalculateBackgroundService,
         ITaktMessageService messageService)
     {
         _bomCalculateService = bomCalculateService;
@@ -137,7 +137,7 @@ public class TaktBomCalculatesController : TaktControllerBase
     /// <summary>
     /// 计算平均成本（先回填空机种/空物料类型，再按类型+机种写月均；始终全部物料类型）
     /// </summary>
-    /// <param name="queryDto">工厂 + 核算期间；机种可选；MaterialType 忽略</param>
+    /// <param name="queryDto">工厂 + 会计期间；机种可选；MaterialType 忽略</param>
     /// <returns>平均结果</returns>
     [TaktPermission("logistics:manufacturing:bom:material:zeroprice:update", "计算BOM平均成本")]
     [HttpPost("average")]
@@ -165,15 +165,15 @@ public class TaktBomCalculatesController : TaktControllerBase
     /// <returns>回填统计</returns>
     [TaktPermission("logistics:manufacturing:bom:material:zeroprice:update", "回填BOM采购价格")]
     [HttpPut("purchase-price")]
-    public async Task<IActionResult> BackfillBomCalculatePurchaseConditionAsync(
+    public async Task<IActionResult> BackfillBomCalculatePurchaseConditionHeaderAsync(
         [FromBody] TaktBomCalculateQueryDto queryDto)
     {
         try
         {
-            var result = await _bomCalculateService.BackfillBomCalculatePurchaseConditionAsync(queryDto);
+            var result = await _bomCalculateService.BackfillBomCalculatePurchaseConditionHeaderAsync(queryDto);
             await TaktBomZeroPriceOperationMessageHelper.TryNotifyAsync(
                 _messageService,
-                TaktBomZeroPriceOperationMessageHelper.BuildPurchaseConditionBackfillSuccess(result));
+                TaktBomZeroPriceOperationMessageHelper.BuildPurchaseConditionHeaderBackfillSuccess(result));
             return Success(result, "回填采购价格完成");
         }
         catch (Exception ex)
@@ -199,6 +199,30 @@ public class TaktBomCalculatesController : TaktControllerBase
                 _messageService,
                 TaktBomZeroPriceOperationMessageHelper.BuildLatestPurchaseCostSuccess(result));
             return Success(result, "计算最近采购成本完成");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
+    /// 计算标准成本（与产品月计算同一快照；行金额=组件数量×(标准价格÷标准价格单位)）
+    /// </summary>
+    /// <param name="queryDto">工厂/物料类型/机种可选；须单个核算月</param>
+    /// <returns>合计统计</returns>
+    [TaktPermission("logistics:manufacturing:bom:material:zeroprice:update", "计算BOM标准成本")]
+    [HttpPut("standard-cost")]
+    public async Task<IActionResult> SumBomCalculateStandardCostAsync(
+        [FromBody] TaktBomCalculateQueryDto queryDto)
+    {
+        try
+        {
+            var result = await _bomCalculateService.SumBomCalculateStandardCostAsync(queryDto);
+            await TaktBomZeroPriceOperationMessageHelper.TryNotifyAsync(
+                _messageService,
+                TaktBomZeroPriceOperationMessageHelper.BuildStandardCostSuccess(result));
+            return Success(result, "计算标准成本完成");
         }
         catch (Exception ex)
         {

@@ -31,21 +31,21 @@
       >
         <template #bodyCell="{ column, record, text }">
           <template v-if="String(column.key).startsWith('period_')">
-            {{ formatPeriodDefectRate(record as IqcOrderMonthlyTrend, String(column.key)) }}
+            {{ formatPeriodDefectRate(record as IqcOrderHeaderMonthlyTrend, String(column.key)) }}
           </template>
           <template v-else-if="column.key === 'trend'">
-            <span :class="trendClass((record as IqcOrderMonthlyTrend).trend || 'none')">
-              {{ trendLabel((record as IqcOrderMonthlyTrend).trend || 'none') }}
+            <span :class="trendClass((record as IqcOrderHeaderMonthlyTrend).trend || 'none')">
+              {{ trendLabel((record as IqcOrderHeaderMonthlyTrend).trend || 'none') }}
             </span>
           </template>
           <template v-else-if="column.key === 'varianceAmount'">
-            <span :class="varianceClass((record as IqcOrderMonthlyTrend).varianceAmount)">
-              {{ formatRateDelta((record as IqcOrderMonthlyTrend).varianceAmount) }}
+            <span :class="varianceClass((record as IqcOrderHeaderMonthlyTrend).varianceAmount)">
+              {{ formatRateDelta((record as IqcOrderHeaderMonthlyTrend).varianceAmount) }}
             </span>
           </template>
           <template v-else-if="column.key === 'variancePercent'">
-            <span :class="varianceClass((record as IqcOrderMonthlyTrend).varianceAmount)">
-              {{ formatPercent((record as IqcOrderMonthlyTrend).variancePercent) }}
+            <span :class="varianceClass((record as IqcOrderHeaderMonthlyTrend).varianceAmount)">
+              {{ formatPercent((record as IqcOrderHeaderMonthlyTrend).variancePercent) }}
             </span>
           </template>
           <template v-else>
@@ -93,10 +93,10 @@ import { message } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import {
-  exportIqcOrderMonthlyTrendAnalysis,
-  getIqcOrderMonthlyTrendAnalysis,
-} from '@/api/logistics/quality/operation/iqcOrderTrend.api'
-import type { IqcOrderMonthlyTrend } from '@/types/logistics/quality/operation/inspectionTrend.types'
+  exportIqcOrderHeaderMonthlyTrendAnalysis,
+  getIqcOrderHeaderMonthlyTrendAnalysis,
+} from '@/api/logistics/quality/operation/iqcOrderHeaderTrend.api'
+import type { IqcOrderHeaderMonthlyTrend } from '@/types/logistics/quality/operation/inspectionTrend.types'
 import { useTableRefresh } from '@/composables/useTableRefresh'
 import {
   ensureTaktPaginationConfigAsync,
@@ -125,7 +125,7 @@ const localePrefix = 'logistics.quality.operation.iqc-trend.page'
 const { t } = useI18n()
 
 /** 行数据 */
-const rows = ref<IqcOrderMonthlyTrend[]>([])
+const rows = ref<IqcOrderHeaderMonthlyTrend[]>([])
 /** 期间列 */
 const periodOrder = ref<string[]>([])
 /** 行总数 */
@@ -168,7 +168,7 @@ const columns = computed<TableColumnsType>(() => {
       fixed: 'left',
     },
     {
-      title: t('entity.iqcorder.suppliercode'),
+      title: t('entity.iqcorderheader.suppliercode'),
       dataIndex: 'supplierCode',
       key: 'supplierCode',
       width: 120,
@@ -223,10 +223,10 @@ const visibleColumnKeys = computed(() => columns.value.map((c) => String(c.key))
 
 /**
  * 行主键
- * @param {IqcOrderMonthlyTrend} record 行
+ * @param {IqcOrderHeaderMonthlyTrend} record 行
  * @returns {string} key
  */
-function getRowKey(record: IqcOrderMonthlyTrend): string {
+function getRowKey(record: IqcOrderHeaderMonthlyTrend): string {
   return `${record.plantCode}|${record.supplierCode}`
 }
 
@@ -281,11 +281,11 @@ function varianceClass(amount?: number | null): string {
 
 /**
  * 格式化期间不良率
- * @param {IqcOrderMonthlyTrend} record 行
+ * @param {IqcOrderHeaderMonthlyTrend} record 行
  * @param {string} columnKey period_yyyy-MM
  * @returns {string} 文本
  */
-function formatPeriodDefectRate(record: IqcOrderMonthlyTrend, columnKey: string): string {
+function formatPeriodDefectRate(record: IqcOrderHeaderMonthlyTrend, columnKey: string): string {
   const period = columnKey.replace(/^period_/, '')
   const value = record.periodDefectRates?.[period]
   if (value == null || Number.isNaN(value)) return '—'
@@ -355,7 +355,7 @@ async function loadData() {
   }
   loading.value = true
   try {
-    const result = await getIqcOrderMonthlyTrendAnalysis(query)
+    const result = await getIqcOrderHeaderMonthlyTrendAnalysis(query)
     rows.value = result.paged?.data ?? []
     total.value = result.paged?.total ?? 0
     periodOrder.value = result.periodOrder ?? []
@@ -410,7 +410,7 @@ async function handleExport() {
       query.plantCode,
       t(`${localePrefix}.title`),
     )
-    const exportMeta = await exportIqcOrderMonthlyTrendAnalysis(
+    const exportMeta = await exportIqcOrderHeaderMonthlyTrendAnalysis(
       { ...query, pageIndex: 1, pageSize: 1 },
       sheetName,
       exportName,

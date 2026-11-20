@@ -138,7 +138,7 @@ public interface ITaktEcTeService
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
     /// <returns>分页结果</returns>
-    Task<TaktPagedResult<TaktEcTeSourceEcInputItemDto>> GetUnimportedSourceEcTeListAsync(TaktEcTeSourceEcInputQueryDto queryDto);
+    Task<TaktPagedResult<TaktEcTeSourceEcHeaderInputItemDto>> GetUnimportedSourceEcHeaderTeListAsync(TaktEcTeSourceEcHeaderInputQueryDto queryDto);
 
     /// <summary>
     /// 获取当前公司对应的来源设变目标工厂代码（Database:CompanyCodes 与 PlantCodes 同序映射）
@@ -158,6 +158,6 @@ public interface ITaktEcTeService
     /// </summary>
     /// <param name="dto">草稿请求 DTO</param>
     /// <returns>与 Create 接口一致的创建 DTO</returns>
-    Task<TaktEcTeCreateDto> GetEcTeDraftFromSourceEcAsync(TaktEcTeDraftFromSourceDto dto);
+    Task<TaktEcTeCreateDto> GetEcTeDraftFromSourceEcHeaderAsync(TaktEcTeDraftFromSourceDto dto);
 
 }

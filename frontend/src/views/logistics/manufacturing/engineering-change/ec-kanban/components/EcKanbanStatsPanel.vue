@@ -87,7 +87,7 @@ import type { EcKanbanBoardStat } from '@/types/logistics/manufacturing/engineer
 import {
   TAKT_ANALYSIS_PERIOD_MAX_MONTHS,
   buildDefaultThroughCurrentPeriodRange,
-} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import { TaktEcDeptCodes } from '@/constants/logistics/ecDeptCodes.constants'
 
 echarts.use([

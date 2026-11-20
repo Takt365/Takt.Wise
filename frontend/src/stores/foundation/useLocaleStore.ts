@@ -13,13 +13,13 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import i18n from '@/locales';
-import { getCultureOptions } from '@/api/foundation/culture.api';
+import { getCultureOptions } from '@/api/foundation/cultureHeader.api';
 import { getSessionCultureOptions } from '@/api/identity/auth.api';
 import type { TaktSelectOption } from '@/types/common.types';
 import { EventBus } from '@/utils/eventBus';
 import { useUserStore } from '@/stores/identity/useUserStore';
 import { useTenantStore } from '@/stores/identity/useTenantStore';
-import { useTranslationStore } from '@/stores/foundation/useTranslationStore';
+import { useCultureLineStore } from '@/stores/foundation/useCultureLineStore';
 import {
   TAKT_DEFAULT_LOCALE,
   TAKT_LOCALE_STORAGE_KEY,
@@ -48,7 +48,7 @@ export function resolveRequestLocale(): string {
 }
 
 /**
- * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+ * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
  * @param option 语言选项
  */
 export function resolveCultureCode(option: TaktSelectOption): string {
@@ -95,11 +95,11 @@ function resolveCultureLoadErrorMessage(error: unknown): string {
  * 语言区域状态管理
  */
 export const useLocaleStore = defineStore('locale', () => {
-  const cultureOptions = ref<TaktSelectOption[]>([]);
+  const cultureHeaderOptions = ref<TaktSelectOption[]>([]);
   const loading = ref(false);
   const loaded = ref(false);
   /** 上次加载语言列表时的上下文键（登录态 / 租户编码 / 会话合并） */
-  const cultureOptionsContextKey = ref('');
+  const cultureHeaderOptionsContextKey = ref('');
 
   /**
    * 登录页用户是否已手动切换语言（为 true 时不再被用户默认语言覆盖）
@@ -115,7 +115,7 @@ export const useLocaleStore = defineStore('locale', () => {
    * 当前选中的语言选项
    */
   const currentCultureOption = computed(() =>
-    cultureOptions.value.find((item) => resolveCultureCode(item) === currentLocale.value)
+    cultureHeaderOptions.value.find((item) => resolveCultureCode(item) === currentLocale.value)
   );
 
   /**
@@ -141,8 +141,8 @@ export const useLocaleStore = defineStore('locale', () => {
    * 清除登录页会话语言选项（租户未校验或切换租户前）
    */
   function clearSessionCultureOptions(): void {
-    cultureOptions.value = [];
-    cultureOptionsContextKey.value = '';
+    cultureHeaderOptions.value = [];
+    cultureHeaderOptionsContextKey.value = '';
     loaded.value = false;
     setRuntimeSupportedCultureCodes([]);
   }
@@ -160,7 +160,7 @@ export const useLocaleStore = defineStore('locale', () => {
       return;
     }
 
-    if (loaded.value && !options.force && cultureOptionsContextKey.value === contextKey) {
+    if (loaded.value && !options.force && cultureHeaderOptionsContextKey.value === contextKey) {
       return;
     }
 
@@ -179,13 +179,13 @@ export const useLocaleStore = defineStore('locale', () => {
         );
       }
 
-      cultureOptions.value = list;
-      cultureOptionsContextKey.value = contextKey;
+      cultureHeaderOptions.value = list;
+      cultureHeaderOptionsContextKey.value = contextKey;
       loaded.value = true;
       setRuntimeSupportedCultureCodes(list.map((item) => String(item.dictValue ?? '').trim()));
     } catch (error) {
-      cultureOptions.value = [];
-      cultureOptionsContextKey.value = '';
+      cultureHeaderOptions.value = [];
+      cultureHeaderOptionsContextKey.value = '';
       loaded.value = false;
 
       EventBus.emit('notification:show', {
@@ -200,17 +200,17 @@ export const useLocaleStore = defineStore('locale', () => {
   }
 
   /**
-   * 当前租户可选 CultureCode 列表（与 cultureOptions.dictValue 一致）
+   * 当前租户可选 CultureCode 列表（与 cultureHeaderOptions.dictValue 一致）
    */
   function listAvailableCultureCodes(): string[] {
-    return cultureOptions.value
+    return cultureHeaderOptions.value
       .map((item) => String(item.dictValue ?? '').trim())
       .filter((code) => code.length > 0);
   }
 
   /**
    * 应用语言（vue-i18n + localStorage + 后续请求 Accept-Language）
-   * @param cultureCode 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * @param cultureCode 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    * @param persist 是否写入 localStorage（用户主动选择时为 true）
    */
   function applyLocale(cultureCode: string, persist = true): void {
@@ -233,7 +233,7 @@ export const useLocaleStore = defineStore('locale', () => {
 
   /**
    * 切换当前语言（用户选择；同步后端 Accept-Language）
-   * @param cultureCode 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * @param cultureCode 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   function setLocale(cultureCode: string): void {
     const availableCodes = listAvailableCultureCodes();
@@ -249,14 +249,14 @@ export const useLocaleStore = defineStore('locale', () => {
 
     if (i18n.global.locale.value === normalized) {
       if (isLoggedIn) {
-        const translationStore = useTranslationStore();
-        if (translationStore.isLocaleLoaded(normalized)) {
-          translationStore.bumpDynamicRevision();
+        const cultureLineStore = useCultureLineStore();
+        if (cultureLineStore.isLocaleLoaded(normalized)) {
+          cultureLineStore.bumpDynamicRevision();
         } else {
-          void translationStore.loadTranslationMessagesAsync(normalized);
+          void cultureLineStore.loadCultureLineMessagesAsync(normalized);
         }
       } else {
-        void useTranslationStore().loadPublicTranslationMessagesAsync(normalized);
+        void useCultureLineStore().loadPublicCultureLineMessagesAsync(normalized);
       }
       return;
     }
@@ -266,9 +266,9 @@ export const useLocaleStore = defineStore('locale', () => {
     EventBus.emit('locale:change', { locale: normalized });
 
     if (isLoggedIn) {
-      void useTranslationStore().loadTranslationMessagesAsync(normalized);
+      void useCultureLineStore().loadCultureLineMessagesAsync(normalized);
     } else {
-      void useTranslationStore().loadPublicTranslationMessagesAsync(normalized);
+      void useCultureLineStore().loadPublicCultureLineMessagesAsync(normalized);
     }
   }
 
@@ -314,10 +314,10 @@ export const useLocaleStore = defineStore('locale', () => {
       return;
     }
 
-    const availableCultureCodes = cultureOptions.value.map((item) => resolveCultureCode(item));
+    const availableCultureCodes = cultureHeaderOptions.value.map((item) => resolveCultureCode(item));
     const normalized = resolveLoginPreviewLocale(cultureCode, availableCultureCodes);
     applyLocale(normalized, true);
-    void useTranslationStore().loadPublicTranslationMessagesAsync(normalized);
+    void useCultureLineStore().loadPublicCultureLineMessagesAsync(normalized);
   }
 
   /**
@@ -356,13 +356,13 @@ export const useLocaleStore = defineStore('locale', () => {
         applyLocale(persisted, true);
       }
 
-      void useTranslationStore().loadTranslationMessagesAsync(persisted);
+      void useCultureLineStore().loadCultureLineMessagesAsync(persisted);
       clearLoginLocaleUserOverride();
       return;
     }
 
     if (loginLocaleUserOverride.value) {
-      void useTranslationStore().loadTranslationMessagesAsync(String(i18n.global.locale.value));
+      void useCultureLineStore().loadCultureLineMessagesAsync(String(i18n.global.locale.value));
       clearLoginLocaleUserOverride();
       return;
     }
@@ -373,16 +373,16 @@ export const useLocaleStore = defineStore('locale', () => {
     );
 
     if (i18n.global.locale.value === normalizedProfile) {
-      void useTranslationStore().loadTranslationMessagesAsync(normalizedProfile);
+      void useCultureLineStore().loadCultureLineMessagesAsync(normalizedProfile);
       return;
     }
 
     applyLocale(normalizedProfile, true);
-    void useTranslationStore().loadTranslationMessagesAsync(normalizedProfile);
+    void useCultureLineStore().loadCultureLineMessagesAsync(normalizedProfile);
   }
 
   return {
-    cultureOptions,
+    cultureHeaderOptions,
     loading,
     loaded,
     currentLocale,

@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Bom
-// 文件名称：TaktBomMaterialCostItemModelEnrichmentHelper.cs
+// 文件名称：TaktBomMaterialCostLineModelEnrichmentHelper.cs
 // 创建时间：2026-07-13
 // 创建人：Takt365(Cursor AI)
 // 功能描述：BOM 物料成本机种元数据回填与机种月平均材料成本计算（纯函数）
@@ -17,7 +17,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Bom;
 /// <summary>
 /// BOM 物料成本机种 enrichment 计算辅助（无 I/O）
 /// </summary>
-public static class TaktBomMaterialCostItemModelEnrichmentHelper
+public static class TaktBomMaterialCostLineModelEnrichmentHelper
 {
     /// <summary>
     /// 机种月均口径分界月（固定）：核算月 &lt; 此值用产品月成本；≥ 此值用产品月计算
@@ -44,10 +44,10 @@ public static class TaktBomMaterialCostItemModelEnrichmentHelper
     /// </summary>
     /// <param name="header">主表行</param>
     /// <returns>参与平均的金额</returns>
-    public static decimal ResolveProductAmountForModelAverage(TaktBomMaterialCost header)
+    public static decimal ResolveProductAmountForModelAverage(TaktBomMaterialCostHeader header)
     {
         ArgumentNullException.ThrowIfNull(header);
-        return UseProductMonthlyCostForModelAverage(header.CostingPeriod)
+        return UseProductMonthlyCostForModelAverage(header.PeriodCode)
             ? header.ProductMonthlyCost
             : header.ProductMonthlyCalculation;
     }
@@ -58,7 +58,7 @@ public static class TaktBomMaterialCostItemModelEnrichmentHelper
     /// <param name="headers">同工厂+物料类型+机种+核算月主表行</param>
     /// <returns>各产品金额列表</returns>
     public static List<decimal> CollectPositiveProductAmountsForModelAverage(
-        IEnumerable<TaktBomMaterialCost> headers)
+        IEnumerable<TaktBomMaterialCostHeader> headers)
     {
         ArgumentNullException.ThrowIfNull(headers);
         return headers
@@ -85,7 +85,7 @@ public static class TaktBomMaterialCostItemModelEnrichmentHelper
     /// <returns>机种月成本；无有效成品成本时为 0</returns>
     public static decimal ComputeModelMonthlyAverageCost(
         IReadOnlyList<string> catalogProductCodes,
-        IReadOnlyList<TaktBomMaterialCostItem> monthRows,
+        IReadOnlyList<TaktBomMaterialCostLine> monthRows,
         string plantCode,
         string periodKey)
     {
@@ -98,7 +98,7 @@ public static class TaktBomMaterialCostItemModelEnrichmentHelper
             return 0m;
         }
         var productGroups = monthRows
-            .Where(TaktBomMaterialCostItemLineCostHelper.CountsTowardBomMaterialCostItem)
+            .Where(TaktBomMaterialCostLineCostHelper.CountsTowardBomMaterialCostHeaderItem)
             .GroupBy(r => r.ProductCode ?? string.Empty, StringComparer.OrdinalIgnoreCase)
             .Where(g => !string.IsNullOrWhiteSpace(g.Key))
             .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
@@ -111,17 +111,17 @@ public static class TaktBomMaterialCostItemModelEnrichmentHelper
             }
             foreach (var (productCode, rows) in productGroups)
             {
-                if (!TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(productCode, catalogProductCode))
+                if (!TaktBomMaterialCostLineCostHelper.ProductCodeMatches(productCode, catalogProductCode))
                 {
                     continue;
                 }
-                var snapshot = TaktBomMaterialCostItemLineCostHelper.ResolvePeriodSnapshot(
+                var snapshot = TaktBomMaterialCostLineCostHelper.ResolvePeriodSnapshot(
                     rows, plantCode, productCode, periodKey);
                 if (snapshot.Count == 0)
                 {
                     break;
                 }
-                costs.Add(TaktBomMaterialCostItemLineCostHelper.SumSnapshotCost(snapshot));
+                costs.Add(TaktBomMaterialCostLineCostHelper.SumSnapshotCost(snapshot));
                 break;
             }
         }
@@ -129,7 +129,7 @@ public static class TaktBomMaterialCostItemModelEnrichmentHelper
         {
             return 0m;
         }
-        return TaktBomMaterialCostItemLineCostHelper.RoundCost(costs.Sum() / costs.Count);
+        return TaktBomMaterialCostLineCostHelper.RoundCost(costs.Sum() / costs.Count);
     }
 
     /// <summary>
@@ -145,7 +145,7 @@ public static class TaktBomMaterialCostItemModelEnrichmentHelper
         {
             return 0m;
         }
-        return TaktBomMaterialCostItemLineCostHelper.RoundCost(costs.Sum() / costs.Count);
+        return TaktBomMaterialCostLineCostHelper.RoundCost(costs.Sum() / costs.Count);
     }
 
     /// <summary>
@@ -153,7 +153,7 @@ public static class TaktBomMaterialCostItemModelEnrichmentHelper
     /// </summary>
     /// <param name="headers">同工厂+物料类型+机种+核算月主表行</param>
     /// <returns>机种月平均成本</returns>
-    public static decimal ComputeModelMonthlyAverageFromHeaders(IEnumerable<TaktBomMaterialCost> headers)
+    public static decimal ComputeModelMonthlyAverageFromHeaders(IEnumerable<TaktBomMaterialCostHeader> headers)
     {
         ArgumentNullException.ThrowIfNull(headers);
         var amounts = CollectPositiveProductAmountsForModelAverage(headers);

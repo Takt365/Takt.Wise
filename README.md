@@ -53,7 +53,7 @@ Covers **identity & permissions, foundation platform, human resources, Logistics
 | Styling | Tailwind CSS 4.x |
 | State / router / HTTP | Pinia, vue-router 5, Axios |
 | i18n | vue-i18n (static `locales/**` + dynamic backend seeds) |
-| Workflow designer | **Primary** `takt-flow-ant-designer` (AntFlow-style tree); LogicFlow is experimental |
+| Workflow designer | `TaktFlowDesigner` (AntFlow-style tree; sole entry) |
 | Form designer | `@form-create/ant-design-vue` + antd-designer |
 | Rich text | `@umoteam/editor` |
 | Charts | ECharts 6 |
@@ -90,7 +90,7 @@ Dependency flow: `WebApi → Application + Infrastructure + Shared`; `Applicatio
 | Shape | Rules | Notes |
 |-------|-------|-------|
 | Single table | `12-crud` + `13/14` | Standard QueryBar / ToolsBar / table / pagination / modal |
-| Master–detail | + `10-master-detail` | OneToMany Fill/Save; expand row / drawer |
+| Header–Line | + `10-header-line` | 1:1 Header/Line; 1:N Header/business child; cascade Fill/Save |
 | Tree table | + `11-tree-table` | Lazy one-level `ParentId`; left tree + right table |
 
 ---
@@ -140,7 +140,7 @@ Form (FrmData) + process nodes + approver resolution + conditional gateways + ex
 |----------|-------|
 | Engine | `TaktFlowEngineService` / `TaktFlowEngineController` (runtime) |
 | Definition CRUD | `TaktFlowScheme` / `TaktFlowForm`, etc. |
-| Frontend designer | `components/business/TaktFlowAntDesigner/` |
+| Frontend designer | `components/business/TaktFlowDesigner/` |
 | Spec | `.cursor/rules/09-workflow.mdc` |
 
 ### Other capabilities
@@ -169,7 +169,7 @@ Backend `Controllers/` and `Domain/Entities/` share the same domain layout; fron
 | Domain | Submodules | Main capabilities |
 |--------|------------|-------------------|
 | **Identity** | Users, roles, menus, tenants, RBAC, auth | Login, permission assignment, multi-tenant/company authorization |
-| **Foundation** | Dict, translation, system property, numbering, messages, online, culture, admin division, files | Platform master data, in-app messages, dynamic i18n |
+| **Foundation** | Dict, cultureLine, system property, numbering, messages, online, culture, admin division, files | Platform master data, in-app messages, dynamic i18n |
 | **HumanResource** | Organization, Personnel, Attendance, Talent, Benefits, Compensation, Performance, Training | Org, HR, attendance, payroll/benefits, performance & training |
 | **Logistics (后勤) · Materials** | Material, supplier, manufacturer, plant, etc. | Material management |
 | **Logistics (后勤) · Procurement** | Purchase request / order / price, etc. | Procurement |

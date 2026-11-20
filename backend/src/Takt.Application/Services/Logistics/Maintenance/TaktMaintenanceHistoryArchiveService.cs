@@ -26,9 +26,9 @@ namespace Takt.Application.Services.Logistics.Maintenance;
 /// </summary>
 public class TaktMaintenanceHistoryArchiveService : TaktServiceBase, ITaktMaintenanceHistoryArchiveService
 {
-    private readonly ITaktApprovalRepository<TaktMaintenanceWorkOrder> _workOrderRepository;
-    private readonly ITaktCompanyRepository<TaktMaintenanceWorkOrderMaterial> _materialRepository;
-    private readonly ITaktCompanyRepository<TaktMaintenanceWorkOrderLabor> _laborRepository;
+    private readonly ITaktApprovalRepository<TaktMaintenanceTicketHeader> _workOrderRepository;
+    private readonly ITaktCompanyRepository<TaktMaintenanceTicketMaterial> _materialRepository;
+    private readonly ITaktCompanyRepository<TaktMaintenanceTicketLabor> _laborRepository;
     private readonly ITaktCompanyRepository<TaktMaintenanceHistory> _maintenanceHistoryRepository;
 
     /// <summary>
@@ -41,9 +41,9 @@ public class TaktMaintenanceHistoryArchiveService : TaktServiceBase, ITaktMainte
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktMaintenanceHistoryArchiveService(
-        ITaktApprovalRepository<TaktMaintenanceWorkOrder> workOrderRepository,
-        ITaktCompanyRepository<TaktMaintenanceWorkOrderMaterial> materialRepository,
-        ITaktCompanyRepository<TaktMaintenanceWorkOrderLabor> laborRepository,
+        ITaktApprovalRepository<TaktMaintenanceTicketHeader> workOrderRepository,
+        ITaktCompanyRepository<TaktMaintenanceTicketMaterial> materialRepository,
+        ITaktCompanyRepository<TaktMaintenanceTicketLabor> laborRepository,
         ITaktCompanyRepository<TaktMaintenanceHistory> maintenanceHistoryRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
@@ -62,77 +62,77 @@ public class TaktMaintenanceHistoryArchiveService : TaktServiceBase, ITaktMainte
     /// <returns>归档后的履历 DTO；不满足条件时返回 null</returns>
     public async Task<TaktMaintenanceHistoryDto?> TryArchiveFromWorkOrderAsync(long workOrderId)
     {
-        var workOrder = await _workOrderRepository.GetByIdAsync(workOrderId);
-        if (workOrder == null
-            || workOrder.TenantCode != CurrentTenantCode
-            || workOrder.CompanyCode != CurrentCompanyCode)
+        var maintenanceTicketHeader = await _workOrderRepository.GetByIdAsync(workOrderId);
+        if (maintenanceTicketHeader == null
+            || maintenanceTicketHeader.TenantCode != CurrentTenantCode
+            || maintenanceTicketHeader.CompanyCode != CurrentCompanyCode)
         {
             return null;
         }
 
-        var materials = await _materialRepository.GetListAsync(x => x.MaintenanceWorkOrderId == workOrderId);
-        var labors = await _laborRepository.GetListAsync(x => x.MaintenanceWorkOrderId == workOrderId);
-        return await TryArchiveFromWorkOrderAsync(workOrder, materials, labors);
+        var materials = await _materialRepository.GetListAsync(x => x.MaintenanceTicketHeaderId == workOrderId);
+        var labors = await _laborRepository.GetListAsync(x => x.MaintenanceTicketHeaderId == workOrderId);
+        return await TryArchiveFromWorkOrderAsync(maintenanceTicketHeader, materials, labors);
     }
 
     /// <summary>
     /// 根据内存中的工单实体归档（含子表数据已加载时使用）
     /// </summary>
-    /// <param name="workOrder">维护工单实体</param>
+    /// <param name="maintenanceTicketHeader">维护工单实体</param>
     /// <param name="materials">领料明细</param>
     /// <param name="labors">报工明细</param>
     /// <returns>归档后的履历 DTO；不满足条件时返回 null</returns>
     public async Task<TaktMaintenanceHistoryDto?> TryArchiveFromWorkOrderAsync(
-        TaktMaintenanceWorkOrder workOrder,
-        IReadOnlyList<TaktMaintenanceWorkOrderMaterial>? materials,
-        IReadOnlyList<TaktMaintenanceWorkOrderLabor>? labors)
+        TaktMaintenanceTicketHeader maintenanceTicketHeader,
+        IReadOnlyList<TaktMaintenanceTicketMaterial>? materials,
+        IReadOnlyList<TaktMaintenanceTicketLabor>? labors)
     {
-        ArgumentNullException.ThrowIfNull(workOrder);
+        ArgumentNullException.ThrowIfNull(maintenanceTicketHeader);
 
-        if (!TaktMaintenanceConstants.ShouldArchiveWorkOrderToHistory(workOrder.WorkOrderStatus))
+        if (!TaktMaintenanceConstants.ShouldArchiveWorkOrderToHistory(maintenanceTicketHeader.TicketStatus))
         {
             return null;
         }
 
-        if (workOrder.CompletedAt == null && workOrder.ActualEndTime == null)
+        if (maintenanceTicketHeader.CompletedAt == null && maintenanceTicketHeader.ActualEndTime == null)
         {
             throw new TaktBusinessException("维护工单尚未填写完工时间，无法归档维护履历");
         }
 
         var existing = await _maintenanceHistoryRepository.FirstAsync(
-            x => x.MaintenanceWorkOrderId == workOrder.Id
-                && x.TenantCode == workOrder.TenantCode
-                && x.CompanyCode == workOrder.CompanyCode);
+            x => x.MaintenanceTicketHeaderId == maintenanceTicketHeader.Id
+                && x.TenantCode == maintenanceTicketHeader.TenantCode
+                && x.CompanyCode == maintenanceTicketHeader.CompanyCode);
 
         var history = existing ?? new TaktMaintenanceHistory
         {
-            MaintenanceWorkOrderId = workOrder.Id,
-            EquipmentId = workOrder.EquipmentId,
+            MaintenanceTicketHeaderId = maintenanceTicketHeader.Id,
+            EquipmentId = maintenanceTicketHeader.EquipmentId,
         };
 
-        history.WorkOrderCode = workOrder.WorkOrderCode;
-        history.EquipCode = workOrder.EquipCode;
-        history.MaintenanceType = workOrder.MaintenanceType;
-        history.MaintenanceCategory = workOrder.MaintenanceCategory;
-        history.MaintenanceCompany = workOrder.MaintenanceCompany;
-        history.MaintenanceTechnician = ResolveTechnician(workOrder, labors);
-        history.MaintenanceDate = workOrder.CompletedAt ?? workOrder.ActualEndTime ?? DateTime.Now;
-        history.MaintenanceStartTime = workOrder.ActualStartTime;
-        history.MaintenanceEndTime = workOrder.ActualEndTime ?? workOrder.CompletedAt;
-        history.MaintenanceContent = workOrder.MaintenanceContent;
-        history.FaultDescription = workOrder.FaultDescription;
-        history.Solution = workOrder.Solution;
+        history.TicketCode = maintenanceTicketHeader.TicketCode;
+        history.EquipCode = maintenanceTicketHeader.EquipCode;
+        history.MaintenanceType = maintenanceTicketHeader.MaintenanceType;
+        history.MaintenanceCategory = maintenanceTicketHeader.MaintenanceCategory;
+        history.MaintenanceCompany = maintenanceTicketHeader.MaintenanceCompany;
+        history.MaintenanceTechnician = ResolveTechnician(maintenanceTicketHeader, labors);
+        history.MaintenanceDate = maintenanceTicketHeader.CompletedAt ?? maintenanceTicketHeader.ActualEndTime ?? DateTime.Now;
+        history.MaintenanceStartTime = maintenanceTicketHeader.ActualStartTime;
+        history.MaintenanceEndTime = maintenanceTicketHeader.ActualEndTime ?? maintenanceTicketHeader.CompletedAt;
+        history.MaintenanceContent = maintenanceTicketHeader.MaintenanceContent;
+        history.FaultDescription = maintenanceTicketHeader.FaultDescription;
+        history.Solution = maintenanceTicketHeader.Solution;
         history.UsedParts = BuildUsedPartsJson(materials);
-        history.MaintenanceCost = workOrder.TotalCost;
-        history.MaintenanceResult = workOrder.MaintenanceResult;
+        history.MaintenanceCost = maintenanceTicketHeader.TotalCost;
+        history.MaintenanceResult = maintenanceTicketHeader.MaintenanceResult;
         history.MaintenanceStatus = 2;
-        history.NextMaintenanceDate = workOrder.NextMaintenanceDate;
-        history.MaintenanceCycleDays = workOrder.MaintenanceCycleDays;
-        history.MaintenanceDocuments = workOrder.MaintenanceDocuments;
-        history.MaintenanceImages = workOrder.MaintenanceImages;
-        history.AcceptedSummary = workOrder.AcceptedSummary;
-        history.AcceptedByEmployeeName = workOrder.AcceptedByEmployeeName;
-        history.AcceptedAt = workOrder.AcceptedAt;
+        history.NextMaintenanceDate = maintenanceTicketHeader.NextMaintenanceDate;
+        history.MaintenanceCycleDays = maintenanceTicketHeader.MaintenanceCycleDays;
+        history.MaintenanceDocuments = maintenanceTicketHeader.MaintenanceDocuments;
+        history.MaintenanceImages = maintenanceTicketHeader.MaintenanceImages;
+        history.AcceptedSummary = maintenanceTicketHeader.AcceptedSummary;
+        history.AcceptedByEmployeeName = maintenanceTicketHeader.AcceptedByEmployeeName;
+        history.AcceptedAt = maintenanceTicketHeader.AcceptedAt;
         history.ArchivedAt = DateTime.Now;
 
         if (existing == null)
@@ -144,10 +144,10 @@ public class TaktMaintenanceHistoryArchiveService : TaktServiceBase, ITaktMainte
             await _maintenanceHistoryRepository.UpdateAsync(history);
         }
 
-        if (workOrder.IsHistoryArchived != 1)
+        if (maintenanceTicketHeader.IsHistoryArchived != 1)
         {
-            workOrder.IsHistoryArchived = 1;
-            await _workOrderRepository.UpdateAsync(workOrder);
+            maintenanceTicketHeader.IsHistoryArchived = 1;
+            await _workOrderRepository.UpdateAsync(maintenanceTicketHeader);
         }
 
         return history.Adapt<TaktMaintenanceHistoryDto>();
@@ -158,7 +158,7 @@ public class TaktMaintenanceHistoryArchiveService : TaktServiceBase, ITaktMainte
     /// </summary>
     /// <param name="materials">领料明细</param>
     /// <returns>JSON 字符串</returns>
-    private static string? BuildUsedPartsJson(IReadOnlyList<TaktMaintenanceWorkOrderMaterial>? materials)
+    private static string? BuildUsedPartsJson(IReadOnlyList<TaktMaintenanceTicketMaterial>? materials)
     {
         if (materials == null || materials.Count == 0)
         {
@@ -183,16 +183,16 @@ public class TaktMaintenanceHistoryArchiveService : TaktServiceBase, ITaktMainte
     /// <summary>
     /// 解析维护技师：优先工单指派，否则取首条报工员工编码
     /// </summary>
-    /// <param name="workOrder">工单</param>
+    /// <param name="maintenanceTicketHeader">工单</param>
     /// <param name="labors">报工明细</param>
     /// <returns>技师编码</returns>
     private static string? ResolveTechnician(
-        TaktMaintenanceWorkOrder workOrder,
-        IReadOnlyList<TaktMaintenanceWorkOrderLabor>? labors)
+        TaktMaintenanceTicketHeader maintenanceTicketHeader,
+        IReadOnlyList<TaktMaintenanceTicketLabor>? labors)
     {
-        if (!string.IsNullOrWhiteSpace(workOrder.AssignedTechnician))
+        if (!string.IsNullOrWhiteSpace(maintenanceTicketHeader.AssignedTechnician))
         {
-            return workOrder.AssignedTechnician;
+            return maintenanceTicketHeader.AssignedTechnician;
         }
 
         return labors?.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l.EmployeeCode))?.EmployeeCode;

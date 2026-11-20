@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/aps/work-center -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：工作中心管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：工作中心管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getWorkCenterId"
+      :master-row-key="getWorkCenterHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="workCenterId"
+      master-id-column-key="workCenterHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -76,19 +76,19 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'workCenterStatus'">
           <a-switch
-            :checked="getWorkCenterDictValue(record, 'workCenterStatus') === 1"
+            :checked="getWorkCenterHeaderDictValue(record, 'workCenterStatus') === 1"
             :checked-children="t('common.page.button.enable')" :un-checked-children="t('common.page.button.disable')"
             @change="(checked: unknown) => handleWorkCenterStatusChange(record, Boolean(checked))"
           />
         </template>
       </template>
       <template #detail>
-        <WorkCenterResourcePanel
-          ref="workCenterResourcePanelRef"
+        <WorkCenterLinePanel
+          ref="workCenterLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -101,7 +101,7 @@
       @cancel="handleFormCancel"
     >
       <WorkCenterForm
-        :key="formData?.workCenterId ?? 'create'"
+        :key="formData?.workCenterHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -149,7 +149,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'workCenterId'"
+      :id-column-key="'workCenterHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -161,7 +161,7 @@
 
 <script setup lang="ts">
 /**
- * 工作中心管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 工作中心管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/aps/work-center
  */
 import { message, Modal } from 'ant-design-vue'
@@ -171,10 +171,10 @@ import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import WorkCenterForm from './components/WorkCenterForm.vue'
-import WorkCenterResourcePanel from './components/WorkCenterResourcePanel.vue'
-import { provideWorkCenterMasterContext, type WorkCenterRowRecord } from './composables/useWorkCenterMasterContext'
-import { getWorkCenterList, getWorkCenterById, createWorkCenter, updateWorkCenter, deleteWorkCenterById, deleteWorkCenterBatch, getWorkCenterTemplate, importWorkCenter, exportWorkCenter, updateWorkCenterStatus } from '@/api/logistics/manufacturing/aps/workCenter.api'
-import type { WorkCenter, WorkCenterQuery } from '@/types/logistics/manufacturing/aps/workCenter.types'
+import WorkCenterLinePanel from './components/WorkCenterLinePanel.vue'
+import { provideWorkCenterHeaderMasterContext, type WorkCenterHeaderRowRecord } from './composables/useWorkCenterHeaderMasterContext'
+import { getWorkCenterHeaderList, getWorkCenterHeaderById, createWorkCenterHeader, updateWorkCenterHeader, deleteWorkCenterHeaderById, deleteWorkCenterHeaderBatch, getWorkCenterHeaderTemplate, importWorkCenterHeader, exportWorkCenterHeader, updateWorkCenterHeaderStatus } from '@/api/logistics/manufacturing/aps/workCenterHeader.api'
+import type { WorkCenterHeader, WorkCenterHeaderQuery } from '@/types/logistics/manufacturing/aps/workCenterHeader.types'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -194,7 +194,7 @@ const pi = useWorkCenterI18n()
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktWorkCenter')
+const excelNames = taktExcelEntityNames('TaktWorkCenterHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -205,7 +205,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<WorkCenter[]>([])
+const dataSource = ref<WorkCenterHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -213,9 +213,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<WorkCenterRowRecord | null>(null)
+const selecmedRow = ref<WorkCenterHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<WorkCenterRowRecord[]>([])
+const selecmedRows = ref<WorkCenterHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -224,7 +224,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<WorkCenter> | null>(null)
+const formData = ref<Partial<WorkCenterHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -281,25 +281,25 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'workCenterId'
+const entityIdName = 'workCenterHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideWorkCenterMasterContext()
-const workCenterResourcePanelRef = ref<InstanceType<typeof WorkCenterResourcePanel> | null>(null)
+const { selecmedMasterRow } = provideWorkCenterHeaderMasterContext()
+const workCenterLinePanelRef = ref<InstanceType<typeof WorkCenterLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {WorkCenterQuery} 查询 DTO
+ * @returns {WorkCenterHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<WorkCenterQuery>): WorkCenterQuery {
+function buildListQuery(overrides?: Partial<WorkCenterHeaderQuery>): WorkCenterHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: WorkCenterQuery = {
+  const query: WorkCenterHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -307,7 +307,7 @@ function buildListQuery(overrides?: Partial<WorkCenterQuery>): WorkCenterQuery {
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof WorkCenterQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof WorkCenterHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -328,9 +328,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: WorkCenterRowRecord | null) {
+function syncMasterSelection(record: WorkCenterHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getWorkCenterId(record) : ''
+  selecmedMasterKey.value = record ? getWorkCenterHeaderId(record) : ''
 }
 
 /**
@@ -338,8 +338,8 @@ function syncMasterSelection(record: WorkCenterRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as WorkCenterRowRecord
-  const key = getWorkCenterId(row)
+  const row = record as unknown as WorkCenterHeaderRowRecord
+  const key = getWorkCenterHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -356,16 +356,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadWorkCenterDetail(record: WorkCenterRowRecord): Promise<WorkCenter | null> {
-  const id = getWorkCenterId(record)
+async function loadWorkCenterDetail(record: WorkCenterHeaderRowRecord): Promise<WorkCenterHeader | null> {
+  const id = getWorkCenterHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getWorkCenterById(id)
-    const index = dataSource.value.findIndex((row) => getWorkCenterId(row) === id)
+    const detail = await getWorkCenterHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getWorkCenterHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as WorkCenter
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as WorkCenterHeader
     }
     return detail
   } catch (error: any) {
@@ -378,13 +378,13 @@ async function loadWorkCenterDetail(record: WorkCenterRowRecord): Promise<WorkCe
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'workCenterId',
-    key: 'workCenterId',
+    dataIndex: 'workCenterHeaderId',
+    key: 'workCenterHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getWorkCenterField(record, 'workCenterId') ?? ''
+    customRender: ({ record }: { record: any }) => getWorkCenterHeaderField(record, 'workCenterHeaderId') ?? ''
   },
   {
     title: pi.label('workCenterCode'),
@@ -393,7 +393,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getWorkCenterField(record, 'workCenterCode') ?? ''
+    customRender: ({ record }: { record: any }) => getWorkCenterHeaderField(record, 'workCenterCode') ?? ''
   },
   {
     title: pi.label('workCenterDescription'),
@@ -402,7 +402,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getWorkCenterField(record, 'workCenterDescription') ?? ''
+    customRender: ({ record }: { record: any }) => getWorkCenterHeaderField(record, 'workCenterDescription') ?? ''
   },
   {
     title: pi.label('workCenterStatus'),
@@ -419,7 +419,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getWorkCenterField(record, 'remark') ?? ''
+    customRender: ({ record }: { record: any }) => getWorkCenterHeaderField(record, 'remark') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -429,7 +429,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:aps:work:center:update',
-        onClick: (record: WorkCenterRowRecord) => handleEdit(record)
+        onClick: (record: WorkCenterHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -437,14 +437,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:aps:work:center:delete',
-        onClick: (record: WorkCenterRowRecord) => handleDeleteOne(record)
+        onClick: (record: WorkCenterHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getWorkCenterId = (record: WorkCenterRowRecord): string => {
+const getWorkCenterHeaderId = (record: WorkCenterHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -453,14 +453,14 @@ const getWorkCenterId = (record: WorkCenterRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getWorkCenterField = (record: any, field: string): any => record?.[field]
+const getWorkCenterHeaderField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getWorkCenterDictValue = (
-  record: WorkCenterRowRecord,
+const getWorkCenterHeaderDictValue = (
+  record: WorkCenterHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -470,7 +470,7 @@ const getWorkCenterDictValue = (
 }
 
 /** 将行字段/字典值转为有限 number */
-const toWorkCenterNumber = (value: string | number | undefined | null): number => {
+const toWorkCenterHeaderNumber = (value: string | number | undefined | null): number => {
   if (typeof value === 'number' && Number.isFinite(value)) return value
   const num = Number(value ?? 0)
   return Number.isFinite(num) ? num : 0
@@ -479,7 +479,7 @@ const toWorkCenterNumber = (value: string | number | undefined | null): number =
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: WorkCenterRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: WorkCenterHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -489,16 +489,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: WorkCenterRowRecord, selecmed: boolean) => {
+  onSelect: (record: WorkCenterHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getWorkCenterId(selecmedRow.value) === getWorkCenterId(record)) {
+    } else if (selecmedRow.value && getWorkCenterHeaderId(selecmedRow.value) === getWorkCenterHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: WorkCenterRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: WorkCenterHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -513,7 +513,7 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getWorkCenterList(buildListQuery())
+    const res = await getWorkCenterHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
@@ -553,7 +553,7 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: WorkCenterRowRecord) {
+async function handleEdit(record: WorkCenterHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
@@ -587,17 +587,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateWorkCenter(id, payload as any)
+      await updateWorkCenterHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createWorkCenter(payload as any)
+      await createWorkCenterHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  workCenterResourcePanelRef.value?.reload?.()
+  workCenterLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -618,13 +618,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getWorkCenterTemplate(sheetName, fileName)
+  const res = await getWorkCenterHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importWorkCenter(file, sheetName)
+  const raw = await importWorkCenterHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -633,7 +633,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    workCenterResourcePanelRef.value?.reload?.()
+    workCenterLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -651,7 +651,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportWorkCenter(
+    const exportMeta = await exportWorkCenterHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -683,14 +683,14 @@ async function handleExport() {
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: WorkCenterRowRecord) {
+async function handleDeleteOne(record: WorkCenterHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteWorkCenterById((record as any)[entityIdName])
+      await deleteWorkCenterHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -713,7 +713,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteWorkCenterBatch(ids)
+      await deleteWorkCenterHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -728,16 +728,16 @@ async function handleDelete() {
  * @param record 当前行
  * @param checked 是否启用
  */
-async function handleWorkCenterStatusChange(record: WorkCenterRowRecord, checked: boolean) {
+async function handleWorkCenterStatusChange(record: WorkCenterHeaderRowRecord, checked: boolean) {
   const newVal = checked ? 1 : 0
-  const oldVal = toWorkCenterNumber(getWorkCenterDictValue(record, 'workCenterStatus'))
-  const id = getWorkCenterId(record)
-  const row = dataSource.value.find((item) => getWorkCenterId(item) === id)
+  const oldVal = toWorkCenterHeaderNumber(getWorkCenterHeaderDictValue(record, 'workCenterStatus'))
+  const id = getWorkCenterHeaderId(record)
+  const row = dataSource.value.find((item) => getWorkCenterHeaderId(item) === id)
   if (row) {
     row.workCenterStatus = newVal
   }
   try {
-    await updateWorkCenterStatus({ workCenterId: id, workCenterStatus: newVal })
+    await updateWorkCenterHeaderStatus({ workCenterHeaderId: id, workCenterStatus: newVal })
     message.success(t('common.feedback.updated'))
     
   } catch (error: unknown) {

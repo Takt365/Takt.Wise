@@ -23,7 +23,7 @@ export default {
     exportEmpty: '出力データがありません。先に照会してください',
     columns: {
       plantCode: 'プラント',
-      salesOrderCode: '受注',
+      __P_SalesOrderHeaderCodeCamel__: '受注',
       lineNumber: '明細',
       orderDate: '受注日',
       pricingDate: '価格日付',

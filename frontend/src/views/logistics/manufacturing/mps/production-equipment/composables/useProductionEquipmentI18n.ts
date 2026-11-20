@@ -20,7 +20,6 @@ export const PRODUCTIONEQUIPMENT_SELF_I18N_KEY = buildEntitySelfI18nKey(PRODUCTI
 
 /** 列表业务列（不含主键） */
 export const PRODUCTIONEQUIPMENT_LIST_FIELDS = [
-  'plantCode',
   'equipCategory',
   'prodEquipCode',
   'prodEquipName',
@@ -84,8 +83,9 @@ export const PRODUCTIONEQUIPMENT_LIST_FIELDS = [
   'commissioningDate',
   'decommissioningDate',
   'scrapDate',
-  'storageLocation',
-  'equipAdministrator',
+  'placementLocation',
+  'equipAdministratorId',
+  'equipAdministratorName',
   'prodEquipStatus',
 ] as const
 
@@ -93,10 +93,11 @@ export const PRODUCTIONEQUIPMENT_LIST_FIELDS = [
 export const PRODUCTIONEQUIPMENT_PLACEHOLDER = {
   tenantCode: 'optional',
   companyCode: 'optional',
-  companyDefaultCulture: 'optional',
-  plantCode: 'select',
+  cultureCode: 'optional',
+  plantCode: 'optional',
   equipCategory: 'select',
-  prodEquipCode: 'required',
+  numberingRuleCode: 'select',
+  prodEquipCode: 'optional',
   prodEquipName: 'required',
   manufacturer: 'optional',
   equipBrand: 'optional',
@@ -158,8 +159,9 @@ export const PRODUCTIONEQUIPMENT_PLACEHOLDER = {
   commissioningDate: 'optional',
   decommissioningDate: 'optional',
   scrapDate: 'optional',
-  storageLocation: 'required',
-  equipAdministrator: 'optional',
+  placementLocation: 'required',
+  equipAdministratorId: 'optional',
+  equipAdministratorName: 'optional',
   prodEquipStatus: 'select',
   extField: 'optional',
   remark: 'optional',
@@ -170,6 +172,7 @@ export type ProductionEquipmentField = keyof typeof PRODUCTIONEQUIPMENT_PLACEHOL
 
 /** 高级查询可 trim 的字符串字段 */
 export const PRODUCTIONEQUIPMENT_QUERY_STRING_FIELDS = [
+  'cultureCode',
   'prodEquipCode',
   'prodEquipName',
   'manufacturer',
@@ -194,8 +197,9 @@ export const PRODUCTIONEQUIPMENT_QUERY_STRING_FIELDS = [
   'decommissioningDateEnd',
   'scrapDateStart',
   'scrapDateEnd',
-  'storageLocation',
-  'equipAdministrator',
+  'placementLocation',
+  'equipAdministratorId',
+  'equipAdministratorName',
   'createdAtStart',
   'createdAtEnd',
   'extField',
@@ -256,7 +260,7 @@ export const PRODUCTIONEQUIPMENT_QUERY_FIELDS: readonly ProductionEquipmentQuery
 ]
 
 /**
- * 生产设备主数据字段 i18n：index / production-equipment-form 统一入口
+ * 生产设备主数据字段 i18n：index / ProductionEquipmentForm 统一入口
  */
 export function useProductionEquipmentI18n() {
   const ef = useEntityFieldI18n(PRODUCTIONEQUIPMENT_ENTITY_SLUG)

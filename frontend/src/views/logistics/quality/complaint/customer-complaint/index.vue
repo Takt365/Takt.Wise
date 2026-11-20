@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/complaint/customer-complaint -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：客诉主表实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：客诉主表实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getCustomerComplaintId"
+      :master-row-key="getCustomerComplaintHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="customerComplaintId"
+      master-id-column-key="customerComplaintHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -76,42 +76,42 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'complaintMethod'">
           <TaktDictTag
-            :value="getCustomerComplaintDictValue(record, 'complaintMethod')"
+            :value="getCustomerComplaintHeaderDictValue(record, 'complaintMethod')"
             dict-type="logistics_quality_complaint_method"
           />
         </template>
         <template v-else-if="column.key === 'complaintType'">
           <TaktDictTag
-            :value="getCustomerComplaintDictValue(record, 'complaintType')"
+            :value="getCustomerComplaintHeaderDictValue(record, 'complaintType')"
             dict-type="logistics_quality_complaint_type"
           />
         </template>
         <template v-else-if="column.key === 'complaintLevel'">
           <TaktDictTag
-            :value="getCustomerComplaintDictValue(record, 'complaintLevel')"
+            :value="getCustomerComplaintHeaderDictValue(record, 'complaintLevel')"
             dict-type="logistics_quality_complaint_level"
           />
         </template>
         <template v-else-if="column.key === 'customerSatisfaction'">
           <TaktDictTag
-            :value="getCustomerComplaintDictValue(record, 'customerSatisfaction')"
+            :value="getCustomerComplaintHeaderDictValue(record, 'customerSatisfaction')"
             dict-type="logistics_quality_customer_satisfaction"
           />
         </template>
         <template v-else-if="column.key === 'complaintStatus'">
           <TaktDictTag
-            :value="getCustomerComplaintDictValue(record, 'complaintStatus')"
+            :value="getCustomerComplaintHeaderDictValue(record, 'complaintStatus')"
             dict-type="logistics_quality_complaint_status"
           />
         </template>
       </template>
       <template #detail>
-        <CustomerComplaintItemPanel
-          ref="customerComplaintItemPanelRef"
+        <CustomerComplaintLinePanel
+          ref="customerComplaintLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -123,8 +123,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <CustomerComplaintForm
-        :key="formData?.customerComplaintId ?? 'create'"
+      <CustomerComplaintHeaderForm
+        :key="formData?.customerComplaintHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -162,12 +162,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('customerId')">
-      <a-form-item :label="pi.queryLabel('customerId')">
+      <div v-show="isFieldVisible('customerCode')">
+      <a-form-item :label="pi.queryLabel('customerCode')">
         <TaktSelect
-          v-model:value="advancedQueryForm.customerId"
+          v-model:value="advancedQueryForm.customerCode"
           api-url="TaktCustomers/options"
-          :placeholder="pi.queryPh('customerId', 'select')"
+          :placeholder="pi.queryPh('customerCode', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -179,16 +179,6 @@
           :placeholder="pi.queryPh('customerName1', 'required')"
           show-count
           :maxlength="140"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('customerCode')">
-      <a-form-item :label="pi.queryLabel('customerCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.customerCode"
-          api-url="TaktCustomers/options"
-          :placeholder="pi.queryPh('customerCode', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -469,7 +459,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'customerComplaintId'"
+      :id-column-key="'customerComplaintHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -481,7 +471,7 @@
 
 <script setup lang="ts">
 /**
- * 客诉主表实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 客诉主表实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/quality/complaint/customer-complaint
  */
 import { message, Modal } from 'ant-design-vue'
@@ -490,32 +480,32 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import CustomerComplaintForm from './components/CustomerComplaintForm.vue'
-import CustomerComplaintItemPanel from './components/CustomerComplaintItemPanel.vue'
-import { provideCustomerComplaintMasterContext, type CustomerComplaintRowRecord } from './composables/useCustomerComplaintMasterContext'
-import { getCustomerComplaintList, getCustomerComplaintById, createCustomerComplaint, updateCustomerComplaint, deleteCustomerComplaintById, deleteCustomerComplaintBatch, getCustomerComplaintTemplate, importCustomerComplaint, exportCustomerComplaint, updateCustomerComplaintStatus } from '@/api/logistics/quality/complaint/customerComplaint.api'
-import type { CustomerComplaint, CustomerComplaintQuery } from '@/types/logistics/quality/complaint/customerComplaint.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import CustomerComplaintHeaderForm from './components/CustomerComplaintHeaderForm.vue'
+import CustomerComplaintLinePanel from './components/CustomerComplaintLinePanel.vue'
+import { provideCustomerComplaintHeaderMasterContext, type CustomerComplaintHeaderRowRecord } from './composables/useCustomerComplaintHeaderMasterContext'
+import { getCustomerComplaintHeaderList, getCustomerComplaintHeaderById, createCustomerComplaintHeader, updateCustomerComplaintHeader, deleteCustomerComplaintHeaderById, deleteCustomerComplaintHeaderBatch, getCustomerComplaintHeaderTemplate, importCustomerComplaintHeader, exportCustomerComplaintHeader, updateCustomerComplaintHeaderStatus } from '@/api/logistics/quality/complaint/customerComplaintHeader.api'
+import type { CustomerComplaintHeader, CustomerComplaintHeaderQuery } from '@/types/logistics/quality/complaint/customerComplaintHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useCustomerComplaintI18n,
+  useCustomerComplaintHeaderI18n,
   CUSTOMERCOMPLAINT_LIST_FIELDS,
   CUSTOMERCOMPLAINT_QUERY_STRING_FIELDS,
   CUSTOMERCOMPLAINT_QUERY_FIELDS,
   CUSTOMERCOMPLAINT_SELF_I18N_KEY,
-} from './composables/useCustomerComplaintI18n'
+} from './composables/useCustomerComplaintHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useCustomerComplaintI18n()
+const pi = useCustomerComplaintHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktCustomerComplaint')
+const excelNames = taktExcelEntityNames('TaktCustomerComplaintHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -526,7 +516,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<CustomerComplaint[]>([])
+const dataSource = ref<CustomerComplaintHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -534,9 +524,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<CustomerComplaintRowRecord | null>(null)
+const selecmedRow = ref<CustomerComplaintHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<CustomerComplaintRowRecord[]>([])
+const selecmedRows = ref<CustomerComplaintHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -545,7 +535,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<CustomerComplaint> | null>(null)
+const formData = ref<Partial<CustomerComplaintHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -620,27 +610,27 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'customerComplaintId'
+const entityIdName = 'customerComplaintHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideCustomerComplaintMasterContext()
-const customerComplaintItemPanelRef = ref<InstanceType<typeof CustomerComplaintItemPanel> | null>(null)
+const { selecmedMasterRow } = provideCustomerComplaintHeaderMasterContext()
+const customerComplaintLinePanelRef = ref<InstanceType<typeof CustomerComplaintLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {CustomerComplaintQuery} 查询 DTO
+ * @returns {CustomerComplaintHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<CustomerComplaintQuery>): CustomerComplaintQuery {
+function buildListQuery(overrides?: Partial<CustomerComplaintHeaderQuery>): CustomerComplaintHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: CustomerComplaintQuery = {
+  const query: CustomerComplaintHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -648,7 +638,7 @@ function buildListQuery(overrides?: Partial<CustomerComplaintQuery>): CustomerCo
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof CustomerComplaintQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof CustomerComplaintHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -677,7 +667,7 @@ function buildListQuery(overrides?: Partial<CustomerComplaintQuery>): CustomerCo
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -685,9 +675,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: CustomerComplaintRowRecord | null) {
+function syncMasterSelection(record: CustomerComplaintHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getCustomerComplaintId(record) : ''
+  selecmedMasterKey.value = record ? getCustomerComplaintHeaderId(record) : ''
 }
 
 /**
@@ -695,8 +685,8 @@ function syncMasterSelection(record: CustomerComplaintRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as CustomerComplaintRowRecord
-  const key = getCustomerComplaintId(row)
+  const row = record as unknown as CustomerComplaintHeaderRowRecord
+  const key = getCustomerComplaintHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -713,16 +703,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadCustomerComplaintDetail(record: CustomerComplaintRowRecord): Promise<CustomerComplaint | null> {
-  const id = getCustomerComplaintId(record)
+async function loadCustomerComplaintHeaderDetail(record: CustomerComplaintHeaderRowRecord): Promise<CustomerComplaintHeader | null> {
+  const id = getCustomerComplaintHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getCustomerComplaintById(id)
-    const index = dataSource.value.findIndex((row) => getCustomerComplaintId(row) === id)
+    const detail = await getCustomerComplaintHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getCustomerComplaintHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as CustomerComplaint
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as CustomerComplaintHeader
     }
     return detail
   } catch (error: any) {
@@ -735,13 +725,13 @@ async function loadCustomerComplaintDetail(record: CustomerComplaintRowRecord): 
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'customerComplaintId',
-    key: 'customerComplaintId',
+    dataIndex: 'customerComplaintHeaderId',
+    key: 'customerComplaintHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'customerComplaintId') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'customerComplaintHeaderId') ?? ''
   },
   {
     title: pi.label('customerComplaintCode'),
@@ -750,25 +740,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'customerComplaintCode') ?? ''
-  },
-  {
-    title: pi.label('customerId'),
-    dataIndex: 'customerId',
-    key: 'customerId',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'customerId') ?? ''
-  },
-  {
-    title: pi.label('customerName1'),
-    dataIndex: 'customerName1',
-    key: 'customerName1',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'customerName1') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'customerComplaintCode') ?? ''
   },
   {
     title: pi.label('customerCode'),
@@ -777,7 +749,16 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'customerCode') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'customerCode') ?? ''
+  },
+  {
+    title: pi.label('customerName1'),
+    dataIndex: 'customerName1',
+    key: 'customerName1',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'customerName1') ?? ''
   },
   {
     title: pi.label('complaintDate'),
@@ -786,7 +767,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'complaintDate') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'complaintDate') ?? ''
   },
   {
     title: pi.label('complaintMethod'),
@@ -819,7 +800,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'responsibleDeptId') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'responsibleDeptId') ?? ''
   },
   {
     title: pi.label('responsibleDeptName'),
@@ -828,7 +809,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'responsibleDeptName') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'responsibleDeptName') ?? ''
   },
   {
     title: pi.label('responsibleGroupCode'),
@@ -837,7 +818,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'responsibleGroupCode') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'responsibleGroupCode') ?? ''
   },
   {
     title: pi.label('responsibleGroupName'),
@@ -846,7 +827,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'responsibleGroupName') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'responsibleGroupName') ?? ''
   },
   {
     title: pi.label('requiredReplyDate'),
@@ -855,7 +836,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'requiredReplyDate') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'requiredReplyDate') ?? ''
   },
   {
     title: pi.label('actualReplyDate'),
@@ -864,7 +845,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'actualReplyDate') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'actualReplyDate') ?? ''
   },
   {
     title: pi.label('complaintDescription'),
@@ -873,7 +854,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'complaintDescription') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'complaintDescription') ?? ''
   },
   {
     title: pi.label('handlingResult'),
@@ -882,7 +863,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'handlingResult') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'handlingResult') ?? ''
   },
   {
     title: pi.label('customerSatisfaction'),
@@ -899,7 +880,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintField(record, 'attachments') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHeaderField(record, 'attachments') ?? ''
   },
   {
     title: pi.label('complaintStatus'),
@@ -917,7 +898,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:quality:complaint:customer:update',
-        onClick: (record: CustomerComplaintRowRecord) => handleEdit(record)
+        onClick: (record: CustomerComplaintHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -925,14 +906,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:quality:complaint:customer:delete',
-        onClick: (record: CustomerComplaintRowRecord) => handleDeleteOne(record)
+        onClick: (record: CustomerComplaintHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getCustomerComplaintId = (record: CustomerComplaintRowRecord): string => {
+const getCustomerComplaintHeaderId = (record: CustomerComplaintHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -941,14 +922,14 @@ const getCustomerComplaintId = (record: CustomerComplaintRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getCustomerComplaintField = (record: any, field: string): any => record?.[field]
+const getCustomerComplaintHeaderField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getCustomerComplaintDictValue = (
-  record: CustomerComplaintRowRecord,
+const getCustomerComplaintHeaderDictValue = (
+  record: CustomerComplaintHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -960,7 +941,7 @@ const getCustomerComplaintDictValue = (
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: CustomerComplaintRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: CustomerComplaintHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -970,16 +951,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: CustomerComplaintRowRecord, selecmed: boolean) => {
+  onSelect: (record: CustomerComplaintHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getCustomerComplaintId(selecmedRow.value) === getCustomerComplaintId(record)) {
+    } else if (selecmedRow.value && getCustomerComplaintHeaderId(selecmedRow.value) === getCustomerComplaintHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: CustomerComplaintRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: CustomerComplaintHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -994,11 +975,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getCustomerComplaintList(buildListQuery())
+    const res = await getCustomerComplaintHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[CustomerComplaint] 加载数据失败', { error })
+    logger.error('[CustomerComplaintHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -1023,7 +1004,6 @@ function handleReset() {
   cultureCode: '',
   plantCode: '',
   customerComplaintCode: '',
-  customerId: '',
   customerName1: '',
   customerCode: '',
   complaintDateStart: '',
@@ -1061,11 +1041,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: CustomerComplaintRowRecord) {
+async function handleEdit(record: CustomerComplaintHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadCustomerComplaintDetail(record)
+    const detail = await loadCustomerComplaintHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -1095,17 +1075,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateCustomerComplaint(id, payload as any)
+      await updateCustomerComplaintHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createCustomerComplaint(payload as any)
+      await createCustomerComplaintHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  customerComplaintItemPanelRef.value?.reload?.()
+  customerComplaintLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -1126,13 +1106,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getCustomerComplaintTemplate(sheetName, fileName)
+  const res = await getCustomerComplaintHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importCustomerComplaint(file, sheetName)
+  const raw = await importCustomerComplaintHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1141,7 +1121,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    customerComplaintItemPanelRef.value?.reload?.()
+    customerComplaintLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -1159,7 +1139,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportCustomerComplaint(
+    const exportMeta = await exportCustomerComplaintHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1184,21 +1164,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[CustomerComplaint] 导出失败', { error })
+    logger.error('[CustomerComplaintHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: CustomerComplaintRowRecord) {
+async function handleDeleteOne(record: CustomerComplaintHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteCustomerComplaintById((record as any)[entityIdName])
+      await deleteCustomerComplaintHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1221,7 +1201,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteCustomerComplaintBatch(ids)
+      await deleteCustomerComplaintHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1248,7 +1228,6 @@ function handleAdvancedQueryReset() {
   cultureCode: '',
   plantCode: '',
   customerComplaintCode: '',
-  customerId: '',
   customerName1: '',
   customerCode: '',
   complaintDateStart: '',

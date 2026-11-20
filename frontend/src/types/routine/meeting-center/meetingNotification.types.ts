@@ -31,7 +31,7 @@ export interface MeetingNotification extends CompanyDtoBase {
   /**
    * 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
    */
-  meetingId: string;
+  meetingHeaderId: string;
 
   /**
    * 会议 名称（填充字段）
@@ -49,12 +49,12 @@ export interface MeetingNotification extends CompanyDtoBase {
   meetingAttendeeName?: string;
 
   /**
-   * 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+   * 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
    */
   meetingTitle: string;
 
   /**
-   * 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+   * 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
    */
   meetingCode: string;
 
@@ -124,9 +124,9 @@ export interface MeetingNotification extends CompanyDtoBase {
   sendErrorMessage?: string;
 
   /**
-   * 会议（主表） （主表：TaktMeeting）
+   * 会议（主表） （主表：TaktMeetingHeader）
    */
-  meeting?: Meeting;
+  meeting?: MeetingHeader;
 
   /**
    * 参会人员（主子表关系） （主表：TaktMeetingAttendee）
@@ -154,7 +154,7 @@ export interface MeetingNotificationQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -166,7 +166,7 @@ export interface MeetingNotificationQuery extends TaktPagedQuery {
   /**
    * 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
    */
-  meetingId?: string;
+  meetingHeaderId?: string;
 
   /**
    * 参会人员 ID（选项 TaktMeetingAttendees/options；DictValue=Id；主子表关系）
@@ -174,12 +174,12 @@ export interface MeetingNotificationQuery extends TaktPagedQuery {
   meetingAttendeeId?: string;
 
   /**
-   * 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+   * 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
    */
   meetingTitle?: string;
 
   /**
-   * 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+   * 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
    */
   meetingCode?: string;
 
@@ -298,7 +298,7 @@ export interface MeetingNotificationCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -310,7 +310,7 @@ export interface MeetingNotificationCreate {
   /**
    * 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
    */
-  meetingId: string;
+  meetingHeaderId: string;
 
   /**
    * 参会人员 ID（选项 TaktMeetingAttendees/options；DictValue=Id；主子表关系）
@@ -318,12 +318,12 @@ export interface MeetingNotificationCreate {
   meetingAttendeeId: string;
 
   /**
-   * 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+   * 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
    */
   meetingTitle: string;
 
   /**
-   * 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+   * 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
    */
   meetingCode: string;
 
@@ -456,7 +456,7 @@ export interface MeetingNotificationTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -468,7 +468,7 @@ export interface MeetingNotificationTemplate {
   /**
    * 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
    */
-  meetingId?: string;
+  meetingHeaderId?: string;
 
   /**
    * 参会人员 ID（选项 TaktMeetingAttendees/options；DictValue=Id；主子表关系）
@@ -476,12 +476,12 @@ export interface MeetingNotificationTemplate {
   meetingAttendeeId?: string;
 
   /**
-   * 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+   * 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
    */
   meetingTitle?: string;
 
   /**
-   * 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+   * 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
    */
   meetingCode?: string;
 
@@ -580,7 +580,7 @@ export interface MeetingNotificationImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -592,7 +592,7 @@ export interface MeetingNotificationImport {
   /**
    * 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
    */
-  meetingId?: string;
+  meetingHeaderId?: string;
 
   /**
    * 参会人员 ID（选项 TaktMeetingAttendees/options；DictValue=Id；主子表关系）
@@ -600,12 +600,12 @@ export interface MeetingNotificationImport {
   meetingAttendeeId?: string;
 
   /**
-   * 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+   * 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
    */
   meetingTitle?: string;
 
   /**
-   * 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+   * 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
    */
   meetingCode?: string;
 
@@ -709,14 +709,14 @@ export interface MeetingNotificationExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
   /**
    * 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
    */
-  meetingId: string;
+  meetingHeaderId: string;
 
   /**
    * 参会人员 ID（选项 TaktMeetingAttendees/options；DictValue=Id；主子表关系）
@@ -724,12 +724,12 @@ export interface MeetingNotificationExport {
   meetingAttendeeId: string;
 
   /**
-   * 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+   * 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
    */
   meetingTitle: string;
 
   /**
-   * 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+   * 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
    */
   meetingCode: string;
 

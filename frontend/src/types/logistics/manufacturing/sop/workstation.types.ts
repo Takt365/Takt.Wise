@@ -24,12 +24,12 @@ import type {
  */
 export interface SopWorkstation extends CompanyDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -59,7 +59,7 @@ export interface SopWorkstation extends CompanyDtoBase {
   productionLine?: string;
 
   /**
-   * 工位类型（1=装配，2=检验，3=包装，4=测试，5=其他；字典 sys_workstation_type）
+   * 工位类型（1=SMT，2=DIP，3=AI，4=后焊，5=修理，6=组装，7=检验，8=测试，9=包装，10=加工，11=其他；字典 sys_workstation_type）
    */
   workstationType?: number;
 
@@ -127,7 +127,7 @@ export interface SopWorkstationExport {
   productionLine?: string;
 
   /**
-   * 工位类型（1=装配，2=检验，3=包装，4=测试，5=其他；字典 sys_workstation_type）
+   * 工位类型（1=SMT，2=DIP，3=AI，4=后焊，5=修理，6=组装，7=检验，8=测试，9=包装，10=加工，11=其他；字典 sys_workstation_type）
    */
   workstationType: number;
 

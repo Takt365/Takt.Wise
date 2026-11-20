@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.HumanResource.Organization
 // 文件名称：TaktEmployeeDeptValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：EmployeeDept 关联 DTO FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktEmployeeDept 生成，请按需审阅）
 // 
@@ -29,7 +29,7 @@ public class TaktEmployeeDeptDtoValidator : AbstractValidator<TaktEmployeeDeptDt
     /// </summary>
     public TaktEmployeeDeptDtoValidator()
     {
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThan(0).WithMessage("员工无效");
         RuleFor(x => x.DeptId)
             .GreaterThan(0).WithMessage("部门无效");

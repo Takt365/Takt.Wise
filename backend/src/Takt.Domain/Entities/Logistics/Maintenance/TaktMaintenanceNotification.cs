@@ -96,13 +96,13 @@ public class TaktMaintenanceNotification : TaktApprovalEntityBase
     public DateTime? BreakdownEndTime { get; set; }
 
     /// <summary>
-    /// 报告人（选项 TaktEmployees/options；DictValue=Id）
+    /// 报告人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "reported_by_employee_id", ColumnDescription = "报告人员工ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? ReportedByEmployeeId { get; set; }
     /// <summary>
-    /// 报告人名称（冗余：按 ReportedByEmployeeId 取 TaktEmployee.EmployeeName 联动）
+    /// 报告人名称（冗余：按 ReportedByEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     [SugarColumn(ColumnName = "reported_by_employee_name", ColumnDescription = "报告人名称", ColumnDataType = "nvarchar", Length = 80, IsNullable = true)]
     public string? ReportedByEmployeeName { get; set; }
@@ -123,15 +123,15 @@ public class TaktMaintenanceNotification : TaktApprovalEntityBase
     /// <summary>
     /// 关联维护工单ID（转工单后回填，序列化为string以避免Javascript精度问题）
     /// </summary>
-    [SugarColumn(ColumnName = "maintenance_work_order_id", ColumnDescription = "关联维护工单ID", ColumnDataType = "bigint", IsNullable = true)]
+    [SugarColumn(ColumnName = "maintenance_ticket_header_id", ColumnDescription = "关联维护工单ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaintenanceWorkOrderId { get; set; }
+    public long? MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 关联维护工单号（冗余）
     /// </summary>
-    [SugarColumn(ColumnName = "maintenance_work_order_code", ColumnDescription = "关联维护工单号", ColumnDataType = "nvarchar", Length = 50, IsNullable = true)]
-    public string? MaintenanceWorkOrderCode { get; set; }
+    [SugarColumn(ColumnName = "maintenance_ticket_code", ColumnDescription = "关联维护工单号", ColumnDataType = "nvarchar", Length = 50, IsNullable = true)]
+    public string? MaintenanceTicketHeaderCode { get; set; }
 
     /// <summary>
     /// 通知图片（JSON格式，存储图片URL列表）
@@ -148,6 +148,6 @@ public class TaktMaintenanceNotification : TaktApprovalEntityBase
     /// <summary>
     /// 关联维护工单
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(MaintenanceWorkOrderId))]
-    public TaktMaintenanceWorkOrder? MaintenanceWorkOrder { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(MaintenanceTicketHeaderId))]
+    public TaktMaintenanceTicketHeader? MaintenanceTicketHeader { get; set; }
 }

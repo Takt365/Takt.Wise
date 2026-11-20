@@ -61,7 +61,7 @@ public class TaktFlowFormFieldMapping
     /// <summary>
     /// 字典类型编码
     /// </summary>
-    public string? DictTypeCode { get; set; }
+    public string? DictHeaderCode { get; set; }
 }
 
 /// <summary>

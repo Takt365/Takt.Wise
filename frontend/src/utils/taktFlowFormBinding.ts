@@ -30,7 +30,7 @@ export interface TaktFlowFormFieldMappingRow {
   decimalDigits?: number
   isRequired?: number
   displayType?: string
-  dictTypeCode?: string
+  dictHeaderCode?: string
   csharpType?: string
 }
 
@@ -41,7 +41,7 @@ export interface TaktFlowFormBindingRoot {
 }
 
 /**
- * 蛇形列名转 camelCase（FrmData 字段名，与后端种子 employeeId 对齐）
+ * 蛇形列名转 camelCase（FrmData 字段名，与后端种子 employeeHeaderId 对齐）
  * @param name 数据库列名
  * @returns camelCase 字段名
  */

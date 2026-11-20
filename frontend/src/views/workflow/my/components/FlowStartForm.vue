@@ -154,7 +154,7 @@
               >
                 {{ t('workflow.my.page.start.flow.form.flow.chart.empty') }}
               </div>
-              <TaktFlowLogicDesigner
+              <TaktFlowDesigner
                 v-else
                 :key="'flow-preview-' + (form.processKey || '')"
                 :model-value="processContentForPreview"
@@ -178,8 +178,8 @@ import type { Dayjs } from 'dayjs'
 import { useUserStore } from '@/stores/identity/useUserStore'
 import { getFlowFormById, getFlowFormList } from '@/api/workflow/flowForm.api'
 import { getFlowSchemeList } from '@/api/workflow/flowScheme.api'
-import { getEmployeeOptions } from '@/api/human-resource/personnel/employee.api'
-import TaktFlowLogicDesigner from '@/components/business/TaktFlowLogicDesigner/index.vue'
+import { getEmployeeHeaderOptions } from '@/api/human-resource/personnel/employeeHeader.api'
+import TaktFlowDesigner from '@/components/business/TaktFlowDesigner/index.vue'
 import type { FlowScheme } from '@/types/workflow/flowScheme.types'
 import type { FlowForm } from '@/types/workflow/flowForm.types'
 import type { UserInfoResponse } from '@/types/identity/login.types'
@@ -229,11 +229,11 @@ function filterEmployeeOption(input: string, option: unknown) {
   return String(label).toLowerCase().includes(s)
 }
 
-/** 请假表单等：field=employeeId 或 props.optionsSource=employee 时走员工选项接口 */
+/** 请假表单等：field=employeeHeaderId 或 props.optionsSource=employee 时走员工选项接口 */
 function isEmployeeIdFormField(item: Record<string, unknown>): boolean {
   const field = item.field as string | undefined
   const src = (item.props as { optionsSource?: string } | undefined)?.optionsSource
-  return field === 'employeeId' || src === 'employee'
+  return field === 'employeeHeaderId' || src === 'employeeheader'
 }
 
 function selectOptionsForFormRuleItem(item: Record<string, unknown>): { label: string; value: string }[] {
@@ -319,11 +319,11 @@ async function loadFormConfig(processKey: string): Promise<void> {
     } catch {
       frmDataModel.value = {}
     }
-    const hasEmployeeField = rule.some((r) => (r as { field?: string }).field === 'employeeId')
+    const hasEmployeeField = rule.some((r) => (r as { field?: string }).field === 'employeeHeaderId')
     if (hasEmployeeField && applicantEmployeeId.value) {
-      const cur = frmDataModel.value.employeeId
+      const cur = frmDataModel.value.employeeHeaderId
       if (cur === undefined || cur === null || String(cur).trim() === '') {
-        frmDataModel.value = { ...frmDataModel.value, employeeId: applicantEmployeeId.value }
+        frmDataModel.value = { ...frmDataModel.value, employeeHeaderId: applicantEmployeeId.value }
       }
     }
   } catch {
@@ -349,14 +349,14 @@ watch(
 )
 
 watch(applicantEmployeeId, (id) => {
-  if (!formConfigRule.value.some((r) => (r as { field?: string }).field === 'employeeId')) return
-  frmDataModel.value = { ...frmDataModel.value, employeeId: id || '' }
+  if (!formConfigRule.value.some((r) => (r as { field?: string }).field === 'employeeHeaderId')) return
+  frmDataModel.value = { ...frmDataModel.value, employeeHeaderId: id || '' }
 })
 
-/** 申请人默认当前登录用户：优先 userInfo.employeeId 与员工选项 dictValue 对齐；否则按姓名匹配 */
+/** 申请人默认当前登录用户：优先 userInfo.employeeHeaderId 与员工选项 dictValue 对齐；否则按姓名匹配 */
 function applyDefaultApplicant(list: { dictLabel?: string; dictValue?: string | number }[] | null | undefined) {
   const opts = list ?? []
-  const eid = userInfo.value?.employeeId?.trim()
+  const eid = userInfo.value?.employeeHeaderId?.trim()
   if (eid) {
     const byId = opts.find((o) => String(o.dictValue ?? '') === eid)
     if (byId) {
@@ -373,7 +373,7 @@ function applyDefaultApplicant(list: { dictLabel?: string; dictValue?: string | 
 
 onMounted(() => {
   employeeOptionsLoading.value = true
-  getEmployeeOptions()
+  getEmployeeHeaderOptions()
     .then((list) => {
       employeeOptions.value = (list ?? []).map((o) => ({
         dictLabel: o.dictLabel ?? '',
@@ -563,7 +563,7 @@ defineExpose({
   justify-content: center;
 }
 
-.flow-start-form__step-chart :deep(.takt-flow-logic-designer) {
+.flow-start-form__step-chart :deep(.takt-flow-designer) {
   min-height: 320px;
 }
 </style>

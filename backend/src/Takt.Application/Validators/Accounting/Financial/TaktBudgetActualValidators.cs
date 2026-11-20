@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Accounting.Financial
 // 文件名称：TaktBudgetActualValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：BudgetActual 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktBudgetActual 生成，请按需审阅）
 // 
@@ -42,8 +42,8 @@ public class TaktBudgetActualCreateValidator : AbstractValidator<TaktBudgetActua
             .NotEmpty().WithMessage("工厂代码不能为空")
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.PeriodCode)
-            .NotEmpty().WithMessage("会计期间编码不能为空")
-            .MaximumLength(6).WithMessage("会计期间编码长度不能超过6个字符");
+            .NotEmpty().WithMessage("会计期间不能为空")
+            .MaximumLength(7).WithMessage("会计期间长度不能超过7个字符");
         RuleFor(x => x.CostCenterCode)
             .NotEmpty().WithMessage("成本中心编码不能为空")
             .MaximumLength(6).WithMessage("成本中心编码长度不能超过6个字符");
@@ -92,8 +92,8 @@ public class TaktBudgetActualUpdateValidator : AbstractValidator<TaktBudgetActua
             .NotEmpty().WithMessage("工厂代码不能为空")
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.PeriodCode)
-            .NotEmpty().WithMessage("会计期间编码不能为空")
-            .MaximumLength(6).WithMessage("会计期间编码长度不能超过6个字符");
+            .NotEmpty().WithMessage("会计期间不能为空")
+            .MaximumLength(7).WithMessage("会计期间长度不能超过7个字符");
         RuleFor(x => x.CostCenterCode)
             .NotEmpty().WithMessage("成本中心编码不能为空")
             .MaximumLength(6).WithMessage("成本中心编码长度不能超过6个字符");
@@ -136,8 +136,8 @@ public class TaktBudgetActualImportValidator : AbstractValidator<TaktBudgetActua
         RuleFor(x => x.PlantCode)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
         RuleFor(x => x.PeriodCode)
-            .NotEmpty().WithMessage("会计期间编码不能为空")
-            .MaximumLength(6).WithMessage("会计期间编码长度不能超过6个字符");
+            .NotEmpty().WithMessage("会计期间不能为空")
+            .MaximumLength(7).WithMessage("会计期间长度不能超过7个字符");
         RuleFor(x => x.CostCenterCode)
             .NotEmpty().WithMessage("成本中心编码不能为空")
             .MaximumLength(6).WithMessage("成本中心编码长度不能超过6个字符");

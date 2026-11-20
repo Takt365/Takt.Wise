@@ -49,9 +49,9 @@ public class TaktUser : TaktTenantCultureEntityBase
     /// <summary>
     /// 关联的员工ID（（选项 TaktUsers/options；DictValue=Id,必须关联人事档案）
     /// </summary>
-    [SugarColumn(ColumnName = "employee_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "employee_header_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long EmployeeId { get; set; }
+    public long EmployeeHeaderId { get; set; }
     /// <summary>
     /// 内置（字典 sys_yes_no；种子用户 admin/guest/demo 为内置，不允许删除）
     /// </summary>

@@ -153,7 +153,7 @@ public class TaktEcTeQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -278,7 +278,7 @@ public class TaktEcTeCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -357,12 +357,12 @@ public class TaktEcTeCreateDto
     public List<TaktEcDetailCreateDto>? EcDetails { get; set; }
 
     /// <summary>
-    /// 来源设变主表 ID（string）。大明细时草稿可不带 EcDetails，落库时由服务端按此 ID 从 TaktSourceEcDetail 物化。
+    /// 来源设变主表 ID（string）。大明细时草稿可不带 EcDetails，落库时由服务端按此 ID 从 TaktSourceEcLine 物化。
     /// </summary>
-    public string? SourceEcId { get; set; }
+    public string? SourceEcHeaderId { get; set; }
 
     /// <summary>
-    /// 草稿是否省略明细（true 时 EcDetails 为空，须带 SourceEcId 提交）
+    /// 草稿是否省略明细（true 时 EcDetails 为空，须带 SourceEcHeaderId 提交）
     /// </summary>
     public bool DetailsDeferred { get; set; }
 
@@ -477,7 +477,7 @@ public class TaktEcTeTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -589,7 +589,7 @@ public class TaktEcTeImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -712,7 +712,7 @@ public class TaktEcTeExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 

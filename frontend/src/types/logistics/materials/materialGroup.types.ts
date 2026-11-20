@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/logistics/materials
 // 文件名称：materialGroup.types.ts
-// 创建时间：2026-08-13
+// 创建时间：2026-11-11
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/materials 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -29,7 +29,7 @@ export interface MaterialGroup extends TenantCoreDtoBase {
   materialGroupId: string;
 
   /**
-   * 物料组编码（group_code；租户内唯一；与物料 material_group 对齐）
+   * 物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）
    */
   materialGroupCode: string;
 
@@ -39,14 +39,19 @@ export interface MaterialGroup extends TenantCoreDtoBase {
   materialGroupName: string;
 
   /**
-   * 排序号（sort；越小越靠前）
-   */
-  sortOrder: number;
-
-  /**
    * 物料组描述（description）
    */
   materialGroupDescription?: string;
+
+  /**
+   * 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+   */
+  materialGroupCategory: number;
+
+  /**
+   * 排序号（回填）（sort；越小越靠前）
+   */
+  sortOrder: number;
 
 }
 
@@ -64,7 +69,7 @@ export interface MaterialGroupQuery extends TaktPagedQuery {
   tenantCode?: string;
 
   /**
-   * 物料组编码（group_code；租户内唯一；与物料 material_group 对齐）
+   * 物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）
    */
   materialGroupCode?: string;
 
@@ -74,14 +79,19 @@ export interface MaterialGroupQuery extends TaktPagedQuery {
   materialGroupName?: string;
 
   /**
-   * 排序号（sort；越小越靠前）
-   */
-  sortOrder?: number;
-
-  /**
    * 物料组描述（description）
    */
   materialGroupDescription?: string;
+
+  /**
+   * 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+   */
+  materialGroupCategory?: number;
+
+  /**
+   * 排序号（回填）（sort；越小越靠前）
+   */
+  sortOrder?: number;
 
   /**
    * 创建时间（范围查询-开始）
@@ -118,9 +128,14 @@ export interface MaterialGroupCreate {
   tenantCode: string;
 
   /**
-   * 物料组编码（group_code；租户内唯一；与物料 material_group 对齐）
+   * 物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）
    */
   materialGroupCode: string;
+
+  /**
+   * 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+   */
+  numberingRuleCode?: string;
 
   /**
    * 物料组名称（group_name）
@@ -131,6 +146,11 @@ export interface MaterialGroupCreate {
    * 物料组描述（description）
    */
   materialGroupDescription?: string;
+
+  /**
+   * 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+   */
+  materialGroupCategory: number;
 
   /**
    * 扩展字段JSON
@@ -172,7 +192,7 @@ export interface MaterialGroupSort {
   materialGroupId: string;
 
   /**
-   * 排序号（sort；越小越靠前）
+   * 排序号（回填）（sort；越小越靠前）
    */
   sortOrder: number;
 
@@ -191,7 +211,7 @@ export interface MaterialGroupTemplate {
   tenantCode?: string;
 
   /**
-   * 物料组编码（group_code；租户内唯一；与物料 material_group 对齐）
+   * 物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）
    */
   materialGroupCode?: string;
 
@@ -204,6 +224,11 @@ export interface MaterialGroupTemplate {
    * 物料组描述（description）
    */
   materialGroupDescription?: string;
+
+  /**
+   * 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+   */
+  materialGroupCategory?: number;
 
   /**
    * 扩展字段JSON
@@ -230,7 +255,7 @@ export interface MaterialGroupImport {
   tenantCode?: string;
 
   /**
-   * 物料组编码（group_code；租户内唯一；与物料 material_group 对齐）
+   * 物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）
    */
   materialGroupCode?: string;
 
@@ -243,6 +268,11 @@ export interface MaterialGroupImport {
    * 物料组描述（description）
    */
   materialGroupDescription?: string;
+
+  /**
+   * 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+   */
+  materialGroupCategory?: number;
 
   /**
    * 扩展字段JSON
@@ -269,7 +299,7 @@ export interface MaterialGroupExport {
   materialGroupId: string;
 
   /**
-   * 物料组编码（group_code；租户内唯一；与物料 material_group 对齐）
+   * 物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）
    */
   materialGroupCode: string;
 
@@ -279,14 +309,19 @@ export interface MaterialGroupExport {
   materialGroupName: string;
 
   /**
-   * 排序号（sort；越小越靠前）
-   */
-  sortOrder: number;
-
-  /**
    * 物料组描述（description）
    */
   materialGroupDescription?: string;
+
+  /**
+   * 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+   */
+  materialGroupCategory: number;
+
+  /**
+   * 排序号（回填）（sort；越小越靠前）
+   */
+  sortOrder: number;
 
   /**
    * 扩展字段JSON

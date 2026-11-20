@@ -40,7 +40,7 @@ export default {
     tip: {
       archivekeycolumn:
         '归档键列：表中用于判断「属于哪一年」的物理列（如 costing_date）。归档预览/执行会按此列过滤该年数据，并迁入按键类型命名的归档表。请选择与业务年份语义一致的列。',
-      archivekeykind:
+      archivekeytype:
         '归档键类型（字典 sys_archive_key_kind）：标准日期格式。1=yyyyMMddHHmmss → …_20251010101000；2=yyyyMM → …_202510；3=yyyy（默认）→ …_2025。归档名称为物理表名_格式码（如 takt_xxx_yyyy）。选列后会按列类型自动建议，仍可手工改。',
       retainhotyears:
         '热库保留年数：固定为 1，不可改。按年份归档时，当前年数据必须留在主表（热库）；仅允许归档「当前年-1」及更早。例：2026 只能归档≤2025。',

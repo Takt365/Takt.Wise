@@ -30,7 +30,7 @@
         />
       </div>
       <div class="flex items-center gap-1">
-        <span class="shrink-0 whitespace-nowrap text-sm text-text-secondary">{{ t('entity.bommaterialcost.modelcode') }}</span>
+        <span class="shrink-0 whitespace-nowrap text-sm text-text-secondary">{{ t('entity.bommaterialcostheader.modelcode') }}</span>
         <TaktSelect
           :key="`model-${modelSelectKey}-${periodKey}`"
           v-model="modelCode"
@@ -78,7 +78,7 @@ import {
   getBomDedicatedMaterialComponentOptionsUrl,
 } from '@/api/logistics/manufacturing/bom/materialUsage.api'
 import { buildBomCostOptionParams, hasBomCostOptionPeriod } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomCostOptionParams'
-import { isCostingPeriodMonthDisabled } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+import { isCostingPeriodMonthDisabled } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 
 /** 成品类型：机种下拉与列表对比一致 */
 const FERT_MATERIAL_TYPE = 'FERT'
@@ -143,7 +143,7 @@ const materialApiParams = computed(() => {
   if (!plant || !period) {
     return undefined
   }
-  return { plantCode: plant, costingPeriod: period }
+  return { plantCode: plant, periodCode: period }
 })
 
 /** 机种下拉参数（工厂 + 年月 + FERT） */

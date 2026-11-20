@@ -4,7 +4,7 @@
 // 文件名称：TaktRoleCompanySeedData.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt角色-公司关联种子数据，定义角色可访问的公司范围（数据权限）
+// 功能描述：角色-公司关联种子数据，定义角色可访问的公司范围（数据权限）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

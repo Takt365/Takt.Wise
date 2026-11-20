@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/customer-service/order/composables
 // 文件名称：useOrderI18n.ts
-// 功能描述：服务订单实体字段清单 + useCustomerServiceOrderI18n（字段名映射一次，文案由 entity.customerserviceorder.* 种子动态解析）
+// 功能描述：服务订单实体字段清单 + useCustomerServiceOrderI18n（字段名映射一次，文案由 entity.customerservicecontractorder.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -12,21 +12,20 @@ import type { CustomerServiceOrderQuery } from '@/types/logistics/customer-servi
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktCustomerServiceOrderI18nSeedData 一致的实体 slug */
-export const CUSTOMERSERVICEORDER_ENTITY_SLUG = 'customerserviceorder'
+/** 与 TaktCustomerServiceContractOrderI18nSeedData 一致的实体 slug */
+export const CUSTOMERSERVICEORDER_ENTITY_SLUG = 'customerservicecontractorder'
 
-/** entity.customerserviceorder._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.customerservicecontractorder._self 静态属性（导入组件 entity-i18n-key 等） */
 export const CUSTOMERSERVICEORDER_SELF_I18N_KEY = buildEntitySelfI18nKey(CUSTOMERSERVICEORDER_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
 export const CUSTOMERSERVICEORDER_LIST_FIELDS = [
   'serviceOrderCode',
-  'clientId',
   'clientCode',
   'clientName1',
-  'serviceContractId',
+  'customerServiceContractHeaderId',
   'serviceContractCode',
-  'serviceRequestId',
+  'customerServiceContractRequestId',
   'serviceRequestCode',
   'orderDate',
   'orderType',
@@ -51,12 +50,11 @@ export const CUSTOMERSERVICEORDER_PLACEHOLDER = {
   cultureCode: 'optional',
   plantCode: 'optional',
   serviceOrderCode: 'required',
-  clientId: 'required',
   clientCode: 'optional',
   clientName1: 'optional',
-  serviceContractId: 'optional',
+  customerServiceContractHeaderId: 'required',
   serviceContractCode: 'optional',
-  serviceRequestId: 'optional',
+  customerServiceContractRequestId: 'optional',
   serviceRequestCode: 'optional',
   orderDate: 'select',
   orderType: 'select',
@@ -83,12 +81,11 @@ export type CustomerServiceOrderField = keyof typeof CUSTOMERSERVICEORDER_PLACEH
 export const CUSTOMERSERVICEORDER_QUERY_STRING_FIELDS = [
   'cultureCode',
   'serviceOrderCode',
-  'clientId',
   'clientCode',
   'clientName1',
-  'serviceContractId',
+  'customerServiceContractHeaderId',
   'serviceContractCode',
-  'serviceRequestId',
+  'customerServiceContractRequestId',
   'serviceRequestCode',
   'orderDateStart',
   'orderDateEnd',

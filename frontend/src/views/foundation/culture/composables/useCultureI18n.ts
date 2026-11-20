@@ -2,20 +2,20 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/foundation/culture/composables
 // 文件名称：useCultureI18n.ts
-// 功能描述：区域文化实体 定义系统支持的多语言区域文化字段清单 + useCultureI18n（字段名映射一次，文案由 entity.culture.* 种子动态解析）
+// 功能描述：区域文化实体 定义系统支持的多语言区域文化字段清单 + useCultureI18n（字段名映射一次，文案由 entity.cultureheader.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import type { CultureQuery } from '@/types/foundation/culture.types'
+import type { CultureHeaderQuery } from '@/types/foundation/cultureHeader.types'
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktCultureI18nSeedData 一致的实体 slug */
-export const CULTURE_ENTITY_SLUG = 'culture'
+/** 与 TaktCultureHeaderI18nSeedData 一致的实体 slug */
+export const CULTURE_ENTITY_SLUG = 'cultureheader'
 
-/** entity.culture._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.cultureheader._self 静态属性（导入组件 entity-i18n-key 等） */
 export const CULTURE_SELF_I18N_KEY = buildEntitySelfI18nKey(CULTURE_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
@@ -49,7 +49,7 @@ export const CULTURE_QUERY_STRING_FIELDS = [
   'createdAtEnd',
   'extField',
   'remark',
-] as const satisfies readonly (keyof CultureQuery)[]
+] as const satisfies readonly (keyof CultureHeaderQuery)[]
 
 export type CultureQueryField =
   | (typeof CULTURE_QUERY_STRING_FIELDS)[number]

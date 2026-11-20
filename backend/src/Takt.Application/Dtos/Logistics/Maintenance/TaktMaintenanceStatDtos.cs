@@ -15,7 +15,7 @@ namespace Takt.Application.Dtos.Logistics.Maintenance;
 /// <summary>
 /// 维护工单统计查询 DTO（按创建时间区间）
 /// </summary>
-public class TaktMaintenanceWorkOrderStatQueryDto
+public class TaktMaintenanceTicketHeaderStatQueryDto
 {
     /// <summary>
     /// 创建时间（范围-开始；默认当月 1 日）
@@ -31,7 +31,7 @@ public class TaktMaintenanceWorkOrderStatQueryDto
 /// <summary>
 /// 维护工单统计 DTO
 /// </summary>
-public class TaktMaintenanceWorkOrderStatDto
+public class TaktMaintenanceTicketHeaderStatDto
 {
     /// <summary>
     /// 统计月份（yyyy-MM）

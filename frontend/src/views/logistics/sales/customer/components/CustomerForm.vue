@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/sales/customer/components -->
 <!-- 文件名称：CustomerForm.vue -->
-<!-- 功能描述：Takt客户信息实体 <para>业务唯一键：TenantCode+CompanyCode+SalesOrganization+CustomerCode维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：客户信息实体 <para>业务唯一键：TenantCode+CompanyCode+SalesOrganization+CustomerCode维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -50,20 +50,6 @@
                   dict-type="sys_culture_code"
                   :placeholder="pi.ph('cultureCode')"
                   disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="t('common.page.form.numberingRule')"
-                name="numberingRuleCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.numberingRuleCode"
-                  api-url="TaktNumberings/options"
-                  :api-params="{ documentType: '客户信息' }"
-                  :placeholder="t('common.page.form.placeholder.selectonly')"
-                  :disabled="!!formData?.customerId || loading"
                 />
               </a-form-item>
             </a-col>
@@ -587,7 +573,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.paymentTerms"
-                  dict-type="accounting_financial_payment_terms_param"
+                  dict-type="accounting_payment_terms"
                   :placeholder="pi.ph('paymentTerms')"
                 />
               </a-form-item>
@@ -609,7 +595,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.paymentMethod"
-                  dict-type="accounting_financial_payment_method"
+                  dict-type="accounting_payment_method"
                   :placeholder="pi.ph('paymentMethod')"
                 />
               </a-form-item>
@@ -810,7 +796,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.creditLevel"
-                  dict-type="logistics_sales_credit_rating"
+                  dict-type="logistics_credit_rating"
                   :placeholder="pi.ph('creditLevel')"
                 />
               </a-form-item>
@@ -822,7 +808,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.customerLevel"
-                  dict-type="logistics_sales_customer_level"
+                  dict-type="logistics_customer_level"
                   :placeholder="pi.ph('customerLevel')"
                 />
               </a-form-item>
@@ -938,7 +924,7 @@ import { useCustomerI18n } from '../composables/useCustomerI18n'
 const pi = useCustomerI18n()
 import type { CustomerCreate } from '@/types/logistics/sales/customer.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -995,7 +981,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   customerTitle: 1,
   registrationCountry: "CN",
@@ -1004,7 +990,7 @@ const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   enterpriseNature: "150",
   industryAttribute: "C",
   paymentTerms: "PREPAYSHIP",
-  paymentMethod: 0,
+  paymentMethod: 'H',
   currencyCode: "CNY",
   customerPricingProcedure: "1",
   shippingConditions: "Z1",
@@ -1017,14 +1003,15 @@ const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
 /** 写入表单默认值（新增 / resetFields / 弹窗再次打开时） */
 function applyFormDefaults(target: Record<string, unknown>) {
   Object.assign(target, FORM_FIELD_DEFAULTS)
+  target.numberingRuleCode = 'LG-CUS'
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 

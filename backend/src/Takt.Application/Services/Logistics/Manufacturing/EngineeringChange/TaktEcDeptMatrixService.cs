@@ -566,7 +566,7 @@ public class TaktEcDeptMatrixService : TaktServiceBase, ITaktEcDeptMatrixService
         {
             return TaktEcDeptCodes.Pc;
         }
-        if (stageCode == TaktEcBatchStageCodes.PurchaseOrder)
+        if (stageCode == TaktEcBatchStageCodes.PurchaseOrderHeader)
         {
             return TaktEcDeptCodes.Pur;
         }

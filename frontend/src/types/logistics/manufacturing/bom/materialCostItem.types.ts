@@ -16,17 +16,17 @@ import type {
 } from '@/types/common.types';
 
 /**
- * BOM 物料成本明细行（业务源数据：先导入/维护明细，再按工厂+产品+核算月聚合写入 TaktBomMaterialCost；无线上主表外键）
- * 对应前端 TaktBomMaterialCostItemDto
+ * BOM 物料成本明细行（业务源数据：先导入/维护明细，再按工厂+产品+核算月聚合写入 TaktBomMaterialCostHeader；无线上主表外键）
+ * 对应前端 TaktBomMaterialCostLineDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 BomMaterialCostItem
- * @description 对应后端 TaktBomMaterialCostItemDto
+ * 对应前端 BomMaterialCostLine
+ * @description 对应后端 TaktBomMaterialCostLineDto
  */
-export interface BomMaterialCostItem extends CompanyDtoBase {
+export interface BomMaterialCostLine extends CompanyDtoBase {
   /**
-   * BomMaterialCostItemID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
+   * BomMaterialCostLineID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  bomMaterialCostItemId: string;
+  bomMaterialCostLineId: string;
 
   /**
    * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
@@ -114,9 +114,24 @@ export interface BomMaterialCostItem extends CompanyDtoBase {
   movingPriceUnit: number;
 
   /**
-   * 移动价格货币（字典 accounting_financial_currency_code；如 CNY/USD）
+   * 移动货币（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   movingPriceCurrencyCode: string;
+
+  /**
+   * 标准价格（5 位小数）
+   */
+  standardPrice: number;
+
+  /**
+   * 标准价格单位
+   */
+  standardPriceUnit: number;
+
+  /**
+   * 标准货币（字典 accounting_financial_currency_code；如 CNY/USD）
+   */
+  standardCurrencyCode: string;
 
   /**
    * 采购组织
@@ -124,14 +139,14 @@ export interface BomMaterialCostItem extends CompanyDtoBase {
   purchaseOrganization: string;
 
   /**
-   * 采购组（选项 TaktPurchaseGroups/options；DictValue=Id）
-   */
-  purchaseGroup: string;
-
-  /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
    */
   supplierCode: string;
+
+  /**
+   * 采购组（选项 TaktPurchaseGroups/options；DictValue=Id）
+   */
+  purchaseGroup: string;
 
   /**
    * 净价（采购价格，5 位小数）
@@ -149,6 +164,11 @@ export interface BomMaterialCostItem extends CompanyDtoBase {
   purchaseCurrencyCode: string;
 
   /**
+   * 会计期间（YYYY-MM；Length=7；由核算日期推导；展示/筛选用，不参与唯一匹配）
+   */
+  periodCode: string;
+
+  /**
    * 核算日期
    */
   costingDate: string;
@@ -157,12 +177,12 @@ export interface BomMaterialCostItem extends CompanyDtoBase {
 
 
 /**
- * BomMaterialCostItem 分页查询 DTO
+ * BomMaterialCostLine 分页查询 DTO
  * 继承 TaktPagedQuery
- * 对应前端 BomMaterialCostItemQuery
- * @description 对应后端 TaktBomMaterialCostItemQueryDto
+ * 对应前端 BomMaterialCostLineQuery
+ * @description 对应后端 TaktBomMaterialCostLineQueryDto
  */
-export interface BomMaterialCostItemQuery extends TaktPagedQuery {
+export interface BomMaterialCostLineQuery extends TaktPagedQuery {
   /**
    * 租户编码
    */
@@ -174,7 +194,7 @@ export interface BomMaterialCostItemQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -274,9 +294,24 @@ export interface BomMaterialCostItemQuery extends TaktPagedQuery {
   movingPriceUnit?: number;
 
   /**
-   * 移动价格货币（字典 accounting_financial_currency_code；如 CNY/USD）
+   * 移动货币（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   movingPriceCurrencyCode?: string;
+
+  /**
+   * 标准价格（5 位小数）
+   */
+  standardPrice?: number;
+
+  /**
+   * 标准价格单位
+   */
+  standardPriceUnit?: number;
+
+  /**
+   * 标准货币（字典 accounting_financial_currency_code；如 CNY/USD）
+   */
+  standardCurrencyCode?: string;
 
   /**
    * 采购组织
@@ -284,14 +319,14 @@ export interface BomMaterialCostItemQuery extends TaktPagedQuery {
   purchaseOrganization?: string;
 
   /**
-   * 采购组（选项 TaktPurchaseGroups/options；DictValue=Id）
-   */
-  purchaseGroup?: string;
-
-  /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
    */
   supplierCode?: string;
+
+  /**
+   * 采购组（选项 TaktPurchaseGroups/options；DictValue=Id）
+   */
+  purchaseGroup?: string;
 
   /**
    * 净价（采购价格，5 位小数）
@@ -307,6 +342,11 @@ export interface BomMaterialCostItemQuery extends TaktPagedQuery {
    * 采购货币（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   purchaseCurrencyCode?: string;
+
+  /**
+   * 会计期间（YYYY-MM；Length=7）
+   */
+  periodCode?: string;
 
   /**
    * 核算日期（范围查询-开始）
@@ -342,11 +382,11 @@ export interface BomMaterialCostItemQuery extends TaktPagedQuery {
 
 
 /**
- * 创建BomMaterialCostItem DTO
- * 对应前端 BomMaterialCostItemCreate
- * @description 对应后端 TaktBomMaterialCostItemCreateDto
+ * 创建BomMaterialCostLine DTO
+ * 对应前端 BomMaterialCostLineCreate
+ * @description 对应后端 TaktBomMaterialCostLineCreateDto
  */
-export interface BomMaterialCostItemCreate {
+export interface BomMaterialCostLineCreate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -358,7 +398,7 @@ export interface BomMaterialCostItemCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -448,9 +488,24 @@ export interface BomMaterialCostItemCreate {
   movingPriceUnit: number;
 
   /**
-   * 移动价格货币（字典 accounting_financial_currency_code；如 CNY/USD）
+   * 移动货币（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   movingPriceCurrencyCode: string;
+
+  /**
+   * 标准价格（5 位小数）
+   */
+  standardPrice: number;
+
+  /**
+   * 标准价格单位
+   */
+  standardPriceUnit: number;
+
+  /**
+   * 标准货币（字典 accounting_financial_currency_code；如 CNY/USD）
+   */
+  standardCurrencyCode: string;
 
   /**
    * 采购组织
@@ -458,14 +513,14 @@ export interface BomMaterialCostItemCreate {
   purchaseOrganization: string;
 
   /**
-   * 采购组（选项 TaktPurchaseGroups/options；DictValue=Id）
-   */
-  purchaseGroup: string;
-
-  /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
    */
   supplierCode: string;
+
+  /**
+   * 采购组（选项 TaktPurchaseGroups/options；DictValue=Id）
+   */
+  purchaseGroup: string;
 
   /**
    * 净价（采购价格，5 位小数）
@@ -481,6 +536,11 @@ export interface BomMaterialCostItemCreate {
    * 采购货币（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   purchaseCurrencyCode: string;
+
+  /**
+   * 会计期间（YYYY-MM；Length=7；由核算日期推导；展示/筛选用，不参与唯一匹配）
+   */
+  periodCode: string;
 
   /**
    * 核算日期
@@ -501,26 +561,26 @@ export interface BomMaterialCostItemCreate {
 
 
 /**
- * 更新BomMaterialCostItem DTO
- * 继承 TaktBomMaterialCostItemCreateDto，添加 BomMaterialCostItemId 字段
- * 对应前端 BomMaterialCostItemUpdate
- * @description 对应后端 TaktBomMaterialCostItemUpdateDto
+ * 更新BomMaterialCostLine DTO
+ * 继承 TaktBomMaterialCostLineCreateDto，添加 BomMaterialCostLineId 字段
+ * 对应前端 BomMaterialCostLineUpdate
+ * @description 对应后端 TaktBomMaterialCostLineUpdateDto
  */
-export interface BomMaterialCostItemUpdate extends BomMaterialCostItemCreate {
+export interface BomMaterialCostLineUpdate extends BomMaterialCostLineCreate {
   /**
-   * BomMaterialCostItemID（标识要更新的实体）
+   * BomMaterialCostLineID（标识要更新的实体）
    */
-  bomMaterialCostItemId: string;
+  bomMaterialCostLineId: string;
 
 }
 
 
 /**
- * BomMaterialCostItem 导入模板行 DTO
- * 对应前端 BomMaterialCostItemTemplate
- * @description 对应后端 TaktBomMaterialCostItemTemplateDto
+ * BomMaterialCostLine 导入模板行 DTO
+ * 对应前端 BomMaterialCostLineTemplate
+ * @description 对应后端 TaktBomMaterialCostLineTemplateDto
  */
-export interface BomMaterialCostItemTemplate {
+export interface BomMaterialCostLineTemplate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -532,7 +592,7 @@ export interface BomMaterialCostItemTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -622,9 +682,24 @@ export interface BomMaterialCostItemTemplate {
   movingPriceUnit?: number;
 
   /**
-   * 移动价格货币（字典 accounting_financial_currency_code；如 CNY/USD）
+   * 移动货币（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   movingPriceCurrencyCode?: string;
+
+  /**
+   * 标准价格（5 位小数）
+   */
+  standardPrice?: number;
+
+  /**
+   * 标准价格单位
+   */
+  standardPriceUnit?: number;
+
+  /**
+   * 标准货币（字典 accounting_financial_currency_code；如 CNY/USD）
+   */
+  standardCurrencyCode?: string;
 
   /**
    * 采购组织
@@ -632,14 +707,14 @@ export interface BomMaterialCostItemTemplate {
   purchaseOrganization?: string;
 
   /**
-   * 采购组（选项 TaktPurchaseGroups/options；DictValue=Id）
-   */
-  purchaseGroup?: string;
-
-  /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
    */
   supplierCode?: string;
+
+  /**
+   * 采购组（选项 TaktPurchaseGroups/options；DictValue=Id）
+   */
+  purchaseGroup?: string;
 
   /**
    * 净价（采购价格，5 位小数）
@@ -655,6 +730,11 @@ export interface BomMaterialCostItemTemplate {
    * 采购货币（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   purchaseCurrencyCode?: string;
+
+  /**
+   * 会计期间（YYYY-MM；Length=7；由核算日期推导；展示/筛选用，不参与唯一匹配）
+   */
+  periodCode?: string;
 
   /**
    * 核算日期
@@ -675,11 +755,11 @@ export interface BomMaterialCostItemTemplate {
 
 
 /**
- * BomMaterialCostItem 导入 DTO（独立实现，不继承 TemplateDto）
- * 对应前端 BomMaterialCostItemImport
- * @description 对应后端 TaktBomMaterialCostItemImportDto
+ * BomMaterialCostLine 导入 DTO（独立实现，不继承 TemplateDto）
+ * 对应前端 BomMaterialCostLineImport
+ * @description 对应后端 TaktBomMaterialCostLineImportDto
  */
-export interface BomMaterialCostItemImport {
+export interface BomMaterialCostLineImport {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -691,7 +771,7 @@ export interface BomMaterialCostItemImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -781,9 +861,24 @@ export interface BomMaterialCostItemImport {
   movingPriceUnit?: number;
 
   /**
-   * 移动价格货币（字典 accounting_financial_currency_code；如 CNY/USD）
+   * 移动货币（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   movingPriceCurrencyCode?: string;
+
+  /**
+   * 标准价格（5 位小数）
+   */
+  standardPrice?: number;
+
+  /**
+   * 标准价格单位
+   */
+  standardPriceUnit?: number;
+
+  /**
+   * 标准货币（字典 accounting_financial_currency_code；如 CNY/USD）
+   */
+  standardCurrencyCode?: string;
 
   /**
    * 采购组织
@@ -791,14 +886,14 @@ export interface BomMaterialCostItemImport {
   purchaseOrganization?: string;
 
   /**
-   * 采购组（选项 TaktPurchaseGroups/options；DictValue=Id）
-   */
-  purchaseGroup?: string;
-
-  /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
    */
   supplierCode?: string;
+
+  /**
+   * 采购组（选项 TaktPurchaseGroups/options；DictValue=Id）
+   */
+  purchaseGroup?: string;
 
   /**
    * 净价（采购价格，5 位小数）
@@ -814,6 +909,11 @@ export interface BomMaterialCostItemImport {
    * 采购货币（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   purchaseCurrencyCode?: string;
+
+  /**
+   * 会计期间（YYYY-MM；Length=7；由核算日期推导；展示/筛选用，不参与唯一匹配）
+   */
+  periodCode?: string;
 
   /**
    * 核算日期
@@ -834,15 +934,15 @@ export interface BomMaterialCostItemImport {
 
 
 /**
- * BomMaterialCostItem 导出 DTO（独立实现，不继承响应 Dto）
- * 对应前端 BomMaterialCostItemExport
- * @description 对应后端 TaktBomMaterialCostItemExportDto
+ * BomMaterialCostLine 导出 DTO（独立实现，不继承响应 Dto）
+ * 对应前端 BomMaterialCostLineExport
+ * @description 对应后端 TaktBomMaterialCostLineExportDto
  */
-export interface BomMaterialCostItemExport {
+export interface BomMaterialCostLineExport {
   /**
-   * BomMaterialCostItemID
+   * BomMaterialCostLineID
    */
-  bomMaterialCostItemId: string;
+  bomMaterialCostLineId: string;
 
   /**
    * 公司代码
@@ -935,9 +1035,24 @@ export interface BomMaterialCostItemExport {
   movingPriceUnit: number;
 
   /**
-   * 移动价格货币（字典 accounting_financial_currency_code；如 CNY/USD）
+   * 移动货币（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   movingPriceCurrencyCode: string;
+
+  /**
+   * 标准价格（5 位小数）
+   */
+  standardPrice: number;
+
+  /**
+   * 标准价格单位
+   */
+  standardPriceUnit: number;
+
+  /**
+   * 标准货币（字典 accounting_financial_currency_code；如 CNY/USD）
+   */
+  standardCurrencyCode: string;
 
   /**
    * 采购组织
@@ -945,14 +1060,14 @@ export interface BomMaterialCostItemExport {
   purchaseOrganization: string;
 
   /**
-   * 采购组（选项 TaktPurchaseGroups/options；DictValue=Id）
-   */
-  purchaseGroup: string;
-
-  /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
    */
   supplierCode: string;
+
+  /**
+   * 采购组（选项 TaktPurchaseGroups/options；DictValue=Id）
+   */
+  purchaseGroup: string;
 
   /**
    * 净价（采购价格，5 位小数）
@@ -968,6 +1083,11 @@ export interface BomMaterialCostItemExport {
    * 采购货币（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   purchaseCurrencyCode: string;
+
+  /**
+   * 会计期间（YYYY-MM；Length=7；由核算日期推导；展示/筛选用，不参与唯一匹配）
+   */
+  periodCode: string;
 
   /**
    * 核算日期

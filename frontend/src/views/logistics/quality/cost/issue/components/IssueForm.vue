@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/issue/components -->
 <!-- 文件名称：IssueForm.vue -->
-<!-- 功能描述：品质问题应对主表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：品质问题应对主表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -40,7 +40,7 @@
 
 <script setup lang="ts">
 /**
- * 品质问题应对主表维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 品质问题应对主表维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/quality/cost/issue/components
  */
 import { useI18n } from 'vue-i18n'
@@ -50,7 +50,7 @@ import { useQualityIssueI18n } from '../composables/useIssueI18n'
 /** 实体字段 i18n */
 const pi = useQualityIssueI18n()
 
-import type { QualityIssueCreate } from '@/types/logistics/quality/cost/issue.types'
+import type { QualityIssueHeaderCreate } from '@/types/logistics/quality/cost/issueHeader.types'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -75,7 +75,7 @@ const qualityIssueMeetingFormColumns = computed<TaktEditableTableColumn[]>(() =>
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<QualityIssueCreate & { qualityIssueId?: string }> | null | undefined) {
+function syncChildRowsFromFormData(val: Partial<QualityIssueHeaderCreate & { qualityIssueHeaderId?: string }> | null | undefined) {
   const rows_qualityIssueMeeting = ((val as any)?.meetingItems ?? []) as Record<string, unknown>[]
   childQualityIssueMeetingRows.value = rows_qualityIssueMeeting
 }
@@ -88,7 +88,7 @@ function createDefaultQualityIssueMeetingRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.qualityIssueId ?? ''
+  const masterId = props.formData?.qualityIssueHeaderId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
@@ -97,14 +97,14 @@ function buildSubmitPayload() {
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      qualityIssueId: masterId,
+      qualityIssueHeaderId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<QualityIssueCreate & { qualityIssueId?: string }> | null
+  formData?: Partial<QualityIssueHeaderCreate & { qualityIssueHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -123,11 +123,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 qualityIssueId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 qualityIssueHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.qualityIssueId) {
+    if (val?.qualityIssueHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).meetingItems
@@ -165,8 +165,8 @@ function getValues(): Record<string, any> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('sortOrder' in payload) delete payload.sortOrder
 
-  if (props.formData?.qualityIssueId) {
-    payload.qualityIssueId = props.formData.qualityIssueId
+  if (props.formData?.qualityIssueHeaderId) {
+    payload.qualityIssueHeaderId = props.formData.qualityIssueHeaderId
   }
   return payload
 }
@@ -178,7 +178,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.qualityIssueId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.qualityIssueHeaderId)
   childQualityIssueMeetingRows.value = []
   qualityIssueMeetingTableRef.value?.resetRows?.()
   formRef.value?.clearValidate()

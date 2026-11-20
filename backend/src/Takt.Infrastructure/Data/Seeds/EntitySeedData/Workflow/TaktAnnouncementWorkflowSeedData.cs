@@ -141,10 +141,10 @@ public class TaktAnnouncementWorkflowSeedData : ITaktSeedDataCoordinator
         var rules = new object[]
         {
             new { field = "announcementTitle", title = "公告标题", type = "input" },
-            new { field = "announcementType", title = "公告类型", type = "select", props = new { dictType = "sys_announcement_category" } },
+            new { field = "announcementType", title = "公告类型", type = "select", props = new { dictHeader = "sys_announcement_category" } },
             new { field = "summary", title = "摘要", type = "textarea", props = new { rows = 2 } },
             new { field = "content", title = "公告内容", type = "textarea", props = new { rows = 6 } },
-            new { field = "targetScope", title = "目标范围", type = "select", props = new { dictType = "sys_publish_scope" } },
+            new { field = "targetScope", title = "目标范围", type = "select", props = new { dictHeader = "sys_publish_scope" } },
             new { field = "isTop", title = "置顶", type = "select", props = new { options = new[] { new { label = "否", value = "0" }, new { label = "是", value = "1" } } } }
         };
         return JsonConvert.SerializeObject(rules, JsonSettings);

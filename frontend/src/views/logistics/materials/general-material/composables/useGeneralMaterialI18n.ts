@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/materials/general-material/composables
 // 文件名称：useGeneralMaterialI18n.ts
-// 功能描述：Takt全局物料实体字段清单 + useGeneralMaterialI18n（字段名映射一次，文案由 entity.generalmaterial.* 种子动态解析）
+// 功能描述：全局物料实体字段清单 + useGeneralMaterialI18n（字段名映射一次，文案由 entity.generalmaterial.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

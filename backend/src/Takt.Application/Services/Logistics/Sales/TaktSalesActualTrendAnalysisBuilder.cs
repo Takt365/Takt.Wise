@@ -4,7 +4,7 @@
 // 文件名称：TaktSalesActualTrendAnalysisBuilder.cs
 // 创建时间：2026-09-19
 // 创建人：Takt365(Cursor AI)
-// 功能描述：销售实绩推移构建器（列=开票年月；源=销售发票；单价=净额/开票数量）
+// 功能描述：销售实绩推移构建器（列=开票年月；源=销售开票；单价=净额/开票数量）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -33,23 +33,23 @@ public class TaktSalesActualTrendAnalysisBuilder : TaktServiceBase, ITaktSalesAc
     /// </summary>
     private const int MaterialNameLookupBatchSize = 500;
 
-    private readonly ITaktCompanyRepository<TaktSalesInvoice> _invoiceRepository;
-    private readonly ITaktCompanyRepository<TaktSalesInvoiceItem> _itemRepository;
+    private readonly ITaktCompanyRepository<TaktSalesBillingHeader> _invoiceRepository;
+    private readonly ITaktCompanyRepository<TaktSalesBillingLine> _itemRepository;
     private readonly ITaktCompanyRepository<TaktMaterialPlant> _materialPlantRepository;
     private readonly ITaktCompanyRepository<TaktCustomer> _customerRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="invoiceRepository">销售发票主表仓储</param>
-    /// <param name="itemRepository">销售发票行项目仓储</param>
+    /// <param name="invoiceRepository">销售开票主表仓储</param>
+    /// <param name="itemRepository">销售开票行项目仓储</param>
     /// <param name="materialPlantRepository">工厂物料仓储</param>
     /// <param name="customerRepository">客户仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktSalesActualTrendAnalysisBuilder(
-        ITaktCompanyRepository<TaktSalesInvoice> invoiceRepository,
-        ITaktCompanyRepository<TaktSalesInvoiceItem> itemRepository,
+        ITaktCompanyRepository<TaktSalesBillingHeader> invoiceRepository,
+        ITaktCompanyRepository<TaktSalesBillingLine> itemRepository,
         ITaktCompanyRepository<TaktMaterialPlant> materialPlantRepository,
         ITaktCompanyRepository<TaktCustomer> customerRepository,
         ITaktUserContext? userContext = null,
@@ -97,10 +97,10 @@ public class TaktSalesActualTrendAnalysisBuilder : TaktServiceBase, ITaktSalesAc
             return TaktPurchasePriceTrendAnalysisBuilt.Empty();
         }
         var facts = items
-            .Where(i => headerById.ContainsKey(i.SalesInvoiceId))
+            .Where(i => headerById.ContainsKey(i.SalesBillingHeaderId))
             .Select(i =>
             {
-                var header = headerById[i.SalesInvoiceId];
+                var header = headerById[i.SalesBillingHeaderId];
                 var signed = ApplyQuantityAmountSign(i);
                 var plant = ResolveItemPlantCode(i);
                 return new SalesActualTrendFact(
@@ -153,20 +153,20 @@ public class TaktSalesActualTrendAnalysisBuilder : TaktServiceBase, ITaktSalesAc
     /// </summary>
     /// <param name="item">发票行</param>
     /// <returns>工厂代码</returns>
-    private static string ResolveItemPlantCode(TaktSalesInvoiceItem item) =>
+    private static string ResolveItemPlantCode(TaktSalesBillingLine item) =>
         item.PlantCode?.Trim() ?? string.Empty;
 
     /// <summary>
-    /// 构建销售发票主表开票日期筛选
+    /// 构建销售开票主表开票日期筛选
     /// </summary>
     /// <param name="postingDateStart">开票日期区间起（含）</param>
     /// <param name="postingDateEndExclusive">开票日期区间止（不含）</param>
     /// <returns>表达式</returns>
-    private Expression<Func<TaktSalesInvoice, bool>> BuildInvoiceExpression(
+    private Expression<Func<TaktSalesBillingHeader, bool>> BuildInvoiceExpression(
         DateTime postingDateStart,
         DateTime postingDateEndExclusive)
     {
-        var exp = Expressionable.Create<TaktSalesInvoice>();
+        var exp = Expressionable.Create<TaktSalesBillingHeader>();
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
@@ -176,18 +176,18 @@ public class TaktSalesActualTrendAnalysisBuilder : TaktServiceBase, ITaktSalesAc
     }
 
     /// <summary>
-    /// 分批加载销售发票行（未作废、物料非空、工厂匹配）
+    /// 分批加载销售开票行（未作废、物料非空、工厂匹配）
     /// </summary>
     /// <param name="invoiceIds">发票主键</param>
     /// <param name="plantCode">工厂</param>
     /// <param name="materialFilter">物料编码</param>
     /// <returns>行项目</returns>
-    private async Task<List<TaktSalesInvoiceItem>> LoadInvoiceItemsAsync(
+    private async Task<List<TaktSalesBillingLine>> LoadInvoiceItemsAsync(
         IReadOnlyList<long> invoiceIds,
         string plantCode,
         string? materialFilter)
     {
-        var result = new List<TaktSalesInvoiceItem>();
+        var result = new List<TaktSalesBillingLine>();
         if (invoiceIds.Count == 0)
         {
             return result;
@@ -195,13 +195,13 @@ public class TaktSalesActualTrendAnalysisBuilder : TaktServiceBase, ITaktSalesAc
         for (var offset = 0; offset < invoiceIds.Count; offset = checked(offset + MaterialNameLookupBatchSize))
         {
             var batch = invoiceIds.Skip(offset).Take(MaterialNameLookupBatchSize).ToList();
-            var exp = Expressionable.Create<TaktSalesInvoiceItem>();
+            var exp = Expressionable.Create<TaktSalesBillingLine>();
             exp = exp.And(x =>
                 x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode == plantCode
                 && x.IsObsolete == 0
-                && batch.Contains(x.SalesInvoiceId)
+                && batch.Contains(x.SalesBillingHeaderId)
                 && x.MaterialCode != null
                 && x.MaterialCode != string.Empty);
             if (!string.IsNullOrWhiteSpace(materialFilter))
@@ -223,7 +223,7 @@ public class TaktSalesActualTrendAnalysisBuilder : TaktServiceBase, ITaktSalesAc
     /// </summary>
     /// <param name="item">发票行</param>
     /// <returns>数量与金额</returns>
-    private static (decimal Quantity, decimal Amount) ApplyQuantityAmountSign(TaktSalesInvoiceItem item)
+    private static (decimal Quantity, decimal Amount) ApplyQuantityAmountSign(TaktSalesBillingLine item)
     {
         return (item.BillingQuantity ?? 0m, item.NetAmount ?? 0m);
     }

@@ -27,20 +27,20 @@ public static class TaktEcSourceAttachmentMapper
     /// <summary>
     /// 将来源设变主表上的文档编码映射为设变附件行（技联书→TL，PP番号→FPP）
     /// </summary>
-    /// <param name="sourceEc">来源设变主</param>
+    /// <param name="sourceEcHeader">来源设变主</param>
     /// <param name="ecCode">设变单号</param>
     /// <param name="tenantCode">租户编码</param>
     /// <param name="companyCode">公司代码</param>
     /// <param name="companyDefaultCulture">公司默认文化</param>
     /// <returns>附件创建 DTO 列表（无对应编码时为空列表）</returns>
     public static List<TaktEcAttachmentCreateDto> MapAttachments(
-        TaktSourceEc sourceEc,
+        TaktSourceEcHeader sourceEcHeader,
         string ecCode,
         string tenantCode,
         string companyCode,
         string companyDefaultCulture)
     {
-        ArgumentNullException.ThrowIfNull(sourceEc);
+        ArgumentNullException.ThrowIfNull(sourceEcHeader);
         ArgumentException.ThrowIfNullOrWhiteSpace(ecCode);
         ArgumentException.ThrowIfNullOrWhiteSpace(tenantCode);
         ArgumentException.ThrowIfNullOrWhiteSpace(companyCode);
@@ -50,7 +50,7 @@ public static class TaktEcSourceAttachmentMapper
         AppendIfPresent(
             result,
             ref lineNumber,
-            sourceEc.SourceTechnicalNoticeCode,
+            sourceEcHeader.SourceTechnicalNoticeCode,
             TaktEcAttachmentTypeConstants.Liaison,
             "技联书",
             ecCode,
@@ -60,7 +60,7 @@ public static class TaktEcSourceAttachmentMapper
         AppendIfPresent(
             result,
             ref lineNumber,
-            sourceEc.SourcePpCode,
+            sourceEcHeader.SourcePpCode,
             TaktEcAttachmentTypeConstants.Fpp,
             "PP番号",
             ecCode,

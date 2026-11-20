@@ -14,9 +14,9 @@
 
 ## 前端
 
-- `frontend/src/components/business/TaktFlowAntDesigner/`
-- `frontend/src/components/business/TaktFlowAntDesigner/config/taktFlowTree.ts`
-- `frontend/src/components/business/TaktFlowAntDesigner/config/taktFlowDesignValidate.ts`
+- `frontend/src/components/business/TaktFlowDesigner/`
+- `frontend/src/components/business/TaktFlowDesigner/config/taktFlowTree.ts`
+- `frontend/src/components/business/TaktFlowDesigner/config/taktFlowDesignValidate.ts`
 - `frontend/src/views/workflow/scheme/components/SchemeForm.vue`
 - `frontend/src/views/workflow/todo/index.vue`
 - `frontend/src/api/workflow/instance.ts`

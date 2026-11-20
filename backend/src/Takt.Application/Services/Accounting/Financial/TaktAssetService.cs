@@ -31,23 +31,27 @@ public class TaktAssetService : TaktServiceBase, ITaktAssetService
 {
     private readonly ITaktCompanyRepository<TaktAsset> _assetRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
+    private readonly ITaktNumberingGenerator _numberingGenerator;
 
     /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="assetRepository">资产仓储</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="numberingGenerator">编码生成器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktAssetService(
         ITaktCompanyRepository<TaktAsset> assetRepository,
         ITaktUniqueValidator uniqueValidator,
+        ITaktNumberingGenerator numberingGenerator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
         _assetRepository = assetRepository;
         _uniqueValidator = uniqueValidator;
+        _numberingGenerator = numberingGenerator;
     }
 
     /// <summary>
@@ -128,6 +132,17 @@ public class TaktAssetService : TaktServiceBase, ITaktAssetService
     public async Task<TaktAssetDto> CreateAssetAsync(TaktAssetCreateDto dto)
     {
         var entity = dto.Adapt<TaktAsset>();
+        var ruleCode = ResolveAssetNumberingRuleCode(entity.AssetCategory);
+        var existingRows = await _assetRepository.GetListAsync(
+            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode);
+        var generated = await _numberingGenerator.GenerateNextAsync(
+            ruleCode,
+            existingRows.Select(x => (string?)x.AssetCode).ToList());
+        if (string.IsNullOrWhiteSpace(generated.BusinessCode))
+        {
+            throw new TaktBusinessException("资产编码生成失败");
+        }
+        entity.AssetCode = generated.BusinessCode;
         var isUnique_ix_asset_code_unique = await _uniqueValidator.IsUniqueAsync(
             _assetRepository,
             x => x.AssetCode == entity.AssetCode);
@@ -333,7 +348,7 @@ public class TaktAssetService : TaktServiceBase, ITaktAssetService
                 || (x.CostCenterName != null && x.CostCenterName.Contains(keywords))
                 || (x.DeptName != null && x.DeptName.Contains(keywords))
                 || (x.UserName != null && x.UserName.Contains(keywords))
-                || (x.AssetLocation != null && x.AssetLocation.Contains(keywords))
+                || (x.PlacementLocation != null && x.PlacementLocation.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
             );
@@ -429,10 +444,10 @@ public class TaktAssetService : TaktServiceBase, ITaktAssetService
             exp = exp.And(x => x.UserName != null && x.UserName.Contains(userName));
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto?.AssetLocation))
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlacementLocation))
         {
-            var assetLocation = queryDto.AssetLocation;
-            exp = exp.And(x => x.AssetLocation != null && x.AssetLocation.Contains(assetLocation));
+            var placementLocation = queryDto.PlacementLocation;
+            exp = exp.And(x => x.PlacementLocation != null && x.PlacementLocation.Contains(placementLocation));
         }
 
         if (queryDto?.ExpectedLifeMonths.HasValue == true)
@@ -609,7 +624,7 @@ public class TaktAssetService : TaktServiceBase, ITaktAssetService
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.AssetLocation))
+        if (!string.IsNullOrWhiteSpace(queryDto.PlacementLocation))
         {
             return true;
         }
@@ -658,5 +673,25 @@ public class TaktAssetService : TaktServiceBase, ITaktAssetService
             return true;
         }
         return false;
+    }
+
+    /// <summary>
+    /// 按资产分类解析独立编码规则
+    /// </summary>
+    /// <param name="assetCategory">资产分类字典值</param>
+    /// <returns>编码规则码</returns>
+    private static string ResolveAssetNumberingRuleCode(string? assetCategory)
+    {
+        return assetCategory?.Trim() switch
+        {
+            "D1200" => "AC-ASSET-12",
+            "D1300" => "AC-ASSET-13",
+            "D1400" => "AC-ASSET-14",
+            "D1500" => "AC-ASSET-15",
+            "D1700" => "AC-ASSET-16",
+            "D1770" => "AC-ASSET-17",
+            "D3000" => "AC-ASSET-30",
+            _ => throw new TaktBusinessException("资产分类无法生成资产编码"),
+        };
     }
 }

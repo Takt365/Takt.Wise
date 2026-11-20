@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/procurement/vendor/components -->
 <!-- 文件名称：VendorForm.vue -->
-<!-- 功能描述：Takt经销商实体 <para>业务唯一键：TenantCode+CompanyCode+PurchasingOrganization+VendorCode维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：经销商实体 <para>业务唯一键：TenantCode+CompanyCode+PurchasingOrganization+VendorCode维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -60,11 +60,8 @@
               >
                 <a-input
                   v-model:value="formState.vendorCode"
-                  :placeholder="pi.ph('vendorCode')"
-                  show-count
-                  :maxlength="10"
-                  allow-clear
-                  :disabled="!!formData?.vendorId"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -73,12 +70,11 @@
                 :label="pi.label('accountGroup')"
                 name="accountGroup"
               >
-                <a-input
+                <TaktSelect
                   v-model:value="formState.accountGroup"
+                  dict-type="logistics_procurement_vendor_account_group"
                   :placeholder="pi.ph('accountGroup')"
-                  show-count
-                  :maxlength="4"
-                  allow-clear
+                  :disabled="!!formData?.vendorId || loading"
                 />
               </a-form-item>
             </a-col>
@@ -543,7 +539,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.paymentTerms"
-                  dict-type="accounting_financial_payment_terms_param"
+                  dict-type="accounting_payment_terms"
                   :placeholder="pi.ph('paymentTerms')"
                 />
               </a-form-item>
@@ -567,7 +563,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.paymentMethod"
-                  dict-type="accounting_financial_payment_method"
+                  dict-type="accounting_payment_method"
                   :placeholder="pi.ph('paymentMethod')"
                 />
               </a-form-item>
@@ -917,7 +913,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.creditLevel"
-                  dict-type="logistics_sales_credit_rating"
+                  dict-type="logistics_credit_rating"
                   :placeholder="pi.ph('creditLevel')"
                 />
               </a-form-item>
@@ -929,7 +925,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.vendorLevel"
-                  dict-type="logistics_sales_customer_level"
+                  dict-type="logistics_customer_level"
                   :placeholder="pi.ph('vendorLevel')"
                 />
               </a-form-item>
@@ -1040,12 +1036,13 @@
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useVendorI18n } from '../composables/useVendorI18n'
+import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 
 /** 实体字段 i18n */
 const pi = useVendorI18n()
 import type { VendorCreate } from '@/types/logistics/procurement/vendor.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -1101,8 +1098,9 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
+  accountGroup: 'V10',
   vendorTitle: 1,
   countryCode: "CN",
   vendorType: 0,
@@ -1110,7 +1108,7 @@ const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   industryAttribute: "C",
   bankCountryCode: "CN",
   paymentTerms: "PREPAYSHIP",
-  paymentMethod: 0,
+  paymentMethod: 'H',
   withholdingTaxCountry: "CN",
   orderCurrencyCode: "CNY",
   incoterms1: "FOB",
@@ -1126,14 +1124,38 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-
+/** 是否编辑态（编码预览仅新增） */
+const isEditMode = computed(() => !!props.formData?.vendorId)
+/** 账户组对应的经销商编码规则 */
+const VENDOR_ACCOUNT_GROUP_RULE: Record<string, string> = {
+  V10: 'LG-VND-V10',
+  V20: 'LG-VND-V20',
+  V30: 'LG-VND-V30',
+  V40: 'LG-VND-V40',
+  V50: 'LG-VND-V50',
+  V60: 'LG-VND-V60',
+}
+watch(
+  () => formState.accountGroup,
+  (accountGroup) => {
+    if (isEditMode.value) {
+      return
+    }
+    formState.numberingRuleCode = VENDOR_ACCOUNT_GROUP_RULE[String(accountGroup ?? '').trim()] ?? ''
+  },
+)
+useTaktFormNumbering({
+  formState,
+  isEdit: isEditMode,
+  businessCodeField: 'vendorCode',
+})
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 vendorId 才视为编辑） */
 watch(
@@ -1171,18 +1193,35 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  vendorCode: [
-    {
-      required: true,
-      message: pi.ph('vendorCode'),
-      trigger: 'blur'
-    }
-  ],
+  numberingRuleCode: [{
+    validator: async (_rule, value) => {
+      if (isEditMode.value) {
+        return Promise.resolve()
+      }
+      if (!String(value ?? '').trim()) {
+        return Promise.reject(t('common.page.form.numberingRuleRequired'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change',
+  }],
+  vendorCode: [{
+    validator: async (_rule, value) => {
+      if (isEditMode.value) {
+        return Promise.resolve()
+      }
+      if (!String(value ?? '').trim()) {
+        return Promise.reject(t('common.page.form.numberingCodePreview'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change',
+  }],
   accountGroup: [
     {
       required: true,
       message: pi.ph('accountGroup'),
-      trigger: 'blur'
+      trigger: 'change'
     }
   ],
   vendorTitle: [{

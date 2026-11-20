@@ -39,22 +39,22 @@ public class TaktFinancialPeriod : TaktTenantCoreEntityBase
     public string FinancialYearCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM，如 201101、202704）
+    /// 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
     /// </summary>
-    [SugarColumn(ColumnName = "period_code", ColumnDescription = "会计期间编码", ColumnDataType = "varchar", Length = 6, IsNullable = false)]
+    [SugarColumn(ColumnName = "period_code", ColumnDescription = "会计期间", ColumnDataType = "varchar", Length = 7, IsNullable = false)]
     public string PeriodCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 自然年（日历年份）
     /// </summary>
-    [SugarColumn(ColumnName = "calendar_year", ColumnDescription = "自然年", ColumnDataType = "int", IsNullable = false)]
-    public int CalendarYear { get; set; }
+    [SugarColumn(ColumnName = "calendar_year", ColumnDescription = "自然年", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int CalendarYear { get; set; } = 0;
 
     /// <summary>
     /// 自然月（1～12）
     /// </summary>
-    [SugarColumn(ColumnName = "calendar_month", ColumnDescription = "自然月", ColumnDataType = "int", IsNullable = false)]
-    public int CalendarMonth { get; set; }
+    [SugarColumn(ColumnName = "calendar_month", ColumnDescription = "自然月", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int CalendarMonth { get; set; } = 0;
 
     /// <summary>
     /// 财季编码（随国家财年规则变化；日本/香港 Q1=4～6 月；中国 Q1=1～3 月；美国 Q1=10～12 月）

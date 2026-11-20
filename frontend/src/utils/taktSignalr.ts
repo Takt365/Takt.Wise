@@ -4,7 +4,7 @@
 // 文件名称：taktSignalr.ts
 // 创建时间：2026-05-25
 // 创建人：Takt365(Cursor AI)
-// 功能描述：SignalR 双 Hub 连接管理；每类事件单 Hub 推送/监听，与后端 TaktSignalRDispatchService 对齐
+// 功能描述：SignalR 三 Hub 连接管理；断线按退避持续重连，401 先刷新令牌再连接
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -35,7 +35,7 @@ import type {
   QuartzTaskChangedEvent,
   QuartzTaskExecutedEvent,
 } from '@/types/foundation/quartzSignalR.types';
-import type { BomMaterialCostItemRecalculateCompletedEvent } from '@/types/logistics/manufacturing/bom/materialCostItemSignalR.types';
+import type { BomMaterialCostLineRecalculateCompletedEvent } from '@/types/logistics/manufacturing/bom/materialCostItemSignalR.types';
 import type { EcTePersistCompletedEvent } from '@/types/logistics/manufacturing/engineering-change/ecTePersistSignalR.types';
 import type {
   EcChangeClosedEvent,
@@ -58,6 +58,28 @@ import {
 } from '@/utils/taktClientProfile';
 
 const signalrLogger = createLogger('signalr');
+
+/** 断线重连间隔（毫秒）：0、2 秒、5 秒、10 秒，之后固定 30 秒 */
+const SIGNALR_RECONNECT_DELAYS_MS = [0, 2_000, 5_000, 10_000, 30_000] as const;
+
+/**
+ * 是否为鉴权失败（协商 401 或关闭原因含 Unauthorized）
+ * @param error 连接错误
+ * @returns {boolean} 鉴权失败时为 true
+ */
+function isSignalRUnauthorized(error: unknown): boolean {
+  if (error == null) {
+    return false;
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  if (message.includes('401') || message.includes('Unauthorized')) {
+    return true;
+  }
+  if (typeof error === 'object' && 'statusCode' in error) {
+    return (error as { statusCode?: number }).statusCode === 401;
+  }
+  return false;
+}
 
 /**
  * 从 SignalR 载荷读取字符串（兼容 camelCase / PascalCase）
@@ -264,7 +286,7 @@ export function normalizeQuartzTaskExecuted(raw: unknown): QuartzTaskExecutedEve
  * @param raw Hub 原始载荷
  * @returns 重算完成事件
  */
-export function normalizeBomMaterialCostItemRecalculateCompleted(raw: unknown): BomMaterialCostItemRecalculateCompletedEvent {
+export function normalizeBomMaterialCostLineRecalculateCompleted(raw: unknown): BomMaterialCostLineRecalculateCompletedEvent {
   const payload = raw != null && typeof raw === 'object'
     ? raw as Record<string, unknown>
     : {};
@@ -523,7 +545,7 @@ export interface TaktSignalRCallbacks {
   /**
    * BOM 物料成本机种月平均重算完成
    */
-  onBomMaterialCostItemRecalculateCompleted?: (event: BomMaterialCostItemRecalculateCompletedEvent) => void;
+  onBomMaterialCostLineRecalculateCompleted?: (event: BomMaterialCostLineRecalculateCompletedEvent) => void;
 
   /**
    * 设变技术课主表后台保存完成
@@ -639,6 +661,30 @@ export class TaktSignalRManager {
 
   private readonly heartbeatIntervalMs = 30_000;
 
+  /** 主动断开（登出、切换公司）时为 true，onclose 不再拉起 */
+  private intentionalStop = false;
+
+  /** 文档正在卸载（整页刷新 / 跳转），不再协商 */
+  private pageLeaving = false;
+
+  /** 每次断开递增，丢弃旧连接的延迟重连 */
+  private connectionGeneration = 0;
+
+  /** 当前这段断开已用过的重连次数 */
+  private reconnectAttempt = 0;
+
+  /** 重连定时器 */
+  private reconnectTimer: number | null = null;
+
+  /** 是否正在执行重连 start */
+  private reconnecting = false;
+
+  /** 本轮失败是否已提示过 */
+  private connectFailureToastShown = false;
+
+  /** 最近一次连接回调（重连成功后回写状态） */
+  private connectionCallbacks?: TaktSignalRCallbacks;
+
   /**
    * 创建 Hub 连接
    * @param hubPath Hub 路径
@@ -657,9 +703,178 @@ export class TaktSignalRManager {
         },
         headers,
       })
-      .withAutomaticReconnect()
       .configureLogging(signalR.LogLevel.Information)
       .build();
+  }
+
+  /**
+   * 文档卸载时放弃重连，避免把正在关闭的页面再去协商一次
+   */
+  abandonOnPageLeave(): void {
+    this.pageLeaving = true;
+    this.intentionalStop = true;
+    this.connectionGeneration += 1;
+    this.clearReconnectTimer();
+    this.stopHeartbeat();
+  }
+
+  /**
+   * 本轮连接失败是否应提示一次（后台重试不再重复提示）
+   * @returns {boolean} 尚未提示过时为 true，并记下已提示
+   */
+  shouldToastConnectFailure(): boolean {
+    if (this.connectFailureToastShown) {
+      return false;
+    }
+    this.connectFailureToastShown = true;
+    return true;
+  }
+
+  /**
+   * 清除重连定时器
+   */
+  private clearReconnectTimer(): void {
+    if (this.reconnectTimer != null) {
+      window.clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+  }
+
+  /**
+   * 回写三个 Hub 的连接状态
+   */
+  private emitConnectionState(): void {
+    this.connectionCallbacks?.onConnectionStateChange?.(this.getConnectionState());
+  }
+
+  /**
+   * 下一次重连等待毫秒数（超过末档后保持 30 秒）
+   * @returns {number} 等待毫秒
+   */
+  private nextReconnectDelayMs(): number {
+    const index = Math.min(this.reconnectAttempt, SIGNALR_RECONNECT_DELAYS_MS.length - 1);
+    return SIGNALR_RECONNECT_DELAYS_MS[index];
+  }
+
+  /**
+   * 安排下一次重连（同一时刻只保留一个定时器）
+   */
+  private scheduleReconnect(): void {
+    if (this.intentionalStop || this.pageLeaving || this.reconnectTimer != null) {
+      return;
+    }
+    const generation = this.connectionGeneration;
+    const delayMs = this.nextReconnectDelayMs();
+    this.reconnectAttempt += 1;
+    this.reconnectTimer = window.setTimeout(() => {
+      this.reconnectTimer = null;
+      if (generation !== this.connectionGeneration || this.intentionalStop) {
+        return;
+      }
+      void this.restartDisconnectedHubsAsync();
+    }, delayMs);
+  }
+
+  /**
+   * 启动仍处于断开状态的 Hub；401 时先刷新令牌再抛出，由调用方安排重试
+   */
+  private async startDisconnectedHubsAsync(): Promise<void> {
+    const hubs = [this.connectHub, this.notificationHub, this.ecChangeHub];
+    for (const hub of hubs) {
+      if (this.intentionalStop || this.pageLeaving) {
+        return;
+      }
+      if (!hub || hub.state !== signalR.HubConnectionState.Disconnected) {
+        continue;
+      }
+      try {
+        await hub.start();
+      } catch (error: unknown) {
+        if (isSignalRUnauthorized(error)) {
+          await refreshOAuthTokens();
+        }
+        this.emitConnectionState();
+        throw error;
+      }
+    }
+  }
+
+  /**
+   * 三个 Hub 都连上后清失败标记并恢复心跳
+   */
+  private finishConnectedHubs(): void {
+    if (this.intentionalStop || (!this.connectHub && !this.notificationHub && !this.ecChangeHub)) {
+      return;
+    }
+    if (!this.isConnected()) {
+      this.scheduleReconnect();
+      return;
+    }
+    this.reconnectAttempt = 0;
+    this.connectFailureToastShown = false;
+    this.startHeartbeat();
+    this.emitConnectionState();
+  }
+
+  /**
+   * 定时器到期后只拉起已断开的 Hub
+   */
+  private async restartDisconnectedHubsAsync(): Promise<void> {
+    if (this.intentionalStop || this.reconnecting) {
+      return;
+    }
+    const generation = this.connectionGeneration;
+    this.reconnecting = true;
+    try {
+      await this.startDisconnectedHubsAsync();
+      if (generation !== this.connectionGeneration) {
+        return;
+      }
+      this.finishConnectedHubs();
+    } catch (error: unknown) {
+      if (generation !== this.connectionGeneration || this.intentionalStop) {
+        return;
+      }
+      signalrLogger.warn('SignalR 重连失败', { action: 'reconnect', attempt: this.reconnectAttempt }, error);
+      this.scheduleReconnect();
+    } finally {
+      this.reconnecting = false;
+    }
+  }
+
+  /**
+   * Hub 被动断开：非主动 stop 时刷新令牌（401）并进入退避重连
+   * @param hub Hub 连接
+   */
+  private bindHubRecovery(hub: signalR.HubConnection): void {
+    const generation = this.connectionGeneration;
+    hub.onclose((error) => {
+      if (hub === this.connectHub) {
+        this.stopHeartbeat();
+      }
+      if (generation !== this.connectionGeneration || this.intentionalStop || this.pageLeaving) {
+        return;
+      }
+      void this.recoverHubAsync(error);
+    });
+  }
+
+  /**
+   * 被动断开后的恢复（先令牌，再排重连）
+   * @param error 关闭原因
+   */
+  private async recoverHubAsync(error?: Error): Promise<void> {
+    if (this.intentionalStop || this.pageLeaving) {
+      return;
+    }
+    if (isSignalRUnauthorized(error)) {
+      await refreshOAuthTokens();
+    }
+    if (this.intentionalStop) {
+      return;
+    }
+    this.emitConnectionState();
+    this.scheduleReconnect();
   }
 
   /**
@@ -678,6 +893,9 @@ export class TaktSignalRManager {
       callbacks?.onConnectionStateChange?.(this.getConnectionState());
     };
     hub.onclose(() => {
+      if (this.pageLeaving) {
+        return;
+      }
       notify();
     });
     hub.onreconnecting(() => {
@@ -719,14 +937,6 @@ export class TaktSignalRManager {
 
     this.connectHub.on('OnlineStatisticsUpdated', (statistics: OnlineStatistics) => {
       callbacks?.onOnlineStatisticsUpdated?.(statistics);
-    });
-
-    this.connectHub.onclose(async (error) => {
-      this.stopHeartbeat();
-
-      if (error?.message?.includes('401') || error?.message?.includes('Unauthorized')) {
-        await refreshOAuthTokens();
-      }
     });
   }
 
@@ -783,8 +993,8 @@ export class TaktSignalRManager {
       callbacks?.onQuartzTaskExecuted?.(normalizeQuartzTaskExecuted(payload));
     });
 
-    this.notificationHub.on('BomMaterialCostItemRecalculateCompleted', (payload: unknown) => {
-      callbacks?.onBomMaterialCostItemRecalculateCompleted?.(normalizeBomMaterialCostItemRecalculateCompleted(payload));
+    this.notificationHub.on('BomMaterialCostLineRecalculateCompleted', (payload: unknown) => {
+      callbacks?.onBomMaterialCostLineRecalculateCompleted?.(normalizeBomMaterialCostLineRecalculateCompleted(payload));
     });
 
     this.notificationHub.on('EcTePersistCompleted', (payload: unknown) => {
@@ -859,6 +1069,9 @@ export class TaktSignalRManager {
    */
   async connectSignalRHubsAsync(callbacks?: TaktSignalRCallbacks): Promise<void> {
     await this.disconnectSignalRHubsAsync();
+    this.intentionalStop = false;
+    this.reconnectAttempt = 0;
+    this.connectionCallbacks = callbacks;
     this.connectHub = this.createHubConnection(buildSignalRHubUrl('VITE_SIGNALR_HUB_CONNECT_PATH'));
     this.notificationHub = this.createHubConnection(buildSignalRHubUrl('VITE_SIGNALR_HUB_NOTIFICATION_PATH'));
     this.ecChangeHub = this.createHubConnection(buildSignalRHubUrl('VITE_SIGNALR_HUB_EC_CHANGE_PATH'));
@@ -869,20 +1082,29 @@ export class TaktSignalRManager {
     this.attachConnectionStateHooks(this.connectHub, callbacks);
     this.attachConnectionStateHooks(this.notificationHub, callbacks);
     this.attachConnectionStateHooks(this.ecChangeHub, callbacks);
+    this.bindHubRecovery(this.connectHub);
+    this.bindHubRecovery(this.notificationHub);
+    this.bindHubRecovery(this.ecChangeHub);
 
-    await this.connectHub.start();
-    await this.notificationHub.start();
-    await this.ecChangeHub.start();
-
-    this.startHeartbeat();
-    callbacks?.onConnectionStateChange?.(this.getConnectionState());
-    signalrLogger.info('SignalR Hub 已全部连接');
+    try {
+      await this.startDisconnectedHubsAsync();
+    } catch (error: unknown) {
+      this.scheduleReconnect();
+      throw error;
+    }
+    this.finishConnectedHubs();
+    if (this.isConnected()) {
+      signalrLogger.info('SignalR Hub 已全部连接');
+    }
   }
 
   /**
    * 断开所有 Hub
    */
   async disconnectSignalRHubsAsync(): Promise<void> {
+    this.connectionGeneration += 1;
+    this.intentionalStop = true;
+    this.clearReconnectTimer();
     this.stopHeartbeat();
 
     const tasks: Promise<void>[] = [];
@@ -1086,3 +1308,11 @@ export class TaktSignalRManager {
 
 /** SignalR 管理器单例 */
 export const taktSignalRManager = new TaktSignalRManager();
+
+if (typeof window !== 'undefined') {
+  const abandonSignalROnLeave = () => {
+    taktSignalRManager.abandonOnPageLeave();
+  };
+  window.addEventListener('beforeunload', abandonSignalROnLeave);
+  window.addEventListener('pagehide', abandonSignalROnLeave);
+}

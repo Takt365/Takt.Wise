@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Quality.Operation
-// 文件名称：TaktIqcOrderTrendDtos.cs
+// 文件名称：TaktIqcOrderHeaderTrendDtos.cs
 // 创建时间：2026-07-18
 // 创建人：Takt365(Cursor AI)
 // 功能描述：IQC 进货检验月推移转置分析 DTO（独立于检验单 CRUD）
@@ -15,7 +15,7 @@ namespace Takt.Application.Dtos.Logistics.Quality.Operation;
 /// <summary>
 /// IQC 检验月推移查询
 /// </summary>
-public class TaktIqcOrderMonthlyTrendQueryDto : TaktQualityInspectionMonthlyTrendQueryDto
+public class TaktIqcOrderHeaderMonthlyTrendQueryDto : TaktQualityInspectionMonthlyTrendQueryDto
 {
     /// <summary>
     /// 供应商编码（可选）
@@ -26,7 +26,7 @@ public class TaktIqcOrderMonthlyTrendQueryDto : TaktQualityInspectionMonthlyTren
 /// <summary>
 /// IQC 检验月推移转置行（工厂×供应商）
 /// </summary>
-public class TaktIqcOrderMonthlyTrendDto : TaktQualityInspectionMonthlyTrendDto
+public class TaktIqcOrderHeaderMonthlyTrendDto : TaktQualityInspectionMonthlyTrendDto
 {
     /// <summary>
     /// 供应商编码

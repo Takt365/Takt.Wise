@@ -44,7 +44,7 @@ public class TaktSerialUpload : TaktCompanyEntityBase
     /// 序号（同一租户、公司、工厂+发货单号内唯一）
     /// </summary>
     [SugarColumn(ColumnName = "sequence_code", ColumnDescription = "序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SequenceCode { get; set; }
+    public int SequenceCode { get; set; } = 0;
 
     /// <summary>
     /// 产品物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；最长 20）
@@ -56,7 +56,7 @@ public class TaktSerialUpload : TaktCompanyEntityBase
     /// 合计数量
     /// </summary>
     [SugarColumn(ColumnName = "total_quantity", ColumnDescription = "合计数量", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int TotalQuantity { get; set; }
+    public int TotalQuantity { get; set; } = 0;
 
     /// <summary>
     /// 序列号（固定 7 位）
@@ -68,7 +68,7 @@ public class TaktSerialUpload : TaktCompanyEntityBase
     /// 装箱数量
     /// </summary>
     [SugarColumn(ColumnName = "packing_quantity", ColumnDescription = "装箱数量", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int PackingQuantity { get; set; }
+    public int PackingQuantity { get; set; } = 0;
 
     /// <summary>
     /// 运输方式（最长 20）

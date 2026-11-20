@@ -75,15 +75,12 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
         var triggerKey = BuildTriggerKey(task);
         var jobDetail = BuildJobDetail(task, UserName);
         var trigger = BuildTrigger(task, triggerKey);
-        if (await scheduler.CheckExists(jobKey, cancellationToken))
+        var scheduleOptions = new ScheduleJobOptions
         {
-            await scheduler.DeleteJob(jobKey, cancellationToken);
-        }
-        await scheduler.ScheduleJob(jobDetail, trigger, cancellationToken);
-        if (task.TaskStatus == TaskStatusPaused)
-        {
-            await scheduler.PauseJob(jobKey, cancellationToken);
-        }
+            Replace = true,
+            Paused = task.TaskStatus == TaskStatusPaused,
+        };
+        await scheduler.ScheduleJob(jobDetail, trigger, scheduleOptions, cancellationToken);
         TaktLogger.Information("[Quartz] 已调度任务 {TaskCode} Job={JobKey}", task.TaskCode, jobKey);
     }
 
@@ -102,7 +99,7 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
         }
         var scheduler = await _schedulerFactory.GetScheduler(cancellationToken);
         var jobKey = BuildJobKey(task);
-        if (await scheduler.CheckExists(jobKey, cancellationToken))
+        if (await scheduler.GetJobDetail(jobKey, cancellationToken) != null)
         {
             await scheduler.DeleteJob(jobKey, cancellationToken);
             TaktLogger.Information("[Quartz] 已移除任务 {TaskCode} Job={JobKey}", task.TaskCode, jobKey);
@@ -141,7 +138,7 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
         }
         var scheduler = await _schedulerFactory.GetScheduler(cancellationToken);
         var jobKey = BuildJobKey(task);
-        if (await scheduler.CheckExists(jobKey, cancellationToken))
+        if (await scheduler.GetJobDetail(jobKey, cancellationToken) != null)
         {
             await scheduler.PauseJob(jobKey, cancellationToken);
         }
@@ -165,7 +162,7 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
         EnsureEnabled();
         var scheduler = await _schedulerFactory.GetScheduler(cancellationToken);
         var jobKey = BuildJobKey(task);
-        if (!await scheduler.CheckExists(jobKey, cancellationToken))
+        if (await scheduler.GetJobDetail(jobKey, cancellationToken) == null)
         {
             await ScheduleQuartzTaskAsync(task, cancellationToken: cancellationToken);
         }
@@ -252,9 +249,20 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
     /// <returns>JobDetail</returns>
     private static IJobDetail BuildJobDetail(TaktQuartzTask task, string? UserName = null)
     {
-        var jobType = task.Concurrent == 1 ? typeof(TaktQuartzConcurrentJob) : typeof(TaktQuartzSequentialJob);
-        return JobBuilder.Create(jobType)
-            .WithIdentity(BuildJobKey(task))
+        var jobKey = BuildJobKey(task);
+        if (task.Concurrent == 1)
+        {
+            return JobBuilder.Create<TaktQuartzConcurrentJob>()
+                .WithIdentity(jobKey)
+                .UsingJobData(TaktQuartzJobDataKeys.TenantCode, task.TenantCode ?? string.Empty)
+                .UsingJobData(TaktQuartzJobDataKeys.CompanyCode, task.CompanyCode ?? string.Empty)
+                .UsingJobData(TaktQuartzJobDataKeys.QuartzTaskId, task.Id)
+                .UsingJobData(TaktQuartzJobDataKeys.UserName, UserName ?? string.Empty)
+                .UsingJobData(TaktQuartzJobDataKeys.ExecuteParams, task.ExecuteParams ?? string.Empty)
+                .Build();
+        }
+        return JobBuilder.Create<TaktQuartzSequentialJob>()
+            .WithIdentity(jobKey)
             .UsingJobData(TaktQuartzJobDataKeys.TenantCode, task.TenantCode ?? string.Empty)
             .UsingJobData(TaktQuartzJobDataKeys.CompanyCode, task.CompanyCode ?? string.Empty)
             .UsingJobData(TaktQuartzJobDataKeys.QuartzTaskId, task.Id)
@@ -285,11 +293,11 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
         if (task.TriggerType == TriggerTypeCron)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(task.CronExpression);
-            if (!CronExpression.IsValidExpression(task.CronExpression))
+            if (!CronExpression.TryParse(task.CronExpression, out _))
             {
                 throw new ArgumentException($"Cron 表达式无效：{task.CronExpression}");
             }
-            var cronBuilder = CronScheduleBuilder.CronSchedule(task.CronExpression);
+            var cronBuilder = CronScheduleBuilder.Create(task.CronExpression);
             cronBuilder = ApplyCronMisfirePolicy(cronBuilder, task.MisfirePolicy);
             return builder.WithSchedule(cronBuilder).Build();
         }
@@ -302,7 +310,7 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
         }
         var interval = Math.Max(1, task.IntervalSeconds);
         var simpleBuilder = SimpleScheduleBuilder.Create()
-            .WithIntervalInSeconds(interval)
+            .WithInterval(TimeSpan.FromSeconds(interval))
             .RepeatForever();
         simpleBuilder = ApplySimpleMisfirePolicy(simpleBuilder, task.MisfirePolicy);
         return builder.WithSchedule(simpleBuilder).Build();
@@ -318,9 +326,9 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
     {
         return misfirePolicy switch
         {
-            MisfireIgnore => builder.WithMisfireHandlingInstructionIgnoreMisfires(),
-            MisfireFireAndProceed => builder.WithMisfireHandlingInstructionFireAndProceed(),
-            MisfireDoNothing => builder.WithMisfireHandlingInstructionDoNothing(),
+            MisfireIgnore => builder.WithMisfireInstruction(CronTriggerMisfireInstruction.IgnoreMisfires),
+            MisfireFireAndProceed => builder.WithMisfireInstruction(CronTriggerMisfireInstruction.FireAndProceed),
+            MisfireDoNothing => builder.WithMisfireInstruction(CronTriggerMisfireInstruction.DoNothing),
             _ => builder,
         };
     }
@@ -335,9 +343,9 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
     {
         return misfirePolicy switch
         {
-            MisfireIgnore => builder.WithMisfireHandlingInstructionIgnoreMisfires(),
-            MisfireFireAndProceed => builder.WithMisfireHandlingInstructionNowWithExistingCount(),
-            MisfireDoNothing => builder.WithMisfireHandlingInstructionNextWithExistingCount(),
+            MisfireIgnore => builder.WithMisfireInstruction(SimpleTriggerMisfireInstruction.IgnoreMisfires),
+            MisfireFireAndProceed => builder.WithMisfireInstruction(SimpleTriggerMisfireInstruction.NowWithExistingCount),
+            MisfireDoNothing => builder.WithMisfireInstruction(SimpleTriggerMisfireInstruction.NextWithExistingCount),
             _ => builder,
         };
     }

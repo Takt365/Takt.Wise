@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/assurance/components -->
 <!-- 文件名称：AssuranceIncomingForm.vue -->
-<!-- 功能描述：品质业务主表子表 qualityAssuranceIncoming 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：品质业务主表子表 qualityAssuranceIncoming 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
 /**
- * 品质业务主表子表 qualityAssuranceIncoming 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 品质业务主表子表 qualityAssuranceIncoming 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/quality/cost/assurance/components
  */
 import { useI18n } from 'vue-i18n'
@@ -117,7 +117,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 qualityAssuranceId） */
+/** 映射为 Create/Update DTO（含主表外键 qualityAssuranceHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('sortOrder' in payload) delete payload.sortOrder
@@ -125,7 +125,7 @@ function getValues(): Record<string, any> {
   if (props.formData?.qualityAssuranceIncomingId) {
     payload.qualityAssuranceIncomingId = props.formData.qualityAssuranceIncomingId
   }
-  payload.qualityAssuranceId = props.masterId
+  payload.qualityAssuranceHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {

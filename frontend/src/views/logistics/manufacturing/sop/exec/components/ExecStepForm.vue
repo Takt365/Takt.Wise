@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/exec/components -->
 <!-- 文件名称：ExecStepForm.vue -->
-<!-- 功能描述：SOP 工位执行追溯实体子表 sopExecStep 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：SOP 工位执行追溯实体子表 sopExecStep 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -54,13 +54,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('stepId')"
-                name="stepId"
+                :label="pi.label('sopDocStepId')"
+                name="sopDocStepId"
               >
                 <TaktSelect
-                  v-model:value="formState.stepId"
-                  api-url="TaktSopSteps/options"
-                  :placeholder="pi.ph('stepId')"
+                  v-model:value="formState.sopDocStepId"
+                  api-url="TaktSopDocSteps/options"
+                  :placeholder="pi.ph('sopDocStepId')"
                 />
               </a-form-item>
             </a-col>
@@ -121,7 +121,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.confirmedBy"
-                  api-url="TaktEmployees/options"
+                  api-url="TaktEmployeeHeaders/options"
                   :placeholder="pi.ph('confirmedBy')"
                 />
               </a-form-item>
@@ -197,7 +197,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 工位执行追溯实体子表 sopExecStep 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * SOP 工位执行追溯实体子表 sopExecStep 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/sop/exec/components
  */
 import { useI18n } from 'vue-i18n'
@@ -208,7 +208,7 @@ import { useSopExecStepI18n } from '../composables/useExecStepI18n'
 const pi = useSopExecStepI18n()
 
 import type { SopExecStepCreate } from '@/types/logistics/manufacturing/sop/execStep.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -247,7 +247,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","stepId","stepNo","startedAt","endedAt","stepResult","confirmedBy","confirmedAt","blockNextStep"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","sopDocStepId","stepNo","startedAt","endedAt","stepResult","confirmedBy","confirmedAt","blockNextStep"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -271,7 +271,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   stepResult: 1
 }
@@ -282,11 +282,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 sopExecStepId 才视为编辑） */
@@ -325,10 +325,10 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  stepId: [
+  sopDocStepId: [
     {
       required: true,
-      message: pi.ph('stepId'),
+      message: pi.ph('sopDocStepId'),
       trigger: 'change'
     }
   ],
@@ -373,7 +373,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 execId） */
+/** 映射为 Create/Update DTO（含主表外键 sopExecHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('stepNo' in payload) {
@@ -415,7 +415,7 @@ function getValues(): Record<string, any> {
   if (props.formData?.sopExecStepId) {
     payload.sopExecStepId = props.formData.sopExecStepId
   }
-  payload.execId = props.masterId
+  payload.sopExecHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {

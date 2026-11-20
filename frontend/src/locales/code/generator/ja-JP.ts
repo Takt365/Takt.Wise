@@ -86,7 +86,7 @@ export default {
         tablenamenew: "テーブル名を選択または入力（スネークケース）",
         tablenameedit: "テーブル名（編集時は変更不可）",
         tablecomment: "テーブル説明を入力",
-        gentemplatecategory: "生成テンプレート種別を選択",
+        gentemplatetype: "生成テンプレート種別を選択",
         indatabase: "DB内に存在",
         subtablename: "親テーブルを選択",
         subtablefkname: "外部キー列を選択",
@@ -125,7 +125,7 @@ export default {
       },
       rules: {
         tablecomment: "テーブル説明を入力してください",
-        gentemplatecategory: "生成テンプレート種別を選択してください",
+        gentemplatetype: "生成テンプレート種別を選択してください",
         permsprefix: "権限プレフィックスを入力してください",
         menubuttongroup: "メニューボタングループを選択してください",
         genmodulename: "モジュール名を選択してください",

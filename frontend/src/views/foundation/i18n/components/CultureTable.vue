@@ -20,7 +20,7 @@
     <div class="culture-table flex min-h-0 flex-col">
       <TaktQueryBar
         v-model="queryKeyword"
-        :placeholder="t('common.page.form.placeholder.search', { keyword: [t('entity.culture.nativename'), t('entity.culture.code')].join(t('common.tip.or')) })"
+        :placeholder="t('common.page.form.placeholder.search', { keyword: [t('entity.cultureheader.nativename'), t('entity.cultureheader.code')].join(t('common.tip.or')) })"
         :loading="loading"
         @search="handleSearch"
         @reset="handleReset"
@@ -58,7 +58,7 @@
           :scroll="tableScroll"
           :columns="columns"
           :visible-column-keys="visibleColumnKeys"
-          :id-column-key="'cultureId'"
+          :id-column-key="'cultureHeaderId'"
           :data-source="dataSource"
           :loading="loading"
           :stripe="true"
@@ -97,48 +97,48 @@
   >
     <template #default="{ isFieldVisible }">
       <div v-show="isFieldVisible('cultureCode')">
-        <a-form-item :label="t('entity.culture.code')">
+        <a-form-item :label="t('entity.cultureheader.code')">
           <a-input
             v-model:value="advancedQueryForm.cultureCode"
-            :placeholder="t('common.page.form.placeholder.input', { field: t('entity.culture.code') })"
+            :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureheader.code') })"
             allow-clear
           />
         </a-form-item>
       </div>
       <div v-show="isFieldVisible('nativeName')">
-        <a-form-item :label="t('entity.culture.nativename')">
+        <a-form-item :label="t('entity.cultureheader.nativename')">
           <a-input
             v-model:value="advancedQueryForm.nativeName"
-            :placeholder="t('common.page.form.placeholder.input', { field: t('entity.culture.nativename') })"
+            :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureheader.nativename') })"
             allow-clear
           />
         </a-form-item>
       </div>
       <div v-show="isFieldVisible('icon')">
-        <a-form-item :label="t('entity.culture.icon')">
+        <a-form-item :label="t('entity.cultureheader.icon')">
           <a-input
             v-model:value="advancedQueryForm.icon"
-            :placeholder="t('common.page.form.placeholder.input', { field: t('entity.culture.icon') })"
+            :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureheader.icon') })"
             allow-clear
           />
         </a-form-item>
       </div>
       <div v-show="isFieldVisible('sortOrder')">
-        <a-form-item :label="t('entity.culture.sortorder')">
+        <a-form-item :label="t('entity.cultureheader.sortorder')">
           <a-input-number
             v-model:value="advancedQueryForm.sortOrder"
             :min="0"
-            :placeholder="t('common.page.form.placeholder.input', { field: t('entity.culture.sortorder') })"
+            :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureheader.sortorder') })"
             style="width: 100%"
           />
         </a-form-item>
       </div>
       <div v-show="isFieldVisible('isDefault')">
-        <a-form-item :label="t('entity.culture.isdefault')">
+        <a-form-item :label="t('entity.cultureheader.isdefault')">
           <TaktSelect
             v-model:value="advancedQueryForm.isDefault"
             dict-type="sys_yes_no"
-            :placeholder="t('common.page.form.placeholder.select', { field: t('entity.culture.isdefault') })"
+            :placeholder="t('common.page.form.placeholder.select', { field: t('entity.cultureheader.isdefault') })"
             allow-clear
           />
         </a-form-item>
@@ -194,7 +194,7 @@
     table-mode="single"
     :columns="columns"
     :checked-keys="visibleColumnKeys"
-    :id-column-key="'cultureId'"
+    :id-column-key="'cultureHeaderId'"
     :action-column-key="'action'"
     @update:checked-keys="handleColumnKeysChange"
     @reset="handleColumnSettingReset"
@@ -208,7 +208,7 @@
     @ok="handleFormSubmit"
     @cancel="handleFormCancel"
   >
-    <CultureForm
+    <CultureHeaderForm
       ref="formRef"
       :form-data="formData"
       :loading="formLoading"
@@ -221,16 +221,16 @@ import { message, Modal } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import type { TableColumnsType } from 'ant-design-vue'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import CultureForm from './CultureForm.vue'
+import CultureHeaderForm from './CultureHeaderForm.vue'
 import {
   getCultureList,
   getCultureById,
-  createCulture,
-  updateCulture,
+  createCultureHeader,
+  updateCultureHeader,
   deleteCultureById,
   deleteCultureBatch
-} from '@/api/foundation/culture.api'
-import type { Culture, CultureQuery, CultureCreate, CultureUpdate } from '@/types/foundation/culture.types'
+} from '@/api/foundation/cultureHeader.api'
+import type { CultureHeader, CultureHeaderQuery, CultureHeaderCreate, CultureHeaderUpdate } from '@/types/foundation/cultureHeader.types'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 
@@ -266,23 +266,23 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 总条数 */
 const total = ref(0)
 /** 列表数据 */
-const dataSource = ref<Culture[]>([])
+const dataSource = ref<CultureHeader[]>([])
 /** 选中行 keys */
 const selecmedRowKeys = ref<(string | number)[]>([])
 /** 选中行 */
-const selecmedRows = ref<Culture[]>([])
+const selecmedRows = ref<CultureHeader[]>([])
 /** 单选行 */
-const selecmedRow = ref<Culture | null>(null)
+const selecmedRow = ref<CultureHeader | null>(null)
 /** 表单弹窗 */
 const formVisible = ref(false)
 /** 表单标题 */
-const formTitle = ref(t('common.dialog.title.create', { entity: t('entity.culture._self') }))
+const formTitle = ref(t('common.dialog.title.create', { entity: t('entity.cultureheader._self') }))
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 表单数据 */
-const formData = ref<Culture | null>(null)
+const formData = ref<CultureHeader | null>(null)
 /** 表单 ref */
-const formRef = ref<InstanceType<typeof CultureForm> | null>(null)
+const formRef = ref<InstanceType<typeof CultureHeaderForm> | null>(null)
 /** 高级查询抽屉 */
 const advancedQueryVisible = ref(false)
 /** 高级查询表单 */
@@ -301,11 +301,11 @@ const advancedQueryForm = ref({
 const visibleQueryFieldKeys = ref<string[]>([])
 /** 高级查询字段元数据 */
 const queryFieldsMeta = computed(() => [
-  { key: 'cultureCode', label: t('entity.culture.code') },
-  { key: 'nativeName', label: t('entity.culture.nativename') },
-  { key: 'icon', label: t('entity.culture.icon') },
-  { key: 'sortOrder', label: t('entity.culture.sortorder') },
-  { key: 'isDefault', label: t('entity.culture.isdefault') },
+  { key: 'cultureCode', label: t('entity.cultureheader.code') },
+  { key: 'nativeName', label: t('entity.cultureheader.nativename') },
+  { key: 'icon', label: t('entity.cultureheader.icon') },
+  { key: 'sortOrder', label: t('entity.cultureheader.sortorder') },
+  { key: 'isDefault', label: t('entity.cultureheader.isdefault') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -326,11 +326,11 @@ const tableScroll = computed(() => ({
 /**
  * 行主键
  * @param record 表格行
- * @returns {string} cultureId
+ * @returns {string} cultureHeaderId
  */
 const getCultureRowKey = (record: unknown): string => {
   if (record == null || typeof record !== 'object') return ''
-  const id = (record as Record<string, unknown>)['cultureId']
+  const id = (record as Record<string, unknown>)['cultureHeaderId']
   return id != null && String(id) !== '' ? String(id) : ''
 }
 
@@ -354,11 +354,11 @@ function createEmptyAdvancedQueryForm() {
 
 /**
  * 构建分页查询参数
- * @returns {CultureQuery} 查询 DTO
+ * @returns {CultureHeaderQuery} 查询 DTO
  */
-function buildCultureQuery(): CultureQuery {
+function buildCultureQuery(): CultureHeaderQuery {
   const form = advancedQueryForm.value
-  const query: CultureQuery = {
+  const query: CultureHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value
   }
@@ -366,7 +366,7 @@ function buildCultureQuery(): CultureQuery {
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof CultureQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof CultureHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -389,41 +389,41 @@ function buildCultureQuery(): CultureQuery {
 }
 
 /** 表格列 */
-const columns = computed<TableColumnsType<Culture>>(() => [
+const columns = computed<TableColumnsType<CultureHeader>>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'cultureId',
-    key: 'cultureId',
+    dataIndex: 'cultureHeaderId',
+    key: 'cultureHeaderId',
     width: 120,
     fixed: 'left'
   },
   {
-    title: t('entity.culture.code'),
+    title: t('entity.cultureheader.code'),
     dataIndex: 'cultureCode',
     key: 'cultureCode',
     width: 120
   },
   {
-    title: t('entity.culture.nativename'),
+    title: t('entity.cultureheader.nativename'),
     dataIndex: 'nativeName',
     key: 'nativeName',
     width: 150
   },
   {
-    title: t('entity.culture.icon'),
+    title: t('entity.cultureheader.icon'),
     dataIndex: 'icon',
     key: 'icon',
     width: 160,
     ellipsis: true
   },
   {
-    title: t('entity.culture.sortorder'),
+    title: t('entity.cultureheader.sortorder'),
     dataIndex: 'sortOrder',
     key: 'sortOrder',
     width: 90
   },
   {
-    title: t('entity.culture.isdefault'),
+    title: t('entity.cultureheader.isdefault'),
     dataIndex: 'isDefault',
     key: 'isDefault',
     width: 100
@@ -442,7 +442,7 @@ const columns = computed<TableColumnsType<Culture>>(() => [
     width: 170,
     ellipsis: true
   },
-  CreateActionColumn<Culture>({
+  CreateActionColumn<CultureHeader>({
     actions: [
       {
         key: 'update',
@@ -450,7 +450,7 @@ const columns = computed<TableColumnsType<Culture>>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'foundation:i18n:update',
-        onClick: (record: Culture) => handleEditOne(record)
+        onClick: (record: CultureHeader) => handleEditOne(record)
       },
       {
         key: 'delete',
@@ -458,7 +458,7 @@ const columns = computed<TableColumnsType<Culture>>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'foundation:i18n:delete',
-        onClick: (record: Culture) => handleDeleteOne(record)
+        onClick: (record: CultureHeader) => handleDeleteOne(record)
       }
     ]
   })
@@ -467,7 +467,7 @@ const columns = computed<TableColumnsType<Culture>>(() => [
 /** 行选择 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: Culture[]) => {
+  onChange: (keys: (string | number)[], rows: CultureHeader[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -484,8 +484,8 @@ async function loadData() {
     dataSource.value = result.data ?? []
     total.value = result.total ?? 0
   } catch (error) {
-    logger.error('[Culture] 加载列表失败', undefined, error)
-    message.error(t('common.feedback.load.failed', { target: t('entity.culture._self') }))
+    logger.error('[CultureHeader] 加载列表失败', undefined, error)
+    message.error(t('common.feedback.load.failed', { target: t('entity.cultureheader._self') }))
   } finally {
     loading.value = false
   }
@@ -582,53 +582,53 @@ const handlePaginationSizeChange = (_current: number, size: number) => {
 }
 
 const handleCreate = () => {
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.culture._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.cultureheader._self') })
   formData.value = null
   formVisible.value = true
 }
 
 const handleUpdate = async () => {
-  if (!selecmedRow.value?.cultureId) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.culture._self') }))
+  if (!selecmedRow.value?.cultureHeaderId) {
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.cultureheader._self') }))
     return
   }
-  await openEditForm(selecmedRow.value.cultureId)
+  await openEditForm(selecmedRow.value.cultureHeaderId)
 }
 
 /**
  * 打开编辑表单（拉取详情含子表翻译）
- * @param cultureId 区域文化主键
+ * @param cultureHeaderId 区域文化主键
  */
-async function openEditForm(cultureId: string) {
+async function openEditForm(cultureHeaderId: string) {
   try {
     loading.value = true
-    const detail = await getCultureById(cultureId)
-    formTitle.value = t('common.dialog.title.edit', { entity: t('entity.culture._self') })
+    const detail = await getCultureById(cultureHeaderId)
+    formTitle.value = t('common.dialog.title.edit', { entity: t('entity.cultureheader._self') })
     formData.value = detail
     formVisible.value = true
   } catch (error) {
-    logger.error('[Culture] 加载详情失败', undefined, error)
-    message.error(t('common.feedback.load.failed', { target: t('entity.culture._self') }))
+    logger.error('[CultureHeader] 加载详情失败', undefined, error)
+    message.error(t('common.feedback.load.failed', { target: t('entity.cultureheader._self') }))
   } finally {
     loading.value = false
   }
 }
 
-const handleEditOne = async (record: Culture) => {
-  if (!record.cultureId) {
+const handleEditOne = async (record: CultureHeader) => {
+  if (!record.cultureHeaderId) {
     message.warning(t('common.validation.invalid', { field: t('common.page.entity.id') }))
     return
   }
   selecmedRow.value = record
-  await openEditForm(record.cultureId)
+  await openEditForm(record.cultureHeaderId)
 }
 
 const handleDelete = () => {
   if (selecmedRows.value.length === 0) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.culture._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.cultureheader._self') }))
     return
   }
-  const ids = selecmedRows.value.map((row) => row.cultureId).filter(Boolean) as string[]
+  const ids = selecmedRows.value.map((row) => row.cultureHeaderId).filter(Boolean) as string[]
   if (ids.length === 0) {
     message.warning(t('common.validation.invalid', { field: t('common.page.entity.id') }))
     return
@@ -636,7 +636,7 @@ const handleDelete = () => {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.count', {
-      entity: t('entity.culture._self'),
+      entity: t('entity.cultureheader._self'),
       count: ids.length
     }),
     okText: t('common.page.button.delete'),
@@ -655,7 +655,7 @@ const handleDelete = () => {
         selecmedRows.value = []
         selecmedRow.value = null
       } catch (error) {
-        logger.error('[Culture] 删除失败', undefined, error)
+        logger.error('[CultureHeader] 删除失败', undefined, error)
         message.error(t('common.feedback.delete.failed'))
       } finally {
         loading.value = false
@@ -664,15 +664,15 @@ const handleDelete = () => {
   })
 }
 
-const handleDeleteOne = (record: Culture) => {
-  if (!record.cultureId) {
+const handleDeleteOne = (record: CultureHeader) => {
+  if (!record.cultureHeaderId) {
     message.warning(t('common.validation.invalid', { field: t('common.page.entity.id') }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.count', {
-      entity: t('entity.culture._self'),
+      entity: t('entity.cultureheader._self'),
       count: 1
     }),
     okText: t('common.page.button.delete'),
@@ -680,16 +680,16 @@ const handleDeleteOne = (record: Culture) => {
     onOk: async () => {
       try {
         loading.value = true
-        await deleteCultureById(record.cultureId)
+        await deleteCultureById(record.cultureHeaderId)
         message.success(t('common.feedback.deleted'))
         await loadData()
-        if (selecmedRow.value?.cultureId === record.cultureId) {
+        if (selecmedRow.value?.cultureHeaderId === record.cultureHeaderId) {
           selecmedRow.value = null
         }
-        selecmedRowKeys.value = selecmedRowKeys.value.filter((k) => k !== record.cultureId)
-        selecmedRows.value = selecmedRows.value.filter((r) => r.cultureId !== record.cultureId)
+        selecmedRowKeys.value = selecmedRowKeys.value.filter((k) => k !== record.cultureHeaderId)
+        selecmedRows.value = selecmedRows.value.filter((r) => r.cultureHeaderId !== record.cultureHeaderId)
       } catch (error) {
-        logger.error('[Culture] 删除失败', undefined, error)
+        logger.error('[CultureHeader] 删除失败', undefined, error)
         message.error(t('common.feedback.delete.failed'))
       } finally {
         loading.value = false
@@ -704,11 +704,11 @@ const handleFormSubmit = async () => {
     await formRef.value.validate()
     formLoading.value = true
     const payload = formRef.value.getFormData()
-    if ('cultureId' in payload && payload.cultureId) {
-      await updateCulture(payload.cultureId, payload as CultureUpdate)
+    if ('cultureHeaderId' in payload && payload.cultureHeaderId) {
+      await updateCultureHeader(payload.cultureHeaderId, payload as CultureHeaderUpdate)
       message.success(t('common.feedback.updated'))
     } else {
-      await createCulture(payload as CultureCreate)
+      await createCultureHeader(payload as CultureHeaderCreate)
       message.success(t('common.feedback.created'))
     }
     formVisible.value = false
@@ -720,7 +720,7 @@ const handleFormSubmit = async () => {
       message.warning(t('common.feedback.failed'))
       return
     }
-    logger.error('[Culture] 保存失败', undefined, error)
+    logger.error('[CultureHeader] 保存失败', undefined, error)
     message.error(t('common.feedback.failed'))
   } finally {
     formLoading.value = false

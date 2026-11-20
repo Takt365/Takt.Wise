@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 /**
- * 在库金额：TaktMaterialMovingPrices/stock-stat
+ * 在库金额：TaktMaterialValuations/stock-stat
  * 卡面显示总金额；悬停明细 F/H/R（Z792→F、Z790→H、Z300→R）
  */
 import { useI18n } from 'vue-i18n'
@@ -136,15 +136,15 @@ const metricItems = computed(() => {
 
 /**
  * 加载单月在库金额
- * @param valuationPeriod 评估期间 yyyy-MM
+ * @param periodCode 会计期间 YYYY-MM
  * @returns {Promise<MaterialMovingPriceStat>} 统计
  */
-async function loadMonthStat(valuationPeriod: string): Promise<MaterialMovingPriceStat> {
+async function loadMonthStat(periodCode: string): Promise<MaterialMovingPriceStat> {
   const res = await fetchDashboardGet<MaterialMovingPriceStat>(DASHBOARD_STATS_API.materialMovingPriceStockStat, {
-    valuationPeriod,
+    periodCode,
   })
   if (!res) {
-    return { ...EMPTY_STAT, statMonth: valuationPeriod, byValuation: [] }
+    return { ...EMPTY_STAT, statMonth: periodCode, byValuation: [] }
   }
   return {
     ...res,

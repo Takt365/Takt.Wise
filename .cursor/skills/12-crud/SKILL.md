@@ -14,7 +14,7 @@ description: >-
 | 表形态 | 基线（本章） | 叠加 |
 |--------|--------------|------|
 | 单表 | ✅ | — |
-| 主子表 | ✅ 主表+子表各一套 CRUD | `10-master-detail` |
+| 主子表 | ✅ 主表+子表各一套 CRUD | `10-header-line` |
 | 树表 | ✅ 节点完整 CRUD | `11-tree-table` |
 
 细则：后端 `01-backend`；前端 `02-frontend`；视图 `13-vue-view`；表单 `14-vue-form`；生成 `15-codegen`；溢出 `06`/`07`/`08`。
@@ -25,7 +25,7 @@ description: >-
 |----|------|
 | 后端 CRUD | `TaktLoginLogService.cs`、`TaktLoginLogsController.cs` |
 | 后端（扩展） | `TaktUsersController.cs` |
-| 主子表 | `TaktDictTypesController` + `TaktDictDatasController` |
+| 主子表 | `TaktDictHeadersController` + `TaktDictLinesController` |
 | 树表 | `TaktDeptsController`（list + tree 并存） |
 | 前端 API | `api/identity/user.api.ts` |
 | 前端单表 | `views/identity/user/index.vue` + `components/UserForm.vue` |
@@ -62,11 +62,11 @@ description: >-
 
 1. **先**跑通本章 CRUD 基线（含权限、分页、页面壳）
 2. **再**按形态叠加：
-   - 主子表 → [10-master-detail](../10-master-detail/SKILL.md)（Fill/Save、展开/抽屉）
+   - 主子表 → [10-header-line](../10-header-line/SKILL.md)（Fill/Save、展开/抽屉）
    - 树表 → [11-tree-table](../11-tree-table/SKILL.md)（ParentId、tree API、左树右表）
 
 ## 推荐组合
 
 - 单表：`15-codegen` → `12-crud` + `13-vue-view` + `14-vue-form` + `08-overflow-fullstack`
-- 主子表：`15-codegen` → `12-crud` + `10-master-detail` + `13-vue-view` + `14-vue-form`
+- 主子表：`15-codegen` → `12-crud` + `10-header-line` + `13-vue-view` + `14-vue-form`
 - 树表：`15-codegen`（后端）→ `12-crud` + `11-tree-table` + 手工 `13-vue-view` + `14-vue-form`

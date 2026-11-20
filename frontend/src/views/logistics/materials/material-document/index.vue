@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/materials/material-document -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt物料凭证主表实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：物料凭证主表实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getMaterialDocumentId"
+      :master-row-key="getMaterialDocumentHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="materialDocumentId"
+      master-id-column-key="materialDocumentHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -38,7 +38,20 @@
           :loading="loading"
           @search="handleSearch"
           @reset="handleReset"
-        />
+        >
+          <template #leading>
+            <a-range-picker
+              v-model:value="listPeriodRange"
+              picker="month"
+              format="YYYY-MM"
+              value-format="YYYY-MM"
+              :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+              :disabled-date="listPeriodLimit.disabledDate"
+              @calendar-change="listPeriodLimit.onCalendarChange"
+              @open-change="listPeriodLimit.onOpenChange"
+            />
+          </template>
+        </TaktQueryBar>
         <TaktToolsBar
       create-permission="logistics:materials:material:document:create"
       update-permission="logistics:materials:material:document:update"
@@ -76,24 +89,24 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'transactionEventType'">
           <TaktDictTag
-            :value="getMaterialDocumentDictValue(record, 'transactionEventType')"
+            :value="getMaterialDocumentHeaderDictValue(record, 'transactionEventType')"
             dict-type="logistics_material_document_transaction_event_type"
           />
         </template>
         <template v-else-if="column.key === 'documentType'">
           <TaktDictTag
-            :value="getMaterialDocumentDictValue(record, 'documentType')"
+            :value="getMaterialDocumentHeaderDictValue(record, 'documentType')"
             dict-type="logistics_material_document_type"
           />
         </template>
       </template>
       <template #detail>
-        <MaterialDocumentItemPanel
-          ref="materialDocumentItemPanelRef"
+        <MaterialDocumentLinePanel
+          ref="materialDocumentLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -105,8 +118,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <MaterialDocumentForm
-        :key="formData?.materialDocumentId ?? 'create'"
+      <MaterialDocumentHeaderForm
+        :key="formData?.materialDocumentHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -368,7 +381,7 @@
     >
       <TaktImportFile
         v-if="importVisible"
-        :entity-i18n-key="MATERIALDOCUMENT_SELF_I18N_KEY"
+        :entity-i18n-key="MATERIALDOCUMENTHEADER_SELF_I18N_KEY"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -384,7 +397,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'materialDocumentId'"
+      :id-column-key="'materialDocumentHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -396,41 +409,42 @@
 
 <script setup lang="ts">
 /**
- * Takt物料凭证主表实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * Takt物料凭证主表实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/materials/material-document
  */
 import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
+import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import MaterialDocumentForm from './components/MaterialDocumentForm.vue'
-import MaterialDocumentItemPanel from './components/MaterialDocumentItemPanel.vue'
-import { provideMaterialDocumentMasterContext, type MaterialDocumentRowRecord } from './composables/useMaterialDocumentMasterContext'
-import { getMaterialDocumentList, getMaterialDocumentById, createMaterialDocument, updateMaterialDocument, deleteMaterialDocumentById, deleteMaterialDocumentBatch, getMaterialDocumentTemplate, importMaterialDocument, exportMaterialDocument } from '@/api/logistics/materials/materialDocument.api'
-import type { MaterialDocument, MaterialDocumentQuery } from '@/types/logistics/materials/materialDocument.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import MaterialDocumentHeaderForm from './components/MaterialDocumentHeaderForm.vue'
+import MaterialDocumentLinePanel from './components/MaterialDocumentLinePanel.vue'
+import { provideMaterialDocumentHeaderMasterContext, type MaterialDocumentHeaderRowRecord } from './composables/useMaterialDocumentHeaderMasterContext'
+import { getMaterialDocumentHeaderList, getMaterialDocumentHeaderById, createMaterialDocumentHeader, updateMaterialDocumentHeader, deleteMaterialDocumentHeaderById, deleteMaterialDocumentHeaderBatch, getMaterialDocumentHeaderTemplate, importMaterialDocumentHeader, exportMaterialDocumentHeader } from '@/api/logistics/materials/materialDocumentHeader.api'
+import type { MaterialDocumentHeader, MaterialDocumentHeaderQuery } from '@/types/logistics/materials/materialDocumentHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useMaterialDocumentI18n,
-  MATERIALDOCUMENT_LIST_FIELDS,
-  MATERIALDOCUMENT_QUERY_STRING_FIELDS,
-  MATERIALDOCUMENT_QUERY_FIELDS,
-  MATERIALDOCUMENT_SELF_I18N_KEY,
+  useMaterialDocumentHeaderI18n,
+  MATERIALDOCUMENTHEADER_LIST_FIELDS,
+  MATERIALDOCUMENTHEADER_QUERY_STRING_FIELDS,
+  MATERIALDOCUMENTHEADER_QUERY_FIELDS,
+  MATERIALDOCUMENTHEADER_SELF_I18N_KEY,
 } from './composables/useMaterialDocumentI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useMaterialDocumentI18n()
+const pi = useMaterialDocumentHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktMaterialDocument')
+const excelNames = taktExcelEntityNames('TaktMaterialDocumentHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -441,7 +455,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<MaterialDocument[]>([])
+const dataSource = ref<MaterialDocumentHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -449,9 +463,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<MaterialDocumentRowRecord | null>(null)
+const selecmedRow = ref<MaterialDocumentHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<MaterialDocumentRowRecord[]>([])
+const selecmedRows = ref<MaterialDocumentHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -460,7 +474,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<MaterialDocument> | null>(null)
+const formData = ref<Partial<MaterialDocumentHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -479,8 +493,11 @@ function hasAnyListQueryFilter(): boolean {
   if (kw.length > 0) {
     return true
   }
+  if (hasListPeriod()) {
+    return true
+  }
   const form = advancedQueryForm.value
-  for (const key of MATERIALDOCUMENT_QUERY_STRING_FIELDS) {
+  for (const key of MATERIALDOCUMENTHEADER_QUERY_STRING_FIELDS) {
     if (String(form[key] ?? '').trim().length > 0) {
       return true
     }
@@ -494,8 +511,8 @@ function hasAnyListQueryFilter(): boolean {
  * @returns {Record<string, unknown>} 高级查询初始模型
  */
 function createEmptyAdvancedQueryForm() {
-  const form = Object.fromEntries(MATERIALDOCUMENT_QUERY_STRING_FIELDS.map((key) => [key, ''])) as Record<
-    (typeof MATERIALDOCUMENT_QUERY_STRING_FIELDS)[number],
+  const form = Object.fromEntries(MATERIALDOCUMENTHEADER_QUERY_STRING_FIELDS.map((key) => [key, ''])) as Record<
+    (typeof MATERIALDOCUMENTHEADER_QUERY_STRING_FIELDS)[number],
     string
   >
   return {
@@ -506,7 +523,7 @@ function createEmptyAdvancedQueryForm() {
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() =>
-  MATERIALDOCUMENT_QUERY_FIELDS.map((key) => ({ key, label: pi.queryLabel(key) })),
+  MATERIALDOCUMENTHEADER_QUERY_FIELDS.map((key) => ({ key, label: pi.queryLabel(key) })),
 )
 /** 高级查询当前可见字段 key */
 const visibleQueryFieldKeys = ref<string[]>([])
@@ -517,27 +534,41 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'materialDocumentId'
+const entityIdName = 'materialDocumentHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
+/** 查询栏期间（默认当前月；documentDate） */
+const {
+  range: listPeriodRange,
+  limit: listPeriodLimit,
+  reset: resetListPeriod,
+  hasPeriod: hasListPeriod,
+  applyDateRange: applyListPeriodDate,
+} = useListPeriodQuery()
+
+/** 将查询栏期间写入 documentDateStart / documentDateEnd */
+function applyListPeriod(query: object): void {
+  applyListPeriodDate(query, 'documentDateStart', 'documentDateEnd')
+}
+
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideMaterialDocumentMasterContext()
-const materialDocumentItemPanelRef = ref<InstanceType<typeof MaterialDocumentItemPanel> | null>(null)
+const { selecmedMasterRow } = provideMaterialDocumentHeaderMasterContext()
+const materialDocumentLinePanelRef = ref<InstanceType<typeof MaterialDocumentLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {MaterialDocumentQuery} 查询 DTO
+ * @returns {MaterialDocumentHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<MaterialDocumentQuery>): MaterialDocumentQuery {
+function buildListQuery(overrides?: Partial<MaterialDocumentHeaderQuery>): MaterialDocumentHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: MaterialDocumentQuery = {
+  const query: MaterialDocumentHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -545,31 +576,33 @@ function buildListQuery(overrides?: Partial<MaterialDocumentQuery>): MaterialDoc
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof MaterialDocumentQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof MaterialDocumentHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
     }
   }
-  for (const key of MATERIALDOCUMENT_QUERY_STRING_FIELDS) {
+  for (const key of MATERIALDOCUMENTHEADER_QUERY_STRING_FIELDS) {
     assignTrimmed(key, form[key])
   }
+  applyListPeriod(query)
   return query
 }
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
+
 
 /** 主表行点击选中 key（左右主子表高亮） */
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: MaterialDocumentRowRecord | null) {
+function syncMasterSelection(record: MaterialDocumentHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getMaterialDocumentId(record) : ''
+  selecmedMasterKey.value = record ? getMaterialDocumentHeaderId(record) : ''
 }
 
 /**
@@ -577,8 +610,8 @@ function syncMasterSelection(record: MaterialDocumentRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as MaterialDocumentRowRecord
-  const key = getMaterialDocumentId(row)
+  const row = record as unknown as MaterialDocumentHeaderRowRecord
+  const key = getMaterialDocumentHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -595,16 +628,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadMaterialDocumentDetail(record: MaterialDocumentRowRecord): Promise<MaterialDocument | null> {
-  const id = getMaterialDocumentId(record)
+async function loadMaterialDocumentHeaderDetail(record: MaterialDocumentHeaderRowRecord): Promise<MaterialDocumentHeader | null> {
+  const id = getMaterialDocumentHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getMaterialDocumentById(id)
-    const index = dataSource.value.findIndex((row) => getMaterialDocumentId(row) === id)
+    const detail = await getMaterialDocumentHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getMaterialDocumentHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as MaterialDocument
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as MaterialDocumentHeader
     }
     return detail
   } catch (error: any) {
@@ -617,13 +650,13 @@ async function loadMaterialDocumentDetail(record: MaterialDocumentRowRecord): Pr
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'materialDocumentId',
-    key: 'materialDocumentId',
+    dataIndex: 'materialDocumentHeaderId',
+    key: 'materialDocumentHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getMaterialDocumentField(record, 'materialDocumentId') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialDocumentHeaderField(record, 'materialDocumentHeaderId') ?? ''
   },
   {
     title: pi.label('materialDocumentCode'),
@@ -632,7 +665,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialDocumentField(record, 'materialDocumentCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialDocumentHeaderField(record, 'materialDocumentCode') ?? ''
   },
   {
     title: pi.label('materialDocumentYear'),
@@ -641,7 +674,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialDocumentField(record, 'materialDocumentYear') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialDocumentHeaderField(record, 'materialDocumentYear') ?? ''
   },
   {
     title: pi.label('transactionEventType'),
@@ -666,7 +699,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialDocumentField(record, 'revaluationType') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialDocumentHeaderField(record, 'revaluationType') ?? ''
   },
   {
     title: pi.label('documentDate'),
@@ -675,7 +708,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialDocumentField(record, 'documentDate') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialDocumentHeaderField(record, 'documentDate') ?? ''
   },
   {
     title: pi.label('postingDate'),
@@ -684,7 +717,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialDocumentField(record, 'postingDate') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialDocumentHeaderField(record, 'postingDate') ?? ''
   },
   {
     title: pi.label('referenceCode'),
@@ -693,7 +726,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialDocumentField(record, 'referenceCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialDocumentHeaderField(record, 'referenceCode') ?? ''
   },
   {
     title: pi.label('headerText'),
@@ -702,7 +735,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialDocumentField(record, 'headerText') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialDocumentHeaderField(record, 'headerText') ?? ''
   },
   {
     title: pi.label('billOfLadingCode'),
@@ -711,7 +744,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialDocumentField(record, 'billOfLadingCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialDocumentHeaderField(record, 'billOfLadingCode') ?? ''
   },
   {
     title: pi.label('deliveryCode'),
@@ -720,7 +753,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialDocumentField(record, 'deliveryCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialDocumentHeaderField(record, 'deliveryCode') ?? ''
   },
   {
     title: pi.label('transactionCode'),
@@ -729,7 +762,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialDocumentField(record, 'transactionCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialDocumentHeaderField(record, 'transactionCode') ?? ''
   },
   {
     title: pi.label('postedBy'),
@@ -738,7 +771,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialDocumentField(record, 'postedBy') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialDocumentHeaderField(record, 'postedBy') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -748,7 +781,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:materials:material:document:update',
-        onClick: (record: MaterialDocumentRowRecord) => handleEdit(record)
+        onClick: (record: MaterialDocumentHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -756,14 +789,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:materials:material:document:delete',
-        onClick: (record: MaterialDocumentRowRecord) => handleDeleteOne(record)
+        onClick: (record: MaterialDocumentHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getMaterialDocumentId = (record: MaterialDocumentRowRecord): string => {
+const getMaterialDocumentHeaderId = (record: MaterialDocumentHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -772,14 +805,14 @@ const getMaterialDocumentId = (record: MaterialDocumentRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getMaterialDocumentField = (record: any, field: string): any => record?.[field]
+const getMaterialDocumentHeaderField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getMaterialDocumentDictValue = (
-  record: MaterialDocumentRowRecord,
+const getMaterialDocumentHeaderDictValue = (
+  record: MaterialDocumentHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -788,10 +821,12 @@ const getMaterialDocumentDictValue = (
   return String(value)
 }
 
+
+
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: MaterialDocumentRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: MaterialDocumentHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -801,16 +836,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: MaterialDocumentRowRecord, selecmed: boolean) => {
+  onSelect: (record: MaterialDocumentHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getMaterialDocumentId(selecmedRow.value) === getMaterialDocumentId(record)) {
+    } else if (selecmedRow.value && getMaterialDocumentHeaderId(selecmedRow.value) === getMaterialDocumentHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: MaterialDocumentRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: MaterialDocumentHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -825,11 +860,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getMaterialDocumentList(buildListQuery())
+    const res = await getMaterialDocumentHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[MaterialDocument] 加载数据失败', { error })
+    logger.error('[MaterialDocumentHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -850,9 +885,9 @@ function handleSearch() {
 /** 重置查询条件并刷新列表 */
 function handleReset() {
   queryKeyword.value = ''
+  resetListPeriod()
   advancedQueryForm.value = {
   cultureCode: '',
-  plantCode: '',
   materialDocumentCode: '',
   materialDocumentYear: '',
   transactionEventType: '',
@@ -885,11 +920,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: MaterialDocumentRowRecord) {
+async function handleEdit(record: MaterialDocumentHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadMaterialDocumentDetail(record)
+    const detail = await loadMaterialDocumentHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -919,17 +954,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateMaterialDocument(id, payload as any)
+      await updateMaterialDocumentHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createMaterialDocument(payload as any)
+      await createMaterialDocumentHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  materialDocumentItemPanelRef.value?.reload?.()
+  materialDocumentLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -950,13 +985,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getMaterialDocumentTemplate(sheetName, fileName)
+  const res = await getMaterialDocumentHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importMaterialDocument(file, sheetName)
+  const raw = await importMaterialDocumentHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -965,7 +1000,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    materialDocumentItemPanelRef.value?.reload?.()
+    materialDocumentLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -983,7 +1018,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportMaterialDocument(
+    const exportMeta = await exportMaterialDocumentHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1008,21 +1043,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[MaterialDocument] 导出失败', { error })
+    logger.error('[MaterialDocumentHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: MaterialDocumentRowRecord) {
+async function handleDeleteOne(record: MaterialDocumentHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteMaterialDocumentById((record as any)[entityIdName])
+      await deleteMaterialDocumentHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1045,7 +1080,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteMaterialDocumentBatch(ids)
+      await deleteMaterialDocumentHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1070,7 +1105,6 @@ function handleAdvancedQuerySubmit() {
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
   cultureCode: '',
-  plantCode: '',
   materialDocumentCode: '',
   materialDocumentYear: '',
   transactionEventType: '',

@@ -26,7 +26,7 @@ description: "Propose a new change (TaktWise: 关联 rules 00～17.mdc + openspe
 | 07 | `.cursor/rules/07-overflow-vue.mdc` | `.cursor/skills/07-overflow-vue/SKILL.md` |
 | 08 | `.cursor/rules/08-overflow-fullstack.mdc` | `.cursor/skills/08-overflow-fullstack/SKILL.md` |
 | 09 | `.cursor/rules/09-workflow.mdc` | `.cursor/skills/09-workflow/SKILL.md` |
-| 10 | `.cursor/rules/10-master-detail.mdc` | `.cursor/skills/10-master-detail/SKILL.md` |
+| 10 | `.cursor/rules/10-header-line.mdc` | `.cursor/skills/10-header-line/SKILL.md` |
 | 11 | `.cursor/rules/11-tree-table.mdc` | `.cursor/skills/11-tree-table/SKILL.md` |
 | 12 | `.cursor/rules/12-crud.mdc` | `.cursor/skills/12-crud/SKILL.md` |
 | 13 | `.cursor/rules/13-vue-view.mdc` | `.cursor/skills/13-vue-view/SKILL.md` |

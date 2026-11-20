@@ -15,7 +15,7 @@ description: "Implement OpenSpec tasks (TaktWise: 关联 rules 00～17.mdc + ope
 4. 编码对齐：DDD、控制器复数/服务单数、分页虚拟表、Permission `:` / I18nKey `.`、Domain 禁 enum、`17-field-length`、空行 `03`
 5. 写完：`03-format-blank-lines` 自检；涉权限对照 `16-permission-i18n.mdc` 四处一致
 
-规则全集（命中再读，勿整表盲读）：`00-project` · `01-backend` · `02-frontend` · `03-format-blank-lines` · `04-utils-csharp` · `05-utils-vue` · `06-overflow-csharp` · `07-overflow-vue` · `08-overflow-fullstack` · `09-workflow` · `10-master-detail` · `11-tree-table` · `12-crud` · `13-vue-view` · `14-vue-form` · `15-codegen` · `16-permission-i18n` · `17-field-length`（均在 `.cursor/rules/*.mdc`）。
+规则全集（命中再读，勿整表盲读）：`00-project` · `01-backend` · `02-frontend` · `03-format-blank-lines` · `04-utils-csharp` · `05-utils-vue` · `06-overflow-csharp` · `07-overflow-vue` · `08-overflow-fullstack` · `09-workflow` · `10-header-line` · `11-tree-table` · `12-crud` · `13-vue-view` · `14-vue-form` · `15-codegen` · `16-permission-i18n` · `17-field-length`（均在 `.cursor/rules/*.mdc`）。
 
 ---
 

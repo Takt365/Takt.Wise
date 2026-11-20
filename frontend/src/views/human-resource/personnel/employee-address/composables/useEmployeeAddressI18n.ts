@@ -20,7 +20,7 @@ export const EMPLOYEEADDRESS_SELF_I18N_KEY = buildEntitySelfI18nKey(EMPLOYEEADDR
 
 /** 列表业务列（不含主键） */
 export const EMPLOYEEADDRESS_LIST_FIELDS = [
-  'employeeId',
+  'employeeHeaderId',
   'employeeCode',
   'employeeName',
   'addressType',
@@ -34,7 +34,7 @@ export const EMPLOYEEADDRESS_LIST_FIELDS = [
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const EMPLOYEEADDRESS_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'employeeId',
+  'employeeHeaderId',
   'employeeCode',
   'employeeName',
   'addressType',

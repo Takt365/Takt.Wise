@@ -61,7 +61,7 @@ description: >-
 | **全新写法（禁兼容迁移）** | `00-project` §1.9 |
 | CRUD 全栈基线 | `12-crud` |
 | 后端/前端专域 | `01-backend` / `02-frontend` |
-| 表形态扩展 | `10-master-detail` / `11-tree-table`（**叠加** 12-crud） |
+| 表形态扩展 | `10-header-line` / `11-tree-table`（**叠加** 12-crud） |
 | Vue 视图/表单 | `13-vue-view` / `14-vue-form` |
 | 代码生成 | `15-codegen` |
 | 权限/翻译键 | `16-permission-i18n` |
@@ -145,7 +145,7 @@ description: >-
 | 07 | `07-overflow-vue.mdc` | [07-overflow-vue](../07-overflow-vue/SKILL.md) | virtual/主键 string |
 | 08 | `08-overflow-fullstack.mdc` | [08-overflow-fullstack](../08-overflow-fullstack/SKILL.md) | 前后端联调 |
 | 09 | `09-workflow.mdc` | [09-workflow](../09-workflow/SKILL.md) | 审批工作流 |
-| 10 | `10-master-detail.mdc` | [10-master-detail](../10-master-detail/SKILL.md) | 主子表 OneToMany |
+| 10 | `10-header-line.mdc` | [10-header-line](../10-header-line/SKILL.md) | 主子表：一对一 Header/Line；一对多 Header/业务子表 |
 | 11 | `11-tree-table.mdc` | [11-tree-table](../11-tree-table/SKILL.md) | 树表 ParentId |
 | 12 | `12-crud.mdc` | [12-crud](../12-crud/SKILL.md) | **CRUD 全栈基线**（单表/主子表/树表均须） |
 | 13 | `13-vue-view.mdc` | [13-vue-view](../13-vue-view/SKILL.md) | **index.vue** 三种视图壳 |
@@ -160,7 +160,7 @@ description: >-
 |------|-------|
 | **任何列表模块（先过 CRUD 基线）** | **`12-crud`** |
 | 单表 | `12-crud` → `15-codegen` → `13-vue-view` + `14-vue-form` |
-| 主子表 | `12-crud` → `15-codegen` → `10-master-detail` → `13-vue-view` + `14-vue-form` |
+| 主子表 | `12-crud` → `15-codegen` → `10-header-line` → `13-vue-view` + `14-vue-form` |
 | 树表 | `12-crud` → `15-codegen`（后端）→ `11-tree-table` → `13-vue-view` + `14-vue-form`（Vue 手工） |
 | 新建实体全栈 | **`15-codegen`** + `12-crud` |
 | 删/清理 `scripts/` | **`15-codegen`** §4.2 + **`00-project`** §6.1～§6.2（仅 `.cjs`；禁止 PowerShell 查找/替换） |
@@ -178,7 +178,7 @@ description: >-
 ## 推荐组合
 
 - **全栈 CRUD 基线**：`12-crud` + `15-codegen` + `13-vue-view` + `14-vue-form` + `08-overflow-fullstack`
-- **主子表**：`12-crud` → `10-master-detail` → `13-vue-view` / `14-vue-form`
+- **主子表**：`12-crud` → `10-header-line` → `13-vue-view` / `14-vue-form`
 - **树表**：`12-crud` → `11-tree-table` → `13-vue-view` / `14-vue-form`
 - **任意写文件**：末尾跑 `03-format-blank-lines`
 

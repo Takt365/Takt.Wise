@@ -4,7 +4,7 @@
 // 文件名称：TaktLocationHelper.cs
 // 创建时间：2025-01-22
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt IP定位帮助类，使用 IP2Region.Net 进行离线IP地址定位
+// 功能描述： IP定位帮助类，使用 IP2Region.Net 进行离线IP地址定位
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

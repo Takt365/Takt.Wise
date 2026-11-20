@@ -2,7 +2,7 @@
 // 项目名称：节拍智控 · TaktWise (TDF)
 // 命名空间：@/views/logistics/materials/material-plant/composables
 // 文件名称：useMaterialPlantMasterContext.ts
-// 功能描述：Takt工厂物料实体主表选中行上下文（供右侧明细面板读取）
+// 功能描述：工厂物料实体主表选中行上下文（供右侧明细面板读取）
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // ========================================
 

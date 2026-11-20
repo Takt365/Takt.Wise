@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/routine/news-center/news/components -->
 <!-- 文件名称：NewsEngagementPanel.vue -->
-<!-- 功能描述：新闻右侧互动明细（点赞/收藏/分享）：按选中 newsId 分页列表与删除；defineExpose reload -->
+<!-- 功能描述：新闻右侧互动明细（点赞/收藏/分享）：按选中 newsHeaderId 分页列表与删除；defineExpose reload -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -46,7 +46,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -66,11 +66,11 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
-import { useNewsMasterContext } from '../composables/useNewsMasterContext'
+import { useNewsHeaderMasterContext } from '../composables/useNewsHeaderMasterContext'
 import {
   getNewsLikeList,
   deleteNewsLikeById,
@@ -99,7 +99,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { selecmedMasterRow } = useNewsMasterContext()
+const { selecmedMasterRow } = useNewsHeaderMasterContext()
 
 /** 行数据类型（三类互动记录并集） */
 type EngagementRow = NewsLike | NewsFavorite | NewsShare | Record<string, unknown>
@@ -130,7 +130,7 @@ let detailTableScrollResizeObserver: ResizeObserver | null = null
 /** 当前选中新闻 Id（string） */
 const masterNewsId = computed(() => {
   const row = selecmedMasterRow.value as Record<string, unknown> | null
-  const id = row?.newsId ?? row?.id
+  const id = row?.newsHeaderId ?? row?.id
   return id != null && String(id).length > 0 ? String(id) : ''
 })
 
@@ -265,7 +265,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap)
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap)
 }
 
 /**
@@ -307,7 +307,7 @@ function clearListState(): void {
 }
 
 /**
- * 加载分页列表（依赖主表 newsId）
+ * 加载分页列表（依赖主表 newsHeaderId）
  * @returns {Promise<void>}
  */
 async function loadData(): Promise<void> {
@@ -318,7 +318,7 @@ async function loadData(): Promise<void> {
   loading.value = true
   try {
     const query = {
-      newsId: masterNewsId.value,
+      newsHeaderId: masterNewsId.value,
       pageIndex: currentPage.value,
       pageSize: pageSize.value,
     }

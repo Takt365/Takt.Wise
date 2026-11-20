@@ -34,20 +34,20 @@ public class TaktSopEsdCheck : TaktCompanyEntityBase
     public long WorkstationId { get; set; }
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "exec_id", ColumnDescription = "执行追溯ID", ColumnDataType = "bigint", IsNullable = true)]
+    [SugarColumn(ColumnName = "sop_exec_header_id", ColumnDescription = "执行追溯ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ExecId { get; set; }
+    public long? SopExecHeaderId { get; set; }
 
     /// <summary>
-    /// 员工 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 员工 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "employee_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "employee_header_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long EmployeeId { get; set; }
+    public long EmployeeHeaderId { get; set; }
     /// <summary>
-    /// 员工名称（冗余：按 EmployeeId 取 TaktEmployee.EmployeeName 联动）
+    /// 员工名称（冗余：按 EmployeeHeaderId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     [SugarColumn(ColumnName = "employee_name", ColumnDescription = "员工名称", ColumnDataType = "nvarchar", Length = 80, IsNullable = true)]
     public string? EmployeeName { get; set; }
@@ -61,8 +61,8 @@ public class TaktSopEsdCheck : TaktCompanyEntityBase
     /// <summary>
     /// 阻值（兆欧）
     /// </summary>
-    [SugarColumn(ColumnName = "resistance_value", ColumnDescription = "阻值兆欧", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true)]
-    public decimal? ResistanceValue { get; set; }
+    [SugarColumn(ColumnName = "resistance_value", ColumnDescription = "阻值兆欧", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? ResistanceValue { get; set; } = 0m;
 
     /// <summary>
     /// 达标（字典 sys_yes_no；0=否，1=是）

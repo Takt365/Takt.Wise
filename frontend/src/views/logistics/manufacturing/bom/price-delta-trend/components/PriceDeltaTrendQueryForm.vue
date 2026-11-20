@@ -81,7 +81,7 @@
         />
       </div>
       <div class="flex items-center gap-1">
-        <span class="shrink-0 text-sm text-text-secondary whitespace-nowrap">{{ t('entity.bommaterialcost.materialtype') }}</span>
+        <span class="shrink-0 text-sm text-text-secondary whitespace-nowrap">{{ t('entity.bommaterialcostheader.materialtype') }}</span>
         <TaktSelect
           v-model:value="materialType"
           :options="materialTypeOptions"
@@ -142,7 +142,7 @@ import {
 } from '@/api/logistics/manufacturing/bom/costOption.api'
 import type { TaktSelectOption } from '@/types/common.types'
 import { buildBomCostOptionParams, hasBomCostOptionPeriod } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomCostOptionParams'
-import { isPriceDeltaMonthDisabled, buildDefaultPriceDeltaMonths, isCostingMonthInRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+import { isPriceDeltaMonthDisabled, buildDefaultPriceDeltaMonths, isCostingMonthInRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import {
   loadBomMaterialTypeOptionsWithDefault,
   pickDefaultBomMaterialType,

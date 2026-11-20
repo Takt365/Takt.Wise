@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Logistics.Manufacturing.Mps
 // 文件名称：TaktProductionEquipmentsController.cs
-// 创建时间：2026-07-24
+// 创建时间：2026-11-10
 // 创建人：Takt365(Cursor AI)
 // 功能描述：生产设备控制器
 // 
@@ -62,7 +62,7 @@ public class TaktProductionEquipmentsController : TaktControllerBase
     /// <param name="id">生产设备ID</param>
     /// <returns>生产设备DTO</returns>
     [TaktPermission("logistics:manufacturing:mps:production:equipment:query", "生产设备详情")]
-    [HttpGet("{id}")]
+    [HttpGet("{id:long}")]
     public async Task<IActionResult> GetProductionEquipmentByIdAsync(long id)
     {
         try
@@ -83,6 +83,8 @@ public class TaktProductionEquipmentsController : TaktControllerBase
     /// <summary>
     /// 获取生产设备选项列表
     /// </summary>
+    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
+    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
     /// <returns>下拉选项</returns>
     [TaktPermission("logistics:manufacturing:mps:production:equipment:query", "生产设备选项")]
     [HttpGet("options")]

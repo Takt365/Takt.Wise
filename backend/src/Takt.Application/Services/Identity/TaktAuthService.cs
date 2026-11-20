@@ -42,7 +42,7 @@ public class TaktAuthService : TaktServiceBase, ITaktAuthService
     private readonly ITaktEmployeeProfileResolver _employeeProfileResolver;
     private readonly ITaktTenantRepository<TaktCompany> _companyRepository;
     private readonly ITaktTenantRepository<TaktTenant> _tenantRepository;
-    private readonly ITaktTenantRepository<TaktCulture> _cultureRepository;
+    private readonly ITaktTenantRepository<TaktCultureHeader> _cultureHeaderRepository;
     private readonly ITaktCompanyRepository<TaktUserCompany> _userCompanyRepository;
     private readonly ITaktCompanyRepository<TaktEmployeeDept> _employeeDeptRepository;
     private readonly ITaktCompanyRepository<TaktDept> _deptRepository;
@@ -63,7 +63,7 @@ public class TaktAuthService : TaktServiceBase, ITaktAuthService
     /// <param name="employeeProfileResolver">员工档案跨公司解析</param>
     /// <param name="companyRepository">公司仓储</param>
     /// <param name="tenantRepository">租户仓储</param>
-    /// <param name="cultureRepository">区域文化仓储</param>
+    /// <param name="cultureHeaderRepository">区域文化仓储</param>
     /// <param name="userCompanyRepository">用户公司关联仓储</param>
     /// <param name="employeeDeptRepository">员工部门关联仓储</param>
     /// <param name="deptRepository">部门仓储</param>
@@ -83,7 +83,7 @@ public class TaktAuthService : TaktServiceBase, ITaktAuthService
         ITaktEmployeeProfileResolver employeeProfileResolver,
         ITaktTenantRepository<TaktCompany> companyRepository,
         ITaktTenantRepository<TaktTenant> tenantRepository,
-        ITaktTenantRepository<TaktCulture> cultureRepository,
+        ITaktTenantRepository<TaktCultureHeader> cultureHeaderRepository,
         ITaktCompanyRepository<TaktUserCompany> userCompanyRepository,
         ITaktCompanyRepository<TaktEmployeeDept> employeeDeptRepository,
         ITaktCompanyRepository<TaktDept> deptRepository,
@@ -104,7 +104,7 @@ public class TaktAuthService : TaktServiceBase, ITaktAuthService
         _employeeProfileResolver = employeeProfileResolver;
         _companyRepository = companyRepository;
         _tenantRepository = tenantRepository;
-        _cultureRepository = cultureRepository;
+        _cultureHeaderRepository = cultureHeaderRepository;
         _userCompanyRepository = userCompanyRepository;
         _employeeDeptRepository = employeeDeptRepository;
         _deptRepository = deptRepository;
@@ -510,7 +510,7 @@ public class TaktAuthService : TaktServiceBase, ITaktAuthService
     /// </summary>
     /// <param name="userId">用户 ID</param>
     /// <param name="tenantCode">登录所选租户</param>
-    /// <param name="cultureCode">区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）</param>
+    /// <param name="cultureCode">区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）</param>
     /// <param name="requestedCompanyCode">前端指定公司（可选）</param>
     /// <returns>生效的租户与公司编码</returns>
     public async Task<(string TenantCode, string CompanyCode)> ResolveLoginTenantAndCompanyAsync(
@@ -947,12 +947,12 @@ public class TaktAuthService : TaktServiceBase, ITaktAuthService
         string? employeeMobile = null;
         string? employeeEmail = null;
         string? avatar = null;
-        var profileEmployeeId = user.EmployeeId;
-        TaktEmployee? sessionEmployee = null;
-        if (user.EmployeeId > 0 && !string.IsNullOrWhiteSpace(companyCode))
+        var profileEmployeeId = user.EmployeeHeaderId;
+        TaktEmployeeHeader? sessionEmployee = null;
+        if (user.EmployeeHeaderId > 0 && !string.IsNullOrWhiteSpace(companyCode))
         {
             sessionEmployee = await _employeeProfileResolver.ResolveForCompanyAsync(
-                user.EmployeeId,
+                user.EmployeeHeaderId,
                 tenantCode,
                 companyCode);
             if (sessionEmployee != null)
@@ -984,11 +984,11 @@ public class TaktAuthService : TaktServiceBase, ITaktAuthService
                     : activeCompany.CompanyName1.Trim();
             }
 
-            // 当前会话公司下的员工部门（TaktEmployeeDept → TaktDept；EmployeeId 用解析后的本司行）
+            // 当前会话公司下的员工部门（TaktEmployeeDept → TaktDept；EmployeeHeaderId 用解析后的本司行）
             if (sessionEmployee != null && sessionEmployee.Id > 0)
             {
                 var employeeDepts = await _employeeDeptRepository.GetListAsync(x =>
-                    x.EmployeeId == sessionEmployee.Id && x.CompanyCode == companyCode);
+                    x.EmployeeHeaderId == sessionEmployee.Id && x.CompanyCode == companyCode);
                 var deptIds = employeeDepts
                     .Select(x => x.DeptId)
                     .Where(id => id > 0)
@@ -1022,12 +1022,12 @@ public class TaktAuthService : TaktServiceBase, ITaktAuthService
         }
 
         var userCulture = (user.CultureCode ?? string.Empty).Trim();
-        string? cultureName = null;
+        string? cultureHeaderName = null;
         if (!string.IsNullOrWhiteSpace(userCulture))
         {
-            var culture = await _cultureRepository.FirstAsync(c =>
+            var culture = await _cultureHeaderRepository.FirstAsync(c =>
                 c.TenantCode == tenantCode && c.CultureCode == userCulture);
-            cultureName = culture?.NativeName?.Trim();
+            cultureHeaderName = culture?.NativeName?.Trim();
         }
 
         string? tenantName = null;
@@ -1043,7 +1043,7 @@ public class TaktAuthService : TaktServiceBase, ITaktAuthService
             UserName = user.UserName,
             NickName = user.NickName,
             UserType = user.UserType,
-            EmployeeId = profileEmployeeId,
+            EmployeeHeaderId = profileEmployeeId,
             EmployeeName = employeeName,
             Gender = employeeGender,
             Mobile = employeeMobile,
@@ -1054,7 +1054,7 @@ public class TaktAuthService : TaktServiceBase, ITaktAuthService
             CompanyCode = companyCode,
             RelatedPlant = relatedPlant,
             DefaultCulture = userCulture,
-            CultureName = cultureName,
+            CultureName = cultureHeaderName,
             CompanyDefaultCulture = companyDefaultCulture,
             CompanyName = companyName,
             DeptName = deptName,

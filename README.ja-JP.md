@@ -53,7 +53,7 @@ TaktWise · フロント／バックエンド分離型エンタープライズ�
 | スタイル | Tailwind CSS 4.x |
 | 状態 / ルータ / HTTP | Pinia、vue-router 5、Axios |
 | 国際化 | vue-i18n（静的 `locales/**` + バックエンド動的シード） |
-| ワークフロー設計 | **主経路** `takt-flow-ant-designer`（AntFlow 風ツリー）；LogicFlow は実験ビュー |
+| ワークフロー設計 | `TaktFlowDesigner`（AntFlow 風ツリー、唯一エントリ） |
 | フォーム設計 | `@form-create/ant-design-vue` + antd-designer |
 | リッチテキスト | `@umoteam/editor` |
 | チャート | ECharts 6 |
@@ -90,7 +90,7 @@ Takt.Shared          → ページング、例外、Options、ヘルパ、Enums/
 | 形態 | ルール | 説明 |
 |------|--------|------|
 | 単表 | `12-crud` + `13/14` | 標準 QueryBar / ToolsBar / テーブル / ページング / モーダル |
-| 主従 | + `10-master-detail` | OneToMany Fill/Save；展開行／ドロワ |
+| 主従 | + `10-header-line` | 1:1 Header/Line；1:N Header/業務子表；Fill/Save |
 | ツリー | + `11-tree-table` | `ParentId` 1 階層遅延；左ツリー＋右テーブル |
 
 ---
@@ -140,7 +140,7 @@ Takt.Shared          → ページング、例外、Options、ヘルパ、Enums/
 |------|------|
 | エンジン | `TaktFlowEngineService` / `TaktFlowEngineController`（ランタイム） |
 | 定義 CRUD | `TaktFlowScheme` / `TaktFlowForm` 等 |
-| フロント設計器 | `components/business/TaktFlowAntDesigner/` |
+| フロント設計器 | `components/business/TaktFlowDesigner/` |
 | 規約 | `.cursor/rules/09-workflow.mdc` |
 
 ### その他の能力

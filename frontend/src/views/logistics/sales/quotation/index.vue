@@ -2,15 +2,15 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/sales/quotation -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt销售报价实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：销售报价实体管理页面；上下主子表 Header→Product→(Component/Operation/Mold)；成本汇总在 Product -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
 
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
-    <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <!-- 上主下从：Header → Product（下栏内再关联 Component/Operation/Mold） -->
+    <TaktHeaderLineTableTb
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -20,10 +20,10 @@
       :master-loading="loading"
       :master-row-key="getSalesQuotationId"
       :master-row-selection="rowSelection"
-      master-id-column-key="salesQuotationId"
+      master-id-column-key="salesQuotationHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="lineTbMaster"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -40,50 +40,103 @@
           @reset="handleReset"
         />
         <TaktToolsBar
-      create-permission="logistics:sales:quotation:create"
-      update-permission="logistics:sales:quotation:update"
-      delete-permission="logistics:sales:quotation:delete"
-      import-permission="logistics:sales:quotation:import"
-      export-permission="logistics:sales:quotation:export"
-      :show-create="true"
-      :show-update="true"
-      :show-delete="true"
-      :show-import="true"
-      :show-export="true"
-      :show-expand="false"
-      :show-advanced-query="true"
-      :show-column-setting="true"
-      :show-fullscreen="true"
-      :show-refresh="true"
-      :create-disabled="false"
-      :create-loading="loading"
-      :update-disabled="updateDisabled"
-      :update-loading="loading"
-      :delete-disabled="deleteDisabled"
-      :delete-loading="loading"
-      :refresh-loading="loading"
-      @create="handleCreate"
-      @update="handleUpdate"
-      @delete="handleDelete"
-      @import="handleImport"
-      @export="handleExport"
-      @advanced-query="handleAdvancedQuery"
-      @column-setting="handleColumnSetting"
-      @refresh="handleRefresh"
-        />
+          create-permission="logistics:sales:quotation:create"
+          update-permission="logistics:sales:quotation:update"
+          delete-permission="logistics:sales:quotation:delete"
+          import-permission="logistics:sales:quotation:import"
+          export-permission="logistics:sales:quotation:export"
+          :show-create="true"
+          :show-update="true"
+          :show-delete="true"
+          :show-import="true"
+          :show-export="true"
+          :show-expand="false"
+          :show-advanced-query="true"
+          :show-column-setting="true"
+          :show-fullscreen="true"
+          :show-refresh="true"
+          :create-disabled="false"
+          :create-loading="loading"
+          :update-disabled="updateDisabled"
+          :update-loading="loading"
+          :delete-disabled="deleteDisabled"
+          :delete-loading="loading"
+          :refresh-loading="loading"
+          @create="handleCreate"
+          @update="handleUpdate"
+          @delete="handleDelete"
+          @import="handleImport"
+          @export="handleExport"
+          @advanced-query="handleAdvancedQuery"
+          @column-setting="handleColumnSetting"
+          @refresh="handleRefresh"
+        >
+          <template #before-import>
+            <a-button
+              v-permission="'logistics:sales:quotation:update'"
+              class="takt-button-calculate"
+              :disabled="selecmedRowKeys.length !== 1"
+              :loading="recalculateLoading"
+              @click="handleRecalculateCost"
+            >
+              <template #icon>
+                <RiCalculatorLine class="takt-remix-icon" />
+              </template>
+              {{ t('logistics.sales.quotation.page.costRecalculate') }}
+            </a-button>
+            <a-button
+              v-permission="'logistics:sales:quotation:submit'"
+              class="takt-button-submit"
+              :disabled="selecmedRowKeys.length !== 1"
+              :loading="submitApprovalLoading"
+              @click="handleSubmitApproval"
+            >
+              <template #icon>
+                <RiSendPlane2Line class="takt-remix-icon" />
+              </template>
+              {{ t('logistics.sales.quotation.page.submitApproval') }}
+            </a-button>
+            <a-button
+              v-permission="'logistics:sales:quotation:confirm'"
+              class="takt-button-confirm"
+              :disabled="selecmedRowKeys.length !== 1"
+              :loading="confirmCustomerLoading"
+              @click="handleConfirmCustomer"
+            >
+              <template #icon>
+                <RiCheckboxCircleLine class="takt-remix-icon" />
+              </template>
+              {{ t('logistics.sales.quotation.page.confirmCustomer') }}
+            </a-button>
+            <a-button
+              v-permission="'logistics:sales:quotation:convert'"
+              class="takt-button-release"
+              :disabled="selecmedRowKeys.length !== 1"
+              :loading="convertToOrderLoading"
+              @click="openConvertToOrderModal"
+            >
+              <template #icon>
+                <RiShareForwardBoxLine class="takt-remix-icon" />
+              </template>
+              {{ t('logistics.sales.quotation.page.convertToOrder') }}
+            </a-button>
+          </template>
+        </TaktToolsBar>
       </template>
       <!-- 字典/开关列渲染 -->
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'salesQuotationType'">
           <TaktDictTag
             :value="getSalesQuotationDictValue(record, 'salesQuotationType')"
-            dict-type="logistics_sales_order_type"
+            dict-type="logistics_order_type"
+            dict-group="2"
           />
         </template>
         <template v-else-if="column.key === 'pricingProcedure'">
           <TaktDictTag
             :value="getSalesQuotationDictValue(record, 'pricingProcedure')"
-            dict-type="logistics_sales_pricing_procedure"
+            dict-type="logistics_pricing_procedure"
+            dict-group="V"
           />
         </template>
         <template v-else-if="column.key === 'currencyCode'">
@@ -98,20 +151,33 @@
         <template v-else-if="column.key === 'taxRate'">
           {{ record.taxRate }}
         </template>
+        <template v-else-if="column.key === 'hasSalesOrder'">
+          <TaktDictTag
+            :value="getSalesQuotationDictValue(record, 'hasSalesOrder')"
+            dict-type="sys_yes_no"
+          />
+        </template>
         <template v-else-if="column.key === 'quotationStatus'">
           <TaktDictTag
             :value="getSalesQuotationDictValue(record, 'quotationStatus')"
-            dict-type="logistics_sales_quotation_status"
+            dict-type="logistics_order_status"
+            dict-group="2"
+          />
+        </template>
+        <template v-else-if="column.key === 'approvalStatus'">
+          <TaktDictTag
+            :value="getSalesQuotationDictValue(record, 'approvalStatus')"
+            dict-type="sys_approval_status"
           />
         </template>
       </template>
       <template #detail>
-        <SalesQuotationItemPanel
-          ref="salesQuotationItemPanelRef"
+        <SalesQuotationProductPanel
+          ref="salesQuotationProductPanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableTb>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -124,7 +190,7 @@
       @cancel="handleFormCancel"
     >
       <SalesQuotationForm
-        :key="formData?.salesQuotationId ?? 'create'"
+        :key="formData?.salesQuotationHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -203,22 +269,64 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('validUntilDateStart')">
-      <a-form-item :label="pi.queryLabel('validUntilDateStart')">
+      <div v-show="isFieldVisible('validFromStart')">
+      <a-form-item :label="pi.queryLabel('validFromStart')">
         <a-date-picker
-          v-model:value="advancedQueryForm.validUntilDateStart"
-          :placeholder="pi.queryPh('validUntilDateStart', 'select')"
+          v-model:value="advancedQueryForm.validFromStart"
+          :placeholder="pi.queryPh('validFromStart', 'select')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('validUntilDateEnd')">
-      <a-form-item :label="pi.queryLabel('validUntilDateEnd')">
+      <div v-show="isFieldVisible('validFromEnd')">
+      <a-form-item :label="pi.queryLabel('validFromEnd')">
         <a-date-picker
-          v-model:value="advancedQueryForm.validUntilDateEnd"
-          :placeholder="pi.queryPh('validUntilDateEnd', 'select')"
+          v-model:value="advancedQueryForm.validFromEnd"
+          :placeholder="pi.queryPh('validFromEnd', 'select')"
           value-format="YYYY-MM-DD"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('validToStart')">
+      <a-form-item :label="pi.queryLabel('validToStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.validToStart"
+          :placeholder="pi.queryPh('validToStart', 'select')"
+          value-format="YYYY-MM-DD"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('validToEnd')">
+      <a-form-item :label="pi.queryLabel('validToEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.validToEnd"
+          :placeholder="pi.queryPh('validToEnd', 'select')"
+          value-format="YYYY-MM-DD"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('plannedDeliveryTime')">
+      <a-form-item :label="pi.queryLabel('plannedDeliveryTime')">
+        <a-input-number
+          v-model:value="advancedQueryForm.plannedDeliveryTime"
+          :placeholder="pi.queryPh('plannedDeliveryTime', 'optional')"
+          :min="0"
+          :precision="0"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+<div v-show="isFieldVisible('minOrderQuantity')">
+      <a-form-item :label="pi.queryLabel('minOrderQuantity')">
+        <a-input-number
+          v-model:value="advancedQueryForm.minOrderQuantity"
+          :placeholder="pi.queryPh('minOrderQuantity', 'optional')"
+          :min="0"
+          :precision="4"
           style="width: 100%"
         />
       </a-form-item>
@@ -237,7 +345,8 @@
       <a-form-item :label="pi.queryLabel('salesQuotationType')">
         <TaktSelect
           v-model:value="advancedQueryForm.salesQuotationType"
-          dict-type="logistics_sales_order_type"
+          dict-type="logistics_order_type"
+          dict-group="2"
           :placeholder="pi.queryPh('salesQuotationType', 'select')"
           allow-clear
         />
@@ -247,7 +356,8 @@
       <a-form-item :label="pi.queryLabel('pricingProcedure')">
         <TaktSelect
           v-model:value="advancedQueryForm.pricingProcedure"
-          dict-type="logistics_sales_pricing_procedure"
+          dict-type="logistics_pricing_procedure"
+          dict-group="V"
           :placeholder="pi.queryPh('pricingProcedure', 'select')"
           allow-clear
         />
@@ -269,15 +379,6 @@
         <a-input-number
           v-model:value="advancedQueryForm.totalQuantity"
           :placeholder="pi.queryPh('totalQuantity', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('totalAmount')">
-      <a-form-item :label="pi.queryLabel('totalAmount')">
-        <a-input-number
-          v-model:value="advancedQueryForm.totalAmount"
-          :placeholder="pi.queryPh('totalAmount', 'required')"
           style="width: 100%"
         />
       </a-form-item>
@@ -329,21 +430,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('actualAmount')">
-      <a-form-item :label="pi.queryLabel('actualAmount')">
-        <a-input-number
-          v-model:value="advancedQueryForm.actualAmount"
-          :placeholder="pi.queryPh('actualAmount', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('salesOrderCode')">
-      <a-form-item :label="pi.queryLabel('salesOrderCode')">
+      <div v-show="isFieldVisible('hasSalesOrder')">
+      <a-form-item :label="pi.queryLabel('hasSalesOrder')">
         <TaktSelect
-          v-model:value="advancedQueryForm.salesOrderCode"
-          api-url="TaktSalesOrders/options"
-          :placeholder="pi.queryPh('salesOrderCode', 'select')"
+          v-model:value="advancedQueryForm.hasSalesOrder"
+          dict-type="sys_yes_no"
+          :placeholder="pi.queryPh('hasSalesOrder', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -352,7 +444,8 @@
       <a-form-item :label="pi.queryLabel('quotationStatus')">
         <TaktSelect
           v-model:value="advancedQueryForm.quotationStatus"
-          dict-type="logistics_sales_quotation_status"
+          dict-type="logistics_order_status"
+          dict-group="2"
           :placeholder="pi.queryPh('quotationStatus', 'select')"
           allow-clear
         />
@@ -450,13 +543,25 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'salesQuotationId'"
+      :id-column-key="'salesQuotationHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
       @update:checked-keys="handleColumnKeysChange"
       @reset="handleColumnSettingReset"
     />
+    <!-- 转销售订单：选择编码规则 -->
+    <TaktModal
+      v-model:open="convertModalVisible"
+      :title="t('logistics.sales.quotation.page.convertToOrder')"
+      :width="480"
+      :use-viewport-size="false"
+      :confirm-loading="convertToOrderLoading"
+      @ok="handleConvertToOrderSubmit"
+      @cancel="handleConvertToOrderCancel"
+    >
+      <span>{{ t('logistics.sales.quotation.page.convertToOrder') }}</span>
+    </TaktModal>
   </div>
 </template>
 
@@ -472,15 +577,38 @@ import { useI18n } from 'vue-i18n'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import SalesQuotationForm from './components/QuotationForm.vue'
-import SalesQuotationItemPanel from './components/QuotationItemPanel.vue'
+import SalesQuotationProductPanel from './components/QuotationItemPanel.vue'
 import { provideSalesQuotationMasterContext, type SalesQuotationRowRecord } from './composables/useQuotationMasterContext'
-import { getSalesQuotationList, getSalesQuotationById, createSalesQuotation, updateSalesQuotation, deleteSalesQuotationById, deleteSalesQuotationBatch, getSalesQuotationTemplate, importSalesQuotation, exportSalesQuotation, updateSalesQuotationStatus } from '@/api/logistics/sales/quotation.api'
-import type { SalesQuotation, SalesQuotationQuery } from '@/types/logistics/sales/quotation.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import {
+  getSalesQuotationList,
+  getSalesQuotationById,
+  createSalesQuotationHeader,
+  updateSalesQuotationHeader,
+  deleteSalesQuotationById,
+  deleteSalesQuotationBatch,
+  getSalesQuotationTemplate,
+  importSalesQuotationHeader,
+  exportSalesQuotationHeader,
+  updateSalesQuotationStatus,
+  recalculateSalesQuotationCost,
+  submitSalesQuotationForApproval,
+  confirmSalesQuotation,
+  convertSalesQuotationToOrder,
+} from '@/api/logistics/sales/quotationHeader.api'
+import type { SalesQuotationHeader, SalesQuotationQuery } from '@/types/logistics/sales/quotationHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
-import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
+import {
+  RiEditLine,
+  RiDeleteBinLine,
+  RiQuestionLine,
+  RiCalculatorLine,
+  RiSendPlane2Line,
+  RiCheckboxCircleLine,
+  RiShareForwardBoxLine,
+} from '@remixicon/vue'
 
 import {
   useSalesQuotationI18n,
@@ -496,7 +624,7 @@ const pi = useSalesQuotationI18n()
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSalesQuotation')
+const excelNames = taktExcelEntityNames('TaktSalesQuotationHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -507,7 +635,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<SalesQuotation[]>([])
+const dataSource = ref<SalesQuotationHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -526,7 +654,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<SalesQuotation> | null>(null)
+const formData = ref<Partial<SalesQuotationHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -554,9 +682,6 @@ function hasAnyListQueryFilter(): boolean {
   if (form.totalQuantity !== undefined && form.totalQuantity !== null) {
     return true
   }
-  if (form.totalAmount !== undefined && form.totalAmount !== null) {
-    return true
-  }
   if (form.discountAmount !== undefined && form.discountAmount !== null) {
     return true
   }
@@ -566,7 +691,16 @@ function hasAnyListQueryFilter(): boolean {
   if (form.taxAmount !== undefined && form.taxAmount !== null) {
     return true
   }
-  if (form.actualAmount !== undefined && form.actualAmount !== null) {
+  if (form.plannedDeliveryTime !== undefined && form.plannedDeliveryTime !== null) {
+    return true
+  }
+  if (form.minOrderQuantity !== undefined && form.minOrderQuantity !== null) {
+    return true
+  }
+  if (form.salesQuotationType !== undefined && form.salesQuotationType !== null) {
+    return true
+  }
+  if (form.hasSalesOrder !== undefined && form.hasSalesOrder !== null) {
     return true
   }
   if (form.quotationStatus !== undefined && form.quotationStatus !== null) {
@@ -586,13 +720,16 @@ function createEmptyAdvancedQueryForm() {
   >
   return {
     ...form,
+    salesQuotationType: undefined as number | undefined,
     totalQuantity: undefined as number | undefined,
-    totalAmount: undefined as number | undefined,
     discountAmount: undefined as number | undefined,
     taxRate: undefined as number | undefined,
     taxAmount: undefined as number | undefined,
-    actualAmount: undefined as number | undefined,
-    quotationStatus: undefined as number | undefined,  }
+    plannedDeliveryTime: undefined as number | undefined,
+  minOrderQuantity: undefined as number | undefined,
+    hasSalesOrder: undefined as number | undefined,
+    quotationStatus: undefined as number | undefined,
+  }
 }
 /** 高级查询表单模型 */
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
@@ -609,17 +746,17 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'salesQuotationId'
+const entityIdName = 'salesQuotationHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
 const { selecmedMasterRow } = provideSalesQuotationMasterContext()
-const salesQuotationItemPanelRef = ref<InstanceType<typeof SalesQuotationItemPanel> | null>(null)
+const salesQuotationProductPanelRef = ref<InstanceType<typeof SalesQuotationProductPanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
@@ -649,9 +786,6 @@ function buildListQuery(overrides?: Partial<SalesQuotationQuery>): SalesQuotatio
   if (form.totalQuantity !== undefined && form.totalQuantity !== null) {
     query.totalQuantity = form.totalQuantity
   }
-  if (form.totalAmount !== undefined && form.totalAmount !== null) {
-    query.totalAmount = form.totalAmount
-  }
   if (form.discountAmount !== undefined && form.discountAmount !== null) {
     query.discountAmount = form.discountAmount
   }
@@ -661,8 +795,17 @@ function buildListQuery(overrides?: Partial<SalesQuotationQuery>): SalesQuotatio
   if (form.taxAmount !== undefined && form.taxAmount !== null) {
     query.taxAmount = form.taxAmount
   }
-  if (form.actualAmount !== undefined && form.actualAmount !== null) {
-    query.actualAmount = form.actualAmount
+  if (form.plannedDeliveryTime !== undefined && form.plannedDeliveryTime !== null) {
+    query.plannedDeliveryTime = form.plannedDeliveryTime
+  }
+  if (form.minOrderQuantity !== undefined && form.minOrderQuantity !== null) {
+    query.minOrderQuantity = form.minOrderQuantity
+  }
+  if (form.salesQuotationType !== undefined && form.salesQuotationType !== null) {
+    query.salesQuotationType = form.salesQuotationType
+  }
+  if (form.hasSalesOrder !== undefined && form.hasSalesOrder !== null) {
+    query.hasSalesOrder = form.hasSalesOrder
   }
   if (form.quotationStatus !== undefined && form.quotationStatus !== null) {
     query.quotationStatus = form.quotationStatus
@@ -672,7 +815,7 @@ function buildListQuery(overrides?: Partial<SalesQuotationQuery>): SalesQuotatio
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -708,7 +851,7 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadSalesQuotationDetail(record: SalesQuotationRowRecord): Promise<SalesQuotation | null> {
+async function loadSalesQuotationDetail(record: SalesQuotationRowRecord): Promise<SalesQuotationHeader | null> {
   const id = getSalesQuotationId(record)
   if (!id) {
     return null
@@ -717,7 +860,7 @@ async function loadSalesQuotationDetail(record: SalesQuotationRowRecord): Promis
     const detail = await getSalesQuotationById(id)
     const index = dataSource.value.findIndex((row) => getSalesQuotationId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SalesQuotation
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SalesQuotationHeader
     }
     return detail
   } catch (error: any) {
@@ -730,13 +873,13 @@ async function loadSalesQuotationDetail(record: SalesQuotationRowRecord): Promis
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'salesQuotationId',
-    key: 'salesQuotationId',
+    dataIndex: 'salesQuotationHeaderId',
+    key: 'salesQuotationHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'salesQuotationId') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'salesQuotationHeaderId') ?? ''
   },
   {
     title: pi.label('salesQuotationCode'),
@@ -775,13 +918,40 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'quotationDate') ?? ''
   },
   {
-    title: pi.label('validUntilDate'),
-    dataIndex: 'validUntilDate',
-    key: 'validUntilDate',
+    title: pi.label('validFrom'),
+    dataIndex: 'validFrom',
+    key: 'validFrom',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'validUntilDate') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'validFrom') ?? ''
+  },
+  {
+    title: pi.label('validTo'),
+    dataIndex: 'validTo',
+    key: 'validTo',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'validTo') ?? ''
+  },
+  {
+    title: pi.label('plannedDeliveryTime'),
+    dataIndex: 'plannedDeliveryTime',
+    key: 'plannedDeliveryTime',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'plannedDeliveryTime') ?? ''
+  },
+  {
+    title: pi.label('minOrderQuantity'),
+    dataIndex: 'minOrderQuantity',
+    key: 'minOrderQuantity',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'minOrderQuantity') ?? ''
   },
   {
     title: pi.label('salesGroup'),
@@ -827,15 +997,6 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'totalQuantity') ?? ''
   },
   {
-    title: pi.label('totalAmount'),
-    dataIndex: 'totalAmount',
-    key: 'totalAmount',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'totalAmount') ?? ''
-  },
-  {
     title: pi.label('discountAmount'),
     dataIndex: 'discountAmount',
     key: 'discountAmount',
@@ -878,27 +1039,133 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'taxAmount') ?? ''
   },
   {
-    title: pi.label('actualAmount'),
-    dataIndex: 'actualAmount',
-    key: 'actualAmount',
-    width: 120,
+    title: pi.label('quotationAmountMoving'),
+    dataIndex: 'quotationAmountMoving',
+    key: 'quotationAmountMoving',
+    width: 130,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'actualAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'quotationAmountMoving') ?? ''
   },
   {
-    title: pi.label('salesOrderCode'),
-    dataIndex: 'salesOrderCode',
-    key: 'salesOrderCode',
+    title: pi.label('totalAmountMoving'),
+    dataIndex: 'totalAmountMoving',
+    key: 'totalAmountMoving',
+    width: 140,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'totalAmountMoving') ?? ''
+  },
+  {
+    title: pi.label('actualAmountMoving'),
+    dataIndex: 'actualAmountMoving',
+    key: 'actualAmountMoving',
+    width: 150,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'actualAmountMoving') ?? ''
+  },
+  {
+    title: pi.label('quotationAmountStandard'),
+    dataIndex: 'quotationAmountStandard',
+    key: 'quotationAmountStandard',
+    width: 130,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'quotationAmountStandard') ?? ''
+  },
+  {
+    title: pi.label('totalAmountStandard'),
+    dataIndex: 'totalAmountStandard',
+    key: 'totalAmountStandard',
+    width: 140,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'totalAmountStandard') ?? ''
+  },
+  {
+    title: pi.label('actualAmountStandard'),
+    dataIndex: 'actualAmountStandard',
+    key: 'actualAmountStandard',
+    width: 150,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'actualAmountStandard') ?? ''
+  },
+  {
+    title: pi.label('quotationAmountPurchase'),
+    dataIndex: 'quotationAmountPurchase',
+    key: 'quotationAmountPurchase',
+    width: 130,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'quotationAmountPurchase') ?? ''
+  },
+  {
+    title: pi.label('totalAmountPurchase'),
+    dataIndex: 'totalAmountPurchase',
+    key: 'totalAmountPurchase',
+    width: 140,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'totalAmountPurchase') ?? ''
+  },
+  {
+    title: pi.label('actualAmountPurchase'),
+    dataIndex: 'actualAmountPurchase',
+    key: 'actualAmountPurchase',
+    width: 150,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'actualAmountPurchase') ?? ''
+  },
+  {
+    title: pi.label('laborHourRate'),
+    dataIndex: 'laborHourRate',
+    key: 'laborHourRate',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'salesOrderCode') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'laborHourRate') ?? ''
+  },
+  {
+    title: pi.label('manufacturingHourRate'),
+    dataIndex: 'manufacturingHourRate',
+    key: 'manufacturingHourRate',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'manufacturingHourRate') ?? ''
+  },
+  {
+    title: pi.label('costingDate'),
+    dataIndex: 'costingDate',
+    key: 'costingDate',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'costingDate') ?? ''
+  },
+  {
+    title: pi.label('hasSalesOrder'),
+    dataIndex: 'hasSalesOrder',
+    key: 'hasSalesOrder',
+    width: 140,
+    resizable: true,
+    ellipsis: true,
   },
   {
     title: pi.label('quotationStatus'),
     dataIndex: 'quotationStatus',
     key: 'quotationStatus',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+  },
+  {
+    title: t('common.page.entity.approvalstatus'),
+    dataIndex: 'approvalStatus',
+    key: 'approvalStatus',
     width: 120,
     resizable: true,
     ellipsis: true,
@@ -992,7 +1259,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[SalesQuotation] 加载数据失败', { error })
+    logger.error('[SalesQuotationHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -1021,21 +1288,23 @@ function handleReset() {
   customerName1: '',
   quotationDateStart: '',
   quotationDateEnd: '',
-  validUntilDateStart: '',
-  validUntilDateEnd: '',
+  validFromStart: '',
+  validFromEnd: '',
+  validToStart: '',
+  validToEnd: '',
+  plannedDeliveryTime: undefined as number | undefined,
+  minOrderQuantity: undefined as number | undefined,
   salesGroup: '',
-  salesQuotationType: '',
+  salesQuotationType: undefined as number | undefined,
   pricingProcedure: '',
   pricingConditionCode: '',
   totalQuantity: undefined as number | undefined,
-  totalAmount: undefined as number | undefined,
   discountAmount: undefined as number | undefined,
   currencyCode: '',
   taxCode: '',
   taxRate: undefined as number | undefined,
   taxAmount: undefined as number | undefined,
-  actualAmount: undefined as number | undefined,
-  salesOrderCode: '',
+  hasSalesOrder: undefined as number | undefined,
   quotationStatus: undefined as number | undefined,
   createdAtStart: '',
   createdAtEnd: '',
@@ -1088,17 +1357,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateSalesQuotation(id, payload as any)
+      await updateSalesQuotationHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createSalesQuotation(payload as any)
+      await createSalesQuotationHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  salesQuotationItemPanelRef.value?.reload?.()
+  salesQuotationProductPanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -1125,7 +1394,7 @@ async function handleDownloadTemplate(sheetName?: string, fileName?: string): Pr
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importSalesQuotation(file, sheetName)
+  const raw = await importSalesQuotationHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1134,7 +1403,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    salesQuotationItemPanelRef.value?.reload?.()
+    salesQuotationProductPanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -1152,7 +1421,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportSalesQuotation(
+    const exportMeta = await exportSalesQuotationHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1177,7 +1446,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[SalesQuotation] 导出失败', { error })
+    logger.error('[SalesQuotationHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
@@ -1245,21 +1514,23 @@ function handleAdvancedQueryReset() {
   customerName1: '',
   quotationDateStart: '',
   quotationDateEnd: '',
-  validUntilDateStart: '',
-  validUntilDateEnd: '',
+  validFromStart: '',
+  validFromEnd: '',
+  validToStart: '',
+  validToEnd: '',
+  plannedDeliveryTime: undefined as number | undefined,
+  minOrderQuantity: undefined as number | undefined,
   salesGroup: '',
-  salesQuotationType: '',
+  salesQuotationType: undefined as number | undefined,
   pricingProcedure: '',
   pricingConditionCode: '',
   totalQuantity: undefined as number | undefined,
-  totalAmount: undefined as number | undefined,
   discountAmount: undefined as number | undefined,
   currencyCode: '',
   taxCode: '',
   taxRate: undefined as number | undefined,
   taxAmount: undefined as number | undefined,
-  actualAmount: undefined as number | undefined,
-  salesOrderCode: '',
+  hasSalesOrder: undefined as number | undefined,
   quotationStatus: undefined as number | undefined,
   createdAtStart: '',
   createdAtEnd: '',
@@ -1286,6 +1557,117 @@ function handleColumnSettingReset() {
 /** 刷新列表 */
 function handleRefresh() {
   loadData()
+}
+
+/** 重算成本 loading */
+const recalculateLoading = ref(false)
+/** 提交审批 loading */
+const submitApprovalLoading = ref(false)
+/** 客户确认 loading */
+const confirmCustomerLoading = ref(false)
+/** 转销售订单 loading */
+const convertToOrderLoading = ref(false)
+/** 转单弹窗是否打开 */
+const convertModalVisible = ref(false)
+
+/**
+ * BOM 驱动重算当前选中报价成本
+ * @returns {Promise<void>}
+ */
+async function handleRecalculateCost(): Promise<void> {
+  const id = String(selecmedRowKeys.value[0] ?? '')
+  if (!id) {
+    return
+  }
+  Modal.confirm({
+    title: t('logistics.sales.quotation.page.costRecalculateConfirmTitle'),
+    content: t('logistics.sales.quotation.page.costRecalculateConfirmContent'),
+    onOk: async () => {
+      recalculateLoading.value = true
+      try {
+        await recalculateSalesQuotationCost(id)
+        message.success(t('logistics.sales.quotation.page.costRecalculateSuccess'))
+        await loadData()
+        salesQuotationProductPanelRef.value?.reload?.()
+      } finally {
+        recalculateLoading.value = false
+      }
+    },
+  })
+}
+
+/**
+ * 提交当前选中报价审批
+ * @returns {Promise<void>}
+ */
+async function handleSubmitApproval(): Promise<void> {
+  const id = String(selecmedRowKeys.value[0] ?? '')
+  if (!id) {
+    return
+  }
+  submitApprovalLoading.value = true
+  try {
+    await submitSalesQuotationForApproval(id)
+    message.success(t('logistics.sales.quotation.page.submitApprovalSuccess'))
+    await loadData()
+  } finally {
+    submitApprovalLoading.value = false
+  }
+}
+
+/**
+ * 客户确认当前选中报价
+ * @returns {Promise<void>}
+ */
+async function handleConfirmCustomer(): Promise<void> {
+  const id = String(selecmedRowKeys.value[0] ?? '')
+  if (!id) {
+    return
+  }
+  confirmCustomerLoading.value = true
+  try {
+    await confirmSalesQuotation(id)
+    message.success(t('logistics.sales.quotation.page.confirmCustomerSuccess'))
+    await loadData()
+  } finally {
+    confirmCustomerLoading.value = false
+  }
+}
+
+/** 打开转销售订单弹窗 */
+function openConvertToOrderModal(): void {
+  if (selecmedRowKeys.value.length !== 1) {
+    return
+  }
+  convertModalVisible.value = true
+}
+
+/** 关闭转销售订单弹窗 */
+function handleConvertToOrderCancel(): void {
+  convertModalVisible.value = false
+}
+
+/**
+ * 确认转销售订单
+ * @returns {Promise<void>}
+ */
+async function handleConvertToOrderSubmit(): Promise<void> {
+  const id = String(selecmedRowKeys.value[0] ?? '')
+  if (!id) {
+    return
+  }
+  convertToOrderLoading.value = true
+  try {
+    await convertSalesQuotationToOrder({
+      salesQuotationHeaderId: id,
+      numberingRuleCode: '',
+    })
+    message.success(t('logistics.sales.quotation.page.convertToOrderSuccess'))
+    convertModalVisible.value = false
+    await loadData()
+  } finally {
+    convertToOrderLoading.value = false
+  }
 }
 
 /** 表格 change 占位 */

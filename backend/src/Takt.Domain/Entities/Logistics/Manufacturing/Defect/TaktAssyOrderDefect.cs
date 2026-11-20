@@ -4,9 +4,9 @@
 // 文件名称：TaktAssyOrderDefect.cs
 // 创建时间：2026-07-06
 // 创建人：Takt365(Cursor AI)
-// 功能描述：组立工单不良统计实体，按生产类别+工单号汇总 TaktAssyDefect 生实实绩与不良数量
+// 功能描述：组立工单不良统计实体，按生产类别+工单号汇总 TaktAssyDefectHeader 生实实绩与不良数量
 // 计算公式：不良数量 = 累计生实实绩 - 累计无不良数量；不良率(%) = 不良数量 ÷ 累计生实实绩 × 100%；直行率(%) = 累计无不良数量 ÷ 累计生实实绩 × 100%
-// 数据来源：组立不良日报 TaktAssyDefect 保存/删除时由 TaktAssyDefectStatSyncHelper 刷新
+// 数据来源：组立不良日报 TaktAssyDefectHeader 保存/删除时由 TaktAssyDefectStatSyncHelper 刷新
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -63,12 +63,12 @@ public class TaktAssyOrderDefect : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "prod_order_qty", ColumnDescription = "工单数量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = false, DefaultValue = "0")]
     public decimal ProdOrderQty { get; set; } = 0;
     /// <summary>
-    /// 累计生实实绩（汇总 TaktAssyDefect.ProdActualQty）
+    /// 累计生实实绩（汇总 TaktAssyDefectHeader.ProdActualQty）
     /// </summary>
     [SugarColumn(ColumnName = "prod_actual_qty", ColumnDescription = "累计生实实绩", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = false, DefaultValue = "0")]
     public decimal ProdActualQty { get; set; } = 0;
     /// <summary>
-    /// 累计无不良数量（汇总 TaktAssyDefect.GoodQuantity）
+    /// 累计无不良数量（汇总 TaktAssyDefectHeader.GoodQuantity）
     /// </summary>
     [SugarColumn(ColumnName = "good_quantity", ColumnDescription = "累计无不良数量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = false, DefaultValue = "0")]
     public decimal GoodQuantity { get; set; } = 0;

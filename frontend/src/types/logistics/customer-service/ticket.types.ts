@@ -17,26 +17,21 @@ import type {
 
 /**
  * 服务工单实体
- * 对应前端 TaktCustomerServiceTicketDto
+ * 对应前端 TaktCustomerServiceContractTicketDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 CustomerServiceTicket
- * @description 对应后端 TaktCustomerServiceTicketDto
+ * 对应前端 CustomerServiceContractTicket
+ * @description 对应后端 TaktCustomerServiceContractTicketDto
  */
-export interface CustomerServiceTicket extends CompanyDtoBase {
+export interface CustomerServiceContractTicket extends CompanyDtoBase {
   /**
    * CustomerServiceTicketID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  customerServiceTicketId: string;
+  customerServiceContractTicketId: string;
 
   /**
    * 服务工单编码（组合唯一索引）
    */
   serviceTicketCode: string;
-
-  /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId: string;
 
   /**
    * 客户端名称（填充字段）
@@ -86,7 +81,7 @@ export interface CustomerServiceTicket extends CompanyDtoBase {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同名称（填充字段）
@@ -169,12 +164,12 @@ export interface CustomerServiceTicket extends CompanyDtoBase {
   acceptanceResult?: number;
 
   /**
-   * 验收人（选项 TaktEmployees/options；DictValue=Id）
+   * 验收人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   acceptedByEmployeeId?: string;
 
   /**
-   * 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployee.EmployeeName 联动）
+   * 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
    */
   acceptedByEmployeeName?: string;
 
@@ -189,28 +184,28 @@ export interface CustomerServiceTicket extends CompanyDtoBase {
   sortOrder: number;
 
   /**
-   * 关联服务请求 （主表：TaktCustomerServiceRequest）
+   * 关联服务请求 （主表：TaktCustomerServiceContractRequest）
    */
-  customerServiceRequest?: CustomerServiceRequest;
+  customerServiceContractRequest?: CustomerServiceContractRequest;
 
   /**
-   * 关联服务订单 （主表：TaktCustomerServiceOrder）
+   * 关联服务订单 （主表：TaktCustomerServiceContractOrder）
    */
-  customerServiceOrder?: CustomerServiceOrder;
+  customerServiceContractOrder?: CustomerServiceContractOrder;
 
   /**
-   * 关联服务合同 （主表：TaktCustomerServiceContract）
+   * 关联服务合同 （主表：TaktCustomerServiceContractHeader）
    */
-  customerServiceContract?: CustomerServiceContract;
+  customerServiceContractHeader?: CustomerServiceContractHeader;
 
 }
 
 
 /**
- * CustomerServiceTicket 分页查询 DTO
+ * CustomerServiceContractTicket 分页查询 DTO
  * 继承 TaktPagedQuery
  * 对应前端 CustomerServiceTicketQuery
- * @description 对应后端 TaktCustomerServiceTicketQueryDto
+ * @description 对应后端 TaktCustomerServiceContractTicketQueryDto
  */
 export interface CustomerServiceTicketQuery extends TaktPagedQuery {
   /**
@@ -224,7 +219,7 @@ export interface CustomerServiceTicketQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -237,11 +232,6 @@ export interface CustomerServiceTicketQuery extends TaktPagedQuery {
    * 服务工单编码（组合唯一索引）
    */
   serviceTicketCode?: string;
-
-  /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId?: string;
 
   /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
@@ -276,7 +266,7 @@ export interface CustomerServiceTicketQuery extends TaktPagedQuery {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -374,12 +364,12 @@ export interface CustomerServiceTicketQuery extends TaktPagedQuery {
   acceptanceResult?: number;
 
   /**
-   * 验收人（选项 TaktEmployees/options；DictValue=Id）
+   * 验收人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   acceptedByEmployeeId?: string;
 
   /**
-   * 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployee.EmployeeName 联动）
+   * 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
    */
   acceptedByEmployeeName?: string;
 
@@ -422,11 +412,11 @@ export interface CustomerServiceTicketQuery extends TaktPagedQuery {
 
 
 /**
- * 创建CustomerServiceTicket DTO
- * 对应前端 CustomerServiceTicketCreate
- * @description 对应后端 TaktCustomerServiceTicketCreateDto
+ * 创建CustomerServiceContractTicket DTO
+ * 对应前端 CustomerServiceContractTicketCreate
+ * @description 对应后端 TaktCustomerServiceContractTicketCreateDto
  */
-export interface CustomerServiceTicketCreate {
+export interface CustomerServiceContractTicketCreate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -438,7 +428,7 @@ export interface CustomerServiceTicketCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -451,11 +441,6 @@ export interface CustomerServiceTicketCreate {
    * 服务工单编码（组合唯一索引）
    */
   serviceTicketCode: string;
-
-  /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId: string;
 
   /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
@@ -490,7 +475,7 @@ export interface CustomerServiceTicketCreate {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -568,12 +553,12 @@ export interface CustomerServiceTicketCreate {
   acceptanceResult?: number;
 
   /**
-   * 验收人（选项 TaktEmployees/options；DictValue=Id）
+   * 验收人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   acceptedByEmployeeId?: string;
 
   /**
-   * 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployee.EmployeeName 联动）
+   * 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
    */
   acceptedByEmployeeName?: string;
 
@@ -596,30 +581,30 @@ export interface CustomerServiceTicketCreate {
 
 
 /**
- * 更新CustomerServiceTicket DTO
- * 继承 TaktCustomerServiceTicketCreateDto，添加 CustomerServiceTicketId 字段
- * 对应前端 CustomerServiceTicketUpdate
- * @description 对应后端 TaktCustomerServiceTicketUpdateDto
+ * 更新CustomerServiceContractTicket DTO
+ * 继承 TaktCustomerServiceContractTicketCreateDto，添加 CustomerServiceContractTicketId 字段
+ * 对应前端 CustomerServiceContractTicketUpdate
+ * @description 对应后端 TaktCustomerServiceContractTicketUpdateDto
  */
-export interface CustomerServiceTicketUpdate extends CustomerServiceTicketCreate {
+export interface CustomerServiceContractTicketUpdate extends CustomerServiceContractTicketCreate {
   /**
    * CustomerServiceTicketID（标识要更新的实体）
    */
-  customerServiceTicketId: string;
+  customerServiceContractTicketId: string;
 
 }
 
 
 /**
- * CustomerServiceTicket 状态更新 DTO
- * 对应前端 CustomerServiceTicketStatus
- * @description 对应后端 TaktCustomerServiceTicketStatusDto
+ * CustomerServiceContractTicket 状态更新 DTO
+ * 对应前端 CustomerServiceContractTicketStatus
+ * @description 对应后端 TaktCustomerServiceContractTicketStatusDto
  */
-export interface CustomerServiceTicketStatus {
+export interface CustomerServiceContractTicketStatus {
   /**
    * CustomerServiceTicketID
    */
-  customerServiceTicketId: string;
+  customerServiceContractTicketId: string;
 
   /**
    * 工单状态（字典 sys_ticket_status；0=新建，1=已分配，2=处理中，3=待确认，4=已完成，5=已关闭，6=已取消）
@@ -630,7 +615,7 @@ export interface CustomerServiceTicketStatus {
 
 
 /**
- * CustomerServiceTicket 排序更新 DTO
+ * CustomerServiceContractTicket 排序更新 DTO
  * 对应前端 CustomerServiceTicketSort
  * @description 对应后端 TaktCustomerServiceTicketSortDto
  */
@@ -638,7 +623,7 @@ export interface CustomerServiceTicketSort {
   /**
    * CustomerServiceTicketID
    */
-  customerServiceTicketId: string;
+  customerServiceContractTicketId: string;
 
   /**
    * 排序号（回填）（越小越靠前）
@@ -649,9 +634,9 @@ export interface CustomerServiceTicketSort {
 
 
 /**
- * CustomerServiceTicket 导入模板行 DTO
+ * CustomerServiceContractTicket 导入模板行 DTO
  * 对应前端 CustomerServiceTicketTemplate
- * @description 对应后端 TaktCustomerServiceTicketTemplateDto
+ * @description 对应后端 TaktCustomerServiceContractTicketTemplateDto
  */
 export interface CustomerServiceTicketTemplate {
   /**
@@ -665,7 +650,7 @@ export interface CustomerServiceTicketTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -678,11 +663,6 @@ export interface CustomerServiceTicketTemplate {
    * 服务工单编码（组合唯一索引）
    */
   serviceTicketCode?: string;
-
-  /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId?: string;
 
   /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
@@ -717,7 +697,7 @@ export interface CustomerServiceTicketTemplate {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -795,12 +775,12 @@ export interface CustomerServiceTicketTemplate {
   acceptanceResult?: number;
 
   /**
-   * 验收人（选项 TaktEmployees/options；DictValue=Id）
+   * 验收人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   acceptedByEmployeeId?: string;
 
   /**
-   * 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployee.EmployeeName 联动）
+   * 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
    */
   acceptedByEmployeeName?: string;
 
@@ -823,9 +803,9 @@ export interface CustomerServiceTicketTemplate {
 
 
 /**
- * CustomerServiceTicket 导入 DTO（独立实现，不继承 TemplateDto）
+ * CustomerServiceContractTicket 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 CustomerServiceTicketImport
- * @description 对应后端 TaktCustomerServiceTicketImportDto
+ * @description 对应后端 TaktCustomerServiceContractTicketImportDto
  */
 export interface CustomerServiceTicketImport {
   /**
@@ -839,7 +819,7 @@ export interface CustomerServiceTicketImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -852,11 +832,6 @@ export interface CustomerServiceTicketImport {
    * 服务工单编码（组合唯一索引）
    */
   serviceTicketCode?: string;
-
-  /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId?: string;
 
   /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
@@ -891,7 +866,7 @@ export interface CustomerServiceTicketImport {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -969,12 +944,12 @@ export interface CustomerServiceTicketImport {
   acceptanceResult?: number;
 
   /**
-   * 验收人（选项 TaktEmployees/options；DictValue=Id）
+   * 验收人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   acceptedByEmployeeId?: string;
 
   /**
-   * 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployee.EmployeeName 联动）
+   * 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
    */
   acceptedByEmployeeName?: string;
 
@@ -997,15 +972,15 @@ export interface CustomerServiceTicketImport {
 
 
 /**
- * CustomerServiceTicket 导出 DTO（独立实现，不继承响应 Dto）
+ * CustomerServiceContractTicket 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 CustomerServiceTicketExport
- * @description 对应后端 TaktCustomerServiceTicketExportDto
+ * @description 对应后端 TaktCustomerServiceContractTicketExportDto
  */
 export interface CustomerServiceTicketExport {
   /**
    * CustomerServiceTicketID
    */
-  customerServiceTicketId: string;
+  customerServiceContractTicketId: string;
 
   /**
    * 公司代码
@@ -1018,7 +993,7 @@ export interface CustomerServiceTicketExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -1026,11 +1001,6 @@ export interface CustomerServiceTicketExport {
    * 服务工单编码（组合唯一索引）
    */
   serviceTicketCode: string;
-
-  /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId: string;
 
   /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
@@ -1065,7 +1035,7 @@ export interface CustomerServiceTicketExport {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -1143,12 +1113,12 @@ export interface CustomerServiceTicketExport {
   acceptanceResult?: number;
 
   /**
-   * 验收人（选项 TaktEmployees/options；DictValue=Id）
+   * 验收人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   acceptedByEmployeeId?: string;
 
   /**
-   * 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployee.EmployeeName 联动）
+   * 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
    */
   acceptedByEmployeeName?: string;
 

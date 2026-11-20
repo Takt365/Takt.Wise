@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/serial/inbound/components -->
 <!-- 文件名称：InboundForm.vue -->
-<!-- 功能描述：序列号入库主表实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：序列号入库主表实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -51,7 +51,7 @@
                   show-count
                   :maxlength="10"
                   allow-clear
-                  :disabled="!!formData?.serialInboundId"
+                  :disabled="!!formData?.serialInboundHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -87,9 +87,9 @@
               >
                 <TaktSelect
                   v-model:value="formState.warehouseCode"
-                  api-url="TaktWarehouses/options"
+                  api-url="TaktWarehouseHeaders/options"
                   :placeholder="pi.ph('warehouseCode')"
-                  :disabled="!!formData?.serialInboundId"
+                  :disabled="!!formData?.serialInboundHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -100,9 +100,9 @@
               >
                 <TaktSelect
                   v-model:value="formState.locationCode"
-                  api-url="TaktStorageLocations/options"
+                  api-url="TaktWarehouseBinLocations/options"
                   :placeholder="pi.ph('locationCode')"
-                  :disabled="!!formData?.serialInboundId"
+                  :disabled="!!formData?.serialInboundHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -202,13 +202,13 @@
     </a-tabs>
     <!-- 下：子表 items -->
     <TaktEditableTable
-      ref="serialInboundItemTableRef"
-      v-model="childSerialInboundItemRows"
-      :columns="serialInboundItemFormColumns"
-      :title="serialInboundItemPi.self()"
-      :add-button-entity="serialInboundItemPi.self()"
-      id-field="serialInboundItemId"
-      :default-row="createDefaultSerialInboundItemRow"
+      ref="serialInboundLineTableRef"
+      v-model="childSerialInboundLineRows"
+      :columns="serialInboundLineFormColumns"
+      :title="serialInboundLinePi.self()"
+      :add-button-entity="serialInboundLinePi.self()"
+      id-field="serialInboundLineId"
+      :default-row="createDefaultSerialInboundLineRow"
       :disabled="loading"
       :enable-vertical-scroll="false"
       section-border
@@ -220,7 +220,7 @@
           dict-type="sys_yes_no"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="serialInboundItemPi.ph('isObsolete')"
+          :placeholder="serialInboundLinePi.ph('isObsolete')"
           :disabled="loading"
           allow-clear
         />
@@ -231,19 +231,19 @@
 
 <script setup lang="ts">
 /**
- * 序列号入库主表实体维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 序列号入库主表实体维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/serial/inbound/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useSerialInboundI18n } from '../composables/useInboundI18n'
+import { useSerialInboundHeaderI18n } from '../composables/useInboundI18n'
 
 /** 实体字段 i18n */
-const pi = useSerialInboundI18n()
+const pi = useSerialInboundHeaderI18n()
 
-import type { SerialInboundCreate } from '@/types/logistics/serial/inbound.types'
+import type { SerialInboundHeaderCreate } from '@/types/logistics/serial/inbound.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -280,25 +280,25 @@ const formFields = ["tenantCode","companyCode","cultureCode","inboundCode","inbo
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveNextDetailLineNumber } from '@/utils/taktSequence'
-import { useSerialInboundItemI18n } from '../composables/useInboundItemI18n'
+import { useSerialInboundLineI18n } from '../composables/useInboundLineI18n'
 
-const serialInboundItemPi = useSerialInboundItemI18n()
+const serialInboundLinePi = useSerialInboundLineI18n()
 
 /** 弹窗/表格内 TaktSelect 下拉挂载容器（避免 overflow 裁剪与表头列错位） */
 function getSelectPopupContainer(triggerNode?: HTMLElement): HTMLElement {
   return triggerNode?.ownerDocument?.body ?? document.body
 }
 
-const childSerialInboundItemRows = ref<Record<string, unknown>[]>([])
-const serialInboundItemTableRef = ref<{
+const childSerialInboundLineRows = ref<Record<string, unknown>[]>([])
+const serialInboundLineTableRef = ref<{
   getRows: () => Record<string, unknown>[]
   validate: () => Promise<unknown>
   resetRows: () => void
 } | null>(null)
 
 /** 是否已持久化的子表行 */
-function isPersistedSerialInboundItemRow(row: Record<string, unknown>): boolean {
-  const id = row.serialInboundItemId
+function isPersistedSerialInboundLineRow(row: Record<string, unknown>): boolean {
+  const id = row.serialInboundLineId
   if (id == null || id === '') {
     return false
   }
@@ -306,40 +306,40 @@ function isPersistedSerialInboundItemRow(row: Record<string, unknown>): boolean 
 }
 
 /** 分配下一可用子表行号（含作废行，仅据当前表格行递增） */
-function allocateNextSerialInboundItemLineNumber(): number {
-  const rows = serialInboundItemTableRef.value?.getRows?.() ?? childSerialInboundItemRows.value
+function allocateNextSerialInboundLineNumber(): number {
+  const rows = serialInboundLineTableRef.value?.getRows?.() ?? childSerialInboundLineRows.value
   return resolveNextDetailLineNumber(0, rows)
 }
 
-/** 子表 serialInboundItem 可编辑列 */
-const serialInboundItemFormColumns = computed<TaktEditableTableColumn[]>(() => [
+/** 子表 serialInboundLine 可编辑列 */
+const serialInboundLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
     key: 'lineNumber',
-    title: serialInboundItemPi.label('lineNumber'),
+    title: serialInboundLinePi.label('lineNumber'),
     width: 140,
   },
   {
     key: 'inboundSerialCode',
-    title: serialInboundItemPi.label('inboundSerialCode'),
+    title: serialInboundLinePi.label('inboundSerialCode'),
     editor: 'input',
     width: 140,
   },
   {
     key: 'isObsolete',
-    title: serialInboundItemPi.label('isObsolete'),
+    title: serialInboundLinePi.label('isObsolete'),
     width: 140,
   },
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<SerialInboundCreate & { serialInboundId?: string }> | null | undefined) {
-  const rows_serialInboundItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
-  childSerialInboundItemRows.value = rows_serialInboundItem
+function syncChildRowsFromFormData(val: Partial<SerialInboundHeaderCreate & { serialInboundHeaderId?: string }> | null | undefined) {
+  const rows_serialInboundHeaderItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
+  childSerialInboundLineRows.value = rows_serialInboundHeaderItem
 }
 
-function createDefaultSerialInboundItemRow(): Record<string, unknown> {
+function createDefaultSerialInboundLineRow(): Record<string, unknown> {
   return {
-    lineNumber: allocateNextSerialInboundItemLineNumber(),
+    lineNumber: allocateNextSerialInboundLineNumber(),
     inboundSerialCode: '',
     isObsolete: 0,
   }
@@ -347,22 +347,22 @@ function createDefaultSerialInboundItemRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.serialInboundId ?? ''
+  const masterId = props.formData?.serialInboundHeaderId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
-    items: serialInboundItemTableRef.value?.getRows?.() ?? childSerialInboundItemRows.value.map((row) => {
+    items: serialInboundLineTableRef.value?.getRows?.() ?? childSerialInboundLineRows.value.map((row) => {
       const normalized = {
         ...row,
         tenantCode: tenantStore.tenantCode,
         companyCode: tenantStore.companyCode,
         cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-        inboundId: masterId,
+        serialInboundHeaderId: masterId,
       }
-      if (isUpdate && isPersistedSerialInboundItemRow(row)) {
-        normalized.serialInboundItemId = row.serialInboundItemId
+      if (isUpdate && isPersistedSerialInboundLineRow(row)) {
+        normalized.serialInboundLineId = row.serialInboundLineId
       } else {
-        delete normalized.serialInboundItemId
+        delete normalized.serialInboundLineId
       }
       return normalized
     }),
@@ -371,7 +371,7 @@ function buildSubmitPayload() {
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SerialInboundCreate & { serialInboundId?: string }> | null
+  formData?: Partial<SerialInboundHeaderCreate & { serialInboundHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -385,7 +385,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   inboundType: 4
 }
@@ -396,18 +396,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 serialInboundId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 serialInboundHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.serialInboundId) {
+    if (val?.serialInboundHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).items
@@ -432,7 +432,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
   () => {
-    if (!props.formData?.serialInboundId) {
+    if (!props.formData?.serialInboundHeaderId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -499,7 +499,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
 async function validate() {
   await formRef.value?.validate()
-  await serialInboundItemTableRef.value?.validate?.()
+  await serialInboundLineTableRef.value?.validate?.()
   return formState
 }
 
@@ -528,8 +528,8 @@ function getValues(): Record<string, any> {
   }
   if ('sortOrder' in payload) delete payload.sortOrder
 
-  if (props.formData?.serialInboundId) {
-    payload.serialInboundId = props.formData.serialInboundId
+  if (props.formData?.serialInboundHeaderId) {
+    payload.serialInboundHeaderId = props.formData.serialInboundHeaderId
   }
   return payload
 }
@@ -541,9 +541,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.serialInboundId)
-  childSerialInboundItemRows.value = []
-  serialInboundItemTableRef.value?.resetRows?.()
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.serialInboundHeaderId)
+  childSerialInboundLineRows.value = []
+  serialInboundLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

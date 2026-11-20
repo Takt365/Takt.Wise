@@ -20,7 +20,7 @@ export const NEWSCOMMENT_SELF_I18N_KEY = buildEntitySelfI18nKey(NEWSCOMMENT_ENTI
 
 /** 列表业务列（不含主键） */
 export const NEWSCOMMENT_LIST_FIELDS = [
-  'newsId',
+  'newsHeaderId',
   'lineNumber',
   'parentId',
   'userId',
@@ -39,7 +39,7 @@ export const NEWSCOMMENT_LIST_FIELDS = [
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const NEWSCOMMENT_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'newsId',
+  'newsHeaderId',
   'lineNumber',
   'parentId',
   'userId',

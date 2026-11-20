@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/sop-step-media/components -->
 <!-- 文件名称：SopStepMediaForm.vue -->
-<!-- 功能描述：SOP 工步实体子表 sopStepMedia 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：SOP 工步实体子表 sopDocStepMedia 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -28,12 +28,12 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopstepmedia.stepid')"
-                name="stepId"
+                :label="t('entity.sopdocstepmedia.stepid')"
+                name="sopDocStepId"
               >
                 <a-input
-                  v-model:value="formState.stepId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepmedia.stepid') })"
+                  v-model:value="formState.sopDocStepId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepmedia.stepid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -42,24 +42,24 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopstepmedia.mediatype')"
+                :label="t('entity.sopdocstepmedia.mediatype')"
                 name="mediaType"
               >
                 <TaktSelect
                   v-model:value="formState.mediaType"
                   dict-type="logistics_sop_media_type"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopstepmedia.mediatype') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocstepmedia.mediatype') })"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopstepmedia.fileurl')"
+                :label="t('entity.sopdocstepmedia.fileurl')"
                 name="fileUrl"
               >
                 <a-input
                   v-model:value="formState.fileUrl"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepmedia.fileurl') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepmedia.fileurl') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -68,12 +68,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopstepmedia.fileext')"
+                :label="t('entity.sopdocstepmedia.fileext')"
                 name="fileExt"
               >
                 <a-input
                   v-model:value="formState.fileExt"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepmedia.fileext') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepmedia.fileext') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -130,14 +130,14 @@
 
 <script setup lang="ts">
 /**
- * SOP 工步实体子表 sopStepMedia 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * SOP 工步实体子表 sopDocStepMedia 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/sop/sop-step-media/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import type { SopStepMediaCreate } from '@/types/logistics/manufacturing/sop/sopStepMedia.types'
+import type { SopStepMediaCreate } from '@/types/logistics/manufacturing/sop/sopDocStepMedia.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -146,11 +146,11 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["stepId","mediaType","fileUrl","fileExt","extField","remark"]
+const formFields = ["sopDocStepId","mediaType","fileUrl","fileExt","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SopStepMediaCreate & { sopStepMediaId?: string }> | null
+  formData?: Partial<SopStepMediaCreate & { sopDocStepMediaId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
   /** 主表选中行 Id（Create/Update 提交时写入外键） */
@@ -173,18 +173,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sopStepMediaId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sopDocStepMediaId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sopStepMediaId) {
+    if (val?.sopDocStepMediaId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -204,21 +204,21 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  stepId: [
+  sopDocStepId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopstepmedia.stepid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopdocstepmedia.stepid') }),
       trigger: 'blur'
     }
   ],
   mediaType: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopstepmedia.mediatype') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopdocstepmedia.mediatype') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopstepmedia.mediatype') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopdocstepmedia.mediatype') }))
       }
       return Promise.resolve()
     },
@@ -227,7 +227,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   fileUrl: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopstepmedia.fileurl') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopdocstepmedia.fileurl') }),
       trigger: 'blur'
     }
   ],
@@ -239,7 +239,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 sopStepId） */
+/** 映射为 Create/Update DTO（含主表外键 sopDocStepId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('mediaType' in payload) {
@@ -247,7 +247,7 @@ function getValues(): Record<string, any> {
     payload.mediaType = typeof rawmediaType === 'number' ? rawmediaType : Number(rawmediaType)
   }
   if ('sortOrder' in payload) delete payload.sortOrder
-  payload.sopStepId = props.masterId
+  payload.sopDocStepId = props.masterId
   return payload
 }
 

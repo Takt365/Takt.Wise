@@ -48,7 +48,7 @@
       </template>
     </TaktQueryBar>
 
-    <!-- 工具栏：前导0、PCB SECT标识、计算、回填、机种平均、批量回填替代价格、导出；右侧列设置/刷新 -->
+    <!-- 工具栏：前导0、标识、采购、标准、计算、导出；右侧列设置/刷新 -->
     <TaktToolsBar
       update-permission="logistics:manufacturing:bom:material:zeroprice:update"
       export-permission="logistics:manufacturing:bom:material:zeroprice:export"
@@ -156,7 +156,7 @@
           </div>
           <a-row :gutter="16">
             <a-col :span="12">
-              <a-form-item :label="t('entity.bommaterialcostitem.componentcode')">
+              <a-form-item :label="t('entity.bommaterialcostline.componentcode')">
                 <a-input :value="manualMovingForm.componentCode" disabled />
               </a-form-item>
             </a-col>
@@ -243,6 +243,7 @@ import {
   exportBomMaterialZeroPriceData,
   getBomMaterialZeroPriceList,
   backfillBomMaterialZeroPriceMoving,
+  backfillBomMaterialZeroPriceStandard,
   manualUpdateBomMaterialZeroPriceMoving,
   markBomMaterialZeroPricePcbSect,
   stripBomMaterialZeroPriceLeadingZeros,
@@ -256,6 +257,7 @@ import {
   recalculateBomCalculateCost,
   sumBomCalculateCost,
   sumBomCalculateLatestPurchaseCost,
+  sumBomCalculateStandardCost,
 } from '@/api/logistics/manufacturing/bom/calculate.api'
 import type {
   BomMaterialZeroPrice,
@@ -270,15 +272,15 @@ import {
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import {
-  formatBomMaterialCostItemRecalculateDuration,
-  useBomMaterialCostItemRecalculateSignalR,
-} from '@/composables/useBomMaterialCostItemRecalculateSignalr'
-import { RiCalculatorLine, RiCoinLine, RiEditLine, RiEraserLine, RiExportLine, RiFlagLine, RiFundsLine, RiPriceTag3Line, RiRefreshLine, RiShoppingCart2Line } from '@remixicon/vue'
+  formatBomMaterialCostLineRecalculateDuration,
+  useBomMaterialCostLineRecalculateSignalR,
+} from '@/composables/useBomMaterialCostLineRecalculateSignalr'
+import { RiBookmarkLine, RiCalculatorLine, RiCoinLine, RiEditLine, RiEraserLine, RiExportLine, RiFlagLine, RiFundsLine, RiPriceTag3Line, RiRefreshLine, RiShoppingCart2Line } from '@remixicon/vue'
 import {
   buildDefaultCostingMonth,
   costingMonthToDateQuery,
   isCostingPeriodMonthDisabled,
-} from './utils/bomMaterialCostPeriod'
+} from './utils/bomMaterialCostHeaderPeriod'
 import { BOM_ANALYSIS_PREFERRED_MATERIAL_TYPE } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialTypeOptions'
 import { buildBomCostOptionParams } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomCostOptionParams'
 
@@ -346,6 +348,8 @@ const sumPending = ref(false)
 const averagePending = ref(false)
 /** 回填采购价提交中 */
 const purchaseBackfillPending = ref(false)
+/** 回填标准价格提交中 */
+const standardBackfillPending = ref(false)
 /** 批量回填移动价提交中 */
 const movingBackfillBatchPending = ref(false)
 /** 行内回填移动价中的组件编码 */
@@ -365,6 +369,8 @@ const manualMovingForm = reactive({
 })
 /** 最近采购成本提交中 */
 const latestPurchaseCostPending = ref(false)
+/** 标准成本提交中 */
+const standardCostPending = ref(false)
 /** PCB SECT 打标提交中 */
 const pcbSectMarkPending = ref(false)
 /** 去前导 0 */
@@ -407,13 +413,14 @@ function syncHintFontSize(): void {
 /** 核算月展示 */
 const costingMonthLabel = computed(() => queryForm.costingMonth?.trim() || '—')
 
-/** 工具栏：前导0、PCB SECT标识、计算成本、重算成本、回填采购价、最近采购成本、机种平均成本、批量回填替代价格、导出 */
+/** 工具栏：前导0、标识、采购、标准、替代、计算成本、重算成本、采购成本、标准成本、机种成本、导出 */
 const toolbarLeftActions = computed<ToolBarAction[]>(() => [
   {
     key: 'strip-leading-zeros',
     label: t(`${localePrefix}.stripLeadingZeros`),
+    tooltip: t(`${localePrefix}.stripLeadingZerosTooltip`),
     icon: RiEraserLine,
-    buttonClass: 'takt-button-sync',
+    buttonClass: 'takt-button-clean',
     permission: calculateUpdatePermission,
     loading: stripLeadingZeroPending.value,
     onClick: () => handleStripLeadingZeros(),
@@ -421,11 +428,42 @@ const toolbarLeftActions = computed<ToolBarAction[]>(() => [
   {
     key: 'pcb-sect-mark',
     label: t(`${localePrefix}.pcbSectMark`),
+    tooltip: t(`${localePrefix}.pcbSectMarkTooltip`),
     icon: RiFlagLine,
-    buttonClass: 'takt-button-sync',
+    buttonClass: 'takt-button-flagging',
     permission: calculateUpdatePermission,
     loading: pcbSectMarkPending.value,
     onClick: () => handleMarkPcbSect(),
+  },
+  {
+    key: 'purchase-price-backfill',
+    label: t(`${localePrefix}.purchaseConditionHeaderBackfill`),
+    tooltip: t(`${localePrefix}.purchaseConditionHeaderBackfillTooltip`),
+    icon: RiShoppingCart2Line,
+    buttonClass: 'takt-button-payment',
+    permission: calculateUpdatePermission,
+    loading: purchaseBackfillPending.value,
+    onClick: () => handlePurchaseConditionHeaderBackfill(),
+  },
+  {
+    key: 'standard-price-backfill',
+    label: t(`${localePrefix}.standardPriceBackfill`),
+    tooltip: t(`${localePrefix}.standardPriceBackfillTooltip`),
+    icon: RiBookmarkLine,
+    buttonClass: 'takt-button-book',
+    permission: calculateUpdatePermission,
+    loading: standardBackfillPending.value,
+    onClick: () => handleStandardPriceBackfill(),
+  },
+  {
+    key: 'moving-price-backfill-batch',
+    label: t(`${localePrefix}.movingPriceBackfillBatch`),
+    tooltip: t(`${localePrefix}.movingPriceBackfillBatchTooltip`),
+    icon: RiCoinLine,
+    buttonClass: 'takt-button-change',
+    permission: calculateUpdatePermission,
+    loading: movingBackfillBatchPending.value,
+    onClick: () => handleBackfillMovingPriceBatch(),
   },
   {
     key: 'cost-sum',
@@ -446,40 +484,34 @@ const toolbarLeftActions = computed<ToolBarAction[]>(() => [
     onClick: () => handleSumOrRecalculate(true),
   },
   {
-    key: 'purchase-price-backfill',
-    label: t(`${localePrefix}.purchaseConditionBackfill`),
-    icon: RiShoppingCart2Line,
-    buttonClass: 'takt-button-sync',
-    permission: calculateUpdatePermission,
-    loading: purchaseBackfillPending.value,
-    onClick: () => handlePurchaseConditionBackfill(),
-  },
-  {
     key: 'latest-purchase-cost',
     label: t(`${localePrefix}.latestPurchaseCost`),
+    tooltip: t(`${localePrefix}.latestPurchaseCostTooltip`),
     icon: RiFundsLine,
-    buttonClass: 'takt-button-calculate',
+    buttonClass: 'takt-button-data',
     permission: calculateUpdatePermission,
     loading: latestPurchaseCostPending.value,
     onClick: () => handleLatestPurchaseCost(),
   },
   {
+    key: 'standard-cost',
+    label: t(`${localePrefix}.standardCost`),
+    tooltip: t(`${localePrefix}.standardCostTooltip`),
+    icon: RiCalculatorLine,
+    buttonClass: 'takt-button-generate',
+    permission: calculateUpdatePermission,
+    loading: standardCostPending.value,
+    onClick: () => handleStandardCost(),
+  },
+  {
     key: 'cost-average',
     label: t(`${localePrefix}.costAverage`),
+    tooltip: t(`${localePrefix}.costAverageTooltip`),
     icon: RiPriceTag3Line,
-    buttonClass: 'takt-button-sync',
+    buttonClass: 'takt-button-period',
     permission: calculateUpdatePermission,
     loading: averagePending.value,
     onClick: () => handleAverage(),
-  },
-  {
-    key: 'moving-price-backfill-batch',
-    label: t(`${localePrefix}.movingPriceBackfillBatch`),
-    icon: RiCoinLine,
-    buttonClass: 'takt-button-sync',
-    permission: calculateUpdatePermission,
-    loading: movingBackfillBatchPending.value,
-    onClick: () => handleBackfillMovingPriceBatch(),
   },
   {
     key: 'export',
@@ -502,21 +534,21 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.bommaterialcost.modelcode'),
+    title: t('entity.bommaterialcostheader.modelcode'),
     dataIndex: 'modelCode',
     key: 'modelCode',
     width: 120,
     ellipsis: true,
   },
   {
-    title: t('entity.bommaterialcostitem.componentcode'),
+    title: t('entity.bommaterialcostline.componentcode'),
     dataIndex: 'componentCode',
     key: 'componentCode',
     width: 130,
     ellipsis: true,
   },
   {
-    title: t('entity.bommaterialcostitem.componentdescription'),
+    title: t('entity.bommaterialcostline.componentdescription'),
     dataIndex: 'componentDescription',
     key: 'componentDescription',
     width: 160,
@@ -537,7 +569,7 @@ const columns = computed<TableColumnsType>(() => [
     align: 'right',
   },
   {
-    title: t('entity.bommaterialcostitem.movingaverageprice'),
+    title: t('entity.bommaterialcostline.movingaverageprice'),
     dataIndex: 'movingAveragePrice',
     key: 'movingAveragePrice',
     width: 110,
@@ -559,8 +591,8 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t(`${localePrefix}.costingMonth`),
-    dataIndex: 'costingPeriod',
-    key: 'costingPeriod',
+    dataIndex: 'periodCode',
+    key: 'periodCode',
     width: 100,
   },
   CreateActionColumn<BomMaterialZeroPrice>({
@@ -571,7 +603,7 @@ const columns = computed<TableColumnsType>(() => [
         label: t(`${localePrefix}.movingPriceBackfillRow`),
         shape: 'plain',
         icon: RiCoinLine,
-        buttonClass: 'takt-button-sync',
+        buttonClass: 'takt-button-change',
         permission: calculateUpdatePermission,
         visible: (record) => !!record.suggestedComponentCode?.trim(),
         loading: (record) =>
@@ -606,7 +638,7 @@ const columns = computed<TableColumnsType>(() => [
  * @returns key
  */
 function getRowKey(record: BomMaterialZeroPrice): string {
-  return `${record.plantCode}|${record.modelCode}|${record.componentCode}|${record.costingPeriod}`
+  return `${record.plantCode}|${record.modelCode}|${record.componentCode}|${record.periodCode}`
 }
 
 /**
@@ -845,12 +877,12 @@ async function handleAverage(): Promise<void> {
   try {
     const result = await calculateBomCalculateAverage({
       plantCode: plant,
-      costingPeriod: month,
+      periodCode: month,
       modelCode,
     })
     message.success(
       t(`${localePrefix}.costAverageSuccess`, {
-        month: result.costingPeriod,
+        month: result.periodCode,
         scanned: result.scannedRowCount,
         positiveCostRows: result.positiveProductCostRowCount,
         modelUpdated: result.modelCodeUpdatedCount,
@@ -870,14 +902,14 @@ async function handleAverage(): Promise<void> {
 }
 
 /** 回填采购价 */
-async function handlePurchaseConditionBackfill(): Promise<void> {
+async function handlePurchaseConditionHeaderBackfill(): Promise<void> {
   const query = buildCostQuery()
   if (!query) return
   purchaseBackfillPending.value = true
   try {
     const result = await backfillBomCalculatePurchaseCondition(query)
     message.success(
-      t(`${localePrefix}.purchaseConditionBackfillSuccess`, {
+      t(`${localePrefix}.purchaseConditionHeaderBackfillSuccess`, {
         month: result.processedMonth,
         scanned: result.scannedRowCount,
         updated: result.updatedRowCount,
@@ -887,10 +919,54 @@ async function handlePurchaseConditionBackfill(): Promise<void> {
     )
   } catch (error: unknown) {
     const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.purchaseConditionBackfillFailed`))
+    message.error(err?.message || t(`${localePrefix}.purchaseConditionHeaderBackfillFailed`))
   } finally {
     purchaseBackfillPending.value = false
   }
+}
+
+/**
+ * 工具栏：按当前工厂/核算月/机种，把物料评估标准价写入标准价为 0 的展开行
+ * @returns {void}
+ */
+function handleStandardPriceBackfill() {
+  const query = buildQuery({ pageIndex: 1, pageSize: 1 })
+  if (!query) {
+    message.warning(t(`${localePrefix}.selectPlantRequired`))
+    return
+  }
+  Modal.confirm({
+    title: t(`${localePrefix}.standardPriceBackfillConfirmTitle`),
+    content: t(`${localePrefix}.standardPriceBackfillConfirmContent`, {
+      month: queryForm.costingMonth,
+    }),
+    onOk: async () => {
+      standardBackfillPending.value = true
+      try {
+        const result = await backfillBomMaterialZeroPriceStandard({
+          plantCode: query.plantCode,
+          ...(query.modelCodes ? { modelCodes: query.modelCodes } : {}),
+          costingDateStart: query.costingDateStart,
+          costingDateEnd: query.costingDateEnd,
+        })
+        message.success(
+          t(`${localePrefix}.standardPriceBackfillSuccess`, {
+            month: result.processedMonth,
+            scanned: result.scannedRowCount,
+            updated: result.updatedRowCount,
+            skipped: result.skippedNoPriceCount,
+            unchanged: result.unchangedRowCount,
+          }),
+        )
+        await loadData()
+      } catch (error: unknown) {
+        const err = error as { message?: string }
+        message.error(err?.message || t(`${localePrefix}.standardPriceBackfillFailed`))
+      } finally {
+        standardBackfillPending.value = false
+      }
+    },
+  })
 }
 
 /**
@@ -1109,6 +1185,29 @@ async function handleLatestPurchaseCost(): Promise<void> {
   }
 }
 
+/** 计算标准成本 */
+async function handleStandardCost(): Promise<void> {
+  const query = buildCostQuery()
+  if (!query) return
+  standardCostPending.value = true
+  try {
+    const result = await sumBomCalculateStandardCost(query)
+    message.success(
+      t(`${localePrefix}.standardCostSuccess`, {
+        month: result.processedMonth,
+        scanned: result.scannedRowCount,
+        refreshed: result.refreshedGroupCount,
+        skipped: result.skippedGroupCount,
+      }),
+    )
+  } catch (error: unknown) {
+    const err = error as { message?: string }
+    message.error(err?.message || t(`${localePrefix}.standardCostFailed`))
+  } finally {
+    standardCostPending.value = false
+  }
+}
+
 /**
  * PCB SECT 整树 ExtField 打标（pcbSect=X）
  */
@@ -1243,12 +1342,12 @@ async function handleExport() {
 }
 
 /** 后台计算/重算完成 SignalR */
-useBomMaterialCostItemRecalculateSignalR(async (event) => {
+useBomMaterialCostLineRecalculateSignalR(async (event) => {
   if (event.executeStatus === 1) {
     message.success(
       t(`${localePrefix}.costRecalculateCompleted`, {
         month: event.processedMonth,
-        duration: formatBomMaterialCostItemRecalculateDuration(event.executeDuration),
+        duration: formatBomMaterialCostLineRecalculateDuration(event.executeDuration),
         refreshed: event.refreshedGroupCount,
         skipped: event.skippedGroupCount,
       }),

@@ -142,17 +142,17 @@ public class TaktEquipmentOperationRateDto : TaktCompanyDtoBase
     public string? DowntimeReason { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备操作员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备操作员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? EquipmentOperator { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备维护员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备维护员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? EquipmentMaintainer { get; set; } = string.Empty;
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? TeamLeader { get; set; } = string.Empty;
 
@@ -184,7 +184,7 @@ public class TaktEquipmentOperationRateQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -309,17 +309,17 @@ public class TaktEquipmentOperationRateQueryDto : TaktPagedQuery
     public string? DowntimeReason { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备操作员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备操作员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? EquipmentOperator { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备维护员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备维护员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? EquipmentMaintainer { get; set; } = string.Empty;
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? TeamLeader { get; set; } = string.Empty;
 
@@ -369,7 +369,7 @@ public class TaktEquipmentOperationRateCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -487,17 +487,17 @@ public class TaktEquipmentOperationRateCreateDto
     public string? DowntimeReason { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备操作员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备操作员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? EquipmentOperator { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备维护员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备维护员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? EquipmentMaintainer { get; set; } = string.Empty;
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? TeamLeader { get; set; } = string.Empty;
 
@@ -582,7 +582,7 @@ public class TaktEquipmentOperationRateTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -697,17 +697,17 @@ public class TaktEquipmentOperationRateTemplateDto
     public string? DowntimeReason { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备操作员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备操作员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? EquipmentOperator { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备维护员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备维护员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? EquipmentMaintainer { get; set; } = string.Empty;
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? TeamLeader { get; set; } = string.Empty;
 
@@ -744,7 +744,7 @@ public class TaktEquipmentOperationRateImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -859,17 +859,17 @@ public class TaktEquipmentOperationRateImportDto
     public string? DowntimeReason { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备操作员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备操作员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? EquipmentOperator { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备维护员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备维护员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? EquipmentMaintainer { get; set; } = string.Empty;
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? TeamLeader { get; set; } = string.Empty;
 
@@ -1022,17 +1022,17 @@ public class TaktEquipmentOperationRateExportDto
     public string? DowntimeReason { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备操作员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备操作员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? EquipmentOperator { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备维护员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备维护员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? EquipmentMaintainer { get; set; } = string.Empty;
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? TeamLeader { get; set; } = string.Empty;
 

@@ -131,7 +131,7 @@ alwaysApply: true
 
 ### 6. 翻译键（I18nKey / ResourceKey，强制）
 
-后端 `TaktTranslation.I18nKey`、菜单/业务种子中的 `I18nKey`、前端动态 `t('…')` 与后端种子**必须一致**。
+后端 `TaktCultureLine.I18nKey`、菜单/业务种子中的 `I18nKey`、前端动态 `t('…')` 与后端种子**必须一致**。
 
 | 规则 | 说明 |
 |------|------|
@@ -244,7 +244,7 @@ locales/dashboard/workspace/zh-CN.ts
 
 | 归属 | DTO / 服务类型 | 前端 | 后端比较 |
 |------|----------------|------|----------|
-| **字典项**（存在 `DictTypeCode`） | `int`；注释字典码 | `TaktSelect` / `TaktDictTag` + `dict-type` | `TaktDictValueConstants` |
+| **字典项**（存在 `DictHeaderCode`） | `int`；注释字典码 | `TaktSelect` / `TaktDictTag` + `dict-type` | `TaktDictValueConstants` |
 | **引擎/运行时态**（流程实例、任务、流转动作等） | DTO 用 `int`；服务/引擎内可用专用枚举 | 静态 i18n 或约定键 | 枚举或常量比较后 **Adapt/映射为 int 写实体** |
 | **固定操作**（启用/停用、内置等） | `int` 与 `sys_yes_no` / `sys_normal_disable` 对齐 | 开关或字典展示 | `TaktDictValueConstants` |
 | **基础设施**（日志级别、菜单类型等，非实体列） | 服务/DTO 按需；**实体列仍为 int** | 一般不提交 | `Takt.Shared.Enums` 或常量 |
@@ -264,7 +264,7 @@ locales/dashboard/workspace/zh-CN.ts
 | 目录 | 仅允许 | 禁止 |
 |------|--------|------|
 | `Takt.Shared/Constants/` | `string`/`int` 字面量、`TaktDictValueConstants` 字典对齐 `const`、缓存键/ Cookie 名、Attribute 类 | `public enum`、在 static 类内嵌套 enum |
-| `Takt.Shared/Enums/` | `public enum`（引擎/运行时、基础设施强类型、上传类型等） | 与字典 `DictTypeCode` 同语义的平行枚举 |
+| `Takt.Shared/Enums/` | `public enum`（引擎/运行时、基础设施强类型、上传类型等） | 与字典 `DictHeaderCode` 同语义的平行枚举 |
 
 ```text
 ✅ TaktFileConstants.AvatarPathSegment（string）+ Enums.TaktFileUploadType（enum）
@@ -481,7 +481,7 @@ Shell **仅**在以下情况使用，且 **scripts 入口只能是 `node scripts
 
 - **角色（§〇 / §0.1 / §6.0）**：C# + Ant Design Vue **20 年+**；UI **全组件**优先 `a-*` → 基于 `a-*` 的 `Takt*`；简单优先，禁止平行 UI / 屎山旁路
 - 生成或修改代码时遵守本节及上文命名、注释、提交规范
-- **空行**：强制执行 `03-format-blank-lines.mdc`，参照 `TaktUser.cs`、`TaktCultureSeedData.cs` 等正常密度
+- **空行**：强制执行 `03-format-blank-lines.mdc`，参照 `TaktUser.cs`、`TaktCultureHeaderSeedData.cs` 等正常密度
 - **翻译键**：遵守 §1.6（动态键：小写点号、中间目录可多级；**静态 `locales/**`：`export default` 根键必须为 `page`**）；种子与前端 `t()` / 菜单 `I18nKey` 对齐
 - **权限码**：遵守 §1.7（`领域:目录[:子目录…]:实体:操作`，段数随菜单深度、末段为操作、冒号分隔、小写、无下划线）
 - **全新写法**：遵守 §1.9（禁止种子/菜单结构兼容迁移、`SoftDeleteObsolete*`、双入口留桩）

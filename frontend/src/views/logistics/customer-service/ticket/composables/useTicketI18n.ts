@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/customer-service/ticket/composables
 // 文件名称：useTicketI18n.ts
-// 功能描述：服务工单实体字段清单 + useCustomerServiceTicketI18n（字段名映射一次，文案由 entity.customerserviceticket.* 种子动态解析）
+// 功能描述：服务工单实体字段清单 + useCustomerServiceTicketI18n（字段名映射一次，文案由 entity.customerservicecontractticket.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -12,23 +12,22 @@ import type { CustomerServiceTicketQuery } from '@/types/logistics/customer-serv
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktCustomerServiceTicketI18nSeedData 一致的实体 slug */
-export const CUSTOMERSERVICETICKET_ENTITY_SLUG = 'customerserviceticket'
+/** 与 TaktCustomerServiceContractTicketI18nSeedData 一致的实体 slug */
+export const CUSTOMERSERVICETICKET_ENTITY_SLUG = 'customerservicecontractticket'
 
-/** entity.customerserviceticket._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.customerservicecontractticket._self 静态属性（导入组件 entity-i18n-key 等） */
 export const CUSTOMERSERVICETICKET_SELF_I18N_KEY = buildEntitySelfI18nKey(CUSTOMERSERVICETICKET_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
 export const CUSTOMERSERVICETICKET_LIST_FIELDS = [
   'serviceTicketCode',
-  'clientId',
   'clientCode',
   'clientName1',
   'serviceRequestId',
   'serviceRequestCode',
   'serviceOrderId',
   'serviceOrderCode',
-  'serviceContractId',
+  'customerServiceContractHeaderId',
   'serviceContractCode',
   'ticketType',
   'priority',
@@ -56,14 +55,13 @@ export const CUSTOMERSERVICETICKET_PLACEHOLDER = {
   cultureCode: 'optional',
   plantCode: 'optional',
   serviceTicketCode: 'required',
-  clientId: 'required',
   clientCode: 'optional',
   clientName1: 'optional',
   serviceRequestId: 'optional',
   serviceRequestCode: 'optional',
   serviceOrderId: 'optional',
   serviceOrderCode: 'optional',
-  serviceContractId: 'optional',
+  customerServiceContractHeaderId: 'required',
   serviceContractCode: 'optional',
   ticketType: 'select',
   priority: 'select',
@@ -93,14 +91,13 @@ export type CustomerServiceTicketField = keyof typeof CUSTOMERSERVICETICKET_PLAC
 export const CUSTOMERSERVICETICKET_QUERY_STRING_FIELDS = [
   'cultureCode',
   'serviceTicketCode',
-  'clientId',
   'clientCode',
   'clientName1',
   'serviceRequestId',
   'serviceRequestCode',
   'serviceOrderId',
   'serviceOrderCode',
-  'serviceContractId',
+  'customerServiceContractHeaderId',
   'serviceContractCode',
   'ticketSubject',
   'faultDescription',

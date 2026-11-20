@@ -16,7 +16,7 @@ namespace Takt.Application.Dtos.Logistics.Manufacturing.Bom;
 
 /// <summary>
 /// BOM 成本查询栏选项查询（五页共用：工厂 + 期间；物料类型/机种/关键字按接口选用）
-/// <para>头表 takt_logistics_manufacturing_bom_material_cost（IsDeleted=0）。物料接口读明细表组件。</para>
+/// <para>头表 takt_logistics_manufacturing_bom_material_cost_header（IsDeleted=0）。物料接口读明细表组件。</para>
 /// </summary>
 public class TaktBomCostOptionDto
 {

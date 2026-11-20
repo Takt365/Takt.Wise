@@ -4,12 +4,13 @@
 // 文件名称：TaktMailHelper.cs
 // 创建时间：2025-01-22
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt邮件帮助类，使用 MailKit 发送邮件
+// 功能描述：邮件帮助类，使用 MailKit 发送邮件
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;

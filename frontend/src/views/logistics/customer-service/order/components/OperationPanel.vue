@@ -72,7 +72,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -158,7 +158,7 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -224,7 +224,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -329,14 +329,14 @@ const columns = computed<TableColumnsType>(() => [
       String(getApsOperationField(record, 'lineNumber') ?? ''),
   },
   {
-    title: pi.label('routingItemId'),
-    dataIndex: 'routingItemId',
-    key: 'routingItemId',
+    title: pi.label('routingLineId'),
+    dataIndex: 'routingLineId',
+    key: 'routingLineId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: ApsOperation }) =>
-      String(getApsOperationField(record, 'routingItemId') ?? ''),
+      String(getApsOperationField(record, 'routingLineId') ?? ''),
   },
   {
     title: pi.label('processCode'),
@@ -369,14 +369,14 @@ const columns = computed<TableColumnsType>(() => [
       String(getApsOperationField(record, 'workCenterCode') ?? ''),
   },
   {
-    title: pi.label('workCenterResourceId'),
-    dataIndex: 'workCenterResourceId',
-    key: 'workCenterResourceId',
+    title: pi.label('workCenterLineId'),
+    dataIndex: 'workCenterLineId',
+    key: 'workCenterLineId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: ApsOperation }) =>
-      String(getApsOperationField(record, 'workCenterResourceId') ?? ''),
+      String(getApsOperationField(record, 'workCenterLineId') ?? ''),
   },
   {
     title: pi.label('plannedStartTime'),
@@ -571,7 +571,7 @@ function onClickRow(record: ApsOperation) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -637,7 +637,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterApsOrderId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

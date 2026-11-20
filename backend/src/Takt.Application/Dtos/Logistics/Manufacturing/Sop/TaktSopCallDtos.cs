@@ -48,10 +48,10 @@ public class TaktSopCallDto : TaktCompanyDtoBase
     public string? WorkstationName { get; set; }
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ExecId { get; set; }
+    public long? SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 执行追溯 名称（填充字段）
@@ -64,7 +64,7 @@ public class TaktSopCallDto : TaktCompanyDtoBase
     public int CallType { get; set; } = 0;
 
     /// <summary>
-    /// 呼叫人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 呼叫人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long CallerId { get; set; }
@@ -80,7 +80,7 @@ public class TaktSopCallDto : TaktCompanyDtoBase
     public DateTime CalledAt { get; set; }
 
     /// <summary>
-    /// 响应人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 响应人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? RespondedBy { get; set; }
@@ -129,7 +129,7 @@ public class TaktSopCallQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -145,10 +145,10 @@ public class TaktSopCallQueryDto : TaktPagedQuery
     public long? WorkstationId { get; set; }
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ExecId { get; set; }
+    public long? SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质）
@@ -156,7 +156,7 @@ public class TaktSopCallQueryDto : TaktPagedQuery
     public int? CallType { get; set; }
 
     /// <summary>
-    /// 呼叫人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 呼叫人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? CallerId { get; set; }
@@ -172,7 +172,7 @@ public class TaktSopCallQueryDto : TaktPagedQuery
     public DateTime? CalledAtEnd { get; set; }
 
     /// <summary>
-    /// 响应人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 响应人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? RespondedBy { get; set; }
@@ -238,7 +238,7 @@ public class TaktSopCallCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -255,10 +255,10 @@ public class TaktSopCallCreateDto
     public long WorkstationId { get; set; }
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ExecId { get; set; }
+    public long? SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质）
@@ -266,7 +266,7 @@ public class TaktSopCallCreateDto
     public int CallType { get; set; } = 0;
 
     /// <summary>
-    /// 呼叫人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 呼叫人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long CallerId { get; set; }
@@ -277,7 +277,7 @@ public class TaktSopCallCreateDto
     public DateTime CalledAt { get; set; }
 
     /// <summary>
-    /// 响应人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 响应人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? RespondedBy { get; set; }
@@ -373,7 +373,7 @@ public class TaktSopCallTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -389,10 +389,10 @@ public class TaktSopCallTemplateDto
     public long? WorkstationId { get; set; }
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ExecId { get; set; }
+    public long? SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质）
@@ -400,7 +400,7 @@ public class TaktSopCallTemplateDto
     public int? CallType { get; set; }
 
     /// <summary>
-    /// 呼叫人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 呼叫人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? CallerId { get; set; }
@@ -411,7 +411,7 @@ public class TaktSopCallTemplateDto
     public DateTime? CalledAt { get; set; }
 
     /// <summary>
-    /// 响应人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 响应人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? RespondedBy { get; set; }
@@ -459,7 +459,7 @@ public class TaktSopCallImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -475,10 +475,10 @@ public class TaktSopCallImportDto
     public long? WorkstationId { get; set; }
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ExecId { get; set; }
+    public long? SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质）
@@ -486,7 +486,7 @@ public class TaktSopCallImportDto
     public int? CallType { get; set; }
 
     /// <summary>
-    /// 呼叫人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 呼叫人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? CallerId { get; set; }
@@ -497,7 +497,7 @@ public class TaktSopCallImportDto
     public DateTime? CalledAt { get; set; }
 
     /// <summary>
-    /// 响应人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 响应人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? RespondedBy { get; set; }
@@ -562,10 +562,10 @@ public class TaktSopCallExportDto
     public long WorkstationId { get; set; }
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ExecId { get; set; }
+    public long? SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质）
@@ -573,7 +573,7 @@ public class TaktSopCallExportDto
     public int CallType { get; set; } = 0;
 
     /// <summary>
-    /// 呼叫人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 呼叫人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long CallerId { get; set; }
@@ -584,7 +584,7 @@ public class TaktSopCallExportDto
     public DateTime CalledAt { get; set; }
 
     /// <summary>
-    /// 响应人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 响应人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? RespondedBy { get; set; }

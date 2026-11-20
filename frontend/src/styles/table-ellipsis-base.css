@@ -19,8 +19,8 @@
 .takt-tree-right-table .ant-table-tbody .ant-table-cell-ellipsis:not(.takt-action-column),
 .takt-tree-left-table .ant-table-tbody .ant-table-cell-ellipsis:not(.takt-action-column),
 .takt-editable-table .ant-table-tbody .ant-table-cell-ellipsis:not(.takt-action-column),
-.takt-master-detail-table-lr .ant-table-tbody .ant-table-cell-ellipsis:not(.takt-action-column),
-.takt-master-detail-table-tb .ant-table-tbody .ant-table-cell-ellipsis:not(.takt-action-column) {
+.takt-header-line-table-lr .ant-table-tbody .ant-table-cell-ellipsis:not(.takt-action-column),
+.takt-header-line-table-tb .ant-table-tbody .ant-table-cell-ellipsis:not(.takt-action-column) {
   overflow: hidden !important;
   white-space: nowrap !important;
   text-overflow: ellipsis !important;
@@ -34,8 +34,8 @@
 .takt-tree-right-table .ant-table-thead .ant-table-cell,
 .takt-tree-left-table .ant-table-thead .ant-table-cell,
 .takt-editable-table .ant-table-thead .ant-table-cell,
-.takt-master-detail-table-lr .ant-table-thead .ant-table-cell,
-.takt-master-detail-table-tb .ant-table-thead .ant-table-cell {
+.takt-header-line-table-lr .ant-table-thead .ant-table-cell,
+.takt-header-line-table-tb .ant-table-thead .ant-table-cell {
   overflow: visible;
 }
 

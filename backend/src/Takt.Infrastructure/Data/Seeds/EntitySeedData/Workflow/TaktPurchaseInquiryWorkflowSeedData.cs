@@ -1,10 +1,10 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.EntitySeedData.Workflow
-// 文件名称：TaktPurchaseInquiryWorkflowSeedData.cs
+// 文件名称：TaktPurchaseInquiryHeaderWorkflowSeedData.cs
 // 创建时间：2026-06-24
 // 创建人：Takt365(Cursor AI)
-// 功能描述：采购询价工作流种子（purchase_inquiry_form、PurchaseInquiry 方案，关联 takt_logistics_procurement_purchase_inquiry）
+// 功能描述：采购询价工作流种子（purchase_inquiry_form、PurchaseInquiryHeader 方案，关联 takt_logistics_procurement_purchase_inquiry_header）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -28,10 +28,10 @@ namespace Takt.Infrastructure.Data.Seeds.EntitySeedData.Workflow;
 /// <summary>
 /// 采购询价工作流种子
 /// </summary>
-public class TaktPurchaseInquiryWorkflowSeedData : ITaktSeedDataCoordinator
+public class TaktPurchaseInquiryHeaderWorkflowSeedData : ITaktSeedDataCoordinator
 {
     private const string FormCode = "purchase_inquiry_form";
-    private const string ProcessKey = "PurchaseInquiry";
+    private const string ProcessKey = "PurchaseInquiryHeader";
     private const string NodeStart = "purchase_inquiry_start";
     private const string NodeApprove = "purchase_inquiry_approve";
     private static readonly JsonSerializerSettings JsonSettings = new()
@@ -195,7 +195,7 @@ public class TaktPurchaseInquiryWorkflowSeedData : ITaktSeedDataCoordinator
                 FormVersion = "v1.0.0",
                 IsDatasource = 1,
                 RelatedDataBaseName = tenantCode,
-                RelatedTableName = "takt_logistics_procurement_purchase_inquiry",
+                RelatedTableName = "takt_logistics_procurement_purchase_inquiry_header",
                 RelatedFormField = relatedField,
                 SortOrder = 14,
                 FormStatus = 1,
@@ -208,7 +208,7 @@ public class TaktPurchaseInquiryWorkflowSeedData : ITaktSeedDataCoordinator
         form.FormName = "采购询价审批表";
         form.FormConfig = formConfig;
         form.RelatedDataBaseName = tenantCode;
-        form.RelatedTableName = "takt_logistics_procurement_purchase_inquiry";
+        form.RelatedTableName = "takt_logistics_procurement_purchase_inquiry_header";
         form.RelatedFormField = relatedField;
         form.IsDatasource = 1;
         form.FormStatus = 1;

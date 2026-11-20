@@ -132,7 +132,7 @@ const tableWrapRef = ref<HTMLElement | null>(null)
 
 /** 列 */
 const columns = computed<TableColumnsType>(() => [
-  { title: t(`${props.localePrefix}.columns.period`), dataIndex: 'costingPeriod', key: 'costingPeriod', width: 110, ellipsis: true },
+  { title: t(`${props.localePrefix}.columns.period`), dataIndex: 'periodCode', key: 'periodCode', width: 110, ellipsis: true },
   { title: t(`${props.localePrefix}.columns.model`), dataIndex: 'modelCode', key: 'modelCode', width: 140, ellipsis: true },
   { title: t(`${props.localePrefix}.columns.component`), dataIndex: 'componentCode', key: 'componentCode', width: 160, ellipsis: true },
   { title: t(`${props.localePrefix}.columns.description`), dataIndex: 'componentDescription', key: 'componentDescription', width: 220, ellipsis: true },
@@ -182,8 +182,8 @@ function formatCost(value: number | null | undefined): string {
  */
 function buildQuery(): BomMaterialUsageQuery | undefined {
   const plant = props.plantCode?.trim()
-  const costingPeriod = props.costingMonth?.trim()
-  if (!plant || !costingPeriod) {
+  const periodCode = props.costingMonth?.trim()
+  if (!plant || !periodCode) {
     return undefined
   }
   const component = props.componentCode?.trim()
@@ -192,7 +192,7 @@ function buildQuery(): BomMaterialUsageQuery | undefined {
     plantCode: plant,
     componentCode: component || undefined,
     modelCode: model || undefined,
-    costingPeriod,
+    periodCode,
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
   }

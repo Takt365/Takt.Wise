@@ -22,16 +22,16 @@ namespace Takt.Domain.Entities.HumanResource.Organization;
 [SugarTable("takt_human_resource_organization_employee_post", "员工-岗位关联表")]
 [SugarIndex("ix_employee_post_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_employee_post_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_employee_post_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeId), OrderByType.Asc, nameof(PostId), OrderByType.Asc, true)]
-[SugarIndex("ix_employee_post_employee", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeId), OrderByType.Asc, false)]
+[SugarIndex("ix_employee_post_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeHeaderId), OrderByType.Asc, nameof(PostId), OrderByType.Asc, true)]
+[SugarIndex("ix_employee_post_employee", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeHeaderId), OrderByType.Asc, false)]
 [SugarIndex("ix_employee_post_post", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PostId), OrderByType.Asc, false)]
 public class TaktEmployeePost : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 员工（选项 TaktEmployees/options；DictValue=Id）
+    /// 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "employee_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
-    public long EmployeeId { get; set; }
+    [SugarColumn(ColumnName = "employee_header_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
+    public long EmployeeHeaderId { get; set; }
     /// <summary>
     /// 岗位（选项 TaktPosts/options；DictValue=Id）
     /// </summary>
@@ -45,8 +45,8 @@ public class TaktEmployeePost : TaktCompanyEntityBase
     /// <summary>
     /// 员工（多对一）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(EmployeeId))]
-    public TaktEmployee? Employee { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(EmployeeHeaderId))]
+    public TaktEmployeeHeader? EmployeeHeader { get; set; }
 
     /// <summary>
     /// 岗位（多对一）

@@ -162,10 +162,10 @@
         :scroll="{ y: tableScrollY }"
       >
         <template #bodyCell="{ column, record, text }">
-          <template v-if="dictTypeOf(column.key)">
+          <template v-if="dictHeaderOf(column.key)">
             <TaktDictTag
               :value="(record as DefectOrderStatRow)[column.key as keyof DefectOrderStatRow] as string | number"
-              :dict-type="dictTypeOf(column.key)"
+              :dict-type="dictHeaderOf(column.key)"
             />
           </template>
           <template v-else-if="dateKeys.has(String(column.key))">
@@ -327,10 +327,10 @@ import { useEntityFieldI18n } from '@/composables/useEntityFieldI18n'
 import { useTaktTableViewportScrollY } from '@/composables/useTaktTableViewportScrollY'
 import { ASSYBATCHDEFECT_LIST_FIELDS } from '@/views/logistics/manufacturing/defect/assy-batch-defect/composables/useAssyBatchDefectI18n'
 import { ASSYORDERDEFECT_LIST_FIELDS } from '@/views/logistics/manufacturing/defect/assy-order-defect/composables/useAssyOrderDefectI18n'
-import { PCBAINSPECTION_LIST_FIELDS } from '@/views/logistics/manufacturing/defect/pcba-inspection/composables/usePcbaInspectionI18n'
-import { PCBAINSPECTIONDETAIL_LIST_FIELDS } from '@/views/logistics/manufacturing/defect/pcba-inspection/composables/usePcbaInspectionDetailI18n'
-import { PCBAREPAIR_LIST_FIELDS } from '@/views/logistics/manufacturing/defect/pcba-repair/composables/usePcbaRepairI18n'
-import { PCBAREPAIRDETAIL_LIST_FIELDS } from '@/views/logistics/manufacturing/defect/pcba-repair/composables/usePcbaRepairDetailI18n'
+import { PCBAINSPECTION_LIST_FIELDS } from '@/views/logistics/manufacturing/defect/pcba-inspection/composables/usePcbaInspectionHeaderI18n'
+import { PCBAINSPECTIONDETAIL_LIST_FIELDS } from '@/views/logistics/manufacturing/defect/pcba-inspection/composables/usePcbaInspectionLineI18n'
+import { PCBAREPAIR_LIST_FIELDS } from '@/views/logistics/manufacturing/defect/pcba-repair/composables/usePcbaRepairHeaderI18n'
+import { PCBAREPAIRDETAIL_LIST_FIELDS } from '@/views/logistics/manufacturing/defect/pcba-repair/composables/usePcbaRepairLineI18n'
 
 const { t } = useI18n()
 /** 期间最多 12 个月 */
@@ -349,7 +349,7 @@ const statTabs = [
   { key: 'assy-order', label: 'assyOrder' },
   { key: 'assy-batch', label: 'assyBatch' },
   { key: 'smt-inspection', label: 'smtInspection' },
-  { key: 'pcba-repair', label: 'pcbaRepair' },
+  { key: 'pcba-repair', label: 'pcbaRepairHeader' },
 ] as const
 /** 当前页签 */
 const statTab = ref<string>(statTabs[0].key)
@@ -441,14 +441,14 @@ const dictTypes: Record<string, string> = {
   defectNature: 'logistics_manufacturing_defect_nature',
 }
 /** 主键和外键不进统计表 */
-const hiddenStatFields = new Set(['pcbaInspectionId', 'pcbaRepairId', 'isObsolete'])
+const hiddenStatFields = new Set(['pcbaInspectionHeaderId', 'pcbaRepairHeaderId', 'isObsolete'])
 
 /**
  * 字典类型
  * @param {unknown} key 列键
  * @returns {string} 字典类型，没有时为空串
  */
-function dictTypeOf(key: unknown): string {
+function dictHeaderOf(key: unknown): string {
   return dictTypes[String(key)] ?? ''
 }
 

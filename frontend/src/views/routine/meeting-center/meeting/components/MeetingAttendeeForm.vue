@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/routine/meeting-center/meeting/components -->
 <!-- 文件名称：MeetingAttendeeForm.vue -->
-<!-- 功能描述：会议中心主实体 支持内部/外部/视频/混合会议排期、议程及参与人管理子表 meetingAttendee 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：会议中心主实体 支持内部/外部/视频/混合会议排期、议程及参与人管理子表 meetingAttendee 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
 /**
- * 会议中心主实体 支持内部/外部/视频/混合会议排期、议程及参与人管理子表 meetingAttendee 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 会议中心主实体 支持内部/外部/视频/混合会议排期、议程及参与人管理子表 meetingAttendee 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/routine/meeting-center/meeting/components
  */
 import { useI18n } from 'vue-i18n'
@@ -117,7 +117,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 meetingId） */
+/** 映射为 Create/Update DTO（含主表外键 meetingHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('sortOrder' in payload) delete payload.sortOrder
@@ -125,7 +125,7 @@ function getValues(): Record<string, any> {
   if (props.formData?.meetingAttendeeId) {
     payload.meetingAttendeeId = props.formData.meetingAttendeeId
   }
-  payload.meetingId = props.masterId
+  payload.meetingHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {

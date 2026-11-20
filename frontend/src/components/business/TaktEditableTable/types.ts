@@ -2,7 +2,7 @@
 // 项目名称：节拍智控 · TaktWise (TDF)
 // 命名空间：@/components/business/TaktEditableTable
 // 文件名称：types.ts
-// 功能描述：TaktEditableTable 列配置与行 key 工具（主子表表单内嵌可编辑子表）
+// 功能描述：EditableTable 列配置与行 key 工具（主子表表单内嵌可编辑子表）
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================

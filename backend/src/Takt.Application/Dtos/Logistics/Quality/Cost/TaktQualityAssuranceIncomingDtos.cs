@@ -36,10 +36,10 @@ public class TaktQualityAssuranceIncomingDto : TaktCompanyDtoBase
     public long QualityAssuranceIncomingId { get; set; }
 
     /// <summary>
-    /// 品质业务主表 ID（选项 TaktQualityAssurances/options；DictValue=Id）
+    /// 品质业务主表 ID（选项 TaktQualityAssuranceHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long QualityAssuranceId { get; set; }
+    public long QualityAssuranceHeaderId { get; set; }
 
     /// <summary>
     /// 品质业务主表 名称（填充字段）
@@ -93,9 +93,9 @@ public class TaktQualityAssuranceIncomingDto : TaktCompanyDtoBase
 
     /// <summary>
     /// 品质业务主表(导航属性)
-    /// （主表：TaktQualityAssurance）
+    /// （主表：TaktQualityAssuranceHeader）
     /// </summary>
-    public TaktQualityAssuranceDto? Operation { get; set; }
+    public TaktQualityAssuranceHeaderDto? Operation { get; set; }
 
 }
 
@@ -120,7 +120,7 @@ public class TaktQualityAssuranceIncomingQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -130,10 +130,10 @@ public class TaktQualityAssuranceIncomingQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 品质业务主表 ID（选项 TaktQualityAssurances/options；DictValue=Id）
+    /// 品质业务主表 ID（选项 TaktQualityAssuranceHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? QualityAssuranceId { get; set; }
+    public long? QualityAssuranceHeaderId { get; set; }
 
     /// <summary>
     /// 品质业务编码（冗余字段,便于查询）
@@ -221,7 +221,7 @@ public class TaktQualityAssuranceIncomingCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -231,10 +231,10 @@ public class TaktQualityAssuranceIncomingCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 品质业务主表 ID（选项 TaktQualityAssurances/options；DictValue=Id）
+    /// 品质业务主表 ID（选项 TaktQualityAssuranceHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long QualityAssuranceId { get; set; }
+    public long QualityAssuranceHeaderId { get; set; }
 
     /// <summary>
     /// 品质业务编码（冗余字段,便于查询）
@@ -356,7 +356,7 @@ public class TaktQualityAssuranceIncomingTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -366,10 +366,10 @@ public class TaktQualityAssuranceIncomingTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 品质业务主表 ID（选项 TaktQualityAssurances/options；DictValue=Id）
+    /// 品质业务主表 ID（选项 TaktQualityAssuranceHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? QualityAssuranceId { get; set; }
+    public long? QualityAssuranceHeaderId { get; set; }
 
     /// <summary>
     /// 品质业务编码（冗余字段,便于查询）
@@ -444,7 +444,7 @@ public class TaktQualityAssuranceIncomingImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -454,10 +454,10 @@ public class TaktQualityAssuranceIncomingImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 品质业务主表 ID（选项 TaktQualityAssurances/options；DictValue=Id）
+    /// 品质业务主表 ID（选项 TaktQualityAssuranceHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? QualityAssuranceId { get; set; }
+    public long? QualityAssuranceHeaderId { get; set; }
 
     /// <summary>
     /// 品质业务编码（冗余字段,便于查询）
@@ -543,15 +543,15 @@ public class TaktQualityAssuranceIncomingExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 品质业务主表 ID（选项 TaktQualityAssurances/options；DictValue=Id）
+    /// 品质业务主表 ID（选项 TaktQualityAssuranceHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long QualityAssuranceId { get; set; }
+    public long QualityAssuranceHeaderId { get; set; }
 
     /// <summary>
     /// 品质业务编码（冗余字段,便于查询）

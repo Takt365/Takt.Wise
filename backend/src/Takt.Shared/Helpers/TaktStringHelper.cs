@@ -4,7 +4,7 @@
 // 文件名称：TaktStringHelper.cs
 // 创建时间：2025-01-22
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt字符串帮助类，提供通用的字符串处理操作
+// 功能描述：字符串帮助类，提供通用的字符串处理操作
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

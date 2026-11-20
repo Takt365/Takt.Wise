@@ -217,7 +217,7 @@
               {{ companyDisplay }}
             </a-descriptions-item>
             <a-descriptions-item :label="t('identity.profile.page.field.defaultCulture')">
-              {{ cultureDisplay }}
+              {{ cultureHeaderDisplay }}
             </a-descriptions-item>
             <a-descriptions-item :label="t('identity.profile.page.field.roles')">
               {{ rolesText }}
@@ -225,7 +225,7 @@
             <a-descriptions-item :label="t('identity.profile.page.field.employeeName')">
               {{ userInfo?.employeeName?.trim() || '—' }}
             </a-descriptions-item>
-            <a-descriptions-item :label="t('entity.employee.gender')">
+            <a-descriptions-item :label="t('entity.employeeheader.gender')">
               <TaktDictTag
                 v-if="userInfo?.gender != null"
                 dict-type="sys_user_gender"
@@ -344,7 +344,7 @@ const profileFormRef = ref<{
 
 /** 是否已绑定员工（头像落库依赖员工 Avatar） */
 const hasEmployeeBinding = computed(() => {
-  const id = userInfo.value?.employeeId
+  const id = userInfo.value?.employeeHeaderId
   if (id == null || id === '') {
     return false
   }
@@ -455,9 +455,9 @@ const companyDisplay = computed(() =>
   formatNamedCode(userInfo.value?.companyName, userInfo.value?.companyCode),
 )
 
-/** 默认语言：TaktCulture.NativeName + CultureCode */
-const cultureDisplay = computed(() =>
-  formatNamedCode(userInfo.value?.cultureName, userInfo.value?.defaultCulture),
+/** 默认语言：TaktCultureHeader.NativeName + CultureCode */
+const cultureHeaderDisplay = computed(() =>
+  formatNamedCode(userInfo.value?.cultureHeaderName, userInfo.value?.defaultCulture),
 )
 
 /** 角色列表文案（优先 RoleName） */

@@ -70,7 +70,7 @@ export interface ProductionOrder extends CompanyDtoBase {
   priority?: number;
 
   /**
-   * 工作中心（选项 TaktWorkCenters/options，存 WorkCenterCode，ExtValue=PlantCode 过滤）
+   * 工作中心（选项 TaktWorkCenterHeaders/options，存 WorkCenterCode，ExtValue=PlantCode 过滤）
    */
   workCenter?: string;
 
@@ -112,6 +112,8 @@ export interface ProductionOrder extends CompanyDtoBase {
   /**
    * 状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）
    */
+  plannedProductionTime?: number;
+  minOrderQuantity?: number;
   orderStatus?: number;
 
   /**
@@ -193,7 +195,7 @@ export interface ProductionOrderExport {
   priority: number;
 
   /**
-   * 工作中心（选项 TaktWorkCenters/options，存 WorkCenterCode，ExtValue=PlantCode 过滤）
+   * 工作中心（选项 TaktWorkCenterHeaders/options，存 WorkCenterCode，ExtValue=PlantCode 过滤）
    */
   workCenter?: string;
 

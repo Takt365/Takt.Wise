@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/sop-step-media -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：SOP 工步实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：SOP 工步实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -53,7 +53,7 @@
     />
 
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -63,7 +63,7 @@
       :master-loading="loading"
       :master-row-key="getSopStepId"
       :master-row-selection="rowSelection"
-      master-id-column-key="sopStepId"
+      master-id-column-key="sopDocStepId"
       :master-visible-column-keys="visibleColumnKeys"
       :master-total="total"
       master-entity-scope="company"
@@ -87,7 +87,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -100,7 +100,7 @@
       @cancel="handleFormCancel"
     >
       <SopStepForm
-        :key="formData?.sopStepId ?? 'create'"
+        :key="formData?.sopDocStepId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -117,30 +117,30 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('contentId')">
-      <a-form-item :label="t('entity.sopstep.contentid')">
+      <div v-show="isFieldVisible('sopDocContentId')">
+      <a-form-item :label="t('entity.sopdocstep.contentid')">
         <a-textarea
-          v-model:value="advancedQueryForm.contentId"
-          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopstep.contentid') })"
+          v-model:value="advancedQueryForm.sopDocContentId"
+          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopdocstep.contentid') })"
           :rows="2"
           allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('stepNo')">
-      <a-form-item :label="t('entity.sopstep.stepno')">
+      <a-form-item :label="t('entity.sopdocstep.stepno')">
         <a-input-number
           v-model:value="advancedQueryForm.stepNo"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstep.stepno') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstep.stepno') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('stepTitle')">
-      <a-form-item :label="t('entity.sopstep.steptitle')">
+      <a-form-item :label="t('entity.sopdocstep.steptitle')">
         <a-input
           v-model:value="advancedQueryForm.stepTitle"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstep.steptitle') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstep.steptitle') })"
           show-count
           :maxlength="200"
           allow-clear
@@ -148,20 +148,20 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('stepDescription')">
-      <a-form-item :label="t('entity.sopstep.stepdescription')">
+      <a-form-item :label="t('entity.sopdocstep.stepdescription')">
         <a-textarea
           v-model:value="advancedQueryForm.stepDescription"
-          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopstep.stepdescription') })"
+          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopdocstep.stepdescription') })"
           :rows="2"
           allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('safetyAlert')">
-      <a-form-item :label="t('entity.sopstep.safetyalert')">
+      <a-form-item :label="t('entity.sopdocstep.safetyalert')">
         <a-input
           v-model:value="advancedQueryForm.safetyAlert"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstep.safetyalert') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstep.safetyalert') })"
           show-count
           :maxlength="500"
           allow-clear
@@ -169,11 +169,11 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('safetyPopupRequired')">
-      <a-form-item :label="t('entity.sopstep.safetypopuprequired')">
+      <a-form-item :label="t('entity.sopdocstep.safetypopuprequired')">
         <TaktSelect
           v-model:value="advancedQueryForm.safetyPopupRequired"
           dict-type="sys_yes_no"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopstep.safetypopuprequired') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocstep.safetypopuprequired') })"
           allow-clear
         />
       </a-form-item>
@@ -246,14 +246,14 @@
     <!-- 导入对话框 -->
     <TaktModal
       v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: t('entity.sopstep._self') })"
+      :title="t('common.dialog.title.import', { entity: t('entity.sopdocstep._self') })"
       :width="600"
       :footer="null"
       :cancel-text="t('common.page.button.close')"
       @cancel="handleImportCancel"
     >
       <TaktImportFile
-        entity-i18n-key="entity.sopstep._self"
+        entity-i18n-key="entity.sopdocstep._self"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -269,7 +269,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'sopStepId'"
+      :id-column-key="'sopDocStepId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -281,7 +281,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 工步实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * SOP 工步实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/sop/sop-step-media
  */
 import { message, Modal } from 'ant-design-vue'
@@ -293,9 +293,9 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import SopStepForm from './components/StepForm.vue'
 import SopStepMediaPanel from './components/SopStepMediaPanel.vue'
 import { provideSopStepMasterContext } from './composables/useStepMasterContext'
-import { getSopStepList, getSopStepById, createSopStep, updateSopStep, deleteSopStepById, deleteSopStepBatch, getSopStepTemplate, importSopStep, exportSopStep } from '@/api/logistics/manufacturing/sop/step.api'
-import type { SopStep, SopStepQuery } from '@/types/logistics/manufacturing/sop/step.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { getSopStepList, getSopStepById, createSopDocStep, updateSopDocStep, deleteSopStepById, deleteSopStepBatch, getSopStepTemplate, importSopDocStep, exportSopDocStep } from '@/api/logistics/manufacturing/sop/step.api'
+import type { SopDocStep, SopStepQuery } from '@/types/logistics/manufacturing/sop/step.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -303,10 +303,10 @@ import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSopStep')
+const excelNames = taktExcelEntityNames('TaktSopDocStep')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.sopstep._self') })
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.sopdocstep._self') })
 )
 
 /** 快捷查询关键字 */
@@ -314,7 +314,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<SopStep[]>([])
+const dataSource = ref<SopDocStep[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -322,9 +322,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<SopStep | null>(null)
+const selecmedRow = ref<SopDocStep | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<SopStep[]>([])
+const selecmedRows = ref<SopDocStep[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -333,7 +333,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<SopStep> | null>(null)
+const formData = ref<Partial<SopDocStep> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -345,7 +345,7 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  contentId: '',
+  sopDocContentId: '',
   stepNo: undefined as number | undefined,
   stepTitle: '',
   stepDescription: '',
@@ -358,12 +358,12 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'contentId', label: t('entity.sopstep.contentid') },
-  { key: 'stepNo', label: t('entity.sopstep.stepno') },
-  { key: 'stepTitle', label: t('entity.sopstep.steptitle') },
-  { key: 'stepDescription', label: t('entity.sopstep.stepdescription') },
-  { key: 'safetyAlert', label: t('entity.sopstep.safetyalert') },
-  { key: 'safetyPopupRequired', label: t('entity.sopstep.safetypopuprequired') },
+  { key: 'sopDocContentId', label: t('entity.sopdocstep.contentid') },
+  { key: 'stepNo', label: t('entity.sopdocstep.stepno') },
+  { key: 'stepTitle', label: t('entity.sopdocstep.steptitle') },
+  { key: 'stepDescription', label: t('entity.sopdocstep.stepdescription') },
+  { key: 'safetyAlert', label: t('entity.sopdocstep.safetyalert') },
+  { key: 'safetyPopupRequired', label: t('entity.sopdocstep.safetypopuprequired') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -377,14 +377,14 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'sopStepId'
+const entityIdName = 'sopDocStepId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
 const { selecmedMasterRow } = provideSopStepMasterContext()
 const sopStepMediaPanelRef = ref<InstanceType<typeof SopStepMediaPanel> | null>(null)
@@ -411,7 +411,7 @@ function buildListQuery(overrides?: Partial<SopStepQuery>): SopStepQuery {
       query[key] = v as never
     }
   }
-  assignTrimmed('contentId', form.contentId)
+  assignTrimmed('sopDocContentId', form.sopDocContentId)
   if (form.stepNo !== undefined && form.stepNo !== null) {
     query.stepNo = form.stepNo
   }
@@ -430,7 +430,7 @@ function buildListQuery(overrides?: Partial<SopStepQuery>): SopStepQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -438,7 +438,7 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: SopStep | null) {
+function syncMasterSelection(record: SopDocStep | null) {
   selecmedMasterRow.value = record
   selecmedMasterKey.value = record ? getSopStepId(record) : ''
 }
@@ -448,7 +448,7 @@ function syncMasterSelection(record: SopStep | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as SopStep
+  const row = record as unknown as SopDocStep
   const key = getSopStepId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -466,7 +466,7 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadSopStepDetail(record: SopStep): Promise<SopStep | null> {
+async function loadSopStepDetail(record: SopDocStep): Promise<SopDocStep | null> {
   const id = getSopStepId(record)
   if (!id) {
     return null
@@ -475,7 +475,7 @@ async function loadSopStepDetail(record: SopStep): Promise<SopStep | null> {
     const detail = await getSopStepById(id)
     const index = dataSource.value.findIndex((row) => getSopStepId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SopStep
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SopDocStep
     }
     return detail
   } catch (error: any) {
@@ -488,25 +488,25 @@ async function loadSopStepDetail(record: SopStep): Promise<SopStep | null> {
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'sopStepId',
-    key: 'sopStepId',
+    dataIndex: 'sopDocStepId',
+    key: 'sopDocStepId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSopStepField(record, 'sopStepId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopStepField(record, 'sopDocStepId') ?? ''
   },
   {
-    title: t('entity.sopstep.contentid'),
-    dataIndex: 'contentId',
-    key: 'contentId',
+    title: t('entity.sopdocstep.contentid'),
+    dataIndex: 'sopDocContentId',
+    key: 'sopDocContentId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopStepField(record, 'contentId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopStepField(record, 'sopDocContentId') ?? ''
   },
   {
-    title: t('entity.sopstep.stepno'),
+    title: t('entity.sopdocstep.stepno'),
     dataIndex: 'stepNo',
     key: 'stepNo',
     width: 120,
@@ -515,7 +515,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopStepField(record, 'stepNo') ?? ''
   },
   {
-    title: t('entity.sopstep.steptitle'),
+    title: t('entity.sopdocstep.steptitle'),
     dataIndex: 'stepTitle',
     key: 'stepTitle',
     width: 120,
@@ -524,7 +524,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopStepField(record, 'stepTitle') ?? ''
   },
   {
-    title: t('entity.sopstep.stepdescription'),
+    title: t('entity.sopdocstep.stepdescription'),
     dataIndex: 'stepDescription',
     key: 'stepDescription',
     width: 120,
@@ -533,7 +533,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopStepField(record, 'stepDescription') ?? ''
   },
   {
-    title: t('entity.sopstep.safetyalert'),
+    title: t('entity.sopdocstep.safetyalert'),
     dataIndex: 'safetyAlert',
     key: 'safetyAlert',
     width: 120,
@@ -542,7 +542,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopStepField(record, 'safetyAlert') ?? ''
   },
   {
-    title: t('entity.sopstep.safetypopuprequired'),
+    title: t('entity.sopdocstep.safetypopuprequired'),
     dataIndex: 'safetyPopupRequired',
     key: 'safetyPopupRequired',
     width: 120,
@@ -550,7 +550,7 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.sopstep.content'),
+    title: t('entity.sopdocstep.content'),
     dataIndex: 'content',
     key: 'content',
     width: 120,
@@ -566,7 +566,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:sop:doc:update',
-        onClick: (record: SopStep) => handleEdit(record)
+        onClick: (record: SopDocStep) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -574,7 +574,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:sop:doc:delete',
-        onClick: (record: SopStep) => handleDeleteOne(record)
+        onClick: (record: SopDocStep) => handleDeleteOne(record)
       }
     ]
   })
@@ -592,7 +592,7 @@ const getSopStepField = (record: any, field: string): any => record?.[field]
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: SopStep[]) => {
+  onChange: (keys: (string | number)[], rows: SopDocStep[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -602,7 +602,7 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: SopStep, selecmed: boolean) => {
+  onSelect: (record: SopDocStep, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
@@ -611,7 +611,7 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: SopStep[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: SopDocStep[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -625,7 +625,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[SopStep] 加载数据失败', { error })
+    logger.error('[SopDocStep] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -647,7 +647,7 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  contentId: '',
+  sopDocContentId: '',
   stepNo: undefined as number | undefined,
   stepTitle: '',
   stepDescription: '',
@@ -664,14 +664,14 @@ function handleReset() {
 
 /** 打开新增弹窗 */
 function handleCreate() {
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.sopstep._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.sopdocstep._self') })
   formData.value = null
   formVisible.value = true
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: SopStep) {
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.sopstep._self') })
+async function handleEdit(record: SopDocStep) {
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.sopdocstep._self') })
   formLoading.value = true
   try {
     const detail = await loadSopStepDetail(record)
@@ -687,7 +687,7 @@ function handleUpdate() {
   if (selecmedRow.value) {
     void handleEdit(selecmedRow.value)
   } else {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.sopstep._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.sopdocstep._self') }))
   }
 }
 /** 提交新增/编辑表单 */
@@ -704,11 +704,11 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateSopStep(id, payload as any)
-      message.success(t('common.feedback.updated', { target: t('entity.sopstep._self') }))
+      await updateSopDocStep(id, payload as any)
+      message.success(t('common.feedback.updated', { target: t('entity.sopdocstep._self') }))
     } else {
-      await createSopStep(payload as any)
-      message.success(t('common.feedback.created', { target: t('entity.sopstep._self') }))
+      await createSopDocStep(payload as any)
+      message.success(t('common.feedback.created', { target: t('entity.sopdocstep._self') }))
     }
     formVisible.value = false
     formData.value = null
@@ -741,7 +741,7 @@ async function handleDownloadTemplate(sheetName?: string, fileName?: string): Pr
 
 /** 上传并导入 Excel 文件 */
 async function handleImportFile(file: File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
-  return await importSopStep(file, sheetName)
+  return await importSopDocStep(file, sheetName)
 }
 
 /** 导入完成回调：刷新列表并可选关闭对话框 */
@@ -758,7 +758,7 @@ function handleImportCancel() {
 async function handleExport() {
   try {
     loading.value = true
-    const exportMeta = await exportSopStep(
+    const exportMeta = await exportSopDocStep(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -781,24 +781,24 @@ async function handleExport() {
     link.click()
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
-    message.success(t('common.feedback.export.success', { target: t('entity.sopstep._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.sopdocstep._self') }))
   } catch (error: any) {
-    logger.error('[SopStep] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.sopstep._self') }))
+    logger.error('[SopDocStep] 导出失败', { error })
+    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.sopdocstep._self') }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: SopStep) {
+async function handleDeleteOne(record: SopDocStep) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.entity', { entity: t('entity.sopstep._self'), name: t('common.tip.this.target', { target: t('entity.sopstep._self') }) }),
+    content: t('common.tip.confirm.delete.entity', { entity: t('entity.sopdocstep._self'), name: t('common.tip.this.target', { target: t('entity.sopdocstep._self') }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       await deleteSopStepById((record as any)[entityIdName])
-      message.success(t('common.feedback.deleted', { target: t('entity.sopstep._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.sopdocstep._self') }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
       selecmedRow.value = null
@@ -810,18 +810,18 @@ async function handleDeleteOne(record: SopStep) {
 /** 批量删除选中行 */
 async function handleDelete() {
   if (selecmedRows.value.length === 0) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.sopstep._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.sopdocstep._self') }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.count', { entity: t('entity.sopstep._self'), count: selecmedRows.value.length }),
+    content: t('common.tip.confirm.delete.count', { entity: t('entity.sopdocstep._self'), count: selecmedRows.value.length }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
       await deleteSopStepBatch(ids)
-      message.success(t('common.feedback.deleted', { target: t('entity.sopstep._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.sopdocstep._self') }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
       selecmedRow.value = null
@@ -844,7 +844,7 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  contentId: '',
+  sopDocContentId: '',
   stepNo: undefined as number | undefined,
   stepTitle: '',
   stepDescription: '',

@@ -43,7 +43,7 @@ public class TaktTaxConditionDto : TaktCompanyDtoBase
     /// <summary>
     /// 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
     /// </summary>
-    public string ConditionTypeCode { get; set; } = string.Empty;
+    public string ConditionType { get; set; } = string.Empty;
 
     /// <summary>
     /// 国家（字典 sys_country_code；DictValue=ISO alpha-2）
@@ -93,7 +93,7 @@ public class TaktTaxConditionQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -110,7 +110,7 @@ public class TaktTaxConditionQueryDto : TaktPagedQuery
     /// <summary>
     /// 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
     /// </summary>
-    public string? ConditionTypeCode { get; set; } = string.Empty;
+    public string? ConditionType { get; set; } = string.Empty;
 
     /// <summary>
     /// 国家（字典 sys_country_code；DictValue=ISO alpha-2）
@@ -178,7 +178,7 @@ public class TaktTaxConditionCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -197,7 +197,7 @@ public class TaktTaxConditionCreateDto
     /// 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
     /// </summary>
     [Required(ErrorMessage = "条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）不能为空")]
-    public string ConditionTypeCode { get; set; } = string.Empty;
+    public string ConditionType { get; set; } = string.Empty;
 
     /// <summary>
     /// 国家（字典 sys_country_code；DictValue=ISO alpha-2）
@@ -322,7 +322,7 @@ public class TaktTaxConditionTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -339,7 +339,7 @@ public class TaktTaxConditionTemplateDto
     /// <summary>
     /// 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
     /// </summary>
-    public string? ConditionTypeCode { get; set; } = string.Empty;
+    public string? ConditionType { get; set; } = string.Empty;
 
     /// <summary>
     /// 国家（字典 sys_country_code；DictValue=ISO alpha-2）
@@ -389,7 +389,7 @@ public class TaktTaxConditionImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -406,7 +406,7 @@ public class TaktTaxConditionImportDto
     /// <summary>
     /// 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
     /// </summary>
-    public string? ConditionTypeCode { get; set; } = string.Empty;
+    public string? ConditionType { get; set; } = string.Empty;
 
     /// <summary>
     /// 国家（字典 sys_country_code；DictValue=ISO alpha-2）
@@ -467,7 +467,7 @@ public class TaktTaxConditionExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -479,7 +479,7 @@ public class TaktTaxConditionExportDto
     /// <summary>
     /// 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
     /// </summary>
-    public string ConditionTypeCode { get; set; } = string.Empty;
+    public string ConditionType { get; set; } = string.Empty;
 
     /// <summary>
     /// 国家（字典 sys_country_code；DictValue=ISO alpha-2）

@@ -57,7 +57,7 @@
       entity-scope="company"
       :columns="columns"
       :visible-column-keys="visibleColumnKeys"
-      :id-column-key="'ticketId'"
+      :id-column-key="'helpTicketHeaderId'"
       table-mode="single"
       :data-source="dataSource"
       :loading="loading"
@@ -125,8 +125,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <TicketForm
-        :key="formData?.ticketId ?? 'create'"
+      <HelpTicketForm
+        :key="formData?.helpTicketHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -299,12 +299,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('parentTicketId')">
-      <a-form-item :label="pi.queryLabel('parentTicketId')">
+      <div v-show="isFieldVisible('parentHelpTicketHeaderId')">
+      <a-form-item :label="pi.queryLabel('parentHelpTicketHeaderId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.parentTicketId"
-          api-url="TaktTickets/options"
-          :placeholder="pi.queryPh('parentTicketId', 'select')"
+          v-model:value="advancedQueryForm.parentHelpTicketHeaderId"
+          api-url="TaktHelpTicketHeaders/options"
+          :placeholder="pi.queryPh('parentHelpTicketHeaderId', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -417,21 +417,21 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('itAssetId')">
-      <a-form-item :label="pi.queryLabel('itAssetId')">
+      <div v-show="isFieldVisible('equipmentId')">
+      <a-form-item :label="pi.queryLabel('equipmentId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.itAssetId"
-          api-url="TaktItAssets/options"
-          :placeholder="pi.queryPh('itAssetId', 'select')"
+          v-model:value="advancedQueryForm.equipmentId"
+          api-url="TaktEquipments/options"
+          :placeholder="pi.queryPh('equipmentId', 'select')"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('assetCode')">
-      <a-form-item :label="pi.queryLabel('assetCode')">
+      <div v-show="isFieldVisible('equipCode')">
+      <a-form-item :label="pi.queryLabel('equipCode')">
         <a-input
-          v-model:value="advancedQueryForm.assetCode"
-          :placeholder="pi.queryPh('assetCode', 'required')"
+          v-model:value="advancedQueryForm.equipCode"
+          :placeholder="pi.queryPh('equipCode', 'required')"
           show-count
           :maxlength="40"
           allow-clear
@@ -582,7 +582,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'ticketId'"
+      :id-column-key="'helpTicketHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -603,31 +603,31 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import TicketForm from './components/TicketForm.vue'
-import { getTicketList, getTicketById, createTicket, updateTicket, deleteTicketById, deleteTicketBatch, getTicketTemplate, importTicket, exportTicket, updateTicketStatus } from '@/api/routine/help-desk/ticket.api'
-import type { Ticket, TicketQuery } from '@/types/routine/help-desk/ticket.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import HelpTicketForm from './components/HelpTicketForm.vue'
+import { getHelpTicketHeaderList, getHelpTicketHeaderById, createHelpTicketHeader, updateHelpTicketHeader, deleteHelpTicketHeaderById, deleteHelpTicketHeaderBatch, getHelpTicketHeaderTemplate, importHelpTicketHeader, exportHelpTicketHeader, updateHelpTicketHeaderStatus } from '@/api/routine/help-desk/ticketHeader.api'
+import type { HelpTicketHeader, HelpTicketHeaderQuery } from '@/types/routine/help-desk/ticketHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useTicketI18n,
+  useHelpTicketHeaderI18n,
   TICKET_LIST_FIELDS,
   TICKET_QUERY_STRING_FIELDS,
   TICKET_QUERY_FIELDS,
   TICKET_SELF_I18N_KEY,
-} from './composables/useTicketI18n'
+} from './composables/useHelpTicketHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useTicketI18n()
+const pi = useHelpTicketHeaderI18n()
 /** 表格行类型（TaktSingleTable slot record 与 dataSource 行兼容） */
-type TicketRowRecord = Ticket | Record<string, unknown>
+type TicketRowRecord = HelpTicketHeader | Record<string, unknown>
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktTicket')
+const excelNames = taktExcelEntityNames('TaktHelpTicketHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -638,7 +638,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<Ticket[]>([])
+const dataSource = ref<HelpTicketHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -657,7 +657,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<Ticket> | null>(null)
+const formData = ref<Partial<HelpTicketHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -732,24 +732,24 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'ticketId'
+const entityIdName = 'helpTicketHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {TicketQuery} 查询 DTO
+ * @returns {HelpTicketHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<TicketQuery>): TicketQuery {
+function buildListQuery(overrides?: Partial<HelpTicketHeaderQuery>): HelpTicketHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: TicketQuery = {
+  const query: HelpTicketHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -757,7 +757,7 @@ function buildListQuery(overrides?: Partial<TicketQuery>): TicketQuery {
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof TicketQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof HelpTicketHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -786,7 +786,7 @@ function buildListQuery(overrides?: Partial<TicketQuery>): TicketQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -814,7 +814,7 @@ function buildTicketListColumn(
 
 /** 表格列定义（i18n 随 locale 变化） */
 const columns = computed<TableColumnsType>(() => [
-  buildTicketListColumn('ticketId', t('common.page.entity.id'), { width: 80, fixed: 'left' }),
+  buildTicketListColumn('helpTicketHeaderId', t('common.page.entity.id'), { width: 80, fixed: 'left' }),
   ...TICKET_LIST_FIELDS.map((key) => buildTicketListColumn(key, pi.label(key))),
   CreateActionColumn({
     actions: [
@@ -905,11 +905,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getTicketList(buildListQuery())
+    const res = await getHelpTicketHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[Ticket] 加载数据失败', { error })
+    logger.error('[HelpTicketHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -951,8 +951,8 @@ async function handleEdit(record: TicketRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await getTicketById(id)
-    formData.value = detail ?? ({ ...record } as Partial<Ticket>)
+    const detail = await getHelpTicketHeaderById(id)
+    formData.value = detail ?? ({ ...record } as Partial<HelpTicketHeader>)
     formVisible.value = true
   } catch (error: unknown) {
     message.error(t('common.feedback.load.data.failed'))
@@ -983,10 +983,10 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateTicket(id, payload as any)
+      await updateHelpTicketHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createTicket(payload as any)
+      await createHelpTicketHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1011,13 +1011,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getTicketTemplate(sheetName, fileName)
+  const res = await getHelpTicketHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importTicket(file, sheetName)
+  const raw = await importHelpTicketHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1040,7 +1040,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportTicket(
+    const exportMeta = await exportHelpTicketHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1065,7 +1065,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[Ticket] 导出失败', { error })
+    logger.error('[HelpTicketHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
@@ -1079,7 +1079,7 @@ async function handleDeleteOne(record: TicketRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteTicketById((record as any)[entityIdName])
+      await deleteHelpTicketHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       loadData()
     }
@@ -1098,7 +1098,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteTicketBatch(ids)
+      await deleteHelpTicketHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       loadData()
     }

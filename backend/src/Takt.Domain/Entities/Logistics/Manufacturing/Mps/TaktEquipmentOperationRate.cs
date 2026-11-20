@@ -55,14 +55,14 @@ public class TaktEquipmentOperationRate : TaktCompanyEntityBase
     /// <summary>
     /// 周数（1-53）
     /// </summary>
-    [SugarColumn(ColumnName = "week_number", ColumnDescription = "周数", ColumnDataType = "int", IsNullable = true)]
-    public int? WeekNumber { get; set; }
+    [SugarColumn(ColumnName = "week_number", ColumnDescription = "周数", ColumnDataType = "int", IsNullable = true, DefaultValue = "0")]
+    public int? WeekNumber { get; set; } = 0;
 
     /// <summary>
     /// 月份（1-12）
     /// </summary>
-    [SugarColumn(ColumnName = "month_number", ColumnDescription = "月份", ColumnDataType = "int", IsNullable = true)]
-    public int? MonthNumber { get; set; }
+    [SugarColumn(ColumnName = "month_number", ColumnDescription = "月份", ColumnDataType = "int", IsNullable = true, DefaultValue = "0")]
+    public int? MonthNumber { get; set; } = 0;
 
     /// <summary>
     /// 设备编码（选项 TaktProductionEquipments/options；DictValue=Id）
@@ -151,8 +151,8 @@ public class TaktEquipmentOperationRate : TaktCompanyEntityBase
     /// <summary>
     /// 停机原因类型（1=设备故障，2=换型调试，3=缺料，4=人员不足，5=其他）
     /// </summary>
-    [SugarColumn(ColumnName = "downtime_reason_type", ColumnDescription = "停机原因类型", ColumnDataType = "int", IsNullable = true)]
-    public int? DowntimeReasonType { get; set; }
+    [SugarColumn(ColumnName = "downtime_reason_type", ColumnDescription = "停机原因类型", ColumnDataType = "int", IsNullable = true, DefaultValue = "0")]
+    public int? DowntimeReasonType { get; set; } = 0;
 
     /// <summary>
     /// 停机原因描述（自由文本，与 DowntimeReasonType 配合）
@@ -161,19 +161,19 @@ public class TaktEquipmentOperationRate : TaktCompanyEntityBase
     public string? DowntimeReason { get; set; }
 
     /// <summary>
-    /// 设备操作员（选项 TaktEmployees/options；DictValue=Id）
+    /// 设备操作员（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "equipment_operator", ColumnDescription = "设备操作员", ColumnDataType = "nvarchar", Length = 50, IsNullable = true)]
     public string? EquipmentOperator { get; set; }
 
     /// <summary>
-    /// 设备维护员（选项 TaktEmployees/options；DictValue=Id）
+    /// 设备维护员（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "equipment_maintainer", ColumnDescription = "设备维护员", ColumnDataType = "nvarchar", Length = 50, IsNullable = true)]
     public string? EquipmentMaintainer { get; set; }
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options；DictValue=Id）
+    /// 班组长（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "team_leader", ColumnDescription = "班组长", ColumnDataType = "nvarchar", Length = 50, IsNullable = true)]
     public string? TeamLeader { get; set; }

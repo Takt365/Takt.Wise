@@ -124,10 +124,10 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('employeeId')">
+      <div v-show="isFieldVisible('employeeHeaderId')">
       <a-form-item :label="t('entity.leave.employeeid')">
         <a-input
-          v-model:value="advancedQueryForm.employeeId"
+          v-model:value="advancedQueryForm.employeeHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.leave.employeeid') })"
           show-count
           :maxlength="20"
@@ -494,7 +494,7 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import LeaveForm from './components/LeaveForm.vue'
 import { getLeaveList, getLeaveById, createLeave, updateLeave, deleteLeaveById, deleteLeaveBatch, getLeaveTemplate, importLeave, exportLeave, updateLeaveStatus } from '@/api/human-resource/attendance/leave.api'
 import type { Leave, LeaveQuery } from '@/types/human-resource/attendance/leave.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -544,7 +544,7 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   deptId: '',
   deptName: '',
@@ -576,7 +576,7 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'employeeId', label: t('entity.leave.employeeid') },
+  { key: 'employeeHeaderId', label: t('entity.leave.employeeid') },
   { key: 'employeeName', label: t('entity.leave.employeename') },
   { key: 'deptId', label: t('entity.leave.deptid') },
   { key: 'deptName', label: t('entity.leave.deptname') },
@@ -620,7 +620,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 
 /**
@@ -645,7 +645,7 @@ function buildListQuery(overrides?: Partial<LeaveQuery>): LeaveQuery {
       query[key] = v as never
     }
   }
-  assignTrimmed('employeeId', form.employeeId)
+  assignTrimmed('employeeHeaderId', form.employeeHeaderId)
   assignTrimmed('employeeName', form.employeeName)
   assignTrimmed('deptId', form.deptId)
   assignTrimmed('deptName', form.deptName)
@@ -683,7 +683,7 @@ function buildListQuery(overrides?: Partial<LeaveQuery>): LeaveQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -707,12 +707,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.leave.employeeid'),
-    dataIndex: 'employeeId',
-    key: 'employeeId',
+    dataIndex: 'employeeHeaderId',
+    key: 'employeeHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'employeeId') ?? ''
+    customRender: ({ record }: { record: any }) => getLeaveField(record, 'employeeHeaderId') ?? ''
   },
   {
     title: t('entity.leave.employeename'),
@@ -929,7 +929,7 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   deptId: '',
   deptName: '',
@@ -1128,7 +1128,7 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   deptId: '',
   deptName: '',

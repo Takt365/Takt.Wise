@@ -22,16 +22,16 @@ namespace Takt.Domain.Entities.Logistics.Quality.Cost;
 [SugarTable("takt_logistics_quality_assurance_other", "品质业务其他通常业务费用明细表")]
 [SugarIndex("ix_quality_assurance_other_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_quality_assurance_other_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_quality_assurance_other_line_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(QualityAssuranceId), OrderByType.Asc, nameof(LineNumber), OrderByType.Asc, true)]
+[SugarIndex("ix_takt_logistics_quality_assurance_other_line_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(QualityAssuranceHeaderId), OrderByType.Asc, nameof(LineNumber), OrderByType.Asc, true)]
 [SugarIndex("ix_takt_logistics_quality_assurance_other_line_number", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(LineNumber), OrderByType.Asc, false)]
 public class TaktQualityAssuranceOther : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 品质业务主表 ID（选项 TaktQualityAssurances/options；DictValue=Id）
+    /// 品质业务主表 ID（选项 TaktQualityAssuranceHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "quality_assurance_id", ColumnDescription = "品质业务主表ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "quality_assurance_header_id", ColumnDescription = "品质业务主表ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long QualityAssuranceId { get; set; }
+    public long QualityAssuranceHeaderId { get; set; }
 
     /// <summary>
     /// 品质业务编码（冗余字段,便于查询）
@@ -78,6 +78,6 @@ public class TaktQualityAssuranceOther : TaktCompanyEntityBase
     /// <summary>
     /// 品质业务主表(导航属性)
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(QualityAssuranceId))]
-    public TaktQualityAssurance? Operation { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(QualityAssuranceHeaderId))]
+    public TaktQualityAssuranceHeader? Operation { get; set; }
 }

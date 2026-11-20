@@ -85,7 +85,7 @@ CREATE TABLE #source_detail (
   created_at DATETIME
 );
 CREATE TABLE #main_inserted (id BIGINT, source_ec_no NVARCHAR(100));
-CREATE TABLE #detail_inserted (id BIGINT, source_ec_id BIGINT, legacy_part_no NVARCHAR(100));
+CREATE TABLE #detail_inserted (id BIGINT, source_ec_header_id BIGINT, legacy_part_no NVARCHAR(100));
 
 INSERT INTO #source_main (source_ec_no)
 SELECT source_ec_no FROM (
@@ -185,7 +185,7 @@ INNER JOIN #source_main SM
 WHERE LTRIM(RTRIM(S.[D_SAP_ZPABD_S001])) <> '';
 
 INSERT INTO [takt_logistics_manufacturing_ec_source_detail]
-([id],[source_ec_id],[source_root_material_code],[source_parent_material_code],
+([id],[source_ec_header_id],[source_root_material_code],[source_parent_material_code],
  [source_old_material_code],[source_old_material_description],[source_old_usage_quantity],
  [source_old_item_position],[source_new_material_code],
  [source_new_material_description],[source_new_usage_quantity],
@@ -194,7 +194,7 @@ INSERT INTO [takt_logistics_manufacturing_ec_source_detail]
  [source_instruction],[source_old_part_disposition],
  [source_bom_effective_date],[tenant_code],[company_code],
  [created_by],[created_at],[updated_by],[updated_at],[is_deleted])
-OUTPUT INSERTED.[id], INSERTED.[source_ec_id], INSERTED.[source_old_material_code] INTO #detail_inserted
+OUTPUT INSERTED.[id], INSERTED.[source_ec_header_id], INSERTED.[source_old_material_code] INTO #detail_inserted
 SELECT
   CAST((DATEDIFF_BIG(MICROSECOND, '1970-01-01', GETDATE()) * 1000 + ROW_NUMBER() OVER (ORDER BY D.source_ec_no, D.legacy_part_no)) AS BIGINT),
   M.[id],
@@ -220,7 +220,7 @@ INNER JOIN [takt_logistics_manufacturing_ec_source] M
   ON M.[source_ec_no] = D.source_ec_no
 WHERE NOT EXISTS (
   SELECT 1 FROM [takt_logistics_manufacturing_ec_source_detail] T
-  WHERE T.[source_ec_id] = M.[id]
+  WHERE T.[source_ec_header_id] = M.[id]
     AND T.[source_old_material_code] = D.legacy_part_no
 );
 
@@ -271,7 +271,7 @@ SELECT
   N'takt_logistics_manufacturing_ec_source_detail',
   di.[id],
   '{}',
-  (SELECT CAST(di.source_ec_id AS NVARCHAR) AS source_ec_id, di.legacy_part_no AS legacy_part_no FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+  (SELECT CAST(di.source_ec_header_id AS NVARCHAR) AS source_ec_header_id, di.legacy_part_no AS legacy_part_no FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
   '{}',
   N'INSERT EC Detail',
   '127.0.0.1', 'Server',

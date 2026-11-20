@@ -17,16 +17,16 @@ import type {
 
 /**
  * SOP 确认实体
- * 对应前端 TaktSopAckDto
+ * 对应前端 TaktSopDocAckDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 SopAck
- * @description 对应后端 TaktSopAckDto
+ * 对应前端 SopDocAck
+ * @description 对应后端 TaktSopDocAckDto
  */
-export interface SopAck extends CompanyDtoBase {
+export interface SopDocAck extends CompanyDtoBase {
   /**
    * SopAckID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  sopAckId: string;
+  sopDocAckId: string;
 
   /**
    * 工厂代码（选项 TaktPlants/options，DictValue=PlantCode）
@@ -34,9 +34,9 @@ export interface SopAck extends CompanyDtoBase {
   plantCode: string;
 
   /**
-   * SOP 主档 ID（关联 TaktSopDoc.Id，选项 TaktSopDocs/options）
+   * SOP 主档 ID（关联 TaktSopDocHeader.Id，选项 TaktSopDocHeaders/options）
    */
-  sopId: string;
+  sopDocHeaderId: string;
 
   /**
    * SOP 主档 名称（填充字段）
@@ -44,9 +44,9 @@ export interface SopAck extends CompanyDtoBase {
   sopName?: string;
 
   /**
-   * SOP 版本 ID（关联 TaktSopRevision.Id，选项 TaktSopRevisions/options）
+   * SOP 版本 ID（关联 TaktSopDocRevision.Id，选项 TaktSopDocRevisions/options）
    */
-  revisionId: string;
+  sopDocRevisionId: string;
 
   /**
    * SOP 版本 名称（填充字段）
@@ -64,7 +64,7 @@ export interface SopAck extends CompanyDtoBase {
   workstationName?: string;
 
   /**
-   * 确认人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 确认人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   acknowledgedBy: string;
 
@@ -79,14 +79,14 @@ export interface SopAck extends CompanyDtoBase {
   ackComment?: string;
 
   /**
-   * SOP 主档 （主表：TaktSopDoc）
+   * SOP 主档 （主表：TaktSopDocHeader）
    */
-  sopDoc?: SopDoc;
+  sopDocHeader?: SopDocHeader;
 
   /**
-   * SOP 版本 （主表：TaktSopRevision）
+   * SOP 版本 （主表：TaktSopDocRevision）
    */
-  revision?: SopRevision;
+  revision?: SopDocRevision;
 
   /**
    * 工位 （主表：TaktSopWorkstation）
@@ -97,10 +97,10 @@ export interface SopAck extends CompanyDtoBase {
 
 
 /**
- * SopAck 分页查询 DTO
+ * SopDocAck 分页查询 DTO
  * 继承 TaktPagedQuery
  * 对应前端 SopAckQuery
- * @description 对应后端 TaktSopAckQueryDto
+ * @description 对应后端 TaktSopDocAckQueryDto
  */
 export interface SopAckQuery extends TaktPagedQuery {
   /**
@@ -119,14 +119,14 @@ export interface SopAckQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * SOP 主档 ID（关联 TaktSopDoc.Id，选项 TaktSopDocs/options）
+   * SOP 主档 ID（关联 TaktSopDocHeader.Id，选项 TaktSopDocHeaders/options）
    */
-  sopId?: string;
+  sopDocHeaderId?: string;
 
   /**
-   * SOP 版本 ID（关联 TaktSopRevision.Id，选项 TaktSopRevisions/options）
+   * SOP 版本 ID（关联 TaktSopDocRevision.Id，选项 TaktSopDocRevisions/options）
    */
-  revisionId?: string;
+  sopDocRevisionId?: string;
 
   /**
    * 工位 ID（关联 TaktSopWorkstation.Id，选项 TaktSopWorkstations/options）
@@ -134,7 +134,7 @@ export interface SopAckQuery extends TaktPagedQuery {
   workstationId?: string;
 
   /**
-   * 确认人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 确认人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   acknowledgedBy?: string;
 
@@ -177,9 +177,9 @@ export interface SopAckQuery extends TaktPagedQuery {
 
 
 /**
- * 创建SopAck DTO
+ * 创建SopDocAck DTO
  * 对应前端 SopAckCreate
- * @description 对应后端 TaktSopAckCreateDto
+ * @description 对应后端 TaktSopDocAckCreateDto
  */
 export interface SopAckCreate {
   /**
@@ -196,7 +196,7 @@ export interface SopAckCreate {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
@@ -206,14 +206,14 @@ export interface SopAckCreate {
   plantCode: string;
 
   /**
-   * SOP 主档 ID（关联 TaktSopDoc.Id，选项 TaktSopDocs/options）
+   * SOP 主档 ID（关联 TaktSopDocHeader.Id，选项 TaktSopDocHeaders/options）
    */
-  sopId: string;
+  sopDocHeaderId: string;
 
   /**
-   * SOP 版本 ID（关联 TaktSopRevision.Id，选项 TaktSopRevisions/options）
+   * SOP 版本 ID（关联 TaktSopDocRevision.Id，选项 TaktSopDocRevisions/options）
    */
-  revisionId: string;
+  sopDocRevisionId: string;
 
   /**
    * 工位 ID（关联 TaktSopWorkstation.Id，选项 TaktSopWorkstations/options）
@@ -221,7 +221,7 @@ export interface SopAckCreate {
   workstationId?: string;
 
   /**
-   * 确认人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 确认人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   acknowledgedBy: string;
 
@@ -249,24 +249,24 @@ export interface SopAckCreate {
 
 
 /**
- * 更新SopAck DTO
- * 继承 TaktSopAckCreateDto，添加 SopAckId 字段
+ * 更新SopDocAck DTO
+ * 继承 TaktSopDocAckCreateDto，添加 SopDocAckId 字段
  * 对应前端 SopAckUpdate
- * @description 对应后端 TaktSopAckUpdateDto
+ * @description 对应后端 TaktSopDocAckUpdateDto
  */
 export interface SopAckUpdate extends SopAckCreate {
   /**
    * SopAckID（标识要更新的实体）
    */
-  sopAckId: string;
+  sopDocAckId: string;
 
 }
 
 
 /**
- * SopAck 导入模板行 DTO
+ * SopDocAck 导入模板行 DTO
  * 对应前端 SopAckTemplate
- * @description 对应后端 TaktSopAckTemplateDto
+ * @description 对应后端 TaktSopDocAckTemplateDto
  */
 export interface SopAckTemplate {
   /**
@@ -285,14 +285,14 @@ export interface SopAckTemplate {
   plantCode?: string;
 
   /**
-   * SOP 主档 ID（关联 TaktSopDoc.Id，选项 TaktSopDocs/options）
+   * SOP 主档 ID（关联 TaktSopDocHeader.Id，选项 TaktSopDocHeaders/options）
    */
-  sopId?: string;
+  sopDocHeaderId?: string;
 
   /**
-   * SOP 版本 ID（关联 TaktSopRevision.Id，选项 TaktSopRevisions/options）
+   * SOP 版本 ID（关联 TaktSopDocRevision.Id，选项 TaktSopDocRevisions/options）
    */
-  revisionId?: string;
+  sopDocRevisionId?: string;
 
   /**
    * 工位 ID（关联 TaktSopWorkstation.Id，选项 TaktSopWorkstations/options）
@@ -300,7 +300,7 @@ export interface SopAckTemplate {
   workstationId?: string;
 
   /**
-   * 确认人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 确认人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   acknowledgedBy?: string;
 
@@ -328,9 +328,9 @@ export interface SopAckTemplate {
 
 
 /**
- * SopAck 导入 DTO（独立实现，不继承 TemplateDto）
+ * SopDocAck 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SopAckImport
- * @description 对应后端 TaktSopAckImportDto
+ * @description 对应后端 TaktSopDocAckImportDto
  */
 export interface SopAckImport {
   /**
@@ -347,7 +347,7 @@ export interface SopAckImport {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -357,14 +357,14 @@ export interface SopAckImport {
   plantCode?: string;
 
   /**
-   * SOP 主档 ID（关联 TaktSopDoc.Id，选项 TaktSopDocs/options）
+   * SOP 主档 ID（关联 TaktSopDocHeader.Id，选项 TaktSopDocHeaders/options）
    */
-  sopId?: string;
+  sopDocHeaderId?: string;
 
   /**
-   * SOP 版本 ID（关联 TaktSopRevision.Id，选项 TaktSopRevisions/options）
+   * SOP 版本 ID（关联 TaktSopDocRevision.Id，选项 TaktSopDocRevisions/options）
    */
-  revisionId?: string;
+  sopDocRevisionId?: string;
 
   /**
    * 工位 ID（关联 TaktSopWorkstation.Id，选项 TaktSopWorkstations/options）
@@ -372,7 +372,7 @@ export interface SopAckImport {
   workstationId?: string;
 
   /**
-   * 确认人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 确认人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   acknowledgedBy?: string;
 
@@ -400,15 +400,15 @@ export interface SopAckImport {
 
 
 /**
- * SopAck 导出 DTO（独立实现，不继承响应 Dto）
+ * SopDocAck 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 SopAckExport
- * @description 对应后端 TaktSopAckExportDto
+ * @description 对应后端 TaktSopDocAckExportDto
  */
 export interface SopAckExport {
   /**
    * SopAckID
    */
-  sopAckId: string;
+  sopDocAckId: string;
 
   /**
    * 公司代码
@@ -421,14 +421,14 @@ export interface SopAckExport {
   plantCode: string;
 
   /**
-   * SOP 主档 ID（关联 TaktSopDoc.Id，选项 TaktSopDocs/options）
+   * SOP 主档 ID（关联 TaktSopDocHeader.Id，选项 TaktSopDocHeaders/options）
    */
-  sopId: string;
+  sopDocHeaderId: string;
 
   /**
-   * SOP 版本 ID（关联 TaktSopRevision.Id，选项 TaktSopRevisions/options）
+   * SOP 版本 ID（关联 TaktSopDocRevision.Id，选项 TaktSopDocRevisions/options）
    */
-  revisionId: string;
+  sopDocRevisionId: string;
 
   /**
    * 工位 ID（关联 TaktSopWorkstation.Id，选项 TaktSopWorkstations/options）
@@ -436,7 +436,7 @@ export interface SopAckExport {
   workstationId?: string;
 
   /**
-   * 确认人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 确认人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   acknowledgedBy: string;
 

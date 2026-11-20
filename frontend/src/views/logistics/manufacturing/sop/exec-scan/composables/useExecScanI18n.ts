@@ -20,9 +20,9 @@ export const SOPEXECSCAN_SELF_I18N_KEY = buildEntitySelfI18nKey(SOPEXECSCAN_ENTI
 
 /** 列表业务列（不含主键） */
 export const SOPEXECSCAN_LIST_FIELDS = [
-  'execId',
+  'sopExecHeaderId',
   'execStepId',
-  'stepId',
+  'sopDocStepId',
   'scannedBarcode',
   'expectedMaterialCode',
   'scanResult',
@@ -36,9 +36,9 @@ export const SOPEXECSCAN_PLACEHOLDER = {
   companyCode: 'optional',
   cultureCode: 'optional',
   plantCode: 'select',
-  execId: 'select',
+  sopExecHeaderId: 'select',
   execStepId: 'optional',
-  stepId: 'select',
+  sopDocStepId: 'select',
   scannedBarcode: 'required',
   expectedMaterialCode: 'optional',
   scanResult: 'select',
@@ -54,9 +54,9 @@ export type SopExecScanField = keyof typeof SOPEXECSCAN_PLACEHOLDER
 /** 高级查询可 trim 的字符串字段 */
 export const SOPEXECSCAN_QUERY_STRING_FIELDS = [
   'cultureCode',
-  'execId',
+  'sopExecHeaderId',
   'execStepId',
-  'stepId',
+  'sopDocStepId',
   'scannedBarcode',
   'expectedMaterialCode',
   'matchMessage',

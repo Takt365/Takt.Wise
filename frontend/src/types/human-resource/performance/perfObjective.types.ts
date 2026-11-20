@@ -50,7 +50,7 @@ export interface PerfObjectiveExport {
   /**
    * 员工 ID
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
    * 员工姓名
@@ -60,7 +60,7 @@ export interface PerfObjectiveExport {
   /**
    * 方案指标 ID
    */
-  schemeMetricId: string;
+  perfPlanId: string;
 
   /**
    * 目标周期（如 2026-Q1、2026-Annual）

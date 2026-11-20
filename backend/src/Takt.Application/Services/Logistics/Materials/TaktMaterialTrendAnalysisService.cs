@@ -41,17 +41,17 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
     /// <summary>
     /// 移动价格按年分表基表名
     /// </summary>
-    private const string MovingPriceYearShardBaseTable = "takt_logistics_materials_material_moving_price";
+    private const string MovingPriceYearShardBaseTable = "takt_logistics_materials_material_valuation";
 
     /// <summary>
     /// 推移跨年取数探测年数
     /// </summary>
     private const int YearShardProbeYears = 6;
 
-    private readonly ITaktCompanyRepository<TaktMaterialMovingPrice> _materialMovingPriceRepository;
+    private readonly ITaktCompanyRepository<TaktMaterialValuation> _materialMovingPriceRepository;
     private readonly ITaktCompanyRepository<TaktMaterialPlant> _materialPlantRepository;
-    private readonly ITaktCompanyRepository<TaktBomMaterialCostItem> _bomMaterialCostItemRepository;
-    private readonly ITaktCompanyRepository<TaktBomMaterialCost> _bomMaterialCostRepository;
+    private readonly ITaktCompanyRepository<TaktBomMaterialCostLine> _bomMaterialCostLineRepository;
+    private readonly ITaktCompanyRepository<TaktBomMaterialCostHeader> _bomMaterialCostHeaderRepository;
     private readonly ITaktTenantRepository<TaktModelDestination> _modelDestinationRepository;
     private readonly ITaktTenantRepository<TaktCompany> _companyRepository;
 
@@ -60,17 +60,17 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
     /// </summary>
     /// <param name="materialMovingPriceRepository">移动价格仓储</param>
     /// <param name="materialPlantRepository">工厂物料仓储</param>
-    /// <param name="bomMaterialCostItemRepository">BOM 物料成本明细仓储</param>
-    /// <param name="bomMaterialCostRepository">BOM 物料成本汇总仓储</param>
+    /// <param name="bomMaterialCostLineRepository">BOM 物料成本明细仓储</param>
+    /// <param name="bomMaterialCostHeaderRepository">BOM 物料成本汇总仓储</param>
     /// <param name="modelDestinationRepository">型号目的地仓储</param>
     /// <param name="companyRepository">公司仓储（RelatedPlant）</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktMaterialTrendAnalysisService(
-        ITaktCompanyRepository<TaktMaterialMovingPrice> materialMovingPriceRepository,
+        ITaktCompanyRepository<TaktMaterialValuation> materialMovingPriceRepository,
         ITaktCompanyRepository<TaktMaterialPlant> materialPlantRepository,
-        ITaktCompanyRepository<TaktBomMaterialCostItem> bomMaterialCostItemRepository,
-        ITaktCompanyRepository<TaktBomMaterialCost> bomMaterialCostRepository,
+        ITaktCompanyRepository<TaktBomMaterialCostLine> bomMaterialCostLineRepository,
+        ITaktCompanyRepository<TaktBomMaterialCostHeader> bomMaterialCostHeaderRepository,
         ITaktTenantRepository<TaktModelDestination> modelDestinationRepository,
         ITaktTenantRepository<TaktCompany> companyRepository,
         ITaktUserContext? userContext = null,
@@ -79,8 +79,8 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
     {
         _materialMovingPriceRepository = materialMovingPriceRepository;
         _materialPlantRepository = materialPlantRepository;
-        _bomMaterialCostItemRepository = bomMaterialCostItemRepository;
-        _bomMaterialCostRepository = bomMaterialCostRepository;
+        _bomMaterialCostLineRepository = bomMaterialCostLineRepository;
+        _bomMaterialCostHeaderRepository = bomMaterialCostHeaderRepository;
         _modelDestinationRepository = modelDestinationRepository;
         _companyRepository = companyRepository;
     }
@@ -108,7 +108,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
         // 年分表探测：RelatedPlant 在近年分表或基表有任一移动价格行即可
         var probeStart = new DateTime(DateTime.Now.Year - YearShardProbeYears, 1, 1);
         var probeEnd = DateTime.Now;
-        Expression<Func<TaktMaterialMovingPrice, bool>> existsExp = x =>
+        Expression<Func<TaktMaterialValuation, bool>> existsExp = x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
             && x.PlantCode == relatedPlant;
@@ -141,10 +141,10 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             x => x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode == plant
-                && x.Valuation != null
-                && x.Valuation != string.Empty);
+                && x.ValuationCategory != null
+                && x.ValuationCategory != string.Empty);
         return list
-            .GroupBy(e => e.Valuation.Trim(), StringComparer.OrdinalIgnoreCase)
+            .GroupBy(e => e.ValuationCategory.Trim(), StringComparer.OrdinalIgnoreCase)
             .OrderBy(g => g.Key, StringComparer.Ordinal)
             .Select(g => new TaktSelectOption
             {
@@ -181,7 +181,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
                     && x.PlantCode == plant
-                    && x.Valuation == val
+                    && x.ValuationCategory == val
                     && x.MaterialCode != null
                     && x.MaterialCode != string.Empty);
         return list
@@ -396,7 +396,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             SELECT DISTINCT
               LTRIM(RTRIM(component_code)) AS ComponentCode,
               LTRIM(RTRIM(product_code)) AS ProductCode
-            FROM takt_logistics_manufacturing_bom_material_cost_item
+            FROM takt_logistics_manufacturing_bom_material_cost_line
             WHERE is_deleted = 0
               AND tenant_code = @tenantCode
               AND company_code = @companyCode
@@ -422,7 +422,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
         sql.Append(')');
         var script = sql.ToString();
         TaktSqlExecutorValidator.Validate(script);
-        var rows = await _bomMaterialCostItemRepository.QueryReadOnlySqlAsync(script, parameters);
+        var rows = await _bomMaterialCostLineRepository.QueryReadOnlySqlAsync(script, parameters);
         AddComponentProductPairs(rows, materialToProducts, allProducts);
     }
 
@@ -439,7 +439,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             SELECT DISTINCT
               LTRIM(RTRIM(component_code)) AS ComponentCode,
               LTRIM(RTRIM(product_code)) AS ProductCode
-            FROM takt_logistics_manufacturing_bom_material_cost_item
+            FROM takt_logistics_manufacturing_bom_material_cost_line
             WHERE is_deleted = 0
               AND tenant_code = @tenantCode
               AND company_code = @companyCode
@@ -452,7 +452,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             ["companyCode"] = CurrentCompanyCode,
             ["plantCode"] = plantCode,
         };
-        var rows = await _bomMaterialCostItemRepository.QueryReadOnlySqlAsync(script, parameters);
+        var rows = await _bomMaterialCostLineRepository.QueryReadOnlySqlAsync(script, parameters);
         foreach (var row in rows)
         {
             var component = ReadSqlString(row, "ComponentCode");
@@ -506,7 +506,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
                 {
                     continue;
                 }
-                if (!TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(dest.MaterialCode, product))
+                if (!TaktBomMaterialCostLineCostHelper.ProductCodeMatches(dest.MaterialCode, product))
                 {
                     continue;
                 }
@@ -543,7 +543,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             SELECT DISTINCT
               LTRIM(RTRIM(product_code)) AS ProductCode,
               LTRIM(RTRIM(model_code)) AS ModelCode
-            FROM takt_logistics_manufacturing_bom_material_cost
+            FROM takt_logistics_manufacturing_bom_material_cost_header
             WHERE is_deleted = 0
               AND tenant_code = @tenantCode
               AND company_code = @companyCode
@@ -559,7 +559,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             ["plantCode"] = plantCode,
             ["materialType"] = materialType.Trim().ToUpperInvariant(),
         };
-        var rows = await _bomMaterialCostRepository.QueryReadOnlySqlAsync(script, parameters);
+        var rows = await _bomMaterialCostHeaderRepository.QueryReadOnlySqlAsync(script, parameters);
         foreach (var row in rows)
         {
             var storedProduct = ReadSqlString(row, "ProductCode");
@@ -570,7 +570,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             }
             foreach (var requested in targetProducts)
             {
-                if (!TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(storedProduct, requested))
+                if (!TaktBomMaterialCostLineCostHelper.ProductCodeMatches(storedProduct, requested))
                 {
                     continue;
                 }
@@ -593,7 +593,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
     {
         var type = materialType?.Trim();
         return string.IsNullOrWhiteSpace(type)
-            ? TaktBomMaterialCostItemLineCostHelper.FertMaterialTypeCode
+            ? TaktBomMaterialCostLineCostHelper.FertMaterialTypeCode
             : type;
     }
 
@@ -618,7 +618,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
         const string script = """
             SELECT DISTINCT
               LTRIM(RTRIM(product_code)) AS ProductCode
-            FROM takt_logistics_manufacturing_bom_material_cost
+            FROM takt_logistics_manufacturing_bom_material_cost_header
             WHERE is_deleted = 0
               AND tenant_code = @tenantCode
               AND company_code = @companyCode
@@ -634,7 +634,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             ["plantCode"] = plantCode,
             ["materialType"] = materialType.Trim().ToUpperInvariant(),
         };
-        var rows = await _bomMaterialCostRepository.QueryReadOnlySqlAsync(script, parameters);
+        var rows = await _bomMaterialCostHeaderRepository.QueryReadOnlySqlAsync(script, parameters);
         var typedProducts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var row in rows)
         {
@@ -645,7 +645,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             }
         }
         var excluded = allProducts
-            .Where(p => !typedProducts.Any(f => TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(f, p)))
+            .Where(p => !typedProducts.Any(f => TaktBomMaterialCostLineCostHelper.ProductCodeMatches(f, p)))
             .ToList();
         foreach (var product in excluded)
         {
@@ -654,7 +654,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
         foreach (var pair in materialToProducts)
         {
             pair.Value.RemoveWhere(p =>
-                !typedProducts.Any(f => TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(f, p)));
+                !typedProducts.Any(f => TaktBomMaterialCostLineCostHelper.ProductCodeMatches(f, p)));
         }
     }
 
@@ -752,18 +752,18 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
 
         // 转置/缺月回填：保留展示期止以前的全部历史价（不再截断为仅前 36 个月，
         // 否则如 2023-04-30 在查 2026 年时会被裁掉，既无回填也无 *）
-        IEnumerable<TaktMaterialMovingPrice> priceQuery = rosterSourceRows;
+        IEnumerable<TaktMaterialValuation> priceQuery = rosterSourceRows;
         if (periodEnd.HasValue)
         {
             var periodEndExclusive = periodEnd.Value.AddMonths(1);
             var endYmExclusive = ToPeriodKey(periodEndExclusive);
-            priceQuery = priceQuery.Where(r => string.CompareOrdinal(NormalizeYm(r.ValuationPeriod), endYmExclusive) < 0);
+            priceQuery = priceQuery.Where(r => string.CompareOrdinal(NormalizeYm(r.PeriodCode), endYmExclusive) < 0);
         }
         var priceRows = priceQuery.ToList();
         var priceByMaterial = priceRows
             .Where(r => !string.IsNullOrWhiteSpace(r.MaterialCode))
             .GroupBy(r => r.MaterialCode.Trim(), StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(g => g.Key, g => (IReadOnlyList<TaktMaterialMovingPrice>)g.ToList(), StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<TaktMaterialValuation>)g.ToList(), StringComparer.OrdinalIgnoreCase);
 
         var periodOrder = BuildPeriodOrder(priceRows, periodStart, periodEnd);
         if (periodOrder.Count == 0)
@@ -772,7 +772,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
         }
         var focusPeriod = ResolveFocusPeriod(queryDto.FocusPeriod, periodOrder);
         var nameLookup = await LoadMaterialNameLookupAsync(plantCode, materialCodes);
-        var emptyRows = (IReadOnlyList<TaktMaterialMovingPrice>)Array.Empty<TaktMaterialMovingPrice>();
+        var emptyRows = (IReadOnlyList<TaktMaterialValuation>)Array.Empty<TaktMaterialValuation>();
         var allRows = materialCodes
             .Select(code =>
             {
@@ -828,7 +828,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
         ArgumentException.ThrowIfNullOrWhiteSpace(materialFilter);
         const string script = """
             SELECT DISTINCT LTRIM(RTRIM(component_code)) AS ComponentCode
-            FROM takt_logistics_manufacturing_bom_material_cost_item
+            FROM takt_logistics_manufacturing_bom_material_cost_line
             WHERE is_deleted = 0
               AND tenant_code = @tenantCode
               AND company_code = @companyCode
@@ -843,7 +843,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             ["plantCode"] = plantCode,
             ["materialPattern"] = $"%{materialFilter.Trim()}%",
         };
-        var rows = await _bomMaterialCostItemRepository.QueryReadOnlySqlAsync(script, parameters);
+        var rows = await _bomMaterialCostLineRepository.QueryReadOnlySqlAsync(script, parameters);
         var candidates = rows
             .Select(r => ReadSqlString(r, "ComponentCode"))
             .Where(c => !string.IsNullOrWhiteSpace(c))
@@ -869,14 +869,14 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
     /// <param name="periodStart">期间起（含）；空则不按期间过滤</param>
     /// <param name="periodEnd">期间止（月初，含当月）；空则不按期间过滤</param>
     /// <returns>表达式</returns>
-    private Expression<Func<TaktMaterialMovingPrice, bool>> BuildTrendSourceExpression(
+    private Expression<Func<TaktMaterialValuation, bool>> BuildTrendSourceExpression(
         string plantCode,
         string? valuationFilter,
         string? materialFilter,
         DateTime? periodStart,
         DateTime? periodEnd)
     {
-        var exp = Expressionable.Create<TaktMaterialMovingPrice>();
+        var exp = Expressionable.Create<TaktMaterialValuation>();
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
@@ -884,16 +884,16 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
         if (periodStart.HasValue)
         {
             var startYm = periodStart.Value.ToString("yyyy-MM");
-            exp = exp.And(x => x.ValuationPeriod != null && string.Compare(x.ValuationPeriod, startYm) >= 0);
+            exp = exp.And(x => x.PeriodCode != null && string.Compare(x.PeriodCode, startYm) >= 0);
         }
         if (periodEnd.HasValue)
         {
             var endYm = periodEnd.Value.ToString("yyyy-MM");
-            exp = exp.And(x => x.ValuationPeriod != null && string.Compare(x.ValuationPeriod, endYm) <= 0);
+            exp = exp.And(x => x.PeriodCode != null && string.Compare(x.PeriodCode, endYm) <= 0);
         }
         if (!string.IsNullOrWhiteSpace(valuationFilter))
         {
-            exp = exp.And(x => x.Valuation == valuationFilter);
+            exp = exp.And(x => x.ValuationCategory == valuationFilter);
         }
         if (!string.IsNullOrWhiteSpace(materialFilter))
         {
@@ -949,7 +949,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
         string materialCode,
         string materialName,
         string valuation,
-        IReadOnlyList<TaktMaterialMovingPrice> materialRows,
+        IReadOnlyList<TaktMaterialValuation> materialRows,
         IReadOnlyList<string> periodOrder,
         string? focusPeriod)
     {
@@ -968,7 +968,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             if (seed != null && TryResolveTrendUnitPrice(seed, out var seedPrice))
             {
                 lastUnitPrice = seedPrice;
-                lastSourcePeriod = NormalizeYm(seed.ValuationPeriod);
+                lastSourcePeriod = NormalizeYm(seed.PeriodCode);
                 lastCurrency = seed.CurrencyCode?.Trim() ?? string.Empty;
             }
         }
@@ -1029,20 +1029,20 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
     /// <param name="focusPeriod">关注期间 yyyy-MM</param>
     /// <returns>评估类别</returns>
     private static string ResolveDisplayValuation(
-        IReadOnlyList<TaktMaterialMovingPrice> materialRows,
+        IReadOnlyList<TaktMaterialValuation> materialRows,
         string? focusPeriod)
     {
         if (!string.IsNullOrWhiteSpace(focusPeriod))
         {
             var focused = PickForPeriod(materialRows, focusPeriod.Trim());
-            if (!string.IsNullOrWhiteSpace(focused?.Valuation))
+            if (!string.IsNullOrWhiteSpace(focused?.ValuationCategory))
             {
-                return focused.Valuation.Trim();
+                return focused.ValuationCategory.Trim();
             }
         }
         return materialRows
-            .OrderByDescending(r => r.ValuationPeriod)
-            .Select(r => r.Valuation?.Trim())
+            .OrderByDescending(r => r.PeriodCode)
+            .Select(r => r.ValuationCategory?.Trim())
             .FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))
             ?? string.Empty;
     }
@@ -1050,23 +1050,23 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
     /// <summary>
     /// 选取某期间价格行（同月多行：V 优先、库存数量较大优先；可跨评估类别）
     /// </summary>
-    private static TaktMaterialMovingPrice? PickForPeriod(
-        IReadOnlyList<TaktMaterialMovingPrice> materialRows,
+    private static TaktMaterialValuation? PickForPeriod(
+        IReadOnlyList<TaktMaterialValuation> materialRows,
         string periodKey)
     {
         return materialRows
-            .Where(r => NormalizeYm(r.ValuationPeriod) == periodKey)
+            .Where(r => NormalizeYm(r.PeriodCode) == periodKey)
             .OrderByDescending(r => string.Equals(r.PriceControl, "V", StringComparison.OrdinalIgnoreCase))
-            .ThenByDescending(r => r.StockQuantity)
-            .ThenBy(r => r.Valuation, StringComparer.OrdinalIgnoreCase)
+            .ThenByDescending(r => r.TotalStock)
+            .ThenBy(r => r.ValuationCategory, StringComparer.OrdinalIgnoreCase)
             .FirstOrDefault();
     }
 
     /// <summary>
     /// 选取严格早于/不晚于目标月、且有正移动价的最近有价行（用于区间前种子与缺月回填）
     /// </summary>
-    private static TaktMaterialMovingPrice? PickMostRecentPositiveOnOrBefore(
-        IReadOnlyList<TaktMaterialMovingPrice> materialRows,
+    private static TaktMaterialValuation? PickMostRecentPositiveOnOrBefore(
+        IReadOnlyList<TaktMaterialValuation> materialRows,
         string periodKey,
         bool exclusive)
     {
@@ -1080,7 +1080,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             return null;
         }
         var candidates = materialRows
-            .Select(r => (Row: r, Month: ParseYmToDateRequired(r.ValuationPeriod)))
+            .Select(r => (Row: r, Month: ParseYmToDateRequired(r.PeriodCode)))
             .Where(x => exclusive ? x.Month < targetMonth : x.Month <= targetMonth)
             .Where(x => TryResolveTrendUnitPrice(x.Row, out _))
             .ToList();
@@ -1093,7 +1093,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             .Where(x => x.Month == latestMonth)
             .Select(x => x.Row)
             .OrderByDescending(r => string.Equals(r.PriceControl, "V", StringComparison.OrdinalIgnoreCase))
-            .ThenByDescending(r => r.StockQuantity)
+            .ThenByDescending(r => r.TotalStock)
             .First();
     }
 
@@ -1103,19 +1103,19 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
     /// <param name="row">价格行</param>
     /// <param name="unitPrice">展示单价</param>
     /// <returns>是否有价</returns>
-    private static bool TryResolveTrendUnitPrice(TaktMaterialMovingPrice row, out decimal unitPrice)
+    private static bool TryResolveTrendUnitPrice(TaktMaterialValuation row, out decimal unitPrice)
     {
         ArgumentNullException.ThrowIfNull(row);
         unitPrice = 0m;
-        if (row.MovingPrice <= 0m)
+        if (row.MovingAveragePrice <= 0m)
         {
             return false;
         }
         var unit = row.PriceUnit <= 0 ? 1 : row.PriceUnit;
-        unitPrice = RoundUnitPrice(row.MovingPrice / unit);
+        unitPrice = RoundUnitPrice(row.MovingAveragePrice / unit);
         if (unitPrice <= 0m)
         {
-            unitPrice = RoundUnitPrice(row.MovingPrice);
+            unitPrice = RoundUnitPrice(row.MovingAveragePrice);
         }
         return unitPrice > 0m;
     }
@@ -1244,7 +1244,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
     /// 构建期间列顺序
     /// </summary>
     private static List<string> BuildPeriodOrder(
-        IReadOnlyList<TaktMaterialMovingPrice> priceRows,
+        IReadOnlyList<TaktMaterialValuation> priceRows,
         DateTime? periodStart,
         DateTime? periodEnd)
     {
@@ -1258,7 +1258,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
             return order;
         }
         return priceRows
-            .Select(r => ParseYmToDateRequired(r.ValuationPeriod).ToString("yyyy-MM"))
+            .Select(r => ParseYmToDateRequired(r.PeriodCode).ToString("yyyy-MM"))
             .Distinct(StringComparer.Ordinal)
             .OrderBy(p => p, StringComparer.Ordinal)
             .ToList();
@@ -1422,14 +1422,14 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
     /// <param name="end">止</param>
     /// <param name="maxRows">总行上限</param>
     /// <returns>列表</returns>
-    private async Task<List<TaktMaterialMovingPrice>> GetMovingPriceListForRangeAsync(
-        Expression<Func<TaktMaterialMovingPrice, bool>> predicate,
+    private async Task<List<TaktMaterialValuation>> GetMovingPriceListForRangeAsync(
+        Expression<Func<TaktMaterialValuation, bool>> predicate,
         DateTime? start,
         DateTime? end,
         int? maxRows = null)
     {
         var years = TaktYearShardTableHelper.ResolveYears(start, end);
-        var result = new List<TaktMaterialMovingPrice>();
+        var result = new List<TaktMaterialValuation>();
         var yearsNeedBase = new List<int>();
         foreach (var year in years)
         {
@@ -1463,7 +1463,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
         {
             return result;
         }
-        List<TaktMaterialMovingPrice> basePart;
+        List<TaktMaterialValuation> basePart;
         if (maxRows.HasValue)
         {
             var remaining = maxRows.Value - result.Count;
@@ -1480,7 +1480,7 @@ public class TaktMaterialTrendAnalysisService : TaktServiceBase, ITaktMaterialTr
         else
         {
             var yearSet = yearsNeedBase.ToHashSet();
-            result.AddRange(basePart.Where(r => yearSet.Contains(ParseValuationPeriodYear(r.ValuationPeriod))));
+            result.AddRange(basePart.Where(r => yearSet.Contains(ParseValuationPeriodYear(r.PeriodCode))));
         }
         return result;
     }

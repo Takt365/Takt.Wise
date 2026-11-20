@@ -487,6 +487,16 @@ public class TaktProductionOrderService : TaktServiceBase, ITaktProductionOrderS
             exp = exp.And(x => x.CreatedAt <= queryDto.CreatedAtEnd);
         }
 
-        return exp.ToExpression();
+                if (queryDto?.PlannedProductionTime.HasValue == true)
+        {
+            var plannedProductionTime = queryDto.PlannedProductionTime.Value;
+            exp = exp.And(x => x.PlannedProductionTime == plannedProductionTime);
+        }
+        if (queryDto?.MinOrderQuantity.HasValue == true)
+        {
+            var minOrderQuantity = queryDto.MinOrderQuantity.Value;
+            exp = exp.And(x => x.MinOrderQuantity == minOrderQuantity);
+        }
+return exp.ToExpression();
     }
 }

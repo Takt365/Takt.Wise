@@ -12,8 +12,8 @@
 
 import request from '@/api/request';
 import type {
-  ApsScheduleRun,
-  ConvertPurchasePlanToPr,
+  ApsScheduleHeaderRun,
+  ConvertPurchasePlanHeaderToPr,
   ManufacturingPlanningFlowResult,
   MrpRun,
   MpsRunFromMds,
@@ -55,12 +55,12 @@ export function runMrp(dto: MrpRun): Promise<ManufacturingPlanningFlowResult> {
 
 /**
  * 发布 MRP 运算结果
- * @param materialRequirementsPlanningId MRP 头表 ID
+ * @param materialRequirementsPlanningHeaderId MRP 头表 ID
  * @returns 编排结果
  */
-export function publishMrp(materialRequirementsPlanningId: string): Promise<ManufacturingPlanningFlowResult> {
+export function publishMrp(materialRequirementsPlanningHeaderId: string): Promise<ManufacturingPlanningFlowResult> {
   return request<ManufacturingPlanningFlowResult>({
-    url: `${MANUFACTURING_PLANNING_FLOW_API_BASE}/mrp/${materialRequirementsPlanningId}/publish`,
+    url: `${MANUFACTURING_PLANNING_FLOW_API_BASE}/mrp/${materialRequirementsPlanningHeaderId}/publish`,
     method: 'post',
   });
 }
@@ -83,7 +83,7 @@ export function releasePlannedOrdersToAps(dto: ReleasePlannedOrdersToAps): Promi
  * @param dto 排程参数
  * @returns 编排结果
  */
-export function runApsScheduling(dto: ApsScheduleRun): Promise<ManufacturingPlanningFlowResult> {
+export function runApsScheduling(dto: ApsScheduleHeaderRun): Promise<ManufacturingPlanningFlowResult> {
   return request<ManufacturingPlanningFlowResult>({
     url: `${MANUFACTURING_PLANNING_FLOW_API_BASE}/aps/schedule`,
     method: 'post',
@@ -106,16 +106,16 @@ export function releaseApsToProductionOrders(dto: ReleaseApsToProduction): Promi
 
 /**
  * 采购计划转采购申请
- * @param purchasePlanId 采购计划 ID
+ * @param purchasePlanHeaderId 采购计划 ID
  * @param dto 转 PR 选项
  * @returns 编排结果
  */
-export function convertPurchasePlanToPurchaseRequest(
-  purchasePlanId: string,
-  dto?: ConvertPurchasePlanToPr,
+export function convertPurchasePlanHeaderToPurchaseRequest(
+  purchasePlanHeaderId: string,
+  dto?: ConvertPurchasePlanHeaderToPr,
 ): Promise<ManufacturingPlanningFlowResult> {
   return request<ManufacturingPlanningFlowResult>({
-    url: `${MANUFACTURING_PLANNING_FLOW_API_BASE}/purchase-plans/${purchasePlanId}/convert-to-pr`,
+    url: `${MANUFACTURING_PLANNING_FLOW_API_BASE}/purchase-plans/${purchasePlanHeaderId}/convert-to-pr`,
     method: 'post',
     data: dto ?? {},
   });

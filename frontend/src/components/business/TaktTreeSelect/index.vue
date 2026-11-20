@@ -4,7 +4,7 @@
 <!-- 文件名称：index.vue -->
 <!-- 创建时间：2025-01-20 -->
 <!-- 创建人：Takt365(Cursor AI) -->
-<!-- 功能描述：Takt 树形下拉选择框组件，支持 API 动态加载、树形数据、业务选项等 -->
+<!-- 功能描述： 树形下拉选择框组件，支持 API 动态加载、树形数据、业务选项等 -->
 <!--  -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
@@ -114,14 +114,14 @@ interface Props {
   modelValue?: TreeValue | TreeValueArray | undefined
   /** 绑定值(v-model:value 的别名) */
   value?: TreeValue | TreeValueArray | undefined
-  /** API 端点(可选,如果提供了 treeData 或 dictType 则不需要) */
+  /** API 端点(可选,如果提供了 treeData 或 dictHeader 则不需要) */
   apiUrl?: string | undefined
   /**
    * 附加查询参数（与 TaktSelect.apiParams 一致；如 plantCode 按当前登录公司关联工厂过滤）
    * 空值字段不传；与 parentId 合并后请求
    */
   apiParams?: Record<string, string | number | boolean | undefined | null> | undefined
-  /** 树形选项数据(可选,如果提供了则直接使用,不再通过 apiUrl 或 dictType 加载) */
+  /** 树形选项数据(可选,如果提供了则直接使用,不再通过 apiUrl 或 dictHeader 加载) */
   treeData?: TreeNodeLike[] | undefined
   /** 占位符 */
   placeholder?: string | undefined

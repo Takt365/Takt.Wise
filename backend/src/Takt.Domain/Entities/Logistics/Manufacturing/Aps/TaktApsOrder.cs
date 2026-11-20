@@ -70,7 +70,7 @@ public class TaktApsOrder : TaktCompanyEntityBase
     public string UnitOfMeasure { get; set; } = "PC";
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     [SugarColumn(ColumnName = "routing_code", ColumnDescription = "工艺路线编码", ColumnDataType = "nvarchar", Length = 8, IsNullable = true)]
     public string? RoutingCode { get; set; }
@@ -96,9 +96,9 @@ public class TaktApsOrder : TaktCompanyEntityBase
     /// <summary>
     /// 关联 APS 排程批次 ID（可选）
     /// </summary>
-    [SugarColumn(ColumnName = "aps_schedule_id", ColumnDescription = "APS排程批次ID", ColumnDataType = "bigint", IsNullable = true)]
+    [SugarColumn(ColumnName = "aps_schedule_header_id", ColumnDescription = "APS排程批次ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ApsScheduleId { get; set; }
+    public long? ApsScheduleHeaderId { get; set; }
 
     /// <summary>
     /// APS 工序排程列表

@@ -22,7 +22,7 @@ namespace Takt.Domain.Entities.Logistics.Manufacturing.Aps;
 [SugarIndex("ix_planned_order_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_planned_order_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
 [SugarIndex("ix_takt_logistics_manufacturing_aps_planned_order_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, nameof(PlannedOrderCode), OrderByType.Asc, true)]
-[SugarIndex("ix_takt_logistics_manufacturing_aps_planned_order_mrp_item", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MaterialRequirementsPlanningItemId), OrderByType.Asc, false)]
+[SugarIndex("ix_takt_logistics_manufacturing_aps_planned_order_mrp_item", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MaterialRequirementsPlanningLineId), OrderByType.Asc, false)]
 public class TaktPlannedOrder : TaktCompanyEntityBase
 {
 
@@ -35,9 +35,9 @@ public class TaktPlannedOrder : TaktCompanyEntityBase
     /// <summary>
     /// 来源 MRP 头表 ID
     /// </summary>
-    [SugarColumn(ColumnName = "material_requirements_planning_id", ColumnDescription = "来源MRP头表ID", ColumnDataType = "bigint", IsNullable = true)]
+    [SugarColumn(ColumnName = "material_requirements_planning_header_id", ColumnDescription = "来源MRP头表ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningId { get; set; }
+    public long? MaterialRequirementsPlanningHeaderId { get; set; }
 
     /// <summary>
     /// 来源 MRP 编码（冗余）
@@ -48,9 +48,9 @@ public class TaktPlannedOrder : TaktCompanyEntityBase
     /// <summary>
     /// 来源 MRP 明细行 ID
     /// </summary>
-    [SugarColumn(ColumnName = "material_requirements_planning_item_id", ColumnDescription = "来源MRP明细行ID", ColumnDataType = "bigint", IsNullable = true)]
+    [SugarColumn(ColumnName = "material_requirements_planning_line_id", ColumnDescription = "来源MRP明细行ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningItemId { get; set; }
+    public long? MaterialRequirementsPlanningLineId { get; set; }
 
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
@@ -89,11 +89,21 @@ public class TaktPlannedOrder : TaktCompanyEntityBase
     public DateTime? PlannedEndTime { get; set; }
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     [SugarColumn(ColumnName = "routing_code", ColumnDescription = "工艺路线编码", ColumnDataType = "nvarchar", Length = 8, IsNullable = true)]
     public string? RoutingCode { get; set; }
 
+    /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    [SugarColumn(ColumnName = "planned_production_time", ColumnDescription = "计划生产时间", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int PlannedProductionTime { get; set; } = 0;
+    /// <summary>
+    /// 最小起订量（基本单位数量，整数）
+    /// </summary>
+    [SugarColumn(ColumnName = "min_order_quantity", ColumnDescription = "最小起订量", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int MinOrderQuantity { get; set; } = 0;
     /// <summary>
     /// 计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）
     /// </summary>

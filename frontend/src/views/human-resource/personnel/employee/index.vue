@@ -57,13 +57,13 @@
       entity-scope="company"
       :columns="columns"
       :visible-column-keys="visibleColumnKeys"
-      :id-column-key="'employeeId'"
+      :id-column-key="'employeeHeaderId'"
       table-mode="single"
       :data-source="dataSource"
       :loading="loading"
       :stripe="true"
       :virtual="true"
-      :row-key="getEmployeeId"
+      :row-key="getEmployeeHeaderId"
       :row-selection="rowSelection"
       :custom-row="onClickRow"
 
@@ -74,43 +74,43 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'gender'">
           <TaktDictTag
-            :value="getEmployeeDictValue(record, 'gender')"
+            :value="getEmployeeHeaderDictValue(record, 'gender')"
             dict-type="sys_user_gender"
           />
         </template>
         <template v-else-if="column.key === 'nativePlace'">
           <TaktDictTag
-            :value="getEmployeeDictValue(record, 'nativePlace')"
+            :value="getEmployeeHeaderDictValue(record, 'nativePlace')"
             dict-type="humanresource_personnel_native_place_code"
           />
         </template>
         <template v-else-if="column.key === 'ethnicity'">
           <TaktDictTag
-            :value="getEmployeeDictValue(record, 'ethnicity')"
+            :value="getEmployeeHeaderDictValue(record, 'ethnicity')"
             dict-type="humanresource_personnel_ethnic_code"
           />
         </template>
         <template v-else-if="column.key === 'politicalAffiliation'">
           <TaktDictTag
-            :value="getEmployeeDictValue(record, 'politicalAffiliation')"
+            :value="getEmployeeHeaderDictValue(record, 'politicalAffiliation')"
             dict-type="humanresource_personnel_political_affiliation"
           />
         </template>
         <template v-else-if="column.key === 'maritalStatus'">
           <TaktDictTag
-            :value="getEmployeeDictValue(record, 'maritalStatus')"
+            :value="getEmployeeHeaderDictValue(record, 'maritalStatus')"
             dict-type="humanresource_personnel_marital_status"
           />
         </template>
         <template v-else-if="column.key === 'employeeStatus'">
           <TaktDictTag
-            :value="getEmployeeDictValue(record, 'employeeStatus')"
+            :value="getEmployeeHeaderDictValue(record, 'employeeStatus')"
             dict-type="humanresource_personnel_employee_status"
           />
         </template>
         <template v-else-if="column.key === 'isBuiltIn'">
           <TaktDictTag
-            :value="getEmployeeDictValue(record, 'isBuiltIn')"
+            :value="getEmployeeHeaderDictValue(record, 'isBuiltIn')"
             dict-type="sys_yes_no"
           />
         </template>
@@ -137,8 +137,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <EmployeeForm
-        :key="formData?.employeeId ?? 'create'"
+      <EmployeeHeaderForm
+        :key="formData?.employeeHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -413,7 +413,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'employeeId'"
+      :id-column-key="'employeeHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -434,31 +434,31 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import EmployeeForm from './components/EmployeeForm.vue'
-import { getEmployeeList, getEmployeeById, createEmployee, updateEmployee, deleteEmployeeById, deleteEmployeeBatch, getEmployeeTemplate, importEmployee, exportEmployee, updateEmployeeStatus } from '@/api/human-resource/personnel/employee.api'
-import type { Employee, EmployeeQuery } from '@/types/human-resource/personnel/employee.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import EmployeeHeaderForm from './components/EmployeeHeaderForm.vue'
+import { getEmployeeHeaderList, getEmployeeHeaderById, createEmployeeHeader, updateEmployeeHeader, deleteEmployeeHeaderById, deleteEmployeeHeaderBatch, getEmployeeHeaderTemplate, importEmployeeHeader, exportEmployeeHeader, updateEmployeeHeaderStatus } from '@/api/human-resource/personnel/employeeHeader.api'
+import type { EmployeeHeader, EmployeeHeaderQuery } from '@/types/human-resource/personnel/employeeHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useEmployeeI18n,
+  useEmployeeHeaderI18n,
   EMPLOYEE_LIST_FIELDS,
   EMPLOYEE_QUERY_STRING_FIELDS,
   EMPLOYEE_QUERY_FIELDS,
   EMPLOYEE_SELF_I18N_KEY,
-} from './composables/useEmployeeI18n'
+} from './composables/useEmployeeHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useEmployeeI18n()
+const pi = useEmployeeHeaderI18n()
 /** 表格行类型（TaktSingleTable slot record 与 dataSource 行兼容） */
-type EmployeeRowRecord = Employee | Record<string, unknown>
+type EmployeeHeaderRowRecord = EmployeeHeader | Record<string, unknown>
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktEmployee')
+const excelNames = taktExcelEntityNames('TaktEmployeeHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -469,7 +469,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<Employee[]>([])
+const dataSource = ref<EmployeeHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -477,9 +477,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<EmployeeRowRecord | null>(null)
+const selecmedRow = ref<EmployeeHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<EmployeeRowRecord[]>([])
+const selecmedRows = ref<EmployeeHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -488,7 +488,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<Employee> | null>(null)
+const formData = ref<Partial<EmployeeHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -567,24 +567,24 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'employeeId'
+const entityIdName = 'employeeHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {EmployeeQuery} 查询 DTO
+ * @returns {EmployeeHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<EmployeeQuery>): EmployeeQuery {
+function buildListQuery(overrides?: Partial<EmployeeHeaderQuery>): EmployeeHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: EmployeeQuery = {
+  const query: EmployeeHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -592,7 +592,7 @@ function buildListQuery(overrides?: Partial<EmployeeQuery>): EmployeeQuery {
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof EmployeeQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof EmployeeHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -624,7 +624,7 @@ function buildListQuery(overrides?: Partial<EmployeeQuery>): EmployeeQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -652,7 +652,7 @@ function buildEmployeeListColumn(
 
 /** 表格列定义（i18n 随 locale 变化） */
 const columns = computed<TableColumnsType>(() => [
-  buildEmployeeListColumn('employeeId', t('common.page.entity.id'), { width: 80, fixed: 'left' }),
+  buildEmployeeListColumn('employeeHeaderId', t('common.page.entity.id'), { width: 80, fixed: 'left' }),
   ...EMPLOYEE_LIST_FIELDS.map((key) => buildEmployeeListColumn(key, pi.label(key))),
   CreateActionColumn({
     actions: [
@@ -662,7 +662,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'human:resource:personnel:employee:update',
-        onClick: (record: EmployeeRowRecord) => handleEdit(record)
+        onClick: (record: EmployeeHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -670,14 +670,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'human:resource:personnel:employee:delete',
-        onClick: (record: EmployeeRowRecord) => handleDeleteOne(record)
+        onClick: (record: EmployeeHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getEmployeeId = (record: EmployeeRowRecord): string => {
+const getEmployeeHeaderId = (record: EmployeeHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -686,8 +686,8 @@ const getEmployeeId = (record: EmployeeRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getEmployeeDictValue = (
-  record: EmployeeRowRecord,
+const getEmployeeHeaderDictValue = (
+  record: EmployeeHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -699,34 +699,34 @@ const getEmployeeDictValue = (
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: EmployeeRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: EmployeeHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: EmployeeRowRecord, selecmed: boolean) => {
+  onSelect: (record: EmployeeHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
-    } else if (selecmedRow.value && getEmployeeId(selecmedRow.value) === getEmployeeId(record)) {
+    } else if (selecmedRow.value && getEmployeeHeaderId(selecmedRow.value) === getEmployeeHeaderId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: EmployeeRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: EmployeeHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   }
 }))
 
 /** 行点击切换选中（与 rowSelection 联动） */
-const onClickRow = (record: EmployeeRowRecord) => ({
+const onClickRow = (record: EmployeeHeaderRowRecord) => ({
   onClick: () => {
-    const key = getEmployeeId(record)
+    const key = getEmployeeHeaderId(record)
     const index = selecmedRowKeys.value.indexOf(key)
     if (index > -1) {
       selecmedRowKeys.value.splice(index, 1)
     } else {
       selecmedRowKeys.value.push(key)
     }
-    selecmedRows.value = dataSource.value.filter((item) => selecmedRowKeys.value.includes(getEmployeeId(item)))
+    selecmedRows.value = dataSource.value.filter((item) => selecmedRowKeys.value.includes(getEmployeeHeaderId(item)))
     selecmedRow.value = selecmedRowKeys.value.length === 1 ? (selecmedRows.value[0] ?? null) : null
     if (rowSelection.value.onChange) {
       rowSelection.value.onChange(selecmedRowKeys.value, selecmedRows.value)
@@ -743,11 +743,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getEmployeeList(buildListQuery())
+    const res = await getEmployeeHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[Employee] 加载数据失败', { error })
+    logger.error('[EmployeeHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -781,16 +781,16 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（拉取详情，避免列表列裁剪字段） */
-async function handleEdit(record: EmployeeRowRecord) {
-  const id = getEmployeeId(record)
+async function handleEdit(record: EmployeeHeaderRowRecord) {
+  const id = getEmployeeHeaderId(record)
   if (!id) {
     return
   }
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await getEmployeeById(id)
-    formData.value = detail ?? ({ ...record } as Partial<Employee>)
+    const detail = await getEmployeeHeaderById(id)
+    formData.value = detail ?? ({ ...record } as Partial<EmployeeHeader>)
     formVisible.value = true
   } catch (error: unknown) {
     message.error(t('common.feedback.load.data.failed'))
@@ -821,10 +821,10 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateEmployee(id, payload as any)
+      await updateEmployeeHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createEmployee(payload as any)
+      await createEmployeeHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -849,13 +849,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getEmployeeTemplate(sheetName, fileName)
+  const res = await getEmployeeHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importEmployee(file, sheetName)
+  const raw = await importEmployeeHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -878,7 +878,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportEmployee(
+    const exportMeta = await exportEmployeeHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -903,21 +903,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[Employee] 导出失败', { error })
+    logger.error('[EmployeeHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: EmployeeRowRecord) {
+async function handleDeleteOne(record: EmployeeHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteEmployeeById((record as any)[entityIdName])
+      await deleteEmployeeHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       loadData()
     }
@@ -936,7 +936,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteEmployeeBatch(ids)
+      await deleteEmployeeHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       loadData()
     }

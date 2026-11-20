@@ -1,8 +1,8 @@
 <!-- ======================================== -->
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/engineering-change/source-ec/components -->
-<!-- 文件名称：SourceEcForm.vue -->
-<!-- 功能描述：设变来源明细列表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 文件名称：SourceEcHeaderForm.vue -->
+<!-- 功能描述：设变来源明细列表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -64,7 +64,7 @@
                   show-count
                   :maxlength="6"
                   allow-clear
-                  :disabled="!!formData?.sourceEcId"
+                  :disabled="!!formData?.sourceEcHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -186,7 +186,7 @@
                   show-count
                   :maxlength="10"
                   allow-clear
-                  :disabled="!!formData?.sourceEcId"
+                  :disabled="!!formData?.sourceEcHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -201,7 +201,7 @@
                   show-count
                   :maxlength="10"
                   allow-clear
-                  :disabled="!!formData?.sourceEcId"
+                  :disabled="!!formData?.sourceEcHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -530,13 +530,13 @@
     </TaktFormTabs>
     <!-- 下：子表 sourceEcDetails -->
     <TaktEditableTable
-      ref="sourceEcDetailTableRef"
-      v-model="childSourceEcDetailRows"
-      :columns="sourceEcDetailFormColumns"
-      :title="sourceEcDetailPi.self()"
-      :add-button-entity="sourceEcDetailPi.self()"
-      id-field="sourceEcDetailId"
-      :default-row="createDefaultSourceEcDetailRow"
+      ref="sourceEcLineTableRef"
+      v-model="childSourceEcLineRows"
+      :columns="sourceEcLineFormColumns"
+      :title="sourceEcLinePi.self()"
+      :add-button-entity="sourceEcLinePi.self()"
+      id-field="sourceEcLineId"
+      :default-row="createDefaultSourceEcLineRow"
       :disabled="loading"
       :enable-vertical-scroll="false"
       section-border
@@ -546,7 +546,7 @@
         <a-input
           v-model:value="record.sourceCompatibility"
           class="w-full"
-          :placeholder="sourceEcDetailPi.ph('sourceCompatibility')"
+          :placeholder="sourceEcLinePi.ph('sourceCompatibility')"
           :disabled="loading"
           :maxlength="4"
           allow-clear
@@ -558,7 +558,7 @@
           dict-type="logistics_manufacturing_ec_2nd_vendor"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="sourceEcDetailPi.ph('source2ndVendor')"
+          :placeholder="sourceEcLinePi.ph('source2ndVendor')"
           :disabled="loading"
           allow-clear
         />
@@ -569,7 +569,7 @@
           dict-type="logistics_manufacturing_ec_source_instruction"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="sourceEcDetailPi.ph('sourceInstruction')"
+          :placeholder="sourceEcLinePi.ph('sourceInstruction')"
           :disabled="loading"
           allow-clear
         />
@@ -580,7 +580,7 @@
           dict-type="logistics_manufacturing_ec_old_part_disposition"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="sourceEcDetailPi.ph('sourceOldPartDisposition')"
+          :placeholder="sourceEcLinePi.ph('sourceOldPartDisposition')"
           :disabled="loading"
           allow-clear
         />
@@ -591,7 +591,7 @@
           dict-type="sys_yes_no"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="sourceEcDetailPi.ph('isObsolete')"
+          :placeholder="sourceEcLinePi.ph('isObsolete')"
           :disabled="loading"
           allow-clear
         />
@@ -602,19 +602,19 @@
 
 <script setup lang="ts">
 /**
- * 设变来源明细列表维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 设变来源明细列表维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/engineering-change/source-ec/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useSourceEcI18n } from '../composables/useSourceEcI18n'
+import { useSourceEcHeaderI18n } from '../composables/useSourceEcHeaderI18n'
 
 /** 实体字段 i18n */
-const pi = useSourceEcI18n()
+const pi = useSourceEcHeaderI18n()
 
-import type { SourceEcCreate } from '@/types/logistics/manufacturing/engineering-change/sourceEc.types'
+import type { SourceEcHeaderCreate } from '@/types/logistics/manufacturing/engineering-change/sourceEcHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -657,25 +657,25 @@ const formFields = ["tenantCode","companyCode","cultureCode","plantCode","source
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveNextDetailLineNumber } from '@/utils/taktSequence'
-import { useSourceEcDetailI18n } from '../composables/useSourceEcDetailI18n'
+import { useSourceEcLineI18n } from '../composables/useSourceEcLineI18n'
 
-const sourceEcDetailPi = useSourceEcDetailI18n()
+const sourceEcLinePi = useSourceEcLineI18n()
 
 /** 弹窗/表格内 TaktSelect 下拉挂载容器（避免 overflow 裁剪与表头列错位） */
 function getSelectPopupContainer(triggerNode?: HTMLElement): HTMLElement {
   return triggerNode?.ownerDocument?.body ?? document.body
 }
 
-const childSourceEcDetailRows = ref<Record<string, unknown>[]>([])
-const sourceEcDetailTableRef = ref<{
+const childSourceEcLineRows = ref<Record<string, unknown>[]>([])
+const sourceEcLineTableRef = ref<{
   getRows: () => Record<string, unknown>[]
   validate: () => Promise<unknown>
   resetRows: () => void
 } | null>(null)
 
 /** 是否已持久化的子表行 */
-function isPersistedSourceEcDetailRow(row: Record<string, unknown>): boolean {
-  const id = row.sourceEcDetailId
+function isPersistedSourceEcLineRow(row: Record<string, unknown>): boolean {
+  const id = row.sourceEcLineId
   if (id == null || id === '') {
     return false
   }
@@ -683,126 +683,126 @@ function isPersistedSourceEcDetailRow(row: Record<string, unknown>): boolean {
 }
 
 /** 分配下一可用子表行号（含作废行，仅据当前表格行递增） */
-function allocateNextSourceEcDetailLineNumber(): number {
-  const rows = sourceEcDetailTableRef.value?.getRows?.() ?? childSourceEcDetailRows.value
+function allocateNextSourceEcLineNumber(): number {
+  const rows = sourceEcLineTableRef.value?.getRows?.() ?? childSourceEcLineRows.value
   return resolveNextDetailLineNumber(0, rows)
 }
 
-/** 子表 sourceEcDetail 可编辑列 */
-const sourceEcDetailFormColumns = computed<TaktEditableTableColumn[]>(() => [
+/** 子表 sourceEcLine 可编辑列 */
+const sourceEcLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
     key: 'lineNumber',
-    title: sourceEcDetailPi.label('lineNumber'),
+    title: sourceEcLinePi.label('lineNumber'),
     width: 140,
   },
   {
     key: 'sourceRootMaterialCode',
-    title: sourceEcDetailPi.label('sourceRootMaterialCode'),
+    title: sourceEcLinePi.label('sourceRootMaterialCode'),
     editor: 'input',
     width: 140,
   },
   {
     key: 'sourceParentMaterialCode',
-    title: sourceEcDetailPi.label('sourceParentMaterialCode'),
+    title: sourceEcLinePi.label('sourceParentMaterialCode'),
     editor: 'input',
     width: 140,
   },
   {
     key: 'sourceOldMaterialCode',
-    title: sourceEcDetailPi.label('sourceOldMaterialCode'),
+    title: sourceEcLinePi.label('sourceOldMaterialCode'),
     editor: 'input',
-    width: 140, allowClear: true, placeholder: sourceEcDetailPi.ph('sourceOldMaterialCode'),
+    width: 140, allowClear: true, placeholder: sourceEcLinePi.ph('sourceOldMaterialCode'),
   },
   {
     key: 'sourceOldMaterialDescription',
-    title: sourceEcDetailPi.label('sourceOldMaterialDescription'),
+    title: sourceEcLinePi.label('sourceOldMaterialDescription'),
     editor: 'input',
-    width: 140, allowClear: true, placeholder: sourceEcDetailPi.ph('sourceOldMaterialDescription'),
+    width: 140, allowClear: true, placeholder: sourceEcLinePi.ph('sourceOldMaterialDescription'),
   },
   {
     key: 'sourceOldUsageQuantity',
-    title: sourceEcDetailPi.label('sourceOldUsageQuantity'),
+    title: sourceEcLinePi.label('sourceOldUsageQuantity'),
     width: 140,
   },
   {
     key: 'sourceOldItemPosition',
-    title: sourceEcDetailPi.label('sourceOldItemPosition'),
+    title: sourceEcLinePi.label('sourceOldItemPosition'),
     editor: 'input',
-    width: 140, allowClear: true, placeholder: sourceEcDetailPi.ph('sourceOldItemPosition'),
+    width: 140, allowClear: true, placeholder: sourceEcLinePi.ph('sourceOldItemPosition'),
   },
   {
     key: 'sourceNewMaterialCode',
-    title: sourceEcDetailPi.label('sourceNewMaterialCode'),
+    title: sourceEcLinePi.label('sourceNewMaterialCode'),
     editor: 'input',
-    width: 140, allowClear: true, placeholder: sourceEcDetailPi.ph('sourceNewMaterialCode'),
+    width: 140, allowClear: true, placeholder: sourceEcLinePi.ph('sourceNewMaterialCode'),
   },
   {
     key: 'sourceNewMaterialDescription',
-    title: sourceEcDetailPi.label('sourceNewMaterialDescription'),
+    title: sourceEcLinePi.label('sourceNewMaterialDescription'),
     editor: 'input',
-    width: 140, allowClear: true, placeholder: sourceEcDetailPi.ph('sourceNewMaterialDescription'),
+    width: 140, allowClear: true, placeholder: sourceEcLinePi.ph('sourceNewMaterialDescription'),
   },
   {
     key: 'sourceNewUsageQuantity',
-    title: sourceEcDetailPi.label('sourceNewUsageQuantity'),
+    title: sourceEcLinePi.label('sourceNewUsageQuantity'),
     width: 140,
   },
   {
     key: 'sourceNewItemPosition',
-    title: sourceEcDetailPi.label('sourceNewItemPosition'),
+    title: sourceEcLinePi.label('sourceNewItemPosition'),
     editor: 'input',
-    width: 140, allowClear: true, placeholder: sourceEcDetailPi.ph('sourceNewItemPosition'),
+    width: 140, allowClear: true, placeholder: sourceEcLinePi.ph('sourceNewItemPosition'),
   },
   {
     key: 'sourceBomCode',
-    title: sourceEcDetailPi.label('sourceBomCode'),
+    title: sourceEcLinePi.label('sourceBomCode'),
     editor: 'input',
-    width: 140, allowClear: true, placeholder: sourceEcDetailPi.ph('sourceBomCode'),
+    width: 140, allowClear: true, placeholder: sourceEcLinePi.ph('sourceBomCode'),
   },
   {
     key: 'sourceCompatibility',
-    title: sourceEcDetailPi.label('sourceCompatibility'),
+    title: sourceEcLinePi.label('sourceCompatibility'),
     editor: 'input',
-    width: 140, allowClear: true, placeholder: sourceEcDetailPi.ph('sourceCompatibility'),
+    width: 140, allowClear: true, placeholder: sourceEcLinePi.ph('sourceCompatibility'),
   },
   {
     key: 'source2ndVendor',
-    title: sourceEcDetailPi.label('source2ndVendor'),
+    title: sourceEcLinePi.label('source2ndVendor'),
     width: 140,
   },
   {
     key: 'sourceInstruction',
-    title: sourceEcDetailPi.label('sourceInstruction'),
+    title: sourceEcLinePi.label('sourceInstruction'),
     width: 140,
   },
   {
     key: 'sourceOldPartDisposition',
-    title: sourceEcDetailPi.label('sourceOldPartDisposition'),
+    title: sourceEcLinePi.label('sourceOldPartDisposition'),
     width: 140,
   },
   {
     key: 'sourceBomEffectiveDate',
-    title: sourceEcDetailPi.label('sourceBomEffectiveDate'),
+    title: sourceEcLinePi.label('sourceBomEffectiveDate'),
     editor: 'datePicker',
     valueFormat: 'YYYY-MM-DD',
     width: 140,
   },
   {
     key: 'isObsolete',
-    title: sourceEcDetailPi.label('isObsolete'),
+    title: sourceEcLinePi.label('isObsolete'),
     width: 140,
   },
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<SourceEcCreate & { sourceEcId?: string }> | null | undefined) {
-  const rows_sourceEcDetail = ((val as any)?.sourceEcDetails ?? []) as Record<string, unknown>[]
-  childSourceEcDetailRows.value = rows_sourceEcDetail
+function syncChildRowsFromFormData(val: Partial<SourceEcHeaderCreate & { sourceEcHeaderId?: string }> | null | undefined) {
+  const rows_sourceEcHeaderDetail = ((val as any)?.sourceEcDetails ?? []) as Record<string, unknown>[]
+  childSourceEcLineRows.value = rows_sourceEcHeaderDetail
 }
 
-function createDefaultSourceEcDetailRow(): Record<string, unknown> {
+function createDefaultSourceEcLineRow(): Record<string, unknown> {
   return {
-    lineNumber: allocateNextSourceEcDetailLineNumber(),
+    lineNumber: allocateNextSourceEcLineNumber(),
     sourceRootMaterialCode: '',
     sourceParentMaterialCode: '',
     sourceOldMaterialCode: '',
@@ -825,22 +825,22 @@ function createDefaultSourceEcDetailRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.sourceEcId ?? ''
+  const masterId = props.formData?.sourceEcHeaderId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
-    sourceEcDetails: sourceEcDetailTableRef.value?.getRows?.() ?? childSourceEcDetailRows.value.map((row) => {
+    sourceEcDetails: sourceEcLineTableRef.value?.getRows?.() ?? childSourceEcLineRows.value.map((row) => {
       const normalized = {
         ...row,
         tenantCode: tenantStore.tenantCode,
         companyCode: tenantStore.companyCode,
         cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-        sourceEcId: masterId,
+        sourceEcHeaderId: masterId,
       }
-      if (isUpdate && isPersistedSourceEcDetailRow(row)) {
-        normalized.sourceEcDetailId = row.sourceEcDetailId
+      if (isUpdate && isPersistedSourceEcLineRow(row)) {
+        normalized.sourceEcLineId = row.sourceEcLineId
       } else {
-        delete normalized.sourceEcDetailId
+        delete normalized.sourceEcLineId
       }
       return normalized
     }),
@@ -849,7 +849,7 @@ function buildSubmitPayload() {
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SourceEcCreate & { sourceEcId?: string }> | null
+  formData?: Partial<SourceEcHeaderCreate & { sourceEcHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -869,18 +869,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sourceEcId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sourceEcHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sourceEcId) {
+    if (val?.sourceEcHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).sourceEcDetails
@@ -905,7 +905,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.sourceEcId) {
+    if (!props.formData?.sourceEcHeaderId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -986,7 +986,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
 async function validate() {
   await formRef.value?.validate()
-  await sourceEcDetailTableRef.value?.validate?.()
+  await sourceEcLineTableRef.value?.validate?.()
   return formState
 }
 
@@ -1019,8 +1019,8 @@ function getValues(): Record<string, any> {
     const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
     if (scopedPlant) payload.plantCode = scopedPlant
   }
-  if (props.formData?.sourceEcId) {
-    payload.sourceEcId = props.formData.sourceEcId
+  if (props.formData?.sourceEcHeaderId) {
+    payload.sourceEcHeaderId = props.formData.sourceEcHeaderId
   }
   return payload
 }
@@ -1032,9 +1032,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sourceEcId)
-  childSourceEcDetailRows.value = []
-  sourceEcDetailTableRef.value?.resetRows?.()
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sourceEcHeaderId)
+  childSourceEcLineRows.value = []
+  sourceEcLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

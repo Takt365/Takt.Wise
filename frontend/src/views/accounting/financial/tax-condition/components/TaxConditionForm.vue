@@ -68,13 +68,13 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('conditionTypeCode')"
-                name="conditionTypeCode"
+                :label="pi.label('conditionType')"
+                name="conditionType"
               >
                 <TaktSelect
-                  v-model:value="formState.conditionTypeCode"
+                  v-model:value="formState.conditionType"
                   dict-type="accounting_financial_condition_type"
-                  :placeholder="pi.ph('conditionTypeCode')"
+                  :placeholder="pi.ph('conditionType')"
                   :disabled="!!formData?.taxConditionId"
                 />
               </a-form-item>
@@ -231,7 +231,7 @@ import { useTaxConditionI18n } from '../composables/useTaxConditionI18n'
 const pi = useTaxConditionI18n()
 import type { TaxConditionCreate } from '@/types/accounting/financial/taxCondition.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -287,7 +287,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   countryCode: "CN",
   taxConditionStatus: 1
@@ -299,11 +299,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 
@@ -351,10 +351,10 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  conditionTypeCode: [
+  conditionType: [
     {
       required: true,
-      message: pi.ph('conditionTypeCode'),
+      message: pi.ph('conditionType'),
       trigger: 'change'
     }
   ],

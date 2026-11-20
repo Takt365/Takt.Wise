@@ -183,7 +183,7 @@ const summaryText = computed(() => {
 const columns = computed<TableColumnsType>(() => {
   const cols: TableColumnsType = [
     {
-      title: t('entity.salescondition.materialcode'),
+      title: t('entity.salesconditionheader.materialcode'),
       dataIndex: 'materialCode',
       key: 'materialCode',
       width: 140,
@@ -191,14 +191,14 @@ const columns = computed<TableColumnsType>(() => {
       fixed: 'left',
     },
     {
-      title: t('entity.salescondition.materialdescription'),
+      title: t('entity.salesconditionheader.materialdescription'),
       dataIndex: 'materialDescription',
       key: 'materialDescription',
       width: 160,
       ellipsis: true,
     },
     {
-      title: t('entity.salescondition.customercode'),
+      title: t('entity.salesconditionheader.customercode'),
       dataIndex: 'customerCode',
       key: 'customerCode',
       width: 120,
@@ -212,13 +212,13 @@ const columns = computed<TableColumnsType>(() => {
       ellipsis: true,
     },
     {
-      title: t('entity.salesconditionitem.conditioncurrencycode'),
+      title: t('entity.salesconditionline.conditioncurrencycode'),
       dataIndex: 'currencyCode',
       key: 'currencyCode',
       width: 80,
     },
     {
-      title: t('entity.salesconditionitem.unitofmeasure'),
+      title: t('entity.salesconditionline.unitofmeasure'),
       dataIndex: 'unit',
       key: 'unit',
       width: 80,

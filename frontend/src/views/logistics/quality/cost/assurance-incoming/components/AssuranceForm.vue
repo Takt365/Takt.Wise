@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/assurance-incoming/components -->
 <!-- 文件名称：AssuranceForm.vue -->
-<!-- 功能描述：品质业务主表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：品质业务主表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -55,27 +55,27 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityassurance.code')"
+                :label="t('entity.qualityassuranceheader.code')"
                 name="qualityAssuranceCode"
               >
                 <a-input
                   v-model:value="formState.qualityAssuranceCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.code') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.code') })"
                   show-count
                   :maxlength="30"
                   allow-clear
-                  :disabled="!!formData?.qualityAssuranceId"
+                  :disabled="!!formData?.qualityAssuranceHeaderId"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityassurance.assurancemonth')"
+                :label="t('entity.qualityassuranceheader.assurancemonth')"
                 name="assuranceMonth"
               >
                 <a-input
                   v-model:value="formState.assuranceMonth"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.assurancemonth') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.assurancemonth') })"
                   show-count
                   :maxlength="7"
                   allow-clear
@@ -84,12 +84,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityassurance.customername')"
+                :label="t('entity.qualityassuranceheader.customername')"
                 name="customerName"
               >
                 <a-input
                   v-model:value="formState.customerName"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.customername') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.customername') })"
                   show-count
                   :maxlength="50"
                   allow-clear
@@ -98,19 +98,19 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.qualityassurance.debitnoteCode')"
+                :label="t('entity.qualityassuranceheader.debitnoteCode')"
                 name="debitNoteCode"
               >
                 <a-textarea
                   v-model:value="formState.debitNoteCode"
-                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.qualityassurance.debitnoteCode') })"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.qualityassuranceheader.debitnoteCode') })"
                   :rows="2"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityassurance.recordgroupcode')"
+                :label="t('entity.qualityassuranceheader.recordgroupcode')"
                 name="recordGroupCode"
               >
                 <TaktSelect
@@ -119,13 +119,13 @@
                   :api-params="{ costGroupCategory: 1 }"
                   class="w-full"
                   allow-clear
-                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.qualityassurance.recordgroupcode') })"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.qualityassuranceheader.recordgroupcode') })"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityassurance.recordgroupname')"
+                :label="t('entity.qualityassuranceheader.recordgroupname')"
                 name="recordGroupName"
               >
                 <a-input
@@ -137,12 +137,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityassurance.totalqualitycost')"
+                :label="t('entity.qualityassuranceheader.totalqualitycost')"
                 name="totalQualityCost"
               >
                 <a-input-number
                   v-model:value="formState.totalQualityCost"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.totalqualitycost') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.totalqualitycost') })"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -159,12 +159,12 @@
           <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.qualityassurance.currencyCode')"
+                :label="t('entity.qualityassuranceheader.currencyCode')"
                 name="currencyCode"
               >
                 <a-input
                   v-model:value="formState.currencyCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.currencyCode') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.currencyCode') })"
                   show-count
                   :maxlength="3"
                   allow-clear
@@ -233,12 +233,12 @@
 
 <script setup lang="ts">
 /**
- * 品质业务主表维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 品质业务主表维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/quality/cost/assurance-incoming/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import type { QualityAssuranceCreate } from '@/types/logistics/quality/cost/assurance.types'
+import type { QualityAssuranceHeaderCreate } from '@/types/logistics/quality/cost/assuranceHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -345,7 +345,7 @@ const qualityAssuranceIncomingFormColumns = computed<TaktEditableTableColumn[]>(
   }])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<QualityAssuranceCreate & { qualityAssuranceId?: string }> | null | undefined) {
+function syncChildRowsFromFormData(val: Partial<QualityAssuranceHeaderCreate & { qualityAssuranceHeaderId?: string }> | null | undefined) {
   childQualityAssuranceIncomingRows.value = ((val as any)?.incomingItems ?? []) as Record<string, unknown>[]
 }
 
@@ -364,7 +364,7 @@ function createDefaultQualityAssuranceIncomingRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.qualityAssuranceId ?? ''
+  const masterId = props.formData?.qualityAssuranceHeaderId ?? ''
   return {
     ...formState,
     incomingItems: qualityAssuranceIncomingTableRef.value?.getRows?.() ?? childQualityAssuranceIncomingRows.value.map((rest) => ({
@@ -372,14 +372,14 @@ function buildSubmitPayload() {
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      qualityAssuranceId: masterId,
+      qualityAssuranceHeaderId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<QualityAssuranceCreate & { qualityAssuranceId?: string }> | null
+  formData?: Partial<QualityAssuranceHeaderCreate & { qualityAssuranceHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -398,11 +398,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 qualityAssuranceId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 qualityAssuranceHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.qualityAssuranceId) {
+    if (val?.qualityAssuranceHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).incomingItems
@@ -427,7 +427,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    const isCreate = !props.formData?.qualityAssuranceId
+    const isCreate = !props.formData?.qualityAssuranceHeaderId
     if (isCreate) {
       applyScopeDefaults(formState, true)
     }
@@ -446,25 +446,25 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   qualityAssuranceCode: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.code') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.code') }),
       trigger: 'blur'
     }
   ],
   assuranceMonth: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.assurancemonth') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.assurancemonth') }),
       trigger: 'blur'
     }
   ],
   totalQualityCost: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityassurance.totalqualitycost') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityassuranceheader.totalqualitycost') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityassurance.totalqualitycost') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityassuranceheader.totalqualitycost') }))
       }
       return Promise.resolve()
     },
@@ -473,7 +473,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   currencyCode: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.qualityassurance.currencyCode') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.qualityassuranceheader.currencyCode') }),
       trigger: 'blur'
     }
   ],
@@ -504,7 +504,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.qualityAssuranceId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.qualityAssuranceHeaderId)
   childQualityAssuranceIncomingRows.value = []
   qualityAssuranceIncomingTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

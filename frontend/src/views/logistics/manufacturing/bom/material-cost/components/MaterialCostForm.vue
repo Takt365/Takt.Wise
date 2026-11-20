@@ -51,7 +51,7 @@
                   show-count
                   :maxlength="40"
                   allow-clear
-                  :disabled="!!formData?.bomMaterialCostId"
+                  :disabled="!!formData?.bomMaterialCostHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -88,7 +88,7 @@
                   v-model:value="formState.productCode"
                   dict-type="logistics_materials_material_type"
                   :placeholder="pi.ph('productCode')"
-                  :disabled="!!formData?.bomMaterialCostId"
+                  :disabled="!!formData?.bomMaterialCostHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -149,18 +149,18 @@
                   v-model:value="formState.currencyCode"
                   dict-type="accounting_financial_currency_code"
                   :placeholder="pi.ph('currencyCode')"
-                  :disabled="!!formData?.bomMaterialCostId"
+                  :disabled="!!formData?.bomMaterialCostHeaderId"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('costingPeriod')"
-                name="costingPeriod"
+                :label="pi.label('periodCode')"
+                name="periodCode"
               >
                 <a-date-picker
-                  v-model:value="formState.costingPeriod"
-                  :placeholder="pi.ph('costingPeriod')"
+                  v-model:value="formState.periodCode"
+                  :placeholder="pi.ph('periodCode')"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -286,13 +286,13 @@
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useBomMaterialCostI18n } from '../composables/useMaterialCostI18n'
+import { useBomMaterialCostHeaderI18n } from '../composables/useMaterialCostI18n'
 
 /** 实体字段 i18n */
-const pi = useBomMaterialCostI18n()
-import type { BomMaterialCostCreate } from '@/types/logistics/manufacturing/bom/materialCost.types'
+const pi = useBomMaterialCostHeaderI18n()
+import type { BomMaterialCostHeaderCreate } from '@/types/logistics/manufacturing/bom/materialCost.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -327,7 +327,7 @@ const activeTab = ref('tab-0')
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<BomMaterialCostCreate & { bomMaterialCostId?: string }> | null
+  formData?: Partial<BomMaterialCostHeaderCreate & { bomMaterialCostHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -341,7 +341,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   materialType: "ROH",
   productCode: "ROH",
@@ -354,18 +354,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 bomMaterialCostId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 bomMaterialCostHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.bomMaterialCostId) {
+    if (val?.bomMaterialCostHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -389,7 +389,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
   () => {
-    if (!props.formData?.bomMaterialCostId) {
+    if (!props.formData?.bomMaterialCostHeaderId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -491,10 +491,10 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  costingPeriod: [
+  periodCode: [
     {
       required: true,
-      message: pi.ph('costingPeriod'),
+      message: pi.ph('periodCode'),
       trigger: 'change'
     }
   ],
@@ -543,7 +543,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.bomMaterialCostId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.bomMaterialCostHeaderId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

@@ -18,20 +18,20 @@ namespace Takt.Application.Dtos.Logistics.Manufacturing.Mrp;
 /// <summary>
 /// 从销售预测生成 MDS 请求
 /// </summary>
-public class TaktMdsRunFromSalesForecastDto
+public class TaktMdsRunFromSalesForecastHeaderDto
 {
     /// <summary>
     /// 销售预测 ID 列表
     /// </summary>
     [Required]
     [MinLength(1)]
-    public List<string> SalesForecastIds { get; set; } = new();
+    public List<string> SalesForecastHeaderIds { get; set; } = new();
 
     /// <summary>
     /// 已存在 MDS 头表 ID 时刷新行（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MasterDemandScheduleId { get; set; }
+    public long? MasterDemandScheduleHeaderId { get; set; }
 }
 
 /// <summary>
@@ -44,7 +44,7 @@ public class TaktMpsRunFromMdsDto
     /// </summary>
     [Required]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MasterDemandScheduleId { get; set; }
+    public long MasterDemandScheduleHeaderId { get; set; }
 
     /// <summary>
     /// 时间桶粒度（字典 mps_time_bucket_type；默认继承 MDS 或 1=周）
@@ -55,7 +55,7 @@ public class TaktMpsRunFromMdsDto
     /// 已存在 MPS 头表 ID 时更新行（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MasterProductionScheduleId { get; set; }
+    public long? MasterProductionScheduleHeaderId { get; set; }
 }
 
 /// <summary>
@@ -94,7 +94,7 @@ public class TaktMrpRunDto
     /// </summary>
     [Required]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MaterialRequirementsPlanningId { get; set; }
+    public long MaterialRequirementsPlanningHeaderId { get; set; }
 
     /// <summary>
     /// 运算选项
@@ -118,7 +118,7 @@ public class TaktReleasePlannedOrdersToApsDto
 /// <summary>
 /// APS 排程请求
 /// </summary>
-public class TaktApsScheduleRunDto
+public class TaktApsScheduleHeaderRunDto
 {
     /// <summary>
     /// APS 订单 ID 列表
@@ -131,7 +131,7 @@ public class TaktApsScheduleRunDto
     /// 已有 APS 排程批次 ID（可选，为空则新建）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ApsScheduleId { get; set; }
+    public long? ApsScheduleHeaderId { get; set; }
 
     /// <summary>
     /// 排程名称（新建批次时）
@@ -155,7 +155,7 @@ public class TaktReleaseApsToProductionDto
 /// <summary>
 /// 采购计划转采购申请请求
 /// </summary>
-public class TaktConvertPurchasePlanToPrDto
+public class TaktConvertPurchasePlanHeaderToPrDto
 {
     /// <summary>
     /// 是否创建后自动提交会签

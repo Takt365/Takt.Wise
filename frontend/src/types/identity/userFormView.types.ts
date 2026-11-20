@@ -33,7 +33,7 @@ export interface UserFormModel {
   /**
    * 关联员工 ID
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
    * 登录用户名（表单字段 userName，提交时映射为 API userName）

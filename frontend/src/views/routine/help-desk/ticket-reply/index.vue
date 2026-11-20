@@ -57,12 +57,12 @@
       entity-scope="company"
       :columns="columns"
       :visible-column-keys="visibleColumnKeys"
-      :id-column-key="'ticketReplyId'"
+      :id-column-key="'helpTicketReplyId'"
       table-mode="single"
       :data-source="dataSource"
       :loading="loading"
       :stripe="true"
-      :row-key="getTicketReplyId"
+      :row-key="getHelpTicketReplyId"
       :row-selection="rowSelection"
       :custom-row="onClickRow"
 
@@ -92,7 +92,7 @@
       @cancel="handleFormCancel"
     >
       <TicketReplyForm
-        :key="formData?.ticketReplyId ?? 'create'"
+        :key="formData?.helpTicketReplyId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -109,11 +109,11 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('ticketId')">
-      <a-form-item :label="t('entity.ticketreply.ticketid')">
+      <div v-show="isFieldVisible('helpTicketHeaderId')">
+      <a-form-item :label="t('entity.helpticketreply.ticketid')">
         <a-input
-          v-model:value="advancedQueryForm.ticketId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketreply.ticketid') })"
+          v-model:value="advancedQueryForm.helpTicketHeaderId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.ticketid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -121,19 +121,19 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('authorType')">
-      <a-form-item :label="t('entity.ticketreply.authortype')">
+      <a-form-item :label="t('entity.helpticketreply.authortype')">
         <a-input-number
           v-model:value="advancedQueryForm.authorType"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketreply.authortype') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.authortype') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('authorId')">
-      <a-form-item :label="t('entity.ticketreply.authorid')">
+      <a-form-item :label="t('entity.helpticketreply.authorid')">
         <a-input
           v-model:value="advancedQueryForm.authorId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketreply.authorid') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.authorid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -141,10 +141,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('authorName')">
-      <a-form-item :label="t('entity.ticketreply.authorname')">
+      <a-form-item :label="t('entity.helpticketreply.authorname')">
         <a-input
           v-model:value="advancedQueryForm.authorName"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketreply.authorname') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.authorname') })"
           show-count
           :maxlength="40"
           allow-clear
@@ -152,20 +152,20 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('content')">
-      <a-form-item :label="t('entity.ticketreply.content')">
+      <a-form-item :label="t('entity.helpticketreply.content')">
         <a-textarea
           v-model:value="advancedQueryForm.content"
-          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.ticketreply.content') })"
+          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.helpticketreply.content') })"
           :rows="2"
           allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('attachments')">
-      <a-form-item :label="t('entity.ticketreply.attachments')">
+      <a-form-item :label="t('entity.helpticketreply.attachments')">
         <a-input
           v-model:value="advancedQueryForm.attachments"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketreply.attachments') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.attachments') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -173,10 +173,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('isInternal')">
-      <a-form-item :label="t('entity.ticketreply.isinternal')">
+      <a-form-item :label="t('entity.helpticketreply.isinternal')">
         <a-input-number
           v-model:value="advancedQueryForm.isInternal"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketreply.isinternal') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.isinternal') })"
           style="width: 100%"
         />
       </a-form-item>
@@ -249,14 +249,14 @@
     <!-- 导入对话框 -->
     <TaktModal
       v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: t('entity.ticketreply._self') })"
+      :title="t('common.dialog.title.import', { entity: t('entity.helpticketreply._self') })"
       :width="600"
       :footer="null"
       :cancel-text="t('common.page.button.close')"
       @cancel="handleImportCancel"
     >
       <TaktImportFile
-        entity-i18n-key="entity.ticketreply._self"
+        entity-i18n-key="entity.helpticketreply._self"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -272,7 +272,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'ticketReplyId'"
+      :id-column-key="'helpTicketReplyId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -294,8 +294,8 @@ import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import TicketReplyForm from './components/TicketReplyForm.vue'
-import { getTicketReplyList, getTicketReplyById, createTicketReply, updateTicketReply, deleteTicketReplyById, deleteTicketReplyBatch, getTicketReplyTemplate, importTicketReply, exportTicketReply } from '@/api/routine/help-desk/ticketReply.api'
-import type { TicketReply, TicketReplyQuery } from '@/types/routine/help-desk/ticketReply.types'
+import { getTicketReplyList, getTicketReplyById, createTicketReply, updateTicketReply, deleteTicketReplyById, deleteTicketReplyBatch, getTicketReplyTemplate, importTicketReply, exportTicketReply } from '@/api/routine/help-desk/helpTicketReply.api'
+import type { HelpTicketReply, TicketReplyQuery } from '@/types/routine/help-desk/helpTicketReply.types'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -303,10 +303,10 @@ import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktTicketReply')
+const excelNames = taktExcelEntityNames('TaktHelpTicketReply')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.ticketreply._self') })
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.helpticketreply._self') })
 )
 
 /** 快捷查询关键字 */
@@ -314,7 +314,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<TicketReply[]>([])
+const dataSource = ref<HelpTicketReply[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -322,9 +322,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<TicketReply | null>(null)
+const selecmedRow = ref<HelpTicketReply | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<TicketReply[]>([])
+const selecmedRows = ref<HelpTicketReply[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -333,7 +333,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<TicketReply> | null>(null)
+const formData = ref<Partial<HelpTicketReply> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -345,7 +345,7 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  ticketId: '',
+  helpTicketHeaderId: '',
   authorType: undefined as number | undefined,
   authorId: '',
   authorName: '',
@@ -359,13 +359,13 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'ticketId', label: t('entity.ticketreply.ticketid') },
-  { key: 'authorType', label: t('entity.ticketreply.authortype') },
-  { key: 'authorId', label: t('entity.ticketreply.authorid') },
-  { key: 'authorName', label: t('entity.ticketreply.authorname') },
-  { key: 'content', label: t('entity.ticketreply.content') },
-  { key: 'attachments', label: t('entity.ticketreply.attachments') },
-  { key: 'isInternal', label: t('entity.ticketreply.isinternal') },
+  { key: 'helpTicketHeaderId', label: t('entity.helpticketreply.ticketid') },
+  { key: 'authorType', label: t('entity.helpticketreply.authortype') },
+  { key: 'authorId', label: t('entity.helpticketreply.authorid') },
+  { key: 'authorName', label: t('entity.helpticketreply.authorname') },
+  { key: 'content', label: t('entity.helpticketreply.content') },
+  { key: 'attachments', label: t('entity.helpticketreply.attachments') },
+  { key: 'isInternal', label: t('entity.helpticketreply.isinternal') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -379,7 +379,7 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'ticketReplyId'
+const entityIdName = 'helpTicketReplyId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
@@ -407,7 +407,7 @@ function buildListQuery(overrides?: Partial<TicketReplyQuery>): TicketReplyQuery
       query[key] = v as never
     }
   }
-  assignTrimmed('ticketId', form.ticketId)
+  assignTrimmed('helpTicketHeaderId', form.helpTicketHeaderId)
   if (form.authorType !== undefined && form.authorType !== null) {
     query.authorType = form.authorType
   }
@@ -434,25 +434,25 @@ onMounted(async () => {
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'ticketReplyId',
-    key: 'ticketReplyId',
+    dataIndex: 'helpTicketReplyId',
+    key: 'helpTicketReplyId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getTicketReplyField(record, 'ticketReplyId') ?? ''
+    customRender: ({ record }: { record: any }) => getTicketReplyField(record, 'helpTicketReplyId') ?? ''
   },
   {
-    title: t('entity.ticketreply.ticketid'),
-    dataIndex: 'ticketId',
-    key: 'ticketId',
+    title: t('entity.helpticketreply.ticketid'),
+    dataIndex: 'helpTicketHeaderId',
+    key: 'helpTicketHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTicketReplyField(record, 'ticketId') ?? ''
+    customRender: ({ record }: { record: any }) => getTicketReplyField(record, 'helpTicketHeaderId') ?? ''
   },
   {
-    title: t('entity.ticketreply.authortype'),
+    title: t('entity.helpticketreply.authortype'),
     dataIndex: 'authorType',
     key: 'authorType',
     width: 120,
@@ -461,7 +461,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketReplyField(record, 'authorType') ?? ''
   },
   {
-    title: t('entity.ticketreply.authorid'),
+    title: t('entity.helpticketreply.authorid'),
     dataIndex: 'authorId',
     key: 'authorId',
     width: 120,
@@ -470,7 +470,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketReplyField(record, 'authorId') ?? ''
   },
   {
-    title: t('entity.ticketreply.authorname'),
+    title: t('entity.helpticketreply.authorname'),
     dataIndex: 'authorName',
     key: 'authorName',
     width: 120,
@@ -479,7 +479,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketReplyField(record, 'authorName') ?? ''
   },
   {
-    title: t('entity.ticketreply.content'),
+    title: t('entity.helpticketreply.content'),
     dataIndex: 'content',
     key: 'content',
     width: 120,
@@ -488,7 +488,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketReplyField(record, 'content') ?? ''
   },
   {
-    title: t('entity.ticketreply.attachments'),
+    title: t('entity.helpticketreply.attachments'),
     dataIndex: 'attachments',
     key: 'attachments',
     width: 120,
@@ -497,7 +497,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketReplyField(record, 'attachments') ?? ''
   },
   {
-    title: t('entity.ticketreply.isinternal'),
+    title: t('entity.helpticketreply.isinternal'),
     dataIndex: 'isInternal',
     key: 'isInternal',
     width: 120,
@@ -506,7 +506,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketReplyField(record, 'isInternal') ?? ''
   },
   {
-    title: t('entity.ticketreply.ticket'),
+    title: t('entity.helpticketreply.ticket'),
     dataIndex: 'ticket',
     key: 'ticket',
     width: 120,
@@ -522,7 +522,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'routine:help:desk:ticket:reply:update',
-        onClick: (record: TicketReply) => handleEdit(record)
+        onClick: (record: HelpTicketReply) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -530,14 +530,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'routine:help:desk:ticket:reply:delete',
-        onClick: (record: TicketReply) => handleDeleteOne(record)
+        onClick: (record: HelpTicketReply) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getTicketReplyId = (record: any): string => record?.[entityIdName] ?? ''
+const getHelpTicketReplyId = (record: any): string => record?.[entityIdName] ?? ''
 /**
  * 读取行字段值
  * @param record 行数据
@@ -548,34 +548,34 @@ const getTicketReplyField = (record: any, field: string): any => record?.[field]
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: TicketReply[]) => {
+  onChange: (keys: (string | number)[], rows: HelpTicketReply[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: TicketReply, selecmed: boolean) => {
+  onSelect: (record: HelpTicketReply, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
-    } else if (selecmedRow.value && getTicketReplyId(selecmedRow.value) === getTicketReplyId(record)) {
+    } else if (selecmedRow.value && getHelpTicketReplyId(selecmedRow.value) === getHelpTicketReplyId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: TicketReply[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: HelpTicketReply[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   }
 }))
 
 /** 行点击切换选中（与 rowSelection 联动） */
-const onClickRow = (record: TicketReply) => ({
+const onClickRow = (record: HelpTicketReply) => ({
   onClick: () => {
-    const key = getTicketReplyId(record)
+    const key = getHelpTicketReplyId(record)
     const index = selecmedRowKeys.value.indexOf(key)
     if (index > -1) {
       selecmedRowKeys.value.splice(index, 1)
     } else {
       selecmedRowKeys.value.push(key)
     }
-    selecmedRows.value = dataSource.value.filter((item) => selecmedRowKeys.value.includes(getTicketReplyId(item)))
+    selecmedRows.value = dataSource.value.filter((item) => selecmedRowKeys.value.includes(getHelpTicketReplyId(item)))
     selecmedRow.value = selecmedRowKeys.value.length === 1 ? (selecmedRows.value[0] ?? null) : null
     if (rowSelection.value.onChange) {
       rowSelection.value.onChange(selecmedRowKeys.value, selecmedRows.value)
@@ -591,7 +591,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[TicketReply] 加载数据失败', { error })
+    logger.error('[HelpTicketReply] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -613,7 +613,7 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  ticketId: '',
+  helpTicketHeaderId: '',
   authorType: undefined as number | undefined,
   authorId: '',
   authorName: '',
@@ -631,14 +631,14 @@ function handleReset() {
 
 /** 打开新增弹窗 */
 function handleCreate() {
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.ticketreply._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.helpticketreply._self') })
   formData.value = null
   formVisible.value = true
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗 */
-function handleEdit(record: TicketReply) {
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.ticketreply._self') })
+function handleEdit(record: HelpTicketReply) {
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.helpticketreply._self') })
   formData.value = { ...record }
   formVisible.value = true
 }
@@ -648,7 +648,7 @@ function handleUpdate() {
   if (selecmedRow.value) {
     handleEdit(selecmedRow.value)
   } else {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.ticketreply._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.helpticketreply._self') }))
   }
 }
 /** 提交新增/编辑表单 */
@@ -666,10 +666,10 @@ async function handleFormSubmit() {
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
       await updateTicketReply(id, payload as any)
-      message.success(t('common.feedback.updated', { target: t('entity.ticketreply._self') }))
+      message.success(t('common.feedback.updated', { target: t('entity.helpticketreply._self') }))
     } else {
       await createTicketReply(payload as any)
-      message.success(t('common.feedback.created', { target: t('entity.ticketreply._self') }))
+      message.success(t('common.feedback.created', { target: t('entity.helpticketreply._self') }))
     }
     formVisible.value = false
     formData.value = null
@@ -739,24 +739,24 @@ async function handleExport() {
     link.click()
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
-    message.success(t('common.feedback.export.success', { target: t('entity.ticketreply._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.helpticketreply._self') }))
   } catch (error: any) {
-    logger.error('[TicketReply] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.ticketreply._self') }))
+    logger.error('[HelpTicketReply] 导出失败', { error })
+    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.helpticketreply._self') }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: TicketReply) {
+async function handleDeleteOne(record: HelpTicketReply) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.entity', { entity: t('entity.ticketreply._self'), name: t('common.tip.this.target', { target: t('entity.ticketreply._self') }) }),
+    content: t('common.tip.confirm.delete.entity', { entity: t('entity.helpticketreply._self'), name: t('common.tip.this.target', { target: t('entity.helpticketreply._self') }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       await deleteTicketReplyById((record as any)[entityIdName])
-      message.success(t('common.feedback.deleted', { target: t('entity.ticketreply._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.helpticketreply._self') }))
       loadData()
     }
   })
@@ -764,18 +764,18 @@ async function handleDeleteOne(record: TicketReply) {
 /** 批量删除选中行 */
 async function handleDelete() {
   if (selecmedRows.value.length === 0) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.ticketreply._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.helpticketreply._self') }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.count', { entity: t('entity.ticketreply._self'), count: selecmedRows.value.length }),
+    content: t('common.tip.confirm.delete.count', { entity: t('entity.helpticketreply._self'), count: selecmedRows.value.length }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
       await deleteTicketReplyBatch(ids)
-      message.success(t('common.feedback.deleted', { target: t('entity.ticketreply._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.helpticketreply._self') }))
       loadData()
     }
   })
@@ -794,7 +794,7 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  ticketId: '',
+  helpTicketHeaderId: '',
   authorType: undefined as number | undefined,
   authorId: '',
   authorName: '',

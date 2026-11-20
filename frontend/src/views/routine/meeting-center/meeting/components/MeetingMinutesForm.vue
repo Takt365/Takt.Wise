@@ -33,10 +33,10 @@
         <a-col :span="12">
           <a-form-item
             :label="t('entity.meetingminutes.meetingid')"
-            name="meetingId"
+            name="meetingHeaderId"
           >
             <a-input
-              v-model:value="formState.meetingId"
+              v-model:value="formState.meetingHeaderId"
               :placeholder="t('common.page.form.placeholder.required', { field: t('entity.meetingminutes.meetingid') })"
               show-count
               :maxlength="20"
@@ -247,7 +247,7 @@ const userStore = useUserStore()
 /** CreateDto 字段名列表（与 formState 键对齐） */
 const formFields = [
   'tenantCode', 'companyCode', 'cultureCode', 'plantCode',
-  'meetingId', 'meetingTitle', 'lineNumber',
+  'meetingHeaderId', 'meetingTitle', 'lineNumber',
   'meetingMinutes', 'meetingSummary',
   'recorderId', 'recorderName',
   'fileName', 'accessUrl',
@@ -408,7 +408,7 @@ watch(
 /** 从主表快照回填 meetingTitle */
 function applyMasterRowDefaults() {
   if (props.masterId) {
-    formState.meetingId = props.masterId
+    formState.meetingHeaderId = props.masterId
   }
   const masterRow = props.masterRow
   if (!masterRow) {
@@ -481,7 +481,7 @@ onMounted(() => {
 
 /** 表单校验规则 */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  meetingId: [{
+  meetingHeaderId: [{
     required: true,
     message: t('common.page.form.placeholder.required', { field: t('entity.meetingminutes.meetingid') }),
     trigger: 'blur',
@@ -518,7 +518,7 @@ function getValues(): Record<string, any> {
     payload.meetingMinutesId = props.formData.meetingMinutesId
   }
   if (props.masterId) {
-    payload.meetingId = props.masterId
+    payload.meetingHeaderId = props.masterId
   }
   applyMasterRowDefaults()
   if (formState.meetingTitle) {

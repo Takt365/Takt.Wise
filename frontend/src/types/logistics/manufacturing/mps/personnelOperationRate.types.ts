@@ -155,12 +155,12 @@ export interface PersonnelOperationRate extends CompanyDtoBase {
   overtimeHours?: number;
 
   /**
-   * 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+   * 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
    */
   teamLeader?: string;
 
   /**
-   * 主管（选项 TaktEmployees/options，存员工姓名或工号）
+   * 主管（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
    */
   supervisor?: string;
 
@@ -333,12 +333,12 @@ export interface PersonnelOperationRateExport {
   overtimeHours: number;
 
   /**
-   * 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+   * 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
    */
   teamLeader?: string;
 
   /**
-   * 主管（选项 TaktEmployees/options，存员工姓名或工号）
+   * 主管（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
    */
   supervisor?: string;
 

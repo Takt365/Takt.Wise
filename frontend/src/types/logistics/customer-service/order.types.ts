@@ -17,26 +17,21 @@ import type {
 
 /**
  * 服务订单实体
- * 对应前端 TaktCustomerServiceOrderDto
+ * 对应前端 TaktCustomerServiceContractOrderDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 CustomerServiceOrder
- * @description 对应后端 TaktCustomerServiceOrderDto
+ * 对应前端 CustomerServiceContractOrder
+ * @description 对应后端 TaktCustomerServiceContractOrderDto
  */
-export interface CustomerServiceOrder extends CompanyDtoBase {
+export interface CustomerServiceContractOrder extends CompanyDtoBase {
   /**
    * CustomerServiceOrderID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  customerServiceOrderId: string;
+  customerServiceContractOrderId: string;
 
   /**
    * 服务订单编码（组合唯一索引）
    */
   serviceOrderCode: string;
-
-  /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId: string;
 
   /**
    * 客户端名称（填充字段）
@@ -56,7 +51,7 @@ export interface CustomerServiceOrder extends CompanyDtoBase {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同名称（填充字段）
@@ -71,7 +66,7 @@ export interface CustomerServiceOrder extends CompanyDtoBase {
   /**
    * 关联服务请求ID（序列化为string以避免Javascript精度问题）
    */
-  serviceRequestId?: string;
+  customerServiceContractRequestId?: string;
 
   /**
    * 关联服务请求名称（填充字段）
@@ -144,12 +139,12 @@ export interface CustomerServiceOrder extends CompanyDtoBase {
   actualEndDate?: string;
 
   /**
-   * 服务负责人（选项 TaktEmployees/options；DictValue=Id）
+   * 服务负责人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   serviceEmployeeId?: string;
 
   /**
-   * 服务负责人名称（冗余：按 ServiceEmployeeId 取 TaktEmployee.EmployeeName 联动）
+   * 服务负责人名称（冗余：按 ServiceEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
    */
   serviceEmployeeName?: string;
 
@@ -159,23 +154,23 @@ export interface CustomerServiceOrder extends CompanyDtoBase {
   sortOrder: number;
 
   /**
-   * 关联服务合同 （主表：TaktCustomerServiceContract）
+   * 关联服务合同 （主表：TaktCustomerServiceContractHeader）
    */
-  customerServiceContract?: CustomerServiceContract;
+  customerServiceContractHeader?: CustomerServiceContractHeader;
 
   /**
-   * 关联服务请求 （主表：TaktCustomerServiceRequest）
+   * 关联服务请求 （主表：TaktCustomerServiceContractRequest）
    */
-  customerServiceRequest?: CustomerServiceRequest;
+  customerServiceContractRequest?: CustomerServiceContractRequest;
 
 }
 
 
 /**
- * CustomerServiceOrder 分页查询 DTO
+ * CustomerServiceContractOrder 分页查询 DTO
  * 继承 TaktPagedQuery
  * 对应前端 CustomerServiceOrderQuery
- * @description 对应后端 TaktCustomerServiceOrderQueryDto
+ * @description 对应后端 TaktCustomerServiceContractOrderQueryDto
  */
 export interface CustomerServiceOrderQuery extends TaktPagedQuery {
   /**
@@ -189,7 +184,7 @@ export interface CustomerServiceOrderQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -204,11 +199,6 @@ export interface CustomerServiceOrderQuery extends TaktPagedQuery {
   serviceOrderCode?: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId?: string;
-
-  /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
    */
   clientCode?: string;
@@ -221,7 +211,7 @@ export interface CustomerServiceOrderQuery extends TaktPagedQuery {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -231,7 +221,7 @@ export interface CustomerServiceOrderQuery extends TaktPagedQuery {
   /**
    * 关联服务请求ID（序列化为string以避免Javascript精度问题）
    */
-  serviceRequestId?: string;
+  customerServiceContractRequestId?: string;
 
   /**
    * 关联服务请求单号（冗余：按对应 Id 取主数据名称联动）
@@ -324,12 +314,12 @@ export interface CustomerServiceOrderQuery extends TaktPagedQuery {
   actualEndDateEnd?: string;
 
   /**
-   * 服务负责人（选项 TaktEmployees/options；DictValue=Id）
+   * 服务负责人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   serviceEmployeeId?: string;
 
   /**
-   * 服务负责人名称（冗余：按 ServiceEmployeeId 取 TaktEmployee.EmployeeName 联动）
+   * 服务负责人名称（冗余：按 ServiceEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
    */
   serviceEmployeeName?: string;
 
@@ -362,11 +352,11 @@ export interface CustomerServiceOrderQuery extends TaktPagedQuery {
 
 
 /**
- * 创建CustomerServiceOrder DTO
- * 对应前端 CustomerServiceOrderCreate
- * @description 对应后端 TaktCustomerServiceOrderCreateDto
+ * 创建CustomerServiceContractOrder DTO
+ * 对应前端 CustomerServiceContractOrderCreate
+ * @description 对应后端 TaktCustomerServiceContractOrderCreateDto
  */
-export interface CustomerServiceOrderCreate {
+export interface CustomerServiceContractOrderCreate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -378,7 +368,7 @@ export interface CustomerServiceOrderCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -393,11 +383,6 @@ export interface CustomerServiceOrderCreate {
   serviceOrderCode: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId: string;
-
-  /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
    */
   clientCode: string;
@@ -410,7 +395,7 @@ export interface CustomerServiceOrderCreate {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -420,7 +405,7 @@ export interface CustomerServiceOrderCreate {
   /**
    * 关联服务请求ID（序列化为string以避免Javascript精度问题）
    */
-  serviceRequestId?: string;
+  customerServiceContractRequestId?: string;
 
   /**
    * 关联服务请求单号（冗余：按对应 Id 取主数据名称联动）
@@ -488,12 +473,12 @@ export interface CustomerServiceOrderCreate {
   actualEndDate?: string;
 
   /**
-   * 服务负责人（选项 TaktEmployees/options；DictValue=Id）
+   * 服务负责人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   serviceEmployeeId?: string;
 
   /**
-   * 服务负责人名称（冗余：按 ServiceEmployeeId 取 TaktEmployee.EmployeeName 联动）
+   * 服务负责人名称（冗余：按 ServiceEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
    */
   serviceEmployeeName?: string;
 
@@ -511,30 +496,30 @@ export interface CustomerServiceOrderCreate {
 
 
 /**
- * 更新CustomerServiceOrder DTO
- * 继承 TaktCustomerServiceOrderCreateDto，添加 CustomerServiceOrderId 字段
- * 对应前端 CustomerServiceOrderUpdate
- * @description 对应后端 TaktCustomerServiceOrderUpdateDto
+ * 更新CustomerServiceContractOrder DTO
+ * 继承 TaktCustomerServiceContractOrderCreateDto，添加 CustomerServiceContractOrderId 字段
+ * 对应前端 CustomerServiceContractOrderUpdate
+ * @description 对应后端 TaktCustomerServiceContractOrderUpdateDto
  */
-export interface CustomerServiceOrderUpdate extends CustomerServiceOrderCreate {
+export interface CustomerServiceContractOrderUpdate extends CustomerServiceContractOrderCreate {
   /**
    * CustomerServiceOrderID（标识要更新的实体）
    */
-  customerServiceOrderId: string;
+  customerServiceContractOrderId: string;
 
 }
 
 
 /**
- * CustomerServiceOrder 状态更新 DTO
- * 对应前端 CustomerServiceOrderStatus
- * @description 对应后端 TaktCustomerServiceOrderStatusDto
+ * CustomerServiceContractOrder 状态更新 DTO
+ * 对应前端 CustomerServiceContractOrderStatus
+ * @description 对应后端 TaktCustomerServiceContractOrderStatusDto
  */
-export interface CustomerServiceOrderStatus {
+export interface CustomerServiceContractOrderStatus {
   /**
    * CustomerServiceOrderID
    */
-  customerServiceOrderId: string;
+  customerServiceContractOrderId: string;
 
   /**
    * 订单状态（0=草稿，1=已确认，2=执行中，3=已完成，4=已结算，5=已取消）
@@ -545,7 +530,7 @@ export interface CustomerServiceOrderStatus {
 
 
 /**
- * CustomerServiceOrder 排序更新 DTO
+ * CustomerServiceContractOrder 排序更新 DTO
  * 对应前端 CustomerServiceOrderSort
  * @description 对应后端 TaktCustomerServiceOrderSortDto
  */
@@ -553,7 +538,7 @@ export interface CustomerServiceOrderSort {
   /**
    * CustomerServiceOrderID
    */
-  customerServiceOrderId: string;
+  customerServiceContractOrderId: string;
 
   /**
    * 排序号（回填）（越小越靠前）
@@ -564,9 +549,9 @@ export interface CustomerServiceOrderSort {
 
 
 /**
- * CustomerServiceOrder 导入模板行 DTO
+ * CustomerServiceContractOrder 导入模板行 DTO
  * 对应前端 CustomerServiceOrderTemplate
- * @description 对应后端 TaktCustomerServiceOrderTemplateDto
+ * @description 对应后端 TaktCustomerServiceContractOrderTemplateDto
  */
 export interface CustomerServiceOrderTemplate {
   /**
@@ -580,7 +565,7 @@ export interface CustomerServiceOrderTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -595,11 +580,6 @@ export interface CustomerServiceOrderTemplate {
   serviceOrderCode?: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId?: string;
-
-  /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
    */
   clientCode?: string;
@@ -612,7 +592,7 @@ export interface CustomerServiceOrderTemplate {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -622,7 +602,7 @@ export interface CustomerServiceOrderTemplate {
   /**
    * 关联服务请求ID（序列化为string以避免Javascript精度问题）
    */
-  serviceRequestId?: string;
+  customerServiceContractRequestId?: string;
 
   /**
    * 关联服务请求单号（冗余：按对应 Id 取主数据名称联动）
@@ -690,12 +670,12 @@ export interface CustomerServiceOrderTemplate {
   actualEndDate?: string;
 
   /**
-   * 服务负责人（选项 TaktEmployees/options；DictValue=Id）
+   * 服务负责人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   serviceEmployeeId?: string;
 
   /**
-   * 服务负责人名称（冗余：按 ServiceEmployeeId 取 TaktEmployee.EmployeeName 联动）
+   * 服务负责人名称（冗余：按 ServiceEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
    */
   serviceEmployeeName?: string;
 
@@ -713,9 +693,9 @@ export interface CustomerServiceOrderTemplate {
 
 
 /**
- * CustomerServiceOrder 导入 DTO（独立实现，不继承 TemplateDto）
+ * CustomerServiceContractOrder 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 CustomerServiceOrderImport
- * @description 对应后端 TaktCustomerServiceOrderImportDto
+ * @description 对应后端 TaktCustomerServiceContractOrderImportDto
  */
 export interface CustomerServiceOrderImport {
   /**
@@ -729,7 +709,7 @@ export interface CustomerServiceOrderImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -744,11 +724,6 @@ export interface CustomerServiceOrderImport {
   serviceOrderCode?: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId?: string;
-
-  /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
    */
   clientCode?: string;
@@ -761,7 +736,7 @@ export interface CustomerServiceOrderImport {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -771,7 +746,7 @@ export interface CustomerServiceOrderImport {
   /**
    * 关联服务请求ID（序列化为string以避免Javascript精度问题）
    */
-  serviceRequestId?: string;
+  customerServiceContractRequestId?: string;
 
   /**
    * 关联服务请求单号（冗余：按对应 Id 取主数据名称联动）
@@ -839,12 +814,12 @@ export interface CustomerServiceOrderImport {
   actualEndDate?: string;
 
   /**
-   * 服务负责人（选项 TaktEmployees/options；DictValue=Id）
+   * 服务负责人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   serviceEmployeeId?: string;
 
   /**
-   * 服务负责人名称（冗余：按 ServiceEmployeeId 取 TaktEmployee.EmployeeName 联动）
+   * 服务负责人名称（冗余：按 ServiceEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
    */
   serviceEmployeeName?: string;
 
@@ -862,15 +837,15 @@ export interface CustomerServiceOrderImport {
 
 
 /**
- * CustomerServiceOrder 导出 DTO（独立实现，不继承响应 Dto）
+ * CustomerServiceContractOrder 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 CustomerServiceOrderExport
- * @description 对应后端 TaktCustomerServiceOrderExportDto
+ * @description 对应后端 TaktCustomerServiceContractOrderExportDto
  */
 export interface CustomerServiceOrderExport {
   /**
    * CustomerServiceOrderID
    */
-  customerServiceOrderId: string;
+  customerServiceContractOrderId: string;
 
   /**
    * 公司代码
@@ -883,7 +858,7 @@ export interface CustomerServiceOrderExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -891,11 +866,6 @@ export interface CustomerServiceOrderExport {
    * 服务订单编码（组合唯一索引）
    */
   serviceOrderCode: string;
-
-  /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId: string;
 
   /**
    * 客户端编码（冗余：按对应 Id 取主数据名称联动）
@@ -910,7 +880,7 @@ export interface CustomerServiceOrderExport {
   /**
    * 关联服务合同ID（序列化为string以避免Javascript精度问题）
    */
-  serviceContractId?: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 关联服务合同编码（冗余：按对应 Id 取主数据名称联动）
@@ -920,7 +890,7 @@ export interface CustomerServiceOrderExport {
   /**
    * 关联服务请求ID（序列化为string以避免Javascript精度问题）
    */
-  serviceRequestId?: string;
+  customerServiceContractRequestId?: string;
 
   /**
    * 关联服务请求单号（冗余：按对应 Id 取主数据名称联动）
@@ -988,12 +958,12 @@ export interface CustomerServiceOrderExport {
   actualEndDate?: string;
 
   /**
-   * 服务负责人（选项 TaktEmployees/options；DictValue=Id）
+   * 服务负责人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   serviceEmployeeId?: string;
 
   /**
-   * 服务负责人名称（冗余：按 ServiceEmployeeId 取 TaktEmployee.EmployeeName 联动）
+   * 服务负责人名称（冗余：按 ServiceEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
    */
   serviceEmployeeName?: string;
 

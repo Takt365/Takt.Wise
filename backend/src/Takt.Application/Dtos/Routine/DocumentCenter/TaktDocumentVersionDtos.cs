@@ -36,10 +36,10 @@ public class TaktDocumentVersionDto : TaktCompanyDtoBase
     public long DocumentVersionId { get; set; }
 
     /// <summary>
-    /// 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+    /// 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long DocumentId { get; set; }
+    public long DocumentHeaderId { get; set; }
 
     /// <summary>
     /// 文档 名称（填充字段）
@@ -95,9 +95,9 @@ public class TaktDocumentVersionDto : TaktCompanyDtoBase
 
     /// <summary>
     /// 文档（主表）
-    /// （主表：TaktDocument）
+    /// （主表：TaktDocumentHeader）
     /// </summary>
-    public TaktDocumentDto? Document { get; set; }
+    public TaktDocumentHeaderDto? DocumentHeader { get; set; }
 
 }
 
@@ -122,7 +122,7 @@ public class TaktDocumentVersionQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -132,10 +132,10 @@ public class TaktDocumentVersionQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+    /// 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? DocumentId { get; set; }
+    public long? DocumentHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）
@@ -225,7 +225,7 @@ public class TaktDocumentVersionCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -235,10 +235,10 @@ public class TaktDocumentVersionCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+    /// 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long DocumentId { get; set; }
+    public long DocumentHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）
@@ -357,7 +357,7 @@ public class TaktDocumentVersionTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -367,10 +367,10 @@ public class TaktDocumentVersionTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+    /// 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? DocumentId { get; set; }
+    public long? DocumentHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）
@@ -442,7 +442,7 @@ public class TaktDocumentVersionImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -452,10 +452,10 @@ public class TaktDocumentVersionImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+    /// 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? DocumentId { get; set; }
+    public long? DocumentHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）
@@ -538,15 +538,15 @@ public class TaktDocumentVersionExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+    /// 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long DocumentId { get; set; }
+    public long DocumentHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）

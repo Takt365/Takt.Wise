@@ -34,7 +34,7 @@
         />
       </div>
       <div class="flex items-center gap-1">
-        <span class="shrink-0 text-sm text-text-secondary whitespace-nowrap">{{ t('entity.purchasecondition.suppliercode') }}</span>
+        <span class="shrink-0 text-sm text-text-secondary whitespace-nowrap">{{ t('entity.purchaseconditionheader.suppliercode') }}</span>
         <TaktSelect
           :key="supplierSelectKey"
           v-model:value="supplierCode"
@@ -48,7 +48,7 @@
         />
       </div>
       <div class="flex items-center gap-1">
-        <span class="shrink-0 text-sm text-text-secondary whitespace-nowrap">{{ t('entity.purchasecondition.materialcode') }}</span>
+        <span class="shrink-0 text-sm text-text-secondary whitespace-nowrap">{{ t('entity.purchaseconditionheader.materialcode') }}</span>
         <TaktSelect
           :key="materialSelectKey"
           v-model:value="materialCode"

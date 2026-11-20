@@ -62,7 +62,7 @@ import { useI18n } from 'vue-i18n'
 import { getBomCostOptionPlantOptions } from '@/api/logistics/manufacturing/bom/costOption.api'
 import { resolveCurrentCompanyRelatedPlantCode } from '@/composables/useCompanyRelatedPlant'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
-import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import MaterialUsagePanel from './MaterialUsagePanel.vue'
 import MaterialUsageQueryForm from './MaterialUsageQueryForm.vue'
 

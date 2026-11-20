@@ -66,7 +66,7 @@
 import { useI18n } from 'vue-i18n'
 import { getFlowFormById } from '@/api/workflow/flowForm.api'
 import { getFlowSchemeById } from '@/api/workflow/flowScheme.api'
-import { getEmployeeOptions } from '@/api/human-resource/personnel/employee.api'
+import { getEmployeeHeaderOptions } from '@/api/human-resource/personnel/employeeHeader.api'
 import { FORM_CREATE_DEFAULT_OPTION } from '@/utils/constants/formCreate'
 import type { FlowInstanceDetail } from '@/types/workflow/flowEngine.types'
 import type { FlowForm } from '@/types/workflow/flowForm.types'
@@ -89,17 +89,17 @@ const formCreateKey = ref(0)
 
 const formCreateOption = computed(() => ({ ...FORM_CREATE_DEFAULT_OPTION, disabled: true }))
 
-/** 为 field=employeeId / optionsSource=employee 的 select 注入员工下拉选项，便于 form-create 只读时显示姓名 */
+/** 为 field=employeeHeaderId / optionsSource=employee 的 select 注入员工下拉选项，便于 form-create 只读时显示姓名 */
 async function enrichFormConfigWithEmployeeOptions(rule: FormConfigRule): Promise<FormConfigRule> {
   const copy = JSON.parse(JSON.stringify(rule)) as FormConfigRule
   const needFetch = copy.some((r) => {
     const field = (r as { field?: string }).field
     const src = (r as { props?: { optionsSource?: string } }).props?.optionsSource
-    return field === 'employeeId' || src === 'employee'
+    return field === 'employeeHeaderId' || src === 'employeeheader'
   })
   if (!needFetch) return copy
   try {
-    const list = await getEmployeeOptions()
+    const list = await getEmployeeHeaderOptions()
     const opts = (list ?? []).map((o) => ({
       label: o.dictLabel ?? String(o.dictValue ?? ''),
       value: String(o.dictValue ?? '')
@@ -107,7 +107,7 @@ async function enrichFormConfigWithEmployeeOptions(rule: FormConfigRule): Promis
     for (const r of copy) {
       const field = (r as { field?: string }).field
       const src = (r as { props?: { optionsSource?: string } }).props?.optionsSource
-      if (field === 'employeeId' || src === 'employee') {
+      if (field === 'employeeHeaderId' || src === 'employeeheader') {
         const row = r as { props?: Record<string, unknown> }
         row.props = { ...(row.props ?? {}), options: opts }
       }

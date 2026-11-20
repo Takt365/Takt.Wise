@@ -20,10 +20,10 @@ export const EMPLOYEEDELEGATION_SELF_I18N_KEY = buildEntitySelfI18nKey(EMPLOYEED
 
 /** 列表业务列（不含主键） */
 export const EMPLOYEEDELEGATION_LIST_FIELDS = [
-  'proxyEmployeeId',
+  'proxyEmployeeHeaderId',
   'proxyEmployeeCode',
   'proxyEmployeeName',
-  'originalEmployeeId',
+  'originalEmployeeHeaderId',
   'originalEmployeeCode',
   'originalEmployeeName',
   'delegationType',
@@ -36,10 +36,10 @@ export const EMPLOYEEDELEGATION_LIST_FIELDS = [
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const EMPLOYEEDELEGATION_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'proxyEmployeeId',
+  'proxyEmployeeHeaderId',
   'proxyEmployeeCode',
   'proxyEmployeeName',
-  'originalEmployeeId',
+  'originalEmployeeHeaderId',
   'originalEmployeeCode',
   'originalEmployeeName',
   'delegationType',
@@ -63,7 +63,7 @@ export const EMPLOYEEDELEGATION_PLACEHOLDER = {
   companyCode: 'optional',
   cultureCode: 'optional',
   plantCode: 'optional',
-  proxyEmployeeId: 'select',
+  proxyEmployeeHeaderId: 'select',
   proxyEmployeeCode: 'optional',
   proxyEmployeeName: 'optional',
   originalEmployeeCode: 'optional',
@@ -82,7 +82,7 @@ export type EmployeeDelegationField = keyof typeof EMPLOYEEDELEGATION_PLACEHOLDE
 /** 高级查询可 trim 的字符串字段 */
 export const EMPLOYEEDELEGATION_QUERY_STRING_FIELDS = [
   'cultureCode',
-  'proxyEmployeeId',
+  'proxyEmployeeHeaderId',
   'proxyEmployeeCode',
   'proxyEmployeeName',
   'originalEmployeeCode',

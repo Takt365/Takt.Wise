@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/issue-meeting/components -->
 <!-- 文件名称：IssueMeetingForm.vue -->
-<!-- 功能描述：品质问题应对主表子表 qualityIssueMeeting 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：品质问题应对主表子表 qualityIssueMeeting 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -131,7 +131,7 @@
 
 <script setup lang="ts">
 /**
- * 品质问题应对主表子表 qualityIssueMeeting 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 品质问题应对主表子表 qualityIssueMeeting 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/quality/cost/issue-meeting/components
  */
 import { useI18n } from 'vue-i18n'
@@ -294,7 +294,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 qualityIssueId） */
+/** 映射为 Create/Update DTO（含主表外键 qualityIssueHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
@@ -326,7 +326,7 @@ function getValues(): Record<string, any> {
     payload.indirectParticipantCount = typeof rawindirectParticipantCount === 'number' ? rawindirectParticipantCount : Number(rawindirectParticipantCount)
   }
   if ('sortOrder' in payload) delete payload.sortOrder
-  payload.qualityIssueId = props.masterId
+  payload.qualityIssueHeaderId = props.masterId
   return payload
 }
 

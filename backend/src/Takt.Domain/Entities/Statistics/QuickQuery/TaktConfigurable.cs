@@ -78,7 +78,7 @@ public class TaktConfigurable : TaktCompanyEntityBase
     /// 排序号（回填）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
     /// <summary>
     /// 定制报表状态（字典 sys_normal_disable；0=禁用 1=启用 2=锁定）
     /// </summary>

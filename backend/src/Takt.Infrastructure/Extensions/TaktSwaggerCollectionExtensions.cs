@@ -18,7 +18,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.OpenApi.Models;
 using Scalar.AspNetCore;
 using Takt.Shared.Constants;
 using Takt.Shared.Enums;
@@ -41,6 +40,7 @@ public static class TaktSwaggerCollectionExtensions
 {
     private const string TenantHeaderName = "X-Tenant-Code";
     private const string CompanyHeaderName = "X-Company-Code";
+    private const string BearerSchemeId = "BearerAuth";
     private const string OpenApiRoutePattern = "/openapi/{documentName}.json";
     private const string ScalarEndpointPrefix = "/scalar";
 
@@ -80,20 +80,21 @@ public static class TaktSwaggerCollectionExtensions
         app.MapOpenApi(OpenApiRoutePattern);
 
         var defaultGroup = ResolveDefaultGroup(groups);
-        var scalarDocuments = groups
-            .Select(group => new ScalarDocument(
-                group.DocumentName,
-                group.DisplayName,
-                OpenApiRoutePattern,
-                group.Module == defaultGroup.Module))
-            .ToList();
-
         app.MapScalarApiReference(ScalarEndpointPrefix, options =>
         {
             options.WithTitle("TaktWise API");
             options.WithFavicon("/logo/takt.svg");
             options.WithOpenApiRoutePattern(OpenApiRoutePattern);
-            options.AddDocuments(scalarDocuments);
+            options.AddPreferredSecuritySchemes(new[] { BearerSchemeId });
+            options.AddHttpAuthentication(BearerSchemeId, scheme => scheme.Token = string.Empty);
+            foreach (var group in groups)
+            {
+                options.AddDocument(
+                    group.DocumentName,
+                    group.DisplayName,
+                    OpenApiRoutePattern,
+                    group.Module == defaultGroup.Module);
+            }
             options.ExpandAllTags();
         });
 
@@ -150,12 +151,13 @@ public static class TaktSwaggerCollectionExtensions
 
         options.AddDocumentTransformer((document, context, cancellationToken) =>
         {
-            document.Info = new OpenApiInfo
+            document.Info = new Microsoft.OpenApi.OpenApiInfo
             {
                 Title = $"TaktWise - {group.DisplayName}",
                 Version = group.DocumentName,
                 Description = $"业务模块：{group.DisplayName}（{group.DocumentName}）",
             };
+            AddBearerScheme(document);
             return Task.CompletedTask;
         });
 
@@ -168,26 +170,47 @@ public static class TaktSwaggerCollectionExtensions
     }
 
     /// <summary>
+    /// 声明 OpenIddict Bearer（Microsoft.OpenApi 2.0；Scalar 3 按方案名 BearerAuth 显示）
+    /// </summary>
+    private static void AddBearerScheme(Microsoft.OpenApi.OpenApiDocument document)
+    {
+        document.Components ??= new Microsoft.OpenApi.OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, Microsoft.OpenApi.IOpenApiSecurityScheme>();
+        document.Components.SecuritySchemes[BearerSchemeId] = new Microsoft.OpenApi.OpenApiSecurityScheme
+        {
+            Type = Microsoft.OpenApi.SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            Description = "OpenIddict access token",
+        };
+        document.Security ??= new List<Microsoft.OpenApi.OpenApiSecurityRequirement>();
+        document.Security.Add(new Microsoft.OpenApi.OpenApiSecurityRequirement
+        {
+            [new Microsoft.OpenApi.OpenApiSecuritySchemeReference(BearerSchemeId, document)] = [],
+        });
+    }
+
+    /// <summary>
     /// 追加可选请求头参数（已存在则跳过）
     /// </summary>
-    private static void AppendOptionalHeaderParameter(OpenApiOperation operation, string headerName, string description)
+    private static void AppendOptionalHeaderParameter(Microsoft.OpenApi.OpenApiOperation operation, string headerName, string description)
     {
-        operation.Parameters ??= new List<OpenApiParameter>();
+        operation.Parameters ??= new List<Microsoft.OpenApi.IOpenApiParameter>();
 
         if (operation.Parameters.Any(p =>
-                p.In == ParameterLocation.Header &&
+                p.In == Microsoft.OpenApi.ParameterLocation.Header &&
                 string.Equals(p.Name, headerName, StringComparison.OrdinalIgnoreCase)))
         {
             return;
         }
 
-        operation.Parameters.Add(new OpenApiParameter
+        operation.Parameters.Add(new Microsoft.OpenApi.OpenApiParameter
         {
             Name = headerName,
-            In = ParameterLocation.Header,
+            In = Microsoft.OpenApi.ParameterLocation.Header,
             Required = false,
             Description = description,
-            Schema = new OpenApiSchema { Type = "string" },
+            Schema = new Microsoft.OpenApi.OpenApiSchema { Type = Microsoft.OpenApi.JsonSchemaType.String },
         });
     }
 

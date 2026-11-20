@@ -36,11 +36,11 @@ namespace Takt.Application.Services.Identity;
 public class TaktUserService : TaktServiceBase, ITaktUserService
 {
     private readonly ITaktTenantRepository<TaktUser> _userRepository;
-    private readonly ITaktCompanyRepository<TaktEmployee> _employeeRepository;
+    private readonly ITaktCompanyRepository<TaktEmployeeHeader> _employeeRepository;
     private readonly ITaktEmployeeProfileResolver _employeeProfileResolver;
     private readonly ITaktRbacService _rbacService;
     private readonly ITaktPermissionService _permissionService;
-    private readonly ITaktDictDataService _dictDataService;
+    private readonly ITaktDictLineService _dictLineService;
     private readonly TaktPasswordPolicyOptions _passwordPolicyOptions;
 
     /// <summary>
@@ -51,17 +51,17 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
     /// <param name="employeeProfileResolver">员工档案跨公司解析</param>
     /// <param name="rbacService">RBAC 关联分配服务</param>
     /// <param name="permissionService">权限服务</param>
-    /// <param name="dictDataService">字典数据服务</param>
+    /// <param name="dictLineService">字典数据服务</param>
     /// <param name="passwordPolicyOptions">密码策略配置</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktUserService(
         ITaktTenantRepository<TaktUser> userRepository,
-        ITaktCompanyRepository<TaktEmployee> employeeRepository,
+        ITaktCompanyRepository<TaktEmployeeHeader> employeeRepository,
         ITaktEmployeeProfileResolver employeeProfileResolver,
         ITaktRbacService rbacService,
         ITaktPermissionService permissionService,
-        ITaktDictDataService dictDataService,
+        ITaktDictLineService dictLineService,
         IOptions<TaktPasswordPolicyOptions> passwordPolicyOptions,
         ITaktUserContext userContext,
         ITaktLocalizationService localizationService)
@@ -72,7 +72,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         _employeeProfileResolver = employeeProfileResolver;
         _rbacService = rbacService;
         _permissionService = permissionService;
-        _dictDataService = dictDataService;
+        _dictLineService = dictLineService;
         _passwordPolicyOptions = passwordPolicyOptions.Value;
     }
 
@@ -200,10 +200,10 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         }
 
         // 2. 业务校验：员工ID必须存在
-        var employee = await _employeeRepository.GetByIdAsync(dto.EmployeeId);
+        var employee = await _employeeRepository.GetByIdAsync(dto.EmployeeHeaderId);
         if (employee == null || employee.TenantCode != CurrentTenantCode)
         {
-            ThrowValidationLocalized(TaktValidationI18nKeys.NotFound, TaktValidationI18nKeys.EntityUserEmployeeId, dto.EmployeeId);
+            ThrowValidationLocalized(TaktValidationI18nKeys.NotFound, TaktValidationI18nKeys.EntityUserEmployeeId, dto.EmployeeHeaderId);
         }
 
         ValidateNewPassword(dto.PasswordHash);
@@ -249,12 +249,12 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         }
 
         // 2. 业务规则校验：员工ID必须存在
-        if (entity.EmployeeId != dto.EmployeeId)
+        if (entity.EmployeeHeaderId != dto.EmployeeHeaderId)
         {
-            var employee = await _employeeRepository.GetByIdAsync(dto.EmployeeId);
+            var employee = await _employeeRepository.GetByIdAsync(dto.EmployeeHeaderId);
             if (employee == null || employee.TenantCode != CurrentTenantCode)
             {
-                ThrowValidationLocalized(TaktValidationI18nKeys.NotFound, TaktValidationI18nKeys.EntityUserEmployeeId, dto.EmployeeId);
+                ThrowValidationLocalized(TaktValidationI18nKeys.NotFound, TaktValidationI18nKeys.EntityUserEmployeeId, dto.EmployeeHeaderId);
             }
         }
 
@@ -544,7 +544,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
             ThrowBusinessException("无权限更新头像");
         }
 
-        if (user.EmployeeId <= 0)
+        if (user.EmployeeHeaderId <= 0)
         {
             ThrowBusinessException("当前账号未绑定员工档案，无法更新头像");
         }
@@ -556,7 +556,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         }
 
         var employee = await _employeeProfileResolver.ResolveForCompanyAsync(
-            user.EmployeeId,
+            user.EmployeeHeaderId,
             CurrentTenantCode!,
             companyCode);
         EnsureExists(employee, "员工档案不存在");
@@ -577,7 +577,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         employee.UpdatedAt = DateTime.Now;
         await _employeeRepository.UpdateAsync(employee);
 
-        LogInformation("用户头像更新成功: UserId={UserId}, EmployeeId={EmployeeId}", CurrentUserId.Value, employee.Id);
+        LogInformation("用户头像更新成功: UserId={UserId}, EmployeeHeaderId={EmployeeHeaderId}", CurrentUserId.Value, employee.Id);
         return avatar;
     }
 
@@ -623,7 +623,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
             NickName = user.NickName,
         };
 
-        if (user.EmployeeId <= 0)
+        if (user.EmployeeHeaderId <= 0)
         {
             LogInformation("用户资料更新成功（仅账号昵称）: UserId={UserId}", CurrentUserId.Value);
             return result;
@@ -636,7 +636,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         }
 
         var employee = await _employeeProfileResolver.ResolveForCompanyAsync(
-            user.EmployeeId,
+            user.EmployeeHeaderId,
             CurrentTenantCode!,
             companyCode);
         EnsureExists(employee, "员工档案不存在");
@@ -678,7 +678,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         result.Email = employee.Email;
 
         LogInformation(
-            "用户资料更新成功: UserId={UserId}, EmployeeId={EmployeeId}",
+            "用户资料更新成功: UserId={UserId}, EmployeeHeaderId={EmployeeHeaderId}",
             CurrentUserId.Value,
             employee.Id);
         return result;
@@ -824,7 +824,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
                 return (0, 0, errors);
             }
 
-            var dictSnapshot = await _dictDataService.CreateDictSnapshotAsync("sys_user_type", "sys_yes_no");
+            var dictSnapshot = await _dictLineService.CreateDictSnapshotAsync("sys_user_type", "sys_yes_no");
             var entitiesToInsert = new List<TaktUser>();
 
             for (int i = 0; i < importData.Count; i++)
@@ -904,7 +904,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
                         UserName = row.UserName,
                         NickName = row.NickName,
                         UserType = userType,
-                        EmployeeId = row.EmployeeId is > 0 ? row.EmployeeId.Value : employee.Id,
+                        EmployeeHeaderId = row.EmployeeHeaderId is > 0 ? row.EmployeeHeaderId.Value : employee.Id,
                         UserStatus = userStatus,
                         PasswordHash = TaktEncryptHelper.HashPassword(plainPassword),
                         TenantCode = CurrentTenantCode,
@@ -960,10 +960,10 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
                 fileName ?? "用户导出.xlsx");
         }
 
-        var dictSnapshot = await _dictDataService.CreateDictSnapshotAsync("sys_user_type", "sys_yes_no");
+        var dictSnapshot = await _dictLineService.CreateDictSnapshotAsync("sys_user_type", "sys_yes_no");
         var employeeIds = list
-            .Where(u => u.EmployeeId > 0)
-            .Select(u => u.EmployeeId)
+            .Where(u => u.EmployeeHeaderId > 0)
+            .Select(u => u.EmployeeHeaderId)
             .Distinct()
             .ToList();
         var employees = employeeIds.Count > 0
@@ -979,7 +979,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
             var exportDto = user.Adapt<TaktUserExportDto>();
             exportDto.UserTypeName = dictSnapshot.GetName("sys_user_type", user.UserType, string.Empty);
             exportDto.StatusName = dictSnapshot.GetName("sys_yes_no", user.UserStatus, string.Empty);
-            if (user.EmployeeId > 0 && employeeNameMap.TryGetValue(user.EmployeeId, out var employeeName))
+            if (user.EmployeeHeaderId > 0 && employeeNameMap.TryGetValue(user.EmployeeHeaderId, out var employeeName))
             {
                 exportDto.EmployeeName = employeeName;
             }
@@ -1026,9 +1026,9 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
     private async Task FillUserDtoAsync(TaktUserDto dto, TaktUser user)
     {
         // 填充员工信息
-        if (user.EmployeeId > 0)
+        if (user.EmployeeHeaderId > 0)
         {
-            var employee = await _employeeRepository.GetByIdAsync(user.EmployeeId);
+            var employee = await _employeeRepository.GetByIdAsync(user.EmployeeHeaderId);
             if (employee != null)
             {
                 dto.EmployeeName = employee.EmployeeName;
@@ -1080,7 +1080,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
                 || (x.Remark != null && x.Remark.Contains(keywords))
                 || (x.CultureCode != null && x.CultureCode.Contains(keywords))
                 || SqlFunc.ToString(x.UserType).Contains(keywords)
-                || SqlFunc.ToString(x.EmployeeId).Contains(keywords)
+                || SqlFunc.ToString(x.EmployeeHeaderId).Contains(keywords)
                 || SqlFunc.ToString(x.UserStatus).Contains(keywords)
                 || SqlFunc.ToString(x.CreatedBy).Contains(keywords)
                 || SqlFunc.ToString(x.CreatedAt).Contains(keywords));
@@ -1101,9 +1101,9 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
             exp = exp.And(x => x.UserType == queryDto.UserType);
         }
 
-        if (queryDto?.EmployeeId.HasValue == true)
+        if (queryDto?.EmployeeHeaderId.HasValue == true)
         {
-            exp = exp.And(x => x.EmployeeId == queryDto.EmployeeId);
+            exp = exp.And(x => x.EmployeeHeaderId == queryDto.EmployeeHeaderId);
         }
 
         if (queryDto?.UserStatus.HasValue == true)

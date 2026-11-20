@@ -20,11 +20,11 @@
 
     <!-- 工具栏 -->
     <TaktToolsBar
-      create-permission="logistics:service:customer:contract:create"
-      update-permission="logistics:service:customer:contract:update"
-      delete-permission="logistics:service:customer:contract:delete"
-      import-permission="logistics:service:customer:contract:import"
-      export-permission="logistics:service:customer:contract:export"
+      create-permission="logistics:customer:service:contract:create"
+      update-permission="logistics:customer:service:contract:update"
+      delete-permission="logistics:customer:service:contract:delete"
+      import-permission="logistics:customer:service:contract:import"
+      export-permission="logistics:customer:service:contract:export"
       :show-create="true"
       :show-update="true"
       :show-delete="true"
@@ -57,7 +57,7 @@
       entity-scope="company"
       :columns="columns"
       :visible-column-keys="visibleColumnKeys"
-      :id-column-key="'customerServiceContractId'"
+      :id-column-key="'customerServiceContractHeaderId'"
       table-mode="single"
       :data-source="dataSource"
       :loading="loading"
@@ -93,7 +93,7 @@
       @cancel="handleFormCancel"
     >
       <CustomerServiceContractForm
-        :key="formData?.customerServiceContractId ?? 'create'"
+        :key="formData?.customerServiceContractHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -142,24 +142,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('clientId')">
-      <a-form-item :label="pi.queryLabel('clientId')">
-        <a-input
-          v-model:value="advancedQueryForm.clientId"
-          :placeholder="pi.queryPh('clientId', 'required')"
-          show-count
-          :maxlength="20"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('clientCode')">
       <a-form-item :label="pi.queryLabel('clientCode')">
-        <a-input
+        <TaktSelect
           v-model:value="advancedQueryForm.clientCode"
-          :placeholder="pi.queryPh('clientCode', 'required')"
-          show-count
-          :maxlength="20"
+          api-url="TaktClients/options"
+          :placeholder="pi.queryPh('clientCode', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -177,19 +165,23 @@
       </div>
       <div v-show="isFieldVisible('contractType')">
       <a-form-item :label="pi.queryLabel('contractType')">
-        <a-input-number
+        <TaktSelect
           v-model:value="advancedQueryForm.contractType"
-          :placeholder="pi.queryPh('contractType', 'required')"
-          style="width: 100%"
+          dict-type="logistics_contract_type"
+          dict-group="CS"
+          :placeholder="pi.queryPh('contractType', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('contractStatus')">
       <a-form-item :label="pi.queryLabel('contractStatus')">
-        <a-input-number
+        <TaktSelect
           v-model:value="advancedQueryForm.contractStatus"
-          :placeholder="pi.queryPh('contractStatus', 'required')"
-          style="width: 100%"
+          dict-type="logistics_contract_status"
+          dict-group="CS"
+          :placeholder="pi.queryPh('contractStatus', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -275,10 +267,11 @@
       </div>
       <div v-show="isFieldVisible('paymentTerms')">
       <a-form-item :label="pi.queryLabel('paymentTerms')">
-        <a-input-number
+        <TaktSelect
           v-model:value="advancedQueryForm.paymentTerms"
-          :placeholder="pi.queryPh('paymentTerms', 'required')"
-          style="width: 100%"
+          dict-type="accounting_payment_terms"
+                  :placeholder="pi.queryPh('paymentTerms', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -413,7 +406,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'customerServiceContractId'"
+      :id-column-key="'customerServiceContractHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -435,16 +428,16 @@ import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import CustomerServiceContractForm from './components/ContractForm.vue'
-import { getCustomerServiceContractList, getCustomerServiceContractById, createCustomerServiceContract, updateCustomerServiceContract, deleteCustomerServiceContractById, deleteCustomerServiceContractBatch, getCustomerServiceContractTemplate, importCustomerServiceContract, exportCustomerServiceContract, updateCustomerServiceContractStatus } from '@/api/logistics/customer-service/contract.api'
-import type { CustomerServiceContract, CustomerServiceContractQuery } from '@/types/logistics/customer-service/contract.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { getCustomerServiceContractHeaderList, getCustomerServiceContractHeaderById, createCustomerServiceContractHeader, updateCustomerServiceContractHeader, deleteCustomerServiceContractHeaderById, deleteCustomerServiceContractHeaderBatch, getCustomerServiceContractHeaderTemplate, importCustomerServiceContractHeader, exportCustomerServiceContractHeader, updateCustomerServiceContractStatus } from '@/api/logistics/customer-service/contract.api'
+import type { CustomerServiceContractHeader, CustomerServiceContractHeaderQuery } from '@/types/logistics/customer-service/contract.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useCustomerServiceContractI18n,
+  useCustomerServiceContractHeaderI18n,
   CUSTOMERSERVICECONTRACT_LIST_FIELDS,
   CUSTOMERSERVICECONTRACT_QUERY_STRING_FIELDS,
   CUSTOMERSERVICECONTRACT_QUERY_FIELDS,
@@ -452,13 +445,13 @@ import {
 } from './composables/useContractI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useCustomerServiceContractI18n()
+const pi = useCustomerServiceContractHeaderI18n()
 /** 表格行类型（TaktSingleTable slot record 与 dataSource 行兼容） */
-type CustomerServiceContractRowRecord = CustomerServiceContract | Record<string, unknown>
+type CustomerServiceContractRowRecord = CustomerServiceContractHeader | Record<string, unknown>
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktCustomerServiceContract')
+const excelNames = taktExcelEntityNames('TaktCustomerServiceContractHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -469,7 +462,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<CustomerServiceContract[]>([])
+const dataSource = ref<CustomerServiceContractHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -488,7 +481,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<CustomerServiceContract> | null>(null)
+const formData = ref<Partial<CustomerServiceContractHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -548,7 +541,7 @@ function createEmptyAdvancedQueryForm() {
     contractType: undefined as number | undefined,
     contractStatus: undefined as number | undefined,
     contractAmount: undefined as number | undefined,
-    paymentTerms: undefined as number | undefined,
+    paymentTerms: undefined as string | undefined,
     slaResponseHours: undefined as number | undefined,
     slaResolveHours: undefined as number | undefined,  }
 }
@@ -567,24 +560,24 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'customerServiceContractId'
+const entityIdName = 'customerServiceContractHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {CustomerServiceContractQuery} 查询 DTO
+ * @returns {CustomerServiceContractHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<CustomerServiceContractQuery>): CustomerServiceContractQuery {
+function buildListQuery(overrides?: Partial<CustomerServiceContractHeaderQuery>): CustomerServiceContractHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: CustomerServiceContractQuery = {
+  const query: CustomerServiceContractHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -592,7 +585,7 @@ function buildListQuery(overrides?: Partial<CustomerServiceContractQuery>): Cust
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof CustomerServiceContractQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof CustomerServiceContractHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -624,7 +617,7 @@ function buildListQuery(overrides?: Partial<CustomerServiceContractQuery>): Cust
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -652,7 +645,7 @@ function buildCustomerServiceContractListColumn(
 
 /** 表格列定义（i18n 随 locale 变化） */
 const columns = computed<TableColumnsType>(() => [
-  buildCustomerServiceContractListColumn('customerServiceContractId', t('common.page.entity.id'), { width: 80, fixed: 'left' }),
+  buildCustomerServiceContractListColumn('customerServiceContractHeaderId', t('common.page.entity.id'), { width: 80, fixed: 'left' }),
   ...CUSTOMERSERVICECONTRACT_LIST_FIELDS.map((key) => buildCustomerServiceContractListColumn(key, pi.label(key))),
   CreateActionColumn({
     actions: [
@@ -661,7 +654,7 @@ const columns = computed<TableColumnsType>(() => [
         label: t('common.page.button.edit'),
         shape: 'plain',
         icon: RiEditLine,
-        permission: 'logistics:service:customer:contract:update',
+        permission: 'logistics:customer:service:contract:update',
         onClick: (record: CustomerServiceContractRowRecord) => handleEdit(record)
       },
       {
@@ -669,7 +662,7 @@ const columns = computed<TableColumnsType>(() => [
         label: t('common.page.button.delete'),
         shape: 'plain',
         icon: RiDeleteBinLine,
-        permission: 'logistics:service:customer:contract:delete',
+        permission: 'logistics:customer:service:contract:delete',
         onClick: (record: CustomerServiceContractRowRecord) => handleDeleteOne(record)
       }
     ]
@@ -729,11 +722,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getCustomerServiceContractList(buildListQuery())
+    const res = await getCustomerServiceContractHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[CustomerServiceContract] 加载数据失败', { error })
+    logger.error('[CustomerServiceContractHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -775,8 +768,8 @@ async function handleEdit(record: CustomerServiceContractRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await getCustomerServiceContractById(id)
-    formData.value = detail ?? ({ ...record } as Partial<CustomerServiceContract>)
+    const detail = await getCustomerServiceContractHeaderById(id)
+    formData.value = detail ?? ({ ...record } as Partial<CustomerServiceContractHeader>)
     formVisible.value = true
   } catch (error: unknown) {
     message.error(t('common.feedback.load.data.failed'))
@@ -807,10 +800,10 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateCustomerServiceContract(id, payload as any)
+      await updateCustomerServiceContractHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createCustomerServiceContract(payload as any)
+      await createCustomerServiceContractHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -835,13 +828,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getCustomerServiceContractTemplate(sheetName, fileName)
+  const res = await getCustomerServiceContractHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importCustomerServiceContract(file, sheetName)
+  const raw = await importCustomerServiceContractHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -864,7 +857,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportCustomerServiceContract(
+    const exportMeta = await exportCustomerServiceContractHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -889,7 +882,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[CustomerServiceContract] 导出失败', { error })
+    logger.error('[CustomerServiceContractHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
@@ -903,7 +896,7 @@ async function handleDeleteOne(record: CustomerServiceContractRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteCustomerServiceContractById((record as any)[entityIdName])
+      await deleteCustomerServiceContractHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       loadData()
     }
@@ -922,7 +915,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteCustomerServiceContractBatch(ids)
+      await deleteCustomerServiceContractHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       loadData()
     }

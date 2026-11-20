@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/revision -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：SOP 版本实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：SOP 版本实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -20,10 +20,10 @@
       :master-loading="loading"
       :master-row-key="getSopRevisionId"
       :master-row-selection="rowSelection"
-      master-id-column-key="sopRevisionId"
+      master-id-column-key="sopDocRevisionId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -105,7 +105,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -118,7 +118,7 @@
       @cancel="handleFormCancel"
     >
       <SopRevisionForm
-        :key="formData?.sopRevisionId ?? 'create'"
+        :key="formData?.sopDocRevisionId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -145,12 +145,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('sopId')">
-      <a-form-item :label="pi.queryLabel('sopId')">
+      <div v-show="isFieldVisible('sopDocHeaderId')">
+      <a-form-item :label="pi.queryLabel('sopDocHeaderId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.sopId"
-          api-url="TaktSopDocs/options"
-          :placeholder="pi.queryPh('sopId', 'select')"
+          v-model:value="advancedQueryForm.sopDocHeaderId"
+          api-url="TaktSopDocHeaders/options"
+          :placeholder="pi.queryPh('sopDocHeaderId', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -330,7 +330,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'sopRevisionId'"
+      :id-column-key="'sopDocRevisionId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -342,7 +342,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 版本实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * SOP 版本实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/sop/revision
  */
 import { message, Modal } from 'ant-design-vue'
@@ -354,9 +354,9 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import SopRevisionForm from './components/RevisionForm.vue'
 import SopContentPanel from './components/ContentPanel.vue'
 import { provideSopRevisionMasterContext, type SopRevisionRowRecord } from './composables/useRevisionMasterContext'
-import { getSopRevisionList, getSopRevisionById, createSopRevision, updateSopRevision, deleteSopRevisionById, deleteSopRevisionBatch, getSopRevisionTemplate, importSopRevision, exportSopRevision, updateSopRevisionStatus } from '@/api/logistics/manufacturing/sop/revision.api'
-import type { SopRevision, SopRevisionQuery } from '@/types/logistics/manufacturing/sop/revision.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { getSopRevisionList, getSopRevisionById, createSopDocRevision, updateSopDocRevision, deleteSopRevisionById, deleteSopRevisionBatch, getSopRevisionTemplate, importSopDocRevision, exportSopDocRevision, updateSopRevisionStatus } from '@/api/logistics/manufacturing/sop/revision.api'
+import type { SopDocRevision, SopRevisionQuery } from '@/types/logistics/manufacturing/sop/revision.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -376,7 +376,7 @@ const pi = useSopRevisionI18n()
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSopRevision')
+const excelNames = taktExcelEntityNames('TaktSopDocRevision')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -387,7 +387,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<SopRevision[]>([])
+const dataSource = ref<SopDocRevision[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -406,7 +406,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<SopRevision> | null>(null)
+const formData = ref<Partial<SopDocRevision> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -477,14 +477,14 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'sopRevisionId'
+const entityIdName = 'sopDocRevisionId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
 const { selecmedMasterRow } = provideSopRevisionMasterContext()
 const sopContentPanelRef = ref<InstanceType<typeof SopContentPanel> | null>(null)
@@ -531,7 +531,7 @@ function buildListQuery(overrides?: Partial<SopRevisionQuery>): SopRevisionQuery
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -567,7 +567,7 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadSopRevisionDetail(record: SopRevisionRowRecord): Promise<SopRevision | null> {
+async function loadSopRevisionDetail(record: SopRevisionRowRecord): Promise<SopDocRevision | null> {
   const id = getSopRevisionId(record)
   if (!id) {
     return null
@@ -576,7 +576,7 @@ async function loadSopRevisionDetail(record: SopRevisionRowRecord): Promise<SopR
     const detail = await getSopRevisionById(id)
     const index = dataSource.value.findIndex((row) => getSopRevisionId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SopRevision
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SopDocRevision
     }
     return detail
   } catch (error: any) {
@@ -589,22 +589,22 @@ async function loadSopRevisionDetail(record: SopRevisionRowRecord): Promise<SopR
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'sopRevisionId',
-    key: 'sopRevisionId',
+    dataIndex: 'sopDocRevisionId',
+    key: 'sopDocRevisionId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'sopRevisionId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'sopDocRevisionId') ?? ''
   },
   {
-    title: pi.label('sopId'),
-    dataIndex: 'sopId',
-    key: 'sopId',
+    title: pi.label('sopDocHeaderId'),
+    dataIndex: 'sopDocHeaderId',
+    key: 'sopDocHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'sopId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'sopDocHeaderId') ?? ''
   },
   {
     title: pi.label('revision'),
@@ -763,7 +763,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[SopRevision] 加载数据失败', { error })
+    logger.error('[SopDocRevision] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -787,7 +787,7 @@ function handleReset() {
   advancedQueryForm.value = {
   cultureCode: '',
   plantCode: '',
-  sopId: '',
+  sopDocHeaderId: '',
   revision: '',
   fileUrl: '',
   changeDesc: '',
@@ -847,10 +847,10 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateSopRevision(id, payload as any)
+      await updateSopDocRevision(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createSopRevision(payload as any)
+      await createSopDocRevision(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -884,7 +884,7 @@ async function handleDownloadTemplate(sheetName?: string, fileName?: string): Pr
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importSopRevision(file, sheetName)
+  const raw = await importSopDocRevision(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -911,7 +911,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportSopRevision(
+    const exportMeta = await exportSopDocRevision(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -936,7 +936,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[SopRevision] 导出失败', { error })
+    logger.error('[SopDocRevision] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
@@ -999,7 +999,7 @@ function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
   cultureCode: '',
   plantCode: '',
-  sopId: '',
+  sopDocHeaderId: '',
   revision: '',
   fileUrl: '',
   changeDesc: '',

@@ -1,0 +1,203 @@
+// ========================================
+// 项目名称：节拍智控·TaktWise
+// 命名空间：Takt.Domain.Entities.Accounting.Financial
+// 文件名称：TaktGeneralLedgerVoucherLine.cs
+// 创建时间：2026-11-12
+// 创建人：Takt365(Cursor AI)
+// 功能描述：总账凭证分录明细实体（主子表从表，外键 GeneralLedgerVoucherHeaderId）
+//
+// 版权信息：Copyright (c) 2025 Takt  All rights reserved.
+// 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+// ========================================
+
+using SqlSugar;
+using Takt.Domain.Entities;
+
+namespace Takt.Domain.Entities.Accounting.Financial;
+
+/// <summary>
+/// 总账凭证分录明细（借贷标识与金额）
+/// </summary>
+[SugarTable("takt_accounting_financial_general_ledger_voucher_line", "总账凭证明细表")]
+[SugarIndex("ix_general_ledger_voucher_line_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
+[SugarIndex("ix_general_ledger_voucher_line_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
+[SugarIndex("ix_general_ledger_voucher_line_line_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(GeneralLedgerVoucherHeaderId), OrderByType.Asc, nameof(LineNumber), OrderByType.Asc, true)]
+[SugarIndex("ix_general_ledger_voucher_line_voucher_code", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(GeneralLedgerVoucherCode), OrderByType.Asc, false)]
+[SugarIndex("ix_general_ledger_voucher_line_account", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(AccountTitleCode), OrderByType.Asc, false)]
+public class TaktGeneralLedgerVoucherLine : TaktCompanyEntityBase
+{
+    /// <summary>
+    /// 总账凭证主表 ID（主子表关系）
+    /// </summary>
+    [SugarColumn(ColumnName = "general_ledger_voucher_header_id", ColumnDescription = "总账凭证主表ID", ColumnDataType = "bigint", IsNullable = false)]
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long GeneralLedgerVoucherHeaderId { get; set; }
+
+    /// <summary>
+    /// 凭证编号（与总账凭证主表凭证编码一致；Length=40）
+    /// </summary>
+    [SugarColumn(ColumnName = "general_ledger_voucher_code", ColumnDescription = "凭证编号", ColumnDataType = "varchar", Length = 40, IsNullable = false)]
+    public string GeneralLedgerVoucherCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 行项目（项号/序号，固定步长=10）
+    /// </summary>
+    [SugarColumn(ColumnName = "line_number", ColumnDescription = "行项目", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int LineNumber { get; set; } = 0;
+
+    /// <summary>
+    /// 总账科目（选项 TaktAccountTitles/options；DictValue=AccountTitleCode；Length=40）
+    /// </summary>
+    [SugarColumn(ColumnName = "account_title_code", ColumnDescription = "总账科目", ColumnDataType = "varchar", Length = 40, IsNullable = false)]
+    public string AccountTitleCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 总账科目名称（冗余：按 AccountTitleCode 取 TaktAccountTitle.AccountTitleName 联动）
+    /// </summary>
+    [SugarColumn(ColumnName = "account_title_name", ColumnDescription = "总账科目名称", ColumnDataType = "nvarchar", Length = 200, IsNullable = true)]
+    public string? AccountTitleName { get; set; }
+
+    /// <summary>
+    /// 总帐金额（计入总账的金额）
+    /// </summary>
+    [SugarColumn(ColumnName = "general_ledger_amount", ColumnDescription = "总帐金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
+    public decimal GeneralLedgerAmount { get; set; } = 0m;
+
+    /// <summary>
+    /// 总帐货币（字典 accounting_financial_currency_code；ISO 4217；Length=3）
+    /// </summary>
+    [SugarColumn(ColumnName = "general_ledger_currency_code", ColumnDescription = "总帐货币", ColumnDataType = "varchar", Length = 3, IsNullable = false, DefaultValue = "CNY")]
+    public string GeneralLedgerCurrencyCode { get; set; } = "CNY";
+
+    /// <summary>
+    /// 清帐日期（未清帐为空）
+    /// </summary>
+    [SugarColumn(ColumnName = "clearing_date", ColumnDescription = "清帐日期", ColumnDataType = "datetime", IsNullable = true)]
+    public DateTime? ClearingDate { get; set; }
+
+    /// <summary>
+    /// 清帐凭证（完成清帐的凭证编码；Length=40）
+    /// </summary>
+    [SugarColumn(ColumnName = "clearing_voucher_code", ColumnDescription = "清帐凭证", ColumnDataType = "varchar", Length = 40, IsNullable = true)]
+    public string? ClearingVoucherCode { get; set; }
+
+    /// <summary>
+    /// 分配（Length=40）
+    /// </summary>
+    [SugarColumn(ColumnName = "assignment", ColumnDescription = "分配", ColumnDataType = "nvarchar", Length = 40, IsNullable = true)]
+    public string? Assignment { get; set; }
+
+    /// <summary>
+    /// 参照（外部单号；Length=40）
+    /// </summary>
+    [SugarColumn(ColumnName = "reference_code", ColumnDescription = "参照", ColumnDataType = "varchar", Length = 40, IsNullable = true)]
+    public string? ReferenceCode { get; set; }
+
+    /// <summary>
+    /// 凭证类型（字典 logistics_accounting_document_type；DictValue=AA/AB/…/ZZ；Length=20）
+    /// </summary>
+    [SugarColumn(ColumnName = "general_ledger_voucher_type", ColumnDescription = "凭证类型", ColumnDataType = "varchar", Length = 20, IsNullable = false)]
+    public string GeneralLedgerVoucherType { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 借贷标识（字典 logistics_accounting_debit_credit；DictValue=H/S；H=贷方 S=借方；Length=20）
+    /// </summary>
+    [SugarColumn(ColumnName = "debit_credit_indicator", ColumnDescription = "借贷标识", ColumnDataType = "varchar", Length = 20, IsNullable = false)]
+    public string DebitCreditIndicator { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode；Length=2）
+    /// </summary>
+    [SugarColumn(ColumnName = "tax_code", ColumnDescription = "税码", ColumnDataType = "varchar", Length = 2, IsNullable = true)]
+    public string? TaxCode { get; set; }
+
+    /// <summary>
+    /// 本币金额（公司本位币）
+    /// </summary>
+    [SugarColumn(ColumnName = "amount", ColumnDescription = "本币金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
+    public decimal Amount { get; set; } = 0m;
+
+    /// <summary>
+    /// 本位货币（字典 accounting_financial_currency_code；ISO 4217；Length=3）
+    /// </summary>
+    [SugarColumn(ColumnName = "base_currency_code", ColumnDescription = "本位货币", ColumnDataType = "varchar", Length = 3, IsNullable = false, DefaultValue = "CNY")]
+    public string BaseCurrencyCode { get; set; } = "CNY";
+
+    /// <summary>
+    /// 凭证金额
+    /// </summary>
+    [SugarColumn(ColumnName = "foreign_amount", ColumnDescription = "凭证金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
+    public decimal ForeignAmount { get; set; } = 0m;
+
+    /// <summary>
+    /// 凭证货币（字典 accounting_financial_currency_code；ISO 4217；Length=3）
+    /// </summary>
+    [SugarColumn(ColumnName = "voucher_currency_code", ColumnDescription = "凭证货币", ColumnDataType = "varchar", Length = 3, IsNullable = false, DefaultValue = "CNY")]
+    public string VoucherCurrencyCode { get; set; } = "CNY";
+
+    /// <summary>
+    /// 税额
+    /// </summary>
+    [SugarColumn(ColumnName = "tax_amount", ColumnDescription = "税额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
+    public decimal TaxAmount { get; set; } = 0m;
+
+    /// <summary>
+    /// 文本
+    /// </summary>
+    [SugarColumn(ColumnName = "line_text", ColumnDescription = "文本", ColumnDataType = "nvarchar", Length = 200, IsNullable = true)]
+    public string? LineText { get; set; }
+
+    /// <summary>
+    /// 未清项目（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    [SugarColumn(ColumnName = "is_open_item", ColumnDescription = "未清项目", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int IsOpenItem { get; set; } = 0;
+
+    /// <summary>
+    /// 冲销清帐（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    [SugarColumn(ColumnName = "is_reversal_clearing", ColumnDescription = "冲销清帐", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int IsReversalClearing { get; set; } = 0;
+
+    /// <summary>
+    /// 冲销标记（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    [SugarColumn(ColumnName = "is_reversal", ColumnDescription = "冲销标记", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int IsReversal { get; set; } = 0;
+
+    /// <summary>
+    /// 凭证存档（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    [SugarColumn(ColumnName = "is_voucher_archived", ColumnDescription = "凭证存档", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int IsVoucherArchived { get; set; } = 0;
+
+    /// <summary>
+    /// 成本中心（选项 TaktCostCenters/options；DictValue=CostCenterCode；Length=6）
+    /// </summary>
+    [SugarColumn(ColumnName = "cost_center_code", ColumnDescription = "成本中心", ColumnDataType = "varchar", Length = 6, IsNullable = true)]
+    public string? CostCenterCode { get; set; }
+
+    /// <summary>
+    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；Length=4）
+    /// </summary>
+    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "varchar", Length = 4, IsNullable = true)]
+    public string? ProfitCenterCode { get; set; }
+
+    /// <summary>
+    /// 反记帐（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    [SugarColumn(ColumnName = "is_reverse_posting", ColumnDescription = "反记帐", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int IsReversePosting { get; set; } = 0;
+
+    /// <summary>
+    /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
+    /// </summary>
+    [SugarColumn(ColumnName = "is_obsolete", ColumnDescription = "是否作废", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int IsObsolete { get; set; } = 0;
+
+    /// <summary>
+    /// 总账凭证主表
+    /// </summary>
+    [Navigate(NavigateType.ManyToOne, nameof(GeneralLedgerVoucherHeaderId))]
+    public TaktGeneralLedgerVoucherHeader? GeneralLedgerVoucherHeader { get; set; }
+}

@@ -109,10 +109,10 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('employeeId')">
+      <div v-show="isFieldVisible('employeeHeaderId')">
       <a-form-item :label="t('entity.perfanalysis.employeeid')">
         <a-input
-          v-model:value="advancedQueryForm.employeeId"
+          v-model:value="advancedQueryForm.employeeHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.perfanalysis.employeeid') })"
           show-count
           :maxlength="20"
@@ -525,7 +525,7 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   assessmentId: '',
   planTitle: '',
@@ -557,7 +557,7 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'employeeId', label: t('entity.perfanalysis.employeeid') },
+  { key: 'employeeHeaderId', label: t('entity.perfanalysis.employeeid') },
   { key: 'employeeName', label: t('entity.perfanalysis.employeename') },
   { key: 'assessmentId', label: t('entity.perfanalysis.assessmentid') },
   { key: 'planTitle', label: t('entity.perfanalysis.plantitle') },
@@ -622,7 +622,7 @@ function buildListQuery(overrides?: Partial<PerfAnalysisQuery>): PerfAnalysisQue
       query[key] = v as never
     }
   }
-  assignTrimmed('employeeId', form.employeeId)
+  assignTrimmed('employeeHeaderId', form.employeeHeaderId)
   assignTrimmed('employeeName', form.employeeName)
   assignTrimmed('assessmentId', form.assessmentId)
   assignTrimmed('planTitle', form.planTitle)
@@ -679,12 +679,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.perfanalysis.employeeid'),
-    dataIndex: 'employeeId',
-    key: 'employeeId',
+    dataIndex: 'employeeHeaderId',
+    key: 'employeeHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfAnalysisField(record, 'employeeId') ?? ''
+    customRender: ({ record }: { record: any }) => getPerfAnalysisField(record, 'employeeHeaderId') ?? ''
   },
   {
     title: t('entity.perfanalysis.employeename'),
@@ -911,7 +911,7 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   assessmentId: '',
   planTitle: '',
@@ -1110,7 +1110,7 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   assessmentId: '',
   planTitle: '',

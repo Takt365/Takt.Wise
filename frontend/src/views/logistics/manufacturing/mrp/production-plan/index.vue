@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mrp/production-plan -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt生产计划实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：生产计划实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getProductionPlanId"
+      :master-row-key="getProductionPlanHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="productionPlanId"
+      master-id-column-key="productionPlanHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="approval"
       @master-change="handleTableChange"
@@ -76,25 +76,25 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'planStatus'">
           <a-switch
-            :checked="getProductionPlanDictValue(record, 'planStatus') === 1"
+            :checked="getProductionPlanHeaderDictValue(record, 'planStatus') === 1"
             :checked-children="t('common.page.button.enable')" :un-checked-children="t('common.page.button.disable')"
             @change="(checked: unknown) => handlePlanStatusChange(record, Boolean(checked))"
           />
         </template>
         <template v-else-if="column.key === 'convertedStatus'">
           <TaktDictTag
-            :value="getProductionPlanDictValue(record, 'convertedStatus')"
+            :value="getProductionPlanHeaderDictValue(record, 'convertedStatus')"
             dict-type="sys_convert_status"
           />
         </template>
       </template>
       <template #detail>
-        <ProductionPlanItemPanel
-          ref="productionPlanItemPanelRef"
+        <ProductionPlanLinePanel
+          ref="productionPlanLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -106,8 +106,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <ProductionPlanForm
-        :key="formData?.productionPlanId ?? 'create'"
+      <ProductionPlanHeaderForm
+        :key="formData?.productionPlanHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -124,7 +124,28 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-
+      <div v-show="isFieldVisible('plannedProductionTime')">
+      <a-form-item :label="pi.queryLabel('plannedProductionTime')">
+        <a-input-number
+          v-model:value="advancedQueryForm.plannedProductionTime"
+          :placeholder="pi.queryPh('plannedProductionTime', 'optional')"
+          :min="0"
+          :precision="0"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('minOrderQuantity')">
+      <a-form-item :label="pi.queryLabel('minOrderQuantity')">
+        <a-input-number
+          v-model:value="advancedQueryForm.minOrderQuantity"
+          :placeholder="pi.queryPh('minOrderQuantity', 'optional')"
+          :min="0"
+          :precision="4"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
       </template>
     </TaktQueryDrawer>
 
@@ -155,7 +176,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'productionPlanId'"
+      :id-column-key="'productionPlanHeaderId'"
       :action-column-key="'action'"
       entity-scope="approval"
       table-mode="masterDetailMaster"
@@ -167,7 +188,7 @@
 
 <script setup lang="ts">
 /**
- * Takt生产计划实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * Takt生产计划实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/mrp/production-plan
  */
 import { message, Modal } from 'ant-design-vue'
@@ -176,32 +197,32 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import ProductionPlanForm from './components/ProductionPlanForm.vue'
-import ProductionPlanItemPanel from './components/ProductionPlanItemPanel.vue'
-import { provideProductionPlanMasterContext, type ProductionPlanRowRecord } from './composables/useProductionPlanMasterContext'
-import { getProductionPlanList, getProductionPlanById, createProductionPlan, updateProductionPlan, deleteProductionPlanById, deleteProductionPlanBatch, getProductionPlanTemplate, importProductionPlan, exportProductionPlan, updateProductionPlanStatus } from '@/api/logistics/manufacturing/mrp/productionPlan.api'
-import type { ProductionPlan, ProductionPlanQuery } from '@/types/logistics/manufacturing/mrp/productionPlan.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import ProductionPlanHeaderForm from './components/ProductionPlanHeaderForm.vue'
+import ProductionPlanLinePanel from './components/ProductionPlanLinePanel.vue'
+import { provideProductionPlanHeaderMasterContext, type ProductionPlanHeaderRowRecord } from './composables/useProductionPlanHeaderMasterContext'
+import { getProductionPlanHeaderList, getProductionPlanHeaderById, createProductionPlanHeader, updateProductionPlanHeader, deleteProductionPlanHeaderById, deleteProductionPlanHeaderBatch, getProductionPlanHeaderTemplate, importProductionPlanHeader, exportProductionPlanHeader, updateProductionPlanHeaderStatus } from '@/api/logistics/manufacturing/mrp/productionPlanHeader.api'
+import type { ProductionPlanHeader, ProductionPlanHeaderQuery } from '@/types/logistics/manufacturing/mrp/productionPlanHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 
 import {
-  useProductionPlanI18n,
+  useProductionPlanHeaderI18n,
   PRODUCTIONPLAN_LIST_FIELDS,
   PRODUCTIONPLAN_QUERY_STRING_FIELDS,
   PRODUCTIONPLAN_QUERY_FIELDS,
   PRODUCTIONPLAN_SELF_I18N_KEY,
-} from './composables/useProductionPlanI18n'
+} from './composables/useProductionPlanHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useProductionPlanI18n()
+const pi = useProductionPlanHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktProductionPlan')
+const excelNames = taktExcelEntityNames('TaktProductionPlanHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -212,7 +233,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<ProductionPlan[]>([])
+const dataSource = ref<ProductionPlanHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -220,9 +241,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<ProductionPlanRowRecord | null>(null)
+const selecmedRow = ref<ProductionPlanHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<ProductionPlanRowRecord[]>([])
+const selecmedRows = ref<ProductionPlanHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -231,7 +252,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<ProductionPlan> | null>(null)
+const formData = ref<Partial<ProductionPlanHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -256,7 +277,12 @@ function hasAnyListQueryFilter(): boolean {
       return true
     }
   }
-
+  if (form.plannedProductionTime !== undefined && form.plannedProductionTime !== null) {
+    return true
+  }
+  if (form.minOrderQuantity !== undefined && form.minOrderQuantity !== null) {
+    return true
+  }
   return false
 }
 
@@ -271,6 +297,8 @@ function createEmptyAdvancedQueryForm() {
   >
   return {
     ...form,
+    plannedProductionTime: undefined as number | undefined,
+    minOrderQuantity: undefined as number | undefined,
   }
 }
 /** 高级查询表单模型 */
@@ -288,27 +316,27 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'productionPlanId'
+const entityIdName = 'productionPlanHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideProductionPlanMasterContext()
-const productionPlanItemPanelRef = ref<InstanceType<typeof ProductionPlanItemPanel> | null>(null)
+const { selecmedMasterRow } = provideProductionPlanHeaderMasterContext()
+const productionPlanLinePanelRef = ref<InstanceType<typeof ProductionPlanLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {ProductionPlanQuery} 查询 DTO
+ * @returns {ProductionPlanHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<ProductionPlanQuery>): ProductionPlanQuery {
+function buildListQuery(overrides?: Partial<ProductionPlanHeaderQuery>): ProductionPlanHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: ProductionPlanQuery = {
+  const query: ProductionPlanHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -316,7 +344,7 @@ function buildListQuery(overrides?: Partial<ProductionPlanQuery>): ProductionPla
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof ProductionPlanQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof ProductionPlanHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -325,12 +353,18 @@ function buildListQuery(overrides?: Partial<ProductionPlanQuery>): ProductionPla
   for (const key of PRODUCTIONPLAN_QUERY_STRING_FIELDS) {
     assignTrimmed(key, form[key])
   }
+  if (form.plannedProductionTime !== undefined && form.plannedProductionTime !== null) {
+    query.plannedProductionTime = form.plannedProductionTime
+  }
+  if (form.minOrderQuantity !== undefined && form.minOrderQuantity !== null) {
+    query.minOrderQuantity = form.minOrderQuantity
+  }
   return query
 }
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -338,9 +372,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: ProductionPlanRowRecord | null) {
+function syncMasterSelection(record: ProductionPlanHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getProductionPlanId(record) : ''
+  selecmedMasterKey.value = record ? getProductionPlanHeaderId(record) : ''
 }
 
 /**
@@ -348,8 +382,8 @@ function syncMasterSelection(record: ProductionPlanRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as ProductionPlanRowRecord
-  const key = getProductionPlanId(row)
+  const row = record as unknown as ProductionPlanHeaderRowRecord
+  const key = getProductionPlanHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -366,16 +400,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadProductionPlanDetail(record: ProductionPlanRowRecord): Promise<ProductionPlan | null> {
-  const id = getProductionPlanId(record)
+async function loadProductionPlanHeaderDetail(record: ProductionPlanHeaderRowRecord): Promise<ProductionPlanHeader | null> {
+  const id = getProductionPlanHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getProductionPlanById(id)
-    const index = dataSource.value.findIndex((row) => getProductionPlanId(row) === id)
+    const detail = await getProductionPlanHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getProductionPlanHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as ProductionPlan
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as ProductionPlanHeader
     }
     return detail
   } catch (error: any) {
@@ -388,13 +422,13 @@ async function loadProductionPlanDetail(record: ProductionPlanRowRecord): Promis
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'productionPlanId',
-    key: 'productionPlanId',
+    dataIndex: 'productionPlanHeaderId',
+    key: 'productionPlanHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'productionPlanId') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'productionPlanHeaderId') ?? ''
   },
   {
     title: pi.label('productionPlanCode'),
@@ -403,16 +437,16 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'productionPlanCode') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'productionPlanCode') ?? ''
   },
   {
-    title: pi.label('materialRequirementsPlanningId'),
-    dataIndex: 'materialRequirementsPlanningId',
-    key: 'materialRequirementsPlanningId',
+    title: pi.label('materialRequirementsPlanningHeaderId'),
+    dataIndex: 'materialRequirementsPlanningHeaderId',
+    key: 'materialRequirementsPlanningHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'materialRequirementsPlanningId') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'materialRequirementsPlanningHeaderId') ?? ''
   },
   {
     title: pi.label('materialRequirementsPlanningCode'),
@@ -421,16 +455,16 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'materialRequirementsPlanningCode') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'materialRequirementsPlanningCode') ?? ''
   },
   {
-    title: pi.label('salesForecastId'),
-    dataIndex: 'salesForecastId',
-    key: 'salesForecastId',
+    title: pi.label('salesForecastHeaderId'),
+    dataIndex: 'salesForecastHeaderId',
+    key: 'salesForecastHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'salesForecastId') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'salesForecastHeaderId') ?? ''
   },
   {
     title: pi.label('salesForecastCode'),
@@ -439,7 +473,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'salesForecastCode') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'salesForecastCode') ?? ''
   },
   {
     title: pi.label('planDate'),
@@ -448,7 +482,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'planDate') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'planDate') ?? ''
   },
   {
     title: pi.label('planPeriodStart'),
@@ -457,7 +491,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'planPeriodStart') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'planPeriodStart') ?? ''
   },
   {
     title: pi.label('planPeriodEnd'),
@@ -466,7 +500,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'planPeriodEnd') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'planPeriodEnd') ?? ''
   },
   {
     title: pi.label('plannerGroupCode'),
@@ -475,7 +509,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'plannerGroupCode') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'plannerGroupCode') ?? ''
   },
   {
     title: pi.label('planBy'),
@@ -484,7 +518,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'planBy') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'planBy') ?? ''
   },
   {
     title: pi.label('totalQuantity'),
@@ -493,7 +527,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'totalQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'totalQuantity') ?? ''
   },
   {
     title: pi.label('totalAmount'),
@@ -502,7 +536,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'totalAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'totalAmount') ?? ''
   },
   {
     title: pi.label('convertedQuantity'),
@@ -511,7 +545,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'convertedQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'convertedQuantity') ?? ''
   },
   {
     title: pi.label('convertedAmount'),
@@ -520,7 +554,25 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'convertedAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'convertedAmount') ?? ''
+  },
+  {
+    title: pi.label('plannedProductionTime'),
+    dataIndex: 'plannedProductionTime',
+    key: 'plannedProductionTime',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'plannedProductionTime') ?? ''
+  },
+  {
+    title: pi.label('minOrderQuantity'),
+    dataIndex: 'minOrderQuantity',
+    key: 'minOrderQuantity',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'minOrderQuantity') ?? ''
   },
   {
     title: pi.label('planStatus'),
@@ -545,7 +597,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'planDescription') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'planDescription') ?? ''
   },
   {
     title: pi.label('remark'),
@@ -554,7 +606,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getProductionPlanField(record, 'remark') ?? ''
+    customRender: ({ record }: { record: any }) => getProductionPlanHeaderField(record, 'remark') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -564,7 +616,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:mrp:production:plan:update',
-        onClick: (record: ProductionPlanRowRecord) => handleEdit(record)
+        onClick: (record: ProductionPlanHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -572,14 +624,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:mrp:production:plan:delete',
-        onClick: (record: ProductionPlanRowRecord) => handleDeleteOne(record)
+        onClick: (record: ProductionPlanHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getProductionPlanId = (record: ProductionPlanRowRecord): string => {
+const getProductionPlanHeaderId = (record: ProductionPlanHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -588,14 +640,14 @@ const getProductionPlanId = (record: ProductionPlanRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getProductionPlanField = (record: any, field: string): any => record?.[field]
+const getProductionPlanHeaderField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getProductionPlanDictValue = (
-  record: ProductionPlanRowRecord,
+const getProductionPlanHeaderDictValue = (
+  record: ProductionPlanHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -605,7 +657,7 @@ const getProductionPlanDictValue = (
 }
 
 /** 将行字段/字典值转为有限 number */
-const toProductionPlanNumber = (value: string | number | undefined | null): number => {
+const toProductionPlanHeaderNumber = (value: string | number | undefined | null): number => {
   if (typeof value === 'number' && Number.isFinite(value)) return value
   const num = Number(value ?? 0)
   return Number.isFinite(num) ? num : 0
@@ -614,7 +666,7 @@ const toProductionPlanNumber = (value: string | number | undefined | null): numb
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: ProductionPlanRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: ProductionPlanHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -624,16 +676,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: ProductionPlanRowRecord, selecmed: boolean) => {
+  onSelect: (record: ProductionPlanHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getProductionPlanId(selecmedRow.value) === getProductionPlanId(record)) {
+    } else if (selecmedRow.value && getProductionPlanHeaderId(selecmedRow.value) === getProductionPlanHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: ProductionPlanRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: ProductionPlanHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -648,11 +700,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getProductionPlanList(buildListQuery())
+    const res = await getProductionPlanHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[ProductionPlan] 加载数据失败', { error })
+    logger.error('[ProductionPlanHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -688,11 +740,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: ProductionPlanRowRecord) {
+async function handleEdit(record: ProductionPlanHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadProductionPlanDetail(record)
+    const detail = await loadProductionPlanHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -722,17 +774,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateProductionPlan(id, payload as any)
+      await updateProductionPlanHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createProductionPlan(payload as any)
+      await createProductionPlanHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  productionPlanItemPanelRef.value?.reload?.()
+  productionPlanLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -753,13 +805,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getProductionPlanTemplate(sheetName, fileName)
+  const res = await getProductionPlanHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importProductionPlan(file, sheetName)
+  const raw = await importProductionPlanHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -768,7 +820,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    productionPlanItemPanelRef.value?.reload?.()
+    productionPlanLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -786,7 +838,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportProductionPlan(
+    const exportMeta = await exportProductionPlanHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -811,21 +863,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[ProductionPlan] 导出失败', { error })
+    logger.error('[ProductionPlanHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: ProductionPlanRowRecord) {
+async function handleDeleteOne(record: ProductionPlanHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteProductionPlanById((record as any)[entityIdName])
+      await deleteProductionPlanHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -848,7 +900,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteProductionPlanBatch(ids)
+      await deleteProductionPlanHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -863,16 +915,16 @@ async function handleDelete() {
  * @param record 当前行
  * @param checked 是否启用
  */
-async function handlePlanStatusChange(record: ProductionPlanRowRecord, checked: boolean) {
+async function handlePlanStatusChange(record: ProductionPlanHeaderRowRecord, checked: boolean) {
   const newVal = checked ? 1 : 0
-  const oldVal = toProductionPlanNumber(getProductionPlanDictValue(record, 'planStatus'))
-  const id = getProductionPlanId(record)
-  const row = dataSource.value.find((item) => getProductionPlanId(item) === id)
+  const oldVal = toProductionPlanHeaderNumber(getProductionPlanHeaderDictValue(record, 'planStatus'))
+  const id = getProductionPlanHeaderId(record)
+  const row = dataSource.value.find((item) => getProductionPlanHeaderId(item) === id)
   if (row) {
     row.planStatus = newVal
   }
   try {
-    await updateProductionPlanStatus({ productionPlanId: id, planStatus: newVal })
+    await updateProductionPlanHeaderStatus({ productionPlanHeaderId: id, planStatus: newVal })
     message.success(t('common.feedback.updated'))
     
   } catch (error: unknown) {

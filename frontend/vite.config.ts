@@ -204,6 +204,26 @@ function devServerUrlHintPlugin(useHttps: boolean, port: number, host: string | 
  */
 function attachForwardedHeaders(entry: ProxyOptions): void {
   entry.configure = (instance) => {
+    // SignalR WebSocket 被浏览器或后端断开时，http-proxy 会在 TLS socket 上抛出未处理错误
+    // （TLSWrap.onStreamRead）。不接住会打断 Vite 自身的 HMR 连接，客户端整页重载。
+    instance.on('error', (err, _req, res) => {
+      const message = err instanceof Error ? err.message : String(err);
+      console.info(`[Vite Dev] 代理连接已断开: ${message}`);
+      if (
+        res
+        && 'writeHead' in res
+        && typeof res.writeHead === 'function'
+        && 'headersSent' in res
+        && res.headersSent !== true
+      ) {
+        res.writeHead(502);
+        res.end();
+      }
+    });
+    instance.on('proxyReqWs', (proxyReq, _req, socket) => {
+      socket.on('error', () => undefined);
+      proxyReq.on('error', () => undefined);
+    });
     instance.on('proxyReq', (proxyReq, req) => {
       const host = req.headers.host;
       if (host) {
@@ -535,7 +555,7 @@ function resolveBusinessDomainFromPath(filePath: string | undefined | null): str
   if (normalized.includes('node_modules')) {
     return 'vendor';
   }
-  if (/\b(vue-vendor|antd-vendor|editor-vendor|echarts-vendor|logicflow-vendor|form-create-vendor|vendor)\b/.test(normalized)) {
+  if (/\b(vue-vendor|antd-vendor|editor-vendor|echarts-vendor|form-create-vendor|vendor)\b/.test(normalized)) {
     return 'vendor';
   }
   const domainMatch = normalized.match(/\/src\/(?:views|api|locales|types)\/([^/]+)\//);
@@ -564,7 +584,7 @@ function resolveBusinessDomainFromPath(filePath: string | undefined | null): str
  * @param chunkInfo Rolldown PreRenderedChunk
  */
 function resolveChunkBusinessDomain(chunkInfo: BuildChunkFileMeta): string {
-  if (chunkInfo.name && /\b(vue-vendor|antd-vendor|editor-vendor|echarts-vendor|logicflow-vendor|form-create-vendor|vendor)\b/.test(chunkInfo.name)) {
+  if (chunkInfo.name && /\b(vue-vendor|antd-vendor|editor-vendor|echarts-vendor|form-create-vendor|vendor)\b/.test(chunkInfo.name)) {
     return 'vendor';
   }
   const candidates = [
@@ -876,9 +896,6 @@ function buildRolldownOutputOptions() {
       }
       if (id.includes('echarts')) {
         return 'echarts-vendor';
-      }
-      if (id.includes('@logicflow')) {
-        return 'logicflow-vendor';
       }
       if (id.includes('@form-create')) {
         return 'form-create-vendor';

@@ -9,7 +9,7 @@
 
 <template>
   <div class="ec-list-layout p-4 flex flex-col min-h-0 h-full">
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       ref="lrRef"
       v-model:master-current="tePage"
       v-model:master-page-size="tePageSize"
@@ -22,7 +22,7 @@
       master-id-column-key="ecTeId"
       :master-visible-column-keys="teVisibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="teTotal"
       master-entity-scope="company"
       @master-pagination-change="loadTe"
@@ -147,7 +147,7 @@
                   :visible-column-keys="visibleColumnKeys"
                   :id-column-key="idField"
                   table-mode="masterDetailDetail"
-                  scroll-layout="masterDetailLr"
+                  scroll-layout="headerLineLr"
                   :scroll="{ y: tabTableScrollY }"
                   :data-source="dataSource"
                   :loading="loading"
@@ -164,7 +164,7 @@
                 >
                   <template #bodyCell="{ column, record }">
                     <template v-if="column.key === 'discontinuedStatus'">
-                      <TaktDictTag dict-type="logistics_materials_material_discontinued_status" :value="record.discontinuedStatus" />
+                      <TaktDictTag dict-type="logistics_discontinued_status" :value="record.discontinuedStatus" />
                     </template>
                     <template v-else-if="column.key === 'ecNewPurchaseType'">
                       <TaktDictTag dict-type="logistics_procurement_type" :value="record.ecNewPurchaseType" />
@@ -215,7 +215,7 @@
           </template>
         </TaktPaneTabs>
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
     <TaktModal
       v-model:open="formVisible"
       :title="t('common.dialog.title.edit', { entity: t(menuI18nKey) })"
@@ -272,7 +272,7 @@ import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth
 import {
   TAKT_ANALYSIS_PERIOD_MAX_MONTHS,
   buildDefaultThroughCurrentPeriodRange,
-} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import { useTaktTableViewportScrollY } from '@/composables/useTaktTableViewportScrollY'
 import { formatCalendarDate } from '@/utils/datetime'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
@@ -495,7 +495,7 @@ const tabsRef = ref<{ $el?: HTMLElement } | null>(null)
 /** 左右布局根（读取左侧基础表 scroll.y） */
 const lrRef = ref<{ $el?: HTMLElement } | null>(null)
 /** 视口公式下的左右表 scroll.y（左侧尚未测到时的回退） */
-const viewportBaseScrollY = useTaktTableViewportScrollY('masterDetailLr')
+const viewportBaseScrollY = useTaktTableViewportScrollY('headerLineLr')
 /** 左侧基础表实测 scroll.y */
 const measuredBaseScrollY = ref(0)
 /** 页签栏高度（未测到时用内嵌页签预留） */
@@ -1170,7 +1170,7 @@ function syncTabTableScroll(): void {
   }
   const lrRoot = lrRef.value?.$el
   if (lrRoot) {
-    const raw = getComputedStyle(lrRoot).getPropertyValue('--takt-master-detail-lr-scroll-y')
+    const raw = getComputedStyle(lrRoot).getPropertyValue('--takt-header-line-lr-scroll-y')
     const measured = Number.parseFloat(raw)
     if (Number.isFinite(measured) && measured > 0) {
       measuredBaseScrollY.value = measured

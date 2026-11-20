@@ -257,7 +257,7 @@ public static class TaktProductionStatHelper
     /// <returns>是清洁时段时为 true</returns>
     public static bool IsAssyCleaningTimePeriod(string? timePeriod)
     {
-        return TaktAssyOutputTimePeriodConstants.IsCleaningTimePeriod(timePeriod);
+        return TaktAssyOutputHeaderTimePeriodConstants.IsCleaningTimePeriod(timePeriod);
     }
 
     /// <summary>
@@ -268,7 +268,7 @@ public static class TaktProductionStatHelper
     public static int CalculateAssyCleaningDowntimeMinutes(int directLabor)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(directLabor);
-        return checked(directLabor * TaktAssyOutputTimePeriodConstants.CleaningDowntimeMinutesPerDirectLabor);
+        return checked(directLabor * TaktAssyOutputHeaderTimePeriodConstants.CleaningDowntimeMinutesPerDirectLabor);
     }
 
     /// <summary>

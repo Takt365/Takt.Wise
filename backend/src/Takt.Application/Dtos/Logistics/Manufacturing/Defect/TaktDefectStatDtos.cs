@@ -108,21 +108,21 @@ public class TaktDefectStatDto
 /// <summary>
 /// 组立不良统计 DTO
 /// </summary>
-public class TaktAssyDefectStatDto : TaktDefectStatDto
+public class TaktAssyDefectHeaderStatDto : TaktDefectStatDto
 {
 }
 
 /// <summary>
 /// PCBA 检查统计 DTO
 /// </summary>
-public class TaktPcbaInspectionStatDto : TaktDefectStatDto
+public class TaktPcbaInspectionHeaderStatDto : TaktDefectStatDto
 {
 }
 
 /// <summary>
 /// PCBA 改修统计 DTO
 /// </summary>
-public class TaktPcbaRepairStatDto : TaktDefectStatDto
+public class TaktPcbaRepairHeaderStatDto : TaktDefectStatDto
 {
 }
 
@@ -137,12 +137,12 @@ public class TaktPcbaDefectBoardStatDto
     public string StatMonth { get; set; } = string.Empty;
 
     /// <summary>
-    /// 检查数：TaktPcbaInspectionDetail.DailyCompletedQty 合计
+    /// 检查数：TaktPcbaInspectionLine.DailyCompletedQty 合计
     /// </summary>
     public decimal InspectionQty { get; set; }
 
     /// <summary>
-    /// 修理数：TaktPcbaRepairDetail.DefectQty 合计
+    /// 修理数：TaktPcbaRepairLine.DefectQty 合计
     /// </summary>
     public decimal RepairQty { get; set; }
 }

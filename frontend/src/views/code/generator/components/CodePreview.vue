@@ -10,7 +10,7 @@
 <template>
   <TaktModal
     v-model:open="open"
-    :title="t('common.dialog.title.preview', { entity: t('entity.gentable._self') })"
+    :title="t('common.dialog.title.preview', { entity: t('entity.genheader._self') })"
     width="80%"
     :centered="true"
     :body-style="{ height: '75vh', overflow: 'auto' }"
@@ -257,7 +257,7 @@ type PreviewCategory =
   | 'frontendView'
   | 'frontendComponent'
   | 'frontendOther'
-  | 'scriptTranslationSql'
+  | 'scriptCultureLineSql'
   | 'scriptMenuSql'
   | 'scriptOther'
 
@@ -277,7 +277,7 @@ const TAB_CATEGORY_ORDER: Record<PreviewTab, PreviewCategory[]> = {
     'frontendComponent',
     'frontendOther'],
   script: [
-    'scriptTranslationSql',
+    'scriptCultureLineSql',
     'scriptMenuSql',
     'scriptOther'],
 }
@@ -361,7 +361,7 @@ function resolveFileCategory(path: string): PreviewCategory {
   }
 
   if (normalized.endsWith('.sql') || normalized.startsWith('backend/sql/')) {
-    if (normalized.includes('translation')) return 'scriptTranslationSql'
+    if (normalized.includes('cultureLine')) return 'scriptCultureLineSql'
     if (normalized.includes('menu')) return 'scriptMenuSql'
     return 'scriptOther'
   }
@@ -405,7 +405,7 @@ function categoryLabel(category: PreviewCategory): string {
       return t('code.generator.page.preview.category.frontend.component')
     case 'frontendOther':
       return t('code.generator.page.preview.category.frontend.other')
-    case 'scriptTranslationSql':
+    case 'scriptCultureLineSql':
       return t('code.generator.page.preview.category.script.translationsql')
     case 'scriptMenuSql':
       return t('code.generator.page.preview.category.script.menusql')

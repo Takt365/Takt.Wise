@@ -30,7 +30,7 @@ namespace Takt.Application.Services.HumanResource.Personnel;
 public class TaktEmployeeSkillService : TaktServiceBase, ITaktEmployeeSkillService
 {
     private readonly ITaktCompanyRepository<TaktEmployeeSkill> _employeeSkillRepository;
-    private readonly ITaktCompanyRepository<TaktEmployee> _employeeRepository;
+    private readonly ITaktCompanyRepository<TaktEmployeeHeader> _employeeRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
     /// <summary>
@@ -43,7 +43,7 @@ public class TaktEmployeeSkillService : TaktServiceBase, ITaktEmployeeSkillServi
     /// <param name="localizationService">本地化服务</param>
     public TaktEmployeeSkillService(
         ITaktCompanyRepository<TaktEmployeeSkill> employeeSkillRepository,
-        ITaktCompanyRepository<TaktEmployee> employeeRepository,
+        ITaktCompanyRepository<TaktEmployeeHeader> employeeRepository,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
@@ -274,16 +274,16 @@ public class TaktEmployeeSkillService : TaktServiceBase, ITaktEmployeeSkillServi
     /// <returns>任务</returns>
     private async Task StampEmployeeSkillEmployeeAsync(TaktEmployeeSkill entity, TaktEmployeeSkillCreateDto dto)
     {
-        if (dto.EmployeeId <= 0)
+        if (dto.EmployeeHeaderId <= 0)
         {
             return;
         }
-        var master = await _employeeRepository.GetByIdAsync(dto.EmployeeId);
+        var master = await _employeeRepository.GetByIdAsync(dto.EmployeeHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("员工不存在");
         }
-        entity.EmployeeId = master.Id;
+        entity.EmployeeHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -350,10 +350,10 @@ public class TaktEmployeeSkillService : TaktServiceBase, ITaktEmployeeSkillServi
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.EmployeeId.HasValue == true)
+        if (queryDto?.EmployeeHeaderId.HasValue == true)
         {
-            var employeeId = queryDto.EmployeeId.Value;
-            exp = exp.And(x => x.EmployeeId == employeeId);
+            var employeeHeaderId = queryDto.EmployeeHeaderId.Value;
+            exp = exp.And(x => x.EmployeeHeaderId == employeeHeaderId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.EmployeeCode))
@@ -466,7 +466,7 @@ public class TaktEmployeeSkillService : TaktServiceBase, ITaktEmployeeSkillServi
         {
             return true;
         }
-        if (queryDto.EmployeeId.HasValue)
+        if (queryDto.EmployeeHeaderId.HasValue)
         {
             return true;
         }

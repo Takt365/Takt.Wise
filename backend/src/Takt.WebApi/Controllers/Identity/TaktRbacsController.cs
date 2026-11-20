@@ -346,15 +346,15 @@ public class TaktRbacsController : TaktControllerBase
     /// <summary>
     /// 获取员工部门关联列表
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <returns>员工-部门关联列表</returns>
     [TaktPermission("human:resource:personnel:employee:query", "获取员工部门")]
-    [HttpGet("employees/{employeeId}/depts")]
-    public async Task<IActionResult> GetEmployeeDeptIdsAsync(long employeeId)
+    [HttpGet("employees/{employeeHeaderId}/depts")]
+    public async Task<IActionResult> GetEmployeeDeptIdsAsync(long employeeHeaderId)
     {
         try
         {
-            var result = await _rbacService.GetEmployeeDeptIdsAsync(employeeId);
+            var result = await _rbacService.GetEmployeeDeptIdsAsync(employeeHeaderId);
             return Success(result, "查询成功");
         }
         catch (Exception ex)
@@ -366,16 +366,16 @@ public class TaktRbacsController : TaktControllerBase
     /// <summary>
     /// 分配员工部门
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <param name="deptIds">部门ID列表</param>
     /// <returns>是否成功</returns>
     [TaktPermission("human:resource:personnel:employee:update", "分配员工部门")]
-    [HttpPut("employees/{employeeId}/depts")]
-    public async Task<IActionResult> AssignEmployeeDeptsAsync(long employeeId, [FromBody] long[] deptIds)
+    [HttpPut("employees/{employeeHeaderId}/depts")]
+    public async Task<IActionResult> AssignEmployeeDeptsAsync(long employeeHeaderId, [FromBody] long[] deptIds)
     {
         try
         {
-            var result = await _rbacService.AssignEmployeeDeptsAsync(employeeId, deptIds);
+            var result = await _rbacService.AssignEmployeeDeptsAsync(employeeHeaderId, deptIds);
             return Success(result ? "部门分配成功" : "部门分配失败");
         }
         catch (Exception ex)
@@ -387,15 +387,15 @@ public class TaktRbacsController : TaktControllerBase
     /// <summary>
     /// 获取员工岗位关联列表
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <returns>员工-岗位关联列表</returns>
     [TaktPermission("human:resource:personnel:employee:query", "获取员工岗位")]
-    [HttpGet("employees/{employeeId}/posts")]
-    public async Task<IActionResult> GetEmployeePostIdsAsync(long employeeId)
+    [HttpGet("employees/{employeeHeaderId}/posts")]
+    public async Task<IActionResult> GetEmployeePostIdsAsync(long employeeHeaderId)
     {
         try
         {
-            var result = await _rbacService.GetEmployeePostIdsAsync(employeeId);
+            var result = await _rbacService.GetEmployeePostIdsAsync(employeeHeaderId);
             return Success(result, "查询成功");
         }
         catch (Exception ex)
@@ -407,16 +407,16 @@ public class TaktRbacsController : TaktControllerBase
     /// <summary>
     /// 分配员工岗位
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <param name="postIds">岗位ID列表</param>
     /// <returns>是否成功</returns>
     [TaktPermission("human:resource:personnel:employee:update", "分配员工岗位")]
-    [HttpPut("employees/{employeeId}/posts")]
-    public async Task<IActionResult> AssignEmployeePostsAsync(long employeeId, [FromBody] long[] postIds)
+    [HttpPut("employees/{employeeHeaderId}/posts")]
+    public async Task<IActionResult> AssignEmployeePostsAsync(long employeeHeaderId, [FromBody] long[] postIds)
     {
         try
         {
-            var result = await _rbacService.AssignEmployeePostsAsync(employeeId, postIds);
+            var result = await _rbacService.AssignEmployeePostsAsync(employeeHeaderId, postIds);
             return Success(result ? "岗位分配成功" : "岗位分配失败");
         }
         catch (Exception ex)

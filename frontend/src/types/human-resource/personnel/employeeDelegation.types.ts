@@ -29,32 +29,32 @@ export interface EmployeeDelegation extends CompanyDtoBase {
   employeeDelegationId: string;
 
   /**
-   * 代理人（选项 TaktEmployees/options；DictValue=Id）
+   * 代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  proxyEmployeeId: string;
+  proxyEmployeeHeaderId: string;
 
   /**
-   * 代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   proxyEmployeeCode: string;
 
   /**
-   * 代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   proxyEmployeeName: string;
 
   /**
-   * 被代理人（选项 TaktEmployees/options；DictValue=Id）
+   * 被代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  originalEmployeeId: string;
+  originalEmployeeHeaderId: string;
 
   /**
-   * 被代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 被代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   originalEmployeeCode: string;
 
   /**
-   * 被代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 被代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   originalEmployeeName: string;
 
@@ -94,14 +94,14 @@ export interface EmployeeDelegation extends CompanyDtoBase {
   endDate?: string;
 
   /**
-   * 被代理人（多对一；外键 OriginalEmployeeId，非 EmployeeId） （主表：TaktEmployee）
+   * 被代理人（多对一；外键 OriginalEmployeeHeaderId，非 EmployeeHeaderId） （主表：TaktEmployeeHeader）
    */
-  originalEmployee?: Employee;
+  originalEmployee?: EmployeeHeader;
 
   /**
-   * 代理人（多对一；外键 ProxyEmployeeId，非 EmployeeId） （主表：TaktEmployee）
+   * 代理人（多对一；外键 ProxyEmployeeHeaderId，非 EmployeeHeaderId） （主表：TaktEmployeeHeader）
    */
-  proxyEmployee?: Employee;
+  proxyEmployee?: EmployeeHeader;
 
 }
 
@@ -124,7 +124,7 @@ export interface EmployeeDelegationQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -134,32 +134,32 @@ export interface EmployeeDelegationQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 代理人（选项 TaktEmployees/options；DictValue=Id）
+   * 代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  proxyEmployeeId?: string;
+  proxyEmployeeHeaderId?: string;
 
   /**
-   * 代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   proxyEmployeeCode?: string;
 
   /**
-   * 代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   proxyEmployeeName?: string;
 
   /**
-   * 被代理人（选项 TaktEmployees/options；DictValue=Id）
+   * 被代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  originalEmployeeId?: string;
+  originalEmployeeHeaderId?: string;
 
   /**
-   * 被代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 被代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   originalEmployeeCode?: string;
 
   /**
-   * 被代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 被代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   originalEmployeeName?: string;
 
@@ -243,7 +243,7 @@ export interface EmployeeDelegationCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -253,32 +253,32 @@ export interface EmployeeDelegationCreate {
   plantCode: string;
 
   /**
-   * 代理人（选项 TaktEmployees/options；DictValue=Id）
+   * 代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  proxyEmployeeId: string;
+  proxyEmployeeHeaderId: string;
 
   /**
-   * 代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   proxyEmployeeCode: string;
 
   /**
-   * 代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   proxyEmployeeName: string;
 
   /**
-   * 被代理人（选项 TaktEmployees/options；DictValue=Id）
+   * 被代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  originalEmployeeId: string;
+  originalEmployeeHeaderId: string;
 
   /**
-   * 被代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 被代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   originalEmployeeCode: string;
 
   /**
-   * 被代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 被代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   originalEmployeeName: string;
 
@@ -357,7 +357,7 @@ export interface EmployeeDelegationTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -367,32 +367,32 @@ export interface EmployeeDelegationTemplate {
   plantCode?: string;
 
   /**
-   * 代理人（选项 TaktEmployees/options；DictValue=Id）
+   * 代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  proxyEmployeeId?: string;
+  proxyEmployeeHeaderId?: string;
 
   /**
-   * 代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   proxyEmployeeCode?: string;
 
   /**
-   * 代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   proxyEmployeeName?: string;
 
   /**
-   * 被代理人（选项 TaktEmployees/options；DictValue=Id）
+   * 被代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  originalEmployeeId?: string;
+  originalEmployeeHeaderId?: string;
 
   /**
-   * 被代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 被代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   originalEmployeeCode?: string;
 
   /**
-   * 被代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 被代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   originalEmployeeName?: string;
 
@@ -456,7 +456,7 @@ export interface EmployeeDelegationImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -466,32 +466,32 @@ export interface EmployeeDelegationImport {
   plantCode?: string;
 
   /**
-   * 代理人（选项 TaktEmployees/options；DictValue=Id）
+   * 代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  proxyEmployeeId?: string;
+  proxyEmployeeHeaderId?: string;
 
   /**
-   * 代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   proxyEmployeeCode?: string;
 
   /**
-   * 代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   proxyEmployeeName?: string;
 
   /**
-   * 被代理人（选项 TaktEmployees/options；DictValue=Id）
+   * 被代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  originalEmployeeId?: string;
+  originalEmployeeHeaderId?: string;
 
   /**
-   * 被代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 被代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   originalEmployeeCode?: string;
 
   /**
-   * 被代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 被代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   originalEmployeeName?: string;
 
@@ -560,37 +560,37 @@ export interface EmployeeDelegationExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
   /**
-   * 代理人（选项 TaktEmployees/options；DictValue=Id）
+   * 代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  proxyEmployeeId: string;
+  proxyEmployeeHeaderId: string;
 
   /**
-   * 代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   proxyEmployeeCode: string;
 
   /**
-   * 代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   proxyEmployeeName: string;
 
   /**
-   * 被代理人（选项 TaktEmployees/options；DictValue=Id）
+   * 被代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  originalEmployeeId: string;
+  originalEmployeeHeaderId: string;
 
   /**
-   * 被代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 被代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   originalEmployeeCode: string;
 
   /**
-   * 被代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 被代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   originalEmployeeName: string;
 

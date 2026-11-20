@@ -4,7 +4,7 @@
 <!-- 文件名称：index.vue -->
 <!-- 创建时间：2025-01-21 -->
 <!-- 创建人：Takt365(Cursor AI) -->
-<!-- 功能描述：Takt 高级查询抽屉；默认展示前 N 个查询字段，支持字段显隐自定义与 localStorage 持久化 -->
+<!-- 功能描述： 高级查询抽屉；默认展示前 N 个查询字段，支持字段显隐自定义与 localStorage 持久化 -->
 <!--  -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
@@ -17,6 +17,7 @@
     :title="title !== '' ? title : t('common.page.button.advancedquery')"
     :placement="placement"
     :width="width"
+    :destroy-on-close="true"
     class="takt-query-drawer"
     @close="handleClose"
   >
@@ -29,58 +30,60 @@
         {{ t('components.business.page.querydrawer.fieldsetting') }}
       </a-button>
     </template>
-    <div
-      v-if="fields.length > 0 && fieldSettingExpanded"
-      class="mb-4 rounded border border-border p-3"
-    >
-      <div class="mb-2 text-sm font-medium text-text">
-        {{ t('components.business.page.querydrawer.fieldsetting') }}
-      </div>
-      <a-checkbox-group
-        v-model:value="selecmedFieldKeys"
-        class="flex w-full flex-col gap-2"
+    <template v-if="internalOpen">
+      <div
+        v-if="fields.length > 0 && fieldSettingExpanded"
+        class="mb-4 rounded border border-border p-3"
       >
-        <a-checkbox
-          v-for="field in fields"
-          :key="field.key"
-          :value="field.key"
+        <div class="mb-2 text-sm font-medium text-text">
+          {{ t('components.business.page.querydrawer.fieldsetting') }}
+        </div>
+        <a-checkbox-group
+          v-model:value="selecmedFieldKeys"
+          class="flex w-full flex-col gap-2"
         >
-          {{ field.label }}
-        </a-checkbox>
-      </a-checkbox-group>
-      <div class="mt-3">
-        <a-button
-          size="small"
-          @click="handleFieldSettingReset"
-        >
-          {{ t('common.page.button.reset') }}
-        </a-button>
-      </div>
-    </div>
-    <a-form
-      ref="formRef"
-      :class="formLayout === 'horizontal' ? 'takt-generated-form' : undefined"
-      :model="formModel"
-      :layout="formLayout"
-      label-align="right"
-      @finish="handleSubmit"
-    >
-      <slot :is-field-visible="isFieldVisible" />
-      <a-form-item>
-        <a-space>
-          <a-button
-            type="primary"
-            html-type="submit"
-            :loading="submitLoading"
+          <a-checkbox
+            v-for="field in fields"
+            :key="field.key"
+            :value="field.key"
           >
-            {{ submitText !== '' ? submitText : t('common.page.button.query') }}
+            {{ field.label }}
+          </a-checkbox>
+        </a-checkbox-group>
+        <div class="mt-3">
+          <a-button
+            size="small"
+            @click="handleFieldSettingReset"
+          >
+            {{ t('common.page.button.reset') }}
           </a-button>
-          <a-button @click="handleReset">
-            {{ resetText !== '' ? resetText : t('common.page.button.reset') }}
-          </a-button>
-        </a-space>
-      </a-form-item>
-    </a-form>
+        </div>
+      </div>
+      <a-form
+        ref="formRef"
+        :class="formLayout === 'horizontal' ? 'takt-generated-form' : undefined"
+        :model="formModel"
+        :layout="formLayout"
+        label-align="right"
+        @finish="handleSubmit"
+      >
+        <slot :is-field-visible="isFieldVisible" />
+        <a-form-item>
+          <a-space>
+            <a-button
+              type="primary"
+              html-type="submit"
+              :loading="submitLoading"
+            >
+              {{ submitText !== '' ? submitText : t('common.page.button.query') }}
+            </a-button>
+            <a-button @click="handleReset">
+              {{ resetText !== '' ? resetText : t('common.page.button.reset') }}
+            </a-button>
+          </a-space>
+        </a-form-item>
+      </a-form>
+    </template>
   </a-drawer>
 </template>
 

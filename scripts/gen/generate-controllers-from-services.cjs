@@ -36,7 +36,7 @@ const CONFIG = {
   dtosRoot: path.join(path.resolve(__dirname, '../../backend/src'), 'Takt.Application', 'Dtos'),
 };
 
-/** 一级模块 → ApiModule int 与默认显示名（TaktModule 字典码，与 TaktTranslation.ResourceGroup 一致） */
+/** 一级模块 → ApiModule int 与默认显示名（TaktModule 字典码，与 TaktCultureLine.ResourceGroup 一致） */
 const TOP_LEVEL_MODULE = {
   Identity: { moduleInt: 1, display: '身份认证' },
   HumanResource: { moduleInt: 5, display: '人力资源' },
@@ -1233,7 +1233,7 @@ function printUsage() {
   - 应用服务保持单数 ITaktHolidayService / TaktHolidayService（与 DDD 一致）
   - 对齐 TaktLoginLogsController：try/catch、Success/HandleException、TaktPermission、ApiModule
   - 特殊权限前缀：Code/Generator→code:generator（如 :list/:query）；Code/Database→code:database:{实体}；
-    Foundation Dict→foundation:dict；Culture/Translation→foundation:i18n（均无实体中段）
+    Foundation Dict→foundation:dict；CultureHeader/CultureLine→foundation:i18n（均无实体中段）
   - [Route("api/[controller]", Name = "…")]：Name 与 TaktPermission 的 displayName 同源（SugarTable 描述去「表」）
   - Action 顺序与 ITaktXxxService 接口方法声明顺序一致（不重排）
   - 排除 User；Auth 等手工控制器默认跳过，须 --force 才覆盖

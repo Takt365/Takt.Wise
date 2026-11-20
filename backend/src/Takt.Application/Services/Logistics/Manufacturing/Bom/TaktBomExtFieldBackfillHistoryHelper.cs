@@ -51,9 +51,19 @@ public static class TaktBomExtFieldBackfillHistoryHelper
     public const string ScopeMp = "mp";
 
     /// <summary>
+    /// 标准价格回填
+    /// </summary>
+    public const string ScopeStd = "std";
+
+    /// <summary>
     /// 最近采购成本
     /// </summary>
     public const string ScopeLatestPurchase = "lpc";
+
+    /// <summary>
+    /// 标准成本合计
+    /// </summary>
+    public const string ScopeStandardCost = "std_cost";
 
     /// <summary>
     /// PCB SECT 打标

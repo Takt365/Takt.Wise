@@ -30,7 +30,7 @@ namespace Takt.Application.Services.Routine.MeetingCenter;
 public class TaktMeetingMinutesService : TaktServiceBase, ITaktMeetingMinutesService
 {
     private readonly ITaktCompanyRepository<TaktMeetingMinutes> _meetingMinutesRepository;
-    private readonly ITaktApprovalRepository<TaktMeeting> _meetingRepository;
+    private readonly ITaktApprovalRepository<TaktMeetingHeader> _meetingRepository;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -45,7 +45,7 @@ public class TaktMeetingMinutesService : TaktServiceBase, ITaktMeetingMinutesSer
     /// <param name="localizationService">本地化服务</param>
     public TaktMeetingMinutesService(
         ITaktCompanyRepository<TaktMeetingMinutes> meetingMinutesRepository,
-        ITaktApprovalRepository<TaktMeeting> meetingRepository,
+        ITaktApprovalRepository<TaktMeetingHeader> meetingRepository,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
@@ -125,9 +125,9 @@ public class TaktMeetingMinutesService : TaktServiceBase, ITaktMeetingMinutesSer
         if (entity.LineNumber <= 0)
         {
             var maxLine = await _meetingMinutesRepository.GetMaxIntAsync(
-                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.MeetingId == entity.MeetingId,
+                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.MeetingHeaderId == entity.MeetingHeaderId,
                 x => x.LineNumber);
-            var businessCode = entity.MeetingId.ToString();
+            var businessCode = entity.MeetingHeaderId.ToString();
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
         entity = await _meetingMinutesRepository.CreateAsync(entity);
@@ -256,9 +256,9 @@ public class TaktMeetingMinutesService : TaktServiceBase, ITaktMeetingMinutesSer
                 if (entity.LineNumber <= 0)
                 {
                     var maxLine = await _meetingMinutesRepository.GetMaxIntAsync(
-                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.MeetingId == entity.MeetingId,
+                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.MeetingHeaderId == entity.MeetingHeaderId,
                         x => x.LineNumber);
-                    var businessCode = entity.MeetingId.ToString();
+                    var businessCode = entity.MeetingHeaderId.ToString();
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
                 await _meetingMinutesRepository.CreateAsync(entity);
@@ -310,16 +310,16 @@ public class TaktMeetingMinutesService : TaktServiceBase, ITaktMeetingMinutesSer
     /// <returns>任务</returns>
     private async Task StampMeetingMinutesMeetingAsync(TaktMeetingMinutes entity, TaktMeetingMinutesCreateDto dto)
     {
-        if (dto.MeetingId <= 0)
+        if (dto.MeetingHeaderId <= 0)
         {
             return;
         }
-        var master = await _meetingRepository.GetByIdAsync(dto.MeetingId);
+        var master = await _meetingRepository.GetByIdAsync(dto.MeetingHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("会议中心不存在");
         }
-        entity.MeetingId = master.Id;
+        entity.MeetingHeaderId = master.Id;
         entity.MeetingTitle = master.MeetingTitle;
     }
     // ========================================
@@ -348,7 +348,7 @@ public class TaktMeetingMinutesService : TaktServiceBase, ITaktMeetingMinutesSer
         {
             var keywords = queryDto.KeyWords;
             exp = exp.And(x =>
-                SqlFunc.ToString(x.MeetingId).Contains(keywords)
+                SqlFunc.ToString(x.MeetingHeaderId).Contains(keywords)
                 || (x.MeetingTitle != null && x.MeetingTitle.Contains(keywords))
                 || SqlFunc.ToString(x.LineNumber).Contains(keywords)
                 || (x.MeetingMinutes != null && x.MeetingMinutes.Contains(keywords))
@@ -364,9 +364,9 @@ public class TaktMeetingMinutesService : TaktServiceBase, ITaktMeetingMinutesSer
             );
         }
 
-        if (queryDto?.MeetingId.HasValue == true)
+        if (queryDto?.MeetingHeaderId.HasValue == true)
         {
-            exp = exp.And(x => x.MeetingId == queryDto.MeetingId);
+            exp = exp.And(x => x.MeetingHeaderId == queryDto.MeetingHeaderId);
         }
 
         if (queryDto?.LineNumber.HasValue == true)

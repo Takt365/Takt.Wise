@@ -37,7 +37,7 @@ public class TaktStandardOperationRate : TaktCompanyEntityBase
     /// <summary>
     /// 稼动率类型（1=人员，2=SMT设备，3=测试设备，4=包装设备，5=其他）
     /// </summary>
-    [SugarColumn(ColumnName = "operation_type", ColumnDescription = "稼动率类型", ColumnDataType = "int", IsNullable = false)]
+    [SugarColumn(ColumnName = "operation_type", ColumnDescription = "稼动率类型", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
     public int OperationType { get; set; } = 1;
 
     /// <summary>

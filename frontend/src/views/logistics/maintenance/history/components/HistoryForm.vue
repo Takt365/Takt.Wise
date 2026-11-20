@@ -42,10 +42,10 @@
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.maintenancehistory.maintenanceworkorderid')"
-                name="maintenanceWorkOrderId"
+                name="maintenanceTicketHeaderId"
               >
                 <a-input
-                  v-model:value="formState.maintenanceWorkOrderId"
+                  v-model:value="formState.maintenanceTicketHeaderId"
                   :placeholder="t('common.page.form.placeholder.required', { field: t('entity.maintenancehistory.maintenanceworkorderid') })"
                   show-count
                   :maxlength="20"
@@ -56,10 +56,10 @@
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.maintenancehistory.workordercode')"
-                name="workOrderCode"
+                name="ticketCode"
               >
                 <a-input
-                  v-model:value="formState.workOrderCode"
+                  v-model:value="formState.ticketCode"
                   :placeholder="t('common.page.form.placeholder.required', { field: t('entity.maintenancehistory.workordercode') })"
                   show-count
                   :maxlength="50"
@@ -470,7 +470,7 @@ import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { MaintenanceHistoryCreate } from '@/types/logistics/maintenance/history.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -503,7 +503,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","maintenanceWorkOrderId","workOrderCode","equipmentId","EquipCode","maintenanceType","maintenanceCategory","maintenanceCompany","maintenanceTechnician","maintenanceDate","maintenanceStartTime","maintenanceEndTime","maintenanceContent","faultDescription","solution","usedParts","maintenanceCost","maintenanceResult","maintenanceStatus","nextMaintenanceDate","maintenanceCycleDays","maintenanceDocuments","maintenanceImages","acceptedSummary","acceptedBy","acceptedAt","archivedAt","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","maintenanceTicketHeaderId","ticketCode","equipmentId","EquipCode","maintenanceType","maintenanceCategory","maintenanceCompany","maintenanceTechnician","maintenanceDate","maintenanceStartTime","maintenanceEndTime","maintenanceContent","faultDescription","solution","usedParts","maintenanceCost","maintenanceResult","maintenanceStatus","nextMaintenanceDate","maintenanceCycleDays","maintenanceDocuments","maintenanceImages","acceptedSummary","acceptedBy","acceptedAt","archivedAt","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -527,11 +527,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 maintenanceHistoryId 才视为编辑） */
@@ -571,14 +571,14 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  maintenanceWorkOrderId: [
+  maintenanceTicketHeaderId: [
     {
       required: true,
       message: t('common.page.form.placeholder.required', { field: t('entity.maintenancehistory.maintenanceworkorderid') }),
       trigger: 'blur'
     }
   ],
-  workOrderCode: [
+  ticketCode: [
     {
       required: true,
       message: t('common.page.form.placeholder.required', { field: t('entity.maintenancehistory.workordercode') }),

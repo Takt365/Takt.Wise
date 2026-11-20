@@ -53,5 +53,5 @@ public class TaktDurationLog : TaktCompanyEntityBase
     /// 当日累计在线时长（秒）
     /// </summary>
     [SugarColumn(ColumnName = "duration_seconds", ColumnDescription = "当日在线时长秒数", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int DurationSeconds { get; set; }
+    public int DurationSeconds { get; set; } = 0;
 }

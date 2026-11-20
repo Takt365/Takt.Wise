@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/procurement/supplier/components -->
 <!-- 文件名称：SupplierForm.vue -->
-<!-- 功能描述：Takt供货商实体 <para>业务唯一键：TenantCode+CompanyCode+PurchasingOrganization+SupplierCode维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：供货商实体 <para>业务唯一键：TenantCode+CompanyCode+PurchasingOrganization+SupplierCode维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -55,20 +55,6 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('common.page.form.numberingRule')"
-                name="numberingRuleCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.numberingRuleCode"
-                  api-url="TaktNumberings/options"
-                  :api-params="{ documentType: '供应商' }"
-                  :placeholder="t('common.page.form.placeholder.selectonly')"
-                  :disabled="!!formData?.supplierId || loading"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('supplierCode')"
                 name="supplierCode"
               >
@@ -84,12 +70,11 @@
                 :label="pi.label('accountGroup')"
                 name="accountGroup"
               >
-                <a-input
+                <TaktSelect
                   v-model:value="formState.accountGroup"
+                  dict-type="logistics_procurement_supplier_account_group"
                   :placeholder="pi.ph('accountGroup')"
-                  show-count
-                  :maxlength="4"
-                  allow-clear
+                  :disabled="!!formData?.supplierId || loading"
                 />
               </a-form-item>
             </a-col>
@@ -554,7 +539,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.paymentTerms"
-                  dict-type="accounting_financial_payment_terms_param"
+                  dict-type="accounting_payment_terms"
                   :placeholder="pi.ph('paymentTerms')"
                 />
               </a-form-item>
@@ -578,7 +563,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.paymentMethod"
-                  dict-type="accounting_financial_payment_method"
+                  dict-type="accounting_payment_method"
                   :placeholder="pi.ph('paymentMethod')"
                 />
               </a-form-item>
@@ -928,7 +913,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.creditLevel"
-                  dict-type="logistics_sales_credit_rating"
+                  dict-type="logistics_credit_rating"
                   :placeholder="pi.ph('creditLevel')"
                 />
               </a-form-item>
@@ -940,7 +925,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.supplierLevel"
-                  dict-type="logistics_sales_customer_level"
+                  dict-type="logistics_customer_level"
                   :placeholder="pi.ph('supplierLevel')"
                 />
               </a-form-item>
@@ -1057,7 +1042,7 @@ import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 const pi = useSupplierI18n()
 import type { SupplierCreate } from '@/types/logistics/procurement/supplier.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -1113,7 +1098,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   supplierTitle: 1,
   countryCode: "CN",
@@ -1122,7 +1107,7 @@ const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   industryAttribute: "C",
   bankCountryCode: "CN",
   paymentTerms: "PREPAYSHIP",
-  paymentMethod: 0,
+  paymentMethod: 'H',
   withholdingTaxCountry: "CN",
   orderCurrencyCode: "CNY",
   incoterms1: "FOB",
@@ -1138,11 +1123,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 
@@ -1183,6 +1168,23 @@ watch(
 
 /** 是否编辑态 */
 const isEditMode = computed(() => !!props.formData?.supplierId)
+/** 账户组对应的供货商编码规则 */
+const SUPPLIER_ACCOUNT_GROUP_RULE: Record<string, string> = {
+  H10: 'LG-SUP-H10',
+  H20: 'LG-SUP-H20',
+  H30: 'LG-SUP-H30',
+  H40: 'LG-SUP-H40',
+  H90: 'LG-SUP-H90',
+}
+watch(
+  () => formState.accountGroup,
+  (accountGroup) => {
+    if (isEditMode.value) {
+      return
+    }
+    formState.numberingRuleCode = SUPPLIER_ACCOUNT_GROUP_RULE[String(accountGroup ?? '').trim()] ?? ''
+  },
+)
 
 useTaktFormNumbering({
   formState,
@@ -1220,7 +1222,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     {
       required: true,
       message: pi.ph('accountGroup'),
-      trigger: 'blur'
+      trigger: 'change'
     }
   ],
   supplierTitle: [{

@@ -36,7 +36,7 @@ export interface SalesPriceDeviationQuery extends TaktPagedQuery {
  * @description 对应后端 TaktSalesPricePeriodPriceDto
  */
 export interface SalesPricePeriodPrice {
-  /** 定价记录号 */
+  /** 定价条件编码 */
   salesConditionCode: string;
   /** 条件类型 */
   priceType: string;

@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Output
-// 文件名称：TaktAssyOutputProductionChangeoverSyncHelper.cs
+// 文件名称：TaktAssyOutputHeaderProductionChangeoverSyncHelper.cs
 // 创建时间：2026-07-08
 // 创建人：Takt365(Cursor AI)
 // 功能描述：组立日报明细无产出但有报工工时时自动 upsert 生产切换记录（切换类别 ASSY）
@@ -21,7 +21,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Output;
 /// <summary>
 /// 组立产出明细 → 生产切换记录 级联同步辅助
 /// </summary>
-internal static class TaktAssyOutputProductionChangeoverSyncHelper
+internal static class TaktAssyOutputHeaderProductionChangeoverSyncHelper
 {
     private const string SyncExtFieldPrefix = "takt-assy-out:";
     private const string AssyChangeoverCategory = "ASSY";
@@ -29,8 +29,8 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
     /// <summary>
     /// 刷新同一生产日期、生产班组、生产时段桶内的自动同步切换记录
     /// </summary>
-    /// <param name="assyOutputRepository">组立日报仓储</param>
-    /// <param name="assyOutputDetailRepository">组立日报明细仓储</param>
+    /// <param name="assyOutputHeaderRepository">组立日报仓储</param>
+    /// <param name="assyOutputLineRepository">组立日报明细仓储</param>
     /// <param name="productionChangeoverRepository">生产切换记录仓储</param>
     /// <param name="productionOrderRepository">生产工单仓储</param>
     /// <param name="tenantCode">租户编码</param>
@@ -40,8 +40,8 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
     /// <param name="timePeriod">生产时段</param>
     /// <returns>任务</returns>
     public static async Task RefreshBucketAsync(
-        ITaktCompanyRepository<TaktAssyOutput> assyOutputRepository,
-        ITaktCompanyRepository<TaktAssyOutputDetail> assyOutputDetailRepository,
+        ITaktCompanyRepository<TaktAssyOutputHeader> assyOutputHeaderRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> assyOutputLineRepository,
         ITaktCompanyRepository<TaktProductionChangeover> productionChangeoverRepository,
         ITaktCompanyRepository<TaktProductionOrder> productionOrderRepository,
         string tenantCode,
@@ -50,8 +50,8 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
         DateTime prodDate,
         string timePeriod)
     {
-        ArgumentNullException.ThrowIfNull(assyOutputRepository);
-        ArgumentNullException.ThrowIfNull(assyOutputDetailRepository);
+        ArgumentNullException.ThrowIfNull(assyOutputHeaderRepository);
+        ArgumentNullException.ThrowIfNull(assyOutputLineRepository);
         ArgumentNullException.ThrowIfNull(productionChangeoverRepository);
         ArgumentNullException.ThrowIfNull(productionOrderRepository);
         ArgumentException.ThrowIfNullOrWhiteSpace(tenantCode);
@@ -63,8 +63,8 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
         var prodDateOnly = prodDate.Date;
         var trimmedPeriod = timePeriod.Trim();
         var dayContext = await LoadAssyDayContextAsync(
-            assyOutputRepository,
-            assyOutputDetailRepository,
+            assyOutputHeaderRepository,
+            assyOutputLineRepository,
             tenantCode,
             companyCode,
             TeamCode,
@@ -139,8 +139,8 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
     /// <summary>
     /// 删除组立日报时刷新其明细涉及的生产时段切换桶
     /// </summary>
-    /// <param name="assyOutputRepository">组立日报仓储</param>
-    /// <param name="assyOutputDetailRepository">组立日报明细仓储</param>
+    /// <param name="assyOutputHeaderRepository">组立日报仓储</param>
+    /// <param name="assyOutputLineRepository">组立日报明细仓储</param>
     /// <param name="productionChangeoverRepository">生产切换记录仓储</param>
     /// <param name="productionOrderRepository">生产工单仓储</param>
     /// <param name="output">组立日报快照</param>
@@ -149,12 +149,12 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
     /// <param name="companyCode">公司编码</param>
     /// <returns>任务</returns>
     public static async Task RefreshBucketsForDeletedOutputAsync(
-        ITaktCompanyRepository<TaktAssyOutput> assyOutputRepository,
-        ITaktCompanyRepository<TaktAssyOutputDetail> assyOutputDetailRepository,
+        ITaktCompanyRepository<TaktAssyOutputHeader> assyOutputHeaderRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> assyOutputLineRepository,
         ITaktCompanyRepository<TaktProductionChangeover> productionChangeoverRepository,
         ITaktCompanyRepository<TaktProductionOrder> productionOrderRepository,
-        TaktAssyOutput output,
-        IReadOnlyList<TaktAssyOutputDetail> details,
+        TaktAssyOutputHeader output,
+        IReadOnlyList<TaktAssyOutputLine> details,
         string tenantCode,
         string companyCode)
     {
@@ -172,8 +172,8 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
         foreach (var timePeriod in buckets)
         {
             await RefreshBucketAsync(
-                assyOutputRepository,
-                assyOutputDetailRepository,
+                assyOutputHeaderRepository,
+                assyOutputLineRepository,
                 productionChangeoverRepository,
                 productionOrderRepository,
                 tenantCode,
@@ -188,14 +188,14 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
     /// 加载同一班组、生产日期下全部组立日报与明细
     /// </summary>
     private static async Task<AssyDayContext> LoadAssyDayContextAsync(
-        ITaktCompanyRepository<TaktAssyOutput> assyOutputRepository,
-        ITaktCompanyRepository<TaktAssyOutputDetail> assyOutputDetailRepository,
+        ITaktCompanyRepository<TaktAssyOutputHeader> assyOutputHeaderRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> assyOutputLineRepository,
         string tenantCode,
         string companyCode,
         string TeamCode,
         DateTime prodDateOnly)
     {
-        var masters = await assyOutputRepository.GetListAsync(m =>
+        var masters = await assyOutputHeaderRepository.GetListAsync(m =>
             m.TenantCode == tenantCode
             && m.CompanyCode == companyCode
             && m.TeamCode == TeamCode
@@ -206,10 +206,10 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
         }
         var masterById = masters.ToDictionary(m => m.Id);
         var masterIds = masterById.Keys.ToList();
-        var details = await assyOutputDetailRepository.GetListAsync(d => masterIds.Contains(d.AssyOutputId));
+        var details = await assyOutputLineRepository.GetListAsync(d => masterIds.Contains(d.AssyOutputHeaderId));
         var lines = details
-            .Where(d => masterById.ContainsKey(d.AssyOutputId))
-            .Select(d => (Master: masterById[d.AssyOutputId], Detail: d))
+            .Where(d => masterById.ContainsKey(d.AssyOutputHeaderId))
+            .Select(d => (Master: masterById[d.AssyOutputHeaderId], Detail: d))
             .ToList();
         return new AssyDayContext(masters, lines);
     }
@@ -217,10 +217,10 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
     /// <summary>
     /// 解析切换前工单主表：优先同时段其他有产量工单，其次更早时段最近一笔有产量工单，否则取切换目标工单
     /// </summary>
-    private static TaktAssyOutput ResolveCurrentMaster(
-        TaktAssyOutput changeoverMaster,
-        IReadOnlyList<(TaktAssyOutput Master, TaktAssyOutputDetail Detail)> bucketLines,
-        (TaktAssyOutput Master, TaktAssyOutputDetail Detail)? earlierProducer)
+    private static TaktAssyOutputHeader ResolveCurrentMaster(
+        TaktAssyOutputHeader changeoverMaster,
+        IReadOnlyList<(TaktAssyOutputHeader Master, TaktAssyOutputLine Detail)> bucketLines,
+        (TaktAssyOutputHeader Master, TaktAssyOutputLine Detail)? earlierProducer)
     {
         var producersInBucket = bucketLines
             .Where(x => x.Detail.ProdActualQty > 0 && x.Master.Id != changeoverMaster.Id)
@@ -241,18 +241,18 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
     /// <summary>
     /// 查找当前时段之前最近一笔有产量的组立日报明细
     /// </summary>
-    private static (TaktAssyOutput Master, TaktAssyOutputDetail Detail)? FindLatestEarlierProducer(
+    private static (TaktAssyOutputHeader Master, TaktAssyOutputLine Detail)? FindLatestEarlierProducer(
         AssyDayContext dayContext,
         string timePeriod)
     {
-        var periodIndex = Array.IndexOf(TaktAssyOutputTimePeriodConstants.DefaultTimePeriods, timePeriod);
+        var periodIndex = Array.IndexOf(TaktAssyOutputHeaderTimePeriodConstants.DefaultTimePeriods, timePeriod);
         if (periodIndex <= 0)
         {
             return null;
         }
         for (var i = periodIndex - 1; i >= 0; i--)
         {
-            var period = TaktAssyOutputTimePeriodConstants.DefaultTimePeriods[i];
+            var period = TaktAssyOutputHeaderTimePeriodConstants.DefaultTimePeriods[i];
             var producer = dayContext.Lines
                 .Where(x => string.Equals(x.Detail.TimePeriod?.Trim(), period, StringComparison.Ordinal)
                     && x.Detail.ProdActualQty > 0)
@@ -358,9 +358,9 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
     /// <summary>
     /// 构建产出明细同步 ExtField
     /// </summary>
-    private static string BuildSyncExtField(long assyOutputId, int lineNumber)
+    private static string BuildSyncExtField(long assyOutputHeaderId, int lineNumber)
     {
-        return $"{SyncExtFieldPrefix}{assyOutputId}:{lineNumber}";
+        return $"{SyncExtFieldPrefix}{assyOutputHeaderId}:{lineNumber}";
     }
 
     /// <summary>
@@ -413,15 +413,15 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
     private sealed class AssyDayContext
     {
         public AssyDayContext(
-            IReadOnlyList<TaktAssyOutput> masters,
-            IReadOnlyList<(TaktAssyOutput Master, TaktAssyOutputDetail Detail)> lines)
+            IReadOnlyList<TaktAssyOutputHeader> masters,
+            IReadOnlyList<(TaktAssyOutputHeader Master, TaktAssyOutputLine Detail)> lines)
         {
             Masters = masters;
             Lines = lines;
         }
 
-        public IReadOnlyList<TaktAssyOutput> Masters { get; }
-        public IReadOnlyList<(TaktAssyOutput Master, TaktAssyOutputDetail Detail)> Lines { get; }
+        public IReadOnlyList<TaktAssyOutputHeader> Masters { get; }
+        public IReadOnlyList<(TaktAssyOutputHeader Master, TaktAssyOutputLine Detail)> Lines { get; }
     }
 
     private sealed class ChangeoverAggregateGroup
@@ -463,7 +463,7 @@ internal static class TaktAssyOutputProductionChangeoverSyncHelper
         public int TotalMinutes { get; private set; }
         public IReadOnlyList<string> SyncKeys => _syncKeys;
 
-        public void AddContributor(TaktAssyOutputDetail detail, TaktAssyOutput master)
+        public void AddContributor(TaktAssyOutputLine detail, TaktAssyOutputHeader master)
         {
             ContributorCount += 1;
             TotalMinutes += (int)Math.Round(detail.ConfirmMinutes, MidpointRounding.AwayFromZero);

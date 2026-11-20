@@ -21,7 +21,7 @@ export const FQCDEFECTHANDLING_SELF_I18N_KEY = buildEntitySelfI18nKey(FQCDEFECTH
 /** 列表业务列（不含主键） */
 export const FQCDEFECTHANDLING_LIST_FIELDS = [
   'fqcDefectHandlingCode',
-  'fqcOrderItemId',
+  'fqcOrderLineId',
   'fqcOrderCode',
   'lineNumber',
   'defectType',
@@ -48,7 +48,7 @@ export const FQCDEFECTHANDLING_LIST_FIELDS = [
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const FQCDEFECTHANDLING_DEFAULT_VISIBLE_COLUMN_KEYS = [
   'fqcDefectHandlingCode',
-  'fqcOrderItemId',
+  'fqcOrderLineId',
   'fqcOrderCode',
   'lineNumber',
   'defectType',

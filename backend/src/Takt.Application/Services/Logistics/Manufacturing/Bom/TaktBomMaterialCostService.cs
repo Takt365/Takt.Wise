@@ -2,512 +2,320 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Bom
 // 文件名称：TaktBomMaterialCostService.cs
-// 创建时间：2026-11-02
+// 创建时间：2026-11-18
 // 创建人：Takt365(Cursor AI)
-// 功能描述：材料成本应用服务实现
-// 
+// 功能描述：材料成本机种选项、联动产品选项与 BOM 树
+//
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-using System.Linq.Expressions;
-using Mapster;
-using SqlSugar;
 using Takt.Application.Dtos.Logistics.Manufacturing.Bom;
 using Takt.Domain.Entities.Logistics.Manufacturing.Bom;
+using Takt.Domain.Entities.Logistics.Materials;
 using Takt.Domain.Interfaces;
 using Takt.Domain.Repositories;
-using Takt.Shared.Exceptions;
 using Takt.Shared.Helpers;
-using Takt.Shared.Models;
+using Takt.Shared.Models.Logistics.Manufacturing;
 using Takt.Shared.Options;
 
 namespace Takt.Application.Services.Logistics.Manufacturing.Bom;
 
 /// <summary>
-/// 材料成本应用服务
+/// 材料成本机种、产品与 BOM 树。数据来自成本头与成本明细，不走分析页的期间必填选项。
 /// </summary>
 public class TaktBomMaterialCostService : TaktServiceBase, ITaktBomMaterialCostService
 {
-    private readonly ITaktCompanyRepository<TaktBomMaterialCost> _bomMaterialCostRepository;
-    private readonly ITaktUniqueValidator _uniqueValidator;
+    private readonly ITaktCompanyRepository<TaktBomMaterialCostHeader> _headerRepository;
+    private readonly ITaktCompanyRepository<TaktBomMaterialCostLine> _lineRepository;
+    private readonly ITaktTenantRepository<TaktModelDestination> _modelDestinationRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="bomMaterialCostRepository">材料成本仓储</param>
-    /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="headerRepository">材料成本头</param>
+    /// <param name="lineRepository">材料成本明细</param>
+    /// <param name="modelDestinationRepository">机种名称</param>
     /// <param name="userContext">用户上下文</param>
-    /// <param name="localizationService">本地化服务</param>
+    /// <param name="localizationService">本地化</param>
     public TaktBomMaterialCostService(
-        ITaktCompanyRepository<TaktBomMaterialCost> bomMaterialCostRepository,
-        ITaktUniqueValidator uniqueValidator,
+        ITaktCompanyRepository<TaktBomMaterialCostHeader> headerRepository,
+        ITaktCompanyRepository<TaktBomMaterialCostLine> lineRepository,
+        ITaktTenantRepository<TaktModelDestination> modelDestinationRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _bomMaterialCostRepository = bomMaterialCostRepository;
-        _uniqueValidator = uniqueValidator;
+        _headerRepository = headerRepository;
+        _lineRepository = lineRepository;
+        _modelDestinationRepository = modelDestinationRepository;
     }
 
     /// <summary>
-    /// 获取材料成本列表（分页；无业务查询条件时返回空结果）
+    /// 机种选项
     /// </summary>
-    /// <param name="queryDto">查询DTO</param>
-    /// <returns>分页结果</returns>
-    public async Task<TaktPagedResult<TaktBomMaterialCostDto>> GetBomMaterialCostListAsync(TaktBomMaterialCostQueryDto queryDto)
+    /// <param name="plantCode">工厂</param>
+    /// <param name="keyword">编码或名称</param>
+    /// <returns>机种选项</returns>
+    public async Task<List<TaktSelectOption>> GetBomMaterialCostModelOptionsAsync(string? plantCode = null, string? keyword = null)
     {
-        if (!HasAnyListQueryFilter(queryDto))
+        var window = await ResolveBomMaterialCostOptionMonthAsync(plantCode);
+        if (window == null)
         {
-            return TaktPagedResult<TaktBomMaterialCostDto>.Create(
-                new List<TaktBomMaterialCostDto>(),
-                0,
-                queryDto.PageIndex,
-                queryDto.PageSize);
+            return [];
         }
-        var predicate = QueryExpression(queryDto);
-        var (data, total) = await _bomMaterialCostRepository.GetPagedAsync(
-            queryDto.PageIndex,
-            queryDto.PageSize,
-            predicate);
-        return TaktPagedResult<TaktBomMaterialCostDto>.Create(
-            data.Adapt<List<TaktBomMaterialCostDto>>(),
-            total,
-            queryDto.PageIndex,
-            queryDto.PageSize);
+        var headers = await LoadWindowHeadersAsync(plantCode!.Trim(), window, null, null);
+        var names = await BuildModelNameLookupAsync();
+        var kw = keyword?.Trim();
+        return headers
+            .Where(x => !string.IsNullOrWhiteSpace(x.ModelCode))
+            .GroupBy(x => x.ModelCode.Trim(), StringComparer.OrdinalIgnoreCase)
+            .Select(g =>
+            {
+                var code = g.Key;
+                names.TryGetValue(code, out var name);
+                name = string.IsNullOrWhiteSpace(name) ? code : name.Trim();
+                return (Code: code, Name: name);
+            })
+            .Where(x => string.IsNullOrEmpty(kw)
+                || x.Code.Contains(kw, StringComparison.OrdinalIgnoreCase)
+                || x.Name.Contains(kw, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(x => x.Code, StringComparer.Ordinal)
+            .Select(x => new TaktSelectOption
+            {
+                DictValue = x.Code,
+                DictLabel = string.Equals(x.Name, x.Code, StringComparison.OrdinalIgnoreCase) ? x.Code : $"{x.Code} {x.Name}",
+                ExtValue = window.PeriodCode,
+                ExtLabel = x.Name,
+            })
+            .ToList();
     }
 
     /// <summary>
-    /// 根据ID获取材料成本
+    /// 产品选项（未选机种时为空）
     /// </summary>
-    /// <param name="id">材料成本ID</param>
-    /// <returns>DTO</returns>
-    public async Task<TaktBomMaterialCostDto?> GetBomMaterialCostByIdAsync(long id)
+    /// <param name="plantCode">工厂</param>
+    /// <param name="modelCode">机种</param>
+    /// <param name="keyword">编码或描述</param>
+    /// <returns>产品选项</returns>
+    public async Task<List<TaktSelectOption>> GetBomMaterialCostProductOptionsAsync(string? plantCode = null, string? modelCode = null, string? keyword = null)
     {
-        var entity = await _bomMaterialCostRepository.GetByIdAsync(id);
-        if (entity == null || entity.TenantCode != CurrentTenantCode || entity.CompanyCode != CurrentCompanyCode)
+        var model = modelCode?.Trim() ?? string.Empty;
+        if (model.Length == 0)
+        {
+            return [];
+        }
+        var window = await ResolveBomMaterialCostOptionMonthAsync(plantCode, model);
+        if (window == null)
+        {
+            return [];
+        }
+        var headers = await LoadWindowHeadersAsync(plantCode!.Trim(), window, model, null);
+        var kw = keyword?.Trim();
+        return headers
+            .Where(x => !string.IsNullOrWhiteSpace(x.ProductCode))
+            .GroupBy(x => x.ProductCode.Trim(), StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.OrderByDescending(x => x.CostingDate).ThenBy(x => x.Id).First())
+            .Where(x =>
+            {
+                if (string.IsNullOrEmpty(kw))
+                {
+                    return true;
+                }
+                var description = x.ProductDescription?.Trim() ?? string.Empty;
+                return x.ProductCode.Contains(kw, StringComparison.OrdinalIgnoreCase)
+                    || description.Contains(kw, StringComparison.OrdinalIgnoreCase);
+            })
+            .OrderBy(x => x.ProductCode, StringComparer.OrdinalIgnoreCase)
+            .Select(x =>
+            {
+                var code = x.ProductCode.Trim();
+                var description = x.ProductDescription?.Trim() ?? string.Empty;
+                return new TaktSelectOption
+                {
+                    DictValue = code,
+                    DictLabel = string.IsNullOrWhiteSpace(description) ? code : $"{code} - {description}",
+                    ExtValue = x.ModelCode?.Trim() ?? model,
+                    ExtLabel = x.MaterialType?.Trim() ?? string.Empty,
+                };
+            })
+            .ToList();
+    }
+
+    /// <summary>
+    /// BOM 树
+    /// </summary>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="productCode">产品编码</param>
+    /// <param name="modelCode">机种</param>
+    /// <returns>产品根节点</returns>
+    public async Task<List<TaktBomMaterialCostTreeNodeDto>> GetBomMaterialCostTreeAsync(string? plantCode = null, string? productCode = null, string? modelCode = null)
+    {
+        var plant = plantCode?.Trim() ?? string.Empty;
+        var product = productCode?.Trim() ?? string.Empty;
+        if (plant.Length == 0 || product.Length == 0)
+        {
+            return [];
+        }
+        var model = modelCode?.Trim();
+        var window = await ResolveBomMaterialCostOptionMonthAsync(plant, string.IsNullOrEmpty(model) ? null : model, product);
+        if (window == null)
+        {
+            return [];
+        }
+        var headers = await LoadWindowHeadersAsync(plant, window, string.IsNullOrEmpty(model) ? null : model, product);
+        var header = headers.OrderByDescending(x => x.CostingDate).ThenBy(x => x.Id).FirstOrDefault();
+        if (header == null)
+        {
+            return [];
+        }
+        var day = header.CostingDate.Date;
+        var nextDay = day.AddDays(1);
+        var codes = TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(product).ToList();
+        var lines = await _lineRepository.GetListAsync(x =>
+            x.PlantCode == plant
+            && x.CostingDate >= day
+            && x.CostingDate < nextDay
+            && codes.Contains(x.ProductCode));
+        var roots = TaktBomTreeHelper.Build(lines, x => x.BomLevel, x => x.LineNumber);
+        var children = roots.Select(MapLineNode).ToList();
+        return
+        [
+            new TaktBomMaterialCostTreeNodeDto
+            {
+                NodeKey = product,
+                ProductCode = product,
+                ComponentCode = product,
+                ComponentDescription = header.ProductDescription?.Trim() ?? string.Empty,
+                Depth = 0,
+                IsLeaf = children.Count == 0,
+                Children = children,
+            },
+        ];
+    }
+
+    /// <summary>
+    /// 解析取数月份
+    /// </summary>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="modelCode">机种</param>
+    /// <param name="productCode">产品</param>
+    /// <returns>月份窗口</returns>
+    public async Task<TaktBomMaterialCostMonthWindowDto?> ResolveBomMaterialCostOptionMonthAsync(string? plantCode, string? modelCode = null, string? productCode = null)
+    {
+        EnsureThreeLayerContext();
+        var plant = plantCode?.Trim() ?? string.Empty;
+        if (plant.Length == 0)
         {
             return null;
         }
-        return entity.Adapt<TaktBomMaterialCostDto>();
+        var model = modelCode?.Trim();
+        var product = productCode?.Trim();
+        var headers = await _headerRepository.GetListAsync(x => x.PlantCode == plant);
+        var rows = headers.Where(x =>
+        {
+            if (!string.IsNullOrEmpty(model)
+                && !string.Equals(x.ModelCode?.Trim(), model, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+            if (!string.IsNullOrEmpty(product)
+                && !string.Equals(x.ProductCode?.Trim(), product, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+            return !string.IsNullOrEmpty(product) || !string.IsNullOrWhiteSpace(x.ModelCode);
+        }).ToList();
+        if (rows.Count == 0)
+        {
+            return null;
+        }
+        var previousStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1).AddMonths(-1);
+        var previousEnd = previousStart.AddMonths(1);
+        var latest = rows.Max(x => x.CostingDate);
+        var monthStart = rows.Any(x => x.CostingDate >= previousStart && x.CostingDate < previousEnd)
+            ? previousStart
+            : new DateTime(latest.Year, latest.Month, 1);
+        return new TaktBomMaterialCostMonthWindowDto
+        {
+            MonthStart = monthStart,
+            MonthEndExclusive = monthStart.AddMonths(1),
+            PeriodCode = monthStart.ToString("yyyy-MM"),
+        };
     }
 
     /// <summary>
-    /// 获取材料成本选项列表
+    /// 取月份窗口内的成本头
     /// </summary>
-    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
-    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
-    /// <returns>下拉选项</returns>
-    public async Task<List<TaktSelectOption>> GetBomMaterialCostOptionsAsync(string? plantCode = null, string? keyword = null)
+    /// <param name="plantCode">工厂</param>
+    /// <param name="window">月份</param>
+    /// <param name="modelCode">机种</param>
+    /// <param name="productCode">产品</param>
+    /// <returns>成本头</returns>
+    private async Task<List<TaktBomMaterialCostHeader>> LoadWindowHeadersAsync(
+        string plantCode,
+        TaktBomMaterialCostMonthWindowDto window,
+        string? modelCode,
+        string? productCode)
     {
-        EnsureThreeLayerContext();
-        var list = await _bomMaterialCostRepository.GetListAsync(
-            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode,
-            x => x.ModelCode ?? string.Empty,
-            false);
-        return list.Select(e => new TaktSelectOption
+        var headers = await _headerRepository.GetListAsync(x =>
+            x.PlantCode == plantCode
+            && x.CostingDate >= window.MonthStart
+            && x.CostingDate < window.MonthEndExclusive);
+        return headers.Where(x =>
         {
-            DictValue = e.ModelCode,
-            DictLabel = e.ModelCode,
+            if (!string.IsNullOrEmpty(modelCode)
+                && !string.Equals(x.ModelCode?.Trim(), modelCode, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+            if (!string.IsNullOrEmpty(productCode)
+                && !string.Equals(x.ProductCode?.Trim(), productCode, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+            return true;
         }).ToList();
     }
 
     /// <summary>
-    /// 创建材料成本
+    /// 机种编码到名称
     /// </summary>
-    /// <param name="dto">创建DTO</param>
-    /// <returns>DTO</returns>
-    public async Task<TaktBomMaterialCostDto> CreateBomMaterialCostAsync(TaktBomMaterialCostCreateDto dto)
+    /// <returns>名称字典</returns>
+    private async Task<Dictionary<string, string>> BuildModelNameLookupAsync()
     {
-        var entity = dto.Adapt<TaktBomMaterialCost>();
-        var isUnique_ix_takt_logistics_manufacturing_bom_material_cost_unique = await _uniqueValidator.IsUniqueAsync(
-            _bomMaterialCostRepository,
-            x => x.PlantCode == entity.PlantCode
-                && x.ProductCode == entity.ProductCode
-                && x.CostingDate == entity.CostingDate);
-        if (!isUnique_ix_takt_logistics_manufacturing_bom_material_cost_unique)
-        {
-            throw new TaktBusinessException("材料成本的PlantCode、ProductCode、CostingDate已存在");
-        }
-        entity = await _bomMaterialCostRepository.CreateAsync(entity);
-        return await GetBomMaterialCostByIdAsync(entity.Id) ?? entity.Adapt<TaktBomMaterialCostDto>();
+        var list = await _modelDestinationRepository.GetListAsync(x => x.TenantCode == CurrentTenantCode);
+        return list
+            .Where(x => !string.IsNullOrWhiteSpace(x.ModelCode))
+            .GroupBy(x => x.ModelCode.Trim(), StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                g => g.Key,
+                g => g.First().ModelName?.Trim() ?? g.Key,
+                StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>
-    /// 更新材料成本
+    /// 明细行映射为树节点
     /// </summary>
-    /// <param name="id">材料成本ID</param>
-    /// <param name="dto">更新DTO</param>
-    /// <returns>DTO</returns>
-    public async Task<TaktBomMaterialCostDto> UpdateBomMaterialCostAsync(long id, TaktBomMaterialCostUpdateDto dto)
+    /// <param name="node">通用树节点</param>
+    /// <returns>材料成本树节点</returns>
+    private static TaktBomMaterialCostTreeNodeDto MapLineNode(TaktBomTreeNodeDto<TaktBomMaterialCostLine> node)
     {
-        var entity = await _bomMaterialCostRepository.GetByIdAsync(id);
-        if (entity == null)
+        var children = node.Children.Select(MapLineNode).ToList();
+        var line = node.Item;
+        return new TaktBomMaterialCostTreeNodeDto
         {
-            throw new TaktBusinessException("材料成本不存在");
-        }
-        dto.Adapt(entity);
-        var isUnique_ix_takt_logistics_manufacturing_bom_material_cost_unique = await _uniqueValidator.IsUniqueAsync(
-            _bomMaterialCostRepository,
-            x => x.PlantCode == entity.PlantCode
-                && x.ProductCode == entity.ProductCode
-                && x.CostingDate == entity.CostingDate,
-            id);
-        if (!isUnique_ix_takt_logistics_manufacturing_bom_material_cost_unique)
-        {
-            throw new TaktBusinessException("材料成本的PlantCode、ProductCode、CostingDate已存在");
-        }
-        await _bomMaterialCostRepository.UpdateAsync(entity);
-        return await GetBomMaterialCostByIdAsync(id) ?? throw new TaktBusinessException("材料成本不存在");
-    }
-
-    /// <summary>
-    /// 删除材料成本
-    /// </summary>
-    /// <param name="id">材料成本ID</param>
-    /// <returns>任务</returns>
-    public async Task DeleteBomMaterialCostByIdAsync(long id)
-    {
-        var deleted = await _bomMaterialCostRepository.DeleteAsync(id);
-        if (!deleted)
-        {
-            throw new TaktBusinessException("材料成本不存在或已删除");
-        }
-    }
-
-    /// <summary>
-    /// 批量删除材料成本
-    /// </summary>
-    /// <param name="ids">ID列表</param>
-    /// <returns>任务</returns>
-    public async Task DeleteBomMaterialCostBatchAsync(IEnumerable<long> ids)
-    {
-        var idList = ids?.Distinct().ToList() ?? new List<long>();
-        if (idList.Count == 0)
-        {
-            return;
-        }
-        foreach (var id in idList)
-        {
-            await DeleteBomMaterialCostByIdAsync(id);
-        }
-    }
-
-    /// <summary>
-    /// 获取导入模板
-    /// </summary>
-    /// <param name="sheetName">工作表名称</param>
-    /// <param name="fileName">文件名</param>
-    /// <returns>Excel 文件</returns>
-    public async Task<(string fileName, byte[] content)> GetBomMaterialCostTemplateAsync(string? sheetName = null, string? fileName = null)
-    {
-        return await TaktExcelHelper.GenerateTemplateAsync<TaktBomMaterialCostTemplateDto>(
-            sheetName ?? "材料成本导入模板",
-            fileName ?? "材料成本导入模板.xlsx");
-    }
-
-    /// <summary>
-    /// 导入材料成本
-    /// </summary>
-    /// <param name="fileStream">Excel 文件流</param>
-    /// <param name="sheetName">工作表名称</param>
-    /// <returns>导入结果</returns>
-    public async Task<(int success, int fail, List<string> errors)> ImportBomMaterialCostAsync(Stream fileStream, string? sheetName = null)
-    {
-        var errors = new List<string>();
-        var success = 0;
-        var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktBomMaterialCostImportDto>(fileStream, sheetName ?? "材料成本导入模板");
-        if (rows == null || rows.Count == 0)
-        {
-            errors.Add("Excel文件中没有数据");
-            return (0, 0, errors);
-        }
-        var importSeenKeys = new HashSet<string>(StringComparer.Ordinal);
-        for (var i = 0; i < rows.Count; i++)
-        {
-            try
-            {
-                var entity = rows[i].Adapt<TaktBomMaterialCost>();
-                var importKey = $"{entity.PlantCode}|{entity.ProductCode}|{entity.CostingDate}";
-                if (!importSeenKeys.Add(importKey))
-                {
-                    throw new TaktBusinessException("与Excel中其他行重复（PlantCode、ProductCode、CostingDate）");
-                }
-                var isUnique_ix_takt_logistics_manufacturing_bom_material_cost_unique = await _uniqueValidator.IsUniqueAsync(
-                    _bomMaterialCostRepository,
-                    x => x.PlantCode == entity.PlantCode
-                        && x.ProductCode == entity.ProductCode
-                        && x.CostingDate == entity.CostingDate);
-                if (!isUnique_ix_takt_logistics_manufacturing_bom_material_cost_unique)
-                {
-                    throw new TaktBusinessException("材料成本的PlantCode、ProductCode、CostingDate已存在");
-                }
-                await _bomMaterialCostRepository.CreateAsync(entity);
-                success += 1;
-            }
-            catch (Exception ex)
-            {
-                fail += 1;
-                errors.Add($"第{i + 2}行: {ex.Message}");
-            }
-        }
-        return (success, fail, errors);
-    }
-
-    /// <summary>
-    /// 导出材料成本
-    /// </summary>
-    /// <param name="query">查询条件</param>
-    /// <param name="sheetName">工作表名称</param>
-    /// <param name="fileName">文件名</param>
-    /// <returns>Excel 文件</returns>
-    public async Task<(string fileName, byte[] fileContent)> ExportBomMaterialCostAsync(TaktBomMaterialCostQueryDto? query = null, string? sheetName = null, string? fileName = null)
-    {
-        var queryDto = query ?? new TaktBomMaterialCostQueryDto();
-        if (!HasAnyListQueryFilter(queryDto))
-        {
-            return await TaktExcelHelper.ExportAsync(
-                new List<TaktBomMaterialCostExportDto>(),
-                sheetName ?? "材料成本数据",
-                fileName ?? "材料成本导出.xlsx");
-        }
-        var predicate = QueryExpression(queryDto);
-        var list = await _bomMaterialCostRepository.GetListAsync(predicate);
-        if (list == null || list.Count == 0)
-        {
-            return await TaktExcelHelper.ExportAsync(
-                new List<TaktBomMaterialCostExportDto>(),
-                sheetName ?? "材料成本数据",
-                fileName ?? "材料成本导出.xlsx");
-        }
-        var exportData = list.Adapt<List<TaktBomMaterialCostExportDto>>();
-        return await TaktExcelHelper.ExportAsync(
-            exportData,
-            sheetName ?? "材料成本数据",
-            fileName ?? "材料成本导出.xlsx");
-    }
-
-    // ========================================
-    // 查询表达式
-    // ========================================
-
-    /// <summary>
-    /// 构建材料成本查询表达式
-    /// </summary>
-    /// <param name="queryDto">查询DTO</param>
-    /// <returns>查询表达式</returns>
-    private static Expression<Func<TaktBomMaterialCost, bool>> QueryExpression(TaktBomMaterialCostQueryDto? queryDto)
-    {
-        var exp = Expressionable.Create<TaktBomMaterialCost>();
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.KeyWords))
-        {
-            var keywords = queryDto.KeyWords!.Trim();
-            exp = exp.And(x =>
-                (x.CultureCode != null && x.CultureCode.Contains(keywords))
-                || (x.PlantCode != null && x.PlantCode.Contains(keywords))
-                || (x.ModelCode != null && x.ModelCode.Contains(keywords))
-                || (x.MaterialType != null && x.MaterialType.Contains(keywords))
-                || (x.ProductCode != null && x.ProductCode.Contains(keywords))
-                || (x.ProductDescription != null && x.ProductDescription.Contains(keywords))
-                || (x.CurrencyCode != null && x.CurrencyCode.Contains(keywords))
-                || (x.CostingPeriod != null && x.CostingPeriod.Contains(keywords))
-                || (x.ExtField != null && x.ExtField.Contains(keywords))
-                || (x.Remark != null && x.Remark.Contains(keywords))
-            );
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.CultureCode))
-        {
-            var cultureCode = queryDto.CultureCode;
-            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(cultureCode));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.PlantCode))
-        {
-            var plantCode = queryDto.PlantCode;
-            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.ModelCode))
-        {
-            var modelCode = queryDto.ModelCode;
-            exp = exp.And(x => x.ModelCode != null && x.ModelCode.Contains(modelCode));
-        }
-
-        if (queryDto?.ModelMonthlyAverageCost.HasValue == true)
-        {
-            var modelMonthlyAverageCost = queryDto.ModelMonthlyAverageCost.Value;
-            exp = exp.And(x => x.ModelMonthlyAverageCost == modelMonthlyAverageCost);
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialType))
-        {
-            var materialType = queryDto.MaterialType;
-            exp = exp.And(x => x.MaterialType != null && x.MaterialType.Contains(materialType));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.ProductCode))
-        {
-            var productCode = queryDto.ProductCode;
-            exp = exp.And(x => x.ProductCode != null && x.ProductCode.Contains(productCode));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.ProductDescription))
-        {
-            var productDescription = queryDto.ProductDescription;
-            exp = exp.And(x => x.ProductDescription != null && x.ProductDescription.Contains(productDescription));
-        }
-
-        if (queryDto?.ProductMonthlyCost.HasValue == true)
-        {
-            var productMonthlyCost = queryDto.ProductMonthlyCost.Value;
-            exp = exp.And(x => x.ProductMonthlyCost == productMonthlyCost);
-        }
-
-        if (queryDto?.ProductMonthlyCalculation.HasValue == true)
-        {
-            var productMonthlyCalculation = queryDto.ProductMonthlyCalculation.Value;
-            exp = exp.And(x => x.ProductMonthlyCalculation == productMonthlyCalculation);
-        }
-
-        if (queryDto?.LatestPurchaseCost.HasValue == true)
-        {
-            var latestPurchaseCost = queryDto.LatestPurchaseCost.Value;
-            exp = exp.And(x => x.LatestPurchaseCost == latestPurchaseCost);
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.CurrencyCode))
-        {
-            var currencyCode = queryDto.CurrencyCode;
-            exp = exp.And(x => x.CurrencyCode != null && x.CurrencyCode.Contains(currencyCode));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.CostingPeriod))
-        {
-            var costingPeriod = queryDto.CostingPeriod;
-            exp = exp.And(x => x.CostingPeriod != null && x.CostingPeriod.Contains(costingPeriod));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.ExtField))
-        {
-            var extField = queryDto.ExtField;
-            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(extField));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.Remark))
-        {
-            var remark = queryDto.Remark;
-            exp = exp.And(x => x.Remark != null && x.Remark.Contains(remark));
-        }
-
-        if (queryDto?.CostingDateStart.HasValue == true)
-        {
-            var costingDateStart = queryDto.CostingDateStart.Value;
-            exp = exp.And(x => x.CostingDate >= costingDateStart);
-        }
-
-        if (queryDto?.CostingDateEnd.HasValue == true)
-        {
-            var costingDateEnd = queryDto.CostingDateEnd.Value;
-            exp = exp.And(x => x.CostingDate <= costingDateEnd);
-        }
-
-        if (queryDto?.CreatedAtStart.HasValue == true)
-        {
-            var createdAtStart = queryDto.CreatedAtStart.Value;
-            exp = exp.And(x => x.CreatedAt >= createdAtStart);
-        }
-
-        if (queryDto?.CreatedAtEnd.HasValue == true)
-        {
-            var createdAtEnd = queryDto.CreatedAtEnd.Value;
-            exp = exp.And(x => x.CreatedAt <= createdAtEnd);
-        }
-
-        return exp.ToExpression();
-    }
-
-    /// <summary>
-    /// 是否存在任一业务查询条件（KeyWords / 字段 / 日期范围）；无参时列表与导出返回空，避免全表扫描
-    /// </summary>
-    /// <param name="queryDto">查询 DTO</param>
-    /// <returns>有条件为 true</returns>
-    private static bool HasAnyListQueryFilter(TaktBomMaterialCostQueryDto? queryDto)
-    {
-        if (queryDto == null)
-        {
-            return false;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.CultureCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.PlantCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.ModelCode))
-        {
-            return true;
-        }
-        if (queryDto.ModelMonthlyAverageCost.HasValue)
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.MaterialType))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.ProductCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.ProductDescription))
-        {
-            return true;
-        }
-        if (queryDto.ProductMonthlyCost.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.ProductMonthlyCalculation.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.LatestPurchaseCost.HasValue)
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.CurrencyCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.CostingPeriod))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.ExtField))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.Remark))
-        {
-            return true;
-        }
-        if (queryDto.CostingDateStart.HasValue || queryDto.CostingDateEnd.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.CreatedAtStart.HasValue || queryDto.CreatedAtEnd.HasValue)
-        {
-            return true;
-        }
-        return false;
+            NodeKey = node.NodeKey,
+            BomLevel = node.BomLevel,
+            LineNumber = node.LineNumber,
+            Depth = node.Depth == int.MaxValue ? 0 : node.Depth,
+            BomItemCode = line.BomItemCode?.Trim() ?? string.Empty,
+            ProductCode = line.ProductCode?.Trim() ?? string.Empty,
+            ComponentCode = line.ComponentCode?.Trim() ?? string.Empty,
+            ComponentDescription = line.ComponentDescription?.Trim() ?? string.Empty,
+            ComponentQuantity = line.ComponentQuantity,
+            IsLeaf = children.Count == 0,
+            Children = children,
+        };
     }
 }

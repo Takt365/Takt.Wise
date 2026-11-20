@@ -2,20 +2,20 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/customer-service/contract/composables
 // 文件名称：useContractI18n.ts
-// 功能描述：服务合同实体字段清单 + useCustomerServiceContractI18n（字段名映射一次，文案由 entity.customerservicecontract.* 种子动态解析）
+// 功能描述：服务合同实体字段清单 + useCustomerServiceContractHeaderI18n（字段名映射一次，文案由 entity.customerservicecontractheader.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import type { CustomerServiceContractQuery } from '@/types/logistics/customer-service/contract.types'
+import type { CustomerServiceContractHeaderQuery } from '@/types/logistics/customer-service/contract.types'
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktCustomerServiceContractI18nSeedData 一致的实体 slug */
-export const CUSTOMERSERVICECONTRACT_ENTITY_SLUG = 'customerservicecontract'
+/** 与 TaktCustomerServiceContractHeaderI18nSeedData 一致的实体 slug */
+export const CUSTOMERSERVICECONTRACT_ENTITY_SLUG = 'customerservicecontractheader'
 
-/** entity.customerservicecontract._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.customerservicecontractheader._self 静态属性（导入组件 entity-i18n-key 等） */
 export const CUSTOMERSERVICECONTRACT_SELF_I18N_KEY = buildEntitySelfI18nKey(CUSTOMERSERVICECONTRACT_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
@@ -23,7 +23,6 @@ export const CUSTOMERSERVICECONTRACT_LIST_FIELDS = [
   'plantCode',
   'serviceContractCode',
   'contractName',
-  'clientId',
   'clientCode',
   'clientName1',
   'contractType',
@@ -48,8 +47,7 @@ export const CUSTOMERSERVICECONTRACT_PLACEHOLDER = {
   plantCode: 'optional',
   serviceContractCode: 'required',
   contractName: 'required',
-  clientId: 'required',
-  clientCode: 'optional',
+  clientCode: 'select',
   clientName1: 'optional',
   contractType: 'select',
   contractStatus: 'select',
@@ -75,7 +73,6 @@ export const CUSTOMERSERVICECONTRACT_QUERY_STRING_FIELDS = [
   'cultureCode',
   'serviceContractCode',
   'contractName',
-  'clientId',
   'clientCode',
   'clientName1',
   'signDateStart',
@@ -91,7 +88,7 @@ export const CUSTOMERSERVICECONTRACT_QUERY_STRING_FIELDS = [
   'createdAtEnd',
   'extField',
   'remark',
-] as const satisfies readonly (keyof CustomerServiceContractQuery)[]
+] as const satisfies readonly (keyof CustomerServiceContractHeaderQuery)[]
 
 export type CustomerServiceContractQueryField =
   | (typeof CUSTOMERSERVICECONTRACT_QUERY_STRING_FIELDS)[number]
@@ -111,7 +108,7 @@ export const CUSTOMERSERVICECONTRACT_QUERY_FIELDS: readonly CustomerServiceContr
 /**
  * 服务合同实体字段 i18n：index / contract-form 统一入口
  */
-export function useCustomerServiceContractI18n() {
+export function useCustomerServiceContractHeaderI18n() {
   const ef = useEntityFieldI18n(CUSTOMERSERVICECONTRACT_ENTITY_SLUG)
 
   function ph(field: CustomerServiceContractField): string {

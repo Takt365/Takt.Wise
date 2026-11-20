@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/materials/material-group -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt物料组主数据实体管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：物料组主数据实体管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -16,7 +16,20 @@
       :loading="loading"
       @search="handleSearch"
       @reset="handleReset"
-    />
+    >
+      <template #leading>
+        <a-range-picker
+          v-model:value="listPeriodRange"
+          picker="month"
+          format="YYYY-MM"
+          value-format="YYYY-MM"
+          :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+          :disabled-date="listPeriodLimit.disabledDate"
+          @calendar-change="listPeriodLimit.onCalendarChange"
+          @open-change="listPeriodLimit.onOpenChange"
+        />
+      </template>
+    </TaktQueryBar>
 
     <!-- 工具栏 -->
     <TaktToolsBar
@@ -54,7 +67,7 @@
 
     <!-- 表格 -->
     <TaktSingleTable
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       :columns="columns"
       :visible-column-keys="visibleColumnKeys"
       :id-column-key="'materialGroupId'"
@@ -70,6 +83,15 @@
       @change="handleTableChange"
       @resize-column="handleResizeColumn"
     >
+      <!-- 字典/开关列渲染 -->
+      <template #bodyCell="{ column, record }">
+        <template v-if="column.key === 'materialGroupCategory'">
+          <TaktDictTag
+            :value="getMaterialGroupDictValue(record, 'materialGroupCategory')"
+            dict-type="logistics_materials_material_group_category"
+          />
+        </template>
+      </template>
 
     </TaktSingleTable>
 
@@ -116,7 +138,7 @@
           v-model:value="advancedQueryForm.materialGroupCode"
           :placeholder="pi.queryPh('materialGroupCode', 'required')"
           show-count
-          :maxlength="20"
+          :maxlength="6"
           allow-clear
         />
       </a-form-item>
@@ -127,7 +149,7 @@
           v-model:value="advancedQueryForm.materialGroupName"
           :placeholder="pi.queryPh('materialGroupName', 'required')"
           show-count
-          :maxlength="100"
+          :maxlength="80"
           allow-clear
         />
       </a-form-item>
@@ -138,6 +160,16 @@
           v-model:value="advancedQueryForm.materialGroupDescription"
           :placeholder="pi.queryPh('materialGroupDescription', 'optional')"
           :rows="2"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('materialGroupCategory')">
+      <a-form-item :label="pi.queryLabel('materialGroupCategory')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.materialGroupCategory"
+          dict-type="logistics_materials_material_group_category"
+          :placeholder="pi.queryPh('materialGroupCategory', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -236,7 +268,7 @@
       :checked-keys="visibleColumnKeys"
       :id-column-key="'materialGroupId'"
       :action-column-key="'action'"
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       table-mode="single"
       @update:checked-keys="handleColumnKeysChange"
       @reset="handleColumnSettingReset"
@@ -253,11 +285,13 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
-import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
+import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import MaterialGroupForm from './components/MaterialGroupForm.vue'
 import { getMaterialGroupList, getMaterialGroupById, createMaterialGroup, updateMaterialGroup, deleteMaterialGroupById, deleteMaterialGroupBatch, getMaterialGroupTemplate, importMaterialGroup, exportMaterialGroup } from '@/api/logistics/materials/materialGroup.api'
 import type { MaterialGroup, MaterialGroupQuery } from '@/types/logistics/materials/materialGroup.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -327,13 +361,18 @@ function hasAnyListQueryFilter(): boolean {
   if (kw.length > 0) {
     return true
   }
+  if (hasListPeriod()) {
+    return true
+  }
   const form = advancedQueryForm.value
   for (const key of MATERIALGROUP_QUERY_STRING_FIELDS) {
     if (String(form[key] ?? '').trim().length > 0) {
       return true
     }
   }
-
+  if (form.materialGroupCategory !== undefined && form.materialGroupCategory !== null) {
+    return true
+  }
   return false
 }
 
@@ -348,7 +387,7 @@ function createEmptyAdvancedQueryForm() {
   >
   return {
     ...form,
-  }
+    materialGroupCategory: undefined as number | undefined,  }
 }
 /** 高级查询表单模型 */
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
@@ -370,6 +409,24 @@ const entityIdName = 'materialGroupId'
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
+
+/** 查询栏期间（默认当前月；创建日期） */
+const {
+  range: listPeriodRange,
+  limit: listPeriodLimit,
+  reset: resetListPeriod,
+  hasPeriod: hasListPeriod,
+  applyDateRange: applyListPeriodDate,
+} = useListPeriodQuery()
+
+/** 将查询栏期间写入 createdAtStart / createdAtEnd */
+function applyListPeriod(query: object): void {
+  applyListPeriodDate(query, 'createdAtStart', 'createdAtEnd')
+}
+
+/** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
+const dictLineStore = useDictLineStore()
+
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
@@ -396,13 +453,19 @@ function buildListQuery(overrides?: Partial<MaterialGroupQuery>): MaterialGroupQ
   for (const key of MATERIALGROUP_QUERY_STRING_FIELDS) {
     assignTrimmed(key, form[key])
   }
+  if (form.materialGroupCategory !== undefined && form.materialGroupCategory !== null) {
+    query.materialGroupCategory = form.materialGroupCategory
+  }
+  applyListPeriod(query)
   return query
 }
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
+
 
 /**
  * 构建列表标准文本列
@@ -457,6 +520,22 @@ const getMaterialGroupId = (record: MaterialGroupRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
+/**
+ * 供 TaktDictTag 等组件使用的标量字典值
+ * @param record 行数据
+ * @param field 字段名
+ */
+const getMaterialGroupDictValue = (
+  record: MaterialGroupRowRecord,
+  field: string,
+): string | number | undefined => {
+  const value = (record as Record<string, unknown>)?.[field]
+  if (value === null || value === undefined) return undefined
+  if (typeof value === 'string' || typeof value === 'number') return value
+  return String(value)
+}
+
+
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -530,6 +609,7 @@ function handleSearch() {
 /** 重置查询条件并刷新列表 */
 function handleReset() {
   queryKeyword.value = ''
+  resetListPeriod()
   advancedQueryForm.value = createEmptyAdvancedQueryForm()
   currentPage.value = getTaktDefaultPageIndex()
   loadData()

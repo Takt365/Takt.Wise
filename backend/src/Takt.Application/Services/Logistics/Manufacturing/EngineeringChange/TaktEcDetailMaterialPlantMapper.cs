@@ -151,15 +151,15 @@ public static class TaktEcDetailMaterialPlantMapper
     {
         ArgumentNullException.ThrowIfNull(material);
         var purchaseType = material.PurchaseType?.Trim().ToUpperInvariant();
-        if (purchaseType == "E" && !string.IsNullOrWhiteSpace(material.ProductionLocation))
+        if (purchaseType == "E" && !string.IsNullOrWhiteSpace(material.ProductionWarehouseCode))
         {
-            return material.ProductionLocation.Trim();
+            return material.ProductionWarehouseCode.Trim();
         }
-        if (!string.IsNullOrWhiteSpace(material.PurchasingLocation))
+        if (!string.IsNullOrWhiteSpace(material.PurchasingWarehouseCode))
         {
-            return material.PurchasingLocation.Trim();
+            return material.PurchasingWarehouseCode.Trim();
         }
-        return material.ProductionLocation?.Trim() ?? string.Empty;
+        return material.ProductionWarehouseCode?.Trim() ?? string.Empty;
     }
 
     /// <summary>

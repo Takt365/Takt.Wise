@@ -38,7 +38,7 @@ public class TaktCostElement : TaktCompanyEntityBase
     /// 成本要素类型（字典 accounting_controlling_cost_element_type；0=初级，1=次级）
     /// </summary>
     [SugarColumn(ColumnName = "cost_element_type", ColumnDescription = "成本要素类型", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int CostElementType { get; set; }
+    public int CostElementType { get; set; } = 0;
     /// <summary>
     /// 成本要素类别（字典 accounting_controlling_cost_element_category-KATYP，整型存 1/3/4/11…）
     /// </summary>
@@ -68,7 +68,7 @@ public class TaktCostElement : TaktCompanyEntityBase
     /// 排序号（回填）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
     /// <summary>
     /// 成本要素状态（字典 sys_normal_disable；1=启用，0=禁用）
     /// </summary>

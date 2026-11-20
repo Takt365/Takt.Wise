@@ -42,10 +42,10 @@
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.payslip.employeeid')"
-                name="employeeId"
+                name="employeeHeaderId"
               >
                 <a-input
-                  v-model:value="formState.employeeId"
+                  v-model:value="formState.employeeHeaderId"
                   :placeholder="t('common.page.form.placeholder.required', { field: t('entity.payslip.employeeid') })"
                   show-count
                   :maxlength="20"
@@ -344,7 +344,7 @@ import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { PayslipCreate } from '@/types/human-resource/compensation/payslip.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -381,7 +381,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","employeeId","employeeName","payPeriod","baseSalary","positionSalary","bonusAmount","overtimePay","allowanceTotal","grossAmount","socialSecurityDeduction","housingFundDeduction","taxDeduction","otherDeduction","netAmount","formulaSetCode","issueStatus","issueDate","plantCode","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","employeeHeaderId","employeeName","payPeriod","baseSalary","positionSalary","bonusAmount","overtimePay","allowanceTotal","grossAmount","socialSecurityDeduction","housingFundDeduction","taxDeduction","otherDeduction","netAmount","formulaSetCode","issueStatus","issueDate","plantCode","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -405,11 +405,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 payslipId 才视为编辑） */
@@ -449,7 +449,7 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  employeeId: [
+  employeeHeaderId: [
     {
       required: true,
       message: t('common.page.form.placeholder.required', { field: t('entity.payslip.employeeid') }),

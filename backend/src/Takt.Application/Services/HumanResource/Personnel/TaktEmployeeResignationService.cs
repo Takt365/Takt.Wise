@@ -30,7 +30,7 @@ namespace Takt.Application.Services.HumanResource.Personnel;
 public class TaktEmployeeResignationService : TaktServiceBase, ITaktEmployeeResignationService
 {
     private readonly ITaktApprovalRepository<TaktEmployeeResignation> _employeeResignationRepository;
-    private readonly ITaktCompanyRepository<TaktEmployee> _employeeRepository;
+    private readonly ITaktCompanyRepository<TaktEmployeeHeader> _employeeRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
     /// <summary>
@@ -43,7 +43,7 @@ public class TaktEmployeeResignationService : TaktServiceBase, ITaktEmployeeResi
     /// <param name="localizationService">本地化服务</param>
     public TaktEmployeeResignationService(
         ITaktApprovalRepository<TaktEmployeeResignation> employeeResignationRepository,
-        ITaktCompanyRepository<TaktEmployee> employeeRepository,
+        ITaktCompanyRepository<TaktEmployeeHeader> employeeRepository,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
@@ -274,16 +274,16 @@ public class TaktEmployeeResignationService : TaktServiceBase, ITaktEmployeeResi
     /// <returns>任务</returns>
     private async Task StampEmployeeResignationEmployeeAsync(TaktEmployeeResignation entity, TaktEmployeeResignationCreateDto dto)
     {
-        if (dto.EmployeeId <= 0)
+        if (dto.EmployeeHeaderId <= 0)
         {
             return;
         }
-        var master = await _employeeRepository.GetByIdAsync(dto.EmployeeId);
+        var master = await _employeeRepository.GetByIdAsync(dto.EmployeeHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("员工不存在");
         }
-        entity.EmployeeId = master.Id;
+        entity.EmployeeHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -349,10 +349,10 @@ public class TaktEmployeeResignationService : TaktServiceBase, ITaktEmployeeResi
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.EmployeeId.HasValue == true)
+        if (queryDto?.EmployeeHeaderId.HasValue == true)
         {
-            var employeeId = queryDto.EmployeeId.Value;
-            exp = exp.And(x => x.EmployeeId == employeeId);
+            var employeeHeaderId = queryDto.EmployeeHeaderId.Value;
+            exp = exp.And(x => x.EmployeeHeaderId == employeeHeaderId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.EmployeeCode))
@@ -471,7 +471,7 @@ public class TaktEmployeeResignationService : TaktServiceBase, ITaktEmployeeResi
         {
             return true;
         }
-        if (queryDto.EmployeeId.HasValue)
+        if (queryDto.EmployeeHeaderId.HasValue)
         {
             return true;
         }

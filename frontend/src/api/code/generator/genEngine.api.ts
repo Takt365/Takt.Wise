@@ -12,8 +12,8 @@
 
 import request from '@/api/request';
 import type {
-  GenTable
-} from '@/types/code/generator/genTable.types';
+  GenHeader
+} from '@/types/code/generator/genHeader.types';
 import type {
   CodeGenGenerateResult,
   CodeGenPreviewResult,
@@ -103,10 +103,10 @@ export function previewCode(tableId: string, dto: PreviewCodeRequest): Promise<C
 /**
  * 从数据库导入表结构到代码生成配置（有表导入）
  * @param {ImportTableFromDatabaseRequest} dto 导入请求（租户编码、表名、可选表配置覆盖）
- * @returns {Promise<GenTable>} 导入后的表配置信息
+ * @returns {Promise<GenHeader>} 导入后的表配置信息
  */
-export function importTableFromDatabase(dto: ImportTableFromDatabaseRequest): Promise<GenTable> {
-  return request<GenTable>({
+export function importTableFromDatabase(dto: ImportTableFromDatabaseRequest): Promise<GenHeader> {
+  return request<GenHeader>({
     url: `${GEN_ENGINE_API_BASE}/database/import`,
     method: 'post',
     data: dto,
@@ -116,10 +116,10 @@ export function importTableFromDatabase(dto: ImportTableFromDatabaseRequest): Pr
 /**
  * 从数据库同步指定表的列元数据到代码生成配置（增量更新，保留用户生成配置）
  * @param {string} tableId 代码生成表配置 ID
- * @returns {Promise<GenTable>} 同步后的表配置信息（含列列表）
+ * @returns {Promise<GenHeader>} 同步后的表配置信息（含列列表）
  */
-export function syncTableColumnsFromDatabase(tableId: string): Promise<GenTable> {
-  return request<GenTable>({
+export function syncTableColumnsFromDatabase(tableId: string): Promise<GenHeader> {
+  return request<GenHeader>({
     url: `${GEN_ENGINE_API_BASE}/database/sync/${tableId}`,
     method: 'post',
   });

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/procurement/manufacturer-material -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt制造商物料实体管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：制造商物料实体管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -16,7 +16,20 @@
       :loading="loading"
       @search="handleSearch"
       @reset="handleReset"
-    />
+    >
+      <template #leading>
+        <a-range-picker
+          v-model:value="listPeriodRange"
+          picker="month"
+          format="YYYY-MM"
+          value-format="YYYY-MM"
+          :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+          :disabled-date="listPeriodLimit.disabledDate"
+          @calendar-change="listPeriodLimit.onCalendarChange"
+          @open-change="listPeriodLimit.onOpenChange"
+        />
+      </template>
+    </TaktQueryBar>
 
     <!-- 工具栏 -->
     <TaktToolsBar
@@ -54,7 +67,7 @@
 
     <!-- 表格 -->
     <TaktSingleTable
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       :columns="columns"
       :visible-column-keys="visibleColumnKeys"
       :id-column-key="'manufacturerMaterialId'"
@@ -338,7 +351,7 @@
       :checked-keys="visibleColumnKeys"
       :id-column-key="'manufacturerMaterialId'"
       :action-column-key="'action'"
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       table-mode="single"
       @update:checked-keys="handleColumnKeysChange"
       @reset="handleColumnSettingReset"
@@ -355,12 +368,13 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
-import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
+import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import ManufacturerMaterialForm from './components/ManufacturerMaterialForm.vue'
 import { getManufacturerMaterialList, getManufacturerMaterialById, createManufacturerMaterial, updateManufacturerMaterial, deleteManufacturerMaterialById, deleteManufacturerMaterialBatch, getManufacturerMaterialTemplate, importManufacturerMaterial, exportManufacturerMaterial } from '@/api/logistics/procurement/manufacturerMaterial.api'
 import type { ManufacturerMaterial, ManufacturerMaterialQuery } from '@/types/logistics/procurement/manufacturerMaterial.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -430,6 +444,9 @@ function hasAnyListQueryFilter(): boolean {
   if (kw.length > 0) {
     return true
   }
+  if (hasListPeriod()) {
+    return true
+  }
   const form = advancedQueryForm.value
   for (const key of MANUFACTURERMATERIAL_QUERY_STRING_FIELDS) {
     if (String(form[key] ?? '').trim().length > 0) {
@@ -474,8 +491,23 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
+/** 查询栏期间（默认当前月；创建日期） */
+const {
+  range: listPeriodRange,
+  limit: listPeriodLimit,
+  reset: resetListPeriod,
+  hasPeriod: hasListPeriod,
+  applyDateRange: applyListPeriodDate,
+} = useListPeriodQuery()
+
+/** 将查询栏期间写入 createdAtStart / createdAtEnd */
+function applyListPeriod(query: object): void {
+  applyListPeriodDate(query, 'createdAtStart', 'createdAtEnd')
+}
+
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
+
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
@@ -502,14 +534,16 @@ function buildListQuery(overrides?: Partial<ManufacturerMaterialQuery>): Manufac
   for (const key of MANUFACTURERMATERIAL_QUERY_STRING_FIELDS) {
     assignTrimmed(key, form[key])
   }
+  applyListPeriod(query)
   return query
 }
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
+
 
 /**
  * 构建列表标准文本列
@@ -578,6 +612,8 @@ const getManufacturerMaterialDictValue = (
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
 }
+
+
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -651,6 +687,7 @@ function handleSearch() {
 /** 重置查询条件并刷新列表 */
 function handleReset() {
   queryKeyword.value = ''
+  resetListPeriod()
   advancedQueryForm.value = createEmptyAdvancedQueryForm()
   currentPage.value = getTaktDefaultPageIndex()
   loadData()

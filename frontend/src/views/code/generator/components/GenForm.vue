@@ -37,14 +37,14 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.datasource')"
+                    :label="t('entity.genheader.datasource')"
                     name="tenantCode"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
                   >
                     <a-select
                       :value="parseSelectToOptionalString(formState.tenantCode)"
-                      :placeholder="t('common.page.form.placeholder.select', { field: t('entity.gentable.datasource') })"
+                      :placeholder="t('common.page.form.placeholder.select', { field: t('entity.genheader.datasource') })"
                       allow-clear
                       style="width: 100%"
                       :options="databaseConfigOptions"
@@ -69,7 +69,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.tablename')"
+                    :label="t('entity.genheader.tablename')"
                     name="tableName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -97,7 +97,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.tablecomment')"
+                    :label="t('entity.genheader.tablecomment')"
                     name="tableComment"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -105,7 +105,7 @@
                   >
                     <a-input
                       :value="formState.tableComment ?? ''"
-                      :placeholder="gentableInputPh('tablecomment')"
+                      :placeholder="genheaderInputPh('tablecomment')"
                       allow-clear
                       @update:value="(v: string) => { formState.tableComment = v === '' ? undefined : v }"
                     />
@@ -115,19 +115,19 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.gentemplatecategory')"
-                    name="genTemplateCategory"
+                    :label="t('entity.genheader.gentemplatetype')"
+                    name="genTemplateType"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
-                    :rules="rq('gentemplatecategory', 'select')"
+                    :rules="rq('gentemplatetype', 'select')"
                   >
                     <TaktSelect
-                      :model-value="formState.genTemplateCategory ?? ''"
+                      :model-value="formState.genTemplateType ?? ''"
                       dict-type="code_generator_template_type"
-                      :placeholder="gentableSelectPh('gentemplatecategory')"
+                      :placeholder="genheaderSelectPh('gentemplatetype')"
                       allow-clear
                       style="width: 100%"
-                      @update:model-value="(v: unknown) => { formState.genTemplateCategory = parseSelectToOptionalString(v) }"
+                      @update:model-value="(v: unknown) => { formState.genTemplateType = parseSelectToOptionalString(v) }"
                     />
                   </a-form-item>
                 </a-col>
@@ -135,7 +135,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.indatabase')"
+                    :label="t('entity.genheader.indatabase')"
                     name="inDatabase"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -150,14 +150,14 @@
                   </a-form-item>
                 </a-col>
               </a-row>
-              <!-- 主子表：仅当 genTemplateCategory === 'sub' 时显示 -->
+              <!-- 主子表：仅当 genTemplateType === 'sub' 时显示 -->
               <a-row
-                v-if="formState.genTemplateCategory === 'sub'"
+                v-if="formState.genTemplateType === 'sub'"
                 :gutter="24"
               >
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.subtablename')"
+                    :label="t('entity.genheader.subtablename')"
                     name="subTableName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -165,7 +165,7 @@
                   >
                     <a-select
                       :value="formState.subTableName ?? undefined"
-                      :placeholder="gentableSelectPh('subtablename')"
+                      :placeholder="genheaderSelectPh('subtablename')"
                       allow-clear
                       style="width: 100%"
                       :options="subTableNameOptions"
@@ -175,12 +175,12 @@
                 </a-col>
               </a-row>
               <a-row
-                v-if="formState.genTemplateCategory === 'sub'"
+                v-if="formState.genTemplateType === 'sub'"
                 :gutter="24"
               >
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.subtablefkname')"
+                    :label="t('entity.genheader.subtablefkname')"
                     name="subTableFkName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -188,7 +188,7 @@
                   >
                     <a-select
                       :value="formState.subTableFkName ?? undefined"
-                      :placeholder="gentableSelectPh('subtablefkname')"
+                      :placeholder="genheaderSelectPh('subtablefkname')"
                       allow-clear
                       style="width: 100%"
                       :options="columnSelectOptions"
@@ -197,14 +197,14 @@
                   </a-form-item>
                 </a-col>
               </a-row>
-              <!-- 树表：仅当 genTemplateCategory === 'tree' 时显示 -->
+              <!-- 树表：仅当 genTemplateType === 'tree' 时显示 -->
               <a-row
-                v-if="formState.genTemplateCategory === 'tree'"
+                v-if="formState.genTemplateType === 'tree'"
                 :gutter="24"
               >
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.treecode')"
+                    :label="t('entity.genheader.treecode')"
                     name="treeCode"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -212,7 +212,7 @@
                   >
                     <a-select
                       :value="formState.treeCode ?? undefined"
-                      :placeholder="gentableSelectPh('treecode')"
+                      :placeholder="genheaderSelectPh('treecode')"
                       allow-clear
                       style="width: 100%"
                       :options="columnSelectOptions"
@@ -222,12 +222,12 @@
                 </a-col>
               </a-row>
               <a-row
-                v-if="formState.genTemplateCategory === 'tree'"
+                v-if="formState.genTemplateType === 'tree'"
                 :gutter="24"
               >
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.treeparentcode')"
+                    :label="t('entity.genheader.treeparentcode')"
                     name="treeParentCode"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -235,7 +235,7 @@
                   >
                     <a-select
                       :value="formState.treeParentCode ?? undefined"
-                      :placeholder="gentableSelectPh('treeparentcode')"
+                      :placeholder="genheaderSelectPh('treeparentcode')"
                       allow-clear
                       style="width: 100%"
                       :options="columnSelectOptions"
@@ -245,12 +245,12 @@
                 </a-col>
               </a-row>
               <a-row
-                v-if="formState.genTemplateCategory === 'tree'"
+                v-if="formState.genTemplateType === 'tree'"
                 :gutter="24"
               >
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.treename')"
+                    :label="t('entity.genheader.treename')"
                     name="treeName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -258,7 +258,7 @@
                   >
                     <a-select
                       :value="formState.treeName ?? undefined"
-                      :placeholder="gentableSelectPh('treename')"
+                      :placeholder="genheaderSelectPh('treename')"
                       allow-clear
                       style="width: 100%"
                       :options="columnSelectOptions"
@@ -276,7 +276,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.nameprefix')"
+                    :label="t('entity.genheader.nameprefix')"
                     name="namePrefix"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -294,7 +294,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.permsprefix')"
+                    :label="t('entity.genheader.permsprefix')"
                     name="permsPrefix"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -312,7 +312,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.menubuttongroup')"
+                    :label="t('entity.genheader.menubuttongroup')"
                     name="menuButtonGroup"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -340,7 +340,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.genmodulename')"
+                    :label="t('entity.genheader.genmodulename')"
                     name="genModuleName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -362,7 +362,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.genbusinessname')"
+                    :label="t('entity.genheader.genbusinessname')"
                     name="genBusinessName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -385,7 +385,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.genfunctionname')"
+                    :label="t('entity.genheader.genfunctionname')"
                     name="genFunctionName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -407,7 +407,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.entitynamespace')"
+                    :label="t('entity.genheader.entitynamespace')"
                     name="entityNamespace"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -424,7 +424,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.entityclassname')"
+                    :label="t('entity.genheader.entityclassname')"
                     name="entityClassName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -441,7 +441,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.dtoclassname')"
+                    :label="t('entity.genheader.dtoclassname')"
                     name="dtoClassName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -458,7 +458,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.dtonamespace')"
+                    :label="t('entity.genheader.dtonamespace')"
                     name="dtoNamespace"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -480,7 +480,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.servicenamespace')"
+                    :label="t('entity.genheader.servicenamespace')"
                     name="serviceNamespace"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -496,7 +496,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.iserviceclassname')"
+                    :label="t('entity.genheader.iserviceclassname')"
                     name="iServiceClassName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -513,7 +513,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.serviceclassname')"
+                    :label="t('entity.genheader.serviceclassname')"
                     name="serviceClassName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -530,7 +530,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.controllernamespace')"
+                    :label="t('entity.genheader.controllernamespace')"
                     name="controllerNamespace"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -547,7 +547,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.controllerclassname')"
+                    :label="t('entity.genheader.controllerclassname')"
                     name="controllerClassName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -563,7 +563,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.isrepository')"
+                    :label="t('entity.genheader.isrepository')"
                     name="isRepository"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -584,7 +584,7 @@
               >
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.repositoryinterfacenamespace')"
+                    :label="t('entity.genheader.repositoryinterfacenamespace')"
                     name="repositoryInterfaceNamespace"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -604,7 +604,7 @@
               >
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.irepositoryclassname')"
+                    :label="t('entity.genheader.irepositoryclassname')"
                     name="iRepositoryClassName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -624,7 +624,7 @@
               >
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.repositorynamespace')"
+                    :label="t('entity.genheader.repositorynamespace')"
                     name="repositoryNamespace"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -644,7 +644,7 @@
               >
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.repositoryclassname')"
+                    :label="t('entity.genheader.repositoryclassname')"
                     name="repositoryClassName"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -668,7 +668,7 @@
                 <a-col :span="24">
                   <!-- 生成功能：仅收集 a-checkbox-group；全选与分隔线放入 a-form-item-rest 避免 Form.Item 收集多个控件 -->
                   <a-form-item
-                    :label="t('entity.gentable.genfunction')"
+                    :label="t('entity.genheader.genfunction')"
                     name="genFunction"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -695,7 +695,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.genmethod')"
+                    :label="t('entity.genheader.genmethod')"
                     name="genMethod"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -718,7 +718,7 @@
               >
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.genpath')"
+                    :label="t('entity.genheader.genpath')"
                     name="genPath"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -756,7 +756,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.isgenmenu')"
+                    :label="t('entity.genheader.isgenmenu')"
                     name="isGenMenu"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -778,7 +778,7 @@
               >
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.parentmenuid')"
+                    :label="t('entity.genheader.parentmenuid')"
                     name="parentMenuId"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -788,7 +788,7 @@
                       :value="formState.parentMenuId || undefined"
                       api-url="TaktMenus/tree-options"
                       :lazy="true"
-                      :placeholder="gentableSelectPh('parentmenuid')"
+                      :placeholder="genheaderSelectPh('parentmenuid')"
                       allow-clear
                       style="width: 100%"
                       :field-names="{ label: 'dictLabel', value: 'dictValue' }"
@@ -800,7 +800,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.isgentranslation')"
+                    :label="t('entity.genheader.isgentranslation')"
                     name="isGenTranslation"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -819,7 +819,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.sortfield')"
+                    :label="t('entity.genheader.sortfield')"
                     name="sortField"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -827,7 +827,7 @@
                   >
                     <a-select
                       :value="formState.sortField ?? undefined"
-                      :placeholder="gentableSelectPh('sortfield')"
+                      :placeholder="genheaderSelectPh('sortfield')"
                       allow-clear
                       style="width: 100%"
                       :options="columnSelectOptions"
@@ -839,7 +839,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.sorttype')"
+                    :label="t('entity.genheader.sorttype')"
                     name="sortType"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -848,7 +848,7 @@
                     <TaktSelect
                       :model-value="formState.sortType ?? ''"
                       dict-type="sys_sort_type"
-                      :placeholder="gentableSelectPh('sorttype')"
+                      :placeholder="genheaderSelectPh('sorttype')"
                       style="width: 100%"
                       @update:model-value="(v: unknown) => { formState.sortType = parseSelectToOptionalString(v) }"
                     />
@@ -864,7 +864,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.frontui')"
+                    :label="t('entity.genheader.frontui')"
                     name="frontUi"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -882,7 +882,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.frontformlayout')"
+                    :label="t('entity.genheader.frontformlayout')"
                     name="frontFormLayout"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -901,7 +901,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.frontbtnstyle')"
+                    :label="t('entity.genheader.frontbtnstyle')"
                     name="frontBtnStyle"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -919,7 +919,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.isusetabs')"
+                    :label="t('entity.genheader.isusetabs')"
                     name="isUseTabs"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -942,7 +942,7 @@
               >
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.tabsfieldcount')"
+                    :label="t('entity.genheader.tabsfieldcount')"
                     name="tabsFieldCount"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -960,7 +960,7 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.genauthor')"
+                    :label="t('entity.genheader.genauthor')"
                     name="genAuthor"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
@@ -977,14 +977,14 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.gentable.othergenoptions')"
+                    :label="t('entity.genheader.othergenoptions')"
                     name="otherGenOptions"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
                   >
                     <a-textarea
                       :value="formState.otherGenOptions ?? ''"
-                      :placeholder="t('common.page.form.placeholder.optional', { field: gentableLabel('othergenoptions') })"
+                      :placeholder="t('common.page.form.placeholder.optional', { field: genheaderLabel('othergenoptions') })"
                       :rows="4"
                       allow-clear
                       @update:value="(v: string) => { formState.otherGenOptions = v === '' ? undefined : v }"
@@ -1066,7 +1066,7 @@
             :loading="columnLoading"
             :row-key="getColumnRowKey"
             :row-selection="columnRowSelection"
-            :custom-row="(r: GenTableColumnRow, i?: number) => columnTableCustomRow(r, i ?? 0)"
+            :custom-row="(r: GenLineRow, i?: number) => columnTableCustomRow(r, i ?? 0)"
             :pagination="false"
             :scroll="columnTableScroll"
             :virtual="columnTableVirtual"
@@ -1080,7 +1080,7 @@
                 <span
                   class="column-drag-handle"
                   draggable="true"
-                  @dragstart="(e: DragEvent) => onColumnDragStart(e, record as GenTableColumnRow)"
+                  @dragstart="(e: DragEvent) => onColumnDragStart(e, record as GenLineRow)"
                   @dragover="onColumnDragOver"
                 >
                   <HolderOutlined />
@@ -1109,12 +1109,12 @@
                 <TaktSelect
                   :model-value="record.databaseDataType ?? ''"
                   dict-type="sys_db_data_type"
-                  :placeholder="gentableColumnSelectPh('databasedatatype')"
+                  :placeholder="genheaderColumnSelectPh('databasedatatype')"
                   allow-clear
                   class="column-cell-select"
                   style="width: 100%"
                   @update:model-value="(v: unknown) => { record.databaseDataType = parseSelectToOptionalString(v) }"
-                  @change="(v: string | number | (string | number)[] | undefined) => onColumnDbTypeChange(record as GenTableColumnRow, v != null ? String(v) : '')"
+                  @change="(v: string | number | (string | number)[] | undefined) => onColumnDbTypeChange(record as GenLineRow, v != null ? String(v) : '')"
                 />
               </template>
               <!-- C#类型：与 DB类型级联，仅显示当前 DB类型对应的 C#类型选项；切换时按类型清空长度/精度 -->
@@ -1122,12 +1122,12 @@
                 <a-select
                   :value="record.csharpDataType ?? undefined"
                   :options="getCsharpTypeOptionsForRow(record.databaseDataType)"
-                  :placeholder="gentableColumnSelectPh('csharpdatatype')"
+                  :placeholder="genheaderColumnSelectPh('csharpdatatype')"
                   allow-clear
                   class="column-cell-select"
                   style="width: 100%"
                   @update:value="(v: unknown) => { record.csharpDataType = parseSelectToOptionalString(v) }"
-                  @change="(value) => onColumnCsharpTypeChange(record as GenTableColumnRow, value != null ? String(value) : '')"
+                  @change="(value) => onColumnCsharpTypeChange(record as GenLineRow, value != null ? String(value) : '')"
                 />
               </template>
               <!-- C#列名：行内输入 -->
@@ -1179,7 +1179,7 @@
                     const key = String(column.key)
                     const isOn = checked === true || checked === 1 || checked === '1'
                     record[key] = isOn ? 1 : 0
-                    if (key === 'isQuery') onColumnIsQueryChange(record as GenTableColumnRow, isOn)
+                    if (key === 'isQuery') onColumnIsQueryChange(record as GenLineRow, isOn)
                   }"
                 />
               </template>
@@ -1189,7 +1189,7 @@
                   v-if="record.isQuery === 1"
                   :model-value="record.queryType ?? undefined"
                   dict-type="code_generator_query_type"
-                  :placeholder="gentableColumnSelectPh('querytype')"
+                  :placeholder="genheaderColumnSelectPh('querytype')"
                   allow-clear
                   class="column-cell-select"
                   style="width: 100%"
@@ -1205,12 +1205,12 @@
                 <TaktSelect
                   :model-value="record.htmlType ?? undefined"
                   dict-type="code_generator_display_type"
-                  :placeholder="gentableColumnSelectPh('htmltype')"
+                  :placeholder="genheaderColumnSelectPh('htmltype')"
                   allow-clear
                   class="column-cell-select"
                   style="width: 100%"
                   @update:model-value="(v: unknown) => { record.htmlType = parseSelectToOptionalString(v) }"
-                  @change="(v: string | number | (string | number)[] | undefined) => onColumnHtmlTypeChange(record as GenTableColumnRow, v)"
+                  @change="(v: string | number | (string | number)[] | undefined) => onColumnHtmlTypeChange(record as GenLineRow, v)"
                 />
               </template>
               <!-- 字典：仅当显示类型为下拉框/复选框/单选框时显示，用于绑定字典类型选项 -->
@@ -1220,7 +1220,7 @@
                   :model-value="record.dictType ?? undefined"
                   :options="dictTypeOptions"
                   :field-names="{ label: 'dictLabel', value: 'extLabel' }"
-                  :placeholder="gentableColumnSelectPh('dicttype')"
+                  :placeholder="genheaderColumnSelectPh('dicttype')"
                   allow-clear
                   class="column-cell-select"
                   style="width: 100%"
@@ -1246,7 +1246,7 @@
                 <a-button
                   type="link"
                   danger
-                  @click="removeColumnRow(record as GenTableColumnRow)"
+                  @click="removeColumnRow(record as GenLineRow)"
                 >
                   {{ t('common.page.button.delete') }}
                 </a-button>
@@ -1254,7 +1254,7 @@
             </template>
             <template #emptyText>
               <a-empty
-                v-if="!formData?.genTableId"
+                v-if="!formData?.genHeaderId"
                 :description="tf('column.emptysavefirst')"
               />
               <a-empty
@@ -1303,19 +1303,19 @@
 
 <script setup lang="ts">
 /**
- * 代码生成表配置表单：维护 GenTable 主表字段与 GenTableColumn 行列表。
- * 新建可从库选表（tenantCode + tableName）；编辑按 genTableId 拉列；提交由父级 createGenTable / updateGenTable。
+ * 代码生成表配置表单：维护 GenHeader 主表字段与 GenLine 行列表。
+ * 新建可从库选表（tenantCode + tableName）；编辑按 genHeaderId 拉列；提交由父级 createGenHeader / updateGenHeader。
  */
 import { useI18n } from 'vue-i18n'
 import { Modal } from 'ant-design-vue'
 import type { FormInstance } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { RiDeleteRow, RiInsertRowBottom, RiRefreshLine } from '@remixicon/vue'
-import type { GenTable } from '@/types/code/generator/genTable.types'
-import type { GenTableColumn } from '@/types/code/generator/genTableColumn.types'
-import { getGenTableColumnList } from '@/api/code/generator/genTableColumn.api'
+import type { GenHeader } from '@/types/code/generator/genHeader.types'
+import type { GenLine } from '@/types/code/generator/genLine.types'
+import { getGenLineList } from '@/api/code/generator/genLine.api'
 import type { DatabaseInfo, DatabaseTableInfo } from '@/types/code/database/databaseInfo.types'
-import { getDictTypeOptions } from '@/api/foundation/dictType.api'
+import { getDictHeaderOptions as getDictTypeOptions } from '@/api/foundation/dictHeader.api'
 import type {
   TaktDictSelectFieldNames,
   TaktDictSelectOption,
@@ -1326,7 +1326,7 @@ import { getMenuTree } from '@/api/identity/menu.api'
 import type { MenuTree } from '@/types/identity/menu.types'
 import { taktIsLeafFlag } from '@/composables/useLazyTree'
 import { HolderOutlined } from '@ant-design/icons-vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 import {
   resolveTableScrollConfig,
@@ -1342,9 +1342,9 @@ import {
 /** 表单可选字符串字段 */
 type OptionalText = string | undefined
 
-/** 表配置表单状态（与 GenTable DTO 对齐，含 UI 辅助字段 tenantCode） */
+/** 表配置表单状态（与 GenHeader DTO 对齐，含 UI 辅助字段 tenantCode） */
 interface GenFormState {
-  genTableId: string | undefined
+  genHeaderId: string | undefined
   tenantCode: string | undefined
   dataSource: string | undefined
   tableName: string | undefined
@@ -1355,7 +1355,7 @@ interface GenFormState {
   treeParentCode: string | undefined
   treeName: string | undefined
   inDatabase: number | undefined
-  genTemplateCategory: string | undefined
+  genTemplateType: string | undefined
   namePrefix: string | undefined
   entityNamespace: string | undefined
   entityClassName: string | undefined
@@ -1391,13 +1391,13 @@ interface GenFormState {
   tabsFieldCount: number | undefined
   genAuthor: string | undefined
   otherGenOptions: string | undefined
-  columns: GenTableColumnRow[] | undefined
+  columns: GenLineRow[] | undefined
 }
 
-/** 字段配置表格行（columnId/orderNum 为 UI 别名，提交时映射后端 genTableColumnId/lineNumber） */
-interface GenTableColumnRow extends Record<string, unknown> {
+/** 字段配置表格行（columnId/orderNum 为 UI 别名，提交时映射后端 genLineId/lineNumber） */
+interface GenLineRow extends Record<string, unknown> {
   columnId: number | string | undefined
-  genTableId?: number | string | undefined
+  genHeaderId?: number | string | undefined
   tableId?: number | string | undefined
   databaseColumnName: OptionalText
   columnComment: OptionalText
@@ -1426,7 +1426,7 @@ interface GenTableColumnRow extends Record<string, unknown> {
 const props = withDefaults(
   defineProps<{
     /** 编辑时传入表配置；null 为新增 */
-    formData?: Partial<GenTable> | null
+    formData?: Partial<GenHeader> | null
     /** 租户业务库下拉（TaktDatabaseInfos） */
     databaseInfoList?: DatabaseInfo[]
     /** 当前租户下可选物理表 */
@@ -1450,62 +1450,62 @@ const { t } = useI18n()
 const FORM = 'code.generator.page.form'
 
 /**
- * entity.gentable 字段标签（与 TaktGenTableI18nSeedData 键一致）
+ * entity.genheader 字段标签（与 TaktGenHeaderI18nSeedData 键一致）
  * @param entityField 末段键名（小写）
  * @returns {string} 翻译结果
  */
-function gentableLabel(entityField: string) {
-  return t(`entity.gentable.${entityField}`)
+function genheaderLabel(entityField: string) {
+  return t(`entity.genheader.${entityField}`)
 }
 
 /**
- * 下拉/树选占位（common.page.form.placeholder.select + entity.gentable.*）
+ * 下拉/树选占位（common.page.form.placeholder.select + entity.genheader.*）
  * @param entityField 末段键名（小写）
  * @returns {string} 占位文案
  */
-function gentableSelectPh(entityField: string) {
-  return t('common.page.form.placeholder.select', { field: gentableLabel(entityField) })
+function genheaderSelectPh(entityField: string) {
+  return t('common.page.form.placeholder.select', { field: genheaderLabel(entityField) })
 }
 
 /**
- * 文本输入占位（common.page.form.placeholder.input + entity.gentable.*）
+ * 文本输入占位（common.page.form.placeholder.input + entity.genheader.*）
  * @param entityField 末段键名（小写）
  * @returns {string} 占位文案
  */
-function gentableInputPh(entityField: string) {
-  return t('common.page.form.placeholder.input', { field: gentableLabel(entityField) })
+function genheaderInputPh(entityField: string) {
+  return t('common.page.form.placeholder.input', { field: genheaderLabel(entityField) })
 }
 
 /**
- * entity.gentablecolumn 字段标签（TaktGenTableColumnI18nSeedData，末段与 C# 属性名小写一致）
+ * entity.genline 字段标签（TaktGenLineI18nSeedData，末段与 C# 属性名小写一致）
  * @param entityField 末段键名（如 csharpdatatype、csharpcolumnname）
  * @returns {string} 列标题/标签文案
  */
-function gentableColumnLabel(entityField: string) {
-  return t(`entity.gentablecolumn.${entityField}`)
+function genheaderColumnLabel(entityField: string) {
+  return t(`entity.genline.${entityField}`)
 }
 
 /**
- * entity.gentablecolumn 字段下拉占位（TaktGenTableColumnI18nSeedData + common.page.form.placeholder.select）
+ * entity.genline 字段下拉占位（TaktGenLineI18nSeedData + common.page.form.placeholder.select）
  * @param entityField 末段键名（小写，与种子一致）
  * @returns {string} 占位文案
  */
-function gentableColumnSelectPh(entityField: string) {
+function genheaderColumnSelectPh(entityField: string) {
   return t('common.page.form.placeholder.select', {
-    field: gentableColumnLabel(entityField),
+    field: genheaderColumnLabel(entityField),
   })
 }
 
 /**
- * 必填校验规则（标签 entity.gentable.*，提示 common.page.form.placeholder.*）
- * @param entityField entity.gentable 末段键名（小写，与种子一致）
+ * 必填校验规则（标签 entity.genheader.*，提示 common.page.form.placeholder.*）
+ * @param entityField entity.genheader 末段键名（小写，与种子一致）
  * @param kind select 下拉/树选；input 文本输入
  * @returns Ant Design Form 规则项
  */
 function rq(entityField: string, kind: 'select' | 'input' = 'input') {
   const messageKey =
     kind === 'select' ? 'common.page.form.placeholder.select' : 'common.page.form.placeholder.required'
-  return [{ required: true, message: t(messageKey, { field: gentableLabel(entityField) }) }]
+  return [{ required: true, message: t(messageKey, { field: genheaderLabel(entityField) }) }]
 }
 
 /**
@@ -1531,26 +1531,26 @@ const formRef = ref<FormInstance>()
 /** 主表表单状态 */
 const formState = ref<GenFormState>(defaultFormState())
 /** 字段配置行列表 */
-const columnList = ref<GenTableColumnRow[]>([])
+const columnList = ref<GenLineRow[]>([])
 /** 字段列表初始快照（重置所有时恢复） */
-const columnListBaseline = ref<GenTableColumnRow[]>([])
+const columnListBaseline = ref<GenLineRow[]>([])
 /** 字段配置表选中行 key（columnId 字符串） */
 const selecmedColumnRowKeys = ref<string[]>([])
 
 /**
  * 深拷贝字段行列表
  * @param rows 源列表
- * @returns {GenTableColumnRow[]} 拷贝结果
+ * @returns {GenLineRow[]} 拷贝结果
  */
-function cloneColumnRows(rows: GenTableColumnRow[]): GenTableColumnRow[] {
-  return JSON.parse(JSON.stringify(rows)) as GenTableColumnRow[]
+function cloneColumnRows(rows: GenLineRow[]): GenLineRow[] {
+  return JSON.parse(JSON.stringify(rows)) as GenLineRow[]
 }
 
 /**
  * 同步字段列表初始快照
  * @param rows 当前列表
  */
-function syncColumnListBaseline(rows: GenTableColumnRow[]): void {
+function syncColumnListBaseline(rows: GenLineRow[]): void {
   columnListBaseline.value = cloneColumnRows(normalizeColumnOrderNum(rows))
 }
 
@@ -1559,7 +1559,7 @@ function syncColumnListBaseline(rows: GenTableColumnRow[]): void {
  * @param record 字段行
  * @returns {string} columnId 字符串
  */
-function getColumnRowKey(record: GenTableColumnRow): string {
+function getColumnRowKey(record: GenLineRow): string {
   return String(record.columnId ?? '')
 }
 
@@ -1575,7 +1575,7 @@ let clientTempColumnSeq = 0
 /** 字段列表加载中 */
 const columnLoading = ref(false)
 /** 字典数据 Pinia（code_generator_function、sys_yes_no 等） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 当前用户 Pinia（默认 genAuthor） */
 const userStore = useUserStore()
 /** 字典下拉 label/value 字段映射 */
@@ -1589,9 +1589,9 @@ const DICT_SELECT_FIELD_NAMES: TaktDictSelectFieldNames = {
  * @returns {TaktDictSelectOption[]} 下拉选项
  */
 function getDictSelectOptions(dictTypeCode: string): TaktDictSelectOption[] {
-  return dictDataStore.getDictOptionsForSelect(dictTypeCode, DICT_SELECT_FIELD_NAMES)
+  return dictLineStore.getDictOptionsForSelect(dictTypeCode, DICT_SELECT_FIELD_NAMES)
 }
-/** 字典类型选项（来自 /api/TaktDictTypes/options，供字段配置「字典」列选择要绑定的字典类型编码） */
+/** 字典类型选项（来自 /api/TaktDictHeaders/options，供字段配置「字典」列选择要绑定的字典类型编码） */
 const dictTypeOptions = ref<TaktSelectOption[]>([])
 /** 模块名称选项（来自菜单树 Path 映射），用于模块名选择 */
 const moduleOptionsTree = ref<TaktTreeSelectOption[]>([])
@@ -1599,12 +1599,12 @@ const moduleOptionsTree = ref<TaktTreeSelectOption[]>([])
 const moduleOptionsLoading = ref(false)
 
 /**
- * 读取主表 id（优先 genTableId，兼容历史 id）
+ * 读取主表 id（优先 genHeaderId，兼容历史 id）
  * @param row 表配置或表单状态
  * @returns {string | undefined} 主表 id 字符串
  */
-function readGenTablePrimaryId(row: Partial<GenTable> | GenFormState): string | undefined {
-  const genId = 'genTableId' in row ? row.genTableId : undefined
+function readGenHeaderPrimaryId(row: Partial<GenHeader> | GenFormState): string | undefined {
+  const genId = 'genHeaderId' in row ? row.genHeaderId : undefined
   if (genId != null && String(genId).trim() !== '') return String(genId)
   const legacy = 'id' in row ? (row as { id?: unknown }).id : undefined
   if (typeof legacy === 'string' || typeof legacy === 'number') return String(legacy)
@@ -1712,8 +1712,8 @@ const currentProjectPathDisplay = computed(() =>
   formState.value.genMethod === 2 ? tf('placeholder.currentprojectidle') : (formState.value.genPath || ''),
 )
 
-/** 是否编辑模式（有 genTableId） */
-const isEditMode = computed(() => !!formState.value.genTableId)
+/** 是否编辑模式（有 genHeaderId） */
+const isEditMode = computed(() => !!formState.value.genHeaderId)
 
 /** 数据源下拉选项 */
 const databaseConfigOptions = computed(() =>
@@ -1842,8 +1842,8 @@ onMounted(async () => {
   recalcColumnTableScrollY()
   window.addEventListener('resize', recalcColumnTableScrollY)
   document.addEventListener('fullscreenchange', recalcColumnTableScrollY)
-  await dictDataStore.loadAllDictDataAsync()
-  if (!formState.value.genTableId) {
+  await dictLineStore.loadAllDictLineAsync()
+  if (!formState.value.genHeaderId) {
     const genOpts = getDictSelectOptions('code_generator_function')
     const btnOpts = getDictSelectOptions('code_generator_button_category')
     if (genOpts.length > 0) formState.value.genFunction = genOpts.map((o: TaktDictSelectOption) => String(o.value)).join(',')
@@ -2076,7 +2076,7 @@ function needDecimalDigitsForCsharpType(csharpType: string | number | undefined)
  * @param record 字段行
  * @param csharpType C# 类型
  */
-function applyLengthDecimalDefaults(record: GenTableColumnRow, csharpType: string) {
+function applyLengthDecimalDefaults(record: GenLineRow, csharpType: string) {
   const t = csharpType.trim()
   if (t === 'string') {
     record.length = DEFAULT_LENGTH_STRING
@@ -2095,7 +2095,7 @@ function applyLengthDecimalDefaults(record: GenTableColumnRow, csharpType: strin
  * @param record 字段行
  * @param csharpType 新 C# 类型
  */
-function onColumnCsharpTypeChange(record: GenTableColumnRow, csharpType: string) {
+function onColumnCsharpTypeChange(record: GenLineRow, csharpType: string) {
   if (!record || typeof record !== 'object') return
   const r = record
   applyLengthDecimalDefaults(r, csharpType)
@@ -2106,7 +2106,7 @@ function onColumnCsharpTypeChange(record: GenTableColumnRow, csharpType: string)
  * @param record 字段行
  * @param dbType 新数据库类型
  */
-function onColumnDbTypeChange(record: GenTableColumnRow, dbType: string) {
+function onColumnDbTypeChange(record: GenLineRow, dbType: string) {
   const mapped = dbType ? DB_TYPE_TO_CSHARP[dbType] : undefined
   if (mapped === undefined || !record || typeof record !== 'object') return
   const r = record
@@ -2132,7 +2132,7 @@ function needDictTypeForHtmlType(htmlType: string | number | undefined): boolean
  * @param record 字段行
  * @param value 新 htmlType
  */
-function onColumnHtmlTypeChange(record: GenTableColumnRow, value: string | number | (string | number)[] | undefined) {
+function onColumnHtmlTypeChange(record: GenLineRow, value: string | number | (string | number)[] | undefined) {
   const v = Array.isArray(value) ? value[0] : value
   if (!record || typeof record !== 'object') return
   if (!needDictTypeForHtmlType(v)) record.dictType = undefined
@@ -2143,7 +2143,7 @@ function onColumnHtmlTypeChange(record: GenTableColumnRow, value: string | numbe
  * @param record 字段行
  * @param isOn 是否启用查询
  */
-function onColumnIsQueryChange(record: GenTableColumnRow, isOn?: boolean) {
+function onColumnIsQueryChange(record: GenLineRow, isOn?: boolean) {
   if (!record || typeof record !== 'object') return
   const enabled = isOn ?? record.isQuery === 1
   if (!enabled) {
@@ -2209,27 +2209,27 @@ const namePrefixPascalRules = computed(() => [
   }
 ])
 
-/** 根据 genTemplateCategory 决定：主子表时 subTableName、subTableFkName 必填 */
+/** 根据 genTemplateType 决定：主子表时 subTableName、subTableFkName 必填 */
 /** 主子表：父表名必填规则 */
 const subTableNameRules = computed(() =>
-  formState.value.genTemplateCategory === 'sub' ? rq('subtablename', 'select') : []
+  formState.value.genTemplateType === 'sub' ? rq('subtablename', 'select') : []
 )
 /** 主子表：外键列必填规则 */
 const subTableFkNameRules = computed(() =>
-  formState.value.genTemplateCategory === 'sub' ? rq('subtablefkname', 'select') : []
+  formState.value.genTemplateType === 'sub' ? rq('subtablefkname', 'select') : []
 )
-/** 根据 genTemplateCategory 决定：树表时 treeCode、treeName、treeParentCode 必填 */
+/** 根据 genTemplateType 决定：树表时 treeCode、treeName、treeParentCode 必填 */
 /** 树表：树编码列必填 */
 const treeCodeRules = computed(() =>
-  formState.value.genTemplateCategory === 'tree' ? rq('treecode', 'select') : []
+  formState.value.genTemplateType === 'tree' ? rq('treecode', 'select') : []
 )
 /** 树表：树名称列必填 */
 const treeNameRules = computed(() =>
-  formState.value.genTemplateCategory === 'tree' ? rq('treename', 'select') : []
+  formState.value.genTemplateType === 'tree' ? rq('treename', 'select') : []
 )
 /** 树表：树父编码列必填 */
 const treeParentCodeRules = computed(() =>
-  formState.value.genTemplateCategory === 'tree' ? rq('treeparentcode', 'select') : []
+  formState.value.genTemplateType === 'tree' ? rq('treeparentcode', 'select') : []
 )
 /** 生成方式：选中「自定义路径」(1) 时生成路径必填，zip(0)、当前项目(2) 时可空 */
 const genPathRules = computed(() =>
@@ -2262,16 +2262,16 @@ const tabsFieldCountRules = computed(() =>
 
 /** 新增空白字段行 */
 function addColumnRow() {
-  const tidRaw = formState.value.genTableId
+  const tidRaw = formState.value.genHeaderId
   const tableIdNum =
     tidRaw != null && String(tidRaw).trim() !== '' && !Number.isNaN(Number(tidRaw)) ? Number(tidRaw) : undefined
   const nextNum = columnList.value.length + 1
   const defaultDbName = `column_${nextNum}`
   const defaultCsharpName = `Column${nextNum}`
   clientTempColumnSeq += 1
-  const newRow: GenTableColumnRow = {
+  const newRow: GenLineRow = {
     columnId: -clientTempColumnSeq,
-    genTableId: tidRaw != null ? String(tidRaw) : undefined,
+    genHeaderId: tidRaw != null ? String(tidRaw) : undefined,
     tableId: tableIdNum,
     databaseColumnName: defaultDbName,
     columnComment: defaultCsharpName,
@@ -2304,7 +2304,7 @@ function addColumnRow() {
  * 删除字段行
  * @param record 表格行
  */
-function removeColumnRow(record: GenTableColumnRow) {
+function removeColumnRow(record: GenLineRow) {
   const id = (record).columnId
   if (id == null) return
   const idStr = String(id)
@@ -2322,7 +2322,7 @@ function handleDeleteSelecmedColumnRows(): void {
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.count', {
       count: selecmedColumnRowKeys.value.length,
-      entity: t('entity.gentablecolumn._self'),
+      entity: t('entity.genline._self'),
     }),
     okText: t('common.page.button.confirm'),
     cancelText: t('common.page.button.cancel'),
@@ -2345,7 +2345,7 @@ function handleResetAllColumnRows(): void {
     okText: t('common.page.button.confirm'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const tableId = formState.value.genTableId
+      const tableId = formState.value.genHeaderId
       selecmedColumnRowKeys.value = []
       if (tableId != null && String(tableId).trim() !== '') {
         await loadColumns(String(tableId))
@@ -2359,9 +2359,9 @@ function handleResetAllColumnRows(): void {
 /**
  * 按当前 orderNum 排序后重排行号为 10、20、30…（步长 10，与后端 TaktSequenceDefaults 一致）
  * @param list 字段行列表
- * @returns {GenTableColumnRow[]} 排序后的新数组
+ * @returns {GenLineRow[]} 排序后的新数组
  */
-function normalizeColumnOrderNum(list: GenTableColumnRow[]) {
+function normalizeColumnOrderNum(list: GenLineRow[]) {
   const sorted = [...list].sort((a, b) => Number(a.orderNum ?? 0) - Number(b.orderNum ?? 0))
   const lineNumbers = generateLineNumberSequence(sorted.length, 0)
   sorted.forEach((row, i) => {
@@ -2378,7 +2378,7 @@ const columnDragRowIndex = ref<number | null>(null)
  * @param record 表格行
  * @returns {number} 索引，未找到为 -1
  */
-function getColumnRowIndex(record: GenTableColumnRow): number {
+function getColumnRowIndex(record: GenLineRow): number {
   return columnList.value.findIndex(r => r.columnId === record.columnId)
 }
 
@@ -2387,7 +2387,7 @@ function getColumnRowIndex(record: GenTableColumnRow): number {
  * @param e 拖拽事件
  * @param record 被拖行
  */
-function onColumnDragStart(e: DragEvent, record: GenTableColumnRow) {
+function onColumnDragStart(e: DragEvent, record: GenLineRow) {
   const index = getColumnRowIndex(record)
   if (index < 0) return
   columnDragRowIndex.value = index
@@ -2411,7 +2411,7 @@ function onColumnDragOver(e: DragEvent) {
  * @param e 放置事件
  * @param dropRecord 目标行
  */
-function onColumnDrop(e: DragEvent, dropRecord: GenTableColumnRow) {
+function onColumnDrop(e: DragEvent, dropRecord: GenLineRow) {
   e.preventDefault()
   const dragIndex = columnDragRowIndex.value
   columnDragRowIndex.value = null
@@ -2431,7 +2431,7 @@ function onColumnDrop(e: DragEvent, dropRecord: GenTableColumnRow) {
  * @param index 行索引
  * @returns 行 customRow 配置
  */
-function columnTableCustomRow(record: GenTableColumnRow, index: number) {
+function columnTableCustomRow(record: GenLineRow, index: number) {
   return {
     class: columnDragRowIndex.value === index ? 'column-row-dragging' : '',
     onDragover: onColumnDragOver,
@@ -2577,33 +2577,33 @@ const columnTableColumns = computed<TableColumnsType>(() => {
   }
   return [
     withPresentation({ title: t(`${FORM}.column.dragsort`), key: 'dragSort', width: 36, align: 'center', class: 'column-drag-cell' }),
-    withPresentation({ title: gentableColumnLabel('linenumber'), dataIndex: 'orderNum', key: 'orderNum', width: 72 }),
+    withPresentation({ title: genheaderColumnLabel('linenumber'), dataIndex: 'orderNum', key: 'orderNum', width: 72 }),
     withPresentation({
-      title: gentableColumnLabel('databasecolumnname'),
+      title: genheaderColumnLabel('databasecolumnname'),
       dataIndex: 'databaseColumnName',
       key: 'databaseColumnName',
       width: 130,
       ellipsis: true,
     }),
-    withPresentation({ title: gentableColumnLabel('columncomment'), dataIndex: 'columnComment', key: 'columnComment', width: 100 }),
-    withPresentation({ title: gentableColumnLabel('databasedatatype'), dataIndex: 'databaseDataType', key: 'databaseDataType', width: 88 }),
-    withPresentation({ title: gentableColumnLabel('csharpdatatype'), dataIndex: 'csharpDataType', key: 'csharpDataType', width: 88 }),
-    withPresentation({ title: gentableColumnLabel('csharpcolumnname'), dataIndex: 'csharpColumnName', key: 'csharpColumnName', width: 110 }),
-    withPresentation({ title: gentableColumnLabel('length'), dataIndex: 'length', key: 'length', width: 64 }),
-    withPresentation({ title: gentableColumnLabel('decimaldigits'), dataIndex: 'decimalDigits', key: 'decimalDigits', width: 64 }),
-    withPresentation({ title: gentableColumnLabel('ispk'), dataIndex: 'isPk', key: 'isPk', width: 64 }),
-    withPresentation({ title: gentableColumnLabel('isincrement'), dataIndex: 'isIncrement', key: 'isIncrement', width: 64 }),
-    withPresentation({ title: gentableColumnLabel('isrequired'), dataIndex: 'isRequired', key: 'isRequired', width: 64 }),
-    withPresentation({ title: gentableColumnLabel('isquery'), dataIndex: 'isQuery', key: 'isQuery', width: 64 }),
-    withPresentation({ title: gentableColumnLabel('iscreate'), dataIndex: 'isCreate', key: 'isCreate', width: 64 }),
-    withPresentation({ title: gentableColumnLabel('isupdate'), dataIndex: 'isUpdate', key: 'isUpdate', width: 64 }),
-    withPresentation({ title: gentableColumnLabel('isunique'), dataIndex: 'isUnique', key: 'isUnique', width: 64 }),
-    withPresentation({ title: gentableColumnLabel('islist'), dataIndex: 'isList', key: 'isList', width: 64 }),
-    withPresentation({ title: gentableColumnLabel('isexport'), dataIndex: 'isExport', key: 'isExport', width: 64 }),
-    withPresentation({ title: gentableColumnLabel('issort'), dataIndex: 'isSort', key: 'isSort', width: 64 }),
-    withPresentation({ title: gentableColumnLabel('querytype'), dataIndex: 'queryType', key: 'queryType', width: 88 }),
-    withPresentation({ title: gentableColumnLabel('htmltype'), dataIndex: 'htmlType', key: 'htmlType', width: 88 }),
-    withPresentation({ title: gentableColumnLabel('dicttype'), dataIndex: 'dictType', key: 'dictType', width: 95 }),
+    withPresentation({ title: genheaderColumnLabel('columncomment'), dataIndex: 'columnComment', key: 'columnComment', width: 100 }),
+    withPresentation({ title: genheaderColumnLabel('databasedatatype'), dataIndex: 'databaseDataType', key: 'databaseDataType', width: 88 }),
+    withPresentation({ title: genheaderColumnLabel('csharpdatatype'), dataIndex: 'csharpDataType', key: 'csharpDataType', width: 88 }),
+    withPresentation({ title: genheaderColumnLabel('csharpcolumnname'), dataIndex: 'csharpColumnName', key: 'csharpColumnName', width: 110 }),
+    withPresentation({ title: genheaderColumnLabel('length'), dataIndex: 'length', key: 'length', width: 64 }),
+    withPresentation({ title: genheaderColumnLabel('decimaldigits'), dataIndex: 'decimalDigits', key: 'decimalDigits', width: 64 }),
+    withPresentation({ title: genheaderColumnLabel('ispk'), dataIndex: 'isPk', key: 'isPk', width: 64 }),
+    withPresentation({ title: genheaderColumnLabel('isincrement'), dataIndex: 'isIncrement', key: 'isIncrement', width: 64 }),
+    withPresentation({ title: genheaderColumnLabel('isrequired'), dataIndex: 'isRequired', key: 'isRequired', width: 64 }),
+    withPresentation({ title: genheaderColumnLabel('isquery'), dataIndex: 'isQuery', key: 'isQuery', width: 64 }),
+    withPresentation({ title: genheaderColumnLabel('iscreate'), dataIndex: 'isCreate', key: 'isCreate', width: 64 }),
+    withPresentation({ title: genheaderColumnLabel('isupdate'), dataIndex: 'isUpdate', key: 'isUpdate', width: 64 }),
+    withPresentation({ title: genheaderColumnLabel('isunique'), dataIndex: 'isUnique', key: 'isUnique', width: 64 }),
+    withPresentation({ title: genheaderColumnLabel('islist'), dataIndex: 'isList', key: 'isList', width: 64 }),
+    withPresentation({ title: genheaderColumnLabel('isexport'), dataIndex: 'isExport', key: 'isExport', width: 64 }),
+    withPresentation({ title: genheaderColumnLabel('issort'), dataIndex: 'isSort', key: 'isSort', width: 64 }),
+    withPresentation({ title: genheaderColumnLabel('querytype'), dataIndex: 'queryType', key: 'queryType', width: 88 }),
+    withPresentation({ title: genheaderColumnLabel('htmltype'), dataIndex: 'htmlType', key: 'htmlType', width: 88 }),
+    withPresentation({ title: genheaderColumnLabel('dicttype'), dataIndex: 'dictType', key: 'dictType', width: 95 }),
     withPresentation({ title: t('common.action.operation'), key: 'action', width: 72, fixed: 'right' })]
 })
 
@@ -2650,7 +2650,7 @@ const columnTableVirtual = computed(() => columnList.value.length > 100)
  */
 function defaultFormState(): GenFormState {
   return {
-    genTableId: undefined,
+    genHeaderId: undefined,
     tenantCode: undefined,
     dataSource: undefined,
     tableName: undefined,
@@ -2661,7 +2661,7 @@ function defaultFormState(): GenFormState {
     treeParentCode: undefined,
     treeName: undefined,
     inDatabase: 1,
-    genTemplateCategory: 'crud',
+    genTemplateType: 'crud',
     namePrefix: 'Takt',
     entityNamespace: 'Takt.Domain.Entities',
     entityClassName: undefined,
@@ -2704,13 +2704,13 @@ function defaultFormState(): GenFormState {
 /**
  * 将后端列 DTO 映射为表单行（columnId/orderNum 为 UI 字段别名）
  * @param col 后端列配置
- * @returns {GenTableColumnRow} 表单行
+ * @returns {GenLineRow} 表单行
  */
-function mapGenTableColumnToRow(col: GenTableColumn): GenTableColumnRow {
+function mapGenLineToRow(col: GenLine): GenLineRow {
   return {
-    columnId: col.genTableColumnId,
-    genTableId: col.genTableId,
-    tableId: col.genTableId,
+    columnId: col.genLineId,
+    genHeaderId: col.genHeaderId,
+    tableId: col.genHeaderId,
     databaseColumnName: col.databaseColumnName,
     columnComment: col.columnComment,
     databaseDataType: col.databaseDataType,
@@ -2737,18 +2737,18 @@ function mapGenTableColumnToRow(col: GenTableColumn): GenTableColumnRow {
 
 /**
  * 按表 id 分页拉取字段配置
- * @param genTableId 代码生成表 id
+ * @param genHeaderId 代码生成表 id
  * @returns {Promise<void>}
  */
-async function loadColumns(genTableId: string) {
+async function loadColumns(genHeaderId: string) {
   columnLoading.value = true
   try {
-    const result = await getGenTableColumnList({
-      genTableId,
+    const result = await getGenLineList({
+      genHeaderId,
       pageIndex: 1,
       pageSize: 500,
     })
-    const rows = (result?.data ?? []).map(mapGenTableColumnToRow)
+    const rows = (result?.data ?? []).map(mapGenLineToRow)
     columnList.value = normalizeColumnOrderNum(rows)
     syncColumnListBaseline(columnList.value)
     if (!formState.value.sortField?.trim() && columnList.value.length > 0) {
@@ -2762,9 +2762,9 @@ async function loadColumns(genTableId: string) {
   }
 }
 
-/** genTemplateCategory 与 sub/tree 字段相斥：切换模板时清空另一类字段 */
+/** genTemplateType 与 sub/tree 字段相斥：切换模板时清空另一类字段 */
 watch(
-  () => formState.value.genTemplateCategory,
+  () => formState.value.genTemplateType,
   (next, prev) => {
     if (prev === undefined) return
     if (next !== 'sub') {
@@ -2926,7 +2926,7 @@ watch(
 watch(
   () => formState.value.tableName,
   (tableName) => {
-    const tableId = readGenTablePrimaryId(formState.value)
+    const tableId = readGenHeaderPrimaryId(formState.value)
     if (!tableId) {
       formState.value.genBusinessName = tableName ? tableNameToBusinessName(tableName) : undefined
     }
@@ -2985,9 +2985,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val) {
-      const tableId = readGenTablePrimaryId(val)
+      const tableId = readGenHeaderPrimaryId(val)
       formState.value = { ...defaultFormState(), ...(val as Record<string, unknown>) } as GenFormState
-      if (tableId) formState.value.genTableId = String(tableId)
+      if (tableId) formState.value.genHeaderId = String(tableId)
       /** 展开赋值时若显式带上 tabsFieldCount: undefined 会盖掉默认值；与 defaultFormState（10）及「使用 Tabs」展示逻辑一致 */
       if (Number(formState.value.isUseTabs) === 1 && formState.value.tabsFieldCount == null) {
         formState.value.tabsFieldCount = 10
@@ -3005,7 +3005,7 @@ watch(
       applyNamespacesFromPrefixAndModule()
       applyPermsPrefix()
       const infos = props.databaseInfoList ?? []
-      const valTenantCode = parseSelectToOptionalString((val as Partial<GenTable> & { tenantCode?: string }).tenantCode)
+      const valTenantCode = parseSelectToOptionalString((val as Partial<GenHeader> & { tenantCode?: string }).tenantCode)
       if (valTenantCode) {
         emit('config-change', valTenantCode)
       } else if (val.dataSource && infos.length > 0) {
@@ -3021,14 +3021,14 @@ watch(
       }
 
       if (val.columns != null && Array.isArray(val.columns) && val.columns.length > 0) {
-        const mapped = (val.columns as GenTableColumn[]).map(mapGenTableColumnToRow)
+        const mapped = (val.columns as GenLine[]).map(mapGenLineToRow)
         columnList.value = normalizeColumnOrderNum(
           tableId
             ? mapped
             : mapped.map(row => ({
               ...row,
               columnId: undefined,
-              genTableId: undefined,
+              genHeaderId: undefined,
               tableId: undefined,
             }))
         )
@@ -3094,7 +3094,7 @@ async function doValidate() {
  * @param rows 字段配置行
  * @returns {string} 数据库列名 snake_case
  */
-function resolveDefaultSortField(rows: readonly GenTableColumnRow[]): string {
+function resolveDefaultSortField(rows: readonly GenLineRow[]): string {
   const pk = rows.find((r) => Number(r.isPk) === 1)
   const pkName = pk?.databaseColumnName?.trim()
   if (pkName) return pkName
@@ -3113,7 +3113,7 @@ function resolveDefaultSortField(rows: readonly GenTableColumnRow[]): string {
  * @returns {Record<string, unknown>} 提交列 DTO
  */
 function mapColumnRowForSubmit(
-  col: GenTableColumnRow,
+  col: GenLineRow,
   isTableUpdate: boolean,
   tableId?: string,
   tenantCode?: string,
@@ -3122,13 +3122,13 @@ function mapColumnRowForSubmit(
   const id = rawColId != null ? String(rawColId) : ''
   const n = Number(id)
   const hasPersistedColumnId = id !== '' && id !== '0' && Number.isFinite(n) && n > 0
-  const genTableColumnId = isTableUpdate ? (hasPersistedColumnId ? id : '0') : '0'
+  const genLineId = isTableUpdate ? (hasPersistedColumnId ? id : '0') : '0'
   const lineNumber = col.orderNum ?? (col as { lineNumber?: number }).lineNumber ?? 0
-  const genTableId = tableId ?? (col.genTableId != null ? String(col.genTableId) : '0')
+  const genHeaderId = tableId ?? (col.genHeaderId != null ? String(col.genHeaderId) : '0')
   return {
     tenantCode: col.tenantCode != null ? String(col.tenantCode) : tenantCode,
-    genTableId,
-    genTableColumnId,
+    genHeaderId,
+    genLineId,
     lineNumber,
     databaseColumnName: col.databaseColumnName?.trim() ?? '',
     columnComment: col.columnComment ?? '',
@@ -3158,19 +3158,19 @@ function mapColumnRowForSubmit(
 }
 
 /**
- * 汇总提交数据（含 columns 与 genTableColumnId/lineNumber 映射）
+ * 汇总提交数据（含 columns 与 genLineId/lineNumber 映射）
  * @returns {GenFormState} 可提交 DTO
  */
 function getValues(): GenFormState {
   const rows = normalizeColumnOrderNum(columnList.value)
-  const isTableUpdate = !!formState.value.genTableId
-  const tableId = isTableUpdate ? String(formState.value.genTableId) : undefined
+  const isTableUpdate = !!formState.value.genHeaderId
+  const tableId = isTableUpdate ? String(formState.value.genHeaderId) : undefined
   const tenantCode = formState.value.tenantCode?.trim() || undefined
-  const columns = rows.map((col) => mapColumnRowForSubmit(col, isTableUpdate, tableId, tenantCode)) as GenTableColumnRow[]
+  const columns = rows.map((col) => mapColumnRowForSubmit(col, isTableUpdate, tableId, tenantCode)) as GenLineRow[]
   const raw = {
     ...formState.value,
     columns,
-    genTableId: isTableUpdate ? tableId : undefined,
+    genHeaderId: isTableUpdate ? tableId : undefined,
   } as GenFormState
   const gm = Number(raw.genMethod ?? 0)
   raw.genMethod = Number.isFinite(gm) ? gm : 0

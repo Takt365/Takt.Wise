@@ -31,7 +31,7 @@ namespace Takt.Application.Services.Routine.MeetingCenter;
 public class TaktMeetingNotificationService : TaktServiceBase, ITaktMeetingNotificationService
 {
     private readonly ITaktCompanyRepository<TaktMeetingNotification> _meetingNotificationRepository;
-    private readonly ITaktApprovalRepository<TaktMeeting> _meetingRepository;
+    private readonly ITaktApprovalRepository<TaktMeetingHeader> _meetingRepository;
     private readonly ITaktCompanyRepository<TaktMeetingAttendee> _meetingAttendeeRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -46,7 +46,7 @@ public class TaktMeetingNotificationService : TaktServiceBase, ITaktMeetingNotif
     /// <param name="localizationService">本地化服务</param>
     public TaktMeetingNotificationService(
         ITaktCompanyRepository<TaktMeetingNotification> meetingNotificationRepository,
-        ITaktApprovalRepository<TaktMeeting> meetingRepository,
+        ITaktApprovalRepository<TaktMeetingHeader> meetingRepository,
         ITaktCompanyRepository<TaktMeetingAttendee> meetingAttendeeRepository,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
@@ -316,16 +316,16 @@ public class TaktMeetingNotificationService : TaktServiceBase, ITaktMeetingNotif
     /// <returns>任务</returns>
     private async Task StampMeetingNotificationMeetingAsync(TaktMeetingNotification entity, TaktMeetingNotificationCreateDto dto)
     {
-        if (dto.MeetingId <= 0)
+        if (dto.MeetingHeaderId <= 0)
         {
             return;
         }
-        var master = await _meetingRepository.GetByIdAsync(dto.MeetingId);
+        var master = await _meetingRepository.GetByIdAsync(dto.MeetingHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("会议中心不存在");
         }
-        entity.MeetingId = master.Id;
+        entity.MeetingHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -439,10 +439,10 @@ public class TaktMeetingNotificationService : TaktServiceBase, ITaktMeetingNotif
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.MeetingId.HasValue == true)
+        if (queryDto?.MeetingHeaderId.HasValue == true)
         {
-            var meetingId = queryDto.MeetingId.Value;
-            exp = exp.And(x => x.MeetingId == meetingId);
+            var meetingHeaderId = queryDto.MeetingHeaderId.Value;
+            exp = exp.And(x => x.MeetingHeaderId == meetingHeaderId);
         }
 
         if (queryDto?.MeetingAttendeeId.HasValue == true)
@@ -603,7 +603,7 @@ public class TaktMeetingNotificationService : TaktServiceBase, ITaktMeetingNotif
         {
             return true;
         }
-        if (queryDto.MeetingId.HasValue)
+        if (queryDto.MeetingHeaderId.HasValue)
         {
             return true;
         }

@@ -39,7 +39,7 @@ public class TaktMeetingNotificationDto : TaktCompanyDtoBase
     /// 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MeetingId { get; set; }
+    public long MeetingHeaderId { get; set; }
 
     /// <summary>
     /// 会议 名称（填充字段）
@@ -58,12 +58,12 @@ public class TaktMeetingNotificationDto : TaktCompanyDtoBase
     public string? MeetingAttendeeName { get; set; }
 
     /// <summary>
-    /// 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+    /// 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
     /// </summary>
     public string MeetingTitle { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+    /// 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
     /// </summary>
     public string MeetingCode { get; set; } = string.Empty;
 
@@ -136,9 +136,9 @@ public class TaktMeetingNotificationDto : TaktCompanyDtoBase
 
     /// <summary>
     /// 会议（主表）
-    /// （主表：TaktMeeting）
+    /// （主表：TaktMeetingHeader）
     /// </summary>
-    public TaktMeetingDto? Meeting { get; set; }
+    public TaktMeetingHeaderDto? MeetingHeader { get; set; }
 
     /// <summary>
     /// 参会人员（主子表关系）
@@ -169,7 +169,7 @@ public class TaktMeetingNotificationQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -182,7 +182,7 @@ public class TaktMeetingNotificationQueryDto : TaktPagedQuery
     /// 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MeetingId { get; set; }
+    public long? MeetingHeaderId { get; set; }
 
     /// <summary>
     /// 参会人员 ID（选项 TaktMeetingAttendees/options；DictValue=Id；主子表关系）
@@ -191,12 +191,12 @@ public class TaktMeetingNotificationQueryDto : TaktPagedQuery
     public long? MeetingAttendeeId { get; set; }
 
     /// <summary>
-    /// 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+    /// 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
     /// </summary>
     public string? MeetingTitle { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+    /// 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
     /// </summary>
     public string? MeetingCode { get; set; } = string.Empty;
 
@@ -318,7 +318,7 @@ public class TaktMeetingNotificationCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -331,7 +331,7 @@ public class TaktMeetingNotificationCreateDto
     /// 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MeetingId { get; set; }
+    public long MeetingHeaderId { get; set; }
 
     /// <summary>
     /// 参会人员 ID（选项 TaktMeetingAttendees/options；DictValue=Id；主子表关系）
@@ -340,13 +340,13 @@ public class TaktMeetingNotificationCreateDto
     public long MeetingAttendeeId { get; set; }
 
     /// <summary>
-    /// 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+    /// 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
     /// </summary>
-    [Required(ErrorMessage = "会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）不能为空")]
+    [Required(ErrorMessage = "会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）不能为空")]
     public string MeetingTitle { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+    /// 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
     /// </summary>
     public string MeetingCode { get; set; } = string.Empty;
 
@@ -496,7 +496,7 @@ public class TaktMeetingNotificationTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -509,7 +509,7 @@ public class TaktMeetingNotificationTemplateDto
     /// 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MeetingId { get; set; }
+    public long? MeetingHeaderId { get; set; }
 
     /// <summary>
     /// 参会人员 ID（选项 TaktMeetingAttendees/options；DictValue=Id；主子表关系）
@@ -518,12 +518,12 @@ public class TaktMeetingNotificationTemplateDto
     public long? MeetingAttendeeId { get; set; }
 
     /// <summary>
-    /// 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+    /// 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
     /// </summary>
     public string? MeetingTitle { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+    /// 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
     /// </summary>
     public string? MeetingCode { get; set; } = string.Empty;
 
@@ -622,7 +622,7 @@ public class TaktMeetingNotificationImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -635,7 +635,7 @@ public class TaktMeetingNotificationImportDto
     /// 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MeetingId { get; set; }
+    public long? MeetingHeaderId { get; set; }
 
     /// <summary>
     /// 参会人员 ID（选项 TaktMeetingAttendees/options；DictValue=Id；主子表关系）
@@ -644,12 +644,12 @@ public class TaktMeetingNotificationImportDto
     public long? MeetingAttendeeId { get; set; }
 
     /// <summary>
-    /// 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+    /// 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
     /// </summary>
     public string? MeetingTitle { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+    /// 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
     /// </summary>
     public string? MeetingCode { get; set; } = string.Empty;
 
@@ -759,7 +759,7 @@ public class TaktMeetingNotificationExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -767,7 +767,7 @@ public class TaktMeetingNotificationExportDto
     /// 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MeetingId { get; set; }
+    public long MeetingHeaderId { get; set; }
 
     /// <summary>
     /// 参会人员 ID（选项 TaktMeetingAttendees/options；DictValue=Id；主子表关系）
@@ -776,12 +776,12 @@ public class TaktMeetingNotificationExportDto
     public long MeetingAttendeeId { get; set; }
 
     /// <summary>
-    /// 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+    /// 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
     /// </summary>
     public string MeetingTitle { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+    /// 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
     /// </summary>
     public string MeetingCode { get; set; } = string.Empty;
 

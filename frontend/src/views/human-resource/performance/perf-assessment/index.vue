@@ -109,10 +109,10 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('employeeId')">
+      <div v-show="isFieldVisible('employeeHeaderId')">
       <a-form-item :label="t('entity.perfassessment.employeeid')">
         <a-input
-          v-model:value="advancedQueryForm.employeeId"
+          v-model:value="advancedQueryForm.employeeHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.perfassessment.employeeid') })"
           show-count
           :maxlength="20"
@@ -162,10 +162,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('schemeMetricId')">
+      <div v-show="isFieldVisible('perfPlanId')">
       <a-form-item :label="t('entity.perfassessment.schememetricid')">
         <a-input
-          v-model:value="advancedQueryForm.schemeMetricId"
+          v-model:value="advancedQueryForm.perfPlanId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.perfassessment.schememetricid') })"
           show-count
           :maxlength="20"
@@ -446,12 +446,12 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   assessmentPeriod: '',
   assessmentDateStart: '',
   assessmentDateEnd: '',
-  schemeMetricId: '',
+  perfPlanId: '',
   selfScore: undefined as number | undefined,
   selfEvaluationNotes: '',
   supervisorScore: undefined as number | undefined,
@@ -471,12 +471,12 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'employeeId', label: t('entity.perfassessment.employeeid') },
+  { key: 'employeeHeaderId', label: t('entity.perfassessment.employeeid') },
   { key: 'employeeName', label: t('entity.perfassessment.employeename') },
   { key: 'assessmentPeriod', label: t('entity.perfassessment.assessmentperiod') },
   { key: 'assessmentDateStart', label: t('common.page.entity.createdatstart').replace(t('common.page.entity.createdat'), t('entity.perfassessment.assessmentdate')) },
   { key: 'assessmentDateEnd', label: t('common.page.entity.createdatend').replace(t('common.page.entity.createdat'), t('entity.perfassessment.assessmentdate')) },
-  { key: 'schemeMetricId', label: t('entity.perfassessment.schememetricid') },
+  { key: 'perfPlanId', label: t('entity.perfassessment.schememetricid') },
   { key: 'selfScore', label: t('entity.perfassessment.selfscore') },
   { key: 'selfEvaluationNotes', label: t('entity.perfassessment.selfevaluationnotes') },
   { key: 'supervisorScore', label: t('entity.perfassessment.supervisorscore') },
@@ -529,12 +529,12 @@ function buildListQuery(overrides?: Partial<PerfAssessmentQuery>): PerfAssessmen
       query[key] = v as never
     }
   }
-  assignTrimmed('employeeId', form.employeeId)
+  assignTrimmed('employeeHeaderId', form.employeeHeaderId)
   assignTrimmed('employeeName', form.employeeName)
   assignTrimmed('assessmentPeriod', form.assessmentPeriod)
   assignTrimmed('assessmentDateStart', form.assessmentDateStart)
   assignTrimmed('assessmentDateEnd', form.assessmentDateEnd)
-  assignTrimmed('schemeMetricId', form.schemeMetricId)
+  assignTrimmed('perfPlanId', form.perfPlanId)
   if (form.selfScore !== undefined && form.selfScore !== null) {
     query.selfScore = form.selfScore
   }
@@ -581,12 +581,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.perfassessment.employeeid'),
-    dataIndex: 'employeeId',
-    key: 'employeeId',
+    dataIndex: 'employeeHeaderId',
+    key: 'employeeHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfAssessmentField(record, 'employeeId') ?? ''
+    customRender: ({ record }: { record: any }) => getPerfAssessmentField(record, 'employeeHeaderId') ?? ''
   },
   {
     title: t('entity.perfassessment.employeename'),
@@ -617,12 +617,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.perfassessment.schememetricid'),
-    dataIndex: 'schemeMetricId',
-    key: 'schemeMetricId',
+    dataIndex: 'perfPlanId',
+    key: 'perfPlanId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfAssessmentField(record, 'schemeMetricId') ?? ''
+    customRender: ({ record }: { record: any }) => getPerfAssessmentField(record, 'perfPlanId') ?? ''
   },
   {
     title: t('entity.perfassessment.selfscore'),
@@ -822,12 +822,12 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   assessmentPeriod: '',
   assessmentDateStart: '',
   assessmentDateEnd: '',
-  schemeMetricId: '',
+  perfPlanId: '',
   selfScore: undefined as number | undefined,
   selfEvaluationNotes: '',
   supervisorScore: undefined as number | undefined,
@@ -1014,12 +1014,12 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   assessmentPeriod: '',
   assessmentDateStart: '',
   assessmentDateEnd: '',
-  schemeMetricId: '',
+  perfPlanId: '',
   selfScore: undefined as number | undefined,
   selfEvaluationNotes: '',
   supervisorScore: undefined as number | undefined,

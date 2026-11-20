@@ -69,7 +69,7 @@ import { getMaterialMovingTrendPlantOptions } from '@/api/logistics/materials/ma
 import { resolveCurrentCompanyRelatedPlantCode } from '@/composables/useCompanyRelatedPlant'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
-import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import MaterialMovingTrendPanel from './components/MaterialMovingTrendPanel.vue'
 import MaterialMovingTrendQueryForm from './components/MaterialMovingTrendQueryForm.vue'
 import { useAnalysisPeriodRangeLimit } from '@/composables/useAnalysisPeriodRangeLimit'

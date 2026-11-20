@@ -16,7 +16,20 @@
       :loading="loading"
       @search="handleSearch"
       @reset="handleReset"
-    />
+    >
+      <template #leading>
+        <a-range-picker
+          v-model:value="listPeriodRange"
+          picker="month"
+          format="YYYY-MM"
+          value-format="YYYY-MM"
+          :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+          :disabled-date="listPeriodLimit.disabledDate"
+          @calendar-change="listPeriodLimit.onCalendarChange"
+          @open-change="listPeriodLimit.onOpenChange"
+        />
+      </template>
+    </TaktQueryBar>
 
     <!-- 工具栏 -->
     <TaktToolsBar
@@ -156,6 +169,16 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
       <div v-show="isFieldVisible('equipCategory')">
       <a-form-item :label="pi.queryLabel('equipCategory')">
         <TaktSelect
@@ -805,23 +828,34 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('storageLocation')">
-      <a-form-item :label="pi.queryLabel('storageLocation')">
+      <div v-show="isFieldVisible('placementLocation')">
+      <a-form-item :label="pi.queryLabel('placementLocation')">
         <a-input
-          v-model:value="advancedQueryForm.storageLocation"
-          :placeholder="pi.queryPh('storageLocation', 'required')"
+          v-model:value="advancedQueryForm.placementLocation"
+          :placeholder="pi.queryPh('placementLocation', 'required')"
           show-count
           :maxlength="40"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('equipAdministrator')">
-      <a-form-item :label="pi.queryLabel('equipAdministrator')">
+      <div v-show="isFieldVisible('equipAdministratorId')">
+      <a-form-item :label="pi.queryLabel('equipAdministratorId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.equipAdministrator"
-          api-url="TaktEmployees/options"
-          :placeholder="pi.queryPh('equipAdministrator', 'select')"
+          v-model:value="advancedQueryForm.equipAdministratorId"
+          api-url="TaktEmployeeHeaders/options"
+          :placeholder="pi.queryPh('equipAdministratorId', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('equipAdministratorName')">
+      <a-form-item :label="pi.queryLabel('equipAdministratorName')">
+        <a-input
+          v-model:value="advancedQueryForm.equipAdministratorName"
+          :placeholder="pi.queryPh('equipAdministratorName', 'required')"
+          show-count
+          :maxlength="80"
           allow-clear
         />
       </a-form-item>
@@ -947,12 +981,13 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
-import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
+import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import ProductionEquipmentForm from './components/ProductionEquipmentForm.vue'
 import { getProductionEquipmentList, getProductionEquipmentById, createProductionEquipment, updateProductionEquipment, deleteProductionEquipmentById, deleteProductionEquipmentBatch, getProductionEquipmentTemplate, importProductionEquipment, exportProductionEquipment, updateProductionEquipmentStatus } from '@/api/logistics/manufacturing/mps/productionEquipment.api'
 import type { ProductionEquipment, ProductionEquipmentQuery } from '@/types/logistics/manufacturing/mps/productionEquipment.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -1014,7 +1049,160 @@ const formModalWidthPx = useTaktContentModalWidth()
 /** 高级查询抽屉是否打开 */
 const advancedQueryVisible = ref(false)
 /**
- * 创建空的高级查询表单
+ * 是否存在任一业务查询条件（分页除外）；无参时不请求列表/导出
+ * @returns {boolean}
+ */
+function hasAnyListQueryFilter(): boolean {
+  const kw = (queryKeyword.value ?? '').trim()
+  if (kw.length > 0) {
+    return true
+  }
+  if (hasListPeriod()) {
+    return true
+  }
+  const form = advancedQueryForm.value
+  for (const key of PRODUCTIONEQUIPMENT_QUERY_STRING_FIELDS) {
+    if (String(form[key] ?? '').trim().length > 0) {
+      return true
+    }
+  }
+  if (form.equipCategory !== undefined && form.equipCategory !== null) {
+    return true
+  }
+  if (form.stdCycleTimeSeconds !== undefined && form.stdCycleTimeSeconds !== null) {
+    return true
+  }
+  if (form.stdMinutesPerUnit !== undefined && form.stdMinutesPerUnit !== null) {
+    return true
+  }
+  if (form.stdMinutesPerCycle !== undefined && form.stdMinutesPerCycle !== null) {
+    return true
+  }
+  if (form.theoreticalSpm !== undefined && form.theoreticalSpm !== null) {
+    return true
+  }
+  if (form.theoreticalCycleTimeSeconds !== undefined && form.theoreticalCycleTimeSeconds !== null) {
+    return true
+  }
+  if (form.stdEquipHourlyCapacity !== undefined && form.stdEquipHourlyCapacity !== null) {
+    return true
+  }
+  if (form.availabilityRate !== undefined && form.availabilityRate !== null) {
+    return true
+  }
+  if (form.performanceRate !== undefined && form.performanceRate !== null) {
+    return true
+  }
+  if (form.setupMinutes !== undefined && form.setupMinutes !== null) {
+    return true
+  }
+  if (form.moldChangeMinutes !== undefined && form.moldChangeMinutes !== null) {
+    return true
+  }
+  if (form.materialChangeMinutes !== undefined && form.materialChangeMinutes !== null) {
+    return true
+  }
+  if (form.mtbfHours !== undefined && form.mtbfHours !== null) {
+    return true
+  }
+  if (form.mttrHours !== undefined && form.mttrHours !== null) {
+    return true
+  }
+  if (form.repeatabilityAccuracy !== undefined && form.repeatabilityAccuracy !== null) {
+    return true
+  }
+  if (form.shutHeightAccuracy !== undefined && form.shutHeightAccuracy !== null) {
+    return true
+  }
+  if (form.injectionAccuracy !== undefined && form.injectionAccuracy !== null) {
+    return true
+  }
+  if (form.temperatureControlAccuracy !== undefined && form.temperatureControlAccuracy !== null) {
+    return true
+  }
+  if (form.pressureControlAccuracy !== undefined && form.pressureControlAccuracy !== null) {
+    return true
+  }
+  if (form.processCapabilityCpk !== undefined && form.processCapabilityCpk !== null) {
+    return true
+  }
+  if (form.maxDimensionalTolerance !== undefined && form.maxDimensionalTolerance !== null) {
+    return true
+  }
+  if (form.maxMoldWeightTon !== undefined && form.maxMoldWeightTon !== null) {
+    return true
+  }
+  if (form.ejectionType !== undefined && form.ejectionType !== null) {
+    return true
+  }
+  if (form.ejectionStrokeMm !== undefined && form.ejectionStrokeMm !== null) {
+    return true
+  }
+  if (form.cavityCount !== undefined && form.cavityCount !== null) {
+    return true
+  }
+  if (form.quickMoldChange !== undefined && form.quickMoldChange !== null) {
+    return true
+  }
+  if (form.ratedTonnage !== undefined && form.ratedTonnage !== null) {
+    return true
+  }
+  if (form.clampingForceKn !== undefined && form.clampingForceKn !== null) {
+    return true
+  }
+  if (form.maxStrokeMm !== undefined && form.maxStrokeMm !== null) {
+    return true
+  }
+  if (form.openStrokeMm !== undefined && form.openStrokeMm !== null) {
+    return true
+  }
+  if (form.ratedVoltage !== undefined && form.ratedVoltage !== null) {
+    return true
+  }
+  if (form.ratedPowerKw !== undefined && form.ratedPowerKw !== null) {
+    return true
+  }
+  if (form.airConsumptionLpm !== undefined && form.airConsumptionLpm !== null) {
+    return true
+  }
+  if (form.coolingWaterFlowLpm !== undefined && form.coolingWaterFlowLpm !== null) {
+    return true
+  }
+  if (form.operatorCount !== undefined && form.operatorCount !== null) {
+    return true
+  }
+  if (form.isCriticalResource !== undefined && form.isCriticalResource !== null) {
+    return true
+  }
+  if (form.parallelCapacity !== undefined && form.parallelCapacity !== null) {
+    return true
+  }
+  if (form.allowRushOrder !== undefined && form.allowRushOrder !== null) {
+    return true
+  }
+  if (form.warmupMinutes !== undefined && form.warmupMinutes !== null) {
+    return true
+  }
+  if (form.noiseLevelDb !== undefined && form.noiseLevelDb !== null) {
+    return true
+  }
+  if (form.equipmentRunStatus !== undefined && form.equipmentRunStatus !== null) {
+    return true
+  }
+  if (form.maintenanceIntervalHours !== undefined && form.maintenanceIntervalHours !== null) {
+    return true
+  }
+  if (form.cumulativeRunHours !== undefined && form.cumulativeRunHours !== null) {
+    return true
+  }
+  if (form.prodEquipStatus !== undefined && form.prodEquipStatus !== null) {
+    return true
+  }
+  return false
+}
+
+/**
+ * 创建空的高级查询表单（无默认填充；无参时列表保持空）
  * @returns {Record<string, unknown>} 高级查询初始模型
  */
 function createEmptyAdvancedQueryForm() {
@@ -1067,8 +1255,7 @@ function createEmptyAdvancedQueryForm() {
     equipmentRunStatus: undefined as number | undefined,
     maintenanceIntervalHours: undefined as number | undefined,
     cumulativeRunHours: undefined as number | undefined,
-    prodEquipStatus: undefined as number | undefined,
-  }
+    prodEquipStatus: undefined as number | undefined,  }
 }
 /** 高级查询表单模型 */
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
@@ -1091,11 +1278,26 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
+/** 查询栏期间（默认当前月；commissioningDate） */
+const {
+  range: listPeriodRange,
+  limit: listPeriodLimit,
+  reset: resetListPeriod,
+  hasPeriod: hasListPeriod,
+  applyDateRange: applyListPeriodDate,
+} = useListPeriodQuery()
+
+/** 将查询栏期间写入 commissioningDateStart / commissioningDateEnd */
+function applyListPeriod(query: object): void {
+  applyListPeriodDate(query, 'commissioningDateStart', 'commissioningDateEnd')
+}
+
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
+
 
 /**
- * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
+ * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
  * @returns {ProductionEquipmentQuery} 查询 DTO
  */
@@ -1251,14 +1453,16 @@ function buildListQuery(overrides?: Partial<ProductionEquipmentQuery>): Producti
   if (form.prodEquipStatus !== undefined && form.prodEquipStatus !== null) {
     query.prodEquipStatus = form.prodEquipStatus
   }
+  applyListPeriod(query)
   return query
 }
-/** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
+/** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
+
 
 /**
  * 构建列表标准文本列
@@ -1335,6 +1539,8 @@ const toProductionEquipmentNumber = (value: string | number | undefined | null):
   return Number.isFinite(num) ? num : 0
 }
 
+
+
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
@@ -1377,6 +1583,11 @@ const onClickRow = (record: ProductionEquipmentRowRecord) => ({
 async function loadData() {
   loading.value = true
   try {
+    if (!hasAnyListQueryFilter()) {
+      dataSource.value = []
+      total.value = 0
+      return
+    }
     const res = await getProductionEquipmentList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
@@ -1402,6 +1613,7 @@ function handleSearch() {
 /** 重置查询条件并刷新列表 */
 function handleReset() {
   queryKeyword.value = ''
+  resetListPeriod()
   advancedQueryForm.value = createEmptyAdvancedQueryForm()
   currentPage.value = getTaktDefaultPageIndex()
   loadData()
@@ -1509,6 +1721,9 @@ function handleImportCancel() {
 async function handleExport() {
   try {
     loading.value = true
+    if (!hasAnyListQueryFilter()) {
+      return
+    }
     const exportMeta = await exportProductionEquipment(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,

@@ -328,18 +328,18 @@ public class TaktProductionChangeoverService : TaktServiceBase, ITaktProductionC
     /// <param name="prodDate">生产日期</param>
     private void EnsureManufacturingOutputProdDateEditable(DateTime prodDate)
     {
-        if (TaktAssyOutputProdDateEditLockHelper.IsProdDateLocked(prodDate, DateTime.Today))
+        if (TaktAssyOutputHeaderProdDateEditLockHelper.IsProdDateLocked(prodDate, DateTime.Today))
         {
             ThrowBusinessExceptionLocalized(
-                TaktValidationI18nKeys.AssyOutputProdDateLocked,
+                TaktValidationI18nKeys.AssyOutputHeaderProdDateLocked,
                 prodDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                TaktAssyOutputProdDateEditLockHelper.DefaultCutoffDayOfNextMonth);
+                TaktAssyOutputHeaderProdDateEditLockHelper.DefaultCutoffDayOfNextMonth);
         }
-        if (!TaktAssyOutputProdDateEditLockHelper.IsProdDateSelectable(prodDate, DateTime.Today))
+        if (!TaktAssyOutputHeaderProdDateEditLockHelper.IsProdDateSelectable(prodDate, DateTime.Today))
         {
             ThrowBusinessExceptionLocalized(
-                TaktValidationI18nKeys.AssyOutputProdDateOutOfRange,
-                TaktAssyOutputProdDateEditLockHelper.DefaultCutoffDayOfNextMonth);
+                TaktValidationI18nKeys.AssyOutputHeaderProdDateOutOfRange,
+                TaktAssyOutputHeaderProdDateEditLockHelper.DefaultCutoffDayOfNextMonth);
         }
     }
 

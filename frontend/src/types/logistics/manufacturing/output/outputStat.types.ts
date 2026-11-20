@@ -62,6 +62,6 @@ export interface OutputProductionStat {
 }
 
 /** 组立生产统计 */
-export type AssyOutputProductionStat = OutputProductionStat;
+export type AssyOutputHeaderProductionStat = OutputProductionStat;
 /** PCBA 生产统计 */
-export type PcbaOutputProductionStat = OutputProductionStat;
+export type PcbaOutputHeaderProductionStat = OutputProductionStat;

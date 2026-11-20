@@ -40,7 +40,7 @@ export default {
     tip: {
       archivekeycolumn:
         'アーカイブキー列：行がどの年に属するか判定する物理列（例：costing_date）。プレビュー/アーカイブはこの列で年を絞り、キー種別で命名したアーカイブ表へ移行します。',
-      archivekeykind:
+      archivekeytype:
         'アーカイブキータイプ（辞書 sys_archive_key_kind）：標準日付形式。1=yyyyMMddHHmmss → …_20251010101000；2=yyyyMM → …_202510；3=yyyy（既定）→ …_2025。アーカイブ名は {表}_{形式コード}。列選択後に型から自動提案し、手動変更も可能。',
       retainhotyears:
         'ホット保持年数：固定 1（変更不可）。当年データは基表に残し、当年−1 以前のみアーカイブ可（例：2026年なら ≤2025）。',

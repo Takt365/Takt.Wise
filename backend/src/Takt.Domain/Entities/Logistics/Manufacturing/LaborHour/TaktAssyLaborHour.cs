@@ -4,7 +4,7 @@
 // 文件名称：TaktAssyLaborHours.cs
 // 创建时间：2026-07-08
 // 创建人：Takt365(Cursor AI)
-// 功能描述：组立工数统计实体，按生产日期、班组、班次汇总 TaktAssyOutput / TaktAssyOutputDetail 工时与产量
+// 功能描述：组立工数统计实体，按生产日期、班组、班次汇总 TaktAssyOutputHeader / TaktAssyOutputLine 工时与产量
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -47,37 +47,37 @@ public class TaktAssyLaborHour : TaktCompanyEntityBase
     public int ShiftNo { get; set; } = 1;
 
     /// <summary>
-    /// 标准产能（统计：TaktAssyOutput.StdCapacity 合计）
+    /// 标准产能（统计：TaktAssyOutputHeader.StdCapacity 合计）
     /// </summary>
     [SugarColumn(ColumnName = "std_capacity", ColumnDescription = "标准产能", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = false, DefaultValue = "0")]
     public decimal StdCapacity { get; set; } = 0;
 
     /// <summary>
-    /// 实际生产数量（统计：TaktAssyOutputDetail.ProdActualQty 合计）
+    /// 实际生产数量（统计：TaktAssyOutputLine.ProdActualQty 合计）
     /// </summary>
     [SugarColumn(ColumnName = "prod_actual_qty", ColumnDescription = "实际生产数量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 1, IsNullable = false, DefaultValue = "0")]
     public decimal ProdActualQty { get; set; } = 0;
 
     /// <summary>
-    /// 投入工时(分钟)（统计：TaktAssyOutputDetail.InputMinutes 合计）
+    /// 投入工时(分钟)（统计：TaktAssyOutputLine.InputMinutes 合计）
     /// </summary>
     [SugarColumn(ColumnName = "input_minutes", ColumnDescription = "投入工时", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
     public decimal InputMinutes { get; set; } = 0;
 
     /// <summary>
-    /// 停线损失工时(分钟)（统计：TaktAssyOutputDetail.DowntimeMinutes 合计）
+    /// 停线损失工时(分钟)（统计：TaktAssyOutputLine.DowntimeMinutes 合计）
     /// </summary>
     [SugarColumn(ColumnName = "downtime_minutes", ColumnDescription = "停线损失工时", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
     public decimal DowntimeMinutes { get; set; } = 0;
 
     /// <summary>
-    /// 报工工时(分钟)（统计：TaktAssyOutputDetail.ConfirmMinutes 合计）
+    /// 报工工时(分钟)（统计：TaktAssyOutputLine.ConfirmMinutes 合计）
     /// </summary>
     [SugarColumn(ColumnName = "confirm_minutes", ColumnDescription = "报工工时", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
     public decimal ConfirmMinutes { get; set; } = 0;
 
     /// <summary>
-    /// 实际工时(分钟)（统计：TaktAssyOutputDetail.ActualMinutes 合计）
+    /// 实际工时(分钟)（统计：TaktAssyOutputLine.ActualMinutes 合计）
     /// </summary>
     [SugarColumn(ColumnName = "actual_minutes", ColumnDescription = "实际工时", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
     public decimal ActualMinutes { get; set; } = 0;

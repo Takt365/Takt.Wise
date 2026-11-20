@@ -73,7 +73,7 @@ public static class TaktProcurementConstants
     public const string BusinessTypeStandalone = "standalone";
 
     /// <summary>
-    /// 付款方式：供应商付款（字典 logistics_procurement_payment_mode）
+    /// 付款方式：供应商付款（字典 accounting_payment_method）
     /// </summary>
     public const string PaymentModeVendorPay = "vendorpay";
 
@@ -85,12 +85,12 @@ public static class TaktProcurementConstants
     /// <summary>
     /// 会签单物理表名
     /// </summary>
-    public const string CountersignTableName = "takt_accounting_financial_countersign";
+    public const string CountersignHeaderTableName = "takt_accounting_financial_countersign_header";
 
     /// <summary>
     /// 费用单物理表名
     /// </summary>
-    public const string ExpenseTableName = "takt_accounting_financial_expense";
+    public const string ExpenseTableName = "takt_accounting_financial_expense_header";
 
     /// <summary>
     /// 会签步骤：询价审批
@@ -110,10 +110,10 @@ public static class TaktProcurementConstants
     /// <summary>
     /// 会签流程键
     /// </summary>
-    public const string ProcessKeyCountersign = "Countersign";
+    public const string ProcessKeyCountersign = "CountersignHeader";
 
     /// <summary>
     /// 会签明细 ItemDescription 前缀：存放来源物料编码
     /// </summary>
-    public const string CountersignMaterialCodePrefix = "MAT:";
+    public const string CountersignHeaderMaterialCodePrefix = "MAT:";
 }

@@ -63,9 +63,9 @@ CREATE TABLE #st_source (
   [difference_code] NVARCHAR(100),
   [profit_center] NVARCHAR(100),
   [current_stock] DECIMAL(18,2),
-  [production_location] NVARCHAR(100),
-  [purchasing_location] NVARCHAR(100),
-  [storage_location] NVARCHAR(100),
+  [production_warehouse_code] NVARCHAR(100),
+  [purchasing_warehouse_code] NVARCHAR(100),
+  [bin_location] NVARCHAR(100),
   [is_inspection] INT,
   [is_batch] INT,
   [discontinued_status] NVARCHAR(20),
@@ -111,9 +111,9 @@ SELECT
   ISNULL(NULLIF(LTRIM(RTRIM(S.[difference_code])), ''), ''),
   ISNULL(NULLIF(LTRIM(RTRIM(LEFT(S.[profit_center], 4))), ''), ''),
   COALESCE(TRY_CAST(S.[current_stock] AS DECIMAL(18,2)), 0),
-  ISNULL(NULLIF(LTRIM(RTRIM(S.[production_location])), ''), ''),
-  ISNULL(NULLIF(LTRIM(RTRIM(S.[purchasing_location])), ''), ''),
-  ISNULL(NULLIF(LTRIM(RTRIM(S.[storage_location])), ''), ''),
+  ISNULL(NULLIF(LTRIM(RTRIM(S.[production_warehouse_code])), ''), ''),
+  ISNULL(NULLIF(LTRIM(RTRIM(S.[purchasing_warehouse_code])), ''), ''),
+  ISNULL(NULLIF(LTRIM(RTRIM(S.[bin_location])), ''), ''),
   CASE WHEN LTRIM(RTRIM(S.[is_inspection])) = 'X' THEN 1 ELSE 0 END,
   CASE WHEN LTRIM(RTRIM(S.[is_batch])) = 'X' THEN 1 ELSE 0 END,
   COALESCE(NULLIF(LTRIM(RTRIM(S.[discontinued_status])), ''), 'Z0'),
@@ -152,9 +152,9 @@ FROM (
     [D_SAP_ZCA1D_Z027] AS currency,
     [D_SAP_ZCA1D_Z028] AS price_control,
     [D_SAP_ZCA1D_Z029] AS price_unit,
-    [D_SAP_ZCA1D_Z030] AS production_location,
-    [D_SAP_ZCA1D_Z031] AS purchasing_location,
-    [D_SAP_ZCA1D_Z032] AS storage_location,
+    [D_SAP_ZCA1D_Z030] AS production_warehouse_code,
+    [D_SAP_ZCA1D_Z031] AS purchasing_warehouse_code,
+    [D_SAP_ZCA1D_Z032] AS bin_location,
     [D_SAP_ZCA1D_Z033] AS current_stock,
     [D_SAP_ZCA1D_Z034] AS discontinued_status,
     ROW_NUMBER() OVER (ORDER BY [D_SAP_ZCA1D_Z001], [D_SAP_ZCA1D_Z002]) AS rn
@@ -279,9 +279,9 @@ WHEN MATCHED AND (
   OR LTRIM(RTRIM(ISNULL(T.[difference_code], N''))) <> LTRIM(RTRIM(ISNULL(S.[difference_code], N'')))
   OR LTRIM(RTRIM(ISNULL(T.[profit_center], N''))) <> LTRIM(RTRIM(ISNULL(S.[profit_center], N'')))
   OR ROUND(T.[current_stock], 2) <> ROUND(S.[current_stock], 2)
-  OR LTRIM(RTRIM(ISNULL(T.[production_location], N''))) <> LTRIM(RTRIM(ISNULL(S.[production_location], N'')))
-  OR LTRIM(RTRIM(ISNULL(T.[purchasing_location], N''))) <> LTRIM(RTRIM(ISNULL(S.[purchasing_location], N'')))
-  OR LTRIM(RTRIM(ISNULL(T.[storage_location], N''))) <> LTRIM(RTRIM(ISNULL(S.[storage_location], N'')))
+  OR LTRIM(RTRIM(ISNULL(T.[production_warehouse_code], N''))) <> LTRIM(RTRIM(ISNULL(S.[production_warehouse_code], N'')))
+  OR LTRIM(RTRIM(ISNULL(T.[purchasing_warehouse_code], N''))) <> LTRIM(RTRIM(ISNULL(S.[purchasing_warehouse_code], N'')))
+  OR LTRIM(RTRIM(ISNULL(T.[bin_location], N''))) <> LTRIM(RTRIM(ISNULL(S.[bin_location], N'')))
   OR T.[requires_inspection] <> S.[is_inspection]
   OR T.[is_batch] <> S.[is_batch]
   OR LTRIM(RTRIM(ISNULL(T.[discontinued_status], N''))) <> LTRIM(RTRIM(ISNULL(S.[discontinued_status], N'')))
@@ -314,9 +314,9 @@ WHEN MATCHED AND (
   T.[difference_code]=S.[difference_code],
   T.[profit_center]=S.[profit_center],
   T.[current_stock]=S.[current_stock],
-  T.[production_location]=S.[production_location],
-  T.[purchasing_location]=S.[purchasing_location],
-  T.[storage_location]=S.[storage_location],
+  T.[production_warehouse_code]=S.[production_warehouse_code],
+  T.[purchasing_warehouse_code]=S.[purchasing_warehouse_code],
+  T.[bin_location]=S.[bin_location],
   T.[requires_inspection]=S.[is_inspection],
   T.[is_batch]=S.[is_batch],
   T.[discontinued_status]=S.[discontinued_status],
@@ -362,9 +362,9 @@ WHEN MATCHED AND (
       CASE WHEN LTRIM(RTRIM(ISNULL(T.[difference_code], N''))) <> LTRIM(RTRIM(ISNULL(S.[difference_code], N''))) THEN CONCAT(N',"difference_code":{"o":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(T.[difference_code], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'","n":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(S.[difference_code], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'"}') ELSE N'' END,
       CASE WHEN LTRIM(RTRIM(ISNULL(T.[profit_center], N''))) <> LTRIM(RTRIM(ISNULL(S.[profit_center], N''))) THEN CONCAT(N',"profit_center":{"o":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(T.[profit_center], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'","n":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(S.[profit_center], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'"}') ELSE N'' END,
       CASE WHEN ROUND(T.[current_stock], 2) <> ROUND(S.[current_stock], 2) THEN CONCAT(N',"current_stock":{"o":', CONVERT(VARCHAR(40), ROUND(T.[current_stock], 2)), N',"n":', CONVERT(VARCHAR(40), ROUND(S.[current_stock], 2)), N'}') ELSE N'' END,
-      CASE WHEN LTRIM(RTRIM(ISNULL(T.[production_location], N''))) <> LTRIM(RTRIM(ISNULL(S.[production_location], N''))) THEN CONCAT(N',"production_location":{"o":"', REPLACE(ISNULL(T.[production_location], N''), N'"', N'\"'), N'","n":"', REPLACE(ISNULL(S.[production_location], N''), N'"', N'\"'), N'"}') ELSE N'' END,
-      CASE WHEN LTRIM(RTRIM(ISNULL(T.[purchasing_location], N''))) <> LTRIM(RTRIM(ISNULL(S.[purchasing_location], N''))) THEN CONCAT(N',"purchasing_location":{"o":"', REPLACE(ISNULL(T.[purchasing_location], N''), N'"', N'\"'), N'","n":"', REPLACE(ISNULL(S.[purchasing_location], N''), N'"', N'\"'), N'"}') ELSE N'' END,
-      CASE WHEN LTRIM(RTRIM(ISNULL(T.[storage_location], N''))) <> LTRIM(RTRIM(ISNULL(S.[storage_location], N''))) THEN CONCAT(N',"storage_location":{"o":"', REPLACE(ISNULL(T.[storage_location], N''), N'"', N'\"'), N'","n":"', REPLACE(ISNULL(S.[storage_location], N''), N'"', N'\"'), N'"}') ELSE N'' END,
+      CASE WHEN LTRIM(RTRIM(ISNULL(T.[production_warehouse_code], N''))) <> LTRIM(RTRIM(ISNULL(S.[production_warehouse_code], N''))) THEN CONCAT(N',"production_warehouse_code":{"o":"', REPLACE(ISNULL(T.[production_warehouse_code], N''), N'"', N'\"'), N'","n":"', REPLACE(ISNULL(S.[production_warehouse_code], N''), N'"', N'\"'), N'"}') ELSE N'' END,
+      CASE WHEN LTRIM(RTRIM(ISNULL(T.[purchasing_warehouse_code], N''))) <> LTRIM(RTRIM(ISNULL(S.[purchasing_warehouse_code], N''))) THEN CONCAT(N',"purchasing_warehouse_code":{"o":"', REPLACE(ISNULL(T.[purchasing_warehouse_code], N''), N'"', N'\"'), N'","n":"', REPLACE(ISNULL(S.[purchasing_warehouse_code], N''), N'"', N'\"'), N'"}') ELSE N'' END,
+      CASE WHEN LTRIM(RTRIM(ISNULL(T.[bin_location], N''))) <> LTRIM(RTRIM(ISNULL(S.[bin_location], N''))) THEN CONCAT(N',"bin_location":{"o":"', REPLACE(ISNULL(T.[bin_location], N''), N'"', N'\"'), N'","n":"', REPLACE(ISNULL(S.[bin_location], N''), N'"', N'\"'), N'"}') ELSE N'' END,
       CASE WHEN T.[requires_inspection] <> S.[is_inspection] THEN CONCAT(N',"requires_inspection":{"o":', CONVERT(VARCHAR(20), T.[requires_inspection]), N',"n":', CONVERT(VARCHAR(20), S.[is_inspection]), N'}') ELSE N'' END,
       CASE WHEN T.[is_batch] <> S.[is_batch] THEN CONCAT(N',"is_batch":{"o":', CONVERT(VARCHAR(20), T.[is_batch]), N',"n":', CONVERT(VARCHAR(20), S.[is_batch]), N'}') ELSE N'' END,
       CASE WHEN LTRIM(RTRIM(ISNULL(T.[discontinued_status], N''))) <> LTRIM(RTRIM(ISNULL(S.[discontinued_status], N''))) THEN CONCAT(N',"discontinued_status":{"o":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(T.[discontinued_status], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'","n":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(S.[discontinued_status], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'"}') ELSE N'' END,
@@ -380,8 +380,8 @@ WHEN NOT MATCHED THEN
     [purchase_group],[purchase_type],[special_procurement],[is_bulk],[min_order_quantity],
     [rounding_value],[planned_delivery_time_days],[in_house_production_days],[manufacturer],
     [manufacturer_material_code],[currency_code],[price_control],[price_unit],[valuation],
-    [moving_price],[difference_code],[profit_center],[current_stock],[production_location],
-    [purchasing_location],[storage_location],[requires_inspection],[is_batch],[discontinued_status],
+    [moving_price],[difference_code],[profit_center],[current_stock],[production_warehouse_code],
+    [purchasing_warehouse_code],[bin_location],[requires_inspection],[is_batch],[discontinued_status],
     [material_status],[tenant_code],[company_code],[culture_code],[ext_field],[remark],[created_by],
     [created_at],[updated_by],[updated_at],[is_deleted]
   )
@@ -391,8 +391,8 @@ WHEN NOT MATCHED THEN
     S.[purchase_group],S.[purchase_type],S.[special_procurement],S.[is_bulk],S.[min_order_quantity],
     S.[rounding_value],S.[planned_delivery_time_days],S.[in_house_production_days],S.[manufacturer],
     S.[manufacturer_material_code],S.[currency],S.[price_control],S.[price_unit],S.[valuation],
-    S.[moving_price],S.[difference_code],S.[profit_center],S.[current_stock],S.[production_location],
-    S.[purchasing_location],S.[storage_location],S.[is_inspection],S.[is_batch],S.[discontinued_status],
+    S.[moving_price],S.[difference_code],S.[profit_center],S.[current_stock],S.[production_warehouse_code],
+    S.[purchasing_warehouse_code],S.[bin_location],S.[is_inspection],S.[is_batch],S.[discontinued_status],
     S.[material_status],S.[tenant_code],S.[company_code],@culture_code,S.[ext_field],S.[remark],S.[updated_by],@now,S.[updated_by],@now,0
   )
 OUTPUT

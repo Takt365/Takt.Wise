@@ -28,9 +28,9 @@ namespace Takt.Domain.Entities.Accounting.Financial;
 public class TaktProfitLoss : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 会计期间编码（YYYYMM；利润表报告期）
+    /// 会计期间（YYYY-MM；Length=7；利润表报告期）
     /// </summary>
-    [SugarColumn(ColumnName = "period_code", ColumnDescription = "会计期间", ColumnDataType = "varchar", Length = 6, IsNullable = false)]
+    [SugarColumn(ColumnName = "period_code", ColumnDescription = "会计期间", ColumnDataType = "varchar", Length = 7, IsNullable = false)]
     public string PeriodCode { get; set; } = string.Empty;
     /// <summary>
     /// 报表项目编码（利润表/综合收益表行项目）

@@ -4,7 +4,7 @@
 // 文件名称：TaktGeneralMaterial.cs
 // 创建时间：2026-06-15
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt全局物料实体（通用物料主数据；组合4仅租户；多语言描述见 TaktMaterialDescription）
+// 功能描述：全局物料实体（通用物料主数据；组合4仅租户；多语言描述见 TaktMaterialDescription）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -172,14 +172,14 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 毛重
     /// </summary>
-    [SugarColumn(ColumnName = "gross_weight", ColumnDescription = "毛重", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? GrossWeight { get; set; }
+    [SugarColumn(ColumnName = "gross_weight", ColumnDescription = "毛重", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? GrossWeight { get; set; } = 0m;
 
     /// <summary>
     /// 净重
     /// </summary>
-    [SugarColumn(ColumnName = "net_weight", ColumnDescription = "净重", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? NetWeight { get; set; }
+    [SugarColumn(ColumnName = "net_weight", ColumnDescription = "净重", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? NetWeight { get; set; } = 0m;
 
     /// <summary>
     /// 重量单位（字典 logistics_materials_unit_of_measure_code；DictValue=KG/G/T 等）
@@ -190,8 +190,8 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 体积
     /// </summary>
-    [SugarColumn(ColumnName = "volume", ColumnDescription = "体积", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? Volume { get; set; }
+    [SugarColumn(ColumnName = "volume", ColumnDescription = "体积", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? Volume { get; set; } = 0m;
 
     /// <summary>
     /// 体积单位（字典 logistics_materials_unit_of_measure_code；DictValue=M3/L/ML 等）
@@ -256,8 +256,8 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 收发货凭证打印数量
     /// </summary>
-    [SugarColumn(ColumnName = "gr_gi_slip_quantity", ColumnDescription = "收发货凭证打印数量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? GrGiSlipQuantity { get; set; }
+    [SugarColumn(ColumnName = "gr_gi_slip_quantity", ColumnDescription = "收发货凭证打印数量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? GrGiSlipQuantity { get; set; } = 0m;
 
     /// <summary>
     /// 采购规则（字典 logistics_procurement_rule；DictValue=采购规则编码）
@@ -310,20 +310,20 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 长度
     /// </summary>
-    [SugarColumn(ColumnName = "length", ColumnDescription = "长度", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? Length { get; set; }
+    [SugarColumn(ColumnName = "length", ColumnDescription = "长度", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? Length { get; set; } = 0m;
 
     /// <summary>
     /// 宽度
     /// </summary>
-    [SugarColumn(ColumnName = "width", ColumnDescription = "宽度", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? Width { get; set; }
+    [SugarColumn(ColumnName = "width", ColumnDescription = "宽度", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? Width { get; set; } = 0m;
 
     /// <summary>
     /// 高度
     /// </summary>
-    [SugarColumn(ColumnName = "height", ColumnDescription = "高度", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? Height { get; set; }
+    [SugarColumn(ColumnName = "height", ColumnDescription = "高度", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? Height { get; set; } = 0m;
 
     /// <summary>
     /// 长宽高单位（字典 logistics_materials_unit_of_measure_code；DictValue=M/CM/MM 等）
@@ -358,8 +358,8 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 允许包装重量
     /// </summary>
-    [SugarColumn(ColumnName = "allowed_packaging_weight", ColumnDescription = "允许包装重量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? AllowedPackagingWeight { get; set; }
+    [SugarColumn(ColumnName = "allowed_packaging_weight", ColumnDescription = "允许包装重量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? AllowedPackagingWeight { get; set; } = 0m;
 
     /// <summary>
     /// 允许包装重量单位（字典 logistics_materials_unit_of_measure_code；DictValue=KG/G/T 等）
@@ -370,8 +370,8 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 允许包装体积
     /// </summary>
-    [SugarColumn(ColumnName = "allowed_packaging_volume", ColumnDescription = "允许包装体积", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? AllowedPackagingVolume { get; set; }
+    [SugarColumn(ColumnName = "allowed_packaging_volume", ColumnDescription = "允许包装体积", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? AllowedPackagingVolume { get; set; } = 0m;
 
     /// <summary>
     /// 允许包装体积单位（字典 logistics_materials_unit_of_measure_code；DictValue=M3/L/ML 等）
@@ -382,14 +382,14 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 超重容差
     /// </summary>
-    [SugarColumn(ColumnName = "excess_weight_tolerance", ColumnDescription = "超重容差", ColumnDataType = "decimal", Length = 18, DecimalDigits = 1, IsNullable = true)]
-    public decimal? ExcessWeightTolerance { get; set; }
+    [SugarColumn(ColumnName = "excess_weight_tolerance", ColumnDescription = "超重容差", ColumnDataType = "decimal", Length = 18, DecimalDigits = 1, IsNullable = true, DefaultValue = "0")]
+    public decimal? ExcessWeightTolerance { get; set; } = 0m;
 
     /// <summary>
     /// 超体积容差
     /// </summary>
-    [SugarColumn(ColumnName = "excess_volume_tolerance", ColumnDescription = "超体积容差", ColumnDataType = "decimal", Length = 18, DecimalDigits = 1, IsNullable = true)]
-    public decimal? ExcessVolumeTolerance { get; set; }
+    [SugarColumn(ColumnName = "excess_volume_tolerance", ColumnDescription = "超体积容差", ColumnDataType = "decimal", Length = 18, DecimalDigits = 1, IsNullable = true, DefaultValue = "0")]
+    public decimal? ExcessVolumeTolerance { get; set; } = 0m;
 
     /// <summary>
     /// 可变采购订单单位
@@ -424,14 +424,14 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 最大装载量（体积）
     /// </summary>
-    [SugarColumn(ColumnName = "maximum_level_by_volume", ColumnDescription = "最大装载量（体积）", ColumnDataType = "decimal", Length = 18, DecimalDigits = 0, IsNullable = true)]
-    public decimal? MaximumLevelByVolume { get; set; }
+    [SugarColumn(ColumnName = "maximum_level_by_volume", ColumnDescription = "最大装载量（体积）", ColumnDataType = "decimal", Length = 18, DecimalDigits = 0, IsNullable = true, DefaultValue = "0")]
+    public decimal? MaximumLevelByVolume { get; set; } = 0m;
 
     /// <summary>
     /// 堆叠因子
     /// </summary>
-    [SugarColumn(ColumnName = "stacking_factor", ColumnDescription = "堆叠因子", ColumnDataType = "int", IsNullable = true)]
-    public int? StackingFactor { get; set; }
+    [SugarColumn(ColumnName = "stacking_factor", ColumnDescription = "堆叠因子", ColumnDataType = "int", IsNullable = true, DefaultValue = "0")]
+    public int? StackingFactor { get; set; } = 0;
 
     /// <summary>
     /// 包装物料组（字典 logistics_packaging_material_group；DictValue=包装物料组编码）
@@ -550,20 +550,20 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 最短剩余货架寿命
     /// </summary>
-    [SugarColumn(ColumnName = "minimum_remaining_shelf_life", ColumnDescription = "最短剩余货架寿命", ColumnDataType = "decimal", Length = 18, DecimalDigits = 0, IsNullable = true)]
-    public decimal? MinimumRemainingShelfLife { get; set; }
+    [SugarColumn(ColumnName = "minimum_remaining_shelf_life", ColumnDescription = "最短剩余货架寿命", ColumnDataType = "decimal", Length = 18, DecimalDigits = 0, IsNullable = true, DefaultValue = "0")]
+    public decimal? MinimumRemainingShelfLife { get; set; } = 0m;
 
     /// <summary>
     /// 总货架寿命
     /// </summary>
-    [SugarColumn(ColumnName = "total_shelf_life", ColumnDescription = "总货架寿命", ColumnDataType = "decimal", Length = 18, DecimalDigits = 0, IsNullable = true)]
-    public decimal? TotalShelfLife { get; set; }
+    [SugarColumn(ColumnName = "total_shelf_life", ColumnDescription = "总货架寿命", ColumnDataType = "decimal", Length = 18, DecimalDigits = 0, IsNullable = true, DefaultValue = "0")]
+    public decimal? TotalShelfLife { get; set; } = 0m;
 
     /// <summary>
     /// 仓储百分比
     /// </summary>
-    [SugarColumn(ColumnName = "storage_percentage", ColumnDescription = "仓储百分比", ColumnDataType = "decimal", Length = 18, DecimalDigits = 0, IsNullable = true)]
-    public decimal? StoragePercentage { get; set; }
+    [SugarColumn(ColumnName = "storage_percentage", ColumnDescription = "仓储百分比", ColumnDataType = "decimal", Length = 18, DecimalDigits = 0, IsNullable = true, DefaultValue = "0")]
+    public decimal? StoragePercentage { get; set; } = 0m;
 
     /// <summary>
     /// 含量单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/L/KG 等）
@@ -574,14 +574,14 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 净含量
     /// </summary>
-    [SugarColumn(ColumnName = "net_contents", ColumnDescription = "净含量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? NetContents { get; set; }
+    [SugarColumn(ColumnName = "net_contents", ColumnDescription = "净含量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? NetContents { get; set; } = 0m;
 
     /// <summary>
     /// 比较价格单位
     /// </summary>
-    [SugarColumn(ColumnName = "comparison_price_unit", ColumnDescription = "比较价格单位", ColumnDataType = "decimal", Length = 18, DecimalDigits = 0, IsNullable = true)]
-    public decimal? ComparisonPriceUnit { get; set; }
+    [SugarColumn(ColumnName = "comparison_price_unit", ColumnDescription = "比较价格单位", ColumnDataType = "decimal", Length = 18, DecimalDigits = 0, IsNullable = true, DefaultValue = "0")]
+    public decimal? ComparisonPriceUnit { get; set; } = 0m;
 
     /// <summary>
     /// 标签物料分组（字典 logistics_labeling_material_grouping；DictValue=分组编码）
@@ -592,8 +592,8 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 毛含量
     /// </summary>
-    [SugarColumn(ColumnName = "gross_contents", ColumnDescription = "毛含量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? GrossContents { get; set; }
+    [SugarColumn(ColumnName = "gross_contents", ColumnDescription = "毛含量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? GrossContents { get; set; } = 0m;
 
     /// <summary>
     /// 数量换算方法（字典 logistics_quantity_conversion_method；DictValue=换算方法）
@@ -850,32 +850,32 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 最大允许容量
     /// </summary>
-    [SugarColumn(ColumnName = "maximum_allowed_capacity", ColumnDescription = "最大允许容量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? MaximumAllowedCapacity { get; set; }
+    [SugarColumn(ColumnName = "maximum_allowed_capacity", ColumnDescription = "最大允许容量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? MaximumAllowedCapacity { get; set; } = 0m;
 
     /// <summary>
     /// 超容量容差
     /// </summary>
-    [SugarColumn(ColumnName = "overcapacity_tolerance", ColumnDescription = "超容量容差", ColumnDataType = "decimal", Length = 18, DecimalDigits = 1, IsNullable = true)]
-    public decimal? OvercapacityTolerance { get; set; }
+    [SugarColumn(ColumnName = "overcapacity_tolerance", ColumnDescription = "超容量容差", ColumnDataType = "decimal", Length = 18, DecimalDigits = 1, IsNullable = true, DefaultValue = "0")]
+    public decimal? OvercapacityTolerance { get; set; } = 0m;
 
     /// <summary>
     /// 最大包装长度
     /// </summary>
-    [SugarColumn(ColumnName = "maximum_packing_length", ColumnDescription = "最大包装长度", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? MaximumPackingLength { get; set; }
+    [SugarColumn(ColumnName = "maximum_packing_length", ColumnDescription = "最大包装长度", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? MaximumPackingLength { get; set; } = 0m;
 
     /// <summary>
     /// 最大包装宽度
     /// </summary>
-    [SugarColumn(ColumnName = "maximum_packing_width", ColumnDescription = "最大包装宽度", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? MaximumPackingWidth { get; set; }
+    [SugarColumn(ColumnName = "maximum_packing_width", ColumnDescription = "最大包装宽度", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? MaximumPackingWidth { get; set; } = 0m;
 
     /// <summary>
     /// 最大包装高度
     /// </summary>
-    [SugarColumn(ColumnName = "maximum_packing_height", ColumnDescription = "最大包装高度", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true)]
-    public decimal? MaximumPackingHeight { get; set; }
+    [SugarColumn(ColumnName = "maximum_packing_height", ColumnDescription = "最大包装高度", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = true, DefaultValue = "0")]
+    public decimal? MaximumPackingHeight { get; set; } = 0m;
 
     /// <summary>
     /// 最大包装尺寸单位（字典 logistics_materials_unit_of_measure_code；DictValue=M/CM/MM 等）
@@ -898,8 +898,8 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     /// <summary>
     /// 隔离期
     /// </summary>
-    [SugarColumn(ColumnName = "quarantine_period", ColumnDescription = "隔离期", ColumnDataType = "decimal", Length = 18, DecimalDigits = 0, IsNullable = true)]
-    public decimal? QuarantinePeriod { get; set; }
+    [SugarColumn(ColumnName = "quarantine_period", ColumnDescription = "隔离期", ColumnDataType = "decimal", Length = 18, DecimalDigits = 0, IsNullable = true, DefaultValue = "0")]
+    public decimal? QuarantinePeriod { get; set; } = 0m;
 
     /// <summary>
     /// 隔离期单位（字典 logistics_materials_unit_of_measure_code；DictValue=计量单位代码）

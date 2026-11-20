@@ -4,7 +4,7 @@
 // 文件名称：TaktMenuButtonSeedData.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt 按钮菜单种子数据。
+// 功能描述： 按钮菜单种子数据。
 //           遍历所有页面菜单（MenuType=1），按权限前缀匹配按钮模板，
 //           为每个菜单生成一组按钮子项（MenuType=2），并写入权限标识与排序。
 //
@@ -436,7 +436,8 @@ public class TaktMenuButtonSeedData
         "移库", "盘点", "调整", "报废",
         "领用", "借调", "归还", "报损",
         "调拨", "核销",
-        "生成", "运行", "发布", "释放", "排程", "转换"
+        "生成", "运行", "发布", "释放", "排程", "转换",
+        "提交审批", "客户确认", "转销售订单"
     };
 
     /// <summary>
@@ -448,7 +449,8 @@ public class TaktMenuButtonSeedData
         "transfer", "stocktake", "adjust", "scrap",
         "requisition", "secondment", "restore", "lossreport",
         "allot", "writeoff",
-        "generate", "run", "publish", "release", "schedule", "convertto"
+        "generate", "run", "publish", "release", "schedule", "convertto",
+        "submit", "confirm", "convert"
     };
 
     /// <summary>

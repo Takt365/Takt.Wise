@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/step/components -->
 <!-- 文件名称：StepForm.vue -->
-<!-- 功能描述：SOP 工步实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：SOP 工步实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -55,13 +55,13 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('contentId')"
-                name="contentId"
+                :label="pi.label('sopDocContentId')"
+                name="sopDocContentId"
               >
                 <TaktSelect
-                  v-model:value="formState.contentId"
-                  api-url="TaktSopContents/options"
-                  :placeholder="pi.ph('contentId')"
+                  v-model:value="formState.sopDocContentId"
+                  api-url="TaktSopDocContents/options"
+                  :placeholder="pi.ph('sopDocContentId')"
                 />
               </a-form-item>
             </a-col>
@@ -218,7 +218,7 @@
       :columns="sopStepMediaFormColumns"
       :title="sopStepMediaPi.self()"
       :add-button-entity="sopStepMediaPi.self()"
-      id-field="sopStepMediaId"
+      id-field="sopDocStepMediaId"
       :default-row="createDefaultSopStepMediaRow"
       :disabled="loading"
       :enable-vertical-scroll="false"
@@ -242,7 +242,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 工步实体维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * SOP 工步实体维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/sop/step/components
  */
 import { useI18n } from 'vue-i18n'
@@ -254,7 +254,7 @@ const pi = useSopStepI18n()
 
 import type { SopStepCreate } from '@/types/logistics/manufacturing/sop/step.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -293,7 +293,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","contentId","stepNo","stepTitle","stepDescription","safetyAlert","safetyPopupRequired","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","sopDocContentId","stepNo","stepTitle","stepDescription","safetyAlert","safetyPopupRequired","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { useSopStepMediaI18n } from '../composables/useStepMediaI18n'
@@ -312,7 +312,7 @@ const sopStepMediaTableRef = ref<{
   resetRows: () => void
 } | null>(null)
 
-/** 子表 sopStepMedia 可编辑列 */
+/** 子表 sopDocStepMedia 可编辑列 */
 const sopStepMediaFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
     key: 'mediaType',
@@ -334,7 +334,7 @@ const sopStepMediaFormColumns = computed<TaktEditableTableColumn[]>(() => [
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<SopStepCreate & { sopStepId?: string }> | null | undefined) {
+function syncChildRowsFromFormData(val: Partial<SopStepCreate & { sopDocStepId?: string }> | null | undefined) {
   const rows_sopStepMedia = ((val as any)?.mediaList ?? []) as Record<string, unknown>[]
   childSopStepMediaRows.value = rows_sopStepMedia
 }
@@ -349,7 +349,7 @@ function createDefaultSopStepMediaRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.sopStepId ?? ''
+  const masterId = props.formData?.sopDocStepId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
@@ -358,14 +358,14 @@ function buildSubmitPayload() {
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      stepId: masterId,
+      sopDocStepId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SopStepCreate & { sopStepId?: string }> | null
+  formData?: Partial<SopStepCreate & { sopDocStepId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -385,18 +385,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sopStepId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sopDocStepId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sopStepId) {
+    if (val?.sopDocStepId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).mediaList
@@ -421,7 +421,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.sopStepId) {
+    if (!props.formData?.sopDocStepId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -429,10 +429,10 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  contentId: [
+  sopDocContentId: [
     {
       required: true,
-      message: pi.ph('contentId'),
+      message: pi.ph('sopDocContentId'),
       trigger: 'change'
     }
   ],
@@ -507,8 +507,8 @@ function getValues(): Record<string, any> {
     const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
     if (scopedPlant) payload.plantCode = scopedPlant
   }
-  if (props.formData?.sopStepId) {
-    payload.sopStepId = props.formData.sopStepId
+  if (props.formData?.sopDocStepId) {
+    payload.sopDocStepId = props.formData.sopDocStepId
   }
   return payload
 }
@@ -520,7 +520,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopStepId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopDocStepId)
   childSopStepMediaRows.value = []
   sopStepMediaTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

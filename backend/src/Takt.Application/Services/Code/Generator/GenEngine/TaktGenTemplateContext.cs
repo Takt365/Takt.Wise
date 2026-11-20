@@ -4,7 +4,7 @@
 // 文件名称：TaktGenTemplateContext.cs
 // 创建时间：2025-02-02
 // 创建人：Takt365(Cursor AI)
-// 功能描述：代码生成模板上下文，供 Scriban 模板绑定；与 Domain 实体 TaktGenTable、TaktGenTableColumn 一一对应，可从两实体构建
+// 功能描述：代码生成模板上下文，供 Scriban 模板绑定；与 Domain 实体 TaktGenHeader、TaktGenLine 一一对应，可从两实体构建
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -161,12 +161,12 @@ public class TaktDtoCategoryDescriptor
 /// <summary>
 /// 翻译 SQL 单行数据，供 menu_and_translation.sql 模板使用，每行 Id 由 SnowFlakeSingle.Instance.NextId() 生成。ResourceGroup：菜单标题为 menu，其他字段为 page。
 /// </summary>
-public class TaktSqlTranslationRowItem
+public class TaktSqlCultureLineRowItem
 {
     public long Id { get; set; }
-    public string Culture { get; set; } = string.Empty;
+    public string CultureHeader { get; set; } = string.Empty;
     public string ResourceKey { get; set; } = string.Empty;
-    public string TranslationValue { get; set; } = string.Empty;
+    public string CultureLineValue { get; set; } = string.Empty;
     /// <summary>
     /// 资源分组：menu=菜单翻译，page=页面字段翻译
     /// </summary>
@@ -175,7 +175,7 @@ public class TaktSqlTranslationRowItem
 }
 
 /// <summary>
-/// 按钮菜单 SQL 单行（<c>takt_identity_menu</c>，<c>menu_type=2</c>），供 menu_and_translation.sql；<c>parent_id</c> 为页面菜单 TaktGenTableTemplateModel.SqlMenuId。
+/// 按钮菜单 SQL 单行（<c>takt_identity_menu</c>，<c>menu_type=2</c>），供 menu_and_translation.sql；<c>parent_id</c> 为页面菜单 TaktGenHeaderTemplateModel.SqlMenuId。
 /// </summary>
 public class TaktSqlMenuButtonRowItem
 {
@@ -189,14 +189,14 @@ public class TaktSqlMenuButtonRowItem
 
 /// <summary>
 /// 代码生成模板上下文：表配置 + 列配置列表，模板中可使用 Table 与 Columns。
-/// 使用 From 从 TaktGenTable、TaktGenTableColumn 构建，充分利用两实体全部字段。
+/// 使用 From 从 TaktGenHeader、TaktGenLine 构建，充分利用两实体全部字段。
 /// </summary>
 public class TaktGenTemplateContext
 {
     /// <summary>
     /// 表配置（模板中通过 Table 访问，如 {{ Table.TableName }}、{{ Table.EntityClassName }}）
     /// </summary>
-    public TaktGenTableTemplateModel Table { get; set; } = new();
+    public TaktGenHeaderTemplateModel Table { get; set; } = new();
 
     /// <summary>
     /// 列配置列表（模板中通过 Columns 访问，如 {{ for col in Columns }} {{ col.CsharpColumnName }} {{ end }}）
@@ -204,19 +204,19 @@ public class TaktGenTemplateContext
     public List<TaktGenColumnTemplateModel> Columns { get; set; } = new();
 
     /// <summary>
-    /// 从 Domain 实体构建模板上下文，充分利用 TaktGenTable 与 TaktGenTableColumn 全部字段。
+    /// 从 Domain 实体构建模板上下文，充分利用 TaktGenHeader 与 TaktGenLine 全部字段。
     /// </summary>
     /// <param name="table">代码生成表配置实体</param>
     /// <param name="columns">该表下的字段配置列表（可为空）</param>
     /// <returns>供 Scriban 使用的模板上下文</returns>
-    public static TaktGenTemplateContext From(TaktGenTable table, IEnumerable<TaktGenTableColumn>? columns = null)
+    public static TaktGenTemplateContext From(TaktGenHeader table, IEnumerable<TaktGenLine>? columns = null)
     {
         if (table == null)
             throw new ArgumentNullException(nameof(table));
         var ctx = new TaktGenTemplateContext
         {
-            Table = TaktGenTableTemplateModel.From(table) ?? new TaktGenTableTemplateModel(),
-            Columns = (columns ?? Array.Empty<TaktGenTableColumn>())
+            Table = TaktGenHeaderTemplateModel.From(table) ?? new TaktGenHeaderTemplateModel(),
+            Columns = (columns ?? Array.Empty<TaktGenLine>())
                 .OrderBy(c => c.LineNumber)
                 .Select(TaktGenColumnTemplateModel.From)
                 .ToList()
@@ -226,9 +226,9 @@ public class TaktGenTemplateContext
 }
 
 /// <summary>
-/// 表级模板模型，与 TaktGenTable 实体字段一一对应，便于 Scriban 绑定并充分利用实体全部属性。
+/// 表级模板模型，与 TaktGenHeader 实体字段一一对应，便于 Scriban 绑定并充分利用实体全部属性。
 /// </summary>
-public class TaktGenTableTemplateModel
+public class TaktGenHeaderTemplateModel
 {
     /// <summary>
     /// 数据源（前面是数据库名称，后面是 TenantCode，如：Takt_000_Dev:000）
@@ -283,7 +283,7 @@ public class TaktGenTableTemplateModel
     /// <summary>
     /// 生成模板类型（crud=单表，tree=树表，sub=主子表）
     /// </summary>
-    public string GenTemplateCategory { get; set; } = "crud";
+    public string GenTemplateType { get; set; } = "crud";
 
     /// <summary>
     /// 命名空间前缀（用于生成类名、方法名等的前缀）
@@ -516,7 +516,7 @@ public class TaktGenTableTemplateModel
     public string TsSortField { get; set; } = string.Empty;
 
     /// <summary>
-    /// 与 TaktGenTable.PermsPrefix 一致，来自生成表配置（数据库原样）。
+    /// 与 TaktGenHeader.PermsPrefix 一致，来自生成表配置（数据库原样）。
     /// </summary>
     public string PermsPrefix { get; set; } = string.Empty;
 
@@ -582,9 +582,9 @@ public class TaktGenTableTemplateModel
     public long? SqlMenuId { get; set; }
 
     /// <summary>
-    /// 翻译 SQL 行列表（IsGenTranslation=1 时按模板顺序预生成，每行含雪花 Id、culture、resource_key、translation_value、sort_order）
+    /// 翻译 SQL 行列表（IsGenTranslation=1 时按模板顺序预生成，每行含雪花 Id、culture、resource_key、cultureLine_value、sort_order）
     /// </summary>
-    public List<TaktSqlTranslationRowItem> SqlTranslationRows { get; set; } = new();
+    public List<TaktSqlCultureLineRowItem> SqlCultureLineRows { get; set; } = new();
 
     /// <summary>
     /// 按钮菜单 SQL 行列表
@@ -870,7 +870,7 @@ public class TaktGenTableTemplateModel
     }
 
     /// <summary>
-    /// 从 TaktGenTable.PermsPrefix 解析时，若误将第四段 key 写入前缀则剥离用。
+    /// 从 TaktGenHeader.PermsPrefix 解析时，若误将第四段 key 写入前缀则剥离用。
     /// </summary>
     private static readonly HashSet<string> KnownPermissionKeySuffixes = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -961,7 +961,7 @@ public class TaktGenTableTemplateModel
 
     /// <summary>
     /// 与属性 PermsPrefixCanonical 的计算规则同源（私有 <c>BuildPermsPrefixCanonical</c>）。
-    /// 供导入表等工作流在 TaktGenTable.PermsPrefix 为空时写入推荐的三段基点（领域:目录:实体，小写冒号）。
+    /// 供导入表等工作流在 TaktGenHeader.PermsPrefix 为空时写入推荐的三段基点（领域:目录:实体，小写冒号）。
     /// </summary>
     /// <param name="permsPrefix">与库表 <c>perms_prefix</c> 一致；传 <see langword="null"/> 或空白表示仅按模块名与实体类名推导。</param>
     /// <param name="genModuleName">生成模块名（如 <c>logistics_materials</c>）。</param>
@@ -1143,7 +1143,7 @@ public class TaktGenTableTemplateModel
     /// </summary>
     /// <param name="m">表级模板模型</param>
     /// <param name="keys">功能键列表（如 查询、新增、更新、删除）</param>
-    private static void BuildControllerActions(TaktGenTableTemplateModel m, List<string> keys)
+    private static void BuildControllerActions(TaktGenHeaderTemplateModel m, List<string> keys)
     {
         var permBase = m.PermsPrefixCanonical;
         var entity = m.EntityClassName;
@@ -1376,7 +1376,7 @@ public class TaktGenTableTemplateModel
     /// </summary>
     /// <param name="m">表级模板模型</param>
     /// <param name="keys">功能键列表（如 查询、新增、更新、删除）</param>
-    private static void BuildServiceMethods(TaktGenTableTemplateModel m, List<string> keys)
+    private static void BuildServiceMethods(TaktGenHeaderTemplateModel m, List<string> keys)
     {
         var entity = m.EntityClassName;
         var funcName = m.GenFunctionName ?? m.GenBusinessName ?? string.Empty;
@@ -1524,13 +1524,13 @@ public class TaktGenTableTemplateModel
     }
 
     /// <summary>
-    /// 从 TaktGenTable 实体构建表级模板模型。
+    /// 从 TaktGenHeader 实体构建表级模板模型。
     /// </summary>
-    public static TaktGenTableTemplateModel From(TaktGenTable table)
+    public static TaktGenHeaderTemplateModel From(TaktGenHeader table)
     {
         if (table == null)
-            return new TaktGenTableTemplateModel();
-        var m = new TaktGenTableTemplateModel
+            return new TaktGenHeaderTemplateModel();
+        var m = new TaktGenHeaderTemplateModel
         {
             DataSource = table.DataSource,
             TableName = table.TableName,
@@ -1541,7 +1541,7 @@ public class TaktGenTableTemplateModel
             TreeParentCode = table.TreeParentCode,
             TreeName = table.TreeName,
             InDatabase = table.InDatabase,
-            GenTemplateCategory = table.GenTemplateCategory,
+            GenTemplateType = table.GenTemplateType,
             NamePrefix = table.NamePrefix,
             EntityNamespace = table.EntityNamespace ?? "Takt.Domain.Entities",
             EntityClassName = table.EntityClassName,
@@ -1733,7 +1733,7 @@ public class TaktGenTableTemplateModel
 }
 
 /// <summary>
-/// 列级模板模型，与 TaktGenTableColumn 实体字段一一对应，供 Scriban 列循环使用并充分利用实体全部属性。
+/// 列级模板模型，与 TaktGenLine 实体字段一一对应，供 Scriban 列循环使用并充分利用实体全部属性。
 /// </summary>
 public class TaktGenColumnTemplateModel
 {
@@ -1881,11 +1881,11 @@ public class TaktGenColumnTemplateModel
     }
 
     /// <summary>
-    /// 从 TaktGenTableColumn 实体构建列级模板模型。
+    /// 从 TaktGenLine 实体构建列级模板模型。
     /// </summary>
     /// <param name="column">代码生成字段配置实体</param>
     /// <returns>列级模板模型，供 Scriban 列循环使用</returns>
-    public static TaktGenColumnTemplateModel From(TaktGenTableColumn column)
+    public static TaktGenColumnTemplateModel From(TaktGenLine column)
     {
         return new TaktGenColumnTemplateModel
         {

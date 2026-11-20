@@ -2,60 +2,64 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/sales/quotation/components -->
 <!-- 文件名称：QuotationItemPanel.vue -->
-<!-- 功能描述：Takt销售报价实体主表实体右侧明细 salesQuotationItem 独立 CRUD（按主表选中 salesQuotationId 分页） -->
+<!-- 功能描述：销售报价下栏 Product CRUD；选中成品行后展示 Header→Product→Component/Operation/Mold 关联；成本汇总落在 Product -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
 <template>
   <div class="quotation-item-panel flex h-full min-h-0 flex-col overflow-hidden">
-    <TaktQueryBar
-      v-model="queryKeyword"
-      :placeholder="searchPlaceholder"
-      :loading="loading"
-      @search="handleSearch"
-      @reset="handleQueryReset"
-    />
-    <TaktToolsBar
-      create-permission="logistics:sales:quotation:create"
-      update-permission="logistics:sales:quotation:update"
-      delete-permission="logistics:sales:quotation:delete"
-      import-permission="logistics:sales:quotation:import"
-      export-permission="logistics:sales:quotation:export"
-      :show-create="true"
-      :show-update="true"
-      :show-delete="true"
-      :show-expand="false"
-      :show-refresh="true"
-
-      :show-import="true"
-      :show-export="true"
-      :show-advanced-query="true"
-      :show-column-setting="true"
-      :show-fullscreen="true"
-      :import-disabled="!hasMasterSelection"
-      :export-disabled="!hasMasterSelection"
-      :import-loading="loading"
-      :export-loading="loading"
-      @import="handleImport"
-      @export="handleExport"
-      @advanced-query="handleAdvancedQuery"
-      @column-setting="handleColumnSetting"
-      :create-disabled="!hasMasterSelection"
-      :update-disabled="updateDisabled"
-      :delete-disabled="deleteDisabled"
-      :create-loading="loading"
-      :update-loading="loading"
-      :delete-loading="loading"
-      :refresh-loading="loading"
-      @create="handleCreate"
-      @update="handleUpdate"
-      @delete="handleDelete"
-      @refresh="handleRefresh"
-    />
-    <div
-      ref="detailTableWrapRef"
-      class="quotation-item-panel__table-wrap min-h-0 flex-1 overflow-hidden"
-    >
+    <!-- ========== 中层：Header→Product ========== -->
+    <div class="quotation-item-panel__product flex min-h-[200px] max-h-[42%] shrink-0 flex-col overflow-hidden">
+      <div class="mb-1 text-xs font-medium text-text-secondary">
+        {{ t('logistics.sales.quotation.page.productSectionTitle') }}
+      </div>
+      <TaktQueryBar
+        v-model="queryKeyword"
+        :placeholder="searchPlaceholder"
+        :loading="loading"
+        @search="handleSearch"
+        @reset="handleQueryReset"
+      />
+      <TaktToolsBar
+        create-permission="logistics:sales:quotation:create"
+        update-permission="logistics:sales:quotation:update"
+        delete-permission="logistics:sales:quotation:delete"
+        import-permission="logistics:sales:quotation:import"
+        export-permission="logistics:sales:quotation:export"
+        :show-create="true"
+        :show-update="true"
+        :show-delete="true"
+        :show-expand="false"
+        :show-refresh="true"
+        :show-import="true"
+        :show-export="true"
+        :show-advanced-query="true"
+        :show-column-setting="true"
+        :show-fullscreen="true"
+        :import-disabled="!hasMasterSelection"
+        :export-disabled="!hasMasterSelection"
+        :import-loading="loading"
+        :export-loading="loading"
+        @import="handleImport"
+        @export="handleExport"
+        @advanced-query="handleAdvancedQuery"
+        @column-setting="handleColumnSetting"
+        :create-disabled="!hasMasterSelection"
+        :update-disabled="updateDisabled"
+        :delete-disabled="deleteDisabled"
+        :create-loading="loading"
+        :update-loading="loading"
+        :delete-loading="loading"
+        :refresh-loading="loading"
+        @create="handleCreate"
+        @update="handleUpdate"
+        @delete="handleDelete"
+        @refresh="handleRefresh"
+      />
+      <div
+        ref="detailTableWrapRef"
+        class="quotation-item-panel__table-wrap min-h-0 flex-1 overflow-hidden"
+      >
       <TaktSingleTable
         class="h-full min-h-0"
         :columns="columns"
@@ -64,16 +68,16 @@
         :loading="loading"
         :stripe="true"
         :virtual="true"
-        :row-key="getSalesQuotationItemId"
+        :row-key="getSalesQuotationProductId"
         :row-selection="rowSelection"
         :custom-row="onClickRow"
         :visible-column-keys="visibleColumnKeys"
-        id-column-key="salesQuotationItemId"
+        id-column-key="salesQuotationProductId"
         :show-pagination="true"
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="lineTbDetail"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -96,6 +100,244 @@
           </a-table-summary>
         </template>
       </TaktSingleTable>
+      </div>
+    </div>
+    <!-- ========== 下层：Product→Component / Operation / Mold（汇总在 Product） ========== -->
+    <div class="quotation-item-panel__assoc mt-2 flex min-h-[260px] flex-1 flex-col overflow-hidden border-t border-border pt-2">
+      <div class="mb-1 shrink-0 text-xs font-medium text-text-secondary">
+        {{ t('logistics.sales.quotation.page.assocSectionTitle') }}
+      </div>
+      <template v-if="activeProductId && selecmedRow">
+        <div class="mb-2 flex flex-wrap items-end gap-3 shrink-0">
+          <div>
+            <div class="mb-1 text-xs text-text-secondary">{{ pi.label('unitCostMoving') }}</div>
+            <span class="text-sm font-medium">{{ getSalesQuotationProductField(selecmedRow, 'unitCostMoving') ?? 0 }}</span>
+          </div>
+          <div>
+            <div class="mb-1 text-xs text-text-secondary">{{ pi.label('unitCostStandard') }}</div>
+            <span class="text-sm font-medium">{{ getSalesQuotationProductField(selecmedRow, 'unitCostStandard') ?? 0 }}</span>
+          </div>
+          <div>
+            <div class="mb-1 text-xs text-text-secondary">{{ pi.label('unitCostPurchase') }}</div>
+            <span class="text-sm font-medium">{{ getSalesQuotationProductField(selecmedRow, 'unitCostPurchase') ?? 0 }}</span>
+          </div>
+          <div>
+            <div class="mb-1 text-xs text-text-secondary">{{ pi.label('suggestedUnitPriceMoving') }}</div>
+            <span class="text-sm font-medium">{{ getSalesQuotationProductField(selecmedRow, 'suggestedUnitPriceMoving') ?? 0 }}</span>
+          </div>
+          <div>
+            <div class="mb-1 text-xs text-text-secondary">{{ pi.label('suggestedUnitPriceStandard') }}</div>
+            <span class="text-sm font-medium">{{ getSalesQuotationProductField(selecmedRow, 'suggestedUnitPriceStandard') ?? 0 }}</span>
+          </div>
+          <div>
+            <div class="mb-1 text-xs text-text-secondary">{{ pi.label('suggestedUnitPricePurchase') }}</div>
+            <span class="text-sm font-medium">{{ getSalesQuotationProductField(selecmedRow, 'suggestedUnitPricePurchase') ?? 0 }}</span>
+          </div>
+          <div>
+            <div class="mb-1 text-xs text-text-secondary">{{ pi.label('profitAmountMoving') }}</div>
+            <span class="text-sm font-medium">{{ getSalesQuotationProductField(selecmedRow, 'profitAmountMoving') ?? 0 }}</span>
+          </div>
+          <div>
+            <div class="mb-1 text-xs text-text-secondary">{{ pi.label('profitAmountStandard') }}</div>
+            <span class="text-sm font-medium">{{ getSalesQuotationProductField(selecmedRow, 'profitAmountStandard') ?? 0 }}</span>
+          </div>
+          <div>
+            <div class="mb-1 text-xs text-text-secondary">{{ pi.label('profitAmountPurchase') }}</div>
+            <span class="text-sm font-medium">{{ getSalesQuotationProductField(selecmedRow, 'profitAmountPurchase') ?? 0 }}</span>
+          </div>
+          <div>
+            <div class="mb-1 text-xs text-text-secondary">
+              {{ t('logistics.sales.quotation.page.profitRate') }}
+            </div>
+            <a-input-number
+              v-model:value="profitRateDraftMap[activeProductId]"
+              :min="0"
+              :precision="2"
+              style="width: 120px"
+            />
+          </div>
+          <a-button
+            v-permission="'logistics:sales:quotation:update'"
+            class="takt-button-calculate"
+            size="small"
+            :loading="!!profitRateSavingMap[activeProductId]"
+            @click="handleSaveProfitRate(selecmedRow!)"
+          >
+            {{ t('logistics.sales.quotation.page.saveProfitRate') }}
+          </a-button>
+        </div>
+        <a-spin
+          :spinning="!!expandedDetailLoadingMap[activeProductId]"
+          class="min-h-0 flex-1"
+        >
+          <a-tabs
+            v-model:activeKey="assocActiveTab"
+            size="small"
+            class="quotation-item-panel__assoc-tabs h-full min-h-0"
+          >
+            <a-tab-pane
+              key="components"
+              :tab="`${t('logistics.sales.quotation.page.tabComponents')} (${activeComponents.length})`"
+            >
+              <a-table
+                v-if="(activeComponents ?? []).length > 0"
+                size="small"
+                bordered
+                virtual
+                :pagination="false"
+                :scroll="{ x: 1600, y: 220 }"
+                :row-key="(r: SalesQuotationComponent) => {
+                  const id = String(r.salesQuotationComponentId ?? '').trim()
+                  return id && id !== '0' ? id : `${r.lineNumber}-${r.componentCode ?? ''}`
+                }"
+                :columns="componentColumns"
+                :data-source="activeComponents"
+              />
+              <a-empty
+                v-else
+                :description="t('logistics.sales.quotation.page.componentsEmpty')"
+              />
+            </a-tab-pane>
+            <a-tab-pane
+              key="operations"
+              :tab="`${t('logistics.sales.quotation.page.tabOperations')} (${activeOperations.length})`"
+            >
+              <a-table
+                v-if="(activeOperations ?? []).length > 0"
+                size="small"
+                bordered
+                virtual
+                :pagination="false"
+                :scroll="{ x: 1100, y: 220 }"
+                :row-key="(r: SalesQuotationOperation) => {
+                  const id = String(r.salesQuotationOperationId ?? '').trim()
+                  return id && id !== '0' ? id : `${r.lineNumber}-${r.workCenter ?? ''}`
+                }"
+                :columns="operationColumns"
+                :data-source="activeOperations"
+              />
+              <a-empty
+                v-else
+                :description="t('logistics.sales.quotation.page.operationsEmpty')"
+              />
+            </a-tab-pane>
+            <a-tab-pane
+              key="molds"
+              :tab="`${t('logistics.sales.quotation.page.tabMolds')} (${activeMoldDrafts.length})`"
+            >
+              <div class="mb-2 flex flex-wrap gap-2">
+                <a-button
+                  v-permission="'logistics:sales:quotation:update'"
+                  size="small"
+                  @click="handleAddMoldRow(selecmedRow!)"
+                >
+                  {{ t('common.page.button.create') }}
+                </a-button>
+                <a-button
+                  v-permission="'logistics:sales:quotation:update'"
+                  type="primary"
+                  size="small"
+                  :loading="!!moldSavingMap[activeProductId]"
+                  @click="handleSaveMolds(selecmedRow!)"
+                >
+                  {{ t('logistics.sales.quotation.page.saveMolds') }}
+                </a-button>
+              </div>
+              <a-table
+                v-if="(activeMoldDrafts ?? []).length > 0"
+                size="small"
+                bordered
+                :pagination="false"
+                :scroll="{ x: 1200, y: 220 }"
+                :row-key="(r: MoldEditRow) => r.clientKey"
+                :columns="moldColumns"
+                :data-source="activeMoldDrafts"
+              >
+                <template #bodyCell="{ column, record: moldRow, index }">
+                  <template v-if="column.key === 'lineNumber'">
+                    {{ moldRow.lineNumber }}
+                  </template>
+                  <template v-else-if="column.key === 'moldCode'">
+                    <a-input
+                      v-model:value="moldRow.moldCode"
+                      :maxlength="40"
+                      allow-clear
+                    />
+                  </template>
+                  <template v-else-if="column.key === 'moldDescription'">
+                    <a-input
+                      v-model:value="moldRow.moldDescription"
+                      :maxlength="70"
+                      allow-clear
+                    />
+                  </template>
+                  <template v-else-if="column.key === 'moldQuantity'">
+                    <a-input-number
+                      :value="1"
+                      :precision="0"
+                      style="width: 100%"
+                      disabled
+                    />
+                  </template>
+                  <template v-else-if="column.key === 'moldUnitPrice'">
+                    <a-input-number
+                      v-model:value="moldRow.moldUnitPrice"
+                      :min="0"
+                      :precision="5"
+                      style="width: 100%"
+                    />
+                  </template>
+                  <template v-else-if="column.key === 'moldAmount'">
+                    <a-input-number
+                      v-model:value="moldRow.moldAmount"
+                      :min="0"
+                      :precision="5"
+                      style="width: 100%"
+                    />
+                  </template>
+                  <template v-else-if="column.key === 'amortizationQuantity'">
+                    <a-input-number
+                      v-model:value="moldRow.amortizationQuantity"
+                      :min="0"
+                      :precision="5"
+                      style="width: 100%"
+                    />
+                  </template>
+                  <template v-else-if="column.key === 'unitMoldCost'">
+                    <a-input-number
+                      v-model:value="moldRow.unitMoldCost"
+                      :min="0"
+                      :precision="5"
+                      style="width: 100%"
+                    />
+                  </template>
+                  <template v-else-if="column.key === 'action'">
+                    <a-button
+                      v-permission="'logistics:sales:quotation:update'"
+                      type="link"
+                      danger
+                      size="small"
+                      @click="handleRemoveMoldRow(selecmedRow!, index)"
+                    >
+                      {{ t('common.page.button.delete') }}
+                    </a-button>
+                  </template>
+                </template>
+              </a-table>
+              <a-empty
+                v-else
+                :description="t('logistics.sales.quotation.page.moldsEmpty')"
+              />
+            </a-tab-pane>
+          </a-tabs>
+        </a-spin>
+      </template>
+      <div
+        v-else
+        class="flex h-full min-h-[120px] items-center justify-center text-sm text-text-secondary"
+      >
+        {{ t('logistics.sales.quotation.page.productAssocEmpty') }}
+      </div>
     </div>
     <TaktModal
       v-model:open="formVisible"
@@ -105,7 +347,7 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <SalesQuotationItemForm
+      <SalesQuotationProductForm
         ref="formRef"
         :form-data="formData"
         :master-id="masterSalesQuotationId"
@@ -279,11 +521,29 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('quotationAmount')">
-      <a-form-item :label="pi.queryLabel('quotationAmount')">
+      <div v-show="isFieldVisible('quotationAmountMoving')">
+      <a-form-item :label="pi.queryLabel('quotationAmountMoving')">
         <a-input-number
-          v-model:value="advancedQueryForm.quotationAmount"
-          :placeholder="pi.queryPh('quotationAmount', 'required')"
+          v-model:value="advancedQueryForm.quotationAmountMoving"
+          :placeholder="pi.queryPh('quotationAmountMoving', 'required')"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('quotationAmountStandard')">
+      <a-form-item :label="pi.queryLabel('quotationAmountStandard')">
+        <a-input-number
+          v-model:value="advancedQueryForm.quotationAmountStandard"
+          :placeholder="pi.queryPh('quotationAmountStandard', 'required')"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('quotationAmountPurchase')">
+      <a-form-item :label="pi.queryLabel('quotationAmountPurchase')">
+        <a-input-number
+          v-model:value="advancedQueryForm.quotationAmountPurchase"
+          :placeholder="pi.queryPh('quotationAmountPurchase', 'required')"
           style="width: 100%"
         />
       </a-form-item>
@@ -450,7 +710,7 @@
     >
       <TaktImportFile
         v-if="importVisible"
-        :entity-i18n-key="SALESQUOTATIONITEM_SELF_I18N_KEY"
+        :entity-i18n-key="SALESQUOTATIONPRODUCT_SELF_I18N_KEY"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -465,7 +725,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      id-column-key="salesQuotationItemId"
+      id-column-key="salesQuotationProductId"
       action-column-key="action"
       entity-scope="company"
       table-mode="masterDetailDetail"
@@ -477,13 +737,13 @@
 
 <script setup lang="ts">
 /**
- * Takt销售报价实体子表 salesQuotationItem 右栏面板
+ * Takt销售报价实体子表 salesQuotationProduct 右栏面板
  * @module views/logistics/sales/quotation/components
  */
 import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
@@ -499,44 +759,519 @@ import {
 import { formatSummaryValue } from '@/components/business/TaktEditableTable/editableTableUtils'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
-import SalesQuotationItemForm from './QuotationItemForm.vue'
+import SalesQuotationProductForm from './QuotationProductForm.vue'
 import { useSalesQuotationMasterContext } from '../composables/useQuotationMasterContext'
 import {
-  getSalesQuotationItemList,
-  getSalesQuotationItemById,
-  createSalesQuotationItem,
-  updateSalesQuotationItem,
-  deleteSalesQuotationItemById,
-  deleteSalesQuotationItemBatch,
-  getSalesQuotationItemTemplate,
-  importSalesQuotationItem,
-  exportSalesQuotationItem,
-} from '@/api/logistics/sales/quotationItem.api'
-import type { SalesQuotationItem, SalesQuotationItemQuery } from '@/types/logistics/sales/quotationItem.types'
+  getSalesQuotationProductList,
+  getSalesQuotationProductById,
+  createSalesQuotationProduct,
+  updateSalesQuotationProduct,
+  deleteSalesQuotationProductById,
+  deleteSalesQuotationProductBatch,
+  getSalesQuotationProductTemplate,
+  importSalesQuotationProduct,
+  exportSalesQuotationProduct,
+} from '@/api/logistics/sales/quotationProduct.api'
+import {
+  getSalesQuotationComponentsByProductId,
+  getSalesQuotationOperationsByProductId,
+  getSalesQuotationMoldsByProductId,
+  updateSalesQuotationProductProfitRate,
+  saveSalesQuotationMolds,
+} from '@/api/logistics/sales/quotationHeader.api'
+import type { SalesQuotationProduct, SalesQuotationProductQuery } from '@/types/logistics/sales/quotationProduct.types'
+import type { SalesQuotationComponent } from '@/types/logistics/sales/quotationComponent.types'
+import type { SalesQuotationOperation } from '@/types/logistics/sales/quotationOperation.types'
+import type { SalesQuotationMold } from '@/types/logistics/sales/quotationMold.types'
+
+/** 模具明细编辑行（含临时 clientKey） */
+type MoldEditRow = {
+  clientKey: string
+  lineNumber: number
+  moldCode: string
+  moldDescription?: string
+  moldQuantity: number
+  moldUnitPrice: number
+  moldAmount: number
+  amortizationQuantity: number
+  unitMoldCost: number
+}
 
 import {
-  useSalesQuotationItemI18n,
-  SALESQUOTATIONITEM_DEFAULT_VISIBLE_COLUMN_KEYS,
-  SALESQUOTATIONITEM_SUMMARY_SUM_FIELDS,
-  SALESQUOTATIONITEM_QUERY_STRING_FIELDS,
-  SALESQUOTATIONITEM_QUERY_FIELDS,
-  SALESQUOTATIONITEM_SELF_I18N_KEY,
-} from '../composables/useQuotationItemI18n'
+  useSalesQuotationProductI18n,
+  SALESQUOTATIONPRODUCT_DEFAULT_VISIBLE_COLUMN_KEYS,
+  SALESQUOTATIONPRODUCT_SUMMARY_SUM_FIELDS,
+  SALESQUOTATIONPRODUCT_QUERY_STRING_FIELDS,
+  SALESQUOTATIONPRODUCT_QUERY_FIELDS,
+  SALESQUOTATIONPRODUCT_SELF_I18N_KEY,
+} from '../composables/useQuotationProductI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useSalesQuotationItemI18n()
+const pi = useSalesQuotationProductI18n()
 
 const { t } = useI18n()
 const { selecmedMasterRow } = useSalesQuotationMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSalesQuotationItem')
+const excelNames = taktExcelEntityNames('TaktSalesQuotationProduct')
 /** 快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() }),
 )
 
 const loading = ref(false)
+
+/** 关联区当前 Tab（Component / Operation / Mold） */
+const assocActiveTab = ref('components')
+/** 成品/半成品行 → BOM 构成明细缓存（Product→Component） */
+const expandedComponentMap = reactive<Record<string, SalesQuotationComponent[]>>({})
+/** 成品/半成品行 → 工序快照缓存（Product→Operation） */
+const expandedOperationMap = reactive<Record<string, SalesQuotationOperation[]>>({})
+/** 成品/半成品行 → 模具明细草稿（Product→Mold，可维护） */
+const expandedMoldDraftMap = reactive<Record<string, MoldEditRow[]>>({})
+/** 成品/半成品行 → 关联明细 loading */
+const expandedDetailLoadingMap = reactive<Record<string, boolean>>({})
+/** 成品/半成品行 → 利润率草稿 */
+const profitRateDraftMap = reactive<Record<string, number>>({})
+/** 成品/半成品行 → 保存利润率 loading */
+const profitRateSavingMap = reactive<Record<string, boolean>>({})
+/** 成品/半成品行 → 保存模具 loading */
+const moldSavingMap = reactive<Record<string, boolean>>({})
+
+/** BOM 构成展开表列 */
+const componentColumns = computed<TableColumnsType>(() => [
+  {
+    title: pi.label('lineNumber'),
+    dataIndex: 'lineNumber',
+    key: 'lineNumber',
+    width: 80,
+  },
+  {
+    title: t('logistics.sales.quotation.page.componentCode'),
+    dataIndex: 'componentCode',
+    key: 'componentCode',
+    width: 120,
+  },
+  {
+    title: t('logistics.sales.quotation.page.componentDescription'),
+    dataIndex: 'componentDescription',
+    key: 'componentDescription',
+    width: 140,
+  },
+  {
+    title: t('logistics.sales.quotation.page.componentQuantity'),
+    dataIndex: 'componentQuantity',
+    key: 'componentQuantity',
+    width: 100,
+  },
+  {
+    title: t('logistics.sales.quotation.page.scrapRate'),
+    dataIndex: 'scrapRate',
+    key: 'scrapRate',
+    width: 100,
+  },
+  {
+    title: t('logistics.sales.quotation.page.actualComponentQuantity'),
+    dataIndex: 'actualComponentQuantity',
+    key: 'actualComponentQuantity',
+    width: 120,
+  },
+  {
+    title: t('logistics.sales.quotation.page.batchIndicator'),
+    dataIndex: 'batchIndicator',
+    key: 'batchIndicator',
+    width: 90,
+  },
+  {
+    title: t('logistics.sales.quotation.page.productionRelated'),
+    dataIndex: 'productionRelated',
+    key: 'productionRelated',
+    width: 90,
+  },
+  {
+    title: t('logistics.sales.quotation.page.pcbSectIndicator'),
+    dataIndex: 'pcbSectIndicator',
+    key: 'pcbSectIndicator',
+    width: 100,
+  },
+  {
+    title: t('logistics.sales.quotation.page.purchaseType'),
+    dataIndex: 'purchaseType',
+    key: 'purchaseType',
+    width: 90,
+  },
+  {
+    title: t('logistics.sales.quotation.page.specialProcurementType'),
+    dataIndex: 'specialProcurementType',
+    key: 'specialProcurementType',
+    width: 110,
+  },
+  {
+    title: t('logistics.sales.quotation.page.profitCenterCode'),
+    dataIndex: 'profitCenterCode',
+    key: 'profitCenterCode',
+    width: 100,
+  },
+  {
+    title: t('logistics.sales.quotation.page.supplierCode'),
+    dataIndex: 'supplierCode',
+    key: 'supplierCode',
+    width: 110,
+  },
+  {
+    title: t('logistics.sales.quotation.page.purchaseGroup'),
+    dataIndex: 'purchaseGroup',
+    key: 'purchaseGroup',
+    width: 100,
+  },
+  {
+    title: t('logistics.sales.quotation.page.movingAveragePrice'),
+    dataIndex: 'movingAveragePrice',
+    key: 'movingAveragePrice',
+    width: 110,
+  },
+  {
+    title: t('logistics.sales.quotation.page.movingPriceUnit'),
+    dataIndex: 'movingPriceUnit',
+    key: 'movingPriceUnit',
+    width: 100,
+  },
+  {
+    title: t('logistics.sales.quotation.page.standardPrice'),
+    dataIndex: 'standardPrice',
+    key: 'standardPrice',
+    width: 110,
+  },
+  {
+    title: t('logistics.sales.quotation.page.standardPriceUnit'),
+    dataIndex: 'standardPriceUnit',
+    key: 'standardPriceUnit',
+    width: 110,
+  },
+  {
+    title: t('logistics.sales.quotation.page.netPurchasePrice'),
+    dataIndex: 'netPurchasePrice',
+    key: 'netPurchasePrice',
+    width: 110,
+  },
+  {
+    title: t('logistics.sales.quotation.page.purchasePriceUnit'),
+    dataIndex: 'purchasePriceUnit',
+    key: 'purchasePriceUnit',
+    width: 100,
+  },
+  {
+    title: t('logistics.sales.quotation.page.materialCostMoving'),
+    dataIndex: 'componentMaterialCostMoving',
+    key: 'componentMaterialCostMoving',
+    width: 120,
+  },
+  {
+    title: t('logistics.sales.quotation.page.materialCostStandard'),
+    dataIndex: 'componentMaterialCostStandard',
+    key: 'componentMaterialCostStandard',
+    width: 120,
+  },
+  {
+    title: t('logistics.sales.quotation.page.materialCostPurchase'),
+    dataIndex: 'componentMaterialCostPurchase',
+    key: 'componentMaterialCostPurchase',
+    width: 120,
+  },
+])
+
+/** 工序展开表列（对齐 TaktSalesQuotationOperation） */
+const operationColumns = computed<TableColumnsType>(() => [
+  {
+    title: pi.label('lineNumber'),
+    dataIndex: 'lineNumber',
+    key: 'lineNumber',
+    width: 80,
+  },
+  {
+    title: t('logistics.sales.quotation.page.routingCode'),
+    dataIndex: 'routingCode',
+    key: 'routingCode',
+    width: 100,
+  },
+  {
+    title: t('logistics.sales.quotation.page.workCenter'),
+    dataIndex: 'workCenter',
+    key: 'workCenter',
+    width: 120,
+  },
+  {
+    title: t('logistics.sales.quotation.page.operationDesc'),
+    dataIndex: 'operationDesc',
+    key: 'operationDesc',
+    width: 160,
+  },
+  {
+    title: t('logistics.sales.quotation.page.standardMinutes'),
+    dataIndex: 'standardMinutes',
+    key: 'standardMinutes',
+    width: 100,
+  },
+  {
+    title: t('logistics.sales.quotation.page.standardShorts'),
+    dataIndex: 'standardShorts',
+    key: 'standardShorts',
+    width: 90,
+  },
+  {
+    title: t('logistics.sales.quotation.page.convertedMinutes'),
+    dataIndex: 'convertedMinutes',
+    key: 'convertedMinutes',
+    width: 100,
+  },
+  {
+    title: t('logistics.sales.quotation.page.laborCost'),
+    dataIndex: 'laborCost',
+    key: 'laborCost',
+    width: 100,
+  },
+  {
+    title: t('logistics.sales.quotation.page.manufacturingCost'),
+    dataIndex: 'manufacturingCost',
+    key: 'manufacturingCost',
+    width: 100,
+  },
+])
+
+/** 模具明细列 */
+const moldColumns = computed<TableColumnsType>(() => [
+  {
+    title: pi.label('lineNumber'),
+    dataIndex: 'lineNumber',
+    key: 'lineNumber',
+    width: 80,
+  },
+  {
+    title: t('logistics.sales.quotation.page.moldCode'),
+    dataIndex: 'moldCode',
+    key: 'moldCode',
+    width: 140,
+  },
+  {
+    title: t('logistics.sales.quotation.page.moldDescription'),
+    dataIndex: 'moldDescription',
+    key: 'moldDescription',
+    width: 160,
+  },
+  {
+    title: t('logistics.sales.quotation.page.moldQuantity'),
+    dataIndex: 'moldQuantity',
+    key: 'moldQuantity',
+    width: 110,
+  },
+  {
+    title: t('logistics.sales.quotation.page.moldUnitPrice'),
+    dataIndex: 'moldUnitPrice',
+    key: 'moldUnitPrice',
+    width: 110,
+  },
+  {
+    title: t('logistics.sales.quotation.page.moldAmount'),
+    dataIndex: 'moldAmount',
+    key: 'moldAmount',
+    width: 110,
+  },
+  {
+    title: t('logistics.sales.quotation.page.amortizationQuantity'),
+    dataIndex: 'amortizationQuantity',
+    key: 'amortizationQuantity',
+    width: 120,
+  },
+  {
+    title: t('logistics.sales.quotation.page.unitMoldCost'),
+    dataIndex: 'unitMoldCost',
+    key: 'unitMoldCost',
+    width: 120,
+  },
+  {
+    title: t('common.action.operation'),
+    key: 'action',
+    width: 80,
+    fixed: 'right',
+  },
+])
+
+/**
+ * 按成品行懒加载 Product→Component/Operation/Mold 关联（对齐领域导航）
+ * @param record 成品/半成品行
+ * @param force 是否强制刷新缓存
+ */
+async function loadProductAssociations(
+  record: SalesQuotationProduct | Record<string, unknown>,
+  force = false,
+): Promise<void> {
+  const lineId = getSalesQuotationProductId(record)
+  if (!lineId) {
+    return
+  }
+  if (!force && Object.prototype.hasOwnProperty.call(expandedComponentMap, lineId)) {
+    return
+  }
+  expandedDetailLoadingMap[lineId] = true
+  try {
+    const [components, operations, molds] = await Promise.all([
+      getSalesQuotationComponentsByProductId(lineId),
+      getSalesQuotationOperationsByProductId(lineId),
+      getSalesQuotationMoldsByProductId(lineId),
+    ])
+    expandedComponentMap[lineId] = components
+    expandedOperationMap[lineId] = operations
+    expandedMoldDraftMap[lineId] = molds.map((m, idx) => mapMoldToEditRow(m, idx))
+    profitRateDraftMap[lineId] = Number((record as SalesQuotationProduct).profitRate ?? 0)
+  } finally {
+    expandedDetailLoadingMap[lineId] = false
+  }
+}
+
+/**
+ * 模具实体映射为编辑行
+ * @param mold 模具明细
+ * @param index 序号
+ * @returns {MoldEditRow}
+ */
+function mapMoldToEditRow(mold: SalesQuotationMold, index: number): MoldEditRow {
+  const row: MoldEditRow = {
+    clientKey: String(mold.salesQuotationMoldId || `mold-${index}`),
+    lineNumber: Number(mold.lineNumber ?? 0) || (index + 1) * 10,
+    moldCode: mold.moldCode ?? '',
+    moldDescription: mold.moldDescription,
+    moldQuantity: 1,
+    moldUnitPrice: clampMoldPrice(mold.moldUnitPrice),
+    moldAmount: clampMoldPrice(mold.moldAmount),
+    amortizationQuantity: clampMoldPrice(mold.amortizationQuantity),
+    unitMoldCost: clampMoldPrice(mold.unitMoldCost),
+  }
+  return row
+}
+
+/**
+ * 模具价格与分摊产量不允许负数
+ * @param value 输入值
+ * @returns {number} 不小于 0 的数值
+ */
+function clampMoldPrice(value: unknown): number {
+  const num = Number(value ?? 0)
+  if (!Number.isFinite(num) || num < 0) {
+    return 0
+  }
+  return num
+}
+
+/**
+ * 新增模具编辑行
+ * @param record 成品行
+ */
+function handleAddMoldRow(record: SalesQuotationProduct | Record<string, unknown>): void {
+  const lineId = getSalesQuotationProductId(record)
+  if (!lineId) {
+    return
+  }
+  const list = expandedMoldDraftMap[lineId] ?? []
+  const maxLine = list.reduce((max, row) => Math.max(max, Number(row.lineNumber ?? 0) || 0), 0)
+  list.push({
+    clientKey: `client-${Date.now()}-${list.length}`,
+    lineNumber: maxLine > 0 ? maxLine + 10 : 10,
+    moldCode: '',
+    moldDescription: '',
+    moldQuantity: 1,
+    moldUnitPrice: 0,
+    moldAmount: 0,
+    amortizationQuantity: 0,
+    unitMoldCost: 0,
+  })
+  expandedMoldDraftMap[lineId] = [...list]
+}
+
+/**
+ * 删除模具编辑行
+ * @param record 成品行
+ * @param index 行下标
+ */
+function handleRemoveMoldRow(record: SalesQuotationProduct | Record<string, unknown>, index: number): void {
+  const lineId = getSalesQuotationProductId(record)
+  if (!lineId) {
+    return
+  }
+  const list = [...(expandedMoldDraftMap[lineId] ?? [])]
+  list.splice(index, 1)
+  expandedMoldDraftMap[lineId] = list
+}
+
+/**
+ * 保存模具明细并触发重算
+ * @param record 成品行
+ */
+async function handleSaveMolds(record: SalesQuotationProduct | Record<string, unknown>): Promise<void> {
+  const lineId = getSalesQuotationProductId(record)
+  if (!lineId) {
+    return
+  }
+  const items = (expandedMoldDraftMap[lineId] ?? []).map((row) => ({
+    lineNumber: Number(row.lineNumber ?? 0) || 0,
+    moldCode: (row.moldCode ?? '').trim(),
+    moldDescription: row.moldDescription,
+    moldQuantity: 1,
+    moldUnitPrice: clampMoldPrice(row.moldUnitPrice),
+    moldAmount: clampMoldPrice(row.moldAmount),
+    amortizationQuantity: clampMoldPrice(row.amortizationQuantity),
+    unitMoldCost: clampMoldPrice(row.unitMoldCost),
+  }))
+  moldSavingMap[lineId] = true
+  try {
+    await saveSalesQuotationMolds({
+      salesQuotationProductId: lineId,
+      items,
+    })
+    message.success(t('logistics.sales.quotation.page.saveMoldsSuccess'))
+    delete expandedComponentMap[lineId]
+    delete expandedOperationMap[lineId]
+    delete expandedMoldDraftMap[lineId]
+    await loadData()
+    const refreshed = dataSource.value.find((row) => getSalesQuotationProductId(row) === lineId)
+    if (refreshed) {
+      selecmedRow.value = refreshed
+      await loadProductAssociations(refreshed, true)
+    }
+  } finally {
+    moldSavingMap[lineId] = false
+  }
+}
+
+/**
+ * 保存产品行利润率并触发重算（汇总落在 Product）
+ * @param record 成品/半成品行
+ */
+async function handleSaveProfitRate(record: SalesQuotationProduct | Record<string, unknown>): Promise<void> {
+  const lineId = getSalesQuotationProductId(record)
+  if (!lineId) {
+    return
+  }
+  const rate = Number(profitRateDraftMap[lineId] ?? 0)
+  profitRateSavingMap[lineId] = true
+  try {
+    await updateSalesQuotationProductProfitRate({
+      salesQuotationProductId: lineId,
+      profitRate: Number.isFinite(rate) && rate >= 0 ? rate : 0,
+    })
+    message.success(t('logistics.sales.quotation.page.costRecalculateSuccess'))
+    delete expandedComponentMap[lineId]
+    delete expandedOperationMap[lineId]
+    delete expandedMoldDraftMap[lineId]
+    await loadData()
+    const refreshed = dataSource.value.find((row) => getSalesQuotationProductId(row) === lineId)
+    if (refreshed) {
+      selecmedRow.value = refreshed
+      await loadProductAssociations(refreshed, true)
+    }
+  } finally {
+    profitRateSavingMap[lineId] = false
+  }
+}
 
 /** 子表滚动区容器（扣除查询/工具栏后剩余高度） */
 const detailTableWrapRef = ref<HTMLElement | null>(null)
@@ -550,7 +1285,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -572,17 +1307,17 @@ function stopDetailTableScrollObserve(): void {
   detailTableScrollResizeObserver?.disconnect()
   detailTableScrollResizeObserver = null
 }
-const dataSource = ref<SalesQuotationItem[]>([])
+const dataSource = ref<SalesQuotationProduct[]>([])
 const currentPage = ref(getTaktDefaultPageIndex())
 const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
 const queryKeyword = ref('')
-const selecmedRow = ref<SalesQuotationItem | null>(null)
-const selecmedRows = ref<SalesQuotationItem[]>([])
+const selecmedRow = ref<SalesQuotationProduct | null>(null)
+const selecmedRows = ref<SalesQuotationProduct[]>([])
 const selecmedRowKeys = ref<(string | number)[]>([])
 const formVisible = ref(false)
 const formTitle = ref('')
-const formData = ref<Partial<SalesQuotationItem>>({})
+const formData = ref<Partial<SalesQuotationProduct>>({})
 const formLoading = ref(false)
 const formRef = ref()
 /** 表单弹窗宽度：（视口 − 左侧菜单）× 80% */
@@ -599,7 +1334,7 @@ function hasAnyListQueryFilter(): boolean {
     return true
   }
   const form = advancedQueryForm.value
-  for (const key of SALESQUOTATIONITEM_QUERY_STRING_FIELDS) {
+  for (const key of SALESQUOTATIONPRODUCT_QUERY_STRING_FIELDS) {
     if (String(form[key] ?? '').trim().length > 0) {
       return true
     }
@@ -631,7 +1366,13 @@ function hasAnyListQueryFilter(): boolean {
   if (form.taxAmount !== undefined && form.taxAmount !== null) {
     return true
   }
-  if (form.quotationAmount !== undefined && form.quotationAmount !== null) {
+  if (form.quotationAmountMoving !== undefined && form.quotationAmountMoving !== null) {
+    return true
+  }
+  if (form.quotationAmountStandard !== undefined && form.quotationAmountStandard !== null) {
+    return true
+  }
+  if (form.quotationAmountPurchase !== undefined && form.quotationAmountPurchase !== null) {
     return true
   }
   if (form.grossWeight !== undefined && form.grossWeight !== null) {
@@ -654,8 +1395,8 @@ function hasAnyListQueryFilter(): boolean {
  * @returns {Record<string, unknown>} 高级查询初始模型
  */
 function createEmptyAdvancedQueryForm() {
-  const form = Object.fromEntries(SALESQUOTATIONITEM_QUERY_STRING_FIELDS.map((key) => [key, ''])) as Record<
-    (typeof SALESQUOTATIONITEM_QUERY_STRING_FIELDS)[number],
+  const form = Object.fromEntries(SALESQUOTATIONPRODUCT_QUERY_STRING_FIELDS.map((key) => [key, ''])) as Record<
+    (typeof SALESQUOTATIONPRODUCT_QUERY_STRING_FIELDS)[number],
     string
   >
   return {
@@ -669,7 +1410,9 @@ function createEmptyAdvancedQueryForm() {
     taxIncludedAmount: undefined as number | undefined,
     untaxedAmount: undefined as number | undefined,
     taxAmount: undefined as number | undefined,
-    quotationAmount: undefined as number | undefined,
+    quotationAmountMoving: undefined as number | undefined,
+    quotationAmountStandard: undefined as number | undefined,
+    quotationAmountPurchase: undefined as number | undefined,
     grossWeight: undefined as number | undefined,
     netWeight: undefined as number | undefined,
     volume: undefined as number | undefined,
@@ -680,7 +1423,7 @@ const visibleQueryFieldKeys = ref<string[]>([])
 
 /** 高级查询字段元数据 */
 const queryFieldsMeta = computed(() =>
-  SALESQUOTATIONITEM_QUERY_FIELDS.map((key) => ({ key, label: pi.queryLabel(key) })),
+  SALESQUOTATIONPRODUCT_QUERY_FIELDS.map((key) => ({ key, label: pi.queryLabel(key) })),
 )
 
 function handleAdvancedQuery() {
@@ -698,7 +1441,7 @@ function handleAdvancedQueryReset() {
 }
 const columnSettingVisible = ref(false)
 /** 表格当前可见列 key */
-const visibleColumnKeys = ref<string[]>([...SALESQUOTATIONITEM_DEFAULT_VISIBLE_COLUMN_KEYS])
+const visibleColumnKeys = ref<string[]>([...SALESQUOTATIONPRODUCT_DEFAULT_VISIBLE_COLUMN_KEYS])
 
 function handleColumnSetting() {
   columnSettingVisible.value = true
@@ -709,58 +1452,57 @@ function handleColumnKeysChange(keys: string[]) {
 }
 
 function handleColumnSettingReset() {
-  visibleColumnKeys.value = [...SALESQUOTATIONITEM_DEFAULT_VISIBLE_COLUMN_KEYS]
+  visibleColumnKeys.value = [...SALESQUOTATIONPRODUCT_DEFAULT_VISIBLE_COLUMN_KEYS]
 }
 const importVisible = ref(false)
 
-const entityIdName = 'salesQuotationItemId'
+const entityIdName = 'salesQuotationProductId'
 const masterSalesQuotationId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['salesQuotationId']
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['salesQuotationHeaderId']
   return id != null ? String(id) : ''
 })
 const hasMasterSelection = computed(() => masterSalesQuotationId.value !== '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
-function getSalesQuotationItemId(record: SalesQuotationItem | Record<string, unknown>): string {
-  return String((record as SalesQuotationItem)?.[entityIdName] ?? '')
+function getSalesQuotationProductId(record: SalesQuotationProduct | Record<string, unknown>): string {
+  return String((record as SalesQuotationProduct)?.[entityIdName] ?? '')
 }
 
-function getSalesQuotationItemField(record: SalesQuotationItem | Record<string, unknown>, field: string): unknown {
-  return (record as SalesQuotationItem)?.[field as keyof SalesQuotationItem]
+/** 当前选中成品行 Id（驱动关联区 Product→…） */
+const activeProductId = computed(() => (selecmedRow.value ? getSalesQuotationProductId(selecmedRow.value) : ''))
+/** 当前 Product→Component */
+const activeComponents = computed(() => (activeProductId.value ? (expandedComponentMap[activeProductId.value] ?? []) : []))
+/** 当前 Product→Operation */
+const activeOperations = computed(() => (activeProductId.value ? (expandedOperationMap[activeProductId.value] ?? []) : []))
+/** 当前 Product→Mold 草稿 */
+const activeMoldDrafts = computed(() => (activeProductId.value ? (expandedMoldDraftMap[activeProductId.value] ?? []) : []))
+
+function getSalesQuotationProductField(record: SalesQuotationProduct | Record<string, unknown>, field: string): unknown {
+  return (record as SalesQuotationProduct)?.[field as keyof SalesQuotationProduct]
 }
 
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'salesQuotationItemId',
-    key: 'salesQuotationItemId',
+    dataIndex: 'salesQuotationProductId',
+    key: 'salesQuotationProductId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'salesQuotationItemId') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'salesQuotationProductId') ?? ''),
   },
   {
-    title: pi.label('salesQuotationId'),
-    dataIndex: 'salesQuotationId',
-    key: 'salesQuotationId',
+    title: pi.label('salesQuotationHeaderId'),
+    dataIndex: 'salesQuotationHeaderId',
+    key: 'salesQuotationHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'salesQuotationId') ?? ''),
-  },
-  {
-    title: pi.label('salesQuotationName'),
-    dataIndex: 'salesQuotationName',
-    key: 'salesQuotationName',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'salesQuotationName') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'salesQuotationHeaderId') ?? ''),
   },
   {
     title: pi.label('salesQuotationCode'),
@@ -769,8 +1511,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'salesQuotationCode') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'salesQuotationCode') ?? ''),
   },
   {
     title: pi.label('lineNumber'),
@@ -779,8 +1521,18 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'lineNumber') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'lineNumber') ?? ''),
+  },
+  {
+    title: pi.label('modelCode'),
+    dataIndex: 'modelCode',
+    key: 'modelCode',
+    width: 140,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'modelCode') ?? ''),
   },
   {
     title: pi.label('materialCode'),
@@ -789,8 +1541,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'materialCode') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'materialCode') ?? ''),
   },
   {
     title: pi.label('materialDescription'),
@@ -799,8 +1551,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'materialDescription') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'materialDescription') ?? ''),
   },
   {
     title: pi.label('materialSpecification'),
@@ -809,8 +1561,18 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'materialSpecification') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'materialSpecification') ?? ''),
+  },
+  {
+    title: pi.label('hsCode'),
+    dataIndex: 'hsCode',
+    key: 'hsCode',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'hsCode') ?? ''),
   },
   {
     title: pi.label('salesUnit'),
@@ -819,8 +1581,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'salesUnit') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'salesUnit') ?? ''),
   },
   {
     title: pi.label('quotationQuantity'),
@@ -829,8 +1591,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'quotationQuantity') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'quotationQuantity') ?? ''),
   },
   {
     title: pi.label('salesPerUnit'),
@@ -839,8 +1601,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'salesPerUnit') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'salesPerUnit') ?? ''),
   },
   {
     title: pi.label('quotationUnitPrice'),
@@ -849,8 +1611,288 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'quotationUnitPrice') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'quotationUnitPrice') ?? ''),
+  },
+  {
+    title: pi.label('quotationUnitPriceMoving'),
+    dataIndex: 'quotationUnitPriceMoving',
+    key: 'quotationUnitPriceMoving',
+    width: 130,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'quotationUnitPriceMoving') ?? ''),
+  },
+  {
+    title: pi.label('quotationUnitPriceStandard'),
+    dataIndex: 'quotationUnitPriceStandard',
+    key: 'quotationUnitPriceStandard',
+    width: 130,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'quotationUnitPriceStandard') ?? ''),
+  },
+  {
+    title: pi.label('quotationUnitPricePurchase'),
+    dataIndex: 'quotationUnitPricePurchase',
+    key: 'quotationUnitPricePurchase',
+    width: 130,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'quotationUnitPricePurchase') ?? ''),
+  },
+  {
+    title: pi.label('stdMinutes'),
+    dataIndex: 'stdMinutes',
+    key: 'stdMinutes',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'stdMinutes') ?? ''),
+  },
+  {
+    title: pi.label('stdShorts'),
+    dataIndex: 'stdShorts',
+    key: 'stdShorts',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'stdShorts') ?? ''),
+  },
+  {
+    title: pi.label('materialCostMoving'),
+    dataIndex: 'materialCostMoving',
+    key: 'materialCostMoving',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'materialCostMoving') ?? ''),
+  },
+  {
+    title: pi.label('materialCostStandard'),
+    dataIndex: 'materialCostStandard',
+    key: 'materialCostStandard',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'materialCostStandard') ?? ''),
+  },
+  {
+    title: pi.label('materialCostPurchase'),
+    dataIndex: 'materialCostPurchase',
+    key: 'materialCostPurchase',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'materialCostPurchase') ?? ''),
+  },
+  {
+    title: pi.label('laborCost'),
+    dataIndex: 'laborCost',
+    key: 'laborCost',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'laborCost') ?? ''),
+  },
+  {
+    title: pi.label('manufacturingCost'),
+    dataIndex: 'manufacturingCost',
+    key: 'manufacturingCost',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'manufacturingCost') ?? ''),
+  },
+  {
+    title: pi.label('packagingCost'),
+    dataIndex: 'packagingCost',
+    key: 'packagingCost',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'packagingCost') ?? ''),
+  },
+  {
+    title: pi.label('transportationCost'),
+    dataIndex: 'transportationCost',
+    key: 'transportationCost',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'transportationCost') ?? ''),
+  },
+  {
+    title: pi.label('customsCost'),
+    dataIndex: 'customsCost',
+    key: 'customsCost',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'customsCost') ?? ''),
+  },
+  {
+    title: pi.label('moldCost'),
+    dataIndex: 'moldCost',
+    key: 'moldCost',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'moldCost') ?? ''),
+  },
+  {
+    title: pi.label('developmentCost'),
+    dataIndex: 'developmentCost',
+    key: 'developmentCost',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'developmentCost') ?? ''),
+  },
+  {
+    title: pi.label('managementCost'),
+    dataIndex: 'managementCost',
+    key: 'managementCost',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'managementCost') ?? ''),
+  },
+  {
+    title: pi.label('riskCost'),
+    dataIndex: 'riskCost',
+    key: 'riskCost',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'riskCost') ?? ''),
+  },
+  {
+    title: pi.label('unitCostMoving'),
+    dataIndex: 'unitCostMoving',
+    key: 'unitCostMoving',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'unitCostMoving') ?? ''),
+  },
+  {
+    title: pi.label('unitCostStandard'),
+    dataIndex: 'unitCostStandard',
+    key: 'unitCostStandard',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'unitCostStandard') ?? ''),
+  },
+  {
+    title: pi.label('unitCostPurchase'),
+    dataIndex: 'unitCostPurchase',
+    key: 'unitCostPurchase',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'unitCostPurchase') ?? ''),
+  },
+  {
+    title: pi.label('profitRate'),
+    dataIndex: 'profitRate',
+    key: 'profitRate',
+    width: 100,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'profitRate') ?? ''),
+  },
+  {
+    title: pi.label('profitAmountMoving'),
+    dataIndex: 'profitAmountMoving',
+    key: 'profitAmountMoving',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'profitAmountMoving') ?? ''),
+  },
+  {
+    title: pi.label('profitAmountStandard'),
+    dataIndex: 'profitAmountStandard',
+    key: 'profitAmountStandard',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'profitAmountStandard') ?? ''),
+  },
+  {
+    title: pi.label('profitAmountPurchase'),
+    dataIndex: 'profitAmountPurchase',
+    key: 'profitAmountPurchase',
+    width: 110,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'profitAmountPurchase') ?? ''),
+  },
+  {
+    title: pi.label('suggestedUnitPriceMoving'),
+    dataIndex: 'suggestedUnitPriceMoving',
+    key: 'suggestedUnitPriceMoving',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'suggestedUnitPriceMoving') ?? ''),
+  },
+  {
+    title: pi.label('suggestedUnitPriceStandard'),
+    dataIndex: 'suggestedUnitPriceStandard',
+    key: 'suggestedUnitPriceStandard',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'suggestedUnitPriceStandard') ?? ''),
+  },
+  {
+    title: pi.label('suggestedUnitPricePurchase'),
+    dataIndex: 'suggestedUnitPricePurchase',
+    key: 'suggestedUnitPricePurchase',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'suggestedUnitPricePurchase') ?? ''),
+  },
+  {
+    title: pi.label('costingDate'),
+    dataIndex: 'costingDate',
+    key: 'costingDate',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'costingDate') ?? ''),
   },
   {
     title: pi.label('discountRate'),
@@ -859,8 +1901,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'discountRate') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'discountRate') ?? ''),
   },
   {
     title: pi.label('discountAmount'),
@@ -869,8 +1911,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'discountAmount') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'discountAmount') ?? ''),
   },
   {
     title: pi.label('taxCode'),
@@ -879,8 +1921,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'taxCode') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'taxCode') ?? ''),
   },
   {
     title: pi.label('taxIncludedAmount'),
@@ -889,8 +1931,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'taxIncludedAmount') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'taxIncludedAmount') ?? ''),
   },
   {
     title: pi.label('untaxedAmount'),
@@ -899,8 +1941,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'untaxedAmount') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'untaxedAmount') ?? ''),
   },
   {
     title: pi.label('taxAmount'),
@@ -909,18 +1951,38 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'taxAmount') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'taxAmount') ?? ''),
   },
   {
-    title: pi.label('quotationAmount'),
-    dataIndex: 'quotationAmount',
-    key: 'quotationAmount',
-    width: 120,
+    title: pi.label('quotationAmountMoving'),
+    dataIndex: 'quotationAmountMoving',
+    key: 'quotationAmountMoving',
+    width: 130,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'quotationAmount') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'quotationAmountMoving') ?? ''),
+  },
+  {
+    title: pi.label('quotationAmountStandard'),
+    dataIndex: 'quotationAmountStandard',
+    key: 'quotationAmountStandard',
+    width: 130,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'quotationAmountStandard') ?? ''),
+  },
+  {
+    title: pi.label('quotationAmountPurchase'),
+    dataIndex: 'quotationAmountPurchase',
+    key: 'quotationAmountPurchase',
+    width: 130,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'quotationAmountPurchase') ?? ''),
   },
   {
     title: pi.label('pricingDate'),
@@ -929,8 +1991,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'pricingDate') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'pricingDate') ?? ''),
   },
   {
     title: pi.label('grossWeight'),
@@ -939,8 +2001,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'grossWeight') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'grossWeight') ?? ''),
   },
   {
     title: pi.label('netWeight'),
@@ -949,8 +2011,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'netWeight') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'netWeight') ?? ''),
   },
   {
     title: pi.label('weightUnit'),
@@ -959,8 +2021,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'weightUnit') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'weightUnit') ?? ''),
   },
   {
     title: pi.label('volume'),
@@ -969,8 +2031,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'volume') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'volume') ?? ''),
   },
   {
     title: pi.label('volumeUnit'),
@@ -979,8 +2041,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'volumeUnit') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'volumeUnit') ?? ''),
   },
   {
     title: pi.label('profitCenterCode'),
@@ -989,8 +2051,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'profitCenterCode') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'profitCenterCode') ?? ''),
   },
   {
     title: pi.label('isObsolete'),
@@ -999,8 +2061,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesQuotationItem }) =>
-      String(getSalesQuotationItemField(record, 'isObsolete') ?? ''),
+    customRender: ({ record }: { record: SalesQuotationProduct }) =>
+      String(getSalesQuotationProductField(record, 'isObsolete') ?? ''),
   },
   CreateActionColumn({
     actions: [
@@ -1010,7 +2072,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:sales:quotation:update',
-        onClick: (record: SalesQuotationItem) => void handleEdit(record),
+        onClick: (record: SalesQuotationProduct) => void handleEdit(record),
       },
       {
         key: 'delete',
@@ -1018,7 +2080,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:sales:quotation:delete',
-        onClick: (record: SalesQuotationItem) => void handleDeleteOne(record),
+        onClick: (record: SalesQuotationProduct) => void handleDeleteOne(record),
       },
     ],
   }),
@@ -1033,14 +2095,14 @@ const resolvedSummaryColumns = computed(() => {
     return filterTableColumnsByVisibleKeys(merged, keys, merged)
   }
   return filterMergedColumnsByDefaultVisible(merged, userCols, {
-    idColumnKey: 'salesQuotationItemId',
+    idColumnKey: 'salesQuotationProductId',
     actionColumnKey: 'action',
     tableMode: 'masterDetailDetail',
     entityScope: 'company',
   })
 })
 
-const summarySumFieldSet = new Set<string>(SALESQUOTATIONITEM_SUMMARY_SUM_FIELDS)
+const summarySumFieldSet = new Set<string>(SALESQUOTATIONPRODUCT_SUMMARY_SUM_FIELDS)
 
 /** 汇总行首列文案 */
 const summaryLabel = computed(() => t('components.business.page.editabletable.summarylabel'))
@@ -1073,11 +2135,11 @@ function isSummarySumField(field: string): boolean {
 /** 当前页 dataSource 各合计列求和 */
 const summaryFieldTotals = computed(() => {
   const totals = Object.fromEntries(
-    SALESQUOTATIONITEM_SUMMARY_SUM_FIELDS.map((field) => [field, 0]),
-  ) as Record<(typeof SALESQUOTATIONITEM_SUMMARY_SUM_FIELDS)[number], number>
+    SALESQUOTATIONPRODUCT_SUMMARY_SUM_FIELDS.map((field) => [field, 0]),
+  ) as Record<(typeof SALESQUOTATIONPRODUCT_SUMMARY_SUM_FIELDS)[number], number>
   for (const row of dataSource.value) {
-    for (const field of SALESQUOTATIONITEM_SUMMARY_SUM_FIELDS) {
-      const num = Number(getSalesQuotationItemField(row, field))
+    for (const field of SALESQUOTATIONPRODUCT_SUMMARY_SUM_FIELDS) {
+      const num = Number(getSalesQuotationProductField(row, field))
       if (Number.isFinite(num)) {
         totals[field] += num
       }
@@ -1095,37 +2157,47 @@ function formatSummaryFieldTotal(field: string): string {
 }
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: SalesQuotationItem[]) => {
+  onChange: (keys: (string | number)[], rows: SalesQuotationProduct[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
-    selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
+    const row = rows.length === 1 ? (rows[0] ?? null) : null
+    selecmedRow.value = row
+    if (row) {
+      void loadProductAssociations(row)
+    }
   },
-  onSelect: (record: SalesQuotationItem, selecmed: boolean) => {
+  onSelect: (record: SalesQuotationProduct, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
-    } else if (selecmedRow.value && getSalesQuotationItemId(selecmedRow.value) === getSalesQuotationItemId(record)) {
+      void loadProductAssociations(record)
+    } else if (selecmedRow.value && getSalesQuotationProductId(selecmedRow.value) === getSalesQuotationProductId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: SalesQuotationItem[]) => {
-    selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
+  onSelectAll: (selecmed: boolean, selecmedRowsData: SalesQuotationProduct[]) => {
+    const row = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
+    selecmedRow.value = row
+    if (row) {
+      void loadProductAssociations(row)
+    }
   },
 }))
 
 /**
- * 行点击选中（与左主表 masterCustomRow 一致，联动 rowSelection）
+ * 行点击选中成品并加载 Product→关联从表
  * @param record 行数据
  */
-function onClickRow(record: SalesQuotationItem) {
-  const key = getSalesQuotationItemId(record)
+function onClickRow(record: SalesQuotationProduct) {
+  const key = getSalesQuotationProductId(record)
   return {
     onClick: () => {
       selecmedRowKeys.value = [key]
       selecmedRows.value = [record]
       selecmedRow.value = record
+      void loadProductAssociations(record)
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -1133,27 +2205,27 @@ function onClickRow(record: SalesQuotationItem) {
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {SalesQuotationItemQuery} 查询 DTO
+ * @returns {SalesQuotationProductQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<SalesQuotationItemQuery>): SalesQuotationItemQuery {
+function buildListQuery(overrides?: Partial<SalesQuotationProductQuery>): SalesQuotationProductQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: SalesQuotationItemQuery = {
+  const query: SalesQuotationProductQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    salesQuotationId: masterSalesQuotationId.value,
+    salesQuotationHeaderId: masterSalesQuotationId.value,
     ...overrides,
   }
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof SalesQuotationItemQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof SalesQuotationProductQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
     }
   }
-  for (const key of SALESQUOTATIONITEM_QUERY_STRING_FIELDS) {
+  for (const key of SALESQUOTATIONPRODUCT_QUERY_STRING_FIELDS) {
     assignTrimmed(key, form[key])
   }
   if (form.lineNumber !== undefined && form.lineNumber !== null) {
@@ -1183,8 +2255,14 @@ function buildListQuery(overrides?: Partial<SalesQuotationItemQuery>): SalesQuot
   if (form.taxAmount !== undefined && form.taxAmount !== null) {
     query.taxAmount = form.taxAmount
   }
-  if (form.quotationAmount !== undefined && form.quotationAmount !== null) {
-    query.quotationAmount = form.quotationAmount
+  if (form.quotationAmountMoving !== undefined && form.quotationAmountMoving !== null) {
+    query.quotationAmountMoving = form.quotationAmountMoving
+  }
+  if (form.quotationAmountStandard !== undefined && form.quotationAmountStandard !== null) {
+    query.quotationAmountStandard = form.quotationAmountStandard
+  }
+  if (form.quotationAmountPurchase !== undefined && form.quotationAmountPurchase !== null) {
+    query.quotationAmountPurchase = form.quotationAmountPurchase
   }
   if (form.grossWeight !== undefined && form.grossWeight !== null) {
     query.grossWeight = form.grossWeight
@@ -1201,6 +2279,31 @@ function buildListQuery(overrides?: Partial<SalesQuotationItemQuery>): SalesQuot
   return query
 }
 
+/** 清空 Product 关联缓存（Component/Operation/Mold） */
+function clearExpandedComponentCaches(): void {
+  Object.keys(expandedComponentMap).forEach((k) => {
+    delete expandedComponentMap[k]
+  })
+  Object.keys(expandedOperationMap).forEach((k) => {
+    delete expandedOperationMap[k]
+  })
+  Object.keys(expandedMoldDraftMap).forEach((k) => {
+    delete expandedMoldDraftMap[k]
+  })
+  Object.keys(expandedDetailLoadingMap).forEach((k) => {
+    delete expandedDetailLoadingMap[k]
+  })
+  Object.keys(profitRateDraftMap).forEach((k) => {
+    delete profitRateDraftMap[k]
+  })
+  Object.keys(profitRateSavingMap).forEach((k) => {
+    delete profitRateSavingMap[k]
+  })
+  Object.keys(moldSavingMap).forEach((k) => {
+    delete moldSavingMap[k]
+  })
+}
+
 async function loadData() {
   if (!hasMasterSelection.value) {
     dataSource.value = []
@@ -1208,13 +2311,32 @@ async function loadData() {
     selecmedRowKeys.value = []
     selecmedRows.value = []
     selecmedRow.value = null
+    clearExpandedComponentCaches()
     return
   }
   loading.value = true
   try {
-    const res = await getSalesQuotationItemList(buildListQuery())
+    const res = await getSalesQuotationProductList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
+    clearExpandedComponentCaches()
+    const keepId = selecmedRow.value ? getSalesQuotationProductId(selecmedRow.value) : ''
+    const refreshed =
+      (keepId
+        ? dataSource.value.find((row) => getSalesQuotationProductId(row) === keepId)
+        : undefined)
+      ?? dataSource.value[0]
+      ?? null
+    selecmedRow.value = refreshed
+    if (refreshed) {
+      const id = getSalesQuotationProductId(refreshed)
+      selecmedRows.value = [refreshed]
+      selecmedRowKeys.value = [id]
+      await loadProductAssociations(refreshed, true)
+    } else {
+      selecmedRows.value = []
+      selecmedRowKeys.value = []
+    }
   } catch (error: unknown) {
     const err = error as { message?: string }
     message.error(err?.message || t('common.feedback.load.data.failed'))
@@ -1233,7 +2355,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterSalesQuotationId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)
@@ -1289,11 +2411,11 @@ function handleCreate() {
   formVisible.value = true
 }
 
-async function handleEdit(record: SalesQuotationItem) {
+async function handleEdit(record: SalesQuotationProduct) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await getSalesQuotationItemById(getSalesQuotationItemId(record))
+    const detail = await getSalesQuotationProductById(getSalesQuotationProductId(record))
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -1323,12 +2445,12 @@ async function handleFormSubmit() {
   formLoading.value = true
   try {
     const payload = refInst.getValues?.()
-    const id = formData.value?.salesQuotationItemId
+    const id = formData.value?.salesQuotationProductId
     if (id) {
-      await updateSalesQuotationItem(id, payload)
+      await updateSalesQuotationProduct(id, payload)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createSalesQuotationItem(payload)
+      await createSalesQuotationProduct(payload)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1342,7 +2464,7 @@ function handleFormCancel() {
   formVisible.value = false
 }
 
-async function handleDeleteOne(record: SalesQuotationItem) {
+async function handleDeleteOne(record: SalesQuotationProduct) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', {
@@ -1352,7 +2474,7 @@ async function handleDeleteOne(record: SalesQuotationItem) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteSalesQuotationItemById(getSalesQuotationItemId(record))
+      await deleteSalesQuotationProductById(getSalesQuotationProductId(record))
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       await loadData()
     },
@@ -1376,8 +2498,8 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r) => getSalesQuotationItemId(r)).filter(Boolean)
-      await deleteSalesQuotationItemBatch(ids)
+      const ids = selecmedRows.value.map((r) => getSalesQuotationProductId(r)).filter(Boolean)
+      await deleteSalesQuotationProductBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       await loadData()
     },
@@ -1399,13 +2521,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getSalesQuotationItemTemplate(sheetName, fileName)
+  const res = await getSalesQuotationProductTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importSalesQuotationItem(file, sheetName)
+  const raw = await importSalesQuotationProduct(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1431,7 +2553,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportSalesQuotationItem(
+    const exportMeta = await exportSalesQuotationProduct(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1479,3 +2601,34 @@ function handleMasterDetailPaginationChange(page: number, size: number) {
 
 defineExpose({ reload, loadData })
 </script>
+
+<style scoped>
+/* a-spin / a-tabs 嵌套需占满关联区剩余高度，避免只看到 Product */
+.quotation-item-panel__assoc :deep(.ant-spin-nested-loading),
+.quotation-item-panel__assoc :deep(.ant-spin-container) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.quotation-item-panel__assoc-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.quotation-item-panel__assoc-tabs :deep(.ant-tabs-nav) {
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+.quotation-item-panel__assoc-tabs :deep(.ant-tabs-content-holder) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.quotation-item-panel__assoc-tabs :deep(.ant-tabs-content),
+.quotation-item-panel__assoc-tabs :deep(.ant-tabs-tabpane) {
+  height: 100%;
+}
+</style>

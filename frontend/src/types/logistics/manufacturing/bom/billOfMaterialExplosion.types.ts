@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/logistics/manufacturing/bom
-// 文件名称：billOfMaterialExplosion.types.ts
+// 文件名称：billOfMaterialHeaderExplosion.types.ts
 // 创建时间：2026-08-28
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/manufacturing/bom 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
@@ -13,14 +13,14 @@
 
 /**
  * BOM 递归展开查询参数
- * 对应前端 BillOfMaterialExplosionQuery
- * @description 对应后端 TaktBillOfMaterialExplosionQueryDto
+ * 对应前端 BillOfMaterialHeaderExplosionQuery
+ * @description 对应后端 TaktBillOfMaterialHeaderExplosionQueryDto
  */
-export interface BillOfMaterialExplosionQuery {
+export interface BillOfMaterialHeaderExplosionQuery {
   /**
    * 展开根 BOM ID
    */
-  billOfMaterialId: string;
+  billOfMaterialHeaderId: string;
 
   /**
    * 需求数量（父件数量，默认 1）
@@ -42,14 +42,14 @@ export interface BillOfMaterialExplosionQuery {
 
 /**
  * BOM 递归展开结果
- * 对应前端 BillOfMaterialExplosion
- * @description 对应后端 TaktBillOfMaterialExplosionDto
+ * 对应前端 BillOfMaterialHeaderExplosion
+ * @description 对应后端 TaktBillOfMaterialHeaderExplosionDto
  */
-export interface BillOfMaterialExplosion {
+export interface BillOfMaterialHeaderExplosion {
   /**
    * 根 BOM ID
    */
-  billOfMaterialId: string;
+  billOfMaterialHeaderId: string;
 
   /**
    * BOM 编码
@@ -74,7 +74,7 @@ export interface BillOfMaterialExplosion {
   /**
    * 展开行列表（按层级、行号排序）
    */
-  lines: BillOfMaterialExplosionLine[];
+  lines: BillOfMaterialHeaderExplosionLine[];
 
   /**
    * 父件物料描述
@@ -86,10 +86,10 @@ export interface BillOfMaterialExplosion {
 
 /**
  * BOM 展开行（运行时计算，不落库）
- * 对应前端 BillOfMaterialExplosionLine
- * @description 对应后端 TaktBillOfMaterialExplosionLineDto
+ * 对应前端 BillOfMaterialHeaderExplosionLine
+ * @description 对应后端 TaktBillOfMaterialHeaderExplosionLineDto
  */
-export interface BillOfMaterialExplosionLine {
+export interface BillOfMaterialHeaderExplosionLine {
   /**
    * 层级（0=父件，1=直接子件，依次递增）
    */
@@ -103,12 +103,12 @@ export interface BillOfMaterialExplosionLine {
   /**
    * 来源 BOM ID
    */
-  sourceBillOfMaterialId: string;
+  sourceBillOfMaterialHeaderId: string;
 
   /**
    * 来源 BOM 明细行 ID（层级 0 为空）
    */
-  sourceBillOfMaterialItemId?: string;
+  sourceBillOfMaterialLineId?: string;
 
   /**
    * 行号（层级 0 为 0）

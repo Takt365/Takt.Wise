@@ -2,25 +2,25 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/quality/cost/incident/composables
 // 文件名称：useIncidentItemI18n.ts
-// 功能描述：QualityIncidentItem字段清单 + useQualityIncidentItemI18n（字段名映射一次，文案由 entity.qualityincidentitem.* 种子动态解析）
+// 功能描述：QualityIncidentLine字段清单 + useQualityIncidentLineI18n（字段名映射一次，文案由 entity.qualityincidentline.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import type { QualityIncidentItemQuery } from '@/types/logistics/quality/cost/incidentItem.types'
+import type { QualityIncidentLineQuery } from '@/types/logistics/quality/cost/incidentItem.types'
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktQualityIncidentItemI18nSeedData 一致的实体 slug */
-export const QUALITYINCIDENTITEM_ENTITY_SLUG = 'qualityincidentitem'
+/** 与 TaktQualityIncidentLineI18nSeedData 一致的实体 slug */
+export const QUALITYINCIDENTITEM_ENTITY_SLUG = 'qualityincidentline'
 
-/** entity.qualityincidentitem._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.qualityincidentline._self 静态属性（导入组件 entity-i18n-key 等） */
 export const QUALITYINCIDENTITEM_SELF_I18N_KEY = buildEntitySelfI18nKey(QUALITYINCIDENTITEM_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
 export const QUALITYINCIDENTITEM_LIST_FIELDS = [
-  'qualityIncidentId',
+  'qualityIncidentHeaderId',
   'qualityIncidentCode',
   'lineNumber',
   'materialCode',
@@ -40,7 +40,7 @@ export const QUALITYINCIDENTITEM_LIST_FIELDS = [
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const QUALITYINCIDENTITEM_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'qualityIncidentId',
+  'qualityIncidentHeaderId',
   'qualityIncidentCode',
   'lineNumber',
   'materialCode',
@@ -95,7 +95,7 @@ export const QUALITYINCIDENTITEM_PLACEHOLDER = {
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
 /** 表单 ph() 可接受的字段（与 PLACEHOLDER 键一致，避免与 LIST_FIELDS 导航列混用） */
-export type QualityIncidentItemField = keyof typeof QUALITYINCIDENTITEM_PLACEHOLDER
+export type QualityIncidentLineField = keyof typeof QUALITYINCIDENTITEM_PLACEHOLDER
 
 /** 高级查询可 trim 的字符串字段 */
 export const QUALITYINCIDENTITEM_QUERY_STRING_FIELDS = [
@@ -107,14 +107,14 @@ export const QUALITYINCIDENTITEM_QUERY_STRING_FIELDS = [
   'createdAtEnd',
   'extField',
   'remark',
-] as const satisfies readonly (keyof QualityIncidentItemQuery)[]
+] as const satisfies readonly (keyof QualityIncidentLineQuery)[]
 
-export type QualityIncidentItemQueryField =
+export type QualityIncidentLineQueryField =
   | (typeof QUALITYINCIDENTITEM_QUERY_STRING_FIELDS)[number]
   | 'lineNumber' | 'scrapCost' | 'scrapSize' | 'partPrice' | 'scrapReasonCost' | 'freightCharges' | 'otherExpenses' | 'reasonWorkTimeMinutes' | 'tax' | 'reasonOtherExpenses' | 'isObsolete'
 
 /** 高级查询抽屉全部字段（含数值） */
-export const QUALITYINCIDENTITEM_QUERY_FIELDS: readonly QualityIncidentItemQueryField[] = [
+export const QUALITYINCIDENTITEM_QUERY_FIELDS: readonly QualityIncidentLineQueryField[] = [
   ...QUALITYINCIDENTITEM_QUERY_STRING_FIELDS,
   'lineNumber',
   'scrapCost',
@@ -130,16 +130,16 @@ export const QUALITYINCIDENTITEM_QUERY_FIELDS: readonly QualityIncidentItemQuery
 ]
 
 /**
- * QualityIncidentItem字段 i18n：index / incident-item-form 统一入口
+ * QualityIncidentLine字段 i18n：index / incident-item-form 统一入口
  */
-export function useQualityIncidentItemI18n() {
+export function useQualityIncidentLineI18n() {
   const ef = useEntityFieldI18n(QUALITYINCIDENTITEM_ENTITY_SLUG)
 
-  function ph(field: QualityIncidentItemField): string {
+  function ph(field: QualityIncidentLineField): string {
     return ef.placeholder(field, QUALITYINCIDENTITEM_PLACEHOLDER[field])
   }
 
-  function queryPh(field: QualityIncidentItemQueryField, kind: EntityFieldPlaceholderKind): string {
+  function queryPh(field: QualityIncidentLineQueryField, kind: EntityFieldPlaceholderKind): string {
     return ef.queryPlaceholder(field, kind)
   }
 

@@ -31,7 +31,7 @@ public static class TaktRegexHelper
     public const int EmailMinLength = 6;
 
     /// <summary>
-    /// 邮箱最大长度（与 TaktEmployee.email varchar(100) 一致）。
+    /// 邮箱最大长度（与 TaktEmployeeHeader.email varchar(100) 一致）。
     /// </summary>
     public const int EmailMaxLength = 100;
 
@@ -51,7 +51,7 @@ public static class TaktRegexHelper
     public const int EmployeeNameMinLength = 2;
 
     /// <summary>
-    /// 员工姓名最大长度（与 TaktEmployee.EmployeeName nvarchar(80) 一致）。
+    /// 员工姓名最大长度（与 TaktEmployeeHeader.EmployeeName nvarchar(80) 一致）。
     /// </summary>
     public const int EmployeeNameMaxLength = 80;
 
@@ -191,7 +191,7 @@ public static class TaktRegexHelper
     /// </summary>
     public static readonly Regex NickName = new(@"^[\u4e00-\u9fa5a-zA-Z0-9_.-]{2,20}$", Opt);
     /// <summary>
-    /// 员工姓名（中文、英文、数字、空格、点、横线，2-80 位；与 TaktEmployee.EmployeeName 对齐）。
+    /// 员工姓名（中文、英文、数字、空格、点、横线，2-80 位；与 TaktEmployeeHeader.EmployeeName 对齐）。
     /// </summary>
     public static readonly Regex EmployeeName = new(@"^[\u4e00-\u9fa5a-zA-Z0-9\s.\-]{2,80}$", Opt);
     /// <summary>

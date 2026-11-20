@@ -60,12 +60,12 @@ export interface AssyOrderDefect extends CompanyDtoBase {
   prodOrderQty?: number;
 
   /**
-   * 累计生实实绩（汇总 TaktAssyDefect.ProdActualQty）
+   * 累计生实实绩（汇总 TaktAssyDefectHeader.ProdActualQty）
    */
   prodActualQty?: number;
 
   /**
-   * 累计无不良数量（汇总 TaktAssyDefect.GoodQuantity）
+   * 累计无不良数量（汇总 TaktAssyDefectHeader.GoodQuantity）
    */
   goodQuantity?: number;
 
@@ -168,12 +168,12 @@ export interface AssyOrderDefectExport {
   prodOrderQty: number;
 
   /**
-   * 累计生实实绩（汇总 TaktAssyDefect.ProdActualQty）
+   * 累计生实实绩（汇总 TaktAssyDefectHeader.ProdActualQty）
    */
   prodActualQty: number;
 
   /**
-   * 累计无不良数量（汇总 TaktAssyDefect.GoodQuantity）
+   * 累计无不良数量（汇总 TaktAssyDefectHeader.GoodQuantity）
    */
   goodQuantity: number;
 

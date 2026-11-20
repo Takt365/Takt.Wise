@@ -20,18 +20,18 @@ const CONTROLLER_PLURAL_OVERRIDES = {
   User: 'Users',
   Auth: 'Auths',
   Company: 'Companies',
-  Culture: 'Cultures',
-  TranslationMessage: 'TranslationMessages',
+  CultureHeader: 'Cultures',
+  CultureLineMessage: 'CultureLineMessages',
   HolidayTheme: 'HolidayThemes',
   DataDictAll: 'DataDictAlls',
   Analysis: 'Analyses',
   PerfAnalysis: 'PerfAnalyses',
-  News: 'News',
+  NewsHeader: 'NewsHeader',
 };
 
 /**
  * 将实体短名复数化（用于 Takt{Plural}Controller 与 api/Takt{Plural} 路由）
- * @param {string} entityShort 如 Holiday、DictData、HolidayTheme
+ * @param {string} entityShort 如 Holiday、DictLine、HolidayTheme
  * @returns {string} 如 Holidays、DictDatas、HolidayThemes
  */
 function pluralizeEntityShort(entityShort) {
@@ -363,11 +363,11 @@ function findDomainEntityFile(entityPascal, backendRoot = DEFAULT_BACKEND_ROOT) 
 }
 
 /**
- * 实体类头正则（租户四组合 Core/Culture/Plant/默认 + Company/Approval；含 Increment / Guid；基类后可接接口）
- * 组合：4 Core / 2 Culture / 3 Plant / 1 TenantEntity（默认）
+ * 实体类头正则（租户四组合 Core/CultureHeader/Plant/默认 + Company/Approval；含 Increment / Guid；基类后可接接口）
+ * 组合：4 Core / 2 CultureHeader / 3 Plant / 1 TenantEntity（默认）
  */
 const ENTITY_CLASS_HEADER_REGEX =
-  /public\s+(?:sealed\s+|abstract\s+)?class\s+(Takt\w+)\s*:\s*(Takt(?:Tenant(?:Core|Culture|Plant)?|Company|Approval)Entity(?:Increment|Guid)?Base)(?:\s*,\s*[A-Za-z_][\w.]*)*\s*\{/;
+  /public\s+(?:sealed\s+|abstract\s+)?class\s+(Takt\w+)\s*:\s*(Takt(?:Tenant(?:Core|CultureHeader|Plant)?|Company|Approval)Entity(?:Increment|Guid)?Base)(?:\s*,\s*[A-Za-z_][\w.]*)*\s*\{/;
 
 /** EntityBase / EntityIncrementBase / EntityGuidBase → DTO 基类（对齐 TaktDtoBase 四组合） */
 const ENTITY_BASE_TO_DTO_BASE = {
@@ -537,7 +537,7 @@ function parseEntityBaseFromCsFile(entityFilePath) {
       normalizeEntityBaseKind(header.entityBase) || stripEntityBasePkVariant(header.entityBase) || 'TaktCompanyEntityBase'
     );
   }
-  // 回退：按专名优先（Culture/Plant/Core 须先于裸 TenantEntity）
+  // 回退：按专名优先（CultureHeader/Plant/Core 须先于裸 TenantEntity）
   const fallbackOrdered = [
     'TaktTenantCultureEntityIncrementBase',
     'TaktTenantCultureEntityGuidBase',
@@ -642,7 +642,7 @@ function pascalToCamel(str) {
  */
 const ENTITY_FIELD_I18N_SEGMENT = {
   passwordHash: 'password',
-  employeeId: 'employeeid',
+  employeeHeaderId: 'employeeid',
   dictCode: 'code',
   typeCode: 'code',
   themeCode: 'code',
@@ -733,7 +733,7 @@ function buildEntitySelfI18nKey(slug) {
   return buildEntityI18nKey(normalizedSlug, '_self');
 }
 
-/** TaktTranslation.ResourceType 种子固定值（字典 sys_resource_type：frontend） */
+/** TaktCultureLine.ResourceType 种子固定值（字典 sys_resource_type：frontend） */
 const TRANSLATION_RESOURCE_TYPE_FRONTEND = 'frontend';
 
 /**
@@ -741,7 +741,7 @@ const TRANSLATION_RESOURCE_TYPE_FRONTEND = 'frontend';
  * @param {readonly string[]} seedDirParts 如 ['Statistics', 'Logging'] → Logging；根目录种子传空数组 → Common
  * @returns {string}
  */
-function buildTranslationResourceGroup(seedDirParts) {
+function buildCultureLineResourceGroup(seedDirParts) {
   if (!seedDirParts || seedDirParts.length === 0) {
     return 'Common';
   }
@@ -876,6 +876,38 @@ const ENTITY_BASE_FIELDS = {
     'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'isDeleted', 'deletedBy', 'deletedAt',
   ],
 };
+
+/**
+ * 主子表主实体 UI 名：去掉末尾 Header（菜单码 / 权限 / views 目录用；api/types/类名保留 Header）
+ * 例：PurchaseOrderHeader → PurchaseOrder；PurchaseConditionHeader → PurchaseCondition；DictHeader → Dict
+ * @param {string} entityShortOrPascal 实体短名或 Pascal（可无 Takt 前缀）
+ * @returns {string}
+ */
+function stripDocumentHeaderSuffixFromPascal(entityShortOrPascal) {
+  const raw = String(entityShortOrPascal || '');
+  if (!raw) {
+    return raw;
+  }
+  const short = raw.replace(/^Takt/, '');
+  if (short.length > 6 && /Header$/.test(short)) {
+    return short.slice(0, -6);
+  }
+  return short;
+}
+
+/**
+ * kebab 实体名去掉末尾 -header（views / ComponentPath / RoutePath）
+ * 例：purchase-condition-header → purchase-condition；purchase-order-header → purchase-order
+ * @param {string} entityKebab
+ * @returns {string}
+ */
+function stripDocumentHeaderSuffixFromKebab(entityKebab) {
+  const raw = String(entityKebab || '');
+  if (raw.length > 7 && raw.endsWith('-header')) {
+    return raw.slice(0, -7);
+  }
+  return raw;
+}
 
 /**
  * 当 kebab 名与 modulePath 任一路径段重复时去掉前缀（api/types/views 共用）
@@ -1110,12 +1142,13 @@ function entityPascalToTypesImportTail(entityPascal) {
 }
 
 /**
- * 实体短名 → 权限末段（小写连写，如 SerialInbound→serialinbound）
+ * 实体短名 → 权限末段（小写连写；主表去 Header，如 PurchaseConditionHeader→purchasecondition）
  * @param {string} entityShort
  * @returns {string}
  */
 function entityShortToPermissionSlug(entityShort) {
-  return entityShort.replace(/([a-z0-9])([A-Z])/g, '$1$2').toLowerCase();
+  const forUi = stripDocumentHeaderSuffixFromPascal(entityShort);
+  return forUi.replace(/([a-z0-9])([A-Z])/g, '$1$2').toLowerCase();
 }
 
 /**
@@ -1295,7 +1328,7 @@ module.exports = {
   buildEntityI18nKey,
   buildEntitySelfI18nKey,
   TRANSLATION_RESOURCE_TYPE_FRONTEND,
-  buildTranslationResourceGroup,
+  buildCultureLineResourceGroup,
   TAKT_MODULE_INT,
   TAKT_APP_SIDE_INT,
   resolveTaktModuleInt,
@@ -1305,6 +1338,8 @@ module.exports = {
   VUE_I18N_JSON_EXAMPLE_WITH_ENABLED,
   buildCommonExtFieldPlaceholderI18nTuples,
   buildCommonExtFieldHintI18nTuples,
+  stripDocumentHeaderSuffixFromPascal,
+  stripDocumentHeaderSuffixFromKebab,
   stripModulePrefixFromEntityKebab,
   resolveFrontendModuleFileName,
   isModuleLeafSameAsEntityKebab,

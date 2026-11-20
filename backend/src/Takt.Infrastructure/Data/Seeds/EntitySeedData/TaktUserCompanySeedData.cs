@@ -4,7 +4,7 @@
 // 文件名称：TaktUserCompanySeedData.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt用户-公司关联种子数据，支持用户跨公司访问及默认登录公司
+// 功能描述：用户-公司关联种子数据，支持用户跨公司访问及默认登录公司
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

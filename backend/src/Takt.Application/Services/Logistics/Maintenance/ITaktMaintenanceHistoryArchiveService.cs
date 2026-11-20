@@ -30,12 +30,12 @@ public interface ITaktMaintenanceHistoryArchiveService
     /// <summary>
     /// 根据内存中的工单实体归档（含子表数据已加载时使用）
     /// </summary>
-    /// <param name="workOrder">维护工单实体</param>
+    /// <param name="maintenanceTicketHeader">维护工单实体</param>
     /// <param name="materials">领料明细</param>
     /// <param name="labors">报工明细</param>
     /// <returns>归档后的履历 DTO；不满足条件时返回 null</returns>
     Task<TaktMaintenanceHistoryDto?> TryArchiveFromWorkOrderAsync(
-        TaktMaintenanceWorkOrder workOrder,
-        IReadOnlyList<TaktMaintenanceWorkOrderMaterial>? materials,
-        IReadOnlyList<TaktMaintenanceWorkOrderLabor>? labors);
+        TaktMaintenanceTicketHeader maintenanceTicketHeader,
+        IReadOnlyList<TaktMaintenanceTicketMaterial>? materials,
+        IReadOnlyList<TaktMaintenanceTicketLabor>? labors);
 }

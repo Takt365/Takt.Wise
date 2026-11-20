@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/sop-step-check-item/components -->
 <!-- 文件名称：SopStepCheckItemForm.vue -->
-<!-- 功能描述：SOP 工步实体子表 sopStepCheckItem 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：SOP 工步实体子表 sopDocStepCheckItem 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -28,12 +28,12 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopstepcheckitem.stepid')"
-                name="stepId"
+                :label="t('entity.sopdocstepcheckitem.stepid')"
+                name="sopDocStepId"
               >
                 <a-input
-                  v-model:value="formState.stepId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepcheckitem.stepid') })"
+                  v-model:value="formState.sopDocStepId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepcheckitem.stepid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -42,12 +42,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopstepcheckitem.checkitemname')"
+                :label="t('entity.sopdocstepcheckitem.checkitemname')"
                 name="checkItemName"
               >
                 <a-input
                   v-model:value="formState.checkItemName"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepcheckitem.checkitemname') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepcheckitem.checkitemname') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -56,12 +56,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopstepcheckitem.checkmethod')"
+                :label="t('entity.sopdocstepcheckitem.checkmethod')"
                 name="checkMethod"
               >
                 <a-input
                   v-model:value="formState.checkMethod"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepcheckitem.checkmethod') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepcheckitem.checkmethod') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -70,12 +70,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopstepcheckitem.checkstandard')"
+                :label="t('entity.sopdocstepcheckitem.checkstandard')"
                 name="checkStandard"
               >
                 <a-input
                   v-model:value="formState.checkStandard"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepcheckitem.checkstandard') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepcheckitem.checkstandard') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -84,13 +84,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopstepcheckitem.isrequired')"
+                :label="t('entity.sopdocstepcheckitem.isrequired')"
                 name="isRequired"
               >
                 <TaktSelect
                   v-model:value="formState.isRequired"
                   dict-type="sys_yes_no"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopstepcheckitem.isrequired') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocstepcheckitem.isrequired') })"
                 />
               </a-form-item>
             </a-col>
@@ -144,14 +144,14 @@
 
 <script setup lang="ts">
 /**
- * SOP 工步实体子表 sopStepCheckItem 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * SOP 工步实体子表 sopDocStepCheckItem 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/sop/sop-step-check-item/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import type { SopStepCheckItemCreate } from '@/types/logistics/manufacturing/sop/sopStepCheckItem.types'
+import type { SopStepCheckItemCreate } from '@/types/logistics/manufacturing/sop/sopDocStepCheckItem.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -160,11 +160,11 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["stepId","checkItemName","checkMethod","checkStandard","isRequired","extField","remark"]
+const formFields = ["sopDocStepId","checkItemName","checkMethod","checkStandard","isRequired","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SopStepCheckItemCreate & { sopStepCheckItemId?: string }> | null
+  formData?: Partial<SopStepCheckItemCreate & { sopDocStepCheckItemId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
   /** 主表选中行 Id（Create/Update 提交时写入外键） */
@@ -187,18 +187,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sopStepCheckItemId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sopDocStepCheckItemId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sopStepCheckItemId) {
+    if (val?.sopDocStepCheckItemId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -218,28 +218,28 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  stepId: [
+  sopDocStepId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopstepcheckitem.stepid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopdocstepcheckitem.stepid') }),
       trigger: 'blur'
     }
   ],
   checkItemName: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopstepcheckitem.checkitemname') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopdocstepcheckitem.checkitemname') }),
       trigger: 'blur'
     }
   ],
   isRequired: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopstepcheckitem.isrequired') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopdocstepcheckitem.isrequired') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopstepcheckitem.isrequired') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopdocstepcheckitem.isrequired') }))
       }
       return Promise.resolve()
     },
@@ -253,7 +253,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 sopStepId） */
+/** 映射为 Create/Update DTO（含主表外键 sopDocStepId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('isRequired' in payload) {
@@ -261,7 +261,7 @@ function getValues(): Record<string, any> {
     payload.isRequired = typeof rawisRequired === 'number' ? rawisRequired : Number(rawisRequired)
   }
   if ('sortOrder' in payload) delete payload.sortOrder
-  payload.sopStepId = props.masterId
+  payload.sopDocStepId = props.masterId
   return payload
 }
 

@@ -52,6 +52,11 @@ public class TaktProductionTeamEquipment : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "prod_equip_code", ColumnDescription = "生产设备编码", ColumnDataType = "nvarchar", Length = 18, IsNullable = false)]
     public string ProdEquipCode { get; set; } = string.Empty;
     /// <summary>
+    /// 安置位置（冗余快照，与 TaktProductionEquipment.PlacementLocation 一致；物理场所 Placement Location；≠ 物料库位 BinLocation）
+    /// </summary>
+    [SugarColumn(ColumnName = "placement_location", ColumnDescription = "安置位置", ColumnDataType = "nvarchar", Length = 40, IsNullable = false)]
+    public string PlacementLocation { get; set; } = string.Empty;
+    /// <summary>
     /// 设备台数（同型号多台时 &gt;1）
     /// </summary>
     [SugarColumn(ColumnName = "equip_quantity", ColumnDescription = "设备台数", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]

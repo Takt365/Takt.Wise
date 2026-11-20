@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Procurement
 // 文件名称：TaktSourceOfSupplyDtos.cs
-// 创建时间：2026-08-11
+// 创建时间：2026-11-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：SourceOfSupply 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktSourceOfSupply 生成，请按需审阅）
 // 
@@ -22,7 +22,7 @@ namespace Takt.Application.Dtos.Logistics.Procurement;
 // ========================================
 
 /// <summary>
-/// Takt货源清单实体（公司级；工厂+物料+供货商维度的有效货源清单记录）
+/// Takt货源清单实体（公司级；PlantCode=采购工厂；唯一键 Tenant+Company+MaterialCode+LineNumber+SupplierCode；LineNumber 同物料下如 10/20）
 /// 对应前端 TaktSourceOfSupplyDto
 /// 继承 TaktCompanyDtoBase
 /// </summary>
@@ -35,86 +35,110 @@ public class TaktSourceOfSupplyDto : TaktCompanyDtoBase
     [JsonConverter(typeof(ValueToStringConverter))]
     public long SourceOfSupplyId { get; set; }
 
-
     /// <summary>
-    /// 货源清单编码（租户+公司内唯一；业务单据号）
-    /// </summary>
-    public string SourceOfSupplyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
+    /// 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；Length=20）
     /// </summary>
     public string MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 供货商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
+    /// 行号（同一物料下货源行序号，手输；例：物料 A + 10 + 供应商 H20000，下一供应商 H20001 为 20；与物料、供应商组合唯一）
+    /// </summary>
+    public int LineNumber { get; set; } = 0;
+
+    /// <summary>
+    /// 供应商（选项 TaktSuppliers/options；DictValue=SupplierCode；Length=10）
     /// </summary>
     public string SupplierCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购组（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
+    /// 固定的供应商（字典 sys_yes_no；0=否 1=是）
     /// </summary>
-    public string? PurchaseGroup { get; set; } = string.Empty;
+    public int FixedSupplier { get; set; } = 0;
 
     /// <summary>
-    /// 固定（字典 sys_yes_no；1=是，0=否；固定货源清单，MRP/寻源优先选用）
-    /// </summary>
-    public int IsFixed { get; set; } = 0;
-
-    /// <summary>
-    /// 冻结（字典 sys_yes_no；1=是，0=否；冻结后禁止新建采购订单引用）
-    /// </summary>
-    public int IsBlocked { get; set; } = 0;
-
-    /// <summary>
-    /// 采购单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；默认 PC）
-    /// </summary>
-    public string PurchaseUnit { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 最小起订量（采购单位数量，整数）
-    /// </summary>
-    public int MinOrderQuantity { get; set; } = 0;
-
-    /// <summary>
-    /// 舍入值（基本单位数量，用于数量舍入，整数）
-    /// </summary>
-    public int RoundingValue { get; set; } = 0;
-
-    /// <summary>
-    /// 计划交货时间（天数，整数）
-    /// </summary>
-    public int PlannedDeliveryTimeDays { get; set; } = 0;
-
-    /// <summary>
-    /// 框架协议号（采购合同/协议编码，可选）
-    /// </summary>
-    public string? AgreementNumber { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 协议行号
-    /// </summary>
-    public int? AgreementLineNumber { get; set; }
-
-    /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截至日
     /// </summary>
     public DateTime ValidTo { get; set; }
 
     /// <summary>
-    /// 排序号（回填）（越小越靠前；同物料多货源清单时的优先级）
+    /// 采购组织（选项 TaktPlants/options；DictValue=PlantCode；Length=4）
     /// </summary>
-    public int SortOrder { get; set; } = 0;
+    public string? PurchasingOrganization { get; set; } = string.Empty;
 
     /// <summary>
-    /// 货源清单状态（字典 sys_normal_disable；1=启用，0=禁用）
+    /// 采购凭证类别（A=询价 B=申请 F=订单 K=合同 L=计划协议；Length=1）
     /// </summary>
-    public int SourceStatus { get; set; } = 0;
+    public string? PurchasingDocumentCategory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 控制标识（字典 logistics_procurement_control_indicator；0=标准 1=寄售 2=外协 3=管道）
+    /// </summary>
+    public int ControlIndicator { get; set; } = 0;
+
+    /// <summary>
+    /// 物料计划（字典 logistics_procurement_material_planning；0=资源清单记录与MRP无关 1=与MRP有关的记录 2=与MRP计划表自动生成的计划行有关的记录）
+    /// </summary>
+    public int MaterialPlanning { get; set; } = 0;
+
+    /// <summary>
+    /// 订单单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；Length=3）
+    /// </summary>
+    public string? OrderUnit { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 逻辑系统（Length=10）
+    /// </summary>
+    public string? LogicalSystem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 特殊库存（字典 logistics_materials_special_stock_type；Length=1）
+    /// </summary>
+    public string? SpecialStock { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 中心合同（Length=20）
+    /// </summary>
+    public string? CentralContractCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 中心合同项目（Length=5）
+    /// </summary>
+    public string? CentralContractItem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 固定的发货工厂（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int FixedSupplyingPlant { get; set; } = 0;
+
+    /// <summary>
+    /// MPN 物料（选项/制造商物料编码；Length=40）
+    /// </summary>
+    public string? MpnMaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 已冻结（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int IsBlocked { get; set; } = 0;
+
+    /// <summary>
+    /// 协议（Length=20）
+    /// </summary>
+    public string? AgreementCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 协议项目（Length=5）
+    /// </summary>
+    public string? AgreementItem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 固定协议条款（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int FixedAgreementTerms { get; set; } = 0;
 
 }
 
@@ -134,12 +158,12 @@ public class TaktSourceOfSupplyQueryDto : TaktPagedQuery
     public string? TenantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司代码
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
     /// </summary>
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -149,94 +173,119 @@ public class TaktSourceOfSupplyQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 货源清单编码（租户+公司内唯一；业务单据号）
-    /// </summary>
-    public string? SourceOfSupplyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
+    /// 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；Length=20）
     /// </summary>
     public string? MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 供货商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
+    /// 行号（同一物料下货源行序号，手输；例：物料 A + 10 + 供应商 H20000，下一供应商 H20001 为 20；与物料、供应商组合唯一）
+    /// </summary>
+    public int? LineNumber { get; set; }
+
+    /// <summary>
+    /// 供应商（选项 TaktSuppliers/options；DictValue=SupplierCode；Length=10）
     /// </summary>
     public string? SupplierCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购组（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
+    /// 固定的供应商（字典 sys_yes_no；0=否 1=是）
     /// </summary>
-    public string? PurchaseGroup { get; set; } = string.Empty;
+    public int? FixedSupplier { get; set; }
 
     /// <summary>
-    /// 固定（字典 sys_yes_no；1=是，0=否；固定货源清单，MRP/寻源优先选用）
-    /// </summary>
-    public int? IsFixed { get; set; }
-
-    /// <summary>
-    /// 冻结（字典 sys_yes_no；1=是，0=否；冻结后禁止新建采购订单引用）
-    /// </summary>
-    public int? IsBlocked { get; set; }
-
-    /// <summary>
-    /// 采购单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；默认 PC）
-    /// </summary>
-    public string? PurchaseUnit { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 最小起订量（采购单位数量，整数）
-    /// </summary>
-    public int? MinOrderQuantity { get; set; }
-
-    /// <summary>
-    /// 舍入值（基本单位数量，用于数量舍入，整数）
-    /// </summary>
-    public int? RoundingValue { get; set; }
-
-    /// <summary>
-    /// 计划交货时间（天数，整数）
-    /// </summary>
-    public int? PlannedDeliveryTimeDays { get; set; }
-
-    /// <summary>
-    /// 框架协议号（采购合同/协议编码，可选）
-    /// </summary>
-    public string? AgreementNumber { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 协议行号
-    /// </summary>
-    public int? AgreementLineNumber { get; set; }
-
-    /// <summary>
-    /// 生效日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
     public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
     public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-开始）
+    /// 有效截至日（范围查询-开始）
     /// </summary>
     public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-结束）
+    /// 有效截至日（范围查询-结束）
     /// </summary>
     public DateTime? ValidToEnd { get; set; }
 
     /// <summary>
-    /// 排序号（回填）（越小越靠前；同物料多货源清单时的优先级）
+    /// 采购组织（选项 TaktPlants/options；DictValue=PlantCode；Length=4）
     /// </summary>
-    public int? SortOrder { get; set; }
+    public string? PurchasingOrganization { get; set; } = string.Empty;
 
     /// <summary>
-    /// 货源清单状态（字典 sys_normal_disable；1=启用，0=禁用）
+    /// 采购凭证类别（A=询价 B=申请 F=订单 K=合同 L=计划协议；Length=1）
     /// </summary>
-    public int? SourceStatus { get; set; }
+    public string? PurchasingDocumentCategory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 控制标识（字典 logistics_procurement_control_indicator；0=标准 1=寄售 2=外协 3=管道）
+    /// </summary>
+    public int? ControlIndicator { get; set; }
+
+    /// <summary>
+    /// 物料计划（字典 logistics_procurement_material_planning；0=资源清单记录与MRP无关 1=与MRP有关的记录 2=与MRP计划表自动生成的计划行有关的记录）
+    /// </summary>
+    public int? MaterialPlanning { get; set; }
+
+    /// <summary>
+    /// 订单单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；Length=3）
+    /// </summary>
+    public string? OrderUnit { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 逻辑系统（Length=10）
+    /// </summary>
+    public string? LogicalSystem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 特殊库存（字典 logistics_materials_special_stock_type；Length=1）
+    /// </summary>
+    public string? SpecialStock { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 中心合同（Length=20）
+    /// </summary>
+    public string? CentralContractCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 中心合同项目（Length=5）
+    /// </summary>
+    public string? CentralContractItem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 固定的发货工厂（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int? FixedSupplyingPlant { get; set; }
+
+    /// <summary>
+    /// MPN 物料（选项/制造商物料编码；Length=40）
+    /// </summary>
+    public string? MpnMaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 已冻结（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int? IsBlocked { get; set; }
+
+    /// <summary>
+    /// 协议（Length=20）
+    /// </summary>
+    public string? AgreementCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 协议项目（Length=5）
+    /// </summary>
+    public string? AgreementItem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 固定协议条款（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int? FixedAgreementTerms { get; set; }
 
     /// <summary>
     /// 创建时间（范围查询-开始）
@@ -279,99 +328,121 @@ public class TaktSourceOfSupplyCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
-    [Required(ErrorMessage = "工厂代码（选项 TaktPlants/options；DictValue=PlantCode）不能为空")]
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 货源清单编码（租户+公司内唯一；业务单据号；前端表单选择编码规则后自动通过 TaktNumbering 货源清单编码规则生成并展示，非手输；单据类型菜单：货源清单）
+    /// 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；Length=20）
     /// </summary>
-    [Required(ErrorMessage = "货源清单编码（租户+公司内唯一；业务单据号）不能为空")]
-    public string SourceOfSupplyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 编码规则编码（新增时选择货源清单编码规则后取号；对应 TaktNumbering.RuleCode；不落库）
-    /// </summary>
-    public string? NumberingRuleCode { get; set; }
-
-    /// <summary>
-    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
-    /// </summary>
-    [Required(ErrorMessage = "物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）不能为空")]
+    [Required(ErrorMessage = "物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；Length=20）不能为空")]
     public string MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 供货商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
+    /// 行号（同一物料下货源行序号，手输；例：物料 A + 10 + 供应商 H20000，下一供应商 H20001 为 20；与物料、供应商组合唯一）
     /// </summary>
-    [Required(ErrorMessage = "供货商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）不能为空")]
+    public int LineNumber { get; set; } = 0;
+
+    /// <summary>
+    /// 供应商（选项 TaktSuppliers/options；DictValue=SupplierCode；Length=10）
+    /// </summary>
+    [Required(ErrorMessage = "供应商（选项 TaktSuppliers/options；DictValue=SupplierCode；Length=10）不能为空")]
     public string SupplierCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购组（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
+    /// 固定的供应商（字典 sys_yes_no；0=否 1=是）
     /// </summary>
-    public string? PurchaseGroup { get; set; } = string.Empty;
+    public int FixedSupplier { get; set; } = 0;
 
     /// <summary>
-    /// 固定（字典 sys_yes_no；1=是，0=否；固定货源清单，MRP/寻源优先选用）
-    /// </summary>
-    public int IsFixed { get; set; } = 0;
-
-    /// <summary>
-    /// 冻结（字典 sys_yes_no；1=是，0=否；冻结后禁止新建采购订单引用）
-    /// </summary>
-    public int IsBlocked { get; set; } = 0;
-
-    /// <summary>
-    /// 采购单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；默认 PC）
-    /// </summary>
-    [Required(ErrorMessage = "采购单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；默认 PC）不能为空")]
-    public string PurchaseUnit { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 最小起订量（采购单位数量，整数）
-    /// </summary>
-    public int MinOrderQuantity { get; set; } = 0;
-
-    /// <summary>
-    /// 舍入值（基本单位数量，用于数量舍入，整数）
-    /// </summary>
-    public int RoundingValue { get; set; } = 0;
-
-    /// <summary>
-    /// 计划交货时间（天数，整数）
-    /// </summary>
-    public int PlannedDeliveryTimeDays { get; set; } = 0;
-
-    /// <summary>
-    /// 框架协议号（采购合同/协议编码，可选）
-    /// </summary>
-    public string? AgreementNumber { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 协议行号
-    /// </summary>
-    public int? AgreementLineNumber { get; set; }
-
-    /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截至日
     /// </summary>
     public DateTime ValidTo { get; set; }
 
     /// <summary>
-    /// 货源清单状态（字典 sys_normal_disable；1=启用，0=禁用）
+    /// 采购组织（选项 TaktPlants/options；DictValue=PlantCode；Length=4）
     /// </summary>
-    public int SourceStatus { get; set; } = 0;
+    public string? PurchasingOrganization { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 采购凭证类别（A=询价 B=申请 F=订单 K=合同 L=计划协议；Length=1）
+    /// </summary>
+    public string? PurchasingDocumentCategory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 控制标识（字典 logistics_procurement_control_indicator；0=标准 1=寄售 2=外协 3=管道）
+    /// </summary>
+    public int ControlIndicator { get; set; } = 0;
+
+    /// <summary>
+    /// 物料计划（字典 logistics_procurement_material_planning；0=资源清单记录与MRP无关 1=与MRP有关的记录 2=与MRP计划表自动生成的计划行有关的记录）
+    /// </summary>
+    public int MaterialPlanning { get; set; } = 0;
+
+    /// <summary>
+    /// 订单单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；Length=3）
+    /// </summary>
+    public string? OrderUnit { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 逻辑系统（Length=10）
+    /// </summary>
+    public string? LogicalSystem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 特殊库存（字典 logistics_materials_special_stock_type；Length=1）
+    /// </summary>
+    public string? SpecialStock { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 中心合同（Length=20）
+    /// </summary>
+    public string? CentralContractCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 中心合同项目（Length=5）
+    /// </summary>
+    public string? CentralContractItem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 固定的发货工厂（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int FixedSupplyingPlant { get; set; } = 0;
+
+    /// <summary>
+    /// MPN 物料（选项/制造商物料编码；Length=40）
+    /// </summary>
+    public string? MpnMaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 已冻结（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int IsBlocked { get; set; } = 0;
+
+    /// <summary>
+    /// 协议（Length=20）
+    /// </summary>
+    public string? AgreementCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 协议项目（Length=5）
+    /// </summary>
+    public string? AgreementItem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 固定协议条款（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int FixedAgreementTerms { get; set; } = 0;
 
     /// <summary>
     /// 扩展字段JSON
@@ -406,54 +477,6 @@ public class TaktSourceOfSupplyUpdateDto : TaktSourceOfSupplyCreateDto
 }
 
 // ========================================
-// SourceOfSupply 状态 DTO
-// ========================================
-
-/// <summary>
-/// SourceOfSupply 状态更新 DTO
-/// </summary>
-public class TaktSourceOfSupplyStatusDto
-{
-    /// <summary>
-    /// SourceOfSupplyID
-    /// </summary>
-    [Required(ErrorMessage = "ID不能为空")]
-    [AdaptMember("Id")]
-    [JsonConverter(typeof(ValueToStringConverter))]
-    public long SourceOfSupplyId { get; set; }
-
-    /// <summary>
-    /// 货源清单状态（字典 sys_normal_disable；1=启用，0=禁用）
-    /// </summary>
-    [Required(ErrorMessage = "货源清单状态（字典 sys_normal_disable；1=启用，0=禁用）不能为空")]
-    public int SourceStatus { get; set; } = 0;
-}
-
-// ========================================
-// SourceOfSupply 排序 DTO
-// ========================================
-
-/// <summary>
-/// SourceOfSupply 排序更新 DTO
-/// </summary>
-public class TaktSourceOfSupplySortDto
-{
-    /// <summary>
-    /// SourceOfSupplyID
-    /// </summary>
-    [Required(ErrorMessage = "ID不能为空")]
-    [AdaptMember("Id")]
-    [JsonConverter(typeof(ValueToStringConverter))]
-    public long SourceOfSupplyId { get; set; }
-
-    /// <summary>
-    /// 排序号（回填）（越小越靠前；同物料多货源清单时的优先级）
-    /// </summary>
-    [Required(ErrorMessage = "排序号（越小越靠前；同物料多货源清单时的优先级）不能为空")]
-    public int SortOrder { get; set; } = 0;
-}
-
-// ========================================
 // 导入 DTO
 // ========================================
 
@@ -473,89 +496,119 @@ public class TaktSourceOfSupplyTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 货源清单编码（租户+公司内唯一；业务单据号）
-    /// </summary>
-    public string? SourceOfSupplyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
+    /// 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；Length=20）
     /// </summary>
     public string? MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 供货商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
+    /// 行号（同一物料下货源行序号，手输；例：物料 A + 10 + 供应商 H20000，下一供应商 H20001 为 20；与物料、供应商组合唯一）
+    /// </summary>
+    public int? LineNumber { get; set; }
+
+    /// <summary>
+    /// 供应商（选项 TaktSuppliers/options；DictValue=SupplierCode；Length=10）
     /// </summary>
     public string? SupplierCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购组（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
+    /// 固定的供应商（字典 sys_yes_no；0=否 1=是）
     /// </summary>
-    public string? PurchaseGroup { get; set; } = string.Empty;
+    public int? FixedSupplier { get; set; }
 
     /// <summary>
-    /// 固定（字典 sys_yes_no；1=是，0=否；固定货源清单，MRP/寻源优先选用）
-    /// </summary>
-    public int? IsFixed { get; set; }
-
-    /// <summary>
-    /// 冻结（字典 sys_yes_no；1=是，0=否；冻结后禁止新建采购订单引用）
-    /// </summary>
-    public int? IsBlocked { get; set; }
-
-    /// <summary>
-    /// 采购单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；默认 PC）
-    /// </summary>
-    public string? PurchaseUnit { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 最小起订量（采购单位数量，整数）
-    /// </summary>
-    public int? MinOrderQuantity { get; set; }
-
-    /// <summary>
-    /// 舍入值（基本单位数量，用于数量舍入，整数）
-    /// </summary>
-    public int? RoundingValue { get; set; }
-
-    /// <summary>
-    /// 计划交货时间（天数，整数）
-    /// </summary>
-    public int? PlannedDeliveryTimeDays { get; set; }
-
-    /// <summary>
-    /// 框架协议号（采购合同/协议编码，可选）
-    /// </summary>
-    public string? AgreementNumber { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 协议行号
-    /// </summary>
-    public int? AgreementLineNumber { get; set; }
-
-    /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截至日
     /// </summary>
     public DateTime? ValidTo { get; set; }
 
     /// <summary>
-    /// 货源清单状态（字典 sys_normal_disable；1=启用，0=禁用）
+    /// 采购组织（选项 TaktPlants/options；DictValue=PlantCode；Length=4）
     /// </summary>
-    public int? SourceStatus { get; set; }
+    public string? PurchasingOrganization { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 采购凭证类别（A=询价 B=申请 F=订单 K=合同 L=计划协议；Length=1）
+    /// </summary>
+    public string? PurchasingDocumentCategory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 控制标识（字典 logistics_procurement_control_indicator；0=标准 1=寄售 2=外协 3=管道）
+    /// </summary>
+    public int? ControlIndicator { get; set; }
+
+    /// <summary>
+    /// 物料计划（字典 logistics_procurement_material_planning；0=资源清单记录与MRP无关 1=与MRP有关的记录 2=与MRP计划表自动生成的计划行有关的记录）
+    /// </summary>
+    public int? MaterialPlanning { get; set; }
+
+    /// <summary>
+    /// 订单单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；Length=3）
+    /// </summary>
+    public string? OrderUnit { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 逻辑系统（Length=10）
+    /// </summary>
+    public string? LogicalSystem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 特殊库存（字典 logistics_materials_special_stock_type；Length=1）
+    /// </summary>
+    public string? SpecialStock { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 中心合同（Length=20）
+    /// </summary>
+    public string? CentralContractCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 中心合同项目（Length=5）
+    /// </summary>
+    public string? CentralContractItem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 固定的发货工厂（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int? FixedSupplyingPlant { get; set; }
+
+    /// <summary>
+    /// MPN 物料（选项/制造商物料编码；Length=40）
+    /// </summary>
+    public string? MpnMaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 已冻结（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int? IsBlocked { get; set; }
+
+    /// <summary>
+    /// 协议（Length=20）
+    /// </summary>
+    public string? AgreementCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 协议项目（Length=5）
+    /// </summary>
+    public string? AgreementItem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 固定协议条款（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int? FixedAgreementTerms { get; set; }
 
     /// <summary>
     /// 扩展字段JSON
@@ -585,89 +638,119 @@ public class TaktSourceOfSupplyImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 货源清单编码（租户+公司内唯一；业务单据号）
-    /// </summary>
-    public string? SourceOfSupplyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
+    /// 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；Length=20）
     /// </summary>
     public string? MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 供货商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
+    /// 行号（同一物料下货源行序号，手输；例：物料 A + 10 + 供应商 H20000，下一供应商 H20001 为 20；与物料、供应商组合唯一）
+    /// </summary>
+    public int? LineNumber { get; set; }
+
+    /// <summary>
+    /// 供应商（选项 TaktSuppliers/options；DictValue=SupplierCode；Length=10）
     /// </summary>
     public string? SupplierCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购组（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
+    /// 固定的供应商（字典 sys_yes_no；0=否 1=是）
     /// </summary>
-    public string? PurchaseGroup { get; set; } = string.Empty;
+    public int? FixedSupplier { get; set; }
 
     /// <summary>
-    /// 固定（字典 sys_yes_no；1=是，0=否；固定货源清单，MRP/寻源优先选用）
-    /// </summary>
-    public int? IsFixed { get; set; }
-
-    /// <summary>
-    /// 冻结（字典 sys_yes_no；1=是，0=否；冻结后禁止新建采购订单引用）
-    /// </summary>
-    public int? IsBlocked { get; set; }
-
-    /// <summary>
-    /// 采购单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；默认 PC）
-    /// </summary>
-    public string? PurchaseUnit { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 最小起订量（采购单位数量，整数）
-    /// </summary>
-    public int? MinOrderQuantity { get; set; }
-
-    /// <summary>
-    /// 舍入值（基本单位数量，用于数量舍入，整数）
-    /// </summary>
-    public int? RoundingValue { get; set; }
-
-    /// <summary>
-    /// 计划交货时间（天数，整数）
-    /// </summary>
-    public int? PlannedDeliveryTimeDays { get; set; }
-
-    /// <summary>
-    /// 框架协议号（采购合同/协议编码，可选）
-    /// </summary>
-    public string? AgreementNumber { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 协议行号
-    /// </summary>
-    public int? AgreementLineNumber { get; set; }
-
-    /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截至日
     /// </summary>
     public DateTime? ValidTo { get; set; }
 
     /// <summary>
-    /// 货源清单状态（字典 sys_normal_disable；1=启用，0=禁用）
+    /// 采购组织（选项 TaktPlants/options；DictValue=PlantCode；Length=4）
     /// </summary>
-    public int? SourceStatus { get; set; }
+    public string? PurchasingOrganization { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 采购凭证类别（A=询价 B=申请 F=订单 K=合同 L=计划协议；Length=1）
+    /// </summary>
+    public string? PurchasingDocumentCategory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 控制标识（字典 logistics_procurement_control_indicator；0=标准 1=寄售 2=外协 3=管道）
+    /// </summary>
+    public int? ControlIndicator { get; set; }
+
+    /// <summary>
+    /// 物料计划（字典 logistics_procurement_material_planning；0=资源清单记录与MRP无关 1=与MRP有关的记录 2=与MRP计划表自动生成的计划行有关的记录）
+    /// </summary>
+    public int? MaterialPlanning { get; set; }
+
+    /// <summary>
+    /// 订单单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；Length=3）
+    /// </summary>
+    public string? OrderUnit { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 逻辑系统（Length=10）
+    /// </summary>
+    public string? LogicalSystem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 特殊库存（字典 logistics_materials_special_stock_type；Length=1）
+    /// </summary>
+    public string? SpecialStock { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 中心合同（Length=20）
+    /// </summary>
+    public string? CentralContractCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 中心合同项目（Length=5）
+    /// </summary>
+    public string? CentralContractItem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 固定的发货工厂（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int? FixedSupplyingPlant { get; set; }
+
+    /// <summary>
+    /// MPN 物料（选项/制造商物料编码；Length=40）
+    /// </summary>
+    public string? MpnMaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 已冻结（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int? IsBlocked { get; set; }
+
+    /// <summary>
+    /// 协议（Length=20）
+    /// </summary>
+    public string? AgreementCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 协议项目（Length=5）
+    /// </summary>
+    public string? AgreementItem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 固定协议条款（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int? FixedAgreementTerms { get; set; }
 
     /// <summary>
     /// 扩展字段JSON
@@ -708,84 +791,114 @@ public class TaktSourceOfSupplyExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 货源清单编码（租户+公司内唯一；业务单据号）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
-    public string SourceOfSupplyCode { get; set; } = string.Empty;
+    public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
+    /// 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；Length=20）
     /// </summary>
     public string MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 供货商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
+    /// 行号（同一物料下货源行序号，手输；例：物料 A + 10 + 供应商 H20000，下一供应商 H20001 为 20；与物料、供应商组合唯一）
+    /// </summary>
+    public int LineNumber { get; set; } = 0;
+
+    /// <summary>
+    /// 供应商（选项 TaktSuppliers/options；DictValue=SupplierCode；Length=10）
     /// </summary>
     public string SupplierCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购组（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
+    /// 固定的供应商（字典 sys_yes_no；0=否 1=是）
     /// </summary>
-    public string? PurchaseGroup { get; set; } = string.Empty;
+    public int FixedSupplier { get; set; } = 0;
 
     /// <summary>
-    /// 固定（字典 sys_yes_no；1=是，0=否；固定货源清单，MRP/寻源优先选用）
-    /// </summary>
-    public int IsFixed { get; set; } = 0;
-
-    /// <summary>
-    /// 冻结（字典 sys_yes_no；1=是，0=否；冻结后禁止新建采购订单引用）
-    /// </summary>
-    public int IsBlocked { get; set; } = 0;
-
-    /// <summary>
-    /// 采购单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；默认 PC）
-    /// </summary>
-    public string PurchaseUnit { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 最小起订量（采购单位数量，整数）
-    /// </summary>
-    public int MinOrderQuantity { get; set; } = 0;
-
-    /// <summary>
-    /// 舍入值（基本单位数量，用于数量舍入，整数）
-    /// </summary>
-    public int RoundingValue { get; set; } = 0;
-
-    /// <summary>
-    /// 计划交货时间（天数，整数）
-    /// </summary>
-    public int PlannedDeliveryTimeDays { get; set; } = 0;
-
-    /// <summary>
-    /// 框架协议号（采购合同/协议编码，可选）
-    /// </summary>
-    public string? AgreementNumber { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 协议行号
-    /// </summary>
-    public int? AgreementLineNumber { get; set; }
-
-    /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截至日
     /// </summary>
     public DateTime ValidTo { get; set; }
 
     /// <summary>
-    /// 排序号（回填）（越小越靠前；同物料多货源清单时的优先级）
+    /// 采购组织（选项 TaktPlants/options；DictValue=PlantCode；Length=4）
     /// </summary>
-    public int SortOrder { get; set; } = 0;
+    public string? PurchasingOrganization { get; set; } = string.Empty;
 
     /// <summary>
-    /// 货源清单状态（字典 sys_normal_disable；1=启用，0=禁用）
+    /// 采购凭证类别（A=询价 B=申请 F=订单 K=合同 L=计划协议；Length=1）
     /// </summary>
-    public int SourceStatus { get; set; } = 0;
+    public string? PurchasingDocumentCategory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 控制标识（字典 logistics_procurement_control_indicator；0=标准 1=寄售 2=外协 3=管道）
+    /// </summary>
+    public int ControlIndicator { get; set; } = 0;
+
+    /// <summary>
+    /// 物料计划（字典 logistics_procurement_material_planning；0=资源清单记录与MRP无关 1=与MRP有关的记录 2=与MRP计划表自动生成的计划行有关的记录）
+    /// </summary>
+    public int MaterialPlanning { get; set; } = 0;
+
+    /// <summary>
+    /// 订单单位（字典 logistics_materials_unit_of_measure_code；DictValue=PC/EA 等；Length=3）
+    /// </summary>
+    public string? OrderUnit { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 逻辑系统（Length=10）
+    /// </summary>
+    public string? LogicalSystem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 特殊库存（字典 logistics_materials_special_stock_type；Length=1）
+    /// </summary>
+    public string? SpecialStock { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 中心合同（Length=20）
+    /// </summary>
+    public string? CentralContractCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 中心合同项目（Length=5）
+    /// </summary>
+    public string? CentralContractItem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 固定的发货工厂（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int FixedSupplyingPlant { get; set; } = 0;
+
+    /// <summary>
+    /// MPN 物料（选项/制造商物料编码；Length=40）
+    /// </summary>
+    public string? MpnMaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 已冻结（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int IsBlocked { get; set; } = 0;
+
+    /// <summary>
+    /// 协议（Length=20）
+    /// </summary>
+    public string? AgreementCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 协议项目（Length=5）
+    /// </summary>
+    public string? AgreementItem { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 固定协议条款（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int FixedAgreementTerms { get; set; } = 0;
 
     /// <summary>
     /// 扩展字段JSON

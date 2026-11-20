@@ -24,14 +24,14 @@ public interface ITaktProcurementChainOrchestrator
     /// </summary>
     /// <param name="inquiryId">询价主键</param>
     /// <returns>异步任务</returns>
-    Task SubmitPurchaseInquiryForCountersignAsync(long inquiryId);
+    Task SubmitPurchaseInquiryHeaderForCountersignHeaderAsync(long inquiryId);
 
     /// <summary>
     /// 采购申请提交会签审批
     /// </summary>
     /// <param name="requestId">采购申请主键</param>
     /// <returns>异步任务</returns>
-    Task SubmitPurchaseRequestForCountersignAsync(long requestId);
+    Task SubmitPurchaseRequestHeaderForCountersignHeaderAsync(long requestId);
 
     /// <summary>
     /// 方案一：PR 会签通过后人工 PO 决策
@@ -39,12 +39,12 @@ public interface ITaktProcurementChainOrchestrator
     /// <param name="requestId">采购申请主键</param>
     /// <param name="generatePo">true=生成 PO 后报销；false=暂不生成 PO 直接报销</param>
     /// <returns>异步任务</returns>
-    Task ApplyPurchaseRequestPoDecisionAsync(long requestId, bool generatePo);
+    Task ApplyPurchaseRequestHeaderPoDecisionAsync(long requestId, bool generatePo);
 
     /// <summary>
     /// 会签审批通过后按 BusinessType 分发下游
     /// </summary>
     /// <param name="context">审批回写上下文</param>
     /// <returns>异步任务</returns>
-    Task OnCountersignApprovedAsync(TaktApprovalFlowCompletedContext context);
+    Task OnCountersignHeaderApprovedAsync(TaktApprovalFlowCompletedContext context);
 }

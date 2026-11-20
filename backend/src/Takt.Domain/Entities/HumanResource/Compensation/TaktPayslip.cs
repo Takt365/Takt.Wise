@@ -15,20 +15,20 @@ using Takt.Domain.Entities;
 namespace Takt.Domain.Entities.HumanResource.Compensation;
 
 /// <summary>
-/// 员工工资条（发薪结果单据，区别于 TaktEmpSalary 定薪档案）
+/// 员工工资条（发薪结果单据，区别于 TaktSalaryDetermination 定薪档案）
 /// </summary>
 [SugarTable("takt_human_resource_compensation_payslip", "工资条表")]
 [SugarIndex("ix_payslip_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_payslip_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_payslip_employee_period", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeId), OrderByType.Asc, nameof(PayPeriod), OrderByType.Asc, false)]
+[SugarIndex("ix_payslip_employee_period", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeHeaderId), OrderByType.Asc, nameof(PayPeriod), OrderByType.Asc, false)]
 public class TaktPayslip : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 员工（选项 TaktEmployees/options；DictValue=Id）
+    /// 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "employee_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "employee_header_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long EmployeeId { get; set; }
+    public long EmployeeHeaderId { get; set; }
     /// <summary>
     /// 员工姓名
     /// </summary>
@@ -43,57 +43,57 @@ public class TaktPayslip : TaktCompanyEntityBase
     /// 基本工资（元）
     /// </summary>
     [SugarColumn(ColumnName = "base_salary", ColumnDescription = "基本工资", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal BaseSalary { get; set; }
+    public decimal BaseSalary { get; set; } = 0m;
     /// <summary>
     /// 岗位工资（元）
     /// </summary>
     [SugarColumn(ColumnName = "position_salary", ColumnDescription = "岗位工资", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal PositionSalary { get; set; }
+    public decimal PositionSalary { get; set; } = 0m;
     /// <summary>
     /// 绩效/奖金（元）
     /// </summary>
     [SugarColumn(ColumnName = "bonus_amount", ColumnDescription = "绩效奖金", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal BonusAmount { get; set; }
+    public decimal BonusAmount { get; set; } = 0m;
     /// <summary>
     /// 加班费（元）
     /// </summary>
     [SugarColumn(ColumnName = "overtime_pay", ColumnDescription = "加班费", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal OvertimePay { get; set; }
+    public decimal OvertimePay { get; set; } = 0m;
     /// <summary>
     /// 津贴合计（元）
     /// </summary>
     [SugarColumn(ColumnName = "allowance_total", ColumnDescription = "津贴合计", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal AllowanceTotal { get; set; }
+    public decimal AllowanceTotal { get; set; } = 0m;
     /// <summary>
     /// 应发合计（元）
     /// </summary>
     [SugarColumn(ColumnName = "gross_amount", ColumnDescription = "应发合计", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal GrossAmount { get; set; }
+    public decimal GrossAmount { get; set; } = 0m;
     /// <summary>
     /// 社保扣款（元）
     /// </summary>
     [SugarColumn(ColumnName = "social_security_deduction", ColumnDescription = "社保扣款", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal SocialSecurityDeduction { get; set; }
+    public decimal SocialSecurityDeduction { get; set; } = 0m;
     /// <summary>
     /// 公积金扣款（元）
     /// </summary>
     [SugarColumn(ColumnName = "housing_fund_deduction", ColumnDescription = "公积金扣款", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal HousingFundDeduction { get; set; }
+    public decimal HousingFundDeduction { get; set; } = 0m;
     /// <summary>
     /// 个税扣款（元）
     /// </summary>
     [SugarColumn(ColumnName = "tax_deduction", ColumnDescription = "个税扣款", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal TaxDeduction { get; set; }
+    public decimal TaxDeduction { get; set; } = 0m;
     /// <summary>
     /// 其他扣款（元）
     /// </summary>
     [SugarColumn(ColumnName = "other_deduction", ColumnDescription = "其他扣款", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal OtherDeduction { get; set; }
+    public decimal OtherDeduction { get; set; } = 0m;
     /// <summary>
     /// 实发金额（元）
     /// </summary>
     [SugarColumn(ColumnName = "net_amount", ColumnDescription = "实发金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal NetAmount { get; set; }
+    public decimal NetAmount { get; set; } = 0m;
     /// <summary>
     /// 公式方案编码（关联 TaktSalaryFormula.SetCode，核算时按同编码多行步骤顺序执行）
     /// </summary>
@@ -108,5 +108,5 @@ public class TaktPayslip : TaktCompanyEntityBase
     /// 发放状态（字典 humanresource_compensation_payslip_issue_status；0=待发放 1=已发放 2=已确认）
     /// </summary>
     [SugarColumn(ColumnName = "issue_status", ColumnDescription = "发放状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int IssueStatus { get; set; }
+    public int IssueStatus { get; set; } = 0;
 }

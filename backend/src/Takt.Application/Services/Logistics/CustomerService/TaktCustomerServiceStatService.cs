@@ -4,7 +4,7 @@
 // 文件名称：TaktCustomerServiceStatService.cs
 // 创建时间：2026-08-28
 // 创建人：Takt365(Cursor AI)
-// 功能描述：客户服务看板统计服务（与 Request/Order/Ticket/Contract CRUD 分离）
+// 功能描述：客户服务看板统计服务（与 Request/Order/HelpTicketHeader/Contract CRUD 分离）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -24,10 +24,10 @@ namespace Takt.Application.Services.Logistics.CustomerService;
 /// </summary>
 public class TaktCustomerServiceStatService : TaktServiceBase, ITaktCustomerServiceStatService
 {
-    private readonly ITaktCompanyRepository<TaktCustomerServiceRequest> _customerServiceRequestRepository;
-    private readonly ITaktCompanyRepository<TaktCustomerServiceOrder> _customerServiceOrderRepository;
-    private readonly ITaktCompanyRepository<TaktCustomerServiceTicket> _customerServiceTicketRepository;
-    private readonly ITaktCompanyRepository<TaktCustomerServiceContract> _customerServiceContractRepository;
+    private readonly ITaktCompanyRepository<TaktCustomerServiceContractRequest> _customerServiceRequestRepository;
+    private readonly ITaktCompanyRepository<TaktCustomerServiceContractOrder> _customerServiceOrderRepository;
+    private readonly ITaktCompanyRepository<TaktCustomerServiceContractTicket> _customerServiceTicketRepository;
+    private readonly ITaktCompanyRepository<TaktCustomerServiceContractHeader> _customerServiceContractRepository;
 
     /// <summary>
     /// 构造函数
@@ -39,10 +39,10 @@ public class TaktCustomerServiceStatService : TaktServiceBase, ITaktCustomerServ
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktCustomerServiceStatService(
-        ITaktCompanyRepository<TaktCustomerServiceRequest> customerServiceRequestRepository,
-        ITaktCompanyRepository<TaktCustomerServiceOrder> customerServiceOrderRepository,
-        ITaktCompanyRepository<TaktCustomerServiceTicket> customerServiceTicketRepository,
-        ITaktCompanyRepository<TaktCustomerServiceContract> customerServiceContractRepository,
+        ITaktCompanyRepository<TaktCustomerServiceContractRequest> customerServiceRequestRepository,
+        ITaktCompanyRepository<TaktCustomerServiceContractOrder> customerServiceOrderRepository,
+        ITaktCompanyRepository<TaktCustomerServiceContractTicket> customerServiceTicketRepository,
+        ITaktCompanyRepository<TaktCustomerServiceContractHeader> customerServiceContractRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -63,7 +63,7 @@ public class TaktCustomerServiceStatService : TaktServiceBase, ITaktCustomerServ
             queryDto.RequestDateEnd);
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
-        Expression<Func<TaktCustomerServiceRequest, bool>> predicate = x =>
+        Expression<Func<TaktCustomerServiceContractRequest, bool>> predicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.RequestDate >= start
@@ -86,7 +86,7 @@ public class TaktCustomerServiceStatService : TaktServiceBase, ITaktCustomerServ
             queryDto.OrderDateEnd);
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
-        Expression<Func<TaktCustomerServiceOrder, bool>> predicate = x =>
+        Expression<Func<TaktCustomerServiceContractOrder, bool>> predicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.OrderDate >= start
@@ -111,13 +111,13 @@ public class TaktCustomerServiceStatService : TaktServiceBase, ITaktCustomerServ
             queryDto.CreatedAtEnd);
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
-        Expression<Func<TaktCustomerServiceTicket, bool>> predicate = x =>
+        Expression<Func<TaktCustomerServiceContractTicket, bool>> predicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.CreatedAt >= start
             && x.CreatedAt <= end;
         var monthTicketCount = await _customerServiceTicketRepository.CountAsync(predicate);
-        Expression<Func<TaktCustomerServiceTicket, bool>> openPredicate = x =>
+        Expression<Func<TaktCustomerServiceContractTicket, bool>> openPredicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.CreatedAt >= start
@@ -125,7 +125,7 @@ public class TaktCustomerServiceStatService : TaktServiceBase, ITaktCustomerServ
             && x.TicketStatus >= 0
             && x.TicketStatus <= 3;
         var monthOpenTicketCount = await _customerServiceTicketRepository.CountAsync(openPredicate);
-        Expression<Func<TaktCustomerServiceTicket, bool>> closedPredicate = x =>
+        Expression<Func<TaktCustomerServiceContractTicket, bool>> closedPredicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.CreatedAt >= start
@@ -152,7 +152,7 @@ public class TaktCustomerServiceStatService : TaktServiceBase, ITaktCustomerServ
             queryDto.EffectiveDateEnd);
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
-        Expression<Func<TaktCustomerServiceContract, bool>> predicate = x =>
+        Expression<Func<TaktCustomerServiceContractHeader, bool>> predicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.EffectiveDate >= start

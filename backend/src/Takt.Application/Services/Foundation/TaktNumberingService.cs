@@ -133,6 +133,14 @@ public class TaktNumberingService : TaktServiceBase, ITaktNumberingService
                 && (string.IsNullOrEmpty(docType) || x.DocumentType == docType),
             x => x.RuleName ?? string.Empty,
             false);
+        var kw = keyword?.Trim();
+        if (!string.IsNullOrEmpty(kw))
+        {
+            list = list.Where(x =>
+                (x.RuleCode != null && x.RuleCode.Contains(kw, StringComparison.OrdinalIgnoreCase))
+                || (x.RuleName != null && x.RuleName.Contains(kw, StringComparison.OrdinalIgnoreCase))
+                || (x.PrefixCode != null && x.PrefixCode.Contains(kw, StringComparison.OrdinalIgnoreCase))).ToList();
+        }
         return list.Select(e => new TaktSelectOption
         {
             DictValue = e.RuleCode,

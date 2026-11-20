@@ -88,7 +88,7 @@ export interface PurchasePriceTrendAdjacent {
 export interface PurchasePriceTrend {
   /** 工厂代码 */
   plantCode: string;
-  /** 定价记录号 */
+  /** 定价条件编码 */
   purchaseConditionCode?: string;
   /** 物料编码 */
   materialCode: string;

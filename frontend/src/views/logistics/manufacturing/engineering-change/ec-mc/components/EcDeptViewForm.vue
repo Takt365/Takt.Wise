@@ -50,7 +50,7 @@
       </a-col>
       <a-col :span="12">
         <a-form-item :label="pi.label('ecNewWarehouse')">
-          <TaktSelect v-model:value="formState.ecNewWarehouse" api-url="TaktWarehouses/options" disabled />
+          <TaktSelect v-model:value="formState.ecNewWarehouse" api-url="TaktWarehouseHeaders/options" disabled />
         </a-form-item>
       </a-col>
         </a-row>
@@ -64,7 +64,7 @@
       <a-col :span="12"><a-form-item :label="pi.label('lineNumber')"><a-input-number v-model:value="formState.lineNumber" class="w-full" disabled /></a-form-item></a-col>
       <a-col :span="12">
         <a-form-item :label="pi.label('discontinuedStatus')">
-          <TaktSelect v-model:value="formState.discontinuedStatus" dict-type="logistics_materials_material_discontinued_status" disabled />
+          <TaktSelect v-model:value="formState.discontinuedStatus" dict-type="logistics_discontinued_status" disabled />
         </a-form-item>
       </a-col>
       <a-col :span="12"><a-form-item :label="pi.label('deptCode')"><a-input v-model:value="formState.deptCode" disabled /></a-form-item></a-col>

@@ -47,7 +47,7 @@ public class TaktTableArchiveCreateValidator : AbstractValidator<TaktTableArchiv
         RuleFor(x => x.ArchiveKeyColumn)
             .NotEmpty().WithMessage("归档键列名不能为空")
             .MaximumLength(64).WithMessage("归档键列名长度不能超过64个字符");
-        RuleFor(x => x.ArchiveKeyKind)
+        RuleFor(x => x.ArchiveKeyType)
             .InclusiveBetween(1, 3).WithMessage("归档键类型须为 1/2/3");
         RuleFor(x => x.RetainHotYears)
             .Equal(1).WithMessage("热库保留年数固定为 1");
@@ -96,7 +96,7 @@ public class TaktTableArchiveUpdateValidator : AbstractValidator<TaktTableArchiv
         RuleFor(x => x.ArchiveKeyColumn)
             .NotEmpty().WithMessage("归档键列名不能为空")
             .MaximumLength(64).WithMessage("归档键列名长度不能超过64个字符");
-        RuleFor(x => x.ArchiveKeyKind)
+        RuleFor(x => x.ArchiveKeyType)
             .InclusiveBetween(1, 3).WithMessage("归档键类型须为 1/2/3");
         RuleFor(x => x.RetainHotYears)
             .Equal(1).WithMessage("热库保留年数固定为 1");
@@ -137,7 +137,7 @@ public class TaktTableArchiveImportValidator : AbstractValidator<TaktTableArchiv
         RuleFor(x => x.ArchiveKeyColumn)
             .NotEmpty().WithMessage("归档键列名不能为空")
             .MaximumLength(64).WithMessage("归档键列名长度不能超过64个字符");
-        RuleFor(x => x.ArchiveKeyKind)
+        RuleFor(x => x.ArchiveKeyType)
             .NotNull().WithMessage("归档键类型不能为空")
             .InclusiveBetween(1, 3).WithMessage("归档键类型须为 1/2/3");
         RuleFor(x => x.RetainHotYears)

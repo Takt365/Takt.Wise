@@ -283,9 +283,9 @@ const {
 /** 区域文化 Pinia（租户校验通过后加载该租户可选语言；用户名预览后写入用户默认语言） */
 const localeStore = useLocaleStore();
 
-/** 登录页语言下拉选项（租户库 TaktCulture） */
+/** 登录页语言下拉选项（租户库 TaktCultureHeader） */
 const loginCultureSelectOptions = computed(() =>
-  localeStore.cultureOptions.map((item) => ({
+  localeStore.cultureHeaderOptions.map((item) => ({
     label: String(item.dictLabel ?? resolveCultureCode(item)),
     value: resolveCultureCode(item),
   })),

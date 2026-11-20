@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/routine/visitor-center/visitor -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：来访接待主实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：来访接待主实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -20,10 +20,10 @@
       :master-loading="loading"
       :master-row-key="getVisitorId"
       :master-row-selection="rowSelection"
-      master-id-column-key="visitorId"
+      master-id-column-key="visitorHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -73,12 +73,12 @@
         />
       </template>
       <template #detail>
-        <VisitorCompanionPanel
-          ref="visitorCompanionPanelRef"
+        <VisitorLinePanel
+          ref="visitorLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -91,7 +91,7 @@
       @cancel="handleFormCancel"
     >
       <VisitorForm
-        :key="formData?.visitorId ?? 'create'"
+        :key="formData?.visitorHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -139,7 +139,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'visitorId'"
+      :id-column-key="'visitorHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -151,7 +151,7 @@
 
 <script setup lang="ts">
 /**
- * 来访接待主实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 来访接待主实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/routine/visitor-center/visitor
  */
 import { message, Modal } from 'ant-design-vue'
@@ -161,30 +161,30 @@ import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import VisitorForm from './components/VisitorForm.vue'
-import VisitorCompanionPanel from './components/VisitorCompanionPanel.vue'
-import { provideVisitorMasterContext, type VisitorRowRecord } from './composables/useVisitorMasterContext'
-import { getVisitorList, getVisitorById, createVisitor, updateVisitor, deleteVisitorById, deleteVisitorBatch, getVisitorTemplate, importVisitor, exportVisitor } from '@/api/routine/visitor-center/visitor.api'
-import type { Visitor, VisitorQuery } from '@/types/routine/visitor-center/visitor.types'
+import VisitorLinePanel from './components/VisitorLinePanel.vue'
+import { provideVisitorMasterContext, type VisitorRowRecord } from './composables/useVisitorHeaderMasterContext'
+import { getVisitorHeaderList, getVisitorHeaderById, createVisitorHeader, updateVisitorHeader, deleteVisitorHeaderById, deleteVisitorHeaderBatch, getVisitorTemplate, importVisitorHeader, exportVisitorHeader } from '@/api/routine/visitor-center/visitorHeader.api'
+import type { VisitorHeader, VisitorQuery } from '@/types/routine/visitor-center/visitorHeader.types'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 
 import {
-  useVisitorI18n,
+  useVisitorHeaderI18n,
   VISITOR_LIST_FIELDS,
   VISITOR_QUERY_STRING_FIELDS,
   VISITOR_QUERY_FIELDS,
   VISITOR_SELF_I18N_KEY,
-} from './composables/useVisitorI18n'
+} from './composables/useVisitorHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useVisitorI18n()
+const pi = useVisitorHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktVisitor')
+const excelNames = taktExcelEntityNames('TaktVisitorHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -195,7 +195,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<Visitor[]>([])
+const dataSource = ref<VisitorHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -214,7 +214,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<Visitor> | null>(null)
+const formData = ref<Partial<VisitorHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -271,7 +271,7 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'visitorId'
+const entityIdName = 'visitorHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
@@ -279,7 +279,7 @@ const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** 主表选中行上下文（右侧明细面板读取） */
 const { selecmedMasterRow } = provideVisitorMasterContext()
-const visitorCompanionPanelRef = ref<InstanceType<typeof VisitorCompanionPanel> | null>(null)
+const visitorLinePanelRef = ref<InstanceType<typeof VisitorLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
@@ -346,16 +346,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadVisitorDetail(record: VisitorRowRecord): Promise<Visitor | null> {
+async function loadVisitorDetail(record: VisitorRowRecord): Promise<VisitorHeader | null> {
   const id = getVisitorId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getVisitorById(id)
+    const detail = await getVisitorHeaderById(id)
     const index = dataSource.value.findIndex((row) => getVisitorId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as Visitor
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as VisitorHeader
     }
     return detail
   } catch (error: any) {
@@ -368,13 +368,13 @@ async function loadVisitorDetail(record: VisitorRowRecord): Promise<Visitor | nu
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'visitorId',
-    key: 'visitorId',
+    dataIndex: 'visitorHeaderId',
+    key: 'visitorHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getVisitorField(record, 'visitorId') ?? ''
+    customRender: ({ record }: { record: any }) => getVisitorField(record, 'visitorHeaderId') ?? ''
   },
   {
     title: pi.label('visitStartTime'),
@@ -474,11 +474,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getVisitorList(buildListQuery())
+    const res = await getVisitorHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[Visitor] 加载数据失败', { error })
+    logger.error('[VisitorHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -548,17 +548,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateVisitor(id, payload as any)
+      await updateVisitorHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createVisitor(payload as any)
+      await createVisitorHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  visitorCompanionPanelRef.value?.reload?.()
+  visitorLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -585,7 +585,7 @@ async function handleDownloadTemplate(sheetName?: string, fileName?: string): Pr
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importVisitor(file, sheetName)
+  const raw = await importVisitorHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -594,7 +594,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    visitorCompanionPanelRef.value?.reload?.()
+    visitorLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -612,7 +612,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportVisitor(
+    const exportMeta = await exportVisitorHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -637,7 +637,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[Visitor] 导出失败', { error })
+    logger.error('[VisitorHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
@@ -651,7 +651,7 @@ async function handleDeleteOne(record: VisitorRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteVisitorById((record as any)[entityIdName])
+      await deleteVisitorHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -674,7 +674,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteVisitorBatch(ids)
+      await deleteVisitorHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []

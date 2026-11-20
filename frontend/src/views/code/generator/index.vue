@@ -55,15 +55,15 @@
       :data-source="dataSource"
       :loading="loading"
       :stripe="true"
-      :row-key="getGenTableRowKey"
+      :row-key="getGenHeaderRowKey"
       :row-selection="rowSelection"
       :custom-row="onClickRow"
       :pagination="false"
       @change="handleTableChange"
     >
       <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'genTemplateCategory'">
-          <a-tag>{{ record.genTemplateCategory || 'crud' }}</a-tag>
+        <template v-if="column.key === 'genTemplateType'">
+          <a-tag>{{ record.genTemplateType || 'crud' }}</a-tag>
         </template>
       </template>
     </TaktSingleTable>
@@ -195,7 +195,7 @@
 <script setup lang="ts">
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 /**
- * 代码生成表配置列表页：TaktGenTables CRUD + TaktGenEngines（导入/生成/预览/初始化）。
+ * 代码生成表配置列表页：TaktGenHeaders CRUD + TaktGenEngines（导入/生成/预览/初始化）。
  * 子组件：gen-form（表+列配置）、import-table（从库导入）、code-preview（生成预览）。
  */
 import { useI18n } from 'vue-i18n'
@@ -205,18 +205,18 @@ import { RiEditLine, RiDeleteBinLine, RiEyeLine, RiCodeSSlashLine, RiRefreshLine
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import TaktColumnDrawer from '@/components/business/TaktColumnDrawer/index.vue'
 import {
-  getGenTableList,
-  getGenTableById,
-  createGenTable,
-  updateGenTable,
-  deleteGenTableById,
-} from '@/api/code/generator/genTable.api'
+  getGenHeaderList,
+  getGenHeaderById,
+  createGenHeader,
+  updateGenHeader,
+  deleteGenHeaderById,
+} from '@/api/code/generator/genHeader.api'
 import type {
-  GenTable,
-  GenTableQuery,
-  GenTableCreate,
-  GenTableUpdate,
-} from '@/types/code/generator/genTable.types'
+  GenHeader,
+  GenHeaderQuery,
+  GenHeaderCreate,
+  GenHeaderUpdate,
+} from '@/types/code/generator/genHeader.types'
 import {
   importTableFromDatabase,
   initializeTableFromEntity,
@@ -238,17 +238,17 @@ import type { PreviewFile, PreviewValidationIssue } from './components/CodePrevi
 const { t } = useI18n()
 
 /**
- * 实体展示名（与 entity.gentable._self 一致）
+ * 实体展示名（与 entity.genheader._self 一致）
  * @returns {string} 表配置实体名称
  */
-const tableConfig = () => t('entity.gentable._self')
+const tableConfig = () => t('entity.genheader._self')
 
 /** 查询栏关键词 */
 const queryKeyword = ref('')
 /** 列表/操作全局 loading */
 const loading = ref(false)
 /** 当前页表格数据 */
-const dataSource = ref<GenTable[]>([])
+const dataSource = ref<GenHeader[]>([])
 /** 当前页码（从 1 开始） */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -256,9 +256,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 总记录数 */
 const total = ref(0)
 /** 当前单选行（多选时为空） */
-const selecmedRow = ref<GenTable | null>(null)
+const selecmedRow = ref<GenHeader | null>(null)
 /** 当前多选行 */
-const selecmedRows = ref<GenTable[]>([])
+const selecmedRows = ref<GenHeader[]>([])
 /** 表格选中行主键 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 /** 新增/编辑表单弹窗显隐 */
@@ -270,7 +270,7 @@ const formLoading = ref(false)
 /** gen-form 组件实例 */
 const genFormRef = ref<InstanceType<typeof GenForm>>()
 /** 传入 gen-form 的表配置（null 为新增） */
-const formData = ref<Partial<GenTable> | null>(null)
+const formData = ref<Partial<GenHeader> | null>(null)
 /** 从库导入弹窗显隐 */
 const importVisible = ref(false)
 /** 可 introspect 的租户业务库列表 */
@@ -300,7 +300,7 @@ const saveAsVisible = ref(false)
 /** 另存为输入的生成路径 */
 const saveAsPath = ref('')
 /** 另存为操作对应的表配置行 */
-const saveAsRecord = ref<GenTable | null>(null)
+const saveAsRecord = ref<GenHeader | null>(null)
 
 /**
  * 从异常对象提取可展示消息
@@ -344,12 +344,12 @@ function normalizePreviewResult(raw: CodeGenPreviewResult | Record<string, unkno
 }
 
 /**
- * 读取表配置主键（优先 genTableId，兼容历史 id）
+ * 读取表配置主键（优先 genHeaderId，兼容历史 id）
  * @param record 表配置行
  * @returns {string | number | undefined} 主键
  */
-function getTableId(record: GenTable): string | number | undefined {
-  if (record.genTableId != null && String(record.genTableId) !== '') return String(record.genTableId)
+function getTableId(record: GenHeader): string | number | undefined {
+  if (record.genHeaderId != null && String(record.genHeaderId) !== '') return String(record.genHeaderId)
   const legacyId = (record as unknown as Record<string, unknown>)['id']
   if (typeof legacyId === 'string' || typeof legacyId === 'number') return legacyId
   return undefined
@@ -358,10 +358,10 @@ function getTableId(record: GenTable): string | number | undefined {
 /**
  * 表格 rowKey（与 TaktSingleTable 一致）
  * @param record 表格行 Record
- * @returns {string} genTableId 字符串
+ * @returns {string} genHeaderId 字符串
  */
-function getGenTableRowKey(record: Record<string, unknown>): string {
-  return String(record['genTableId'] ?? '')
+function getGenHeaderRowKey(record: Record<string, unknown>): string {
+  return String(record['genHeaderId'] ?? '')
 }
 
 /**
@@ -369,7 +369,7 @@ function getGenTableRowKey(record: Record<string, unknown>): string {
  * @param record 表配置行
  * @returns {string} 实体类型全名
  */
-function resolveEntityTypeFullName(record: GenTable): string {
+function resolveEntityTypeFullName(record: GenHeader): string {
   const entityClassName = String(record.entityClassName ?? '').trim()
   if (!entityClassName) return ''
   if (entityClassName.includes('.')) return entityClassName
@@ -379,13 +379,13 @@ function resolveEntityTypeFullName(record: GenTable): string {
 
 /** 表格列定义（含操作列与权限码 code:generator:*） */
 const columns = computed(() => [
-  { title: t('entity.gentable.tablename'), dataIndex: 'tableName', key: 'tableName', width: 180, ellipsis: true },
-  { title: t('entity.gentable.tablecomment'), dataIndex: 'tableComment', key: 'tableComment', width: 140, ellipsis: true },
-  { title: t('entity.gentable.entityclassname'), dataIndex: 'entityClassName', key: 'entityClassName', width: 140 },
-  { title: t('entity.gentable.genmodulename'), dataIndex: 'genModuleName', key: 'genModuleName', width: 100 },
-  { title: t('entity.gentable.genbusinessname'), dataIndex: 'genBusinessName', key: 'genBusinessName', width: 100 },
-  { title: t('entity.gentable.gentemplatecategory'), dataIndex: 'genTemplateCategory', key: 'genTemplateCategory', width: 80 },
-  CreateActionColumn<GenTable>({
+  { title: t('entity.genheader.tablename'), dataIndex: 'tableName', key: 'tableName', width: 180, ellipsis: true },
+  { title: t('entity.genheader.tablecomment'), dataIndex: 'tableComment', key: 'tableComment', width: 140, ellipsis: true },
+  { title: t('entity.genheader.entityclassname'), dataIndex: 'entityClassName', key: 'entityClassName', width: 140 },
+  { title: t('entity.genheader.genmodulename'), dataIndex: 'genModuleName', key: 'genModuleName', width: 100 },
+  { title: t('entity.genheader.genbusinessname'), dataIndex: 'genBusinessName', key: 'genBusinessName', width: 100 },
+  { title: t('entity.genheader.gentemplatetype'), dataIndex: 'genTemplateType', key: 'genTemplateType', width: 80 },
+  CreateActionColumn<GenHeader>({
     actions: [
       {
         key: 'preview',
@@ -393,7 +393,7 @@ const columns = computed(() => [
         shape: 'plain',
         icon: RiEyeLine,
         permission: 'code:generator:preview',
-        onClick: (record: GenTable) => handlePreviewOne(record)
+        onClick: (record: GenHeader) => handlePreviewOne(record)
       },
       {
         key: 'update',
@@ -401,7 +401,7 @@ const columns = computed(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'code:generator:update',
-        onClick: (record: GenTable) => handleEdit(record)
+        onClick: (record: GenHeader) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -409,7 +409,7 @@ const columns = computed(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'code:generator:delete',
-        onClick: (record: GenTable) => handleDeleteOne(record)
+        onClick: (record: GenHeader) => handleDeleteOne(record)
       },
       {
         key: 'generate',
@@ -417,7 +417,7 @@ const columns = computed(() => [
         shape: 'plain',
         icon: RiCodeSSlashLine,
         permission: 'code:generator:generate',
-        onClick: (record: GenTable) => handleGenerateOne(record)
+        onClick: (record: GenHeader) => handleGenerateOne(record)
       },
       {
         key: 'sync',
@@ -425,7 +425,7 @@ const columns = computed(() => [
         shape: 'plain',
         icon: RiRefreshLine,
         permission: 'code:generator:sync',
-        onClick: (record: GenTable) => handleSync(record)
+        onClick: (record: GenHeader) => handleSync(record)
       },
       {
         key: 'initialize',
@@ -433,8 +433,8 @@ const columns = computed(() => [
         shape: 'plain',
         icon: RiRestartLine,
         permission: 'code:generator:initialize',
-        visible: (record: GenTable) => record.inDatabase === 1,
-        onClick: (record: GenTable) => handleInitialize(record)
+        visible: (record: GenHeader) => record.inDatabase === 1,
+        onClick: (record: GenHeader) => handleInitialize(record)
       },
       {
         key: 'clone',
@@ -442,7 +442,7 @@ const columns = computed(() => [
         shape: 'plain',
         icon: RiFileCopyLine,
         permission: 'code:generator:clone',
-        onClick: (record: GenTable) => handleClone(record)
+        onClick: (record: GenHeader) => handleClone(record)
       }
     ]
   })
@@ -460,7 +460,7 @@ const displayColumns = computed<TableColumnsType>(() => {
 /** 表格行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: GenTable[]) => {
+  onChange: (keys: (string | number)[], rows: GenHeader[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -472,13 +472,13 @@ const rowSelection = computed(() => ({
  * @param record 点击的行
  * @returns 行 onClick 配置
  */
-const onClickRow = (record: GenTable) => ({
+const onClickRow = (record: GenHeader) => ({
   onClick: () => {
-    const key = String(record.genTableId ?? '')
+    const key = String(record.genHeaderId ?? '')
     const idx = selecmedRowKeys.value.indexOf(key)
     if (idx > -1) selecmedRowKeys.value.splice(idx, 1)
     else selecmedRowKeys.value.push(key)
-    selecmedRows.value = dataSource.value.filter((item: GenTable) => selecmedRowKeys.value.includes(String(item.genTableId ?? '')))
+    selecmedRows.value = dataSource.value.filter((item: GenHeader) => selecmedRowKeys.value.includes(String(item.genHeaderId ?? '')))
     selecmedRow.value = selecmedRows.value.length === 1 ? (selecmedRows.value[0] ?? null) : null
   }
 })
@@ -490,7 +490,7 @@ const onClickRow = (record: GenTable) => ({
 async function loadData() {
   try {
     loading.value = true
-    const params: GenTableQuery = {
+    const params: GenHeaderQuery = {
       pageIndex: currentPage.value,
       pageSize: pageSize.value,
       genBusinessName: ''
@@ -499,11 +499,11 @@ async function loadData() {
     if (kw.length > 0) {
       params.keyWords = kw
     }
-    const response = await getGenTableList(params)
+    const response = await getGenHeaderList(params)
     dataSource.value = response?.data ?? []
     total.value = response?.total ?? 0
   } catch (error: unknown) {
-    logger.error('[GenTable] 加载失败', undefined, error)
+    logger.error('[GenHeader] 加载失败', undefined, error)
     message.error(getErrorMessage(error) || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -580,22 +580,22 @@ function handleCreate() {
  * @param record 列表行
  * @returns {Promise<void>}
  */
-async function handleEdit(record: GenTable) {
+async function handleEdit(record: GenHeader) {
   formTitle.value = t('common.dialog.title.edit', { entity: tableConfig() })
   const id = getTableId(record)
   if (!id) {
-    formData.value = { ...record, genTableId: record.genTableId }
+    formData.value = { ...record, genHeaderId: record.genHeaderId }
     formVisible.value = true
     return
   }
   try {
     loading.value = true
-    const detail = await getGenTableById(String(id))
+    const detail = await getGenHeaderById(String(id))
     const fallbackTableId = String(id)
     formData.value = {
       ...detail,
-      genTableId: detail.genTableId != null ? String(detail.genTableId) : (fallbackTableId || undefined)
-    } as Partial<GenTable>
+      genHeaderId: detail.genHeaderId != null ? String(detail.genHeaderId) : (fallbackTableId || undefined)
+    } as Partial<GenHeader>
     formVisible.value = true
   } catch (e: unknown) {
     message.error(getErrorMessage(e) || t('common.feedback.load.failed', { target: tableConfig() }))
@@ -616,14 +616,14 @@ function handleUpdate() {
  * 删除单行（确认框）
  * @param record 待删行
  */
-function handleDeleteOne(record: GenTable) {
+function handleDeleteOne(record: GenHeader) {
   Modal.confirm({
     title: t('common.page.action.confirmdelete'),
     content: t('common.page.confirm.deleteentity', { entity: tableConfig(), name: record.tableName ?? '' }),
     onOk: async () => {
       try {
         loading.value = true
-        await deleteGenTableById(String(record.genTableId))
+        await deleteGenHeaderById(String(record.genHeaderId))
         message.success(t('common.feedback.deleted'))
         loadData()
       } catch (e: unknown) {
@@ -649,7 +649,7 @@ function handleDelete() {
     onOk: async () => {
       try {
         loading.value = true
-        await Promise.all(selecmedRows.value.map((r: GenTable) => deleteGenTableById(String(r.genTableId))))
+        await Promise.all(selecmedRows.value.map((r: GenHeader) => deleteGenHeaderById(String(r.genHeaderId))))
         message.success(t('common.feedback.deleted'))
         selecmedRowKeys.value = []
         selecmedRows.value = []
@@ -669,7 +669,7 @@ function handleDelete() {
  * @param record 表配置
  * @returns 目标根路径或 undefined（由后端按 GenMethod 解析）
  */
-function resolvePreviewTargetBasePath(record: GenTable): string | undefined {
+function resolvePreviewTargetBasePath(record: GenHeader): string | undefined {
   const genMethod = record.genMethod != null ? Number(record.genMethod) : 0
   if (genMethod !== 1 && genMethod !== 2) return undefined
   const genPathRaw = String(record.genPath ?? '').trim()
@@ -682,7 +682,7 @@ function resolvePreviewTargetBasePath(record: GenTable): string | undefined {
  * @param record 表配置
  * @returns 生成请求 DTO
  */
-function buildGenerateRequest(record: GenTable) {
+function buildGenerateRequest(record: GenHeader) {
   const genMethod = record.genMethod != null ? Number(record.genMethod) : 0
   const genPath = String(record.genPath ?? '').trim()
   return {
@@ -697,8 +697,8 @@ function buildGenerateRequest(record: GenTable) {
  * @param record 表配置（可含覆盖后的 genPath）
  * @returns {Promise<void>}
  */
-async function doGenerateCode(record: GenTable) {
-  const id = String(record.genTableId)
+async function doGenerateCode(record: GenHeader) {
+  const id = String(record.genHeaderId)
   const genMethod = record.genMethod != null ? Number(record.genMethod) : 0
   const payload = buildGenerateRequest(record)
 
@@ -739,7 +739,7 @@ async function doGenerateCode(record: GenTable) {
  * 打开另存为路径弹窗（自定义路径生成）
  * @param record 当前表配置
  */
-function showSaveAsPathModal(record: GenTable) {
+function showSaveAsPathModal(record: GenHeader) {
   saveAsRecord.value = record
   saveAsPath.value = String(record.genPath ?? '').trim() || '/'
   saveAsVisible.value = true
@@ -757,7 +757,7 @@ async function handleSaveAsOk() {
     return
   }
   if (!newPath) {
-    message.warning(t('common.page.form.placeholder.required', { field: t('entity.gentable.genpath') }))
+    message.warning(t('common.page.form.placeholder.required', { field: t('entity.genheader.genpath') }))
     return
   }
   try {
@@ -776,7 +776,7 @@ async function handleSaveAsOk() {
  * @param record 表配置行
  * @returns {Promise<void>}
  */
-async function handleGenerateOne(record: GenTable) {
+async function handleGenerateOne(record: GenHeader) {
   const genMethod = record.genMethod != null ? Number(record.genMethod) : 0
   if (genMethod !== 1 && genMethod !== 2) {
     try {
@@ -791,7 +791,7 @@ async function handleGenerateOne(record: GenTable) {
   }
   try {
     loading.value = true
-    const id = String(record.genTableId)
+    const id = String(record.genHeaderId)
     const targetBasePath = resolvePreviewTargetBasePath(record)
     const preview = normalizePreviewResult(await previewCode(id, { templates: {}, targetBasePath }))
     const existingFiles = preview.previewFiles
@@ -838,7 +838,7 @@ async function handleGenerateOne(record: GenTable) {
  * @param record 列表行
  * @returns {Promise<void>}
  */
-async function handleSync(record: GenTable) {
+async function handleSync(record: GenHeader) {
   const id = getTableId(record)
   if (!id) {
     message.warning(t('code.generator.page.notableidsync'))
@@ -850,8 +850,8 @@ async function handleSync(record: GenTable) {
     const fallbackTableId = String(id)
     formData.value = {
       ...detail,
-      genTableId: detail.genTableId != null ? String(detail.genTableId) : (fallbackTableId || undefined)
-    } as Partial<GenTable>
+      genHeaderId: detail.genHeaderId != null ? String(detail.genHeaderId) : (fallbackTableId || undefined)
+    } as Partial<GenHeader>
     formTitle.value = t('common.dialog.title.sync', { entity: tableConfig() })
     formVisible.value = true
     message.info(t('code.generator.page.syncformhint'))
@@ -867,7 +867,7 @@ async function handleSync(record: GenTable) {
  * @param record 列表行
  * @returns {Promise<void>}
  */
-async function handleInitialize(record: GenTable) {
+async function handleInitialize(record: GenHeader) {
   const tenantCode = String(record.tenantCode ?? '').trim()
   const entityTypeFullName = resolveEntityTypeFullName(record)
   if (!tenantCode || !entityTypeFullName) {
@@ -891,10 +891,10 @@ async function handleInitialize(record: GenTable) {
  * @param record 源行
  * @returns {Promise<void>}
  */
-async function handleClone(record: GenTable) {
+async function handleClone(record: GenHeader) {
   const id = getTableId(record)
   if (!id) {
-    const { genTableId: _omitId, ...recordWithoutId } = record
+    const { genHeaderId: _omitId, ...recordWithoutId } = record
     formData.value = { ...recordWithoutId, tableName: `${record.tableName ?? 'table'}_copy` }
     formTitle.value = t('common.dialog.title.clone', { entity: tableConfig() })
     formVisible.value = true
@@ -902,16 +902,16 @@ async function handleClone(record: GenTable) {
   }
   try {
     loading.value = true
-    const detail = await getGenTableById(String(id))
+    const detail = await getGenHeaderById(String(id))
     const columns = (detail as { columns?: unknown }).columns
-    const { genTableId: _omitDetailId, ...detailWithoutId } = detail as GenTable
-    const cloneData: Partial<GenTable> = { ...detailWithoutId, tableName: `${detail.tableName ?? 'table'}_copy` }
+    const { genHeaderId: _omitDetailId, ...detailWithoutId } = detail as GenHeader
+    const cloneData: Partial<GenHeader> = { ...detailWithoutId, tableName: `${detail.tableName ?? 'table'}_copy` }
     if (Array.isArray(columns)) {
       ;(cloneData as { columns?: Record<string, unknown>[] }).columns = columns.map((col) => {
         const c = { ...(col as Record<string, unknown>) }
-        delete c.genTableColumnId
+        delete c.genLineId
         delete c.columnId
-        delete c.genTableId
+        delete c.genHeaderId
         delete c.tableId
         return c
       })
@@ -944,15 +944,15 @@ function handleExport() {
   }
   try {
     const headers = [
-      t('entity.gentable.tablename'),
-      t('entity.gentable.tablecomment'),
-      t('entity.gentable.entityclassname'),
-      t('entity.gentable.genmodulename'),
-      t('entity.gentable.genbusinessname'),
-      t('entity.gentable.gentemplatecategory')
+      t('entity.genheader.tablename'),
+      t('entity.genheader.tablecomment'),
+      t('entity.genheader.entityclassname'),
+      t('entity.genheader.genmodulename'),
+      t('entity.genheader.genbusinessname'),
+      t('entity.genheader.gentemplatetype')
     ]
-    const rows = dataSource.value.map((r: GenTable) =>
-      [r.tableName ?? '', r.tableComment ?? '', r.entityClassName ?? '', r.genModuleName ?? '', r.genBusinessName ?? '', r.genTemplateCategory ?? 'crud'].join(',')
+    const rows = dataSource.value.map((r: GenHeader) =>
+      [r.tableName ?? '', r.tableComment ?? '', r.entityClassName ?? '', r.genModuleName ?? '', r.genBusinessName ?? '', r.genTemplateType ?? 'crud'].join(',')
     )
     const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n')
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
@@ -1027,12 +1027,12 @@ async function handleFormSubmit() {
     const values = genFormRef.value?.getValues()
     if (!values) return
     formLoading.value = true
-    if (values.genTableId) {
-      const tableId = String(values.genTableId)
-      await updateGenTable(tableId, { ...values, genTableId: tableId } as unknown as GenTableUpdate)
+    if (values.genHeaderId) {
+      const tableId = String(values.genHeaderId)
+      await updateGenHeader(tableId, { ...values, genHeaderId: tableId } as unknown as GenHeaderUpdate)
       message.success(t('common.feedback.updated'))
     } else {
-      await createGenTable(values as unknown as GenTableCreate)
+      await createGenHeader(values as unknown as GenHeaderCreate)
       message.success(t('common.feedback.created'))
     }
     genFormRef.value?.reset()
@@ -1061,7 +1061,7 @@ function handleFormCancel() {
  * @param record 列表行
  * @returns {Promise<void>}
  */
-async function handlePreviewOne(record: GenTable) {
+async function handlePreviewOne(record: GenHeader) {
   const id = getTableId(record)
   if (!id) {
     message.warning(t('code.generator.page.notableidpreview'))
@@ -1146,12 +1146,12 @@ async function handleImportSubmit(payload: { tenantCode: string; tableName: stri
     databaseTables.value = []
     await loadData()
     
-    const id = String(imported?.genTableId ?? imported?.tableName ?? '')
+    const id = String(imported?.genHeaderId ?? imported?.tableName ?? '')
     if (id) {
       selecmedRowKeys.value = [id]
-      const found = dataSource.value.find((r: GenTable) => String(r.genTableId ?? '') === id || String(r.tableName) === (payload.tableName || ''))
-      selecmedRows.value = found ? [found] : (imported ? [imported as GenTable] : [])
-      selecmedRow.value = found ?? (imported as GenTable) ?? null
+      const found = dataSource.value.find((r: GenHeader) => String(r.genHeaderId ?? '') === id || String(r.tableName) === (payload.tableName || ''))
+      selecmedRows.value = found ? [found] : (imported ? [imported as GenHeader] : [])
+      selecmedRow.value = found ?? (imported as GenHeader) ?? null
     }
   } catch (e: unknown) {
     const msg =

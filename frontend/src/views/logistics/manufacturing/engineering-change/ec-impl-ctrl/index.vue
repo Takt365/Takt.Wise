@@ -151,7 +151,7 @@ import { useAnalysisPeriodRangeLimit } from '@/composables/useAnalysisPeriodRang
 import {
   TAKT_ANALYSIS_PERIOD_MAX_MONTHS,
   buildDefaultThroughCurrentPeriodRange,
-} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod';
+} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod';
 import { useI18n } from 'vue-i18n';
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index';
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth';
@@ -249,7 +249,7 @@ const columns = computed<TableColumnsType>(() => [
         const value = record[field];
         if (field === 'ecControlScope') {
           return h(TaktDictTag, {
-            dictType: 'logistics_manufacturing_ec_control_scope_category',
+            dictHeader: 'logistics_manufacturing_ec_control_scope_category',
             value: value as string | number | undefined,
           });
         }

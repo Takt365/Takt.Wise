@@ -21,7 +21,7 @@ namespace Takt.Domain.Entities.Logistics.Manufacturing.EngineeringChange;
 /// </summary>
 [SugarTable("takt_logistics_manufacturing_ec_mtl", "设变物料执行表")]
 [SugarIndex("ix_ec_mtl_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_manufacturing_ec_mtl_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EcCode), OrderByType.Asc, nameof(EcGrainKey), OrderByType.Asc, false)]
+[SugarIndex("ix_takt_logistics_manufacturing_ec_mtl_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EcCode), OrderByType.Asc, false)]
 [SugarIndex("ix_takt_logistics_manufacturing_ec_mtl_plant_code", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, false)]
 public class TaktEcMtl : TaktCompanyEntityBase, ITaktEcDeptExecEntity
 {
@@ -118,15 +118,15 @@ public class TaktEcMtl : TaktCompanyEntityBase, ITaktEcDeptExecEntity
     /// <summary>
     /// 实施范围（冗余：来自 TaktEcDetail.EcImplScope）
     /// </summary>
-    [SugarColumn(ColumnName = "ec_impl_scope", ColumnDescription = "实施范围", ColumnDataType = "int", IsNullable = false)]
-    public int EcImplScope { get; set; }
+    [SugarColumn(ColumnName = "ec_impl_scope", ColumnDescription = "实施范围", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int EcImplScope { get; set; } = 0;
     /// <summary>
     /// 控制范围（字典 logistics_manufacturing_ec_control_scope_category；1=按成品 2=按机种 3=按设变；跟随主表选中值）
     /// </summary>
     [SugarColumn(ColumnName = "ec_control_scope", ColumnDescription = "控制范围", ColumnDataType = "int", IsNullable = false, DefaultValue = "2")]
     public int EcControlScope { get; set; } = 2;
     /// <summary>
-    /// 执行行去重键（按控制范围：按成品/按机种/按设变；同一键的明细共用本行。ntext）
+    /// 执行行去重键（按控制范围：按成品/按机种/按设变；同一键的明细共用本行。ntext；禁止进索引，去重由应用层按 EcCode+EcGrainKey 保证）
     /// </summary>
     [SugarColumn(ColumnName = "ec_grain_key", ColumnDescription = "执行去重键", ColumnDataType = "ntext", IsNullable = false)]
     public string EcGrainKey { get; set; } = string.Empty;

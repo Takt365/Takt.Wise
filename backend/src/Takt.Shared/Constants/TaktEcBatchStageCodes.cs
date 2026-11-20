@@ -20,7 +20,7 @@ public static class TaktEcBatchStageCodes
     /// <summary>
     /// 进货日期（采购 Pur）
     /// </summary>
-    public const string PurchaseOrder = "PurchaseOrder";
+    public const string PurchaseOrderHeader = "PurchaseOrderHeader";
     /// <summary>
     /// 预定投入/预定批次（生管 Pc）
     /// </summary>
@@ -58,6 +58,6 @@ public static class TaktEcBatchStageCodes
     /// </summary>
     public static readonly string[] TransposedOrder =
     [
-        Scheduled, PurchaseOrder, IncomingInspection, Outbound, ElectronicOutbound, Mfg2Production, Mfg1Production, SampleInspection, TechSop
+        Scheduled, PurchaseOrderHeader, IncomingInspection, Outbound, ElectronicOutbound, Mfg2Production, Mfg1Production, SampleInspection, TechSop
     ];
 }

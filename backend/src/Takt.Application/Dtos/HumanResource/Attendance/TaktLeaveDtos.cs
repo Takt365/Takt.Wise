@@ -36,13 +36,13 @@ public class TaktLeaveDto : TaktApprovalDtoBase
     public long LeaveId { get; set; }
 
     /// <summary>
-    /// 员工（选项 TaktEmployees/options；DictValue=Id）
+    /// 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long EmployeeId { get; set; }
+    public long EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 员工姓名（冗余：按 EmployeeId 取 TaktEmployee.EmployeeName 联动）
+    /// 员工姓名（冗余：按 EmployeeHeaderId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string EmployeeName { get; set; } = string.Empty;
 
@@ -83,13 +83,13 @@ public class TaktLeaveDto : TaktApprovalDtoBase
     public string? Attachments { get; set; } = string.Empty;
 
     /// <summary>
-    /// 经办人（选项 TaktEmployees/options；DictValue=Id）
+    /// 经办人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long HandlingBy { get; set; }
 
     /// <summary>
-    /// 经办人名称（冗余：按 HandlingBy 取 TaktEmployee.EmployeeName 联动）
+    /// 经办人名称（冗余：按 HandlingBy 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? HandlingByName { get; set; } = string.Empty;
 
@@ -131,7 +131,7 @@ public class TaktLeaveQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -141,13 +141,13 @@ public class TaktLeaveQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 员工（选项 TaktEmployees/options；DictValue=Id）
+    /// 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 员工姓名（冗余：按 EmployeeId 取 TaktEmployee.EmployeeName 联动）
+    /// 员工姓名（冗余：按 EmployeeHeaderId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? EmployeeName { get; set; } = string.Empty;
 
@@ -198,13 +198,13 @@ public class TaktLeaveQueryDto : TaktPagedQuery
     public string? Attachments { get; set; } = string.Empty;
 
     /// <summary>
-    /// 经办人（选项 TaktEmployees/options；DictValue=Id）
+    /// 经办人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? HandlingBy { get; set; }
 
     /// <summary>
-    /// 经办人名称（冗余：按 HandlingBy 取 TaktEmployee.EmployeeName 联动）
+    /// 经办人名称（冗余：按 HandlingBy 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? HandlingByName { get; set; } = string.Empty;
 
@@ -312,7 +312,7 @@ public class TaktLeaveCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -322,13 +322,13 @@ public class TaktLeaveCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 员工（选项 TaktEmployees/options；DictValue=Id）
+    /// 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long EmployeeId { get; set; }
+    public long EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 员工姓名（冗余：按 EmployeeId 取 TaktEmployee.EmployeeName 联动）
+    /// 员工姓名（冗余：按 EmployeeHeaderId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string EmployeeName { get; set; } = string.Empty;
 
@@ -371,13 +371,13 @@ public class TaktLeaveCreateDto
     public string? Attachments { get; set; } = string.Empty;
 
     /// <summary>
-    /// 经办人（选项 TaktEmployees/options；DictValue=Id）
+    /// 经办人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long HandlingBy { get; set; }
 
     /// <summary>
-    /// 经办人名称（冗余：按 HandlingBy 取 TaktEmployee.EmployeeName 联动）
+    /// 经办人名称（冗余：按 HandlingBy 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? HandlingByName { get; set; } = string.Empty;
 
@@ -472,7 +472,7 @@ public class TaktLeaveTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -482,13 +482,13 @@ public class TaktLeaveTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 员工（选项 TaktEmployees/options；DictValue=Id）
+    /// 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 员工姓名（冗余：按 EmployeeId 取 TaktEmployee.EmployeeName 联动）
+    /// 员工姓名（冗余：按 EmployeeHeaderId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? EmployeeName { get; set; } = string.Empty;
 
@@ -529,13 +529,13 @@ public class TaktLeaveTemplateDto
     public string? Attachments { get; set; } = string.Empty;
 
     /// <summary>
-    /// 经办人（选项 TaktEmployees/options；DictValue=Id）
+    /// 经办人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? HandlingBy { get; set; }
 
     /// <summary>
-    /// 经办人名称（冗余：按 HandlingBy 取 TaktEmployee.EmployeeName 联动）
+    /// 经办人名称（冗余：按 HandlingBy 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? HandlingByName { get; set; } = string.Empty;
 
@@ -582,7 +582,7 @@ public class TaktLeaveImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -592,13 +592,13 @@ public class TaktLeaveImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 员工（选项 TaktEmployees/options；DictValue=Id）
+    /// 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 员工姓名（冗余：按 EmployeeId 取 TaktEmployee.EmployeeName 联动）
+    /// 员工姓名（冗余：按 EmployeeHeaderId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? EmployeeName { get; set; } = string.Empty;
 
@@ -639,13 +639,13 @@ public class TaktLeaveImportDto
     public string? Attachments { get; set; } = string.Empty;
 
     /// <summary>
-    /// 经办人（选项 TaktEmployees/options；DictValue=Id）
+    /// 经办人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? HandlingBy { get; set; }
 
     /// <summary>
-    /// 经办人名称（冗余：按 HandlingBy 取 TaktEmployee.EmployeeName 联动）
+    /// 经办人名称（冗余：按 HandlingBy 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? HandlingByName { get; set; } = string.Empty;
 
@@ -703,18 +703,18 @@ public class TaktLeaveExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 员工（选项 TaktEmployees/options；DictValue=Id）
+    /// 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long EmployeeId { get; set; }
+    public long EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 员工姓名（冗余：按 EmployeeId 取 TaktEmployee.EmployeeName 联动）
+    /// 员工姓名（冗余：按 EmployeeHeaderId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string EmployeeName { get; set; } = string.Empty;
 
@@ -755,13 +755,13 @@ public class TaktLeaveExportDto
     public string? Attachments { get; set; } = string.Empty;
 
     /// <summary>
-    /// 经办人（选项 TaktEmployees/options；DictValue=Id）
+    /// 经办人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long HandlingBy { get; set; }
 
     /// <summary>
-    /// 经办人名称（冗余：按 HandlingBy 取 TaktEmployee.EmployeeName 联动）
+    /// 经办人名称（冗余：按 HandlingBy 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? HandlingByName { get; set; } = string.Empty;
 

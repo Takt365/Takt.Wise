@@ -36,13 +36,13 @@ public class TaktEmployeeOnboardingDto : TaktCompanyDtoBase
     public long EmployeeOnboardingId { get; set; }
 
     /// <summary>
-    /// 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+    /// 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long OfferId { get; set; }
+    public long HiringId { get; set; }
 
     /// <summary>
-    /// 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+    /// 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
     /// </summary>
     public string? OfferName { get; set; }
 
@@ -67,18 +67,18 @@ public class TaktEmployeeOnboardingDto : TaktCompanyDtoBase
     public string? Mobile { get; set; } = string.Empty;
 
     /// <summary>
-    /// 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+    /// 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+    /// 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
     /// </summary>
     public string? EmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+    /// 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
     /// </summary>
     public string? EmployeeName { get; set; } = string.Empty;
 
@@ -105,15 +105,15 @@ public class TaktEmployeeOnboardingDto : TaktCompanyDtoBase
 
     /// <summary>
     /// 员工主档（多对一；建档回填后可有值）
-    /// （主表：TaktEmployee）
+    /// （主表：TaktEmployeeHeader）
     /// </summary>
-    public TaktEmployeeDto? Employee { get; set; }
+    public TaktEmployeeHeaderDto? EmployeeHeader { get; set; }
 
     /// <summary>
-    /// 录用信息
-    /// （主表：TaktTalentOffer）
+    /// 正式录用
+    /// （主表：TaktTalentHiring）
     /// </summary>
-    public TaktTalentOfferDto? Offer { get; set; }
+    public TaktTalentHiringDto? Hiring { get; set; }
 
     /// <summary>
     /// 入职上岗单
@@ -144,7 +144,7 @@ public class TaktEmployeeOnboardingQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -154,10 +154,10 @@ public class TaktEmployeeOnboardingQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+    /// 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? OfferId { get; set; }
+    public long? HiringId { get; set; }
 
     /// <summary>
     /// 待办单号（租户+公司内业务编码）
@@ -185,18 +185,18 @@ public class TaktEmployeeOnboardingQueryDto : TaktPagedQuery
     public string? Mobile { get; set; } = string.Empty;
 
     /// <summary>
-    /// 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+    /// 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+    /// 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
     /// </summary>
     public string? EmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+    /// 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
     /// </summary>
     public string? EmployeeName { get; set; } = string.Empty;
 
@@ -257,7 +257,7 @@ public class TaktEmployeeOnboardingCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -267,10 +267,10 @@ public class TaktEmployeeOnboardingCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+    /// 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long OfferId { get; set; }
+    public long HiringId { get; set; }
 
     /// <summary>
     /// 待办单号（租户+公司内业务编码）
@@ -295,18 +295,18 @@ public class TaktEmployeeOnboardingCreateDto
     public string? Mobile { get; set; } = string.Empty;
 
     /// <summary>
-    /// 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+    /// 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+    /// 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
     /// </summary>
     public string? EmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+    /// 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
     /// </summary>
     public string? EmployeeName { get; set; } = string.Empty;
 
@@ -402,7 +402,7 @@ public class TaktEmployeeOnboardingTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -412,10 +412,10 @@ public class TaktEmployeeOnboardingTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+    /// 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? OfferId { get; set; }
+    public long? HiringId { get; set; }
 
     /// <summary>
     /// 待办单号（租户+公司内业务编码）
@@ -438,18 +438,18 @@ public class TaktEmployeeOnboardingTemplateDto
     public string? Mobile { get; set; } = string.Empty;
 
     /// <summary>
-    /// 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+    /// 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+    /// 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
     /// </summary>
     public string? EmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+    /// 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
     /// </summary>
     public string? EmployeeName { get; set; } = string.Empty;
 
@@ -497,7 +497,7 @@ public class TaktEmployeeOnboardingImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -507,10 +507,10 @@ public class TaktEmployeeOnboardingImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+    /// 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? OfferId { get; set; }
+    public long? HiringId { get; set; }
 
     /// <summary>
     /// 待办单号（租户+公司内业务编码）
@@ -533,18 +533,18 @@ public class TaktEmployeeOnboardingImportDto
     public string? Mobile { get; set; } = string.Empty;
 
     /// <summary>
-    /// 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+    /// 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+    /// 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
     /// </summary>
     public string? EmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+    /// 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
     /// </summary>
     public string? EmployeeName { get; set; } = string.Empty;
 
@@ -603,15 +603,15 @@ public class TaktEmployeeOnboardingExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+    /// 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long OfferId { get; set; }
+    public long HiringId { get; set; }
 
     /// <summary>
     /// 待办单号（租户+公司内业务编码）
@@ -634,18 +634,18 @@ public class TaktEmployeeOnboardingExportDto
     public string? Mobile { get; set; } = string.Empty;
 
     /// <summary>
-    /// 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+    /// 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+    /// 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
     /// </summary>
     public string? EmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+    /// 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
     /// </summary>
     public string? EmployeeName { get; set; } = string.Empty;
 

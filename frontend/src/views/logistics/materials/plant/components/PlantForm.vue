@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/materials/plant/components -->
 <!-- 文件名称：PlantForm.vue -->
-<!-- 功能描述：Takt工厂实体 代表租户下的独立工厂主档 与公司种子对称 组合 2：无关联工厂、有语言维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：工厂实体 代表租户下的独立工厂主档 与公司种子对称 组合 2：无关联工厂、有语言维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -551,12 +551,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('materialRequirementsPlanning')"
-                name="materialRequirementsPlanning"
+                :label="pi.label('materialRequirementsPlanningHeader')"
+                name="materialRequirementsPlanningHeader"
               >
                 <a-input
-                  v-model:value="formState.materialRequirementsPlanning"
-                  :placeholder="pi.ph('materialRequirementsPlanning')"
+                  v-model:value="formState.materialRequirementsPlanningHeader"
+                  :placeholder="pi.ph('materialRequirementsPlanningHeader')"
                   show-count
                   :maxlength="10"
                   allow-clear
@@ -778,7 +778,7 @@ import { usePlantI18n } from '../composables/usePlantI18n'
 const pi = usePlantI18n()
 import type { PlantCreate } from '@/types/logistics/materials/plant.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -824,7 +824,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   cultureCode: "ZH-CN",
   enterpriseNature: "150",
@@ -842,11 +842,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 plantId 才视为编辑） */
@@ -1114,10 +1114,10 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  materialRequirementsPlanning: [
+  materialRequirementsPlanningHeader: [
     {
       required: true,
-      message: pi.ph('materialRequirementsPlanning'),
+      message: pi.ph('materialRequirementsPlanningHeader'),
       trigger: 'blur'
     }
   ],

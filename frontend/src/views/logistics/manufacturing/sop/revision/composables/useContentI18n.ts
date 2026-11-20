@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/manufacturing/sop/revision/composables
 // 文件名称：useContentI18n.ts
-// 功能描述：SopContent字段清单 + useSopContentI18n（字段名映射一次，文案由 entity.sopcontent.* 种子动态解析）
+// 功能描述：SopDocContent字段清单 + useSopContentI18n（字段名映射一次，文案由 entity.sopdoccontent.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -12,23 +12,23 @@ import type { SopContentQuery } from '@/types/logistics/manufacturing/sop/conten
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktSopContentI18nSeedData 一致的实体 slug */
-export const SOPCONTENT_ENTITY_SLUG = 'sopcontent'
+/** 与 TaktSopDocContentI18nSeedData 一致的实体 slug */
+export const SOPCONTENT_ENTITY_SLUG = 'sopdoccontent'
 
-/** entity.sopcontent._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.sopdoccontent._self 静态属性（导入组件 entity-i18n-key 等） */
 export const SOPCONTENT_SELF_I18N_KEY = buildEntitySelfI18nKey(SOPCONTENT_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
 export const SOPCONTENT_LIST_FIELDS = [
-  'revisionId',
-  'sopId',
+  'sopDocRevisionId',
+  'sopDocHeaderId',
   'contentTitle',
 ] as const
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const SOPCONTENT_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'revisionId',
-  'sopId',
+  'sopDocRevisionId',
+  'sopDocHeaderId',
   'contentTitle',
   'action',
 ] as const
@@ -42,7 +42,7 @@ export const SOPCONTENT_PLACEHOLDER = {
   companyCode: 'optional',
   cultureCode: 'optional',
   plantCode: 'optional',
-  sopId: 'select',
+  sopDocHeaderId: 'select',
   contentTitle: 'optional',
   steps: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
@@ -53,7 +53,7 @@ export type SopContentField = keyof typeof SOPCONTENT_PLACEHOLDER
 /** 高级查询可 trim 的字符串字段 */
 export const SOPCONTENT_QUERY_STRING_FIELDS = [
   'cultureCode',
-  'sopId',
+  'sopDocHeaderId',
   'contentTitle',
   'createdAtStart',
   'createdAtEnd',
@@ -67,7 +67,7 @@ export type SopContentQueryField = (typeof SOPCONTENT_QUERY_STRING_FIELDS)[numbe
 export const SOPCONTENT_QUERY_FIELDS: readonly SopContentQueryField[] = [...SOPCONTENT_QUERY_STRING_FIELDS]
 
 /**
- * SopContent字段 i18n：index / content-form 统一入口
+ * SopDocContent字段 i18n：index / content-form 统一入口
  */
 export function useSopContentI18n() {
   const ef = useEntityFieldI18n(SOPCONTENT_ENTITY_SLUG)

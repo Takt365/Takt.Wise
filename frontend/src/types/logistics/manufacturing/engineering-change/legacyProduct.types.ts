@@ -87,7 +87,7 @@ export interface EcLegacyProduct extends CompanyDtoBase {
   oldProductHandling?: string;
 
   /**
-   * 停产状态（字典 logistics_materials_material_discontinued_status）
+   * 停产状态（字典 logistics_discontinued_status）
    */
   discontinuedStatus: string;
 }
@@ -139,7 +139,7 @@ export interface EcLegacyProductUpdate {
   ecOldPartDisposition?: string;
 
   /**
-   * 停产状态（字典 logistics_materials_material_discontinued_status）
+   * 停产状态（字典 logistics_discontinued_status）
    */
   discontinuedStatus: string;
 

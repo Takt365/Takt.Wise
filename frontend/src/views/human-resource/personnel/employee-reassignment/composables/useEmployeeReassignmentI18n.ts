@@ -20,7 +20,7 @@ export const EMPLOYEEREASSIGNMENT_SELF_I18N_KEY = buildEntitySelfI18nKey(EMPLOYE
 
 /** 列表业务列（不含主键） */
 export const EMPLOYEEREASSIGNMENT_LIST_FIELDS = [
-  'employeeId',
+  'employeeHeaderId',
   'employeeCode',
   'employeeName',
   'reassignmentType',
@@ -38,7 +38,7 @@ export const EMPLOYEEREASSIGNMENT_LIST_FIELDS = [
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const EMPLOYEEREASSIGNMENT_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'employeeId',
+  'employeeHeaderId',
   'employeeCode',
   'employeeName',
   'reassignmentType',

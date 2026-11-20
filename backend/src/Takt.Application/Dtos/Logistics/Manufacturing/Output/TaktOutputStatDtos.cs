@@ -108,13 +108,13 @@ public class TaktOutputProductionStatDto
 /// <summary>
 /// 组立生产统计 DTO
 /// </summary>
-public class TaktAssyOutputProductionStatDto : TaktOutputProductionStatDto
+public class TaktAssyOutputHeaderProductionStatDto : TaktOutputProductionStatDto
 {
 }
 
 /// <summary>
 /// PCBA 生产统计 DTO
 /// </summary>
-public class TaktPcbaOutputProductionStatDto : TaktOutputProductionStatDto
+public class TaktPcbaOutputHeaderProductionStatDto : TaktOutputProductionStatDto
 {
 }

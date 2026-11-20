@@ -13,7 +13,7 @@ import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
 /** 与 TaktSalesConditionScaleQuantityI18nSeedData 一致的实体 slug */
-export const SALESPRICESCALEQUANTITY_ENTITY_SLUG = 'salespricescalequantity'
+export const SALESPRICESCALEQUANTITY_ENTITY_SLUG = 'salesconditionscalequantity'
 
 /** entity.salesconditionscalequantity._self 静态属性（导入组件 entity-i18n-key 等） */
 export const SALESPRICESCALEQUANTITY_SELF_I18N_KEY = buildEntitySelfI18nKey(SALESPRICESCALEQUANTITY_ENTITY_SLUG)

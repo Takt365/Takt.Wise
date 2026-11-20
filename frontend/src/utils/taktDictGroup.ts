@@ -2,14 +2,14 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/utils/taktDictGroup
 // 文件名称：taktDictGroup.ts
-// 功能描述：字典扁平列表按 dictTypeCode 分组；同 DictValue 去重（Accept-Language 区域项优先于 mul）
+// 功能描述：字典扁平列表按 dictHeaderCode 分组；同字典组+DictValue 按区域文化去重（Accept-Language 优先于 mul）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
 import type { TaktSelectOption } from '@/types/common.types';
-import { resolveDictDataIsDefault } from '@/utils/taktDictDefault';
+import { resolveDictLineIsDefault } from '@/utils/taktDictDefault';
 
 /** 多种语言内容 CultureCode（IETF BCP 47 / ISO 639-3 mul） */
 const GLOBAL_CULTURE_CODE = 'mul';
@@ -41,11 +41,12 @@ function normalizeDictCultureCode(cultureCode: string | null | undefined): strin
 }
 
 /**
- * 将 GetDataDictAll 扁平列表分组为 dictTypeCode → 选项列表
- * 同 dictTypeCode + dictValue 多条时保留 Accept-Language 匹配项，其次其它区域项，最后 eo
+ * 将 GetDataDictAll 扁平列表分组为 dictHeaderCode → 选项列表
+ * 去重键含 dictGroup：同一类型下不同字典组可以共用 DictValue（报价组 2 的 0～3 与客服组 CS 的 0～4）
+ * 同一类型+字典组+DictValue 多条时保留 Accept-Language 匹配项，其次其它区域项，最后 mul
  * @param items 后端返回的字典项
  * @param requestLocale 当前 Accept-Language（与 resolveRequestLocale 一致）
- * @returns 按 dictTypeCode 分组的选项（组内按 sortOrder 升序）
+ * @returns 按 dictHeaderCode 分组的选项（组内按 sortOrder 升序）
  */
 export function groupDictItemsByTypeCode(
   items: readonly TaktSelectOption[],
@@ -60,7 +61,7 @@ export function groupDictItemsByTypeCode(
   const dedupeIndex = new Map<string, { typeCode: string; index: number; priority: number }>();
 
   for (const item of items) {
-    const typeCode = item.dictTypeCode?.trim();
+    const typeCode = item.dictHeaderCode?.trim();
     if (!typeCode) {
       continue;
     }
@@ -71,7 +72,8 @@ export function groupDictItemsByTypeCode(
       cultureCode,
     };
     const valueKey = String(option.dictValue ?? '');
-    const dedupeKey = `${typeCode}\0${valueKey}`;
+    const groupKey = String(option.dictGroup ?? '').trim();
+    const dedupeKey = `${typeCode}\0${groupKey}\0${valueKey}`;
     const priority = resolveCultureDedupePriority(cultureCode, locale);
 
     if (!grouped[typeCode]) {
@@ -94,10 +96,10 @@ export function groupDictItemsByTypeCode(
     }
     if (priority === existing.priority) {
       const existingOption = grouped[typeCode][existing.index];
-      if (resolveDictDataIsDefault(existingOption) && !resolveDictDataIsDefault(option)) {
+      if (resolveDictLineIsDefault(existingOption) && !resolveDictLineIsDefault(option)) {
         continue;
       }
-      if (!resolveDictDataIsDefault(existingOption) && resolveDictDataIsDefault(option)) {
+      if (!resolveDictLineIsDefault(existingOption) && resolveDictLineIsDefault(option)) {
         grouped[typeCode][existing.index] = option;
       }
       continue;

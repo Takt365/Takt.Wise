@@ -4,7 +4,7 @@
 // 文件名称：generate-vue-tree-from-api.cjs
 // 创建时间：2026-06-08
 // 创建人：Takt365(Cursor AI)
-// 功能描述：树表 Vue 视图生成（左右均为树表：超 500 自动懒加载+virtual，右表无分页）；查询栏关键字=左/右表栏宽−查询/重置（组件 flex）；单表见 generate-vue-crud-from-api.cjs；主子表见 generate-vue-master-detail-from-api.cjs
+// 功能描述：树表 Vue 视图生成（左右均为树表：超 500 自动懒加载+virtual，右表无分页）；查询栏关键字=左/右表栏宽−查询/重置（组件 flex）；单表见 generate-vue-crud-from-api.cjs；主子表见 generate-vue-header-line-from-api.cjs
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -37,10 +37,10 @@ const {
   buildMasterDetailChildRegistry,
   loadVueModuleContext,
   writeVueModuleOutputs,
-  resolveFieldTranslationKey,
+  resolveFieldCultureLineKey,
   fieldsUseDictSelect,
-  buildDictDataStoreImportLine,
-  buildDictDataStoreIndexSetup,
+  buildDictLineStoreImportLine,
+  buildDictLineStoreIndexSetup,
   buildGeneratedFormVueScriptFragments,
   buildResetPeriodListMapperScriptBlock,
   buildListDictTagValueExpr,
@@ -274,15 +274,15 @@ function generateTreeIndexVue(ctx, helpers) {
   );
   const listCols = fields.listFields.filter((f) => f.name !== caps.entityIdName && f.name !== 'children');
   const { switchListCols, dictTagListCols } = resolveListSwitchAndDictColsForIndex(
-    listCols.filter((f) => f.dictType || f.isListSwitch),
+    listCols.filter((f) => f.dictHeader || f.isListSwitch),
     caps,
   );
   const needsDictInIndex = fieldsUseDictSelect(fields.queryFields)
     || fieldsUseDictSelect(fields.formFields)
     || dictTagListCols.length > 0;
-  const indexDictImport = needsDictInIndex ? buildDictDataStoreImportLine() : '';
-  const indexDictSetup = needsDictInIndex ? buildDictDataStoreIndexSetup() : '';
-  const indexDictOnMounted = needsDictInIndex ? '  void dictDataStore.loadAllDictDataAsync()\n' : '';
+  const indexDictImport = needsDictInIndex ? buildDictLineStoreImportLine() : '';
+  const indexDictSetup = needsDictInIndex ? buildDictLineStoreIndexSetup() : '';
+  const indexDictOnMounted = needsDictInIndex ? '  void dictLineStore.loadAllDictLineAsync()\n' : '';
   const searchFieldLabelExprs = (treeMeta.searchFields || []).length
     ? (treeMeta.searchFields || []).map((f) => `pi.label('${f}')`).join(', ')
     : 'pi.self()';
@@ -307,7 +307,7 @@ function generateTreeIndexVue(ctx, helpers) {
     ellipsis: true,
   },`;
     }
-    if (f.dictType) {
+    if (f.dictHeader) {
       return `  {
     title: ${fieldLabelTExpr(f)},
     dataIndex: '${f.name}',
@@ -344,7 +344,7 @@ function generateTreeIndexVue(ctx, helpers) {
     return `          <template ${branch}="column.key === '${f.name}'">
             <TaktDictTag
               :value="${valueExpr}"
-              dict-type="${f.dictType}"
+              dict-type="${f.dictHeader}"
             />
           </template>`;
   }).join('\n');
@@ -1599,7 +1599,7 @@ function generateTreeFormVue(ctx, helpers) {
   const { fieldLabelTExpr, fieldPlaceholderTExpr, renderFormControl, renderFormItemOpening, buildFormFieldColItems } = helpers;
   const formFields = fields.formFields.filter((f) => f.name !== 'parentId');
   const parentIdField = fields.formFields.find((f) => f.name === 'parentId')
-    || { name: 'parentId', i18nKey: resolveFieldTranslationKey('parentId', entityI18nSlug), optional: false };
+    || { name: 'parentId', i18nKey: resolveFieldCultureLineKey('parentId', entityI18nSlug), optional: false };
   const entityIdField = `${entityCamel}Id`;
   const treeOptionsUrl = `${apiBase}/tree-options`;
   const parentIdRow = `            <a-col :span="24">
@@ -1753,7 +1753,7 @@ function printTreeUsage() {
 说明:
   - 已禁用 --all；每次必须指定一个实体
   - 单表 CRUD → generate-vue-crud-from-api.cjs
-  - 主子表 → generate-vue-master-detail-from-api.cjs
+  - 主子表 → generate-vue-header-line-from-api.cjs
   - 一键 → generate-vue-all-from-api.cjs
 
 示例:

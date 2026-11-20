@@ -23,7 +23,7 @@ using Takt.Shared.Models;
 namespace Takt.Application.Services.Logistics.Procurement;
 
 /// <summary>
-/// 采购实绩推移转置分析构建器（按发票过账日期划月；单价取金额/数量；借/贷标识 H 取反）
+/// 采购实绩推移转置分析构建器（按发票过账日期划月；单价取金额/数量；借贷标识 H 取反）
 /// </summary>
 public class TaktPurchaseActualTrendAnalysisBuilder : TaktServiceBase, ITaktPurchaseActualTrendAnalysisBuilder
 {
@@ -32,8 +32,8 @@ public class TaktPurchaseActualTrendAnalysisBuilder : TaktServiceBase, ITaktPurc
     /// </summary>
     private const int MaterialNameLookupBatchSize = 500;
 
-    private readonly ITaktCompanyRepository<TaktPurchaseInvoice> _invoiceRepository;
-    private readonly ITaktCompanyRepository<TaktPurchaseInvoiceItem> _itemRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseInvoiceHeader> _invoiceRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseInvoiceLine> _itemRepository;
     private readonly ITaktCompanyRepository<TaktMaterialPlant> _materialPlantRepository;
     private readonly ITaktCompanyRepository<TaktSupplier> _supplierRepository;
 
@@ -47,8 +47,8 @@ public class TaktPurchaseActualTrendAnalysisBuilder : TaktServiceBase, ITaktPurc
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktPurchaseActualTrendAnalysisBuilder(
-        ITaktCompanyRepository<TaktPurchaseInvoice> invoiceRepository,
-        ITaktCompanyRepository<TaktPurchaseInvoiceItem> itemRepository,
+        ITaktCompanyRepository<TaktPurchaseInvoiceHeader> invoiceRepository,
+        ITaktCompanyRepository<TaktPurchaseInvoiceLine> itemRepository,
         ITaktCompanyRepository<TaktMaterialPlant> materialPlantRepository,
         ITaktCompanyRepository<TaktSupplier> supplierRepository,
         ITaktUserContext? userContext = null,
@@ -96,10 +96,10 @@ public class TaktPurchaseActualTrendAnalysisBuilder : TaktServiceBase, ITaktPurc
             return TaktPurchasePriceTrendAnalysisBuilt.Empty();
         }
         var facts = items
-            .Where(i => headerById.ContainsKey(i.PurchaseInvoiceId))
+            .Where(i => headerById.ContainsKey(i.PurchaseInvoiceHeaderId))
             .Select(i =>
             {
-                var header = headerById[i.PurchaseInvoiceId];
+                var header = headerById[i.PurchaseInvoiceHeaderId];
                 var signed = ApplyDebitCreditSign(i);
                 var plant = ResolveItemPlantCode(i);
                 return new PurchaseActualTrendFact(
@@ -153,7 +153,7 @@ public class TaktPurchaseActualTrendAnalysisBuilder : TaktServiceBase, ITaktPurc
     /// </summary>
     /// <param name="item">发票行</param>
     /// <returns>工厂代码</returns>
-    private static string ResolveItemPlantCode(TaktPurchaseInvoiceItem item)
+    private static string ResolveItemPlantCode(TaktPurchaseInvoiceLine item)
     {
         var plant = item.PlantCode?.Trim() ?? string.Empty;
         if (!string.IsNullOrEmpty(plant))
@@ -170,11 +170,11 @@ public class TaktPurchaseActualTrendAnalysisBuilder : TaktServiceBase, ITaktPurc
     /// <param name="postingDateStart">过账日期区间起（含）</param>
     /// <param name="postingDateEndExclusive">过账日期区间止（不含）</param>
     /// <returns>表达式</returns>
-    private Expression<Func<TaktPurchaseInvoice, bool>> BuildInvoiceExpression(
+    private Expression<Func<TaktPurchaseInvoiceHeader, bool>> BuildInvoiceExpression(
         DateTime postingDateStart,
         DateTime postingDateEndExclusive)
     {
-        var exp = Expressionable.Create<TaktPurchaseInvoice>();
+        var exp = Expressionable.Create<TaktPurchaseInvoiceHeader>();
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
@@ -190,12 +190,12 @@ public class TaktPurchaseActualTrendAnalysisBuilder : TaktServiceBase, ITaktPurc
     /// <param name="plantCode">工厂</param>
     /// <param name="materialFilter">物料编码</param>
     /// <returns>行项目</returns>
-    private async Task<List<TaktPurchaseInvoiceItem>> LoadInvoiceItemsAsync(
+    private async Task<List<TaktPurchaseInvoiceLine>> LoadInvoiceItemsAsync(
         IReadOnlyList<long> invoiceIds,
         string plantCode,
         string? materialFilter)
     {
-        var result = new List<TaktPurchaseInvoiceItem>();
+        var result = new List<TaktPurchaseInvoiceLine>();
         if (invoiceIds.Count == 0)
         {
             return result;
@@ -203,12 +203,12 @@ public class TaktPurchaseActualTrendAnalysisBuilder : TaktServiceBase, ITaktPurc
         for (var offset = 0; offset < invoiceIds.Count; offset = checked(offset + MaterialNameLookupBatchSize))
         {
             var batch = invoiceIds.Skip(offset).Take(MaterialNameLookupBatchSize).ToList();
-            var exp = Expressionable.Create<TaktPurchaseInvoiceItem>();
+            var exp = Expressionable.Create<TaktPurchaseInvoiceLine>();
             exp = exp.And(x =>
                 x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.IsObsolete == 0
-                && batch.Contains(x.PurchaseInvoiceId)
+                && batch.Contains(x.PurchaseInvoiceHeaderId)
                 && x.MaterialCode != null
                 && x.MaterialCode != string.Empty);
             if (!string.IsNullOrWhiteSpace(materialFilter))
@@ -231,11 +231,11 @@ public class TaktPurchaseActualTrendAnalysisBuilder : TaktServiceBase, ITaktPurc
     }
 
     /// <summary>
-    /// 借/贷标识 H（贷方）对数量与金额取反；其余保持原值
+    /// 借贷标识 H（贷方）对数量与金额取反；其余保持原值
     /// </summary>
     /// <param name="item">发票行</param>
     /// <returns>带符号数量与金额</returns>
-    private static (decimal Quantity, decimal Amount) ApplyDebitCreditSign(TaktPurchaseInvoiceItem item)
+    private static (decimal Quantity, decimal Amount) ApplyDebitCreditSign(TaktPurchaseInvoiceLine item)
     {
         var qty = item.Quantity ?? 0m;
         var amount = item.Amount ?? 0m;

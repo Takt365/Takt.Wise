@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Quality.Complaint
-// 文件名称：TaktCustomerComplaintStatDtos.cs
+// 文件名称：TaktCustomerComplaintHeaderStatDtos.cs
 // 创建时间：2026-08-31
 // 创建人：Takt365(Cursor AI)
 // 功能描述：客诉件数统计 DTO（数据看板 complaint-stat；按投诉日期与状态）
@@ -15,7 +15,7 @@ namespace Takt.Application.Dtos.Logistics.Quality.Complaint;
 /// <summary>
 /// 客诉件数统计查询 DTO（按投诉日期区间；与看板上月对齐）
 /// </summary>
-public class TaktCustomerComplaintStatQueryDto
+public class TaktCustomerComplaintHeaderStatQueryDto
 {
     /// <summary>
     /// 统计月份（yyyy-MM；无日期区间时使用，默认上月）
@@ -36,7 +36,7 @@ public class TaktCustomerComplaintStatQueryDto
 /// <summary>
 /// 客诉件数统计 DTO（字典 logistics_quality_complaint_status：0 待处理 / 1 处理中 / ≥2 处理完成）
 /// </summary>
-public class TaktCustomerComplaintStatDto
+public class TaktCustomerComplaintHeaderStatDto
 {
     /// <summary>
     /// 统计月份（yyyy-MM）

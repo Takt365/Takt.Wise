@@ -37,7 +37,7 @@ public class TaktBalanceSheetDto : TaktCompanyDtoBase
 
 
     /// <summary>
-    /// 会计期间编码（YYYYMM；资产负债表日所属报告期）
+    /// 会计期间（YYYY-MM；Length=7；资产负债表日所属报告期）
     /// </summary>
     public string PeriodCode { get; set; } = string.Empty;
 
@@ -144,7 +144,7 @@ public class TaktBalanceSheetQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -154,7 +154,7 @@ public class TaktBalanceSheetQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM；资产负债表日所属报告期）
+    /// 会计期间（YYYY-MM；Length=7；资产负债表日所属报告期）
     /// </summary>
     public string? PeriodCode { get; set; } = string.Empty;
 
@@ -279,7 +279,7 @@ public class TaktBalanceSheetCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -291,9 +291,9 @@ public class TaktBalanceSheetCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM；资产负债表日所属报告期）
+    /// 会计期间（YYYY-MM；Length=7；资产负债表日所属报告期）
     /// </summary>
-    [Required(ErrorMessage = "会计期间编码（YYYYMM；资产负债表日所属报告期）不能为空")]
+    [Required(ErrorMessage = "会计期间（YYYY-MM；Length=7；资产负债表日所属报告期）不能为空")]
     public string PeriodCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -474,7 +474,7 @@ public class TaktBalanceSheetTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -484,7 +484,7 @@ public class TaktBalanceSheetTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM；资产负债表日所属报告期）
+    /// 会计期间（YYYY-MM；Length=7；资产负债表日所属报告期）
     /// </summary>
     public string? PeriodCode { get; set; } = string.Empty;
 
@@ -591,7 +591,7 @@ public class TaktBalanceSheetImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -602,7 +602,7 @@ public class TaktBalanceSheetImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM；资产负债表日所属报告期）
+    /// 会计期间（YYYY-MM；Length=7；资产负债表日所属报告期）
     /// </summary>
     public string? PeriodCode { get; set; } = string.Empty;
 
@@ -720,7 +720,7 @@ public class TaktBalanceSheetExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM；资产负债表日所属报告期）
+    /// 会计期间（YYYY-MM；Length=7；资产负债表日所属报告期）
     /// </summary>
     public string PeriodCode { get; set; } = string.Empty;
 

@@ -59,7 +59,7 @@ public class TaktUserDto : TaktTenantCultureDtoBase
     /// 关联的员工ID（必须关联人事档案）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long EmployeeId { get; set; }
+    public long EmployeeHeaderId { get; set; }
 
     /// <summary>
     /// 关联的员工名称（填充字段）
@@ -180,10 +180,10 @@ public class TaktUserQueryDto : TaktPagedQuery
     /// 关联的员工ID（必须关联人事档案）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -302,12 +302,12 @@ public class TaktUserCreateDto
     /// 关联的员工ID（必须关联人事档案）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long EmployeeId { get; set; }
+    public long EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
-    [Required(ErrorMessage = "区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）不能为空")]
+    [Required(ErrorMessage = "区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）不能为空")]
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -433,10 +433,10 @@ public class TaktUserTemplateDto
     /// 关联的员工ID（必须关联人事档案）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -515,7 +515,7 @@ public class TaktUserImportDto
     /// 关联的员工ID（必须关联人事档案）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
     /// 员工编码（导入时按编码匹配人事档案）
@@ -533,7 +533,7 @@ public class TaktUserImportDto
     public string? StatusName { get; set; }
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -619,7 +619,7 @@ public class TaktUserExportDto
     /// 关联的员工ID（必须关联人事档案）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long EmployeeId { get; set; }
+    public long EmployeeHeaderId { get; set; }
 
     /// <summary>
     /// 关联的员工名称（填充字段）
@@ -642,7 +642,7 @@ public class TaktUserExportDto
     public string? RoleNames { get; set; }
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -777,7 +777,7 @@ public class TaktUpdateMyAvatarDto
 
 /// <summary>
 /// 当前登录用户更新个人资料 DTO
-/// NickName → takt_identity_user；Mobile/Email → 当前会话公司下解析后的 takt_human_resource_personnel_employee（姓名/性别不可自助修改）
+/// NickName → takt_identity_user；Mobile/Email → 当前会话公司下解析后的 takt_human_resource_personnel_employee_header（姓名/性别不可自助修改）
 /// </summary>
 public class TaktUpdateMyProfileDto
 {
@@ -789,13 +789,13 @@ public class TaktUpdateMyProfileDto
     public string NickName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 手机号码（落库 TaktEmployee.Mobile；已绑定员工时必填）
+    /// 手机号码（落库 TaktEmployeeHeader.Mobile；已绑定员工时必填）
     /// </summary>
     [MaxLength(11)]
     public string? Mobile { get; set; }
 
     /// <summary>
-    /// 电子邮箱（落库 TaktEmployee.Email；已绑定员工时必填）
+    /// 电子邮箱（落库 TaktEmployeeHeader.Email；已绑定员工时必填）
     /// </summary>
     [MaxLength(100)]
     public string? Email { get; set; }
@@ -812,12 +812,12 @@ public class TaktUpdateMyProfileResultDto
     public string NickName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 手机号码（TaktEmployee）
+    /// 手机号码（TaktEmployeeHeader）
     /// </summary>
     public string? Mobile { get; set; }
 
     /// <summary>
-    /// 电子邮箱（TaktEmployee）
+    /// 电子邮箱（TaktEmployeeHeader）
     /// </summary>
     public string? Email { get; set; }
 }

@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Mps
 // 文件名称：TaktProductionTeamEquipmentI18nSeedData.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
-// 功能描述：TaktProductionTeamEquipment 实体字段国际化种子（无对应 frontend locales；TranslationText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：ProductionTeamEquipment 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -43,9 +43,9 @@ public class TaktProductionTeamEquipmentI18nSeedData : ITaktSeedDataCoordinator
             return (0, 0);
         }
 
-        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktTranslation>>();
-        var cultureRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCulture>>();
-        var cultureIdByCode = (await cultureRepository.GetListAsync(c => c.TenantCode == tenantCode))
+        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureLine>>();
+        var cultureHeaderRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureHeader>>();
+        var cultureHeaderIdByCode = (await cultureHeaderRepository.GetListAsync(c => c.TenantCode == tenantCode))
             .ToDictionary(c => c.CultureCode, c => c.Id);
         int insertCount = 0;
         int updateCount = 0;
@@ -54,16 +54,16 @@ public class TaktProductionTeamEquipmentI18nSeedData : ITaktSeedDataCoordinator
 
         foreach (var item in GetProductionTeamEquipmentTranslations())
         {
-            if (!cultureIdByCode.TryGetValue(item.CultureCode, out var cultureId))
+            if (!cultureHeaderIdByCode.TryGetValue(item.CultureCode, out var cultureHeaderId))
             {
                 TaktLogger.Warning("未找到区域文化 {CultureCode}，跳过翻译 {I18nKey}", item.CultureCode, item.I18nKey);
                 continue;
             }
 
-            var (translation, i, u) = await CreateOrUpdateTranslationAsync(
+            var (cultureLine, i, u) = await CreateOrUpdateCultureLineAsync(
                 repository,
                 tenantCode,
-                cultureId,
+                cultureHeaderId,
                 item);
             insertCount += i;
             updateCount += u;
@@ -77,147 +77,156 @@ public class TaktProductionTeamEquipmentI18nSeedData : ITaktSeedDataCoordinator
     /// TaktProductionTeamEquipment 实体翻译列表（en-US / ja-JP / zh-CN / zh-HK）
     /// I18nKey：entity.productionteamequipment._self / entity.productionteamequipment.{{field}}；ResourceGroup=Mps；ResourceType=frontend
     /// </summary>
-    private static List<TranslationSeedItem> GetProductionTeamEquipmentTranslations()
+    private static List<CultureLineSeedItem> GetProductionTeamEquipmentTranslations()
     {
-        return new List<TranslationSeedItem>
+        return new List<CultureLineSeedItem>
         {
             // entity.productionteamequipment._self
-            new TranslationSeedItem("entity.productionteamequipment._self", "en-US", "Production Team Equipment Information_us", "实体名称"),
+            new CultureLineSeedItem("entity.productionteamequipment._self", "en-US", "Production Team Equipment Information_us", "实体名称"),
             // entity.productionteamequipment._self
-            new TranslationSeedItem("entity.productionteamequipment._self", "ja-JP", "生产班组设备组明细信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.productionteamequipment._self", "ja-JP", "生产班组设备组明细信息_jp", "实体名称"),
             // entity.productionteamequipment._self
-            new TranslationSeedItem("entity.productionteamequipment._self", "zh-CN", "生产班组设备组明细信息", "实体名称"),
+            new CultureLineSeedItem("entity.productionteamequipment._self", "zh-CN", "生产班组设备组明细信息", "实体名称"),
             // entity.productionteamequipment._self
-            new TranslationSeedItem("entity.productionteamequipment._self", "zh-HK", "生产班组设备组明细信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.productionteamequipment._self", "zh-HK", "生产班组设备组明细信息_hk", "实体名称"),
 
             // entity.productionteamequipment.prodteamid
-            new TranslationSeedItem("entity.productionteamequipment.prodteamid", "en-US", "生产班组主键_us", "生产班组主键（主子表关系，关联 TaktProductionTeam.Id）"),
+            new CultureLineSeedItem("entity.productionteamequipment.prodteamid", "en-US", "生产班组主键_us", "生产班组主键（主子表关系，关联 TaktProductionTeam.Id）"),
             // entity.productionteamequipment.prodteamid
-            new TranslationSeedItem("entity.productionteamequipment.prodteamid", "ja-JP", "生产班组主键_jp", "生产班组主键（主子表关系，关联 TaktProductionTeam.Id）"),
+            new CultureLineSeedItem("entity.productionteamequipment.prodteamid", "ja-JP", "生产班组主键_jp", "生产班组主键（主子表关系，关联 TaktProductionTeam.Id）"),
             // entity.productionteamequipment.prodteamid
-            new TranslationSeedItem("entity.productionteamequipment.prodteamid", "zh-CN", "生产班组主键", "生产班组主键（主子表关系，关联 TaktProductionTeam.Id）"),
+            new CultureLineSeedItem("entity.productionteamequipment.prodteamid", "zh-CN", "生产班组主键", "生产班组主键（主子表关系，关联 TaktProductionTeam.Id）"),
             // entity.productionteamequipment.prodteamid
-            new TranslationSeedItem("entity.productionteamequipment.prodteamid", "zh-HK", "生产班组主键_hk", "生产班组主键（主子表关系，关联 TaktProductionTeam.Id）"),
+            new CultureLineSeedItem("entity.productionteamequipment.prodteamid", "zh-HK", "生产班组主键_hk", "生产班组主键（主子表关系，关联 TaktProductionTeam.Id）"),
 
             // entity.productionteamequipment.teamcode
-            new TranslationSeedItem("entity.productionteamequipment.teamcode", "en-US", "班组编码_us", "班组编码（冗余快照，与 TaktProductionTeam.TeamCode 一致）"),
+            new CultureLineSeedItem("entity.productionteamequipment.teamcode", "en-US", "班组编码_us", "班组编码（冗余快照，与 TaktProductionTeam.TeamCode 一致）"),
             // entity.productionteamequipment.teamcode
-            new TranslationSeedItem("entity.productionteamequipment.teamcode", "ja-JP", "班组编码_jp", "班组编码（冗余快照，与 TaktProductionTeam.TeamCode 一致）"),
+            new CultureLineSeedItem("entity.productionteamequipment.teamcode", "ja-JP", "班组编码_jp", "班组编码（冗余快照，与 TaktProductionTeam.TeamCode 一致）"),
             // entity.productionteamequipment.teamcode
-            new TranslationSeedItem("entity.productionteamequipment.teamcode", "zh-CN", "班组编码", "班组编码（冗余快照，与 TaktProductionTeam.TeamCode 一致）"),
+            new CultureLineSeedItem("entity.productionteamequipment.teamcode", "zh-CN", "班组编码", "班组编码（冗余快照，与 TaktProductionTeam.TeamCode 一致）"),
             // entity.productionteamequipment.teamcode
-            new TranslationSeedItem("entity.productionteamequipment.teamcode", "zh-HK", "班组编码_hk", "班组编码（冗余快照，与 TaktProductionTeam.TeamCode 一致）"),
+            new CultureLineSeedItem("entity.productionteamequipment.teamcode", "zh-HK", "班组编码_hk", "班组编码（冗余快照，与 TaktProductionTeam.TeamCode 一致）"),
 
             // entity.productionteamequipment.linenumber
-            new TranslationSeedItem("entity.productionteamequipment.linenumber", "en-US", "行号_us", "行号（项号/序号，固定步长=10）"),
+            new CultureLineSeedItem("entity.productionteamequipment.linenumber", "en-US", "行号_us", "行号（项号/序号，固定步长=10）"),
             // entity.productionteamequipment.linenumber
-            new TranslationSeedItem("entity.productionteamequipment.linenumber", "ja-JP", "行号_jp", "行号（项号/序号，固定步长=10）"),
+            new CultureLineSeedItem("entity.productionteamequipment.linenumber", "ja-JP", "行号_jp", "行号（项号/序号，固定步长=10）"),
             // entity.productionteamequipment.linenumber
-            new TranslationSeedItem("entity.productionteamequipment.linenumber", "zh-CN", "行号", "行号（项号/序号，固定步长=10）"),
+            new CultureLineSeedItem("entity.productionteamequipment.linenumber", "zh-CN", "行号", "行号（项号/序号，固定步长=10）"),
             // entity.productionteamequipment.linenumber
-            new TranslationSeedItem("entity.productionteamequipment.linenumber", "zh-HK", "行号_hk", "行号（项号/序号，固定步长=10）"),
+            new CultureLineSeedItem("entity.productionteamequipment.linenumber", "zh-HK", "行号_hk", "行号（项号/序号，固定步长=10）"),
 
             // entity.productionteamequipment.prodequipid
-            new TranslationSeedItem("entity.productionteamequipment.prodequipid", "en-US", "生产设备主键_us", "生产设备主键（关联 TaktProductionEquipment.Id）"),
+            new CultureLineSeedItem("entity.productionteamequipment.prodequipid", "en-US", "生产设备主键_us", "生产设备主键（关联 TaktProductionEquipment.Id）"),
             // entity.productionteamequipment.prodequipid
-            new TranslationSeedItem("entity.productionteamequipment.prodequipid", "ja-JP", "生产设备主键_jp", "生产设备主键（关联 TaktProductionEquipment.Id）"),
+            new CultureLineSeedItem("entity.productionteamequipment.prodequipid", "ja-JP", "生产设备主键_jp", "生产设备主键（关联 TaktProductionEquipment.Id）"),
             // entity.productionteamequipment.prodequipid
-            new TranslationSeedItem("entity.productionteamequipment.prodequipid", "zh-CN", "生产设备主键", "生产设备主键（关联 TaktProductionEquipment.Id）"),
+            new CultureLineSeedItem("entity.productionteamequipment.prodequipid", "zh-CN", "生产设备主键", "生产设备主键（关联 TaktProductionEquipment.Id）"),
             // entity.productionteamequipment.prodequipid
-            new TranslationSeedItem("entity.productionteamequipment.prodequipid", "zh-HK", "生产设备主键_hk", "生产设备主键（关联 TaktProductionEquipment.Id）"),
+            new CultureLineSeedItem("entity.productionteamequipment.prodequipid", "zh-HK", "生产设备主键_hk", "生产设备主键（关联 TaktProductionEquipment.Id）"),
 
             // entity.productionteamequipment.prodequipcode
-            new TranslationSeedItem("entity.productionteamequipment.prodequipcode", "en-US", "生产设备编码_us", "生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）"),
+            new CultureLineSeedItem("entity.productionteamequipment.prodequipcode", "en-US", "生产设备编码_us", "生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）"),
             // entity.productionteamequipment.prodequipcode
-            new TranslationSeedItem("entity.productionteamequipment.prodequipcode", "ja-JP", "生产设备编码_jp", "生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）"),
+            new CultureLineSeedItem("entity.productionteamequipment.prodequipcode", "ja-JP", "生产设备编码_jp", "生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）"),
             // entity.productionteamequipment.prodequipcode
-            new TranslationSeedItem("entity.productionteamequipment.prodequipcode", "zh-CN", "生产设备编码", "生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）"),
+            new CultureLineSeedItem("entity.productionteamequipment.prodequipcode", "zh-CN", "生产设备编码", "生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）"),
             // entity.productionteamequipment.prodequipcode
-            new TranslationSeedItem("entity.productionteamequipment.prodequipcode", "zh-HK", "生产设备编码_hk", "生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）"),
+            new CultureLineSeedItem("entity.productionteamequipment.prodequipcode", "zh-HK", "生产设备编码_hk", "生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）"),
+
+            // entity.productionteamequipment.placementlocation
+            new CultureLineSeedItem("entity.productionteamequipment.placementlocation", "en-US", "安置位置_us", "安置位置（冗余快照，与 TaktProductionEquipment.PlacementLocation 一致；物理场所 Placement Location；≠ 物料库位 BinLocation）"),
+            // entity.productionteamequipment.placementlocation
+            new CultureLineSeedItem("entity.productionteamequipment.placementlocation", "ja-JP", "安置位置_jp", "安置位置（冗余快照，与 TaktProductionEquipment.PlacementLocation 一致；物理场所 Placement Location；≠ 物料库位 BinLocation）"),
+            // entity.productionteamequipment.placementlocation
+            new CultureLineSeedItem("entity.productionteamequipment.placementlocation", "zh-CN", "安置位置", "安置位置（冗余快照，与 TaktProductionEquipment.PlacementLocation 一致；物理场所 Placement Location；≠ 物料库位 BinLocation）"),
+            // entity.productionteamequipment.placementlocation
+            new CultureLineSeedItem("entity.productionteamequipment.placementlocation", "zh-HK", "安置位置_hk", "安置位置（冗余快照，与 TaktProductionEquipment.PlacementLocation 一致；物理场所 Placement Location；≠ 物料库位 BinLocation）"),
 
             // entity.productionteamequipment.equipquantity
-            new TranslationSeedItem("entity.productionteamequipment.equipquantity", "en-US", "设备台数_us", "设备台数（同型号多台时 &gt;1）"),
+            new CultureLineSeedItem("entity.productionteamequipment.equipquantity", "en-US", "设备台数_us", "设备台数（同型号多台时 &gt;1）"),
             // entity.productionteamequipment.equipquantity
-            new TranslationSeedItem("entity.productionteamequipment.equipquantity", "ja-JP", "设备台数_jp", "设备台数（同型号多台时 &gt;1）"),
+            new CultureLineSeedItem("entity.productionteamequipment.equipquantity", "ja-JP", "设备台数_jp", "设备台数（同型号多台时 &gt;1）"),
             // entity.productionteamequipment.equipquantity
-            new TranslationSeedItem("entity.productionteamequipment.equipquantity", "zh-CN", "设备台数", "设备台数（同型号多台时 &gt;1）"),
+            new CultureLineSeedItem("entity.productionteamequipment.equipquantity", "zh-CN", "设备台数", "设备台数（同型号多台时 &gt;1）"),
             // entity.productionteamequipment.equipquantity
-            new TranslationSeedItem("entity.productionteamequipment.equipquantity", "zh-HK", "设备台数_hk", "设备台数（同型号多台时 &gt;1）"),
+            new CultureLineSeedItem("entity.productionteamequipment.equipquantity", "zh-HK", "设备台数_hk", "设备台数（同型号多台时 &gt;1）"),
 
             // entity.productionteamequipment.teamequipstatus
-            new TranslationSeedItem("entity.productionteamequipment.teamequipstatus", "en-US", "班组设备状态_us", "状态（字典 sys_normal_disable；1=启用，0=禁用）"),
+            new CultureLineSeedItem("entity.productionteamequipment.teamequipstatus", "en-US", "班组设备状态_us", "状态（字典 sys_normal_disable；1=启用，0=禁用）"),
             // entity.productionteamequipment.teamequipstatus
-            new TranslationSeedItem("entity.productionteamequipment.teamequipstatus", "ja-JP", "班组设备状态_jp", "状态（字典 sys_normal_disable；1=启用，0=禁用）"),
+            new CultureLineSeedItem("entity.productionteamequipment.teamequipstatus", "ja-JP", "班组设备状态_jp", "状态（字典 sys_normal_disable；1=启用，0=禁用）"),
             // entity.productionteamequipment.teamequipstatus
-            new TranslationSeedItem("entity.productionteamequipment.teamequipstatus", "zh-CN", "班组设备状态", "状态（字典 sys_normal_disable；1=启用，0=禁用）"),
+            new CultureLineSeedItem("entity.productionteamequipment.teamequipstatus", "zh-CN", "班组设备状态", "状态（字典 sys_normal_disable；1=启用，0=禁用）"),
             // entity.productionteamequipment.teamequipstatus
-            new TranslationSeedItem("entity.productionteamequipment.teamequipstatus", "zh-HK", "班组设备状态_hk", "状态（字典 sys_normal_disable；1=启用，0=禁用）"),
+            new CultureLineSeedItem("entity.productionteamequipment.teamequipstatus", "zh-HK", "班组设备状态_hk", "状态（字典 sys_normal_disable；1=启用，0=禁用）"),
 
             // entity.productionteamequipment.isobsolete
-            new TranslationSeedItem("entity.productionteamequipment.isobsolete", "en-US", "是否作废_us", "是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）"),
+            new CultureLineSeedItem("entity.productionteamequipment.isobsolete", "en-US", "是否作废_us", "是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）"),
             // entity.productionteamequipment.isobsolete
-            new TranslationSeedItem("entity.productionteamequipment.isobsolete", "ja-JP", "是否作废_jp", "是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）"),
+            new CultureLineSeedItem("entity.productionteamequipment.isobsolete", "ja-JP", "是否作废_jp", "是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）"),
             // entity.productionteamequipment.isobsolete
-            new TranslationSeedItem("entity.productionteamequipment.isobsolete", "zh-CN", "是否作废", "是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）"),
+            new CultureLineSeedItem("entity.productionteamequipment.isobsolete", "zh-CN", "是否作废", "是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）"),
             // entity.productionteamequipment.isobsolete
-            new TranslationSeedItem("entity.productionteamequipment.isobsolete", "zh-HK", "是否作废_hk", "是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）"),
+            new CultureLineSeedItem("entity.productionteamequipment.isobsolete", "zh-HK", "是否作废_hk", "是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）"),
         };
     }
 
     /// <summary>
-    /// 填充 TaktTranslation 全部业务字段（含租户基类字段）
+    /// 填充 TaktCultureLine 全部业务字段（含租户基类字段）
     /// </summary>
-    private static void ApplyTranslationFields(
-        TaktTranslation translation,
+    private static void ApplyCultureLineFields(
+        TaktCultureLine cultureLine,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        translation.TenantCode = tenantCode;
-        translation.CultureId = cultureId;
-        translation.CultureCode = item.CultureCode;
-        translation.I18nKey = item.I18nKey;
-        translation.TranslationText = item.TranslationText;
-        translation.ResourceGroup = "Mps";
-        translation.ResourceType = "frontend";
-        translation.ContextNote = item.ContextNote;
-        translation.ExtField = null;
-        translation.Remark = null;
-        translation.IsDeleted = 0;
-        translation.DeletedBy = null;
-        translation.DeletedAt = null;
+        cultureLine.TenantCode = tenantCode;
+        cultureLine.CultureHeaderId = cultureHeaderId;
+        cultureLine.CultureCode = item.CultureCode;
+        cultureLine.I18nKey = item.I18nKey;
+        cultureLine.CultureLineText = item.CultureLineText;
+        cultureLine.ResourceGroup = "Mps";
+        cultureLine.ResourceType = "frontend";
+        cultureLine.ContextNote = item.ContextNote;
+        cultureLine.ExtField = null;
+        cultureLine.Remark = null;
+        cultureLine.IsDeleted = 0;
+        cultureLine.DeletedBy = null;
+        cultureLine.DeletedAt = null;
     }
 
-    private static async Task<(TaktTranslation Translation, int InsertCount, int UpdateCount)> CreateOrUpdateTranslationAsync(
-        ITaktTenantSeedRepository<TaktTranslation> repository,
+    private static async Task<(TaktCultureLine CultureLine, int InsertCount, int UpdateCount)> CreateOrUpdateCultureLineAsync(
+        ITaktTenantSeedRepository<TaktCultureLine> repository,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        var translation = await repository.FirstAsync(t =>
+        var cultureLine = await repository.FirstAsync(t =>
             t.TenantCode == tenantCode &&
             t.I18nKey == item.I18nKey &&
             t.CultureCode == item.CultureCode);
 
-        if (translation == null)
+        if (cultureLine == null)
         {
-            translation = new TaktTranslation();
-            ApplyTranslationFields(translation, tenantCode, cultureId, item);
-            translation = await repository.CreateAsync(translation);
-            return (translation, 1, 0);
+            cultureLine = new TaktCultureLine();
+            ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+            cultureLine = await repository.CreateAsync(cultureLine);
+            return (cultureLine, 1, 0);
         }
 
-        ApplyTranslationFields(translation, tenantCode, cultureId, item);
-        await repository.UpdateAsync(translation);
-        return (translation, 0, 1);
+        ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+        await repository.UpdateAsync(cultureLine);
+        return (cultureLine, 0, 1);
     }
 
     /// <summary>
-    /// 翻译种子项（对应 TaktTranslation 全部可写字段，CultureId 由 SeedAsync 解析）
+    /// 翻译种子项（对应 TaktCultureLine 全部可写字段，CultureHeaderId 由 SeedAsync 解析）
     /// </summary>
-    private sealed record TranslationSeedItem(
+    private sealed record CultureLineSeedItem(
         string I18nKey,
         string CultureCode,
-        string TranslationText,
+        string CultureLineText,
         string? ContextNote);
 }

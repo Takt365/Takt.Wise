@@ -22,7 +22,7 @@ namespace Takt.Application.Dtos.HumanResource.Attendance;
 // ========================================
 
 /// <summary>
-/// 排班计划（ScheduleType=0 部门排班时 DeptId 必填；ScheduleType=1 人员排班时 EmployeeId 必填）
+/// 排班计划（ScheduleType=0 部门排班时 DeptId 必填；ScheduleType=1 人员排班时 EmployeeHeaderId 必填）
 /// 对应前端 TaktShiftScheduleDto
 /// 继承 TaktCompanyDtoBase
 /// </summary>
@@ -59,7 +59,7 @@ public class TaktShiftScheduleQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -75,10 +75,10 @@ public class TaktShiftScheduleQueryDto : TaktPagedQuery
     public long? DeptId { get; set; }
 
     /// <summary>
-    /// 员工（关联 TaktEmployee.Id，选项 TaktEmployees/options；ScheduleType=1 时必填）
+    /// 员工（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options；ScheduleType=1 时必填）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
     /// 排班日期（范围查询-开始）
@@ -142,7 +142,7 @@ public class TaktShiftScheduleCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -159,10 +159,10 @@ public class TaktShiftScheduleCreateDto
     public long? DeptId { get; set; }
 
     /// <summary>
-    /// 员工（关联 TaktEmployee.Id，选项 TaktEmployees/options；ScheduleType=1 时必填）
+    /// 员工（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options；ScheduleType=1 时必填）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
     /// 排班日期
@@ -233,7 +233,7 @@ public class TaktShiftScheduleTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -249,10 +249,10 @@ public class TaktShiftScheduleTemplateDto
     public long? DeptId { get; set; }
 
     /// <summary>
-    /// 员工（关联 TaktEmployee.Id，选项 TaktEmployees/options；ScheduleType=1 时必填）
+    /// 员工（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options；ScheduleType=1 时必填）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
     /// 排班日期
@@ -298,7 +298,7 @@ public class TaktShiftScheduleImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -315,10 +315,10 @@ public class TaktShiftScheduleImportDto
     public long? DeptId { get; set; }
 
     /// <summary>
-    /// 员工（关联 TaktEmployee.Id，选项 TaktEmployees/options；ScheduleType=1 时必填）
+    /// 员工（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options；ScheduleType=1 时必填）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
     /// 排班日期
@@ -381,10 +381,10 @@ public class TaktShiftScheduleExportDto
     public long? DeptId { get; set; }
 
     /// <summary>
-    /// 员工（关联 TaktEmployee.Id，选项 TaktEmployees/options；ScheduleType=1 时必填）
+    /// 员工（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options；ScheduleType=1 时必填）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? EmployeeId { get; set; }
+    public long? EmployeeHeaderId { get; set; }
 
     /// <summary>
     /// 排班日期

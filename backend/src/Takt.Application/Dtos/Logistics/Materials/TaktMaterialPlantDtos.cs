@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Materials
 // 文件名称：TaktMaterialPlantDtos.cs
-// 创建时间：2026-08-11
+// 创建时间：2026-11-10
 // 创建人：Takt365(Auto Generated)
 // 功能描述：MaterialPlant 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktMaterialPlant 生成，请按需审阅）
 // 
@@ -22,7 +22,7 @@ namespace Takt.Application.Dtos.Logistics.Materials;
 // ========================================
 
 /// <summary>
-/// Takt工厂物料实体
+/// Takt工厂物料实体 <para>业务唯一键（新增/更新匹配）：TenantCode+CompanyCode+PlantCode+MaterialCode。</para>
 /// 对应前端 TaktMaterialPlantDto
 /// 继承 TaktCompanyDtoBase
 /// </summary>
@@ -34,7 +34,6 @@ public class TaktMaterialPlantDto : TaktCompanyDtoBase
     [AdaptMember("Id")]
     [JsonConverter(typeof(ValueToStringConverter))]
     public long MaterialPlantId { get; set; }
-
 
     /// <summary>
     /// 物料编码（选项 TaktGeneralMaterials/options；DictValue=MaterialCode）
@@ -167,19 +166,19 @@ public class TaktMaterialPlantDto : TaktCompanyDtoBase
     public decimal CurrentStock { get; set; }
 
     /// <summary>
-    /// 生产仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 生产仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    public string ProductionLocation { get; set; } = string.Empty;
+    public string ProductionWarehouseCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 采购仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    public string PurchasingLocation { get; set; } = string.Empty;
+    public string PurchasingWarehouseCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 库位（选项 TaktStorageLocations/options；DictValue=LocationCode）
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode）
     /// </summary>
-    public string StorageLocation { get; set; } = string.Empty;
+    public string BinLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 是否需检验（字典 sys_yes_no；0=否，1=是）
@@ -192,7 +191,7 @@ public class TaktMaterialPlantDto : TaktCompanyDtoBase
     public int IsBatch { get; set; } = 0;
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string DiscontinuedStatus { get; set; } = string.Empty;
 
@@ -219,12 +218,12 @@ public class TaktMaterialPlantQueryDto : TaktPagedQuery
     public string? TenantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司代码
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
     /// </summary>
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -364,19 +363,19 @@ public class TaktMaterialPlantQueryDto : TaktPagedQuery
     public decimal? CurrentStock { get; set; }
 
     /// <summary>
-    /// 生产仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 生产仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    public string? ProductionLocation { get; set; } = string.Empty;
+    public string? ProductionWarehouseCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 采购仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    public string? PurchasingLocation { get; set; } = string.Empty;
+    public string? PurchasingWarehouseCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 库位（选项 TaktStorageLocations/options；DictValue=LocationCode）
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode）
     /// </summary>
-    public string? StorageLocation { get; set; } = string.Empty;
+    public string? BinLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 是否需检验（字典 sys_yes_no；0=否，1=是）
@@ -389,7 +388,7 @@ public class TaktMaterialPlantQueryDto : TaktPagedQuery
     public int? IsBatch { get; set; }
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string? DiscontinuedStatus { get; set; } = string.Empty;
 
@@ -439,14 +438,13 @@ public class TaktMaterialPlantCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
-    [Required(ErrorMessage = "工厂代码（选项 TaktPlants/options；DictValue=PlantCode）不能为空")]
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -591,22 +589,22 @@ public class TaktMaterialPlantCreateDto
     public decimal CurrentStock { get; set; }
 
     /// <summary>
-    /// 生产仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 生产仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    [Required(ErrorMessage = "生产仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）不能为空")]
-    public string ProductionLocation { get; set; } = string.Empty;
+    [Required(ErrorMessage = "生产仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）不能为空")]
+    public string ProductionWarehouseCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 采购仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    [Required(ErrorMessage = "采购仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）不能为空")]
-    public string PurchasingLocation { get; set; } = string.Empty;
+    [Required(ErrorMessage = "采购仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）不能为空")]
+    public string PurchasingWarehouseCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 库位（选项 TaktStorageLocations/options；DictValue=LocationCode）
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode）
     /// </summary>
-    [Required(ErrorMessage = "库位（选项 TaktStorageLocations/options；DictValue=LocationCode）不能为空")]
-    public string StorageLocation { get; set; } = string.Empty;
+    [Required(ErrorMessage = "库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode）不能为空")]
+    public string BinLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 是否需检验（字典 sys_yes_no；0=否，1=是）
@@ -619,9 +617,9 @@ public class TaktMaterialPlantCreateDto
     public int IsBatch { get; set; } = 0;
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
-    [Required(ErrorMessage = "停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）不能为空")]
+    [Required(ErrorMessage = "停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）不能为空")]
     public string DiscontinuedStatus { get; set; } = string.Empty;
 
     /// <summary>
@@ -705,12 +703,12 @@ public class TaktMaterialPlantTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
@@ -845,19 +843,19 @@ public class TaktMaterialPlantTemplateDto
     public decimal? CurrentStock { get; set; }
 
     /// <summary>
-    /// 生产仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 生产仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    public string? ProductionLocation { get; set; } = string.Empty;
+    public string? ProductionWarehouseCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 采购仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    public string? PurchasingLocation { get; set; } = string.Empty;
+    public string? PurchasingWarehouseCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 库位（选项 TaktStorageLocations/options；DictValue=LocationCode）
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode）
     /// </summary>
-    public string? StorageLocation { get; set; } = string.Empty;
+    public string? BinLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 是否需检验（字典 sys_yes_no；0=否，1=是）
@@ -870,7 +868,7 @@ public class TaktMaterialPlantTemplateDto
     public int? IsBatch { get; set; }
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string? DiscontinuedStatus { get; set; } = string.Empty;
 
@@ -907,12 +905,12 @@ public class TaktMaterialPlantImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
@@ -1047,19 +1045,19 @@ public class TaktMaterialPlantImportDto
     public decimal? CurrentStock { get; set; }
 
     /// <summary>
-    /// 生产仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 生产仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    public string? ProductionLocation { get; set; } = string.Empty;
+    public string? ProductionWarehouseCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 采购仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    public string? PurchasingLocation { get; set; } = string.Empty;
+    public string? PurchasingWarehouseCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 库位（选项 TaktStorageLocations/options；DictValue=LocationCode）
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode）
     /// </summary>
-    public string? StorageLocation { get; set; } = string.Empty;
+    public string? BinLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 是否需检验（字典 sys_yes_no；0=否，1=是）
@@ -1072,7 +1070,7 @@ public class TaktMaterialPlantImportDto
     public int? IsBatch { get; set; }
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string? DiscontinuedStatus { get; set; } = string.Empty;
 
@@ -1118,6 +1116,11 @@ public class TaktMaterialPlantExportDto
     /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
     /// </summary>
     public string PlantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 物料编码（选项 TaktGeneralMaterials/options；DictValue=MaterialCode）
@@ -1250,19 +1253,19 @@ public class TaktMaterialPlantExportDto
     public decimal CurrentStock { get; set; }
 
     /// <summary>
-    /// 生产仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 生产仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    public string ProductionLocation { get; set; } = string.Empty;
+    public string ProductionWarehouseCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 采购仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    public string PurchasingLocation { get; set; } = string.Empty;
+    public string PurchasingWarehouseCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 库位（选项 TaktStorageLocations/options；DictValue=LocationCode）
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode）
     /// </summary>
-    public string StorageLocation { get; set; } = string.Empty;
+    public string BinLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 是否需检验（字典 sys_yes_no；0=否，1=是）
@@ -1275,7 +1278,7 @@ public class TaktMaterialPlantExportDto
     public int IsBatch { get; set; } = 0;
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string DiscontinuedStatus { get; set; } = string.Empty;
 

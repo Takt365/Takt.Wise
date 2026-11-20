@@ -134,10 +134,10 @@ export const ECDETAIL_DEFAULT_VISIBLE_COLUMN_KEYS = [
   'action',
 ] as const
 
-/** 内嵌明细 Tab 字典列（字段 → DictTypeCode） */
+/** 内嵌明细 Tab 字典列（字段 → DictHeaderCode） */
 export const ECDETAIL_DICT_TYPE_BY_FIELD: Partial<Record<EcDetailListField | 'plantCode', string>> = {
   ecRootMaterialType: 'logistics_materials_material_type',
-  discontinuedStatus: 'logistics_materials_material_discontinued_status',
+  discontinuedStatus: 'logistics_discontinued_status',
   ecOldPurchaseType: 'logistics_procurement_type',
   ecOldRequiresInspection: 'sys_yes_no',
   ecNewPurchaseType: 'logistics_procurement_type',
@@ -215,7 +215,7 @@ export function buildEcDetailTableColumns(
   label: (field: EcDetailFormSubtableField) => string,
 ): TableColumnsType {
   return ECDETAIL_FORM_SUBTABLE_FIELDS.map((field) => {
-    const dictType = ECDETAIL_DICT_TYPE_BY_FIELD[field]
+    const dictHeader = ECDETAIL_DICT_TYPE_BY_FIELD[field]
     return {
       title: label(field),
       dataIndex: field,
@@ -225,8 +225,8 @@ export function buildEcDetailTableColumns(
       resizable: true,
       customRender: ({ record }: { record: Record<string, unknown> }) => {
         const value = record[field]
-        if (dictType) {
-          return h(TaktDictTag, { dictType, value: String(value ?? '') })
+        if (dictHeader) {
+          return h(TaktDictTag, { dictHeader, value: String(value ?? '') })
         }
         return formatEcDetailCellValue(value)
       },

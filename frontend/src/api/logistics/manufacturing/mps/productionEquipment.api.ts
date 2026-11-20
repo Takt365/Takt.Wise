@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/logistics/manufacturing/mps
 // 文件名称：productionEquipment.api.ts
-// 创建时间：2026-07-24
+// 创建时间：2026-11-10
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/manufacturing/mps 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -53,8 +53,11 @@ export function getProductionEquipmentList(queryDto: any): Promise<TaktPagedResu
  */
 export function getProductionEquipmentById(id: string): Promise<ProductionEquipment> {
   return request<ProductionEquipment>({
-    url: `${PRODUCTION_EQUIPMENT_API_BASE}/${id}`,
+    url: `${PRODUCTION_EQUIPMENT_API_BASE}/{id:long}`,
     method: 'get',
+    params: {
+      id
+    },
   });
 }
 
@@ -142,21 +145,17 @@ export function updateProductionEquipmentSort(dto: ProductionEquipmentSort): Pro
 
 /**
  * 获取生产设备选项列表
+ * @param {string} plantCode 工厂代码（可选，用于按工厂过滤）
+ * @param {string} keyword 搜索关键字（可选，模糊匹配）
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getProductionEquipmentOptions(
-  plantCode?: string,
-  keyword?: string
-): Promise<TaktSelectOption[]> {
-  const plant = plantCode?.trim()
-  const kw = keyword?.trim()
+export function getProductionEquipmentOptions(plantCode?: string, keyword?: string): Promise<TaktSelectOption[]> {
   return request<TaktSelectOption[]>({
     url: `${PRODUCTION_EQUIPMENT_API_BASE}/options`,
     method: 'get',
     params: {
-      
-      ...(plant ? { plantCode: plant } : {}),
-      ...(kw ? { keyword: kw } : {}),
+      plantCode,
+      keyword
     },
   });
 }

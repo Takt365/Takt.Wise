@@ -59,7 +59,7 @@
         :columns="columns"
         entity-scope="company"
         :visible-column-keys="visibleColumnKeys"
-        :id-column-key="'sopAckId'"
+        :id-column-key="'sopDocAckId'"
         table-mode="single"
         :data-source="dataSource"
         :loading="loading"
@@ -95,7 +95,7 @@
       @cancel="handleFormCancel"
     >
       <SopAckForm
-        :key="formData?.sopAckId ?? 'create'"
+        :key="formData?.sopDocAckId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -112,22 +112,22 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('sopId')">
-      <a-form-item :label="t('entity.sopack.sopid')">
+      <div v-show="isFieldVisible('sopDocHeaderId')">
+      <a-form-item :label="t('entity.sopdocack.sopid')">
         <a-input
-          v-model:value="advancedQueryForm.sopId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopack.sopid') })"
+          v-model:value="advancedQueryForm.sopDocHeaderId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocack.sopid') })"
           show-count
           :maxlength="20"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('revisionId')">
-      <a-form-item :label="t('entity.sopack.revisionid')">
+      <div v-show="isFieldVisible('sopDocRevisionId')">
+      <a-form-item :label="t('entity.sopdocack.revisionid')">
         <a-input
-          v-model:value="advancedQueryForm.revisionId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopack.revisionid') })"
+          v-model:value="advancedQueryForm.sopDocRevisionId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocack.revisionid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -135,10 +135,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('workstationId')">
-      <a-form-item :label="t('entity.sopack.workstationid')">
+      <a-form-item :label="t('entity.sopdocack.workstationid')">
         <a-input
           v-model:value="advancedQueryForm.workstationId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopack.workstationid') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocack.workstationid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -146,10 +146,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('acknowledgedBy')">
-      <a-form-item :label="t('entity.sopack.acknowledgedby')">
+      <a-form-item :label="t('entity.sopdocack.acknowledgedby')">
         <a-input
           v-model:value="advancedQueryForm.acknowledgedBy"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopack.acknowledgedby') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocack.acknowledgedby') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -157,10 +157,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('acknowledgedAtStart')">
-      <a-form-item :label="t('entity.sopack.acknowledgedatstart')">
+      <a-form-item :label="t('entity.sopdocack.acknowledgedatstart')">
         <a-input
           v-model:value="advancedQueryForm.acknowledgedAtStart"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopack.acknowledgedatstart') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocack.acknowledgedatstart') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -168,20 +168,20 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('acknowledgedAtEnd')">
-      <a-form-item :label="t('entity.sopack.acknowledgedatend')">
+      <a-form-item :label="t('entity.sopdocack.acknowledgedatend')">
         <a-date-picker
           v-model:value="advancedQueryForm.acknowledgedAtEnd"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopack.acknowledgedatend') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocack.acknowledgedatend') })"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('ackComment')">
-      <a-form-item :label="t('entity.sopack.ackcomment')">
+      <a-form-item :label="t('entity.sopdocack.ackcomment')">
         <a-input
           v-model:value="advancedQueryForm.ackComment"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopack.ackcomment') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocack.ackcomment') })"
           show-count
           :maxlength="500"
           allow-clear
@@ -256,14 +256,14 @@
     <!-- 导入对话框 -->
     <TaktModal
       v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: t('entity.sopack._self') })"
+      :title="t('common.dialog.title.import', { entity: t('entity.sopdocack._self') })"
       :width="600"
       :footer="null"
       :cancel-text="t('common.page.button.close')"
       @cancel="handleImportCancel"
     >
       <TaktImportFile
-        entity-i18n-key="entity.sopack._self"
+        entity-i18n-key="entity.sopdocack._self"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -279,7 +279,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'sopAckId'"
+      :id-column-key="'sopDocAckId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -301,8 +301,8 @@ import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import SopAckForm from './components/SopAckForm.vue'
-import { getSopAckList, getSopAckById, createSopAck, updateSopAck, deleteSopAckById, deleteSopAckBatch, getSopAckTemplate, importSopAck, exportSopAck } from '@/api/logistics/manufacturing/sop/sopAck.api'
-import type { SopAck, SopAckQuery, SopAckCreate, SopAckUpdate } from '@/types/logistics/manufacturing/sop/sopAck.types'
+import { getSopAckList, getSopAckById, createSopDocAck, updateSopDocAck, deleteSopAckById, deleteSopAckBatch, getSopAckTemplate, importSopDocAck, exportSopDocAck } from '@/api/logistics/manufacturing/sop/sopDocAck.api'
+import type { SopDocAck, SopAckQuery, SopAckCreate, SopAckUpdate } from '@/types/logistics/manufacturing/sop/sopDocAck.types'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -310,10 +310,10 @@ import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSopAck')
+const excelNames = taktExcelEntityNames('TaktSopDocAck')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.sopack._self') })
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.sopdocack._self') })
 )
 
 /** 快捷查询关键字 */
@@ -321,7 +321,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<SopAck[]>([])
+const dataSource = ref<SopDocAck[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -329,9 +329,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<SopAck | null>(null)
+const selecmedRow = ref<SopDocAck | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<SopAck[]>([])
+const selecmedRows = ref<SopDocAck[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -340,7 +340,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<SopAck> | null>(null)
+const formData = ref<Partial<SopDocAck> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -352,8 +352,8 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  sopId: '',
-  revisionId: '',
+  sopDocHeaderId: '',
+  sopDocRevisionId: '',
   workstationId: '',
   acknowledgedBy: '',
   acknowledgedAtStart: '',
@@ -366,13 +366,13 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'sopId', label: t('entity.sopack.sopid') },
-  { key: 'revisionId', label: t('entity.sopack.revisionid') },
-  { key: 'workstationId', label: t('entity.sopack.workstationid') },
-  { key: 'acknowledgedBy', label: t('entity.sopack.acknowledgedby') },
-  { key: 'acknowledgedAtStart', label: t('entity.sopack.acknowledgedatstart') },
-  { key: 'acknowledgedAtEnd', label: t('entity.sopack.acknowledgedatend') },
-  { key: 'ackComment', label: t('entity.sopack.ackcomment') },
+  { key: 'sopDocHeaderId', label: t('entity.sopdocack.sopid') },
+  { key: 'sopDocRevisionId', label: t('entity.sopdocack.revisionid') },
+  { key: 'workstationId', label: t('entity.sopdocack.workstationid') },
+  { key: 'acknowledgedBy', label: t('entity.sopdocack.acknowledgedby') },
+  { key: 'acknowledgedAtStart', label: t('entity.sopdocack.acknowledgedatstart') },
+  { key: 'acknowledgedAtEnd', label: t('entity.sopdocack.acknowledgedatend') },
+  { key: 'ackComment', label: t('entity.sopdocack.ackcomment') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -386,7 +386,7 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'sopAckId'
+const entityIdName = 'sopDocAckId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
@@ -423,34 +423,34 @@ onMounted(async () => {
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'sopAckId',
-    key: 'sopAckId',
+    dataIndex: 'sopDocAckId',
+    key: 'sopDocAckId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'sopAckId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopAckField(record, 'sopDocAckId') ?? ''
   },
   {
-    title: t('entity.sopack.sopid'),
-    dataIndex: 'sopId',
-    key: 'sopId',
+    title: t('entity.sopdocack.sopid'),
+    dataIndex: 'sopDocHeaderId',
+    key: 'sopDocHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'sopId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopAckField(record, 'sopDocHeaderId') ?? ''
   },
   {
-    title: t('entity.sopack.revisionid'),
-    dataIndex: 'revisionId',
-    key: 'revisionId',
+    title: t('entity.sopdocack.revisionid'),
+    dataIndex: 'sopDocRevisionId',
+    key: 'sopDocRevisionId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'revisionId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopAckField(record, 'sopDocRevisionId') ?? ''
   },
   {
-    title: t('entity.sopack.workstationid'),
+    title: t('entity.sopdocack.workstationid'),
     dataIndex: 'workstationId',
     key: 'workstationId',
     width: 120,
@@ -459,7 +459,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopAckField(record, 'workstationId') ?? ''
   },
   {
-    title: t('entity.sopack.acknowledgedby'),
+    title: t('entity.sopdocack.acknowledgedby'),
     dataIndex: 'acknowledgedBy',
     key: 'acknowledgedBy',
     width: 120,
@@ -468,7 +468,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopAckField(record, 'acknowledgedBy') ?? ''
   },
   {
-    title: t('entity.sopack.acknowledgedat'),
+    title: t('entity.sopdocack.acknowledgedat'),
     dataIndex: 'acknowledgedAt',
     key: 'acknowledgedAt',
     width: 120,
@@ -477,7 +477,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopAckField(record, 'acknowledgedAt') ?? ''
   },
   {
-    title: t('entity.sopack.ackcomment'),
+    title: t('entity.sopdocack.ackcomment'),
     dataIndex: 'ackComment',
     key: 'ackComment',
     width: 120,
@@ -486,16 +486,16 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopAckField(record, 'ackComment') ?? ''
   },
   {
-    title: t('entity.sopack.sopdoc'),
-    dataIndex: 'sopDoc',
-    key: 'sopDoc',
+    title: t('entity.sopdocack.sopdoc'),
+    dataIndex: 'sopDocHeader',
+    key: 'sopDocHeader',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'sopDoc') ?? ''
+    customRender: ({ record }: { record: any }) => getSopAckField(record, 'sopDocHeader') ?? ''
   },
   {
-    title: t('entity.sopack.revision'),
+    title: t('entity.sopdocack.revision'),
     dataIndex: 'revision',
     key: 'revision',
     width: 120,
@@ -504,7 +504,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopAckField(record, 'revision') ?? ''
   },
   {
-    title: t('entity.sopack.workstation'),
+    title: t('entity.sopdocack.workstation'),
     dataIndex: 'workstation',
     key: 'workstation',
     width: 120,
@@ -520,7 +520,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:sop:ack:update',
-        onClick: (record: SopAck) => handleEdit(record)
+        onClick: (record: SopDocAck) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -528,7 +528,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:sop:ack:delete',
-        onClick: (record: SopAck) => handleDeleteOne(record)
+        onClick: (record: SopDocAck) => handleDeleteOne(record)
       }
     ]
   })
@@ -546,25 +546,25 @@ const getSopAckField = (record: any, field: string): any => record?.[field]
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: SopAck[]) => {
+  onChange: (keys: (string | number)[], rows: SopDocAck[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: SopAck, selecmed: boolean) => {
+  onSelect: (record: SopDocAck, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
     } else if (getSopAckId(selecmedRow.value) === getSopAckId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: SopAck[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: SopDocAck[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   }
 }))
 
 /** 行点击切换选中（与 rowSelection 联动） */
-const onClickRow = (record: SopAck) => ({
+const onClickRow = (record: SopDocAck) => ({
   onClick: () => {
     const key = getSopAckId(record)
     const index = selecmedRowKeys.value.indexOf(key)
@@ -589,7 +589,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[SopAck] 加载数据失败', { error })
+    logger.error('[SopDocAck] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -611,8 +611,8 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  sopId: '',
-  revisionId: '',
+  sopDocHeaderId: '',
+  sopDocRevisionId: '',
   workstationId: '',
   acknowledgedBy: '',
   acknowledgedAtStart: '',
@@ -629,14 +629,14 @@ function handleReset() {
 
 /** 打开新增弹窗 */
 function handleCreate() {
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.sopack._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.sopdocack._self') })
   formData.value = null
   formVisible.value = true
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗 */
-function handleEdit(record: SopAck) {
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.sopack._self') })
+function handleEdit(record: SopDocAck) {
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.sopdocack._self') })
   formData.value = { ...record }
   formVisible.value = true
 }
@@ -646,7 +646,7 @@ function handleUpdate() {
   if (selecmedRow.value) {
     handleEdit(selecmedRow.value)
   } else {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.sopack._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.sopdocack._self') }))
   }
 }
 /** 提交新增/编辑表单 */
@@ -663,11 +663,11 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateSopAck(id, payload as any)
-      message.success(t('common.feedback.updated', { target: t('entity.sopack._self') }))
+      await updateSopDocAck(id, payload as any)
+      message.success(t('common.feedback.updated', { target: t('entity.sopdocack._self') }))
     } else {
-      await createSopAck(payload as any)
-      message.success(t('common.feedback.created', { target: t('entity.sopack._self') }))
+      await createSopDocAck(payload as any)
+      message.success(t('common.feedback.created', { target: t('entity.sopdocack._self') }))
     }
     formVisible.value = false
     formData.value = null
@@ -697,7 +697,7 @@ async function handleDownloadTemplate(sheetName?: string, fileName?: string): Pr
 
 /** 上传并导入 Excel 文件 */
 async function handleImportFile(file: File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
-  return await importSopAck(file, sheetName)
+  return await importSopDocAck(file, sheetName)
 }
 
 /** 导入完成回调：刷新列表并可选关闭对话框 */
@@ -714,7 +714,7 @@ function handleImportCancel() {
 async function handleExport() {
   try {
     loading.value = true
-    const exportMeta = await exportSopAck(
+    const exportMeta = await exportSopDocAck(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -737,24 +737,24 @@ async function handleExport() {
     link.click()
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
-    message.success(t('common.feedback.export.success', { target: t('entity.sopack._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.sopdocack._self') }))
   } catch (error: any) {
-    logger.error('[SopAck] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.sopack._self') }))
+    logger.error('[SopDocAck] 导出失败', { error })
+    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.sopdocack._self') }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: SopAck) {
+async function handleDeleteOne(record: SopDocAck) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.entity', { entity: t('entity.sopack._self'), name: t('common.tip.this.target', { target: t('entity.sopack._self') }) }),
+    content: t('common.tip.confirm.delete.entity', { entity: t('entity.sopdocack._self'), name: t('common.tip.this.target', { target: t('entity.sopdocack._self') }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       await deleteSopAckById((record as any)[entityIdName])
-      message.success(t('common.feedback.deleted', { target: t('entity.sopack._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.sopdocack._self') }))
       loadData()
     }
   })
@@ -762,18 +762,18 @@ async function handleDeleteOne(record: SopAck) {
 /** 批量删除选中行 */
 async function handleDelete() {
   if (selecmedRows.value.length === 0) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.sopack._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.sopdocack._self') }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.count', { entity: t('entity.sopack._self'), count: selecmedRows.value.length }),
+    content: t('common.tip.confirm.delete.count', { entity: t('entity.sopdocack._self'), count: selecmedRows.value.length }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
       await deleteSopAckBatch(ids)
-      message.success(t('common.feedback.deleted', { target: t('entity.sopack._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.sopdocack._self') }))
       loadData()
     }
   })
@@ -792,8 +792,8 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  sopId: '',
-  revisionId: '',
+  sopDocHeaderId: '',
+  sopDocRevisionId: '',
   workstationId: '',
   acknowledgedBy: '',
   acknowledgedAtStart: '',

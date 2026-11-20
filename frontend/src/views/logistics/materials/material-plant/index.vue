@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/materials/material-plant -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt工厂物料实体管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：工厂物料实体 <para>业务唯一键管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -16,7 +16,20 @@
       :loading="loading"
       @search="handleSearch"
       @reset="handleReset"
-    />
+    >
+      <template #leading>
+        <a-range-picker
+          v-model:value="listPeriodRange"
+          picker="month"
+          format="YYYY-MM"
+          value-format="YYYY-MM"
+          :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+          :disabled-date="listPeriodLimit.disabledDate"
+          @calendar-change="listPeriodLimit.onCalendarChange"
+          @open-change="listPeriodLimit.onOpenChange"
+        />
+      </template>
+    </TaktQueryBar>
 
     <!-- 工具栏 -->
     <TaktToolsBar
@@ -154,7 +167,7 @@
         <template v-else-if="column.key === 'discontinuedStatus'">
           <TaktDictTag
             :value="getMaterialPlantDictValue(record, 'discontinuedStatus')"
-            dict-type="logistics_materials_material_discontinued_status"
+            dict-type="logistics_discontinued_status"
           />
         </template>
       </template>
@@ -198,6 +211,16 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
       <div v-show="isFieldVisible('materialCode')">
       <a-form-item :label="pi.queryLabel('materialCode')">
         <TaktSelect
@@ -455,32 +478,32 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('productionLocation')">
-      <a-form-item :label="pi.queryLabel('productionLocation')">
+      <div v-show="isFieldVisible('productionWarehouseCode')">
+      <a-form-item :label="pi.queryLabel('productionWarehouseCode')">
         <TaktSelect
-          v-model:value="advancedQueryForm.productionLocation"
-          api-url="TaktWarehouses/options"
-          :placeholder="pi.queryPh('productionLocation', 'select')"
+          v-model:value="advancedQueryForm.productionWarehouseCode"
+          api-url="TaktWarehouseHeaders/options"
+          :placeholder="pi.queryPh('productionWarehouseCode', 'select')"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('purchasingLocation')">
-      <a-form-item :label="pi.queryLabel('purchasingLocation')">
+      <div v-show="isFieldVisible('purchasingWarehouseCode')">
+      <a-form-item :label="pi.queryLabel('purchasingWarehouseCode')">
         <TaktSelect
-          v-model:value="advancedQueryForm.purchasingLocation"
-          api-url="TaktWarehouses/options"
-          :placeholder="pi.queryPh('purchasingLocation', 'select')"
+          v-model:value="advancedQueryForm.purchasingWarehouseCode"
+          api-url="TaktWarehouseHeaders/options"
+          :placeholder="pi.queryPh('purchasingWarehouseCode', 'select')"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('storageLocation')">
-      <a-form-item :label="pi.queryLabel('storageLocation')">
+      <div v-show="isFieldVisible('binLocation')">
+      <a-form-item :label="pi.queryLabel('binLocation')">
         <TaktSelect
-          v-model:value="advancedQueryForm.storageLocation"
-          api-url="TaktStorageLocations/options"
-          :placeholder="pi.queryPh('storageLocation', 'select')"
+          v-model:value="advancedQueryForm.binLocation"
+          api-url="TaktWarehouseBinLocations/options"
+          :placeholder="pi.queryPh('binLocation', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -509,7 +532,7 @@
       <a-form-item :label="pi.queryLabel('discontinuedStatus')">
         <TaktSelect
           v-model:value="advancedQueryForm.discontinuedStatus"
-          dict-type="logistics_materials_material_discontinued_status"
+          dict-type="logistics_discontinued_status"
           :placeholder="pi.queryPh('discontinuedStatus', 'select')"
           allow-clear
         />
@@ -629,19 +652,20 @@
 
 <script setup lang="ts">
 /**
- * Takt工厂物料实体管理页 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
+ * Takt工厂物料实体 <para>业务唯一键管理页 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
  * @module views/logistics/materials/material-plant
  */
 import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
-import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
+import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import MaterialPlantForm from './components/MaterialPlantForm.vue'
 import { getMaterialPlantList, getMaterialPlantById, createMaterialPlant, updateMaterialPlant, deleteMaterialPlantById, deleteMaterialPlantBatch, getMaterialPlantTemplate, importMaterialPlant, exportMaterialPlant, updateMaterialPlantStatus } from '@/api/logistics/materials/materialPlant.api'
 import type { MaterialPlant, MaterialPlantQuery } from '@/types/logistics/materials/materialPlant.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -703,39 +727,19 @@ const formModalWidthPx = useTaktContentModalWidth()
 /** 高级查询抽屉是否打开 */
 const advancedQueryVisible = ref(false)
 /**
- * 当前自然月起止（与后端 GetCurrentMonthRangeBounds 对齐）
- * @returns {{ start: string, end: string }}
- */
-function getCurrentMonthQueryBounds() {
-  const now = new Date()
-  const y = now.getFullYear()
-  const m = now.getMonth()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const lastDay = new Date(y, m + 1, 0).getDate()
-  const ym = `${y}-${pad(m + 1)}`
-  return {
-    start: `${ym}-01 00:00:00`,
-    end: `${ym}-${pad(lastDay)} 23:59:59`,
-  }
-}
-
-/**
- * 是否存在除默认当前月日期外的查询条件（有参则不强制当月）
- * @param form 高级查询表单
- * @param kw 关键字
+ * 是否存在任一业务查询条件（分页除外）；无参时不请求列表/导出
  * @returns {boolean}
  */
-function hasListQueryFiltersBesidesDefaultScope(
-  form: Record<string, unknown>,
-  kw: string,
-): boolean {
-  if ((kw ?? '').trim().length > 0) {
+function hasAnyListQueryFilter(): boolean {
+  const kw = (queryKeyword.value ?? '').trim()
+  if (kw.length > 0) {
     return true
   }
+  if (hasListPeriod()) {
+    return true
+  }
+  const form = advancedQueryForm.value
   for (const key of MATERIALPLANT_QUERY_STRING_FIELDS) {
-    if (key === 'createdAtStart' || key === 'createdAtEnd') {
-      continue
-    }
     if (String(form[key] ?? '').trim().length > 0) {
       return true
     }
@@ -778,8 +782,9 @@ function hasListQueryFiltersBesidesDefaultScope(
   }
   return false
 }
+
 /**
- * 创建空的高级查询表单（无参默认当前月或当前期间）
+ * 创建空的高级查询表单（无默认填充；无参时列表保持空）
  * @returns {Record<string, unknown>} 高级查询初始模型
  */
 function createEmptyAdvancedQueryForm() {
@@ -787,7 +792,6 @@ function createEmptyAdvancedQueryForm() {
     (typeof MATERIALPLANT_QUERY_STRING_FIELDS)[number],
     string
   >
-  const month = getCurrentMonthQueryBounds()
   return {
     ...form,
     specialProcurement: undefined as number | undefined,
@@ -801,9 +805,7 @@ function createEmptyAdvancedQueryForm() {
     currentStock: undefined as number | undefined,
     requiresInspection: undefined as number | undefined,
     isBatch: undefined as number | undefined,
-    materialStatus: undefined as number | undefined,    createdAtStart: month.start,
-    createdAtEnd: month.end,
-  }
+    materialStatus: undefined as number | undefined,  }
 }
 /** 高级查询表单模型 */
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
@@ -826,11 +828,26 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
+/** 查询栏期间（默认当前月；创建日期） */
+const {
+  range: listPeriodRange,
+  limit: listPeriodLimit,
+  reset: resetListPeriod,
+  hasPeriod: hasListPeriod,
+  applyDateRange: applyListPeriodDate,
+} = useListPeriodQuery()
+
+/** 将查询栏期间写入 createdAtStart / createdAtEnd */
+function applyListPeriod(query: object): void {
+  applyListPeriodDate(query, 'createdAtStart', 'createdAtEnd')
+}
+
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
+
 
 /**
- * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参默认当前月或当前期间）
+ * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
  * @returns {MaterialPlantQuery} 查询 DTO
  */
@@ -890,24 +907,16 @@ function buildListQuery(overrides?: Partial<MaterialPlantQuery>): MaterialPlantQ
   if (form.materialStatus !== undefined && form.materialStatus !== null) {
     query.materialStatus = form.materialStatus
   }
-  // 无参默认当前月；有其它条件且未填日期 → 不限制月份
-  if (!hasListQueryFiltersBesidesDefaultScope(form, kw)) {
-    const startVal = String(form.createdAtStart ?? '').trim()
-    const endVal = String(form.createdAtEnd ?? '').trim()
-    if (!startVal && !endVal) {
-      const month = getCurrentMonthQueryBounds()
-      query.createdAtStart = month.start as never
-      query.createdAtEnd = month.end as never
-    }
-  }
+  applyListPeriod(query)
   return query
 }
-/** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
+/** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
+
 
 /**
  * 构建列表标准文本列
@@ -984,6 +993,8 @@ const toMaterialPlantNumber = (value: string | number | undefined | null): numbe
   return Number.isFinite(num) ? num : 0
 }
 
+
+
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
@@ -1026,6 +1037,11 @@ const onClickRow = (record: MaterialPlantRowRecord) => ({
 async function loadData() {
   loading.value = true
   try {
+    if (!hasAnyListQueryFilter()) {
+      dataSource.value = []
+      total.value = 0
+      return
+    }
     const res = await getMaterialPlantList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
@@ -1051,6 +1067,7 @@ function handleSearch() {
 /** 重置查询条件并刷新列表 */
 function handleReset() {
   queryKeyword.value = ''
+  resetListPeriod()
   advancedQueryForm.value = createEmptyAdvancedQueryForm()
   currentPage.value = getTaktDefaultPageIndex()
   loadData()
@@ -1158,6 +1175,9 @@ function handleImportCancel() {
 async function handleExport() {
   try {
     loading.value = true
+    if (!hasAnyListQueryFilter()) {
+      return
+    }
     const exportMeta = await exportMaterialPlant(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,

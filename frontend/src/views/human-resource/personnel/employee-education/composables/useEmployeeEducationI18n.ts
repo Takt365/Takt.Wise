@@ -20,7 +20,7 @@ export const EMPLOYEEEDUCATION_SELF_I18N_KEY = buildEntitySelfI18nKey(EMPLOYEEED
 
 /** 列表业务列（不含主键） */
 export const EMPLOYEEEDUCATION_LIST_FIELDS = [
-  'employeeId',
+  'employeeHeaderId',
   'employeeCode',
   'employeeName',
   'schoolName',
@@ -35,7 +35,7 @@ export const EMPLOYEEEDUCATION_LIST_FIELDS = [
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const EMPLOYEEEDUCATION_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'employeeId',
+  'employeeHeaderId',
   'employeeCode',
   'employeeName',
   'schoolName',

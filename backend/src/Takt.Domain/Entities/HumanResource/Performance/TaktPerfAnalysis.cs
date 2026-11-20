@@ -20,15 +20,15 @@ namespace Takt.Domain.Entities.HumanResource.Performance;
 [SugarTable("takt_human_resource_perf_analysis", "分析改进表")]
 [SugarIndex("ix_perf_analysis_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_perf_analysis_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_perf_analysis_employee", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeId), OrderByType.Asc, false)]
+[SugarIndex("ix_perf_analysis_employee", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeHeaderId), OrderByType.Asc, false)]
 public class TaktPerfAnalysis : TaktApprovalEntityBase
 {
     /// <summary>
-    /// 员工（选项 TaktEmployees/options；DictValue=Id）
+    /// 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "employee_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "employee_header_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long EmployeeId { get; set; }
+    public long EmployeeHeaderId { get; set; }
     /// <summary>
     /// 员工姓名
     /// </summary>
@@ -79,20 +79,20 @@ public class TaktPerfAnalysis : TaktApprovalEntityBase
     /// 进度百分比（%）
     /// </summary>
     [SugarColumn(ColumnName = "progress_percentage", ColumnDescription = "进度百分比", ColumnDataType = "decimal", Length = 5, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal ProgressPercentage { get; set; }
+    public decimal ProgressPercentage { get; set; } = 0m;
     /// <summary>
     /// 改进结果说明
     /// </summary>
     [SugarColumn(ColumnName = "result_description", ColumnDescription = "改进结果说明", ColumnDataType = "nvarchar", Length = 1000, IsNullable = false)]
     public string ResultDescription { get; set; } = string.Empty;
     /// <summary>
-    /// 指导老师（选项 TaktEmployees/options；DictValue=Id）
+    /// 指导老师（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "mentor_id", ColumnDescription = "指导老师ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
     public long MentorId { get; set; }
     /// <summary>
-    /// 指导老师名称（冗余：按 MentorId 取 TaktEmployee.EmployeeName 联动）
+    /// 指导老师名称（冗余：按 MentorId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     [SugarColumn(ColumnName = "mentor_name", ColumnDescription = "指导老师名称", ColumnDataType = "nvarchar", Length = 80, IsNullable = true)]
     public string? MentorName { get; set; }
@@ -100,5 +100,5 @@ public class TaktPerfAnalysis : TaktApprovalEntityBase
     /// 业务状态（字典 humanresource_performance_improvement_status；0=待审批 1=进行中 2=已完成 3=已关闭）
     /// </summary>
     [SugarColumn(ColumnName = "improvement_status", ColumnDescription = "业务状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int ImprovementStatus { get; set; }
+    public int ImprovementStatus { get; set; } = 0;
 }

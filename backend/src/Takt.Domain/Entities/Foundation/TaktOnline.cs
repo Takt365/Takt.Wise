@@ -107,13 +107,13 @@ public class TaktOnline : TaktCompanyEntityBase
     /// SignalR Heartbeat 累计 +ReportingIntervalSeconds；写入与统计见 TaktOnlineService
     /// </summary>
     [SugarColumn(ColumnName = "connection_duration", ColumnDescription = "连接时长", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int ConnectionDuration { get; set; }
+    public int ConnectionDuration { get; set; } = 0;
 
     /// <summary>
     /// 当前会话开始时 TaktDurationLog 当日已累计秒数（ConnectTime 自然日）
     /// </summary>
     [SugarColumn(ColumnName = "session_duration_baseline_seconds", ColumnDescription = "会话开始时当日时长基线秒数", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SessionDurationBaselineSeconds { get; set; }
+    public int SessionDurationBaselineSeconds { get; set; } = 0;
 
     /// <summary>
     /// 日汇总基线对应的自然日（跨天会话时随 Heartbeat 刷新）
@@ -125,7 +125,7 @@ public class TaktOnline : TaktCompanyEntityBase
     /// 当前自然日 TaktDurationLog 已累计秒数基线（DailyDurationBaselineDate 当天）
     /// </summary>
     [SugarColumn(ColumnName = "daily_duration_baseline_seconds", ColumnDescription = "日汇总基线秒数", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int DailyDurationBaselineSeconds { get; set; }
+    public int DailyDurationBaselineSeconds { get; set; } = 0;
 
     /// <summary>
     /// 在线状态（字典 sys_online_status；0=在线 1=离线 2=离开）

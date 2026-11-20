@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/materials/material-plant/composables
 // 文件名称：useMaterialPlantI18n.ts
-// 功能描述：Takt工厂物料实体字段清单 + useMaterialPlantI18n（字段名映射一次，文案由 entity.materialplant.* 种子动态解析）
+// 功能描述：工厂物料实体 <para>业务唯一键字段清单 + useMaterialPlantI18n（字段名映射一次，文案由 entity.materialplant.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -20,7 +20,6 @@ export const MATERIALPLANT_SELF_I18N_KEY = buildEntitySelfI18nKey(MATERIALPLANT_
 
 /** 列表业务列（不含主键） */
 export const MATERIALPLANT_LIST_FIELDS = [
-  'plantCode',
   'materialCode',
   'materialDescription',
   'materialSpecification',
@@ -47,9 +46,9 @@ export const MATERIALPLANT_LIST_FIELDS = [
   'differenceCode',
   'profitCenter',
   'currentStock',
-  'productionLocation',
-  'purchasingLocation',
-  'storageLocation',
+  'productionWarehouseCode',
+  'purchasingWarehouseCode',
+  'binLocation',
   'requiresInspection',
   'isBatch',
   'discontinuedStatus',
@@ -60,8 +59,8 @@ export const MATERIALPLANT_LIST_FIELDS = [
 export const MATERIALPLANT_PLACEHOLDER = {
   tenantCode: 'optional',
   companyCode: 'optional',
-  companyDefaultCulture: 'optional',
-  plantCode: 'select',
+  cultureCode: 'optional',
+  plantCode: 'optional',
   materialCode: 'select',
   materialDescription: 'optional',
   materialSpecification: 'optional',
@@ -88,9 +87,9 @@ export const MATERIALPLANT_PLACEHOLDER = {
   differenceCode: 'optional',
   profitCenter: 'select',
   currentStock: 'select',
-  productionLocation: 'select',
-  purchasingLocation: 'select',
-  storageLocation: 'select',
+  productionWarehouseCode: 'select',
+  purchasingWarehouseCode: 'select',
+  binLocation: 'select',
   requiresInspection: 'select',
   isBatch: 'select',
   discontinuedStatus: 'select',
@@ -104,6 +103,7 @@ export type MaterialPlantField = keyof typeof MATERIALPLANT_PLACEHOLDER
 
 /** 高级查询可 trim 的字符串字段 */
 export const MATERIALPLANT_QUERY_STRING_FIELDS = [
+  'cultureCode',
   'materialCode',
   'materialDescription',
   'materialSpecification',
@@ -121,9 +121,9 @@ export const MATERIALPLANT_QUERY_STRING_FIELDS = [
   'valuation',
   'differenceCode',
   'profitCenter',
-  'productionLocation',
-  'purchasingLocation',
-  'storageLocation',
+  'productionWarehouseCode',
+  'purchasingWarehouseCode',
+  'binLocation',
   'discontinuedStatus',
   'createdAtStart',
   'createdAtEnd',
@@ -153,7 +153,7 @@ export const MATERIALPLANT_QUERY_FIELDS: readonly MaterialPlantQueryField[] = [
 ]
 
 /**
- * Takt工厂物料实体字段 i18n：index / material-plant-form 统一入口
+ * Takt工厂物料实体 <para>业务唯一键字段 i18n：index / MaterialPlantForm 统一入口
  */
 export function useMaterialPlantI18n() {
   const ef = useEntityFieldI18n(MATERIALPLANT_ENTITY_SLUG)

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/aps/aps-order -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：APS 排程订单管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：APS 排程订单管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -53,7 +53,7 @@
     />
 
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -66,7 +66,7 @@
       master-id-column-key="apsOrderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -95,7 +95,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -249,10 +249,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('apsScheduleId')">
+      <div v-show="isFieldVisible('apsScheduleHeaderId')">
       <a-form-item :label="t('entity.apsorder.apsscheduleid')">
         <a-input
-          v-model:value="advancedQueryForm.apsScheduleId"
+          v-model:value="advancedQueryForm.apsScheduleHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.apsorder.apsscheduleid') })"
           show-count
           :maxlength="20"
@@ -364,7 +364,7 @@
 
 <script setup lang="ts">
 /**
- * APS 排程订单管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * APS 排程订单管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/aps/aps-order
  */
 import { message, Modal } from 'ant-design-vue'
@@ -378,7 +378,7 @@ import ApsOperationPanel from './components/ApsOperationPanel.vue'
 import { provideApsOrderMasterContext } from './composables/useApsOrderMasterContext'
 import { getApsOrderList, getApsOrderById, createApsOrder, updateApsOrder, deleteApsOrderById, deleteApsOrderBatch, getApsOrderTemplate, importApsOrder, exportApsOrder, updateApsOrderStatus } from '@/api/logistics/manufacturing/aps/apsOrder.api'
 import type { ApsOrder, ApsOrderQuery } from '@/types/logistics/manufacturing/aps/apsOrder.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -442,7 +442,7 @@ const advancedQueryForm = ref({
   plannedEndTimeStart: '',
   plannedEndTimeEnd: '',
   orderStatus: undefined as number | undefined,
-  apsScheduleId: '',
+  apsScheduleHeaderId: '',
   createdAtStart: '',
   createdAtEnd: '',
   extField: '',
@@ -462,7 +462,7 @@ const queryFieldsMeta = computed(() => [
   { key: 'plannedEndTimeStart', label: t('common.page.entity.createdatstart').replace(t('common.page.entity.createdat'), t('entity.apsorder.plannedendtime')) },
   { key: 'plannedEndTimeEnd', label: t('common.page.entity.createdatend').replace(t('common.page.entity.createdat'), t('entity.apsorder.plannedendtime')) },
   { key: 'orderStatus', label: t('entity.apsorder.orderstatus') },
-  { key: 'apsScheduleId', label: t('entity.apsorder.apsscheduleid') },
+  { key: 'apsScheduleHeaderId', label: t('entity.apsorder.apsscheduleid') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -483,7 +483,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
 const { selecmedMasterRow } = provideApsOrderMasterContext()
 const apsOperationPanelRef = ref<InstanceType<typeof ApsOperationPanel> | null>(null)
@@ -527,7 +527,7 @@ function buildListQuery(overrides?: Partial<ApsOrderQuery>): ApsOrderQuery {
   if (form.orderStatus !== undefined && form.orderStatus !== null) {
     query.orderStatus = form.orderStatus
   }
-  assignTrimmed('apsScheduleId', form.apsScheduleId)
+  assignTrimmed('apsScheduleHeaderId', form.apsScheduleHeaderId)
   assignTrimmed('createdAtStart', form.createdAtStart)
   assignTrimmed('createdAtEnd', form.createdAtEnd)
   assignTrimmed('extField', form.extField)
@@ -537,7 +537,7 @@ function buildListQuery(overrides?: Partial<ApsOrderQuery>): ApsOrderQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -712,12 +712,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.apsorder.apsscheduleid'),
-    dataIndex: 'apsScheduleId',
-    key: 'apsScheduleId',
+    dataIndex: 'apsScheduleHeaderId',
+    key: 'apsScheduleHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getApsOrderField(record, 'apsScheduleId') ?? ''
+    customRender: ({ record }: { record: any }) => getApsOrderField(record, 'apsScheduleHeaderId') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -822,7 +822,7 @@ function handleReset() {
   plannedEndTimeStart: '',
   plannedEndTimeEnd: '',
   orderStatus: undefined as number | undefined,
-  apsScheduleId: '',
+  apsScheduleHeaderId: '',
   createdAtStart: '',
   createdAtEnd: '',
   extField: '',
@@ -1034,7 +1034,7 @@ function handleAdvancedQueryReset() {
   plannedEndTimeStart: '',
   plannedEndTimeEnd: '',
   orderStatus: undefined as number | undefined,
-  apsScheduleId: '',
+  apsScheduleHeaderId: '',
   createdAtStart: '',
   createdAtEnd: '',
   extField: '',

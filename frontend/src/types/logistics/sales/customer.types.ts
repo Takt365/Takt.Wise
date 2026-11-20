@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/logistics/sales
 // 文件名称：customer.types.ts
-// 创建时间：2026-10-30
+// 创建时间：2026-11-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/sales 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -209,14 +209,14 @@ export interface Customer extends CompanyDtoBase {
   reconciliationAccount: string;
 
   /**
-   * 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+   * 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
    */
   paymentTerms: string;
 
   /**
-   * 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+   * 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
    */
-  paymentMethod: number;
+  paymentMethod: string;
 
   /**
    * 销售地区
@@ -289,12 +289,12 @@ export interface Customer extends CompanyDtoBase {
   customerEmail?: string;
 
   /**
-   * 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+   * 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
    */
   creditLevel: number;
 
   /**
-   * 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+   * 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
    */
   customerLevel: number;
 
@@ -329,7 +329,7 @@ export interface CustomerQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -519,14 +519,14 @@ export interface CustomerQuery extends TaktPagedQuery {
   reconciliationAccount?: string;
 
   /**
-   * 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+   * 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
    */
   paymentTerms?: string;
 
   /**
-   * 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+   * 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
    */
-  paymentMethod?: number;
+  paymentMethod?: string;
 
   /**
    * 销售地区
@@ -599,12 +599,12 @@ export interface CustomerQuery extends TaktPagedQuery {
   customerEmail?: string;
 
   /**
-   * 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+   * 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
    */
   creditLevel?: number;
 
   /**
-   * 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+   * 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
    */
   customerLevel?: number;
 
@@ -658,7 +658,7 @@ export interface CustomerCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -853,14 +853,14 @@ export interface CustomerCreate {
   reconciliationAccount: string;
 
   /**
-   * 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+   * 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
    */
   paymentTerms: string;
 
   /**
-   * 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+   * 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
    */
-  paymentMethod: number;
+  paymentMethod: string;
 
   /**
    * 销售地区
@@ -933,12 +933,12 @@ export interface CustomerCreate {
   customerEmail?: string;
 
   /**
-   * 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+   * 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
    */
   creditLevel: number;
 
   /**
-   * 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+   * 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
    */
   customerLevel: number;
 
@@ -1030,7 +1030,7 @@ export interface CustomerTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -1220,14 +1220,14 @@ export interface CustomerTemplate {
   reconciliationAccount?: string;
 
   /**
-   * 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+   * 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
    */
   paymentTerms?: string;
 
   /**
-   * 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+   * 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
    */
-  paymentMethod?: number;
+  paymentMethod?: string;
 
   /**
    * 销售地区
@@ -1300,12 +1300,12 @@ export interface CustomerTemplate {
   customerEmail?: string;
 
   /**
-   * 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+   * 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
    */
   creditLevel?: number;
 
   /**
-   * 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+   * 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
    */
   customerLevel?: number;
 
@@ -1344,7 +1344,7 @@ export interface CustomerImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -1534,14 +1534,14 @@ export interface CustomerImport {
   reconciliationAccount?: string;
 
   /**
-   * 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+   * 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
    */
   paymentTerms?: string;
 
   /**
-   * 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+   * 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
    */
-  paymentMethod?: number;
+  paymentMethod?: string;
 
   /**
    * 销售地区
@@ -1614,12 +1614,12 @@ export interface CustomerImport {
   customerEmail?: string;
 
   /**
-   * 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+   * 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
    */
   creditLevel?: number;
 
   /**
-   * 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+   * 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
    */
   customerLevel?: number;
 
@@ -1663,7 +1663,7 @@ export interface CustomerExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -1848,14 +1848,14 @@ export interface CustomerExport {
   reconciliationAccount: string;
 
   /**
-   * 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+   * 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
    */
   paymentTerms: string;
 
   /**
-   * 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+   * 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
    */
-  paymentMethod: number;
+  paymentMethod: string;
 
   /**
    * 销售地区
@@ -1928,12 +1928,12 @@ export interface CustomerExport {
   customerEmail?: string;
 
   /**
-   * 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+   * 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
    */
   creditLevel: number;
 
   /**
-   * 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+   * 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
    */
   customerLevel: number;
 

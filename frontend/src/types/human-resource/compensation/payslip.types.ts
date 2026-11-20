@@ -16,7 +16,7 @@ import type {
 } from '@/types/common.types';
 
 /**
- * 员工工资条（发薪结果单据，区别于 TaktEmpSalary 定薪档案）
+ * 员工工资条（发薪结果单据，区别于 TaktSalaryDetermination 定薪档案）
  * 对应前端 TaktPayslipDto
  * 继承 TaktCompanyDtoBase
  * 对应前端 Payslip
@@ -55,7 +55,7 @@ export interface PayslipExport {
   /**
    * 员工 ID
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
    * 员工姓名

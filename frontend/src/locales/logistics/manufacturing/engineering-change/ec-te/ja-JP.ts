@@ -12,7 +12,7 @@
 
 export default {
   page: {
-    sourceEcInput: {
+    sourceEcHeaderInput: {
       title: 'ソース設変取込',
       openButton: 'ソース取込',
       searchPlaceholder: '設変番号 / タイトル / 機種',

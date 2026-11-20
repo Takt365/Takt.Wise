@@ -23,7 +23,7 @@ description: >-
 | 表形态 | 本章 | 叠加 |
 |--------|------|------|
 | 单表 | §单表清单 | — |
-| 主子表 | §主子表增量 | [10-master-detail](../10-master-detail/SKILL.md) |
+| 主子表 | §主子表增量 | [10-header-line](../10-header-line/SKILL.md) |
 | 树表 | §树表增量 | [11-tree-table](../11-tree-table/SKILL.md) |
 
 表单弹窗内组件 → [14-vue-form](../14-vue-form/SKILL.md)
@@ -45,17 +45,17 @@ description: >-
 
 ```
 - [ ] 主表 getXxxList 分页；禁止 list 带全量子表
-- [ ] 子表：展开 @expand 懒加载 或 DictDataWindow / takt-master-detail-table
+- [ ] 子表：展开 @expand 懒加载 或 DictLineWindow / TaktHeaderLineTableLr
 - [ ] 子表 getYyyList({ xxxId, pageIndex, pageSize })；外键 string
 - [ ] 展开区 async + loading；子表独立 API
 ```
 
-## 树表增量
+## 树表增量（左右双 lazy · 对齐 dept/menu/admin-division）
 
 ```
-- [ ] 左树右表：TaktTreeLeft/Right QueryBar、ToolsBar、Table
-- [ ] getXxxTree → fullTree → 选中节点 getSubtree → flatten → 客户端分页 slice
-- [ ] TaktTreeRightTable showPagination + virtual（行数大）
+- [ ] 左树右树：TaktTreeLeft/Right QueryBar、ToolsBar、Table
+- [ ] 左 :load-data + 右 :load-children；一律 getXxxTree(parentId) 一层；禁止 fullTree + flatten + slice
+- [ ] 左右均 virtual；禁止右区 getXxxList 拼树
 - [ ] 树拖拽 drop → updateXxx(parentId, sortOrder)；Id string
 - [ ] 树深 ≤10；11-tree-table 细则
 ```
@@ -65,7 +65,7 @@ description: >-
 | 形态 | 脚本 | 说明 |
 |------|------|------|
 | 单表 | `generate-vue-crud-from-api.cjs` | 标准壳 |
-| 主子表 | `generate-vue-master-detail-from-api.cjs` | 展开行 + `:show-expand` |
+| 主子表 | `generate-vue-header-line-from-api.cjs` | 展开行 + `:show-expand` |
 | 树表 | `generate-vue-tree-from-api.cjs` | 左树右表；`Dept` 等在排除列表须手工 |
 
 排除实体 / `workflow/**`：见 [15-codegen](../15-codegen/SKILL.md) §4.3。

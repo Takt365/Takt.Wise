@@ -46,22 +46,22 @@ public class TaktQuotesI18nSeedData : ITaktSeedDataCoordinator
             TaktLogger.Warning("租户编码为空，跳过二十四节气诗词国际化翻译种子数据初始化");
             return (0, 0);
         }
-        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktTranslation>>();
-        var cultureRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCulture>>();
-        var cultureIdByCode = (await cultureRepository.GetListAsync(c => c.TenantCode == tenantCode))
+        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureLine>>();
+        var cultureHeaderRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureHeader>>();
+        var cultureHeaderIdByCode = (await cultureHeaderRepository.GetListAsync(c => c.TenantCode == tenantCode))
             .ToDictionary(c => c.CultureCode, c => c.Id);
         int insertCount = 0;
         int updateCount = 0;
         TaktLogger.Information("正在为租户 {TenantCode} 初始化二十四节气诗词翻译数据...", tenantCode);
         foreach (var row in GetSolarTermQuoteTranslations())
         {
-            if (!cultureIdByCode.TryGetValue(row.CultureCode, out var cultureId))
+            if (!cultureHeaderIdByCode.TryGetValue(row.CultureCode, out var cultureHeaderId))
             {
                 TaktLogger.Warning("未找到区域文化 {CultureCode}，跳过翻译 {I18nKey}", row.CultureCode, row.I18nKey);
                 continue;
             }
-            var item = new TranslationSeedItem(row.I18nKey, row.CultureCode, row.TranslationText, row.ContextNote);
-            var (_, i, u) = await CreateOrUpdateTranslationAsync(repository, tenantCode, cultureId, item);
+            var item = new CultureLineSeedItem(row.I18nKey, row.CultureCode, row.CultureLineText, row.ContextNote);
+            var (_, i, u) = await CreateOrUpdateCultureLineAsync(repository, tenantCode, cultureHeaderId, item);
             insertCount += i;
             updateCount += u;
         }
@@ -73,7 +73,7 @@ public class TaktQuotesI18nSeedData : ITaktSeedDataCoordinator
     /// 获取二十四节气文案列表（立春→大寒；键 common.page.quote.{拼音}）
     /// zh-CN/zh-HK：中国古典诗；en-US：美式 24 Solar Terms seasonal greetings；ja-JP：時候の挨拶
     /// </summary>
-    private static List<(string I18nKey, string CultureCode, string TranslationText, string? ContextNote)> GetSolarTermQuoteTranslations()
+    private static List<(string I18nKey, string CultureCode, string CultureLineText, string? ContextNote)> GetSolarTermQuoteTranslations()
     {
         return new List<(string, string, string, string?)>
         {
@@ -201,57 +201,57 @@ public class TaktQuotesI18nSeedData : ITaktSeedDataCoordinator
     }
 
     /// <summary>
-    /// 填充 TaktTranslation 全部业务字段（含租户基类字段）
+    /// 填充 TaktCultureLine 全部业务字段（含租户基类字段）
     /// </summary>
-    private static void ApplyTranslationFields(
-        TaktTranslation translation,
+    private static void ApplyCultureLineFields(
+        TaktCultureLine cultureLine,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        translation.TenantCode = tenantCode;
-        translation.CultureId = cultureId;
-        translation.CultureCode = item.CultureCode;
-        translation.I18nKey = item.I18nKey;
-        translation.TranslationText = item.TranslationText;
-        translation.ResourceGroup = "Foundation";
-        translation.ResourceType = "frontend";
-        translation.ContextNote = item.ContextNote;
-        translation.ExtField = null;
-        translation.Remark = null;
-        translation.IsDeleted = 0;
-        translation.DeletedBy = null;
-        translation.DeletedAt = null;
+        cultureLine.TenantCode = tenantCode;
+        cultureLine.CultureHeaderId = cultureHeaderId;
+        cultureLine.CultureCode = item.CultureCode;
+        cultureLine.I18nKey = item.I18nKey;
+        cultureLine.CultureLineText = item.CultureLineText;
+        cultureLine.ResourceGroup = "Foundation";
+        cultureLine.ResourceType = "frontend";
+        cultureLine.ContextNote = item.ContextNote;
+        cultureLine.ExtField = null;
+        cultureLine.Remark = null;
+        cultureLine.IsDeleted = 0;
+        cultureLine.DeletedBy = null;
+        cultureLine.DeletedAt = null;
     }
 
-    private static async Task<(TaktTranslation Translation, int InsertCount, int UpdateCount)> CreateOrUpdateTranslationAsync(
-        ITaktTenantSeedRepository<TaktTranslation> repository,
+    private static async Task<(TaktCultureLine CultureLine, int InsertCount, int UpdateCount)> CreateOrUpdateCultureLineAsync(
+        ITaktTenantSeedRepository<TaktCultureLine> repository,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        var translation = await repository.FirstAsync(t =>
+        var cultureLine = await repository.FirstAsync(t =>
             t.TenantCode == tenantCode &&
             t.I18nKey == item.I18nKey &&
             t.CultureCode == item.CultureCode);
-        if (translation == null)
+        if (cultureLine == null)
         {
-            translation = new TaktTranslation();
-            ApplyTranslationFields(translation, tenantCode, cultureId, item);
-            translation = await repository.CreateAsync(translation);
-            return (translation, 1, 0);
+            cultureLine = new TaktCultureLine();
+            ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+            cultureLine = await repository.CreateAsync(cultureLine);
+            return (cultureLine, 1, 0);
         }
-        ApplyTranslationFields(translation, tenantCode, cultureId, item);
-        await repository.UpdateAsync(translation);
-        return (translation, 0, 1);
+        ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+        await repository.UpdateAsync(cultureLine);
+        return (cultureLine, 0, 1);
     }
 
     /// <summary>
-    /// 翻译种子项（对应 TaktTranslation 全部可写字段，CultureId 由 SeedAsync 解析）
+    /// 翻译种子项（对应 TaktCultureLine 全部可写字段，CultureHeaderId 由 SeedAsync 解析）
     /// </summary>
-    private sealed record TranslationSeedItem(
+    private sealed record CultureLineSeedItem(
         string I18nKey,
         string CultureCode,
-        string TranslationText,
+        string CultureLineText,
         string? ContextNote);
 }

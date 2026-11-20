@@ -43,10 +43,10 @@ export interface SalesOrderStat {
 }
 
 /**
- * 销售发票统计查询 DTO
- * @description 对应后端 TaktSalesInvoiceStatQueryDto
+ * 销售开票统计查询 DTO
+ * @description 对应后端 TaktSalesBillingStatQueryDto
  */
-export interface SalesInvoiceStatQuery {
+export interface SalesBillingStatQuery {
   /** 年度期间 yyyyMM */
   yearMonth?: string;
   /** 明细过帐日期（范围-开始） */
@@ -58,10 +58,10 @@ export interface SalesInvoiceStatQuery {
 }
 
 /**
- * 销售发票统计 DTO
- * @description 对应后端 TaktSalesInvoiceStatDto
+ * 销售开票统计 DTO
+ * @description 对应后端 TaktSalesBillingStatDto
  */
-export interface SalesInvoiceStat {
+export interface SalesBillingStat {
   /** 统计月份（yyyy-MM） */
   statMonth: string;
   /** 年度期间（yyyyMM） */

@@ -30,11 +30,11 @@ namespace Takt.Application.Services.Routine.MeetingCenter;
 /// </summary>
 public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeetingNotificationDispatchService
 {
-    private readonly ITaktApprovalRepository<TaktMeeting> _meetingRepository;
+    private readonly ITaktApprovalRepository<TaktMeetingHeader> _meetingRepository;
     private readonly ITaktCompanyRepository<TaktMeetingAttendee> _meetingAttendeeRepository;
     private readonly ITaktCompanyRepository<TaktMeetingNotification> _meetingNotificationRepository;
     private readonly ITaktTenantRepository<TaktUser> _userRepository;
-    private readonly ITaktCompanyRepository<TaktEmployee> _employeeRepository;
+    private readonly ITaktCompanyRepository<TaktEmployeeHeader> _employeeRepository;
     private readonly IConfiguration _configuration;
 
     /// <summary>
@@ -49,11 +49,11 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktMeetingNotificationDispatchService(
-        ITaktApprovalRepository<TaktMeeting> meetingRepository,
+        ITaktApprovalRepository<TaktMeetingHeader> meetingRepository,
         ITaktCompanyRepository<TaktMeetingAttendee> meetingAttendeeRepository,
         ITaktCompanyRepository<TaktMeetingNotification> meetingNotificationRepository,
         ITaktTenantRepository<TaktUser> userRepository,
-        ITaktCompanyRepository<TaktEmployee> employeeRepository,
+        ITaktCompanyRepository<TaktEmployeeHeader> employeeRepository,
         IConfiguration configuration,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
@@ -69,18 +69,18 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
 
     /// <inheritdoc />
     public async Task NotifyMeetingAttendeesAsync(
-        long meetingId,
+        long meetingHeaderId,
         TaktMeetingNotificationKind kind,
         CancellationToken cancellationToken = default)
     {
-        if (meetingId <= 0)
+        if (meetingHeaderId <= 0)
         {
             return;
         }
-        var meeting = await _meetingRepository.GetByIdAsync(meetingId);
+        var meeting = await _meetingRepository.GetByIdAsync(meetingHeaderId);
         if (meeting == null)
         {
-            LogWarning($"会议通知跳过：会议不存在 MeetingId={meetingId}");
+            LogWarning($"会议通知跳过：会议不存在 MeetingHeaderId={meetingHeaderId}");
             return;
         }
         if (!ShouldNotifyForStatus(meeting.MeetingStatus, kind))
@@ -91,7 +91,7 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
         var recipients = await ResolveAttendeeRecipientsAsync(meeting);
         if (recipients.Count == 0)
         {
-            LogWarning($"会议通知跳过：无有效参会人邮箱 MeetingId={meetingId}, Kind={kind}");
+            LogWarning($"会议通知跳过：无有效参会人邮箱 MeetingHeaderId={meetingHeaderId}, Kind={kind}");
             return;
         }
         var subject = BuildSubject(meeting, kind);
@@ -110,7 +110,7 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
                 CompanyCode = meeting.CompanyCode,
                 CultureCode = meeting.CultureCode,
                 PlantCode = meeting.PlantCode,
-                MeetingId = meeting.Id,
+                MeetingHeaderId = meeting.Id,
                 MeetingAttendeeId = recipient.MeetingAttendeeId,
                 MeetingTitle = meeting.MeetingTitle,
                 MeetingCode = meeting.MeetingCode,
@@ -134,9 +134,9 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
                 entity.SendErrorMessage = null;
                 await _meetingNotificationRepository.UpdateAsync(entity);
                 LogInformation(
-                    "会议通知已发送: NotificationId={NotificationId}, MeetingId={MeetingId}, Kind={Kind}, UserId={UserId}",
+                    "会议通知已发送: NotificationId={NotificationId}, MeetingHeaderId={MeetingHeaderId}, Kind={Kind}, UserId={UserId}",
                     entity.Id,
-                    meetingId,
+                    meetingHeaderId,
                     kind,
                     recipient.UserId);
             }
@@ -146,7 +146,7 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
                 entity.SendErrorMessage = TaktStringHelper.Truncate(ex.Message, 500);
                 await _meetingNotificationRepository.UpdateAsync(entity);
                 LogWarning(
-                    $"会议通知发送失败: NotificationId={entity.Id}, MeetingId={meetingId}, Kind={kind}, Error={ex.Message}");
+                    $"会议通知发送失败: NotificationId={entity.Id}, MeetingHeaderId={meetingHeaderId}, Kind={kind}, Error={ex.Message}");
             }
         }
     }
@@ -189,10 +189,10 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
     /// <param name="userId">用户 ID</param>
     /// <param name="notificationType">通知类型</param>
     /// <returns>是否已存在</returns>
-    private async Task<bool> HasReminderNotificationAsync(TaktMeeting meeting, long userId, int notificationType)
+    private async Task<bool> HasReminderNotificationAsync(TaktMeetingHeader meeting, long userId, int notificationType)
     {
         var existing = await _meetingNotificationRepository.FirstAsync(x =>
-            x.MeetingId == meeting.Id
+            x.MeetingHeaderId == meeting.Id
             && x.UserId == userId
             && x.NotificationType == notificationType
             && (x.DeliveryStatus == TaktMeetingConstants.NotificationStatusSent
@@ -205,10 +205,10 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
     /// </summary>
     /// <param name="meeting">会议主表</param>
     /// <returns>收件人列表</returns>
-    private async Task<List<TaktMeetingMailRecipient>> ResolveAttendeeRecipientsAsync(TaktMeeting meeting)
+    private async Task<List<TaktMeetingMailRecipient>> ResolveAttendeeRecipientsAsync(TaktMeetingHeader meeting)
     {
         var attendees = await _meetingAttendeeRepository.GetListAsync(x =>
-            x.MeetingId == meeting.Id && x.IsObsolete == 0);
+            x.MeetingHeaderId == meeting.Id && x.IsObsolete == 0);
         if (attendees.Count == 0)
         {
             return new List<TaktMeetingMailRecipient>();
@@ -221,24 +221,24 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
         var users = await _userRepository.GetListAsync(u =>
             u.TenantCode == meeting.TenantCode && userIds.Contains(u.Id));
         var userMap = users.ToDictionary(u => u.Id);
-        var employeeIds = users.Where(u => u.EmployeeId > 0).Select(u => u.EmployeeId).Distinct().ToList();
+        var employeeIds = users.Where(u => u.EmployeeHeaderId > 0).Select(u => u.EmployeeHeaderId).Distinct().ToList();
         var employees = employeeIds.Count > 0
             ? await _employeeRepository.GetListAsync(e =>
                 e.TenantCode == meeting.TenantCode
                 && e.CompanyCode == meeting.CompanyCode
                 && employeeIds.Contains(e.Id))
-            : new List<TaktEmployee>();
+            : new List<TaktEmployeeHeader>();
         var employeeEmailMap = employees
             .Where(e => !string.IsNullOrWhiteSpace(e.Email))
             .ToDictionary(e => e.Id, e => e.Email!.Trim());
         var result = new List<TaktMeetingMailRecipient>();
         foreach (var attendee in attendees)
         {
-            if (!userMap.TryGetValue(attendee.UserId, out var user) || user.EmployeeId <= 0)
+            if (!userMap.TryGetValue(attendee.UserId, out var user) || user.EmployeeHeaderId <= 0)
             {
                 continue;
             }
-            if (!employeeEmailMap.TryGetValue(user.EmployeeId, out var email)
+            if (!employeeEmailMap.TryGetValue(user.EmployeeHeaderId, out var email)
                 || !TaktRegexHelper.IsValidEmail(email))
             {
                 continue;
@@ -316,7 +316,7 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
     /// <param name="meeting">会议</param>
     /// <param name="kind">通知类型</param>
     /// <returns>主题</returns>
-    private static string BuildSubject(TaktMeeting meeting, TaktMeetingNotificationKind kind)
+    private static string BuildSubject(TaktMeetingHeader meeting, TaktMeetingNotificationKind kind)
     {
         var title = string.IsNullOrWhiteSpace(meeting.MeetingTitle) ? meeting.MeetingCode : meeting.MeetingTitle.Trim();
         var prefix = kind switch
@@ -339,7 +339,7 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
     /// <param name="confirmUrl">回执确认链接</param>
     /// <returns>HTML 正文</returns>
     private static string BuildHtmlBody(
-        TaktMeeting meeting,
+        TaktMeetingHeader meeting,
         TaktMeetingNotificationKind kind,
         string recipientName,
         string confirmUrl)

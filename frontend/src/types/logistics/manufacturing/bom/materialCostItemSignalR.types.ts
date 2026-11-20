@@ -13,7 +13,7 @@
 /**
  * BOM 物料成本机种月平均重算完成事件
  */
-export interface BomMaterialCostItemRecalculateCompletedEvent {
+export interface BomMaterialCostLineRecalculateCompletedEvent {
   /** 租户编码 */
   tenantCode: string;
   /** 公司编码 */

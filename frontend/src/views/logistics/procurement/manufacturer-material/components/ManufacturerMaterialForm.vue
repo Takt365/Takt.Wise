@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/procurement/manufacturer-material/components -->
 <!-- 文件名称：ManufacturerMaterialForm.vue -->
-<!-- 功能描述：Takt制造商物料实体维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：制造商物料实体维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -16,7 +16,7 @@
     layout="horizontal"
     label-align="right"
   >
-    <a-tabs
+    <TaktFormTabs
       v-model:active-key="activeTab"
       class="manufacturer-material-form-tabs"
     >
@@ -50,7 +50,7 @@
                   :placeholder="pi.ph('vendorShortName')"
                   show-count
                   :maxlength="40"
-                  allow-clear
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -77,7 +77,7 @@
                   :placeholder="pi.ph('supplierShortName')"
                   show-count
                   :maxlength="40"
-                  allow-clear
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -148,16 +148,15 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('manufacturerMaterialCode')"
-                name="manufacturerMaterialCode"
+                :label="t('common.page.form.numberingRule')"
+                name="numberingRuleCode"
               >
-                <a-input
-                  v-model:value="formState.manufacturerMaterialCode"
-                  :placeholder="pi.ph('manufacturerMaterialCode')"
-                  show-count
-                  :maxlength="40"
-                  allow-clear
-                  :disabled="!!formData?.manufacturerMaterialId"
+                <TaktSelect
+                  v-model:value="formState.numberingRuleCode"
+                  api-url="TaktNumberings/options"
+                  :api-params="{ documentType: '制造商物料' }"
+                  :placeholder="t('common.page.form.placeholder.selectonly')"
+                  :disabled="!!formData?.manufacturerMaterialId || loading"
                 />
               </a-form-item>
             </a-col>
@@ -171,6 +170,18 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('manufacturerMaterialCode')"
+                name="manufacturerMaterialCode"
+              >
+                <a-input
+                  v-model:value="formState.manufacturerMaterialCode"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="24">
               <a-form-item
                 :label="pi.label('manufacturerMaterialDescription')"
@@ -265,7 +276,7 @@
           </a-row>
         </div>
       </a-tab-pane>
-    </a-tabs>
+    </TaktFormTabs>
   </a-form>
 </template>
 
@@ -274,6 +285,7 @@
  * Takt制造商物料实体维护表单 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
  * @module views/logistics/procurement/manufacturer-material/components
  */
+
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useManufacturerMaterialI18n } from '../composables/useManufacturerMaterialI18n'
@@ -282,7 +294,8 @@ import { useManufacturerMaterialI18n } from '../composables/useManufacturerMater
 const pi = useManufacturerMaterialI18n()
 import type { ManufacturerMaterialCreate } from '@/types/logistics/procurement/manufacturerMaterial.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
+import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 
 /** i18n 翻译函数 */
@@ -292,7 +305,7 @@ const { t } = useI18n()
 const tenantStore = useTenantStore()
 
 /**
- * 上下文隔离字段：组合 4（仅租户）注入 tenantCode，表单只读
+ * 上下文隔离字段：租户级实体仅注入 tenantCode，表单只读
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -305,6 +318,7 @@ function applyScopeDefaults(target: Record<string, unknown>, force = false) {
 const formContentClass = 'takt-form-content-rows-10'
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
+
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -322,7 +336,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   materialType: "ROH"
 }
@@ -333,11 +347,21 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
+})
+
+
+/** 是否编辑态（编码规则取号仅新增） */
+const isEditMode = computed(() => !!props.formData?.manufacturerMaterialId)
+
+useTaktFormNumbering({
+  formState,
+  isEdit: isEditMode,
+  businessCodeField: 'manufacturerMaterialCode',
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 manufacturerMaterialId 才视为编辑） */
@@ -404,13 +428,30 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  manufacturerMaterialCode: [
-    {
-      required: true,
-      message: pi.ph('manufacturerMaterialCode'),
-      trigger: 'blur'
-    }
-  ],
+  numberingRuleCode: [{
+    validator: async (_rule, value) => {
+      if (isEditMode.value) {
+        return Promise.resolve()
+      }
+      if (!String(value ?? '').trim()) {
+        return Promise.reject(t('common.page.form.numberingRuleRequired'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change',
+  }],
+  manufacturerMaterialCode: [{
+    validator: async (_rule, value) => {
+      if (isEditMode.value) {
+        return Promise.resolve()
+      }
+      if (!String(value ?? '').trim()) {
+        return Promise.reject(t('common.page.form.numberingCodePreview'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change',
+  }],
   manufacturerMaterialDescription: [
     {
       required: true,
@@ -430,6 +471,12 @@ async function validate() {
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('sortOrder' in payload) delete payload.sortOrder
+
+
+  if (props.formData?.manufacturerMaterialId) {
+    payload.manufacturerMaterialId = props.formData.manufacturerMaterialId
+    delete payload.numberingRuleCode
+  }
   return payload
 }
 

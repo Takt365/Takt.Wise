@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Logistics.Quality.Operation
-// 文件名称：TaktFqcOrderTrendsController.cs
+// 文件名称：TaktFqcOrderHeaderTrendsController.cs
 // 创建时间：2026-07-23
 // 创建人：Takt365(Cursor AI)
 // 功能描述：FQC 成品检验月推移转置分析控制器
@@ -23,17 +23,17 @@ namespace Takt.WebApi.Controllers.Logistics.Quality.Operation;
 /// </summary>
 [ApiModule(4, "后勤管理")]
 [Route("api/[controller]", Name = "成品检验推移")]
-public class TaktFqcOrderTrendsController : TaktControllerBase
+public class TaktFqcOrderHeaderTrendsController : TaktControllerBase
 {
-    private readonly ITaktFqcOrderTrendService _fqcOrderTrendService;
+    private readonly ITaktFqcOrderHeaderTrendService _fqcOrderHeaderTrendService;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="fqcOrderTrendService">成品检验推移服务</param>
-    public TaktFqcOrderTrendsController(ITaktFqcOrderTrendService fqcOrderTrendService)
+    /// <param name="fqcOrderHeaderTrendService">成品检验推移服务</param>
+    public TaktFqcOrderHeaderTrendsController(ITaktFqcOrderHeaderTrendService fqcOrderHeaderTrendService)
     {
-        _fqcOrderTrendService = fqcOrderTrendService;
+        _fqcOrderHeaderTrendService = fqcOrderHeaderTrendService;
     }
 
     /// <summary>
@@ -43,12 +43,12 @@ public class TaktFqcOrderTrendsController : TaktControllerBase
     /// <returns>转置分析结果</returns>
     [TaktPermission("logistics:quality:operation:fqc:trend:list", "成品检验推移")]
     [HttpGet("monthly-trend-analysis")]
-    public async Task<IActionResult> GetFqcOrderMonthlyTrendAnalysisAsync(
-        [FromQuery] TaktFqcOrderMonthlyTrendQueryDto queryDto)
+    public async Task<IActionResult> GetFqcOrderHeaderMonthlyTrendAnalysisAsync(
+        [FromQuery] TaktFqcOrderHeaderMonthlyTrendQueryDto queryDto)
     {
         try
         {
-            var result = await _fqcOrderTrendService.GetFqcOrderMonthlyTrendAnalysisAsync(queryDto);
+            var result = await _fqcOrderHeaderTrendService.GetFqcOrderHeaderMonthlyTrendAnalysisAsync(queryDto);
             return Success(result, "查询成功");
         }
         catch (Exception ex)
@@ -66,14 +66,14 @@ public class TaktFqcOrderTrendsController : TaktControllerBase
     /// <returns>Excel 文件</returns>
     [TaktPermission("logistics:quality:operation:fqc:trend:export", "导出成品检验推移")]
     [HttpGet("monthly-trend-analysis/export")]
-    public async Task<IActionResult> ExportFqcOrderMonthlyTrendAnalysisAsync(
-        [FromQuery] TaktFqcOrderMonthlyTrendQueryDto query,
+    public async Task<IActionResult> ExportFqcOrderHeaderMonthlyTrendAnalysisAsync(
+        [FromQuery] TaktFqcOrderHeaderMonthlyTrendQueryDto query,
         [FromQuery] string? sheetName = null,
         [FromQuery] string? exportName = null)
     {
         try
         {
-            var (resultFileName, fileContent) = await _fqcOrderTrendService.ExportFqcOrderMonthlyTrendAnalysisAsync(
+            var (resultFileName, fileContent) = await _fqcOrderHeaderTrendService.ExportFqcOrderHeaderMonthlyTrendAnalysisAsync(
                 query, sheetName, exportName);
             return File(fileContent, TaktExcelHelper.ExcelContentType, resultFileName);
         }

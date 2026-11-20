@@ -123,14 +123,14 @@ public class TaktPurchaseConditionScaleQuantityService : TaktServiceBase, ITaktP
         entity.IsObsolete = 0;
         var isUnique_ix_takt_logistics_procurement_purchase_condition_scale_quantity_unique = await _uniqueValidator.IsUniqueAsync(
             _purchaseConditionScaleQuantityRepository,
-            x => x.PurchaseConditionItemId == entity.PurchaseConditionItemId
+            x => x.PurchaseConditionLineId == entity.PurchaseConditionLineId
                 && x.PurchaseConditionCode == entity.PurchaseConditionCode
                 && x.PurchaseConditionSeq == entity.PurchaseConditionSeq
                 && x.PurchaseScaleSeq == entity.PurchaseScaleSeq
                 && x.ScaleQuantity == entity.ScaleQuantity);
         if (!isUnique_ix_takt_logistics_procurement_purchase_condition_scale_quantity_unique)
         {
-            throw new TaktBusinessException("采购阶梯数量的PurchaseConditionItemId、PurchaseConditionCode、PurchaseConditionSeq、PurchaseScaleSeq、ScaleQuantity已存在");
+            throw new TaktBusinessException("采购阶梯数量的PurchaseConditionLineId、PurchaseConditionCode、PurchaseConditionSeq、PurchaseScaleSeq、ScaleQuantity已存在");
         }
         entity = await _purchaseConditionScaleQuantityRepository.CreateAsync(entity);
         return await GetPurchaseConditionScaleQuantityByIdAsync(entity.Id) ?? entity.Adapt<TaktPurchaseConditionScaleQuantityDto>();
@@ -152,7 +152,7 @@ public class TaktPurchaseConditionScaleQuantityService : TaktServiceBase, ITaktP
         dto.Adapt(entity);
         var isUnique_ix_takt_logistics_procurement_purchase_condition_scale_quantity_unique = await _uniqueValidator.IsUniqueAsync(
             _purchaseConditionScaleQuantityRepository,
-            x => x.PurchaseConditionItemId == entity.PurchaseConditionItemId
+            x => x.PurchaseConditionLineId == entity.PurchaseConditionLineId
                 && x.PurchaseConditionCode == entity.PurchaseConditionCode
                 && x.PurchaseConditionSeq == entity.PurchaseConditionSeq
                 && x.PurchaseScaleSeq == entity.PurchaseScaleSeq
@@ -160,7 +160,7 @@ public class TaktPurchaseConditionScaleQuantityService : TaktServiceBase, ITaktP
             id);
         if (!isUnique_ix_takt_logistics_procurement_purchase_condition_scale_quantity_unique)
         {
-            throw new TaktBusinessException("采购阶梯数量的PurchaseConditionItemId、PurchaseConditionCode、PurchaseConditionSeq、PurchaseScaleSeq、ScaleQuantity已存在");
+            throw new TaktBusinessException("采购阶梯数量的PurchaseConditionLineId、PurchaseConditionCode、PurchaseConditionSeq、PurchaseScaleSeq、ScaleQuantity已存在");
         }
         await _purchaseConditionScaleQuantityRepository.UpdateAsync(entity);
         return await GetPurchaseConditionScaleQuantityByIdAsync(id) ?? throw new TaktBusinessException("采购阶梯数量不存在");
@@ -265,21 +265,21 @@ public class TaktPurchaseConditionScaleQuantityService : TaktServiceBase, ITaktP
             try
             {
                 var entity = rows[i].Adapt<TaktPurchaseConditionScaleQuantity>();
-                var importKey = $"{entity.PurchaseConditionItemId}|{entity.PurchaseConditionCode}|{entity.PurchaseConditionSeq}|{entity.PurchaseScaleSeq}|{entity.ScaleQuantity}";
+                var importKey = $"{entity.PurchaseConditionLineId}|{entity.PurchaseConditionCode}|{entity.PurchaseConditionSeq}|{entity.PurchaseScaleSeq}|{entity.ScaleQuantity}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（PurchaseConditionItemId、PurchaseConditionCode、PurchaseConditionSeq、PurchaseScaleSeq、ScaleQuantity）");
+                    throw new TaktBusinessException("与Excel中其他行重复（PurchaseConditionLineId、PurchaseConditionCode、PurchaseConditionSeq、PurchaseScaleSeq、ScaleQuantity）");
                 }
                 var isUnique_ix_takt_logistics_procurement_purchase_condition_scale_quantity_unique = await _uniqueValidator.IsUniqueAsync(
                     _purchaseConditionScaleQuantityRepository,
-                    x => x.PurchaseConditionItemId == entity.PurchaseConditionItemId
+                    x => x.PurchaseConditionLineId == entity.PurchaseConditionLineId
                         && x.PurchaseConditionCode == entity.PurchaseConditionCode
                         && x.PurchaseConditionSeq == entity.PurchaseConditionSeq
                         && x.PurchaseScaleSeq == entity.PurchaseScaleSeq
                         && x.ScaleQuantity == entity.ScaleQuantity);
                 if (!isUnique_ix_takt_logistics_procurement_purchase_condition_scale_quantity_unique)
                 {
-                    throw new TaktBusinessException("采购阶梯数量的PurchaseConditionItemId、PurchaseConditionCode、PurchaseConditionSeq、PurchaseScaleSeq、ScaleQuantity已存在");
+                    throw new TaktBusinessException("采购阶梯数量的PurchaseConditionLineId、PurchaseConditionCode、PurchaseConditionSeq、PurchaseScaleSeq、ScaleQuantity已存在");
                 }
                 await _purchaseConditionScaleQuantityRepository.CreateAsync(entity);
                 success += 1;
@@ -372,10 +372,10 @@ public class TaktPurchaseConditionScaleQuantityService : TaktServiceBase, ITaktP
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.PurchaseConditionItemId.HasValue == true)
+        if (queryDto?.PurchaseConditionLineId.HasValue == true)
         {
-            var purchaseConditionItemId = queryDto.PurchaseConditionItemId.Value;
-            exp = exp.And(x => x.PurchaseConditionItemId == purchaseConditionItemId);
+            var purchaseConditionLineId = queryDto.PurchaseConditionLineId.Value;
+            exp = exp.And(x => x.PurchaseConditionLineId == purchaseConditionLineId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.PurchaseConditionCode))
@@ -476,7 +476,7 @@ public class TaktPurchaseConditionScaleQuantityService : TaktServiceBase, ITaktP
         {
             return true;
         }
-        if (queryDto.PurchaseConditionItemId.HasValue)
+        if (queryDto.PurchaseConditionLineId.HasValue)
         {
             return true;
         }

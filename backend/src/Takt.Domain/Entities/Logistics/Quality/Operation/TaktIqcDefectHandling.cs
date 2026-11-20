@@ -19,20 +19,20 @@ namespace Takt.Domain.Entities.Logistics.Quality.Operation;
 [SugarTable("takt_logistics_quality_iqc_defect_handling", "进货检验不良处理记录表")]
 [SugarIndex("ix_iqc_defect_handling_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_iqc_defect_handling_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_quality_iqc_defect_handling_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IqcOrderItemId), OrderByType.Asc, nameof(DefectCode), OrderByType.Asc, nameof(HandlingMethod), OrderByType.Asc, true)]
+[SugarIndex("ix_takt_logistics_quality_iqc_defect_handling_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IqcOrderLineId), OrderByType.Asc, nameof(DefectCode), OrderByType.Asc, nameof(HandlingMethod), OrderByType.Asc, true)]
 [SugarIndex("ix_takt_logistics_quality_iqc_defect_handling_defect_type", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(DefectType), OrderByType.Asc, false)]
 public class TaktIqcDefectHandling : TaktCompanyEntityBase
 {    /// <summary>
-    /// IQC不良处理编码（前端表单选择编码规则后自动通过 TaktNumbering IQC不良处理编码规则生成并展示，非手输；单据类型菜单：进货检验）
+    /// IQC不良处理编码（前缀 21 + 8 位序号；创建时由规则 LG-QLT-IQC-DEF 生成，非手输）
     /// </summary>
     [SugarColumn(ColumnName = "iqc_defect_handling_code", ColumnDescription = "IQC不良处理编码", ColumnDataType = "nvarchar", Length = 20, IsNullable = false)]
     public string IqcDefectHandlingCode { get; set; } = string.Empty;
     /// <summary>
-    /// IQC检验单明细 ID（选项 TaktIqcOrderItems/options；DictValue=Id）
+    /// IQC检验单明细 ID（选项 TaktIqcOrderLines/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "iqc_order_item_id", ColumnDescription = "IQC检验单明细ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "iqc_order_line_id", ColumnDescription = "IQC检验单明细ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long IqcOrderItemId { get; set; }
+    public long IqcOrderLineId { get; set; }
     /// <summary>
     /// IQC检验单编码（冗余：按对应 Id 取主数据名称联动）
     /// </summary>
@@ -170,6 +170,6 @@ public class TaktIqcDefectHandling : TaktCompanyEntityBase
     /// <summary>
     /// IQC检验单明细（主表）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(IqcOrderItemId))]
-    public TaktIqcOrderItem? OrderItem { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(IqcOrderLineId))]
+    public TaktIqcOrderLine? OrderItem { get; set; }
 }

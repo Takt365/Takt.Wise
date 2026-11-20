@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Services.Logistics.Manufacturing.Bom
-// 文件名称：TaktBomMaterialCostItemRecalculateBackgroundService.cs
+// 文件名称：TaktBomMaterialCostLineRecalculateBackgroundService.cs
 // 创建时间：2026-07-13
 // 创建人：Takt365(Cursor AI)
 // 功能描述：BOM 物料成本机种月平均重算后台执行与 SignalR 完成通知
@@ -34,7 +34,7 @@ namespace Takt.Infrastructure.Services.Logistics.Manufacturing.Bom;
 /// <summary>
 /// BOM 物料成本机种月平均重算后台执行服务
 /// </summary>
-public sealed class TaktBomMaterialCostItemRecalculateBackgroundService : ITaktBomMaterialCostItemRecalculateBackgroundService
+public sealed class TaktBomMaterialCostLineRecalculateBackgroundService : ITaktBomMaterialCostLineRecalculateBackgroundService
 {
     /// <summary>
     /// 进行中的任务键（租户|公司|核算月|是否重算）
@@ -64,7 +64,7 @@ public sealed class TaktBomMaterialCostItemRecalculateBackgroundService : ITaktB
     /// <param name="userContext">当前用户上下文</param>
     /// <param name="signalRDispatchService">SignalR 推送服务</param>
     /// <param name="tenantOptions">租户上下文配置</param>
-    public TaktBomMaterialCostItemRecalculateBackgroundService(
+    public TaktBomMaterialCostLineRecalculateBackgroundService(
         IServiceScopeFactory serviceScopeFactory,
         ITaktUserContext userContext,
         ITaktSignalRDispatchService signalRDispatchService,
@@ -138,7 +138,7 @@ public sealed class TaktBomMaterialCostItemRecalculateBackgroundService : ITaktB
                     RunningJobs.TryRemove(captured.JobKey, out _);
                     TaktLogger.Error(
                         ex,
-                        "[BomMaterialCostItem] 后台任务未捕获异常 Month={ProcessedMonth}",
+                        "[BomMaterialCostLine] 后台任务未捕获异常 Month={ProcessedMonth}",
                         captured.ProcessedMonth);
                 }
             });
@@ -180,7 +180,7 @@ public sealed class TaktBomMaterialCostItemRecalculateBackgroundService : ITaktB
         {
             executeStatus = (int)TaktExecuteStatus.Failed;
             errorMessage = ex.Message;
-            TaktLogger.Error(ex, "[BomMaterialCostItem] 后台重算机种月平均失败 Month={ProcessedMonth}", context.ProcessedMonth);
+            TaktLogger.Error(ex, "[BomMaterialCostLine] 后台重算机种月平均失败 Month={ProcessedMonth}", context.ProcessedMonth);
         }
         finally
         {
@@ -190,7 +190,7 @@ public sealed class TaktBomMaterialCostItemRecalculateBackgroundService : ITaktB
 
         try
         {
-            var push = new TaktSignalRBomMaterialCostItemRecalculatePush
+            var push = new TaktSignalRBomMaterialCostLineRecalculatePush
             {
                 TenantCode = context.TenantCode,
                 CompanyCode = context.CompanyCode,
@@ -207,11 +207,11 @@ public sealed class TaktBomMaterialCostItemRecalculateBackgroundService : ITaktB
                 ProcessedMonthCount = result?.ProcessedMonthCount ?? 0,
                 CompletedAt = DateTime.Now,
             };
-            await _signalRDispatchService.PushBomMaterialCostItemRecalculateCompletedToUserAsync(push);
+            await _signalRDispatchService.PushBomMaterialCostLineRecalculateCompletedToUserAsync(push);
         }
         catch (Exception ex)
         {
-            TaktLogger.Error(ex, "[BomMaterialCostItem] 重算完成 SignalR 推送失败 Month={ProcessedMonth}", context.ProcessedMonth);
+            TaktLogger.Error(ex, "[BomMaterialCostLine] 重算完成 SignalR 推送失败 Month={ProcessedMonth}", context.ProcessedMonth);
         }
 
         try
@@ -238,7 +238,7 @@ public sealed class TaktBomMaterialCostItemRecalculateBackgroundService : ITaktB
         }
         catch (Exception ex)
         {
-            TaktLogger.Error(ex, "[BomMaterialCostItem] 重算完成消息落库失败 Month={ProcessedMonth}", context.ProcessedMonth);
+            TaktLogger.Error(ex, "[BomMaterialCostLine] 重算完成消息落库失败 Month={ProcessedMonth}", context.ProcessedMonth);
         }
     }
 

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/aps/aps-order/components -->
 <!-- 文件名称：ApsOrderForm.vue -->
-<!-- 功能描述：APS 排程订单维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：APS 排程订单维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -205,10 +205,10 @@
             <a-col :span="24">
               <a-form-item
                 :label="t('entity.apsorder.apsscheduleid')"
-                name="apsScheduleId"
+                name="apsScheduleHeaderId"
               >
                 <a-input
-                  v-model:value="formState.apsScheduleId"
+                  v-model:value="formState.apsScheduleHeaderId"
                   :placeholder="t('common.page.form.placeholder.required', { field: t('entity.apsorder.apsscheduleid') })"
                   show-count
                   :maxlength="20"
@@ -278,14 +278,14 @@
 
 <script setup lang="ts">
 /**
- * APS 排程订单维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * APS 排程订单维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/aps/aps-order/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { ApsOrderCreate } from '@/types/logistics/manufacturing/aps/apsOrder.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -322,7 +322,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","apsOrderCode","plannedOrderId","plannedOrderCode","materialCode","plannedBatch","orderQuantity","unitOfMeasure","routingCode","plannedStartTime","plannedEndTime","orderStatus","apsScheduleId","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","apsOrderCode","plannedOrderId","plannedOrderCode","materialCode","plannedBatch","orderQuantity","unitOfMeasure","routingCode","plannedStartTime","plannedEndTime","orderStatus","apsScheduleHeaderId","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 
@@ -342,7 +342,7 @@ const apsOperationFormColumns = computed<TaktEditableTableColumn[]>(() => [
     width: 140, summary: 'sum',
   },
   {
-    key: 'routingItemId',
+    key: 'routingLineId',
     title: t('entity.apsoperation.routingitemid'),
     editor: 'input',
     width: 140, allowClear: true, placeholder: t('common.page.form.placeholder.optional', { field: t('entity.apsoperation.routingitemid') }),
@@ -366,7 +366,7 @@ const apsOperationFormColumns = computed<TaktEditableTableColumn[]>(() => [
     width: 140, allowClear: true, placeholder: t('common.page.form.placeholder.optional', { field: t('entity.apsoperation.workcentercode') }),
   },
   {
-    key: 'workCenterResourceId',
+    key: 'workCenterLineId',
     title: t('entity.apsoperation.workcenterresourceid'),
     editor: 'input',
     width: 140, allowClear: true, placeholder: t('common.page.form.placeholder.optional', { field: t('entity.apsoperation.workcenterresourceid') }),
@@ -394,11 +394,11 @@ function syncChildRowsFromFormData(val: Partial<ApsOrderCreate & { apsOrderId?: 
 function createDefaultApsOperationRow(): Record<string, unknown> {
   return {
     lineNumber: (childApsOperationRows.value.length + 1) * 10,
-    routingItemId: '',
+    routingLineId: '',
     processCode: '',
     processName: '',
     workCenterCode: '',
-    workCenterResourceId: '',
+    workCenterLineId: '',
     plannedStartTime: '',
     plannedEndTime: '',
   }
@@ -441,11 +441,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 apsOrderId 才视为编辑） */

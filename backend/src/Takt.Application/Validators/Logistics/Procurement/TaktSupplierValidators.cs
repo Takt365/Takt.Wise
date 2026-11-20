@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Procurement
 // 文件名称：TaktSupplierValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：Supplier 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktSupplier 生成，请按需审阅）
 // 
@@ -62,6 +62,9 @@ public class TaktSupplierCreateValidator : AbstractValidator<TaktSupplierCreateD
         RuleFor(x => x.PaymentTerms)
             .NotEmpty().WithMessage("付款条件不能为空")
             .MaximumLength(40).WithMessage("付款条件长度不能超过40个字符");
+        RuleFor(x => x.PaymentMethod)
+            .NotEmpty().WithMessage("付款方式不能为空")
+            .MaximumLength(40).WithMessage("付款方式长度不能超过40个字符");
         RuleFor(x => x.PurchasingOrganization)
             .NotEmpty().WithMessage("采购组织不能为空")
             .MaximumLength(4).WithMessage("采购组织长度不能超过4个字符");
@@ -133,6 +136,9 @@ public class TaktSupplierUpdateValidator : AbstractValidator<TaktSupplierUpdateD
         RuleFor(x => x.PaymentTerms)
             .NotEmpty().WithMessage("付款条件不能为空")
             .MaximumLength(40).WithMessage("付款条件长度不能超过40个字符");
+        RuleFor(x => x.PaymentMethod)
+            .NotEmpty().WithMessage("付款方式不能为空")
+            .MaximumLength(40).WithMessage("付款方式长度不能超过40个字符");
         RuleFor(x => x.PurchasingOrganization)
             .NotEmpty().WithMessage("采购组织不能为空")
             .MaximumLength(4).WithMessage("采购组织长度不能超过4个字符");
@@ -198,6 +204,9 @@ public class TaktSupplierImportValidator : AbstractValidator<TaktSupplierImportD
         RuleFor(x => x.PaymentTerms)
             .NotEmpty().WithMessage("付款条件不能为空")
             .MaximumLength(40).WithMessage("付款条件长度不能超过40个字符");
+        RuleFor(x => x.PaymentMethod)
+            .NotEmpty().WithMessage("付款方式不能为空")
+            .MaximumLength(40).WithMessage("付款方式长度不能超过40个字符");
         RuleFor(x => x.PurchasingOrganization)
             .NotEmpty().WithMessage("采购组织不能为空")
             .MaximumLength(4).WithMessage("采购组织长度不能超过4个字符");

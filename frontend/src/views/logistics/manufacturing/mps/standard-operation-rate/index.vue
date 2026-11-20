@@ -314,7 +314,7 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import StandardOperationRateForm from './components/StandardOperationRateForm.vue'
 import { getStandardOperationRateList, getStandardOperationRateById, createStandardOperationRate, updateStandardOperationRate, deleteStandardOperationRateById, deleteStandardOperationRateBatch, getStandardOperationRateTemplate, importStandardOperationRate, exportStandardOperationRate, updateStandardOperationRateStatus } from '@/api/logistics/manufacturing/mps/standardOperationRate.api'
 import type { StandardOperationRate, StandardOperationRateQuery } from '@/types/logistics/manufacturing/mps/standardOperationRate.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -413,7 +413,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
@@ -454,7 +454,7 @@ function buildListQuery(overrides?: Partial<StandardOperationRateQuery>): Standa
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 

@@ -42,10 +42,10 @@
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.trainingattendee.employeeid')"
-                name="employeeId"
+                name="employeeHeaderId"
               >
                 <a-input
-                  v-model:value="formState.employeeId"
+                  v-model:value="formState.employeeHeaderId"
                   :placeholder="t('common.page.form.placeholder.required', { field: t('entity.trainingattendee.employeeid') })"
                   size="small"
                   allow-clear
@@ -348,7 +348,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","employeeId","employeeName","trainingCourseId","courseName","trainingType","instructor","trainingStartDate","trainingEndDate","trainingDate","trainingHours","trainingScore","isPassed","CertificateCode","trainingEvaluation","trainingResultStatus","plantCode","ExtField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","employeeHeaderId","employeeName","trainingCourseId","courseName","trainingType","instructor","trainingStartDate","trainingEndDate","trainingDate","trainingHours","trainingScore","isPassed","CertificateCode","trainingEvaluation","trainingResultStatus","plantCode","ExtField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -393,7 +393,7 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  employeeId: [
+  employeeHeaderId: [
     {
       required: true,
       message: t('common.page.form.placeholder.required', { field: t('entity.trainingattendee.employeeid') }),

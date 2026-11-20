@@ -75,7 +75,7 @@ public class TaktEcMe : TaktCompanyEntityBase, ITaktEcDeptExecEntity
     /// 是否实施（制技不落库，不参与页签。页签按是否更新 IsSopUpdated：0=未更新，1=已更新）
     /// </summary>
     [SugarColumn(IsIgnore = true)]
-    public int IsImplemented { get; set; }
+    public int IsImplemented { get; set; } = 0;
 
     /// <summary>
     /// 部门编码（TaktDept.DeptCode；本表固定课别）
@@ -91,8 +91,8 @@ public class TaktEcMe : TaktCompanyEntityBase, ITaktEcDeptExecEntity
     /// <summary>
     /// 实施范围（冗余：来自 TaktEcDetail.EcImplScope）
     /// </summary>
-    [SugarColumn(ColumnName = "ec_impl_scope", ColumnDescription = "实施范围", ColumnDataType = "int", IsNullable = false)]
-    public int EcImplScope { get; set; }
+    [SugarColumn(ColumnName = "ec_impl_scope", ColumnDescription = "实施范围", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int EcImplScope { get; set; } = 0;
     /// <summary>
     /// 控制范围（字典 logistics_manufacturing_ec_control_scope_category；制技固定设变+机种 DictValue=2，无按成品）
     /// </summary>
@@ -100,7 +100,7 @@ public class TaktEcMe : TaktCompanyEntityBase, ITaktEcDeptExecEntity
     public int EcControlScope { get; set; } = 2;
 
     /// <summary>
-    /// 执行行去重键（设变单号、机种或根物料或新物料、分道；同一键的明细共用本行。ntext）
+    /// 执行行去重键（设变单号、机种或根物料或新物料、分道；同一键的明细共用本行。ntext；禁止进索引）
     /// </summary>
     [SugarColumn(ColumnName = "ec_grain_key", ColumnDescription = "执行去重键", ColumnDataType = "ntext", IsNullable = false)]
     public string EcGrainKey { get; set; } = string.Empty;

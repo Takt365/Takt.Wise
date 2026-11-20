@@ -30,7 +30,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Sop;
 public class TaktSopExecScanService : TaktServiceBase, ITaktSopExecScanService
 {
     private readonly ITaktCompanyRepository<TaktSopExecScan> _sopExecScanRepository;
-    private readonly ITaktCompanyRepository<TaktSopExec> _sopExecRepository;
+    private readonly ITaktCompanyRepository<TaktSopExecHeader> _sopExecRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
     /// <summary>
@@ -43,7 +43,7 @@ public class TaktSopExecScanService : TaktServiceBase, ITaktSopExecScanService
     /// <param name="localizationService">本地化服务</param>
     public TaktSopExecScanService(
         ITaktCompanyRepository<TaktSopExecScan> sopExecScanRepository,
-        ITaktCompanyRepository<TaktSopExec> sopExecRepository,
+        ITaktCompanyRepository<TaktSopExecHeader> sopExecRepository,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
@@ -274,16 +274,16 @@ public class TaktSopExecScanService : TaktServiceBase, ITaktSopExecScanService
     /// <returns>任务</returns>
     private async Task StampSopExecScanSopExecAsync(TaktSopExecScan entity, TaktSopExecScanCreateDto dto)
     {
-        if (dto.ExecId <= 0)
+        if (dto.SopExecHeaderId <= 0)
         {
             return;
         }
-        var master = await _sopExecRepository.GetByIdAsync(dto.ExecId);
+        var master = await _sopExecRepository.GetByIdAsync(dto.SopExecHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("SOP工位执行不存在");
         }
-        entity.ExecId = master.Id;
+        entity.SopExecHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -340,10 +340,10 @@ public class TaktSopExecScanService : TaktServiceBase, ITaktSopExecScanService
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.ExecId.HasValue == true)
+        if (queryDto?.SopExecHeaderId.HasValue == true)
         {
-            var execId = queryDto.ExecId.Value;
-            exp = exp.And(x => x.ExecId == execId);
+            var sopExecHeaderId = queryDto.SopExecHeaderId.Value;
+            exp = exp.And(x => x.SopExecHeaderId == sopExecHeaderId);
         }
 
         if (queryDto?.ExecStepId.HasValue == true)
@@ -352,10 +352,10 @@ public class TaktSopExecScanService : TaktServiceBase, ITaktSopExecScanService
             exp = exp.And(x => x.ExecStepId == execStepId);
         }
 
-        if (queryDto?.StepId.HasValue == true)
+        if (queryDto?.SopDocStepId.HasValue == true)
         {
-            var stepId = queryDto.StepId.Value;
-            exp = exp.And(x => x.StepId == stepId);
+            var sopDocStepId = queryDto.SopDocStepId.Value;
+            exp = exp.And(x => x.SopDocStepId == sopDocStepId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.ScannedBarcode))
@@ -444,7 +444,7 @@ public class TaktSopExecScanService : TaktServiceBase, ITaktSopExecScanService
         {
             return true;
         }
-        if (queryDto.ExecId.HasValue)
+        if (queryDto.SopExecHeaderId.HasValue)
         {
             return true;
         }
@@ -452,7 +452,7 @@ public class TaktSopExecScanService : TaktServiceBase, ITaktSopExecScanService
         {
             return true;
         }
-        if (queryDto.StepId.HasValue)
+        if (queryDto.SopDocStepId.HasValue)
         {
             return true;
         }

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Sales
 // 文件名称：TaktCustomerValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：Customer 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktCustomer 生成，请按需审阅）
 // 
@@ -77,6 +77,9 @@ public class TaktCustomerCreateValidator : AbstractValidator<TaktCustomerCreateD
         RuleFor(x => x.PaymentTerms)
             .NotEmpty().WithMessage("付款条件不能为空")
             .MaximumLength(40).WithMessage("付款条件长度不能超过40个字符");
+        RuleFor(x => x.PaymentMethod)
+            .NotEmpty().WithMessage("付款方式不能为空")
+            .MaximumLength(40).WithMessage("付款方式长度不能超过40个字符");
         RuleFor(x => x.CurrencyCode)
             .NotEmpty().WithMessage("货币不能为空")
             .MaximumLength(3).WithMessage("货币长度不能超过3个字符");
@@ -169,6 +172,9 @@ public class TaktCustomerUpdateValidator : AbstractValidator<TaktCustomerUpdateD
         RuleFor(x => x.PaymentTerms)
             .NotEmpty().WithMessage("付款条件不能为空")
             .MaximumLength(40).WithMessage("付款条件长度不能超过40个字符");
+        RuleFor(x => x.PaymentMethod)
+            .NotEmpty().WithMessage("付款方式不能为空")
+            .MaximumLength(40).WithMessage("付款方式长度不能超过40个字符");
         RuleFor(x => x.CurrencyCode)
             .NotEmpty().WithMessage("货币不能为空")
             .MaximumLength(3).WithMessage("货币长度不能超过3个字符");
@@ -255,6 +261,9 @@ public class TaktCustomerImportValidator : AbstractValidator<TaktCustomerImportD
         RuleFor(x => x.PaymentTerms)
             .NotEmpty().WithMessage("付款条件不能为空")
             .MaximumLength(40).WithMessage("付款条件长度不能超过40个字符");
+        RuleFor(x => x.PaymentMethod)
+            .NotEmpty().WithMessage("付款方式不能为空")
+            .MaximumLength(40).WithMessage("付款方式长度不能超过40个字符");
         RuleFor(x => x.CurrencyCode)
             .NotEmpty().WithMessage("货币不能为空")
             .MaximumLength(3).WithMessage("货币长度不能超过3个字符");

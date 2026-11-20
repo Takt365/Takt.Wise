@@ -36,34 +36,34 @@ public class TaktEmployeeDelegationDto : TaktCompanyDtoBase
     public long EmployeeDelegationId { get; set; }
 
     /// <summary>
-    /// 代理人（选项 TaktEmployees/options；DictValue=Id）
+    /// 代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long ProxyEmployeeId { get; set; }
+    public long ProxyEmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     public string ProxyEmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     public string ProxyEmployeeName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 被代理人（选项 TaktEmployees/options；DictValue=Id）
+    /// 被代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long OriginalEmployeeId { get; set; }
+    public long OriginalEmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 被代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 被代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     public string OriginalEmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 被代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 被代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     public string OriginalEmployeeName { get; set; } = string.Empty;
 
@@ -104,16 +104,16 @@ public class TaktEmployeeDelegationDto : TaktCompanyDtoBase
     public DateTime? EndDate { get; set; }
 
     /// <summary>
-    /// 被代理人（多对一；外键 OriginalEmployeeId，非 EmployeeId）
-    /// （主表：TaktEmployee）
+    /// 被代理人（多对一；外键 OriginalEmployeeHeaderId，非 EmployeeHeaderId）
+    /// （主表：TaktEmployeeHeader）
     /// </summary>
-    public TaktEmployeeDto? OriginalEmployee { get; set; }
+    public TaktEmployeeHeaderDto? OriginalEmployee { get; set; }
 
     /// <summary>
-    /// 代理人（多对一；外键 ProxyEmployeeId，非 EmployeeId）
-    /// （主表：TaktEmployee）
+    /// 代理人（多对一；外键 ProxyEmployeeHeaderId，非 EmployeeHeaderId）
+    /// （主表：TaktEmployeeHeader）
     /// </summary>
-    public TaktEmployeeDto? ProxyEmployee { get; set; }
+    public TaktEmployeeHeaderDto? ProxyEmployee { get; set; }
 
 }
 
@@ -138,7 +138,7 @@ public class TaktEmployeeDelegationQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -148,34 +148,34 @@ public class TaktEmployeeDelegationQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代理人（选项 TaktEmployees/options；DictValue=Id）
+    /// 代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ProxyEmployeeId { get; set; }
+    public long? ProxyEmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     public string? ProxyEmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     public string? ProxyEmployeeName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 被代理人（选项 TaktEmployees/options；DictValue=Id）
+    /// 被代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? OriginalEmployeeId { get; set; }
+    public long? OriginalEmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 被代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 被代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     public string? OriginalEmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 被代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 被代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     public string? OriginalEmployeeName { get; set; } = string.Empty;
 
@@ -261,7 +261,7 @@ public class TaktEmployeeDelegationCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -271,34 +271,34 @@ public class TaktEmployeeDelegationCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代理人（选项 TaktEmployees/options；DictValue=Id）
+    /// 代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long ProxyEmployeeId { get; set; }
+    public long ProxyEmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     public string ProxyEmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     public string ProxyEmployeeName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 被代理人（选项 TaktEmployees/options；DictValue=Id）
+    /// 被代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long OriginalEmployeeId { get; set; }
+    public long OriginalEmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 被代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 被代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     public string OriginalEmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 被代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 被代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     public string OriginalEmployeeName { get; set; } = string.Empty;
 
@@ -386,7 +386,7 @@ public class TaktEmployeeDelegationTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -396,34 +396,34 @@ public class TaktEmployeeDelegationTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代理人（选项 TaktEmployees/options；DictValue=Id）
+    /// 代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ProxyEmployeeId { get; set; }
+    public long? ProxyEmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     public string? ProxyEmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     public string? ProxyEmployeeName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 被代理人（选项 TaktEmployees/options；DictValue=Id）
+    /// 被代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? OriginalEmployeeId { get; set; }
+    public long? OriginalEmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 被代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 被代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     public string? OriginalEmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 被代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 被代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     public string? OriginalEmployeeName { get; set; } = string.Empty;
 
@@ -486,7 +486,7 @@ public class TaktEmployeeDelegationImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -496,34 +496,34 @@ public class TaktEmployeeDelegationImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代理人（选项 TaktEmployees/options；DictValue=Id）
+    /// 代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ProxyEmployeeId { get; set; }
+    public long? ProxyEmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     public string? ProxyEmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     public string? ProxyEmployeeName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 被代理人（选项 TaktEmployees/options；DictValue=Id）
+    /// 被代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? OriginalEmployeeId { get; set; }
+    public long? OriginalEmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 被代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 被代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     public string? OriginalEmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 被代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 被代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     public string? OriginalEmployeeName { get; set; } = string.Empty;
 
@@ -597,39 +597,39 @@ public class TaktEmployeeDelegationExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代理人（选项 TaktEmployees/options；DictValue=Id）
+    /// 代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long ProxyEmployeeId { get; set; }
+    public long ProxyEmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     public string ProxyEmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     public string ProxyEmployeeName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 被代理人（选项 TaktEmployees/options；DictValue=Id）
+    /// 被代理人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long OriginalEmployeeId { get; set; }
+    public long OriginalEmployeeHeaderId { get; set; }
 
     /// <summary>
-    /// 被代理人编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 被代理人编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     public string OriginalEmployeeCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 被代理人姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 被代理人姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     public string OriginalEmployeeName { get; set; } = string.Empty;
 

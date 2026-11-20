@@ -4,7 +4,7 @@
 // 文件名称：TaktEmployeeDeptSeedData.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt员工-部门关联种子数据，初始化人事组织关系
+// 功能描述：员工-部门关联种子数据，初始化人事组织关系
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -42,7 +42,7 @@ public class TaktEmployeeDeptSeedData : ITaktSeedDataCoordinator
         }
 
         var repository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktEmployeeDept>>();
-        var employeeRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktEmployee>>();
+        var employeeRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktEmployeeHeader>>();
         var deptRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktDept>>();
         var companyRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCompany>>();
         var configuration = serviceProvider.GetRequiredService<IConfiguration>();
@@ -107,7 +107,7 @@ public class TaktEmployeeDeptSeedData : ITaktSeedDataCoordinator
 
     private static async Task<int> CreateEmployeeDeptAsync(
         ITaktCompanySeedRepository<TaktEmployeeDept> repository,
-        ITaktCompanySeedRepository<TaktEmployee> employeeRepository,
+        ITaktCompanySeedRepository<TaktEmployeeHeader> employeeRepository,
         ITaktCompanySeedRepository<TaktDept> deptRepository,
         string tenantCode,
         string companyCode,
@@ -131,7 +131,7 @@ public class TaktEmployeeDeptSeedData : ITaktSeedDataCoordinator
         var exists = await repository.FirstAsync(ed =>
             ed.TenantCode == tenantCode &&
             ed.CompanyCode == companyCode &&
-            ed.EmployeeId == employee.Id &&
+            ed.EmployeeHeaderId == employee.Id &&
             ed.DeptId == dept.Id);
         if (exists == null)
         {
@@ -139,7 +139,7 @@ public class TaktEmployeeDeptSeedData : ITaktSeedDataCoordinator
             {
                 TenantCode = tenantCode,
                 CompanyCode = companyCode,
-                EmployeeId = employee.Id,
+                EmployeeHeaderId = employee.Id,
                 DeptId = dept.Id,
                 PlantCode = plantCode,
                 CultureCode = cultureCode

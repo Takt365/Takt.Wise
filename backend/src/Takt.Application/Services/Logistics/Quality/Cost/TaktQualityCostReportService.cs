@@ -171,7 +171,7 @@ public class TaktQualityCostReportService : TaktServiceBase, ITaktQualityCostRep
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var query = _db.Queryable<TaktQualityAssurance>()
+        var query = _db.Queryable<TaktQualityAssuranceHeader>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0
                 && x.PlantCode == plant
                 && x.AssuranceMonth.CompareTo(startKey) >= 0
@@ -206,7 +206,7 @@ public class TaktQualityCostReportService : TaktServiceBase, ITaktQualityCostRep
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var query = _db.Queryable<TaktQualityIssue>()
+        var query = _db.Queryable<TaktQualityIssueHeader>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0
                 && x.PlantCode == plant
                 && x.IssueDate >= start && x.IssueDate < endExclusive);
@@ -240,7 +240,7 @@ public class TaktQualityCostReportService : TaktServiceBase, ITaktQualityCostRep
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var query = _db.Queryable<TaktQualityIncident>()
+        var query = _db.Queryable<TaktQualityIncidentHeader>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0
                 && x.PlantCode == plant
                 && x.IncidentDate >= start && x.IncidentDate < endExclusive);
@@ -319,7 +319,7 @@ public class TaktQualityCostReportService : TaktServiceBase, ITaktQualityCostRep
     /// </summary>
     private async Task<List<string>> DistinctAssuranceAsync(string tenant, string company, string plant, string field)
     {
-        var query = _db.Queryable<TaktQualityAssurance>()
+        var query = _db.Queryable<TaktQualityAssuranceHeader>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0);
         if (plant.Length > 0)
         {
@@ -344,7 +344,7 @@ public class TaktQualityCostReportService : TaktServiceBase, ITaktQualityCostRep
     /// </summary>
     private async Task<List<string>> DistinctIssueAsync(string tenant, string company, string plant, string field)
     {
-        var query = _db.Queryable<TaktQualityIssue>()
+        var query = _db.Queryable<TaktQualityIssueHeader>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0);
         if (plant.Length > 0)
         {
@@ -366,7 +366,7 @@ public class TaktQualityCostReportService : TaktServiceBase, ITaktQualityCostRep
     /// </summary>
     private async Task<List<string>> DistinctIncidentAsync(string tenant, string company, string plant, string field)
     {
-        var query = _db.Queryable<TaktQualityIncident>()
+        var query = _db.Queryable<TaktQualityIncidentHeader>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0);
         if (plant.Length > 0)
         {

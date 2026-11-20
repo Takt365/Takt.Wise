@@ -20,11 +20,11 @@
 
     <!-- 工具栏 -->
     <TaktToolsBar
-      create-permission="logistics:service:customer:request:create"
-      update-permission="logistics:service:customer:request:update"
-      delete-permission="logistics:service:customer:request:delete"
-      import-permission="logistics:service:customer:request:import"
-      export-permission="logistics:service:customer:request:export"
+      create-permission="logistics:customer:service:request:create"
+      update-permission="logistics:customer:service:request:update"
+      delete-permission="logistics:customer:service:request:delete"
+      import-permission="logistics:customer:service:request:import"
+      export-permission="logistics:customer:service:request:export"
       :show-create="true"
       :show-update="true"
       :show-delete="true"
@@ -57,7 +57,7 @@
       entity-scope="company"
       :columns="columns"
       :visible-column-keys="visibleColumnKeys"
-      :id-column-key="'customerServiceRequestId'"
+      :id-column-key="'customerServiceContractRequestId'"
       table-mode="single"
       :data-source="dataSource"
       :loading="loading"
@@ -102,7 +102,7 @@
       @cancel="handleFormCancel"
     >
       <CustomerServiceRequestForm
-        :key="formData?.customerServiceRequestId ?? 'create'"
+        :key="formData?.customerServiceContractRequestId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -140,13 +140,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('clientId')">
-      <a-form-item :label="pi.queryLabel('clientId')">
-        <a-input
-          v-model:value="advancedQueryForm.clientId"
-          :placeholder="pi.queryPh('clientId', 'required')"
-          show-count
-          :maxlength="20"
+      <div v-show="isFieldVisible('customerServiceContractHeaderId')">
+      <a-form-item :label="pi.queryLabel('customerServiceContractHeaderId')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.customerServiceContractHeaderId"
+          api-url="TaktCustomerServiceContractHeaders/options"
+          :placeholder="pi.queryPh('customerServiceContractHeaderId', 'required')"
           allow-clear
         />
       </a-form-item>
@@ -173,11 +172,11 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('serviceContractId')">
-      <a-form-item :label="pi.queryLabel('serviceContractId')">
+      <div v-show="isFieldVisible('customerServiceContractHeaderId')">
+      <a-form-item :label="pi.queryLabel('customerServiceContractHeaderId')">
         <a-input
-          v-model:value="advancedQueryForm.serviceContractId"
-          :placeholder="pi.queryPh('serviceContractId', 'required')"
+          v-model:value="advancedQueryForm.customerServiceContractHeaderId"
+          :placeholder="pi.queryPh('customerServiceContractHeaderId', 'required')"
           show-count
           :maxlength="20"
           allow-clear
@@ -237,19 +236,23 @@
       </div>
       <div v-show="isFieldVisible('requestType')">
       <a-form-item :label="pi.queryLabel('requestType')">
-        <a-input-number
+        <TaktSelect
           v-model:value="advancedQueryForm.requestType"
-          :placeholder="pi.queryPh('requestType', 'required')"
-          style="width: 100%"
+          dict-type="logistics_request_type"
+          dict-group="CS"
+          :placeholder="pi.queryPh('requestType', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('sourceChannel')">
       <a-form-item :label="pi.queryLabel('sourceChannel')">
-        <a-input-number
+        <TaktSelect
           v-model:value="advancedQueryForm.sourceChannel"
-          :placeholder="pi.queryPh('sourceChannel', 'required')"
-          style="width: 100%"
+          dict-type="logistics_source_channel"
+          dict-group="CS"
+          :placeholder="pi.queryPh('sourceChannel', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -265,10 +268,12 @@
       </div>
       <div v-show="isFieldVisible('requestStatus')">
       <a-form-item :label="pi.queryLabel('requestStatus')">
-        <a-input-number
+        <TaktSelect
           v-model:value="advancedQueryForm.requestStatus"
-          :placeholder="pi.queryPh('requestStatus', 'required')"
-          style="width: 100%"
+          dict-type="logistics_request_status"
+          dict-group="CS"
+          :placeholder="pi.queryPh('requestStatus', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -492,7 +497,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'customerServiceRequestId'"
+      :id-column-key="'customerServiceContractRequestId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -514,9 +519,9 @@ import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import CustomerServiceRequestForm from './components/RequestForm.vue'
-import { getCustomerServiceRequestList, getCustomerServiceRequestById, createCustomerServiceRequest, updateCustomerServiceRequest, deleteCustomerServiceRequestById, deleteCustomerServiceRequestBatch, getCustomerServiceRequestTemplate, importCustomerServiceRequest, exportCustomerServiceRequest, updateCustomerServiceRequestStatus } from '@/api/logistics/customer-service/request.api'
-import type { CustomerServiceRequest, CustomerServiceRequestQuery } from '@/types/logistics/customer-service/request.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { getCustomerServiceRequestList, getCustomerServiceRequestById, createCustomerServiceContractRequest, updateCustomerServiceContractRequest, deleteCustomerServiceRequestById, deleteCustomerServiceRequestBatch, getCustomerServiceRequestTemplate, importCustomerServiceContractRequest, exportCustomerServiceContractRequest, updateCustomerServiceRequestStatus } from '@/api/logistics/customer-service/request.api'
+import type { CustomerServiceContractRequest, CustomerServiceRequestQuery } from '@/types/logistics/customer-service/request.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -533,11 +538,11 @@ import {
 /** 实体字段 i18n（标签/占位符统一入口） */
 const pi = useCustomerServiceRequestI18n()
 /** 表格行类型（TaktSingleTable slot record 与 dataSource 行兼容） */
-type CustomerServiceRequestRowRecord = CustomerServiceRequest | Record<string, unknown>
+type CustomerServiceRequestRowRecord = CustomerServiceContractRequest | Record<string, unknown>
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktCustomerServiceRequest')
+const excelNames = taktExcelEntityNames('TaktCustomerServiceContractRequest')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -548,7 +553,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<CustomerServiceRequest[]>([])
+const dataSource = ref<CustomerServiceContractRequest[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -567,7 +572,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<CustomerServiceRequest> | null>(null)
+const formData = ref<Partial<CustomerServiceContractRequest> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -638,14 +643,14 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'customerServiceRequestId'
+const entityIdName = 'customerServiceContractRequestId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
@@ -689,7 +694,7 @@ function buildListQuery(overrides?: Partial<CustomerServiceRequestQuery>): Custo
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -717,7 +722,7 @@ function buildCustomerServiceRequestListColumn(
 
 /** 表格列定义（i18n 随 locale 变化） */
 const columns = computed<TableColumnsType>(() => [
-  buildCustomerServiceRequestListColumn('customerServiceRequestId', t('common.page.entity.id'), { width: 80, fixed: 'left' }),
+  buildCustomerServiceRequestListColumn('customerServiceContractRequestId', t('common.page.entity.id'), { width: 80, fixed: 'left' }),
   ...CUSTOMERSERVICEREQUEST_LIST_FIELDS.map((key) => buildCustomerServiceRequestListColumn(key, pi.label(key))),
   CreateActionColumn({
     actions: [
@@ -726,7 +731,7 @@ const columns = computed<TableColumnsType>(() => [
         label: t('common.page.button.edit'),
         shape: 'plain',
         icon: RiEditLine,
-        permission: 'logistics:service:customer:request:update',
+        permission: 'logistics:customer:service:request:update',
         onClick: (record: CustomerServiceRequestRowRecord) => handleEdit(record)
       },
       {
@@ -734,7 +739,7 @@ const columns = computed<TableColumnsType>(() => [
         label: t('common.page.button.delete'),
         shape: 'plain',
         icon: RiDeleteBinLine,
-        permission: 'logistics:service:customer:request:delete',
+        permission: 'logistics:customer:service:request:delete',
         onClick: (record: CustomerServiceRequestRowRecord) => handleDeleteOne(record)
       }
     ]
@@ -812,7 +817,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[CustomerServiceRequest] 加载数据失败', { error })
+    logger.error('[CustomerServiceContractRequest] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -855,7 +860,7 @@ async function handleEdit(record: CustomerServiceRequestRowRecord) {
   formLoading.value = true
   try {
     const detail = await getCustomerServiceRequestById(id)
-    formData.value = detail ?? ({ ...record } as Partial<CustomerServiceRequest>)
+    formData.value = detail ?? ({ ...record } as Partial<CustomerServiceContractRequest>)
     formVisible.value = true
   } catch (error: unknown) {
     message.error(t('common.feedback.load.data.failed'))
@@ -886,10 +891,10 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateCustomerServiceRequest(id, payload as any)
+      await updateCustomerServiceContractRequest(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createCustomerServiceRequest(payload as any)
+      await createCustomerServiceContractRequest(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -920,7 +925,7 @@ async function handleDownloadTemplate(sheetName?: string, fileName?: string): Pr
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importCustomerServiceRequest(file, sheetName)
+  const raw = await importCustomerServiceContractRequest(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -943,7 +948,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportCustomerServiceRequest(
+    const exportMeta = await exportCustomerServiceContractRequest(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -968,7 +973,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[CustomerServiceRequest] 导出失败', { error })
+    logger.error('[CustomerServiceContractRequest] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false

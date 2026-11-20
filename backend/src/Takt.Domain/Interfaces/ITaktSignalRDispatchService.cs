@@ -148,7 +148,7 @@ public interface ITaktSignalRDispatchService
     /// </summary>
     /// <param name="push">推送模型</param>
     /// <returns>任务</returns>
-    Task PushBomMaterialCostItemRecalculateCompletedToUserAsync(TaktSignalRBomMaterialCostItemRecalculatePush push);
+    Task PushBomMaterialCostLineRecalculateCompletedToUserAsync(TaktSignalRBomMaterialCostLineRecalculatePush push);
 
     /// <summary>
     /// 向触发用户推送设变技术课主表后台保存完成事件

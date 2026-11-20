@@ -18,7 +18,7 @@ import {
   isAnalysisPeriodMonthDisabled,
   isAnalysisPeriodRangeExceedingMax,
   toCostingMonthKey,
-} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 
 /**
  * 分析页期间 RangePicker 上限（表头禁用超限月 + 查询前校验）

@@ -34,14 +34,14 @@ export interface IpqcDefectHandling extends CompanyDtoBase {
   ipqcDefectHandlingCode: string;
 
   /**
-   * IPQC检验单明细 ID（关联 TaktIpqcOrderItem.Id，选项 TaktIpqcOrderItems/options）
+   * IPQC检验单明细 ID（关联 TaktIpqcOrderLine.Id，选项 TaktIpqcOrderLines/options）
    */
-  ipqcOrderItemId: string;
+  ipqcOrderLineId: string;
 
   /**
    * IPQC检验单明细 名称（填充字段）
    */
-  ipqcOrderItemName?: string;
+  ipqcOrderLineName?: string;
 
   /**
    * IPQC检验单编码（冗余字段，便于查询）
@@ -169,9 +169,9 @@ export interface IpqcDefectHandling extends CompanyDtoBase {
   isObsolete: number;
 
   /**
-   * IPQC检验单明细（主表） （主表：TaktIpqcOrderItem）
+   * IPQC检验单明细（主表） （主表：TaktIpqcOrderLine）
    */
-  orderItem?: IpqcOrderItem;
+  orderItem?: IpqcOrderLine;
 
 }
 
@@ -204,9 +204,9 @@ export interface IpqcDefectHandlingQuery extends TaktPagedQuery {
   ipqcDefectHandlingCode?: string;
 
   /**
-   * IPQC检验单明细 ID（关联 TaktIpqcOrderItem.Id，选项 TaktIpqcOrderItems/options）
+   * IPQC检验单明细 ID（关联 TaktIpqcOrderLine.Id，选项 TaktIpqcOrderLines/options）
    */
-  ipqcOrderItemId?: string;
+  ipqcOrderLineId?: string;
 
   /**
    * IPQC检验单编码（冗余字段，便于查询）
@@ -391,7 +391,7 @@ export interface IpqcDefectHandlingCreate {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
@@ -401,9 +401,9 @@ export interface IpqcDefectHandlingCreate {
   ipqcDefectHandlingCode: string;
 
   /**
-   * IPQC检验单明细 ID（关联 TaktIpqcOrderItem.Id，选项 TaktIpqcOrderItems/options）
+   * IPQC检验单明细 ID（关联 TaktIpqcOrderLine.Id，选项 TaktIpqcOrderLines/options）
    */
-  ipqcOrderItemId: string;
+  ipqcOrderLineId: string;
 
   /**
    * IPQC检验单编码（冗余字段，便于查询）
@@ -623,9 +623,9 @@ export interface IpqcDefectHandlingTemplate {
   ipqcDefectHandlingCode?: string;
 
   /**
-   * IPQC检验单明细 ID（关联 TaktIpqcOrderItem.Id，选项 TaktIpqcOrderItems/options）
+   * IPQC检验单明细 ID（关联 TaktIpqcOrderLine.Id，选项 TaktIpqcOrderLines/options）
    */
-  ipqcOrderItemId?: string;
+  ipqcOrderLineId?: string;
 
   /**
    * IPQC检验单编码（冗余字段，便于查询）
@@ -790,7 +790,7 @@ export interface IpqcDefectHandlingImport {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -800,9 +800,9 @@ export interface IpqcDefectHandlingImport {
   ipqcDefectHandlingCode?: string;
 
   /**
-   * IPQC检验单明细 ID（关联 TaktIpqcOrderItem.Id，选项 TaktIpqcOrderItems/options）
+   * IPQC检验单明细 ID（关联 TaktIpqcOrderLine.Id，选项 TaktIpqcOrderLines/options）
    */
-  ipqcOrderItemId?: string;
+  ipqcOrderLineId?: string;
 
   /**
    * IPQC检验单编码（冗余字段，便于查询）
@@ -964,9 +964,9 @@ export interface IpqcDefectHandlingExport {
   ipqcDefectHandlingCode: string;
 
   /**
-   * IPQC检验单明细 ID（关联 TaktIpqcOrderItem.Id，选项 TaktIpqcOrderItems/options）
+   * IPQC检验单明细 ID（关联 TaktIpqcOrderLine.Id，选项 TaktIpqcOrderLines/options）
    */
-  ipqcOrderItemId: string;
+  ipqcOrderLineId: string;
 
   /**
    * IPQC检验单编码（冗余字段，便于查询）

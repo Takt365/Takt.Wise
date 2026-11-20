@@ -23,8 +23,8 @@ export interface MeetingMinutes extends CompanyDtoBase {
   /** MeetingMinutesID */
   meetingMinutesId: string;
   /** 会议 ID（选项 TaktMeetings/options） */
-  meetingId: string;
-  /** 会议标题（冗余字段，与主表 TaktMeeting.MeetingTitle 一致） */
+  meetingHeaderId: string;
+  /** 会议标题（冗余字段，与主表 TaktMeetingHeader.MeetingTitle 一致） */
   meetingTitle: string;
   /** 行号（纪要分项序号，固定步长=10；纪要通常为 10） */
   lineNumber: number;
@@ -43,7 +43,7 @@ export interface MeetingMinutes extends CompanyDtoBase {
   /** 是否作废（字典 sys_yes_no；0=否 1=是） */
   isObsolete: number;
   /** 会议（主表） */
-  meeting?: Meeting;
+  meeting?: MeetingHeader;
 }
 
 /**
@@ -54,7 +54,7 @@ export interface MeetingMinutesQuery extends TaktPagedQuery {
   tenantCode?: string;
   companyCode?: string;
   plantCode?: string;
-  meetingId?: string;
+  meetingHeaderId?: string;
   meetingTitle?: string;
   lineNumber?: number;
   meetingMinutes?: string;
@@ -79,7 +79,7 @@ export interface MeetingMinutesCreate {
   companyCode: string;
   plantCode: string;
   cultureCode: string;
-  meetingId: string;
+  meetingHeaderId: string;
   lineNumber: number;
   meetingMinutes?: string;
   meetingSummary?: string;
@@ -117,7 +117,7 @@ export interface MeetingMinutesTemplate {
   tenantCode?: string;
   companyCode?: string;
   plantCode?: string;
-  meetingId?: string;
+  meetingHeaderId?: string;
   lineNumber?: number;
   meetingMinutes?: string;
   meetingSummary?: string;
@@ -139,7 +139,7 @@ export interface MeetingMinutesImport {
   companyCode?: string;
   plantCode?: string;
   cultureCode?: string;
-  meetingId?: string;
+  meetingHeaderId?: string;
   lineNumber?: number;
   meetingMinutes?: string;
   meetingSummary?: string;
@@ -159,7 +159,7 @@ export interface MeetingMinutesImport {
 export interface MeetingMinutesExport {
   meetingMinutesId: string;
   companyCode: string;
-  meetingId: string;
+  meetingHeaderId: string;
   lineNumber: number;
   meetingMinutes?: string;
   meetingSummary?: string;

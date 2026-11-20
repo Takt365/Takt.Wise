@@ -21,7 +21,7 @@ export const TAXCONDITION_SELF_I18N_KEY = buildEntitySelfI18nKey(TAXCONDITION_EN
 /** 列表业务列（不含主键） */
 export const TAXCONDITION_LIST_FIELDS = [
   'applicationCode',
-  'conditionTypeCode',
+  'conditionType',
   'countryCode',
   'taxCode',
   'conditionRecordCode',
@@ -35,7 +35,7 @@ export const TAXCONDITION_PLACEHOLDER = {
   cultureCode: 'optional',
   plantCode: 'optional',
   applicationCode: 'select',
-  conditionTypeCode: 'select',
+  conditionType: 'select',
   countryCode: 'select',
   taxCode: 'select',
   conditionRecordCode: 'required',
@@ -51,7 +51,7 @@ export type TaxConditionField = keyof typeof TAXCONDITION_PLACEHOLDER
 export const TAXCONDITION_QUERY_STRING_FIELDS = [
   'cultureCode',
   'applicationCode',
-  'conditionTypeCode',
+  'conditionType',
   'countryCode',
   'taxCode',
   'conditionRecordCode',

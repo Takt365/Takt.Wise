@@ -17,16 +17,16 @@ import type {
 
 /**
  * 服务合同实体
- * 对应前端 TaktCustomerServiceContractDto
+ * 对应前端 TaktCustomerServiceContractHeaderDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 CustomerServiceContract
- * @description 对应后端 TaktCustomerServiceContractDto
+ * 对应前端 CustomerServiceContractHeader
+ * @description 对应后端 TaktCustomerServiceContractHeaderDto
  */
-export interface CustomerServiceContract extends CompanyDtoBase {
+export interface CustomerServiceContractHeader extends CompanyDtoBase {
   /**
    * CustomerServiceContractID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  customerServiceContractId: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 工厂代码
@@ -44,22 +44,12 @@ export interface CustomerServiceContract extends CompanyDtoBase {
   contractName: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId: string;
-
-  /**
-   * 客户端名称（填充字段）
-   */
-  clientName?: string;
-
-  /**
-   * 客户端编码（冗余字段，便于查询）
+   * 客户端编码（选项 TaktClients/options；DictValue=ClientCode）
    */
   clientCode: string;
 
   /**
-   * 客户端名称（冗余字段，便于查询）
+   * 客户端名称1（冗余：按 ClientCode 取 TaktClient.ClientName1 联动）
    */
   clientName1: string;
 
@@ -99,9 +89,9 @@ export interface CustomerServiceContract extends CompanyDtoBase {
   currencyCode: string;
 
   /**
-   * 付款条件（0=预付，1=后付，2=月结30天，3=月结60天，4=其他）
+   * 付款条件（字典 accounting_payment_terms；DictGroup=CS；PREPAY/POSTPAY/NET30/NET60/NET90/NET120/NET180/OTHER）
    */
-  paymentTerms: number;
+  paymentTerms: string;
 
   /**
    * 服务范围描述
@@ -132,12 +122,12 @@ export interface CustomerServiceContract extends CompanyDtoBase {
 
 
 /**
- * CustomerServiceContract 分页查询 DTO
+ * CustomerServiceContractHeader 分页查询 DTO
  * 继承 TaktPagedQuery
- * 对应前端 CustomerServiceContractQuery
- * @description 对应后端 TaktCustomerServiceContractQueryDto
+ * 对应前端 CustomerServiceContractHeaderQuery
+ * @description 对应后端 TaktCustomerServiceContractHeaderQueryDto
  */
-export interface CustomerServiceContractQuery extends TaktPagedQuery {
+export interface CustomerServiceContractHeaderQuery extends TaktPagedQuery {
   /**
    * 租户编码
    */
@@ -149,7 +139,7 @@ export interface CustomerServiceContractQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -169,17 +159,12 @@ export interface CustomerServiceContractQuery extends TaktPagedQuery {
   contractName?: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId?: string;
-
-  /**
-   * 客户端编码（冗余字段，便于查询）
+   * 客户端编码（选项 TaktClients/options；DictValue=ClientCode）
    */
   clientCode?: string;
 
   /**
-   * 客户端名称（冗余字段，便于查询）
+   * 客户端名称1（冗余：按 ClientCode 取 TaktClient.ClientName1 联动）
    */
   clientName1?: string;
 
@@ -234,9 +219,9 @@ export interface CustomerServiceContractQuery extends TaktPagedQuery {
   currencyCode?: string;
 
   /**
-   * 付款条件（0=预付，1=后付，2=月结30天，3=月结60天，4=其他）
+   * 付款条件（字典 accounting_payment_terms；DictGroup=CS；PREPAY/POSTPAY/NET30/NET60/NET90/NET120/NET180/OTHER）
    */
-  paymentTerms?: number;
+  paymentTerms?: string;
 
   /**
    * 服务范围描述
@@ -287,11 +272,11 @@ export interface CustomerServiceContractQuery extends TaktPagedQuery {
 
 
 /**
- * 创建CustomerServiceContract DTO
- * 对应前端 CustomerServiceContractCreate
- * @description 对应后端 TaktCustomerServiceContractCreateDto
+ * 创建CustomerServiceContractHeader DTO
+ * 对应前端 CustomerServiceContractHeaderCreate
+ * @description 对应后端 TaktCustomerServiceContractHeaderCreateDto
  */
-export interface CustomerServiceContractCreate {
+export interface CustomerServiceContractHeaderCreate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -303,7 +288,7 @@ export interface CustomerServiceContractCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -323,17 +308,12 @@ export interface CustomerServiceContractCreate {
   contractName: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId: string;
-
-  /**
-   * 客户端编码（冗余字段，便于查询）
+   * 客户端编码（选项 TaktClients/options；DictValue=ClientCode）
    */
   clientCode: string;
 
   /**
-   * 客户端名称（冗余字段，便于查询）
+   * 客户端名称1（冗余：按 ClientCode 取 TaktClient.ClientName1 联动）
    */
   clientName1: string;
 
@@ -373,9 +353,9 @@ export interface CustomerServiceContractCreate {
   currencyCode: string;
 
   /**
-   * 付款条件（0=预付，1=后付，2=月结30天，3=月结60天，4=其他）
+   * 付款条件（字典 accounting_payment_terms；DictGroup=CS；PREPAY/POSTPAY/NET30/NET60/NET90/NET120/NET180/OTHER）
    */
-  paymentTerms: number;
+  paymentTerms: string;
 
   /**
    * 服务范围描述
@@ -411,22 +391,22 @@ export interface CustomerServiceContractCreate {
 
 
 /**
- * 更新CustomerServiceContract DTO
- * 继承 TaktCustomerServiceContractCreateDto，添加 CustomerServiceContractId 字段
- * 对应前端 CustomerServiceContractUpdate
- * @description 对应后端 TaktCustomerServiceContractUpdateDto
+ * 更新CustomerServiceContractHeader DTO
+ * 继承 TaktCustomerServiceContractHeaderCreateDto，添加 CustomerServiceContractHeaderId 字段
+ * 对应前端 CustomerServiceContractHeaderUpdate
+ * @description 对应后端 TaktCustomerServiceContractHeaderUpdateDto
  */
-export interface CustomerServiceContractUpdate extends CustomerServiceContractCreate {
+export interface CustomerServiceContractHeaderUpdate extends CustomerServiceContractHeaderCreate {
   /**
    * CustomerServiceContractID（标识要更新的实体）
    */
-  customerServiceContractId: string;
+  customerServiceContractHeaderId: string;
 
 }
 
 
 /**
- * CustomerServiceContract 状态更新 DTO
+ * CustomerServiceContractHeader 状态更新 DTO
  * 对应前端 CustomerServiceContractStatus
  * @description 对应后端 TaktCustomerServiceContractStatusDto
  */
@@ -434,7 +414,7 @@ export interface CustomerServiceContractStatus {
   /**
    * CustomerServiceContractID
    */
-  customerServiceContractId: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 合同状态（0=草稿，1=生效，2=暂停，3=到期，4=终止）
@@ -445,7 +425,7 @@ export interface CustomerServiceContractStatus {
 
 
 /**
- * CustomerServiceContract 排序更新 DTO
+ * CustomerServiceContractHeader 排序更新 DTO
  * 对应前端 CustomerServiceContractSort
  * @description 对应后端 TaktCustomerServiceContractSortDto
  */
@@ -453,7 +433,7 @@ export interface CustomerServiceContractSort {
   /**
    * CustomerServiceContractID
    */
-  customerServiceContractId: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 排序号（越小越靠前）
@@ -464,9 +444,9 @@ export interface CustomerServiceContractSort {
 
 
 /**
- * CustomerServiceContract 导入模板行 DTO
+ * CustomerServiceContractHeader 导入模板行 DTO
  * 对应前端 CustomerServiceContractTemplate
- * @description 对应后端 TaktCustomerServiceContractTemplateDto
+ * @description 对应后端 TaktCustomerServiceContractHeaderTemplateDto
  */
 export interface CustomerServiceContractTemplate {
   /**
@@ -480,7 +460,7 @@ export interface CustomerServiceContractTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -500,17 +480,12 @@ export interface CustomerServiceContractTemplate {
   contractName?: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId?: string;
-
-  /**
-   * 客户端编码（冗余字段，便于查询）
+   * 客户端编码（选项 TaktClients/options；DictValue=ClientCode）
    */
   clientCode?: string;
 
   /**
-   * 客户端名称（冗余字段，便于查询）
+   * 客户端名称1（冗余：按 ClientCode 取 TaktClient.ClientName1 联动）
    */
   clientName1?: string;
 
@@ -550,9 +525,9 @@ export interface CustomerServiceContractTemplate {
   currencyCode?: string;
 
   /**
-   * 付款条件（0=预付，1=后付，2=月结30天，3=月结60天，4=其他）
+   * 付款条件（字典 accounting_payment_terms；DictGroup=CS；PREPAY/POSTPAY/NET30/NET60/NET90/NET120/NET180/OTHER）
    */
-  paymentTerms?: number;
+  paymentTerms?: string;
 
   /**
    * 服务范围描述
@@ -588,9 +563,9 @@ export interface CustomerServiceContractTemplate {
 
 
 /**
- * CustomerServiceContract 导入 DTO（独立实现，不继承 TemplateDto）
+ * CustomerServiceContractHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 CustomerServiceContractImport
- * @description 对应后端 TaktCustomerServiceContractImportDto
+ * @description 对应后端 TaktCustomerServiceContractHeaderImportDto
  */
 export interface CustomerServiceContractImport {
   /**
@@ -604,7 +579,7 @@ export interface CustomerServiceContractImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -624,17 +599,12 @@ export interface CustomerServiceContractImport {
   contractName?: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId?: string;
-
-  /**
-   * 客户端编码（冗余字段，便于查询）
+   * 客户端编码（选项 TaktClients/options；DictValue=ClientCode）
    */
   clientCode?: string;
 
   /**
-   * 客户端名称（冗余字段，便于查询）
+   * 客户端名称1（冗余：按 ClientCode 取 TaktClient.ClientName1 联动）
    */
   clientName1?: string;
 
@@ -674,9 +644,9 @@ export interface CustomerServiceContractImport {
   currencyCode?: string;
 
   /**
-   * 付款条件（0=预付，1=后付，2=月结30天，3=月结60天，4=其他）
+   * 付款条件（字典 accounting_payment_terms；DictGroup=CS；PREPAY/POSTPAY/NET30/NET60/NET90/NET120/NET180/OTHER）
    */
-  paymentTerms?: number;
+  paymentTerms?: string;
 
   /**
    * 服务范围描述
@@ -712,15 +682,15 @@ export interface CustomerServiceContractImport {
 
 
 /**
- * CustomerServiceContract 导出 DTO（独立实现，不继承响应 Dto）
+ * CustomerServiceContractHeader 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 CustomerServiceContractExport
- * @description 对应后端 TaktCustomerServiceContractExportDto
+ * @description 对应后端 TaktCustomerServiceContractHeaderExportDto
  */
 export interface CustomerServiceContractExport {
   /**
    * CustomerServiceContractID
    */
-  customerServiceContractId: string;
+  customerServiceContractHeaderId: string;
 
   /**
    * 公司代码
@@ -743,17 +713,12 @@ export interface CustomerServiceContractExport {
   contractName: string;
 
   /**
-   * 客户端ID（关联 TaktClient，序列化为string以避免Javascript精度问题）
-   */
-  clientId: string;
-
-  /**
-   * 客户端编码（冗余字段，便于查询）
+   * 客户端编码（选项 TaktClients/options；DictValue=ClientCode）
    */
   clientCode: string;
 
   /**
-   * 客户端名称（冗余字段，便于查询）
+   * 客户端名称1（冗余：按 ClientCode 取 TaktClient.ClientName1 联动）
    */
   clientName1: string;
 
@@ -793,9 +758,9 @@ export interface CustomerServiceContractExport {
   currencyCode: string;
 
   /**
-   * 付款条件（0=预付，1=后付，2=月结30天，3=月结60天，4=其他）
+   * 付款条件（字典 accounting_payment_terms；DictGroup=CS；PREPAY/POSTPAY/NET30/NET60/NET90/NET120/NET180/OTHER）
    */
-  paymentTerms: number;
+  paymentTerms: string;
 
   /**
    * 服务范围描述

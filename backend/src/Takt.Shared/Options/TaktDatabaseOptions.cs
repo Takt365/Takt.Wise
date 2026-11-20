@@ -210,7 +210,7 @@ public class TaktDatabaseOptions
         if (CompanyCodes.Count != PlantCodes.Count || CompanyCodes.Count != CultureCodes.Count)
         {
             throw new InvalidOperationException(
-                $"{SectionName}:CompanyCodes、PlantCodes、CultureCodes 数量须一致且同序一一对应（Company[i]↔Plant[i]↔Culture[i]）");
+                $"{SectionName}:CompanyCodes、PlantCodes、CultureCodes 数量须一致且同序一一对应（Company[i]↔Plant[i]↔CultureHeader[i]）");
         }
         if (string.IsNullOrWhiteSpace(ConnectionStringTemplate))
         {

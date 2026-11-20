@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/procurement/vendor -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt经销商实体 <para>业务唯一键：TenantCode+CompanyCode+PurchasingOrganization+VendorCode管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：经销商实体 <para>业务唯一键：TenantCode+CompanyCode+PurchasingOrganization+VendorCode管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -118,7 +118,7 @@
         <template v-else-if="column.key === 'paymentTerms'">
           <TaktDictTag
             :value="getVendorDictValue(record, 'paymentTerms')"
-            dict-type="accounting_financial_payment_terms_param"
+            dict-type="accounting_payment_terms"
           />
         </template>
         <template v-else-if="column.key === 'doubleInvoiceCheck'">
@@ -130,7 +130,7 @@
         <template v-else-if="column.key === 'paymentMethod'">
           <TaktDictTag
             :value="getVendorDictValue(record, 'paymentMethod')"
-            dict-type="accounting_financial_payment_method"
+            dict-type="accounting_payment_method"
           />
         </template>
         <template v-else-if="column.key === 'paymentBlock'">
@@ -196,13 +196,13 @@
         <template v-else-if="column.key === 'creditLevel'">
           <TaktDictTag
             :value="getVendorDictValue(record, 'creditLevel')"
-            dict-type="logistics_sales_credit_rating"
+            dict-type="logistics_credit_rating"
           />
         </template>
         <template v-else-if="column.key === 'vendorLevel'">
           <TaktDictTag
             :value="getVendorDictValue(record, 'vendorLevel')"
-            dict-type="logistics_sales_customer_level"
+            dict-type="logistics_customer_level"
           />
         </template>
       </template>
@@ -615,8 +615,8 @@
       <a-form-item :label="pi.queryLabel('paymentTerms')">
         <TaktSelect
           v-model:value="advancedQueryForm.paymentTerms"
-          dict-type="accounting_financial_payment_terms_param"
-          :placeholder="pi.queryPh('paymentTerms', 'select')"
+          dict-type="accounting_payment_terms"
+                  :placeholder="pi.queryPh('paymentTerms', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -635,8 +635,8 @@
       <a-form-item :label="pi.queryLabel('paymentMethod')">
         <TaktSelect
           v-model:value="advancedQueryForm.paymentMethod"
-          dict-type="accounting_financial_payment_method"
-          :placeholder="pi.queryPh('paymentMethod', 'select')"
+          dict-type="accounting_payment_method"
+                  :placeholder="pi.queryPh('paymentMethod', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -894,7 +894,7 @@
       <a-form-item :label="pi.queryLabel('creditLevel')">
         <TaktSelect
           v-model:value="advancedQueryForm.creditLevel"
-          dict-type="logistics_sales_credit_rating"
+          dict-type="logistics_credit_rating"
           :placeholder="pi.queryPh('creditLevel', 'select')"
           allow-clear
         />
@@ -904,7 +904,7 @@
       <a-form-item :label="pi.queryLabel('vendorLevel')">
         <TaktSelect
           v-model:value="advancedQueryForm.vendorLevel"
-          dict-type="logistics_sales_customer_level"
+          dict-type="logistics_customer_level"
           :placeholder="pi.queryPh('vendorLevel', 'select')"
           allow-clear
         />
@@ -1036,7 +1036,7 @@ import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth
 import VendorForm from './components/VendorForm.vue'
 import { getVendorList, getVendorById, createVendor, updateVendor, deleteVendorById, deleteVendorBatch, getVendorTemplate, importVendor, exportVendor, updateVendorStatus } from '@/api/logistics/procurement/vendor.api'
 import type { Vendor, VendorQuery } from '@/types/logistics/procurement/vendor.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -1171,7 +1171,7 @@ function createEmptyAdvancedQueryForm() {
     vendorTitle: undefined as number | undefined,
     vendorType: undefined as number | undefined,
     doubleInvoiceCheck: undefined as number | undefined,
-    paymentMethod: undefined as number | undefined,
+    paymentMethod: undefined as string | undefined,
     paymentBlock: undefined as number | undefined,
     clearingWithCustomer: undefined as number | undefined,
     pricingDateControl: undefined as number | undefined,
@@ -1205,7 +1205,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
@@ -1279,7 +1279,7 @@ function buildListQuery(overrides?: Partial<VendorQuery>): VendorQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 

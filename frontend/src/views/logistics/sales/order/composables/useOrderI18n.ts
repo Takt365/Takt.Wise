@@ -2,36 +2,38 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/sales/order/composables
 // 文件名称：useOrderI18n.ts
-// 功能描述：Takt销售订单实体字段清单 + useSalesOrderI18n（字段名映射一次，文案由 entity.salesorder.* 种子动态解析）
+// 功能描述：销售订单实体字段清单 + useSalesOrderHeaderI18n（字段名映射一次，文案由 entity.salesorderheader.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import type { SalesOrderQuery } from '@/types/logistics/sales/order.types'
+import type { SalesOrderHeaderQuery } from '@/types/logistics/sales/orderHeader.types'
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktSalesOrderI18nSeedData 一致的实体 slug */
-export const SALESORDER_ENTITY_SLUG = 'salesorder'
+/** 与 TaktSalesOrderHeaderI18nSeedData 一致的实体 slug */
+export const SALESORDERHEADER_ENTITY_SLUG = 'salesorderheader'
 
-/** entity.salesorder._self 静态属性（导入组件 entity-i18n-key 等） */
-export const SALESORDER_SELF_I18N_KEY = buildEntitySelfI18nKey(SALESORDER_ENTITY_SLUG)
+/** entity.salesorderheader._self 静态属性（导入组件 entity-i18n-key 等） */
+export const SALESORDERHEADER_SELF_I18N_KEY = buildEntitySelfI18nKey(SALESORDERHEADER_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
-export const SALESORDER_LIST_FIELDS = [
+export const SALESORDERHEADER_LIST_FIELDS = [
   'salesOrderCode',
+  'salesQuotationCode',
   'customerCode',
   'customerName1',
   'orderDate',
   'requiredDeliveryDate',
   'actualDeliveryDate',
+  'plannedDeliveryTime',
+  'minOrderQuantity',
   'salesGroup',
   'salesOrderType',
   'orderReason',
   'salesOrganization',
   'pricingProcedure',
-  'pricingConditionCode',
   'invoiceType',
   'purchaseOrderCode',
   'purchaseOrderDate',
@@ -55,23 +57,27 @@ export const SALESORDER_LIST_FIELDS = [
 ] as const
 
 /** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
-export const SALESORDER_PLACEHOLDER = {
+export const SALESORDERHEADER_PLACEHOLDER = {
   tenantCode: 'optional',
   companyCode: 'optional',
   cultureCode: 'optional',
   plantCode: 'optional',
-  salesOrderCode: 'required',
+  numberingRuleCode: 'select',
+  salesOrderCode: 'optional',
+  salesQuotationHeaderId: 'optional',
+  salesQuotationCode: 'optional',
   customerCode: 'select',
   customerName1: 'optional',
   orderDate: 'select',
   requiredDeliveryDate: 'optional',
   actualDeliveryDate: 'optional',
+  plannedDeliveryTime: 'optional',
+  minOrderQuantity: 'optional',
   salesGroup: 'optional',
   salesOrderType: 'optional',
   orderReason: 'optional',
   salesOrganization: 'optional',
   pricingProcedure: 'optional',
-  pricingConditionCode: 'optional',
   invoiceType: 'optional',
   purchaseOrderCode: 'optional',
   purchaseOrderDate: 'optional',
@@ -97,12 +103,13 @@ export const SALESORDER_PLACEHOLDER = {
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
 /** 表单 ph() 可接受的字段（与 PLACEHOLDER 键一致，避免与 LIST_FIELDS 导航列混用） */
-export type SalesOrderField = keyof typeof SALESORDER_PLACEHOLDER
+export type SalesOrderHeaderField = keyof typeof SALESORDERHEADER_PLACEHOLDER
 
 /** 高级查询可 trim 的字符串字段 */
-export const SALESORDER_QUERY_STRING_FIELDS = [
+export const SALESORDERHEADER_QUERY_STRING_FIELDS = [
   'cultureCode',
   'salesOrderCode',
+  'salesQuotationCode',
   'customerCode',
   'customerName1',
   'orderDateStart',
@@ -116,7 +123,6 @@ export const SALESORDER_QUERY_STRING_FIELDS = [
   'orderReason',
   'salesOrganization',
   'pricingProcedure',
-  'pricingConditionCode',
   'invoiceType',
   'purchaseOrderCode',
   'purchaseOrderDateStart',
@@ -128,16 +134,18 @@ export const SALESORDER_QUERY_STRING_FIELDS = [
   'createdAtEnd',
   'extField',
   'remark',
-] as const satisfies readonly (keyof SalesOrderQuery)[]
+] as const satisfies readonly (keyof SalesOrderHeaderQuery)[]
 
-export type SalesOrderQueryField =
-  | (typeof SALESORDER_QUERY_STRING_FIELDS)[number]
-  | 'totalQuantity' | 'totalAmount' | 'discountAmount' | 'exchangeRate' | 'taxRate' | 'taxAmount' | 'actualAmount' | 'shippedQuantity' | 'shippedAmount' | 'receivedAmount' | 'deliveryMethod' | 'paymentMethod' | 'orderStatus' | 'deliveryStatus'
+export type SalesOrderHeaderQueryField =
+  | (typeof SALESORDERHEADER_QUERY_STRING_FIELDS)[number]
+  | 'totalQuantity' | 'plannedDeliveryTime' | 'totalAmount' | 'discountAmount' | 'exchangeRate' | 'taxRate' | 'taxAmount' | 'actualAmount' | 'shippedQuantity' | 'shippedAmount' | 'receivedAmount' | 'deliveryMethod' | 'paymentMethod' | 'orderStatus' | 'deliveryStatus'
 
 /** 高级查询抽屉全部字段（含数值） */
-export const SALESORDER_QUERY_FIELDS: readonly SalesOrderQueryField[] = [
-  ...SALESORDER_QUERY_STRING_FIELDS,
+export const SALESORDERHEADER_QUERY_FIELDS: readonly SalesOrderHeaderQueryField[] = [
+  ...SALESORDERHEADER_QUERY_STRING_FIELDS,
   'totalQuantity',
+  'plannedDeliveryTime',
+  'minOrderQuantity',
   'totalAmount',
   'discountAmount',
   'exchangeRate',
@@ -154,16 +162,16 @@ export const SALESORDER_QUERY_FIELDS: readonly SalesOrderQueryField[] = [
 ]
 
 /**
- * Takt销售订单实体字段 i18n：index / order-form 统一入口
+ * Takt销售订单实体字段 i18n：index / SalesOrderHeaderForm 统一入口
  */
-export function useSalesOrderI18n() {
-  const ef = useEntityFieldI18n(SALESORDER_ENTITY_SLUG)
+export function useSalesOrderHeaderI18n() {
+  const ef = useEntityFieldI18n(SALESORDERHEADER_ENTITY_SLUG)
 
-  function ph(field: SalesOrderField): string {
-    return ef.placeholder(field, SALESORDER_PLACEHOLDER[field])
+  function ph(field: SalesOrderHeaderField): string {
+    return ef.placeholder(field, SALESORDERHEADER_PLACEHOLDER[field])
   }
 
-  function queryPh(field: SalesOrderQueryField, kind: EntityFieldPlaceholderKind): string {
+  function queryPh(field: SalesOrderHeaderQueryField, kind: EntityFieldPlaceholderKind): string {
     return ef.queryPlaceholder(field, kind)
   }
 

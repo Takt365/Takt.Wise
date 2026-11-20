@@ -50,7 +50,7 @@ export interface PerfAnalysisExport {
   /**
    * 员工 ID
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
    * 员工姓名

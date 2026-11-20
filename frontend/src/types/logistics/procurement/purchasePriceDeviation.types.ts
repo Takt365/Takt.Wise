@@ -38,7 +38,7 @@ export interface PurchasePriceDeviationQuery extends TaktPagedQuery {
  * @description 对应后端 TaktPurchasePricePeriodPriceDto
  */
 export interface PurchasePricePeriodPrice {
-  /** 定价记录号 */
+  /** 定价条件编码 */
   purchaseConditionCode: string;
   /** 条件类型 */
   priceType: string;

@@ -209,24 +209,24 @@ IF COL_LENGTH(N'dbo.takt_logistics_manufacturing_ec_mc', N'outbound_batch') < 80
   ALTER TABLE [dbo].[takt_logistics_manufacturing_ec_mc] ALTER COLUMN [outbound_batch] NVARCHAR(40) NULL;
 IF COL_LENGTH(N'dbo.takt_logistics_manufacturing_ec_mtl', N'outbound_batch') < 80
   ALTER TABLE [dbo].[takt_logistics_manufacturing_ec_mtl] ALTER COLUMN [outbound_batch] NVARCHAR(40) NULL;
-IF COL_LENGTH(N'dbo.takt_logistics_quality_iqc_order_item', N'batch_code') IS NOT NULL
-   AND COL_LENGTH(N'dbo.takt_logistics_quality_iqc_order_item', N'prod_batch') IS NULL
-  EXEC sp_rename N'dbo.takt_logistics_quality_iqc_order_item.batch_code', N'prod_batch', N'COLUMN';
-IF COL_LENGTH(N'dbo.takt_logistics_quality_ipqc_order_item', N'batch_code') IS NOT NULL
-   AND COL_LENGTH(N'dbo.takt_logistics_quality_ipqc_order_item', N'prod_batch') IS NULL
-  EXEC sp_rename N'dbo.takt_logistics_quality_ipqc_order_item.batch_code', N'prod_batch', N'COLUMN';
-IF COL_LENGTH(N'dbo.takt_logistics_quality_fqc_order_item', N'batch_code') IS NOT NULL
-   AND COL_LENGTH(N'dbo.takt_logistics_quality_fqc_order_item', N'prod_batch') IS NULL
-  EXEC sp_rename N'dbo.takt_logistics_quality_fqc_order_item.batch_code', N'prod_batch', N'COLUMN';
-IF COL_LENGTH(N'dbo.takt_logistics_quality_customer_complaint_item', N'batch_code') IS NOT NULL
-   AND COL_LENGTH(N'dbo.takt_logistics_quality_customer_complaint_item', N'prod_batch') IS NULL
-  EXEC sp_rename N'dbo.takt_logistics_quality_customer_complaint_item.batch_code', N'prod_batch', N'COLUMN';
-IF COL_LENGTH(N'dbo.takt_logistics_materials_material_document_item', N'batch_code') IS NOT NULL
-   AND COL_LENGTH(N'dbo.takt_logistics_materials_material_document_item', N'prod_batch') IS NULL
-  EXEC sp_rename N'dbo.takt_logistics_materials_material_document_item.batch_code', N'prod_batch', N'COLUMN';
-IF COL_LENGTH(N'dbo.takt_logistics_sales_invoice_item', N'batch_code') IS NOT NULL
-   AND COL_LENGTH(N'dbo.takt_logistics_sales_invoice_item', N'prod_batch') IS NULL
-  EXEC sp_rename N'dbo.takt_logistics_sales_invoice_item.batch_code', N'prod_batch', N'COLUMN';
+IF COL_LENGTH(N'dbo.takt_logistics_quality_iqc_order_line', N'batch_code') IS NOT NULL
+   AND COL_LENGTH(N'dbo.takt_logistics_quality_iqc_order_line', N'prod_batch') IS NULL
+  EXEC sp_rename N'dbo.takt_logistics_quality_iqc_order_line.batch_code', N'prod_batch', N'COLUMN';
+IF COL_LENGTH(N'dbo.takt_logistics_quality_ipqc_order_line', N'batch_code') IS NOT NULL
+   AND COL_LENGTH(N'dbo.takt_logistics_quality_ipqc_order_line', N'prod_batch') IS NULL
+  EXEC sp_rename N'dbo.takt_logistics_quality_ipqc_order_line.batch_code', N'prod_batch', N'COLUMN';
+IF COL_LENGTH(N'dbo.takt_logistics_quality_fqc_order_line', N'batch_code') IS NOT NULL
+   AND COL_LENGTH(N'dbo.takt_logistics_quality_fqc_order_line', N'prod_batch') IS NULL
+  EXEC sp_rename N'dbo.takt_logistics_quality_fqc_order_line.batch_code', N'prod_batch', N'COLUMN';
+IF COL_LENGTH(N'dbo.takt_logistics_quality_customer_complaint_line', N'batch_code') IS NOT NULL
+   AND COL_LENGTH(N'dbo.takt_logistics_quality_customer_complaint_line', N'prod_batch') IS NULL
+  EXEC sp_rename N'dbo.takt_logistics_quality_customer_complaint_line.batch_code', N'prod_batch', N'COLUMN';
+IF COL_LENGTH(N'dbo.takt_logistics_materials_material_document_line', N'batch_code') IS NOT NULL
+   AND COL_LENGTH(N'dbo.takt_logistics_materials_material_document_line', N'prod_batch') IS NULL
+  EXEC sp_rename N'dbo.takt_logistics_materials_material_document_line.batch_code', N'prod_batch', N'COLUMN';
+IF COL_LENGTH(N'dbo.takt_logistics_sales_billing_line', N'batch_code') IS NOT NULL
+   AND COL_LENGTH(N'dbo.takt_logistics_sales_billing_line', N'prod_batch') IS NULL
+  EXEC sp_rename N'dbo.takt_logistics_sales_billing_line.batch_code', N'prod_batch', N'COLUMN';
 DECLARE @legacy_batch_table SYSNAME;
 DECLARE legacy_batch_cursor CURSOR LOCAL FAST_FORWARD FOR
   SELECT table_name FROM (VALUES
@@ -238,12 +238,12 @@ DECLARE legacy_batch_cursor CURSOR LOCAL FAST_FORWARD FOR
     (N'takt_logistics_manufacturing_defect_assy_batch'),
     (N'takt_logistics_manufacturing_output_assy'),
     (N'takt_logistics_manufacturing_output_pcba'),
-    (N'takt_logistics_quality_iqc_order_item'),
-    (N'takt_logistics_quality_ipqc_order_item'),
-    (N'takt_logistics_quality_fqc_order_item'),
-    (N'takt_logistics_quality_customer_complaint_item'),
-    (N'takt_logistics_materials_material_document_item'),
-    (N'takt_logistics_sales_invoice_item')
+    (N'takt_logistics_quality_iqc_order_line'),
+    (N'takt_logistics_quality_ipqc_order_line'),
+    (N'takt_logistics_quality_fqc_order_line'),
+    (N'takt_logistics_quality_customer_complaint_line'),
+    (N'takt_logistics_materials_material_document_line'),
+    (N'takt_logistics_sales_billing_line')
   ) AS legacy_batch(table_name);
 OPEN legacy_batch_cursor;
 FETCH NEXT FROM legacy_batch_cursor INTO @legacy_batch_table;

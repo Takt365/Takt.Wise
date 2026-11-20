@@ -16,17 +16,17 @@ import type {
 } from '@/types/common.types';
 
 /**
- * BOM 物料成本汇总表（由明细按工厂+产品+核算日聚合写入；UI 机种组→产品行→Item，实体不拆分，无对明细导航） <para>业务唯一键（新增/更新匹配）：TenantCode+CompanyCode+PlantCode+ProductCode+CostingDate；ModelCode/CostingPeriod 为业务字段，不参与唯一匹配。</para> <para>软删除：本表 IsDeleted 可为 0/1；列表读隔离不显示已删；合计/重算/机种平均须 includeSoftDeleted 含已删主表。</para>
- * 对应前端 TaktBomMaterialCostDto
+ * BOM 物料成本汇总表（由明细按工厂+产品+核算日聚合写入；UI 机种组→产品行→Item，实体不拆分，无对明细导航） <para>业务唯一键（新增/更新匹配）：TenantCode+CompanyCode+PlantCode+ProductCode+CostingDate；ModelCode/PeriodCode 为业务字段，不参与唯一匹配。</para> <para>软删除：本表 IsDeleted 可为 0/1；列表读隔离不显示已删；合计/重算/机种平均须 includeSoftDeleted 含已删主表。</para>
+ * 对应前端 TaktBomMaterialCostHeaderDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 BomMaterialCost
- * @description 对应后端 TaktBomMaterialCostDto
+ * 对应前端 BomMaterialCostHeader
+ * @description 对应后端 TaktBomMaterialCostHeaderDto
  */
-export interface BomMaterialCost extends CompanyDtoBase {
+export interface BomMaterialCostHeader extends CompanyDtoBase {
   /**
-   * BomMaterialCostID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
+   * BomMaterialCostHeaderID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  bomMaterialCostId: string;
+  bomMaterialCostHeaderId: string;
 
   /**
    * 机种编码（选项 TaktModelDestinations/model-options；DictValue=ModelCode） <para>分析/成本推移查询栏「机种」下拉：须用 TaktBomCostOptions/model-options（本表 ModelCode 去重，可按 PlantCode/MaterialType 过滤），❌ 勿用 TaktModelDestinations/model-options。</para>
@@ -69,17 +69,22 @@ export interface BomMaterialCost extends CompanyDtoBase {
   latestPurchaseCost: number;
 
   /**
+   * 标准成本（5 位小数）
+   */
+  standardCost: number;
+
+  /**
    * 币种（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   currencyCode: string;
 
   /**
-   * 核算期间（yyyy-MM；由核算日期推导；展示/筛选用，不参与唯一匹配）
+   * 会计期间（YYYY-MM；Length=7；由核算日期推导；展示/筛选用，不参与唯一匹配）
    */
-  costingPeriod: string;
+  periodCode: string;
 
   /**
-   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostItem.CostingDate 一致；与 ProductCode 构成业务唯一键之一）
+   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostLine.CostingDate 一致；与 ProductCode 构成业务唯一键之一）
    */
   costingDate: string;
 
@@ -87,12 +92,12 @@ export interface BomMaterialCost extends CompanyDtoBase {
 
 
 /**
- * BomMaterialCost 分页查询 DTO
+ * BomMaterialCostHeader 分页查询 DTO
  * 继承 TaktPagedQuery
- * 对应前端 BomMaterialCostQuery
- * @description 对应后端 TaktBomMaterialCostQueryDto
+ * 对应前端 BomMaterialCostHeaderQuery
+ * @description 对应后端 TaktBomMaterialCostHeaderQueryDto
  */
-export interface BomMaterialCostQuery extends TaktPagedQuery {
+export interface BomMaterialCostHeaderQuery extends TaktPagedQuery {
   /**
    * 租户编码
    */
@@ -104,7 +109,7 @@ export interface BomMaterialCostQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -154,22 +159,27 @@ export interface BomMaterialCostQuery extends TaktPagedQuery {
   latestPurchaseCost?: number;
 
   /**
+   * 标准成本（5 位小数）
+   */
+  standardCost?: number;
+
+  /**
    * 币种（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   currencyCode?: string;
 
   /**
-   * 核算期间（yyyy-MM；由核算日期推导；展示/筛选用，不参与唯一匹配）
+   * 会计期间（YYYY-MM；Length=7；由核算日期推导；展示/筛选用，不参与唯一匹配）
    */
-  costingPeriod?: string;
+  periodCode?: string;
 
   /**
-   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostItem.CostingDate 一致；与 ProductCode 构成业务唯一键之一）（范围查询-开始）
+   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostLine.CostingDate 一致；与 ProductCode 构成业务唯一键之一）（范围查询-开始）
    */
   costingDateStart?: string;
 
   /**
-   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostItem.CostingDate 一致；与 ProductCode 构成业务唯一键之一）（范围查询-结束）
+   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostLine.CostingDate 一致；与 ProductCode 构成业务唯一键之一）（范围查询-结束）
    */
   costingDateEnd?: string;
 
@@ -197,11 +207,11 @@ export interface BomMaterialCostQuery extends TaktPagedQuery {
 
 
 /**
- * 创建BomMaterialCost DTO
- * 对应前端 BomMaterialCostCreate
- * @description 对应后端 TaktBomMaterialCostCreateDto
+ * 创建BomMaterialCostHeader DTO
+ * 对应前端 BomMaterialCostHeaderCreate
+ * @description 对应后端 TaktBomMaterialCostHeaderCreateDto
  */
-export interface BomMaterialCostCreate {
+export interface BomMaterialCostHeaderCreate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -213,7 +223,7 @@ export interface BomMaterialCostCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -263,17 +273,22 @@ export interface BomMaterialCostCreate {
   latestPurchaseCost: number;
 
   /**
+   * 标准成本（5 位小数）
+   */
+  standardCost: number;
+
+  /**
    * 币种（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   currencyCode: string;
 
   /**
-   * 核算期间（yyyy-MM；由核算日期推导；展示/筛选用，不参与唯一匹配）
+   * 会计期间（YYYY-MM；Length=7；由核算日期推导；展示/筛选用，不参与唯一匹配）
    */
-  costingPeriod: string;
+  periodCode: string;
 
   /**
-   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostItem.CostingDate 一致；与 ProductCode 构成业务唯一键之一）
+   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostLine.CostingDate 一致；与 ProductCode 构成业务唯一键之一）
    */
   costingDate: string;
 
@@ -291,26 +306,26 @@ export interface BomMaterialCostCreate {
 
 
 /**
- * 更新BomMaterialCost DTO
- * 继承 TaktBomMaterialCostCreateDto，添加 BomMaterialCostId 字段
- * 对应前端 BomMaterialCostUpdate
- * @description 对应后端 TaktBomMaterialCostUpdateDto
+ * 更新BomMaterialCostHeader DTO
+ * 继承 TaktBomMaterialCostHeaderCreateDto，添加 BomMaterialCostHeaderId 字段
+ * 对应前端 BomMaterialCostHeaderUpdate
+ * @description 对应后端 TaktBomMaterialCostHeaderUpdateDto
  */
-export interface BomMaterialCostUpdate extends BomMaterialCostCreate {
+export interface BomMaterialCostHeaderUpdate extends BomMaterialCostHeaderCreate {
   /**
-   * BomMaterialCostID（标识要更新的实体）
+   * BomMaterialCostHeaderID（标识要更新的实体）
    */
-  bomMaterialCostId: string;
+  bomMaterialCostHeaderId: string;
 
 }
 
 
 /**
- * BomMaterialCost 导入模板行 DTO
- * 对应前端 BomMaterialCostTemplate
- * @description 对应后端 TaktBomMaterialCostTemplateDto
+ * BomMaterialCostHeader 导入模板行 DTO
+ * 对应前端 BomMaterialCostHeaderTemplate
+ * @description 对应后端 TaktBomMaterialCostHeaderTemplateDto
  */
-export interface BomMaterialCostTemplate {
+export interface BomMaterialCostHeaderTemplate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -322,7 +337,7 @@ export interface BomMaterialCostTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -372,17 +387,22 @@ export interface BomMaterialCostTemplate {
   latestPurchaseCost?: number;
 
   /**
+   * 标准成本（5 位小数）
+   */
+  standardCost?: number;
+
+  /**
    * 币种（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   currencyCode?: string;
 
   /**
-   * 核算期间（yyyy-MM；由核算日期推导；展示/筛选用，不参与唯一匹配）
+   * 会计期间（YYYY-MM；Length=7；由核算日期推导；展示/筛选用，不参与唯一匹配）
    */
-  costingPeriod?: string;
+  periodCode?: string;
 
   /**
-   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostItem.CostingDate 一致；与 ProductCode 构成业务唯一键之一）
+   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostLine.CostingDate 一致；与 ProductCode 构成业务唯一键之一）
    */
   costingDate?: string;
 
@@ -400,11 +420,11 @@ export interface BomMaterialCostTemplate {
 
 
 /**
- * BomMaterialCost 导入 DTO（独立实现，不继承 TemplateDto）
- * 对应前端 BomMaterialCostImport
- * @description 对应后端 TaktBomMaterialCostImportDto
+ * BomMaterialCostHeader 导入 DTO（独立实现，不继承 TemplateDto）
+ * 对应前端 BomMaterialCostHeaderImport
+ * @description 对应后端 TaktBomMaterialCostHeaderImportDto
  */
-export interface BomMaterialCostImport {
+export interface BomMaterialCostHeaderImport {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -416,7 +436,7 @@ export interface BomMaterialCostImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -466,17 +486,22 @@ export interface BomMaterialCostImport {
   latestPurchaseCost?: number;
 
   /**
+   * 标准成本（5 位小数）
+   */
+  standardCost?: number;
+
+  /**
    * 币种（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   currencyCode?: string;
 
   /**
-   * 核算期间（yyyy-MM；由核算日期推导；展示/筛选用，不参与唯一匹配）
+   * 会计期间（YYYY-MM；Length=7；由核算日期推导；展示/筛选用，不参与唯一匹配）
    */
-  costingPeriod?: string;
+  periodCode?: string;
 
   /**
-   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostItem.CostingDate 一致；与 ProductCode 构成业务唯一键之一）
+   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostLine.CostingDate 一致；与 ProductCode 构成业务唯一键之一）
    */
   costingDate?: string;
 
@@ -494,15 +519,15 @@ export interface BomMaterialCostImport {
 
 
 /**
- * BomMaterialCost 导出 DTO（独立实现，不继承响应 Dto）
- * 对应前端 BomMaterialCostExport
- * @description 对应后端 TaktBomMaterialCostExportDto
+ * BomMaterialCostHeader 导出 DTO（独立实现，不继承响应 Dto）
+ * 对应前端 BomMaterialCostHeaderExport
+ * @description 对应后端 TaktBomMaterialCostHeaderExportDto
  */
-export interface BomMaterialCostExport {
+export interface BomMaterialCostHeaderExport {
   /**
-   * BomMaterialCostID
+   * BomMaterialCostHeaderID
    */
-  bomMaterialCostId: string;
+  bomMaterialCostHeaderId: string;
 
   /**
    * 公司代码
@@ -515,7 +540,7 @@ export interface BomMaterialCostExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -560,17 +585,22 @@ export interface BomMaterialCostExport {
   latestPurchaseCost: number;
 
   /**
+   * 标准成本（5 位小数）
+   */
+  standardCost: number;
+
+  /**
    * 币种（字典 accounting_financial_currency_code；如 CNY/USD）
    */
   currencyCode: string;
 
   /**
-   * 核算期间（yyyy-MM；由核算日期推导；展示/筛选用，不参与唯一匹配）
+   * 会计期间（YYYY-MM；Length=7；由核算日期推导；展示/筛选用，不参与唯一匹配）
    */
-  costingPeriod: string;
+  periodCode: string;
 
   /**
-   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostItem.CostingDate 一致；与 ProductCode 构成业务唯一键之一）
+   * 核算日期（必须与本次成本合计/重算所用明细 TaktBomMaterialCostLine.CostingDate 一致；与 ProductCode 构成业务唯一键之一）
    */
   costingDate: string;
 

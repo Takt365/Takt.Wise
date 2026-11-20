@@ -33,7 +33,7 @@
         />
       </div>
       <div class="flex items-center gap-1">
-        <span class="shrink-0 text-sm text-text-secondary whitespace-nowrap">{{ t('entity.bommaterialcost.materialtype') }}</span>
+        <span class="shrink-0 text-sm text-text-secondary whitespace-nowrap">{{ t('entity.bommaterialcostheader.materialtype') }}</span>
         <TaktSelect
           v-model:value="materialType"
           :options="materialTypeOptions"
@@ -46,7 +46,7 @@
         />
       </div>
       <div class="flex items-center gap-1">
-        <span class="shrink-0 text-sm text-text-secondary whitespace-nowrap">{{ t('entity.bommaterialcost.modelcode') }}</span>
+        <span class="shrink-0 text-sm text-text-secondary whitespace-nowrap">{{ t('entity.bommaterialcostheader.modelcode') }}</span>
         <TaktSelect
           :key="`model-${modelSelectKey}-${materialType || ''}-${periodKey}`"
           v-model="modelCode"

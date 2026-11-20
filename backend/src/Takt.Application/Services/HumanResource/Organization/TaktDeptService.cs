@@ -297,15 +297,15 @@ public class TaktDeptService : TaktServiceBase, ITaktDeptService
         }
         if (dto.EmployeeIds != null)
         {
-            foreach (var employeeId in dto.EmployeeIds.Distinct())
+            foreach (var employeeHeaderId in dto.EmployeeIds.Distinct())
             {
-                var links = await _rbacService.GetEmployeeDeptIdsAsync(employeeId);
+                var links = await _rbacService.GetEmployeeDeptIdsAsync(employeeHeaderId);
                 var ids = links.Select(x => x.DeptId).Distinct().ToList();
                 if (!ids.Contains(entity.Id))
                 {
                     ids.Add(entity.Id);
                 }
-                await _rbacService.AssignEmployeeDeptsAsync(employeeId, ids.ToArray());
+                await _rbacService.AssignEmployeeDeptsAsync(employeeHeaderId, ids.ToArray());
             }
         }
         return await GetDeptByIdAsync(entity.Id) ?? entity.Adapt<TaktDeptDto>();
@@ -352,15 +352,15 @@ public class TaktDeptService : TaktServiceBase, ITaktDeptService
         }
         if (dto.EmployeeIds != null)
         {
-            foreach (var employeeId in dto.EmployeeIds.Distinct())
+            foreach (var employeeHeaderId in dto.EmployeeIds.Distinct())
             {
-                var links = await _rbacService.GetEmployeeDeptIdsAsync(employeeId);
+                var links = await _rbacService.GetEmployeeDeptIdsAsync(employeeHeaderId);
                 var ids = links.Select(x => x.DeptId).Distinct().ToList();
                 if (!ids.Contains(entity.Id))
                 {
                     ids.Add(entity.Id);
                 }
-                await _rbacService.AssignEmployeeDeptsAsync(employeeId, ids.ToArray());
+                await _rbacService.AssignEmployeeDeptsAsync(employeeHeaderId, ids.ToArray());
             }
         }
         return await GetDeptByIdAsync(id) ?? throw new TaktBusinessException("部门不存在");

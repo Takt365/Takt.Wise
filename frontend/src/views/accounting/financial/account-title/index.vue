@@ -514,7 +514,7 @@ import AccountTitleForm from './components/AccountTitleForm.vue'
 import { getAccountTitleList, getAccountTitleTree, getAccountTitleById, createAccountTitle, updateAccountTitle, deleteAccountTitleById, deleteAccountTitleBatch, getAccountTitleTemplate, importAccountTitle, exportAccountTitle, updateAccountTitleStatus, updateAccountTitleSort } from '@/api/accounting/financial/accountTitle.api'
 import type { AccountTitle, AccountTitleTree, AccountTitleUpdate } from '@/types/accounting/financial/accountTitle.types'
 import type { TreeDropPayload } from '@/components/business/TaktTreeLeftTable/index.vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -676,7 +676,7 @@ const entityIdName = 'accountTitleId'
 const treeTitleField = 'accountTitleName'
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 右侧查询条件过滤（仅影响表格展示，不重建左侧树） */
 function matchesAccountTitleRightQuery(record: Record<string, unknown>): boolean {
@@ -1580,7 +1580,7 @@ function handleResizeColumn() {}
 /** 页面挂载：拉左右树（超阈值自动懒加载） */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   void loadData()
 })
 useTableRefresh(loadData)

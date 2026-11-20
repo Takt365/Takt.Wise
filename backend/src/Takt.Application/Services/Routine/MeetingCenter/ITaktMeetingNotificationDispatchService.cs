@@ -20,12 +20,12 @@ public interface ITaktMeetingNotificationDispatchService
     /// <summary>
     /// 向会议参会人员（未作废行）创建通知记录并发送邮件
     /// </summary>
-    /// <param name="meetingId">会议 ID</param>
+    /// <param name="meetingHeaderId">会议 ID</param>
     /// <param name="kind">通知类型</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>任务</returns>
     Task NotifyMeetingAttendeesAsync(
-        long meetingId,
+        long meetingHeaderId,
         TaktMeetingNotificationKind kind,
         CancellationToken cancellationToken = default);
 

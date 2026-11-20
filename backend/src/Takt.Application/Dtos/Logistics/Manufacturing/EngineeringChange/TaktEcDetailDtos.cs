@@ -90,7 +90,7 @@ public class TaktEcDetailDto : TaktCompanyDtoBase
     public string? EcParentMaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string DiscontinuedStatus { get; set; } = "Z0";
 
@@ -248,7 +248,7 @@ public class TaktEcDetailQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -309,7 +309,7 @@ public class TaktEcDetailQueryDto : TaktPagedQuery
     public string? EcParentMaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string? DiscontinuedStatus { get; set; }
     /// <summary>
@@ -472,7 +472,7 @@ public class TaktEcDetailCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -534,7 +534,7 @@ public class TaktEcDetailCreateDto
     public string? EcParentMaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string DiscontinuedStatus { get; set; } = "Z0";
     /// <summary>
@@ -726,7 +726,7 @@ public class TaktEcDetailTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -787,7 +787,7 @@ public class TaktEcDetailTemplateDto
     public string? EcParentMaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string? DiscontinuedStatus { get; set; }
     /// <summary>
@@ -932,7 +932,7 @@ public class TaktEcDetailImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -993,7 +993,7 @@ public class TaktEcDetailImportDto
     public string? EcParentMaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string? DiscontinuedStatus { get; set; }
     /// <summary>
@@ -1149,7 +1149,7 @@ public class TaktEcDetailExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -1205,7 +1205,7 @@ public class TaktEcDetailExportDto
     public string? EcParentMaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     public string DiscontinuedStatus { get; set; } = "Z0";
     /// <summary>

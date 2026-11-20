@@ -36,10 +36,10 @@ public class TaktSopExecScanDto : TaktCompanyDtoBase
     public long SopExecScanId { get; set; }
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long ExecId { get; set; }
+    public long SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 执行追溯 名称（填充字段）
@@ -58,10 +58,10 @@ public class TaktSopExecScanDto : TaktCompanyDtoBase
     public string? ExecStepName { get; set; }
 
     /// <summary>
-    /// 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+    /// 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long StepId { get; set; }
+    public long SopDocStepId { get; set; }
 
     /// <summary>
     /// 工步 名称（填充字段）
@@ -95,9 +95,9 @@ public class TaktSopExecScanDto : TaktCompanyDtoBase
 
     /// <summary>
     /// 执行追溯
-    /// （主表：TaktSopExec）
+    /// （主表：TaktSopExecHeader）
     /// </summary>
-    public TaktSopExecDto? Exec { get; set; }
+    public TaktSopExecHeaderDto? Exec { get; set; }
 
 }
 
@@ -122,7 +122,7 @@ public class TaktSopExecScanQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -132,10 +132,10 @@ public class TaktSopExecScanQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ExecId { get; set; }
+    public long? SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -144,10 +144,10 @@ public class TaktSopExecScanQueryDto : TaktPagedQuery
     public long? ExecStepId { get; set; }
 
     /// <summary>
-    /// 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+    /// 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? StepId { get; set; }
+    public long? SopDocStepId { get; set; }
 
     /// <summary>
     /// 扫描条码
@@ -220,7 +220,7 @@ public class TaktSopExecScanCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -230,10 +230,10 @@ public class TaktSopExecScanCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long ExecId { get; set; }
+    public long SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -242,10 +242,10 @@ public class TaktSopExecScanCreateDto
     public long? ExecStepId { get; set; }
 
     /// <summary>
-    /// 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+    /// 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long StepId { get; set; }
+    public long SopDocStepId { get; set; }
 
     /// <summary>
     /// 扫描条码
@@ -325,7 +325,7 @@ public class TaktSopExecScanTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -335,10 +335,10 @@ public class TaktSopExecScanTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ExecId { get; set; }
+    public long? SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -347,10 +347,10 @@ public class TaktSopExecScanTemplateDto
     public long? ExecStepId { get; set; }
 
     /// <summary>
-    /// 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+    /// 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? StepId { get; set; }
+    public long? SopDocStepId { get; set; }
 
     /// <summary>
     /// 扫描条码
@@ -405,7 +405,7 @@ public class TaktSopExecScanImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -415,10 +415,10 @@ public class TaktSopExecScanImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ExecId { get; set; }
+    public long? SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -427,10 +427,10 @@ public class TaktSopExecScanImportDto
     public long? ExecStepId { get; set; }
 
     /// <summary>
-    /// 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+    /// 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? StepId { get; set; }
+    public long? SopDocStepId { get; set; }
 
     /// <summary>
     /// 扫描条码
@@ -496,15 +496,15 @@ public class TaktSopExecScanExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long ExecId { get; set; }
+    public long SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -513,10 +513,10 @@ public class TaktSopExecScanExportDto
     public long? ExecStepId { get; set; }
 
     /// <summary>
-    /// 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+    /// 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long StepId { get; set; }
+    public long SopDocStepId { get; set; }
 
     /// <summary>
     /// 扫描条码

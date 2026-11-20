@@ -42,11 +42,11 @@ public class TaktManufacturingPlanningFlowController : TaktControllerBase
     /// <returns>编排结果</returns>
     [TaktPermission("logistics:manufacturing:mds:master:demand:schedule:generate", "从销售预测生成MDS")]
     [HttpPost("mds/run-from-sales-forecast")]
-    public async Task<IActionResult> RunMdsFromSalesForecastAsync([FromBody] TaktMdsRunFromSalesForecastDto dto)
+    public async Task<IActionResult> RunMdsFromSalesForecastHeaderAsync([FromBody] TaktMdsRunFromSalesForecastHeaderDto dto)
     {
         try
         {
-            var result = await _orchestrator.RunMdsFromSalesForecastAsync(dto);
+            var result = await _orchestrator.RunMdsFromSalesForecastHeaderAsync(dto);
             return Success(result, "MDS 生成成功");
         }
         catch (Exception ex)
@@ -142,7 +142,7 @@ public class TaktManufacturingPlanningFlowController : TaktControllerBase
     /// <returns>编排结果</returns>
     [TaktPermission("logistics:manufacturing:aps:schedule:schedule", "APS排程")]
     [HttpPost("aps/schedule")]
-    public async Task<IActionResult> RunApsSchedulingAsync([FromBody] TaktApsScheduleRunDto dto)
+    public async Task<IActionResult> RunApsSchedulingAsync([FromBody] TaktApsScheduleHeaderRunDto dto)
     {
         try
         {
@@ -183,11 +183,11 @@ public class TaktManufacturingPlanningFlowController : TaktControllerBase
     /// <returns>编排结果</returns>
     [TaktPermission("logistics:manufacturing:mrp:purchase:plan:convertto", "采购计划转采购申请")]
     [HttpPost("purchase-plans/{id}/convert-to-pr")]
-    public async Task<IActionResult> ConvertPurchasePlanToPurchaseRequestAsync(long id, [FromBody] TaktConvertPurchasePlanToPrDto? dto)
+    public async Task<IActionResult> ConvertPurchasePlanHeaderToPurchaseRequestHeaderAsync(long id, [FromBody] TaktConvertPurchasePlanHeaderToPrDto? dto)
     {
         try
         {
-            var result = await _orchestrator.ConvertPurchasePlanToPurchaseRequestAsync(id, dto);
+            var result = await _orchestrator.ConvertPurchasePlanHeaderToPurchaseRequestHeaderAsync(id, dto);
             return Success(result, "转采购申请成功");
         }
         catch (Exception ex)

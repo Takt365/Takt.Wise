@@ -56,13 +56,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('execId')"
-                name="execId"
+                :label="pi.label('sopExecHeaderId')"
+                name="sopExecHeaderId"
               >
                 <TaktSelect
-                  v-model:value="formState.execId"
-                  api-url="TaktSopExecs/options"
-                  :placeholder="pi.ph('execId')"
+                  v-model:value="formState.sopExecHeaderId"
+                  api-url="TaktSopExecHeaders/options"
+                  :placeholder="pi.ph('sopExecHeaderId')"
                 />
               </a-form-item>
             </a-col>
@@ -80,13 +80,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('stepId')"
-                name="stepId"
+                :label="pi.label('sopDocStepId')"
+                name="sopDocStepId"
               >
                 <TaktSelect
-                  v-model:value="formState.stepId"
-                  api-url="TaktSopSteps/options"
-                  :placeholder="pi.ph('stepId')"
+                  v-model:value="formState.sopDocStepId"
+                  api-url="TaktSopDocSteps/options"
+                  :placeholder="pi.ph('sopDocStepId')"
                 />
               </a-form-item>
             </a-col>
@@ -255,7 +255,7 @@ import { useSopExecScanI18n } from '../composables/useExecScanI18n'
 const pi = useSopExecScanI18n()
 import type { SopExecScanCreate } from '@/types/logistics/manufacturing/sop/execScan.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -307,7 +307,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   scanResult: 1
 }
@@ -318,11 +318,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 sopExecScanId 才视为编辑） */
@@ -368,17 +368,17 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  execId: [
+  sopExecHeaderId: [
     {
       required: true,
-      message: pi.ph('execId'),
+      message: pi.ph('sopExecHeaderId'),
       trigger: 'change'
     }
   ],
-  stepId: [
+  sopDocStepId: [
     {
       required: true,
-      message: pi.ph('stepId'),
+      message: pi.ph('sopDocStepId'),
       trigger: 'change'
     }
   ],

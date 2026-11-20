@@ -1,8 +1,8 @@
 <!-- ======================================== -->
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mds/sales-forecast/components -->
-<!-- 文件名称：SalesForecastForm.vue -->
-<!-- 功能描述：Takt销售预测实体维护弹窗内嵌表单（上主下从各占约 1/2 级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 文件名称：SalesForecastHeaderForm.vue -->
+<!-- 功能描述：销售预测实体维护弹窗内嵌表单（上主下从各占约 1/2 级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -29,6 +29,17 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item :label="pi.label('plannedProductionTime')" name="plannedProductionTime">
+                <a-input-number
+                  v-model:value="formState.plannedProductionTime"
+                  :placeholder="pi.ph('plannedProductionTime')"
+                  :min="0"
+                  :precision="0"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="12">
               <a-form-item
                 :label="pi.label('plantCode')"
@@ -65,7 +76,7 @@
                   api-url="TaktNumberings/options"
                   :api-params="{ documentType: '销售预测' }"
                   :placeholder="t('common.page.form.placeholder.selectonly')"
-                  :disabled="!!formData?.salesForecastId || loading"
+                  :disabled="!!formData?.salesForecastHeaderId || loading"
                 />
               </a-form-item>
             </a-col>
@@ -142,7 +153,7 @@
                   v-model:value="formState.productCategoryCode"
                   dict-type="logistics_manufacturing_mds_product_category"
                   :placeholder="pi.ph('productCategoryCode')"
-                  :disabled="!!formData?.salesForecastId"
+                  :disabled="!!formData?.salesForecastHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -155,7 +166,7 @@
                   v-model:value="formState.profitCenterCode"
                   api-url="TaktProfitCenters/options"
                   :placeholder="pi.ph('profitCenterCode')"
-                  :disabled="!!formData?.salesForecastId"
+                  :disabled="!!formData?.salesForecastHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -180,7 +191,7 @@
                   show-count
                   :maxlength="40"
                   allow-clear
-                  :disabled="!!formData?.salesForecastId"
+                  :disabled="!!formData?.salesForecastHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -193,7 +204,7 @@
                   v-model:value="formState.materialCode"
                   api-url="TaktMaterialPlants/options"
                   :placeholder="pi.ph('materialCode')"
-                  :disabled="!!formData?.salesForecastId"
+                  :disabled="!!formData?.salesForecastHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -233,7 +244,7 @@
                   v-model:value="formState.customerCode"
                   api-url="TaktCustomers/options"
                   :placeholder="pi.ph('customerCode')"
-                  :disabled="!!formData?.salesForecastId"
+                  :disabled="!!formData?.salesForecastHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -261,7 +272,7 @@
                   api-url="TaktApsGroups/options"
                   :api-params="{ apsGroupCategory: 1 }"
                   :placeholder="pi.ph('plannerGroupCode')"
-                  :disabled="!!formData?.salesForecastId"
+                  :disabled="!!formData?.salesForecastHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -462,13 +473,13 @@
       class="sales-forecast-form__detail flex min-h-0 flex-1 flex-col overflow-hidden"
     >
     <TaktEditableTable
-      ref="salesForecastItemTableRef"
-      v-model="childSalesForecastItemRows"
-      :columns="salesForecastItemFormColumns"
-      :title="salesForecastItemPi.self()"
-      :add-button-entity="salesForecastItemPi.self()"
-      id-field="salesForecastItemId"
-      :default-row="createDefaultSalesForecastItemRow"
+      ref="salesForecastLineTableRef"
+      v-model="childSalesForecastLineRows"
+      :columns="salesForecastLineFormColumns"
+      :title="salesForecastLinePi.self()"
+      :add-button-entity="salesForecastLinePi.self()"
+      id-field="salesForecastLineId"
+      :default-row="createDefaultSalesForecastLineRow"
       :disabled="loading"
       :enable-vertical-scroll="true"
       :virtual="false"
@@ -482,7 +493,7 @@
           api-url="TaktFinancialPeriods/options"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesForecastItemPi.queryPh('fiscalYear', 'select')"
+          :placeholder="salesForecastLinePi.queryPh('fiscalYear', 'select')"
           :disabled="loading"
           allow-clear
         />
@@ -493,7 +504,7 @@
           dict-type="sys_yes_no"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesForecastItemPi.ph('isObsolete')"
+          :placeholder="salesForecastLinePi.ph('isObsolete')"
           :disabled="loading"
           allow-clear
         />
@@ -505,20 +516,20 @@
 
 <script setup lang="ts">
 /**
- * Takt销售预测实体维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * Takt销售预测实体维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/mds/sales-forecast/components
  */
 
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useSalesForecastI18n } from '../composables/useSalesForecastI18n'
+import { useSalesForecastHeaderI18n } from '../composables/useSalesForecastHeaderI18n'
 
 /** 实体字段 i18n */
-const pi = useSalesForecastI18n()
+const pi = useSalesForecastHeaderI18n()
 
-import type { SalesForecastCreate } from '@/types/logistics/manufacturing/mds/salesForecast.types'
+import type { SalesForecastHeaderCreate } from '@/types/logistics/manufacturing/mds/salesForecastHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -563,25 +574,25 @@ const formFields = ["tenantCode","companyCode","cultureCode","plantCode","number
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveNextDetailLineNumber } from '@/utils/taktSequence'
-import { useSalesForecastItemI18n } from '../composables/useSalesForecastItemI18n'
+import { useSalesForecastLineI18n } from '../composables/useSalesForecastLineI18n'
 
-const salesForecastItemPi = useSalesForecastItemI18n()
+const salesForecastLinePi = useSalesForecastLineI18n()
 
 /** 弹窗/表格内 TaktSelect 下拉挂载容器（避免 overflow 裁剪与表头列错位） */
 function getSelectPopupContainer(triggerNode?: HTMLElement): HTMLElement {
   return triggerNode?.ownerDocument?.body ?? document.body
 }
 
-const childSalesForecastItemRows = ref<Record<string, unknown>[]>([])
-const salesForecastItemTableRef = ref<{
+const childSalesForecastLineRows = ref<Record<string, unknown>[]>([])
+const salesForecastLineTableRef = ref<{
   getRows: () => Record<string, unknown>[]
   validate: () => Promise<unknown>
   resetRows: () => void
 } | null>(null)
 
 /** 是否已持久化的子表行 */
-function isPersistedSalesForecastItemRow(row: Record<string, unknown>): boolean {
-  const id = row.salesForecastItemId
+function isPersistedSalesForecastLineRow(row: Record<string, unknown>): boolean {
+  const id = row.salesForecastLineId
   if (id == null || id === '') {
     return false
   }
@@ -589,74 +600,74 @@ function isPersistedSalesForecastItemRow(row: Record<string, unknown>): boolean 
 }
 
 /** 分配下一可用子表行号（含作废行，仅据当前表格行递增） */
-function allocateNextSalesForecastItemLineNumber(): number {
-  const rows = salesForecastItemTableRef.value?.getRows?.() ?? childSalesForecastItemRows.value
+function allocateNextSalesForecastLineNumber(): number {
+  const rows = salesForecastLineTableRef.value?.getRows?.() ?? childSalesForecastLineRows.value
   return resolveNextDetailLineNumber(0, rows)
 }
 
-/** 子表 salesForecastItem 可编辑列 */
-const salesForecastItemFormColumns = computed<TaktEditableTableColumn[]>(() => [
+/** 子表 salesForecastLine 可编辑列 */
+const salesForecastLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
     key: 'lineNumber',
-    title: salesForecastItemPi.label('lineNumber'),
+    title: salesForecastLinePi.label('lineNumber'),
     width: 140,
   },
   {
     key: 'fiscalYear',
-    title: salesForecastItemPi.label('fiscalYear'),
+    title: salesForecastLinePi.label('fiscalYear'),
     width: 140,
   },
   {
     key: 'planMonth',
-    title: salesForecastItemPi.label('planMonth'),
+    title: salesForecastLinePi.label('planMonth'),
     width: 140,
   },
   {
     key: 'versionNo',
-    title: salesForecastItemPi.label('versionNo'),
+    title: salesForecastLinePi.label('versionNo'),
     width: 140,
   },
   {
     key: 'planQuantity',
-    title: salesForecastItemPi.label('planQuantity'),
+    title: salesForecastLinePi.label('planQuantity'),
     width: 140,
   },
   {
     key: 'planQuantityDelta',
-    title: salesForecastItemPi.label('planQuantityDelta'),
+    title: salesForecastLinePi.label('planQuantityDelta'),
     width: 140,
   },
   {
     key: 'convertedQuantity',
-    title: salesForecastItemPi.label('convertedQuantity'),
+    title: salesForecastLinePi.label('convertedQuantity'),
     width: 140,
   },
   {
     key: 'estimatedUnitPrice',
-    title: salesForecastItemPi.label('estimatedUnitPrice'),
+    title: salesForecastLinePi.label('estimatedUnitPrice'),
     width: 140,
   },
   {
     key: 'estimatedAmount',
-    title: salesForecastItemPi.label('estimatedAmount'),
+    title: salesForecastLinePi.label('estimatedAmount'),
     width: 140,
   },
   {
     key: 'isObsolete',
-    title: salesForecastItemPi.label('isObsolete'),
+    title: salesForecastLinePi.label('isObsolete'),
     width: 140,
   },
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<SalesForecastCreate & { salesForecastId?: string }> | null | undefined) {
-  const rows_salesForecastItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
-  childSalesForecastItemRows.value = rows_salesForecastItem
+function syncChildRowsFromFormData(val: Partial<SalesForecastHeaderCreate & { salesForecastHeaderId?: string }> | null | undefined) {
+  const rows_salesForecastHeaderItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
+  childSalesForecastLineRows.value = rows_salesForecastHeaderItem
 }
 
-function createDefaultSalesForecastItemRow(): Record<string, unknown> {
+function createDefaultSalesForecastLineRow(): Record<string, unknown> {
   return {
-    lineNumber: allocateNextSalesForecastItemLineNumber(),
+    lineNumber: allocateNextSalesForecastLineNumber(),
     fiscalYear: '',
     planMonth: 0,
     versionNo: 0,
@@ -671,11 +682,11 @@ function createDefaultSalesForecastItemRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.salesForecastId ?? ''
+  const masterId = props.formData?.salesForecastHeaderId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
-    items: salesForecastItemTableRef.value?.getRows?.() ?? childSalesForecastItemRows.value.map((row) => {
+    items: salesForecastLineTableRef.value?.getRows?.() ?? childSalesForecastLineRows.value.map((row) => {
       const normalized = {
         ...row,
         tenantCode: tenantStore.tenantCode,
@@ -683,12 +694,12 @@ function buildSubmitPayload() {
         cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
         plantCode: String(formState.plantCode ?? '').trim() || tenantStore.currentCompanyRelatedPlant || userStore.userInfo?.relatedPlant || '',
         // 新增态外键须为 0；空串会导致 long 绑定 ModelState 400
-        salesForecastId: isUpdate ? masterId : 0,
+        salesForecastHeaderId: isUpdate ? masterId : 0,
       }
-      if (isUpdate && isPersistedSalesForecastItemRow(row)) {
-        normalized.salesForecastItemId = row.salesForecastItemId
+      if (isUpdate && isPersistedSalesForecastLineRow(row)) {
+        normalized.salesForecastLineId = row.salesForecastLineId
       } else {
-        delete normalized.salesForecastItemId
+        delete normalized.salesForecastLineId
       }
       return normalized
     }),
@@ -697,7 +708,7 @@ function buildSubmitPayload() {
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SalesForecastCreate & { salesForecastId?: string }> | null
+  formData?: Partial<SalesForecastHeaderCreate & { salesForecastHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -783,8 +794,9 @@ onBeforeUnmount(() => {
   }
 })
 
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
+  plannedProductionTime: 0,
   planStatus: 1,
   convertedStatus: 0
 }
@@ -795,16 +807,16 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 
 /** 是否编辑态（编码规则取号仅新增） */
-const isEditMode = computed(() => !!props.formData?.salesForecastId)
+const isEditMode = computed(() => !!props.formData?.salesForecastHeaderId)
 
 useTaktFormNumbering({
   formState,
@@ -812,11 +824,11 @@ useTaktFormNumbering({
   businessCodeField: 'salesForecastCode',
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 salesForecastId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 salesForecastHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.salesForecastId) {
+    if (val?.salesForecastHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).items
@@ -852,7 +864,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.salesForecastId) {
+    if (!props.formData?.salesForecastHeaderId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -1015,7 +1027,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
 async function validate() {
   await formRef.value?.validate()
-  await salesForecastItemTableRef.value?.validate?.()
+  await salesForecastLineTableRef.value?.validate?.()
   return formState
 }
 
@@ -1099,8 +1111,8 @@ function getValues(): Record<string, any> {
     if (scopedPlant) payload.plantCode = scopedPlant
   }
 
-  if (props.formData?.salesForecastId) {
-    payload.salesForecastId = props.formData.salesForecastId
+  if (props.formData?.salesForecastHeaderId) {
+    payload.salesForecastHeaderId = props.formData.salesForecastHeaderId
     delete payload.numberingRuleCode
   }
   return payload
@@ -1113,9 +1125,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesForecastId)
-  childSalesForecastItemRows.value = []
-  salesForecastItemTableRef.value?.resetRows?.()
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesForecastHeaderId)
+  childSalesForecastLineRows.value = []
+  salesForecastLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

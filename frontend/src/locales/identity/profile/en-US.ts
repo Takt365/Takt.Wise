@@ -42,7 +42,7 @@ export default {
       tenantCode: 'Tenant',
       companyCode: 'Company',
       defaultCulture: 'Default locale',
-      employeeName: 'Employee name',
+      employeeName: 'EmployeeHeader name',
       mobile: 'Mobile',
       email: 'Email',
       roles: 'Roles',

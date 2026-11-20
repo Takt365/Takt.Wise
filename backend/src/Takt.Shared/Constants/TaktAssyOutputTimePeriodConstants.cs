@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Shared.Constants
-// 文件名称：TaktAssyOutputTimePeriodConstants.cs
+// 文件名称：TaktAssyOutputHeaderTimePeriodConstants.cs
 // 创建时间：2026-07-06
 // 创建人：Takt365(Cursor AI)
 // 功能描述：组立日报明细固定生产时段（新增主表时自动创建 13 条子表行）
@@ -15,10 +15,10 @@ namespace Takt.Shared.Constants;
 /// <summary>
 /// 组立日报明细固定生产时段常量
 /// </summary>
-public static class TaktAssyOutputTimePeriodConstants
+public static class TaktAssyOutputHeaderTimePeriodConstants
 {
     /// <summary>
-    /// 新增组立日报时固定的生产时段列表（共 13 条，与 TaktAssyOutputDetail.TimePeriod 列长度 20 对齐）
+    /// 新增组立日报时固定的生产时段列表（共 13 条，与 TaktAssyOutputLine.TimePeriod 列长度 20 对齐）
     /// </summary>
     public static readonly string[] DefaultTimePeriods =
     {

@@ -22,7 +22,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Bom;
 public static class TaktBomMaterialZeroPriceMovingBackfillHelper
 {
     /// <summary>
-    /// ExtField 回填根键（与 TaktBomCalculatePurchaseConditionHelper 一致）
+    /// ExtField 回填根键（与 TaktBomCalculatePurchaseConditionHeaderHelper 一致）
     /// </summary>
     public const string ExtFieldBackfillRootKey = "_bk";
 
@@ -75,7 +75,7 @@ public static class TaktBomMaterialZeroPriceMovingBackfillHelper
     /// <param name="forceOverwrite">true 时忽略原价是否为零（手工更新）</param>
     /// <returns>写入则为 true</returns>
     public static bool ApplyMovingAveragePriceFields(
-        TaktBomMaterialCostItem row,
+        TaktBomMaterialCostLine row,
         string sourceComponentCode,
         string valuationPeriod,
         decimal movingPrice,
@@ -99,7 +99,7 @@ public static class TaktBomMaterialZeroPriceMovingBackfillHelper
         var oldPrice = row.MovingAveragePrice;
         var oldUnit = row.MovingPriceUnit <= 0 ? 1 : row.MovingPriceUnit;
         var oldCurrency = row.MovingPriceCurrencyCode?.Trim() ?? string.Empty;
-        var nextPrice = TaktBomMaterialCostItemLineCostHelper.RoundCost(movingPrice);
+        var nextPrice = TaktBomMaterialCostLineCostHelper.RoundCost(movingPrice);
         // 价/单位/币种已一致则跳过写库与 ExtField（避免批量反复全表 Update 超时）
         if (oldPrice == nextPrice
             && oldUnit == unit
@@ -150,7 +150,7 @@ public static class TaktBomMaterialZeroPriceMovingBackfillHelper
     /// <param name="oldProductMonthlyCost">回填前产品月成本</param>
     /// <param name="newProductMonthlyCost">回填后产品月成本</param>
     public static void ApplyHeaderProductCostMovingBackfillHistory(
-        TaktBomMaterialCost header,
+        TaktBomMaterialCostHeader header,
         string componentCode,
         string sourceComponentCode,
         string valuationPeriod,
@@ -163,8 +163,8 @@ public static class TaktBomMaterialZeroPriceMovingBackfillHelper
         ArgumentNullException.ThrowIfNull(header);
         var unit = priceUnit <= 0 ? 1 : priceUnit;
         var period = NormalizeValuationPeriod(valuationPeriod);
-        var oldCost = TaktBomMaterialCostItemLineCostHelper.RoundCost(oldProductMonthlyCost);
-        var newCost = TaktBomMaterialCostItemLineCostHelper.RoundCost(newProductMonthlyCost);
+        var oldCost = TaktBomMaterialCostLineCostHelper.RoundCost(oldProductMonthlyCost);
+        var newCost = TaktBomMaterialCostLineCostHelper.RoundCost(newProductMonthlyCost);
         var priceInfo = FormatMovingPriceInfo(period, movingPrice, unit, currencyCode);
         header.ExtField = ArchiveOldProductMonthlyCost(
             header.ExtField,
@@ -177,7 +177,7 @@ public static class TaktBomMaterialZeroPriceMovingBackfillHelper
             ["component_code"] = (componentCode ?? string.Empty).Trim(),
             ["source_component_code"] = (sourceComponentCode ?? string.Empty).Trim(),
             ["valuation_period"] = period,
-            ["moving_average_price"] = TaktBomMaterialCostItemLineCostHelper.RoundCost(movingPrice),
+            ["moving_average_price"] = TaktBomMaterialCostLineCostHelper.RoundCost(movingPrice),
             ["moving_price_unit"] = unit,
             ["moving_price_currency_code"] = (currencyCode ?? string.Empty).Trim(),
             ["price_info"] = priceInfo,
@@ -202,7 +202,7 @@ public static class TaktBomMaterialZeroPriceMovingBackfillHelper
     /// <param name="oldModelMonthlyAverageCost">回填前机种月成本</param>
     /// <param name="newModelMonthlyAverageCost">回填后机种月成本</param>
     public static void ApplyHeaderModelAverageMovingBackfillHistory(
-        TaktBomMaterialCost header,
+        TaktBomMaterialCostHeader header,
         string componentCode,
         string sourceComponentCode,
         string valuationPeriod,
@@ -215,8 +215,8 @@ public static class TaktBomMaterialZeroPriceMovingBackfillHelper
         ArgumentNullException.ThrowIfNull(header);
         var unit = priceUnit <= 0 ? 1 : priceUnit;
         var period = NormalizeValuationPeriod(valuationPeriod);
-        var oldAvg = TaktBomMaterialCostItemLineCostHelper.RoundCost(oldModelMonthlyAverageCost);
-        var newAvg = TaktBomMaterialCostItemLineCostHelper.RoundCost(newModelMonthlyAverageCost);
+        var oldAvg = TaktBomMaterialCostLineCostHelper.RoundCost(oldModelMonthlyAverageCost);
+        var newAvg = TaktBomMaterialCostLineCostHelper.RoundCost(newModelMonthlyAverageCost);
         var priceInfo = FormatMovingPriceInfo(period, movingPrice, unit, currencyCode);
         var entry = new JsonObject
         {
@@ -225,7 +225,7 @@ public static class TaktBomMaterialZeroPriceMovingBackfillHelper
             ["component_code"] = (componentCode ?? string.Empty).Trim(),
             ["source_component_code"] = (sourceComponentCode ?? string.Empty).Trim(),
             ["valuation_period"] = period,
-            ["moving_average_price"] = TaktBomMaterialCostItemLineCostHelper.RoundCost(movingPrice),
+            ["moving_average_price"] = TaktBomMaterialCostLineCostHelper.RoundCost(movingPrice),
             ["moving_price_unit"] = unit,
             ["moving_price_currency_code"] = (currencyCode ?? string.Empty).Trim(),
             ["price_info"] = priceInfo,
@@ -254,7 +254,7 @@ public static class TaktBomMaterialZeroPriceMovingBackfillHelper
         var previous = extField?.Trim() ?? string.Empty;
         var key = oldCostingDate.ToString("yyyy/M/d", CultureInfo.InvariantCulture);
         obj[key] = JsonValue.Create(
-            decimal.Round(oldCost, TaktBomMaterialCostItemLineCostHelper.CostDecimalDigits, MidpointRounding.AwayFromZero));
+            decimal.Round(oldCost, TaktBomMaterialCostLineCostHelper.CostDecimalDigits, MidpointRounding.AwayFromZero));
         var json = obj.ToJsonString();
         while (json.Length > ExtFieldMaxLength)
         {

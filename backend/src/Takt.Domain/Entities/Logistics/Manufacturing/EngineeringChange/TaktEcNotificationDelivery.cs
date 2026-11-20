@@ -67,7 +67,7 @@ public class TaktEcNotificationDelivery : TaktCompanyEntityBase
     /// 投递状态（0=待发送，1=已发送，2=已确认）
     /// </summary>
     [SugarColumn(ColumnName = "delivery_status", ColumnDescription = "投递状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int DeliveryStatus { get; set; }
+    public int DeliveryStatus { get; set; } = 0;
     /// <summary>
     /// 发送时间
     /// </summary>

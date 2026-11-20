@@ -1,22 +1,22 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/manufacturing/defect/assy-defect/composables
-// 文件名称：useAssyDefectDetailEditableDict.ts
+// 文件名称：useAssyDefectLineEditableDict.ts
 // 功能描述：内嵌子表不良区分/个所/修理员：行内清洗、TaktSelect 绑定、提交写回 Label
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import { useAssyDefectDetailDictFormat } from './useAssyDefectDetailDictFormat'
+import { useAssyDefectLineDictFormat } from './useAssyDefectLineDictFormat'
 
 /** 内嵌子表字典/选项字段 */
-export type AssyDefectDetailDictField = 'defectCategory' | 'defectLocation' | 'repairOperator'
+export type AssyDefectLineDictField = 'defectCategory' | 'defectLocation' | 'repairOperator'
 
 /**
  * 内嵌子表字典/修理员行内编辑（TaktEditableTable #cell-defectCategory 等）
  */
-export function useAssyDefectDetailEditableDict() {
+export function useAssyDefectLineEditableDict() {
   const {
     loadEmployeeOptionsAsync,
     parseDefectCategoryForSelect,
@@ -25,7 +25,7 @@ export function useAssyDefectDetailEditableDict() {
     formatDefectCategoryForStorage,
     formatDefectLocationForStorage,
     formatRepairOperatorForStorage,
-  } = useAssyDefectDetailDictFormat()
+  } = useAssyDefectLineDictFormat()
 
   /**
    * 解析并对齐 Select 绑定值；未选为 undefined
@@ -34,7 +34,7 @@ export function useAssyDefectDetailEditableDict() {
    */
   function sanitizeDetailDictSelectValue(
     raw: unknown,
-    field: AssyDefectDetailDictField,
+    field: AssyDefectLineDictField,
   ): string | number | undefined {
     if (raw == null || raw === '') {
       return undefined
@@ -52,7 +52,7 @@ export function useAssyDefectDetailEditableDict() {
 
   /** 子表行内字典/修理员字段规范（未选时 delete 字段） */
   function ensureDetailDictFields(row: Record<string, unknown>) {
-    const fields: AssyDefectDetailDictField[] = ['defectCategory', 'defectLocation', 'repairOperator']
+    const fields: AssyDefectLineDictField[] = ['defectCategory', 'defectLocation', 'repairOperator']
     for (const field of fields) {
       const sanitized = sanitizeDetailDictSelectValue(row[field], field)
       if (sanitized === undefined) {
@@ -66,7 +66,7 @@ export function useAssyDefectDetailEditableDict() {
   /** TaktSelect :model-value（只读计算） */
   function getDetailDictSelectModelValue(
     record: Record<string, unknown>,
-    field: AssyDefectDetailDictField,
+    field: AssyDefectLineDictField,
   ): string | number | undefined {
     return sanitizeDetailDictSelectValue(record[field], field)
   }
@@ -74,7 +74,7 @@ export function useAssyDefectDetailEditableDict() {
   /** TaktSelect @update:model-value 写回行内 */
   function applyDetailDictChange(
     record: Record<string, unknown>,
-    field: AssyDefectDetailDictField,
+    field: AssyDefectLineDictField,
     value: string | number | readonly (string | number)[] | null | undefined,
   ) {
     const raw = Array.isArray(value) ? value[0] : value
@@ -87,7 +87,7 @@ export function useAssyDefectDetailEditableDict() {
   }
 
   /** 提交前：Select 绑定值 → 库内 DictLabel / 员工姓名 */
-  function normalizeAssyDefectDetailRowForSubmit(row: Record<string, unknown>) {
+  function normalizeAssyDefectLineRowForSubmit(row: Record<string, unknown>) {
     return {
       ...row,
       defectCategory: formatDefectCategoryForStorage(row.defectCategory),
@@ -101,6 +101,6 @@ export function useAssyDefectDetailEditableDict() {
     ensureDetailDictFields,
     getDetailDictSelectModelValue,
     applyDetailDictChange,
-    normalizeAssyDefectDetailRowForSubmit,
+    normalizeAssyDefectLineRowForSubmit,
   }
 }

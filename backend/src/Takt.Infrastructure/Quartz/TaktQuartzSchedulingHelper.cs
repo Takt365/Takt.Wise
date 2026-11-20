@@ -150,11 +150,12 @@ public static class TaktQuartzSchedulingHelper
     public static DateTime? ResolveNextRunAt(IJobExecutionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (context.Trigger?.GetNextFireTimeUtc().HasValue != true)
+        var nextFireTimeUtc = context.Trigger?.NextFireTimeUtc;
+        if (nextFireTimeUtc == null)
         {
             return null;
         }
-        return context.Trigger.GetNextFireTimeUtc()!.Value.LocalDateTime;
+        return nextFireTimeUtc.Value.LocalDateTime;
     }
 
     /// <summary>

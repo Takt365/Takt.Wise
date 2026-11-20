@@ -30,7 +30,7 @@ namespace Takt.Application.Services.HumanResource.Personnel;
 public class TaktEmployeeDelegationService : TaktServiceBase, ITaktEmployeeDelegationService
 {
     private readonly ITaktCompanyRepository<TaktEmployeeDelegation> _employeeDelegationRepository;
-    private readonly ITaktCompanyRepository<TaktEmployee> _employeeRepository;
+    private readonly ITaktCompanyRepository<TaktEmployeeHeader> _employeeRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
     /// <summary>
@@ -43,7 +43,7 @@ public class TaktEmployeeDelegationService : TaktServiceBase, ITaktEmployeeDeleg
     /// <param name="localizationService">本地化服务</param>
     public TaktEmployeeDelegationService(
         ITaktCompanyRepository<TaktEmployeeDelegation> employeeDelegationRepository,
-        ITaktCompanyRepository<TaktEmployee> employeeRepository,
+        ITaktCompanyRepository<TaktEmployeeHeader> employeeRepository,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
@@ -127,13 +127,13 @@ public class TaktEmployeeDelegationService : TaktServiceBase, ITaktEmployeeDeleg
         await StampEmployeeDelegationEmployeeAsync(entity, dto);
         var isUnique_ix_employee_delegation_unique = await _uniqueValidator.IsUniqueAsync(
             _employeeDelegationRepository,
-            x => x.OriginalEmployeeId == entity.OriginalEmployeeId
-                && x.ProxyEmployeeId == entity.ProxyEmployeeId
+            x => x.OriginalEmployeeHeaderId == entity.OriginalEmployeeHeaderId
+                && x.ProxyEmployeeHeaderId == entity.ProxyEmployeeHeaderId
                 && x.DelegationType == entity.DelegationType
                 && x.StartDate == entity.StartDate);
         if (!isUnique_ix_employee_delegation_unique)
         {
-            throw new TaktBusinessException("员工代理关系的OriginalEmployeeId、ProxyEmployeeId、DelegationType、StartDate已存在");
+            throw new TaktBusinessException("员工代理关系的OriginalEmployeeHeaderId、ProxyEmployeeHeaderId、DelegationType、StartDate已存在");
         }
         entity = await _employeeDelegationRepository.CreateAsync(entity);
         return await GetEmployeeDelegationByIdAsync(entity.Id) ?? entity.Adapt<TaktEmployeeDelegationDto>();
@@ -156,14 +156,14 @@ public class TaktEmployeeDelegationService : TaktServiceBase, ITaktEmployeeDeleg
         await StampEmployeeDelegationEmployeeAsync(entity, dto);
         var isUnique_ix_employee_delegation_unique = await _uniqueValidator.IsUniqueAsync(
             _employeeDelegationRepository,
-            x => x.OriginalEmployeeId == entity.OriginalEmployeeId
-                && x.ProxyEmployeeId == entity.ProxyEmployeeId
+            x => x.OriginalEmployeeHeaderId == entity.OriginalEmployeeHeaderId
+                && x.ProxyEmployeeHeaderId == entity.ProxyEmployeeHeaderId
                 && x.DelegationType == entity.DelegationType
                 && x.StartDate == entity.StartDate,
             id);
         if (!isUnique_ix_employee_delegation_unique)
         {
-            throw new TaktBusinessException("员工代理关系的OriginalEmployeeId、ProxyEmployeeId、DelegationType、StartDate已存在");
+            throw new TaktBusinessException("员工代理关系的OriginalEmployeeHeaderId、ProxyEmployeeHeaderId、DelegationType、StartDate已存在");
         }
         await _employeeDelegationRepository.UpdateAsync(entity);
         return await GetEmployeeDelegationByIdAsync(id) ?? throw new TaktBusinessException("员工代理关系不存在");
@@ -239,20 +239,20 @@ public class TaktEmployeeDelegationService : TaktServiceBase, ITaktEmployeeDeleg
                 var entity = rows[i].Adapt<TaktEmployeeDelegation>();
                 var importDto = rows[i].Adapt<TaktEmployeeDelegationCreateDto>();
                 await StampEmployeeDelegationEmployeeAsync(entity, importDto);
-                var importKey = $"{entity.OriginalEmployeeId}|{entity.ProxyEmployeeId}|{entity.DelegationType}|{entity.StartDate}";
+                var importKey = $"{entity.OriginalEmployeeHeaderId}|{entity.ProxyEmployeeHeaderId}|{entity.DelegationType}|{entity.StartDate}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（OriginalEmployeeId、ProxyEmployeeId、DelegationType、StartDate）");
+                    throw new TaktBusinessException("与Excel中其他行重复（OriginalEmployeeHeaderId、ProxyEmployeeHeaderId、DelegationType、StartDate）");
                 }
                 var isUnique_ix_employee_delegation_unique = await _uniqueValidator.IsUniqueAsync(
                     _employeeDelegationRepository,
-                    x => x.OriginalEmployeeId == entity.OriginalEmployeeId
-                        && x.ProxyEmployeeId == entity.ProxyEmployeeId
+                    x => x.OriginalEmployeeHeaderId == entity.OriginalEmployeeHeaderId
+                        && x.ProxyEmployeeHeaderId == entity.ProxyEmployeeHeaderId
                         && x.DelegationType == entity.DelegationType
                         && x.StartDate == entity.StartDate);
                 if (!isUnique_ix_employee_delegation_unique)
                 {
-                    throw new TaktBusinessException("员工代理关系的OriginalEmployeeId、ProxyEmployeeId、DelegationType、StartDate已存在");
+                    throw new TaktBusinessException("员工代理关系的OriginalEmployeeHeaderId、ProxyEmployeeHeaderId、DelegationType、StartDate已存在");
                 }
                 await _employeeDelegationRepository.CreateAsync(entity);
                 success += 1;
@@ -311,16 +311,16 @@ public class TaktEmployeeDelegationService : TaktServiceBase, ITaktEmployeeDeleg
     /// <returns>任务</returns>
     private async Task StampEmployeeDelegationEmployeeAsync(TaktEmployeeDelegation entity, TaktEmployeeDelegationCreateDto dto)
     {
-        if (dto.OriginalEmployeeId <= 0)
+        if (dto.OriginalEmployeeHeaderId <= 0)
         {
             return;
         }
-        var master = await _employeeRepository.GetByIdAsync(dto.OriginalEmployeeId);
+        var master = await _employeeRepository.GetByIdAsync(dto.OriginalEmployeeHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("员工不存在");
         }
-        entity.OriginalEmployeeId = master.Id;
+        entity.OriginalEmployeeHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -387,10 +387,10 @@ public class TaktEmployeeDelegationService : TaktServiceBase, ITaktEmployeeDeleg
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.ProxyEmployeeId.HasValue == true)
+        if (queryDto?.ProxyEmployeeHeaderId.HasValue == true)
         {
-            var proxyEmployeeId = queryDto.ProxyEmployeeId.Value;
-            exp = exp.And(x => x.ProxyEmployeeId == proxyEmployeeId);
+            var proxyEmployeeHeaderId = queryDto.ProxyEmployeeHeaderId.Value;
+            exp = exp.And(x => x.ProxyEmployeeHeaderId == proxyEmployeeHeaderId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.ProxyEmployeeCode))
@@ -405,10 +405,10 @@ public class TaktEmployeeDelegationService : TaktServiceBase, ITaktEmployeeDeleg
             exp = exp.And(x => x.ProxyEmployeeName != null && x.ProxyEmployeeName.Contains(proxyEmployeeName));
         }
 
-        if (queryDto?.OriginalEmployeeId.HasValue == true)
+        if (queryDto?.OriginalEmployeeHeaderId.HasValue == true)
         {
-            var originalEmployeeId = queryDto.OriginalEmployeeId.Value;
-            exp = exp.And(x => x.OriginalEmployeeId == originalEmployeeId);
+            var originalEmployeeHeaderId = queryDto.OriginalEmployeeHeaderId.Value;
+            exp = exp.And(x => x.OriginalEmployeeHeaderId == originalEmployeeHeaderId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.OriginalEmployeeCode))
@@ -521,7 +521,7 @@ public class TaktEmployeeDelegationService : TaktServiceBase, ITaktEmployeeDeleg
         {
             return true;
         }
-        if (queryDto.ProxyEmployeeId.HasValue)
+        if (queryDto.ProxyEmployeeHeaderId.HasValue)
         {
             return true;
         }
@@ -533,7 +533,7 @@ public class TaktEmployeeDelegationService : TaktServiceBase, ITaktEmployeeDeleg
         {
             return true;
         }
-        if (queryDto.OriginalEmployeeId.HasValue)
+        if (queryDto.OriginalEmployeeHeaderId.HasValue)
         {
             return true;
         }

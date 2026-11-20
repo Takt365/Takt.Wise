@@ -2,15 +2,15 @@
 // 项目名称：节拍智控 · TaktWise (TDF)
 // 命名空间：@/views/logistics/sales/quotation/composables
 // 文件名称：useQuotationMasterContext.ts
-// 功能描述：Takt销售报价实体主表选中行上下文（供右侧明细面板读取）
+// 功能描述：销售报价实体主表选中行上下文（供右侧明细面板读取）
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { SalesQuotation } from '@/types/logistics/sales/quotation.types'
+import type { SalesQuotationHeader } from '@/types/logistics/sales/quotationHeader.types'
 
 /** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
-export type SalesQuotationRowRecord = SalesQuotation | Record<string, unknown>
+export type SalesQuotationRowRecord = SalesQuotationHeader | Record<string, unknown>
 
 /** 主表选中行上下文 */
 export interface SalesQuotationMasterContext {

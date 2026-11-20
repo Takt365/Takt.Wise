@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mds/master-demand-schedule/components -->
 <!-- 文件名称：MasterDemandScheduleLineForm.vue -->
-<!-- 功能描述：主需求计划 MDS 头表子表 masterDemandScheduleLine 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：主需求计划 MDS 头表子表 masterDemandScheduleLine 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -46,7 +46,7 @@
 
 <script setup lang="ts">
 /**
- * 主需求计划 MDS 头表子表 masterDemandScheduleLine 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 主需求计划 MDS 头表子表 masterDemandScheduleLine 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/mds/master-demand-schedule/components
  */
 import { useI18n } from 'vue-i18n'
@@ -127,7 +127,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 masterDemandScheduleId） */
+/** 映射为 Create/Update DTO（含主表外键 masterDemandScheduleHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('sortOrder' in payload) delete payload.sortOrder
@@ -135,17 +135,17 @@ function getValues(): Record<string, any> {
   if (props.formData?.masterDemandScheduleLineId) {
     payload.masterDemandScheduleLineId = props.formData.masterDemandScheduleLineId
   }
-  payload.masterDemandScheduleId = props.masterId
+  payload.masterDemandScheduleHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {
-    const masterCode = masterRow.masterDemandScheduleCode ?? masterRow.MasterDemandScheduleCode
-    const masterName = masterRow.masterDemandScheduleName ?? masterRow.MasterDemandScheduleName
-    if (masterCode != null && masterCode !== '' && !payload.masterDemandScheduleCode) {
-      payload.masterDemandScheduleCode = masterCode
+    const masterCode = masterRow.masterDemandScheduleHeaderCode ?? masterRow.MasterDemandScheduleHeaderCode
+    const masterName = masterRow.masterDemandScheduleHeaderName ?? masterRow.MasterDemandScheduleHeaderName
+    if (masterCode != null && masterCode !== '' && !payload.masterDemandScheduleHeaderCode) {
+      payload.masterDemandScheduleHeaderCode = masterCode
     }
-    if (masterName != null && masterName !== '' && !payload.masterDemandScheduleName) {
-      payload.masterDemandScheduleName = masterName
+    if (masterName != null && masterName !== '' && !payload.masterDemandScheduleHeaderName) {
+      payload.masterDemandScheduleHeaderName = masterName
     }
     const masterPlant = masterRow.plantCode ?? masterRow.PlantCode
     if (masterPlant != null && masterPlant !== '' && !payload.plantCode) {

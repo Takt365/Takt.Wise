@@ -46,7 +46,7 @@ public class TaktFinancialPeriodDto : TaktTenantCoreDtoBase
     public string FinancialYearCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM，如 201101、202704）
+    /// 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
     /// </summary>
     public string PeriodCode { get; set; } = string.Empty;
 
@@ -98,7 +98,7 @@ public class TaktFinancialPeriodQueryDto : TaktPagedQuery
     public string? FinancialYearCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM，如 201101、202704）
+    /// 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
     /// </summary>
     public string? PeriodCode { get; set; } = string.Empty;
 
@@ -170,9 +170,9 @@ public class TaktFinancialPeriodCreateDto
     public string FinancialYearCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM，如 201101、202704）
+    /// 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
     /// </summary>
-    [Required(ErrorMessage = "会计期间编码（YYYYMM，如 201101、202704）不能为空")]
+    [Required(ErrorMessage = "会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）不能为空")]
     public string PeriodCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -253,7 +253,7 @@ public class TaktFinancialPeriodTemplateDto
     public string? FinancialYearCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM，如 201101、202704）
+    /// 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
     /// </summary>
     public string? PeriodCode { get; set; } = string.Empty;
 
@@ -310,7 +310,7 @@ public class TaktFinancialPeriodImportDto
     public string? FinancialYearCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM，如 201101、202704）
+    /// 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
     /// </summary>
     public string? PeriodCode { get; set; } = string.Empty;
 
@@ -373,7 +373,7 @@ public class TaktFinancialPeriodExportDto
     public string FinancialYearCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM，如 201101、202704）
+    /// 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
     /// </summary>
     public string PeriodCode { get; set; } = string.Empty;
 

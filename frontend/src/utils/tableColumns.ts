@@ -76,7 +76,7 @@ const TENANT_CORE_AUDIT_FIELDS = [
 ] as const;
 
 /**
- * 作用域对应工厂列键（有工厂时表格固定第 2 列；Core/Culture 组合无工厂列）
+ * 作用域对应工厂列键（有工厂时表格固定第 2 列；Core/CultureHeader 组合无工厂列）
  * tenant / tenant-plant → relatedPlant；company / approval → plantCode
  */
 export const ENTITY_SCOPE_PLANT_FIELD: Record<

@@ -35,9 +35,9 @@ public class TaktBomMaterialUsageQueryDto : TaktPagedQuery
     public string? ModelCode { get; set; }
 
     /// <summary>
-    /// 核算年月（yyyy-MM）
+    /// 会计期间（YYYY-MM；Length=7）
     /// </summary>
-    public string? CostingPeriod { get; set; }
+    public string? PeriodCode { get; set; }
 }
 
 /// <summary>
@@ -56,9 +56,9 @@ public class TaktBomMaterialUsageDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 核算年月（yyyy-MM）
+    /// 会计期间（YYYY-MM；Length=7）
     /// </summary>
-    public string CostingPeriod { get; set; } = string.Empty;
+    public string PeriodCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 机种编码

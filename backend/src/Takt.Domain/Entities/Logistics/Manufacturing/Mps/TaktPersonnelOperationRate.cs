@@ -54,14 +54,14 @@ public class TaktPersonnelOperationRate : TaktCompanyEntityBase
     /// <summary>
     /// 周数（1-53）
     /// </summary>
-    [SugarColumn(ColumnName = "week_number", ColumnDescription = "周数", ColumnDataType = "int", IsNullable = true)]
-    public int? WeekNumber { get; set; }
+    [SugarColumn(ColumnName = "week_number", ColumnDescription = "周数", ColumnDataType = "int", IsNullable = true, DefaultValue = "0")]
+    public int? WeekNumber { get; set; } = 0;
 
     /// <summary>
     /// 月份（1-12）
     /// </summary>
-    [SugarColumn(ColumnName = "month_number", ColumnDescription = "月份", ColumnDataType = "int", IsNullable = true)]
-    public int? MonthNumber { get; set; }
+    [SugarColumn(ColumnName = "month_number", ColumnDescription = "月份", ColumnDataType = "int", IsNullable = true, DefaultValue = "0")]
+    public int? MonthNumber { get; set; } = 0;
 
     /// <summary>
     /// 生产班组（选项 TaktProductionTeams/options；DictValue=TeamCode，ExtValue=PlantCode）
@@ -174,8 +174,8 @@ public class TaktPersonnelOperationRate : TaktCompanyEntityBase
     /// <summary>
     /// 空闲原因类型（1=缺料，2=设备故障，3=换型调试，4=人员调配，5=其他）
     /// </summary>
-    [SugarColumn(ColumnName = "idle_reason_type", ColumnDescription = "空闲原因类型", ColumnDataType = "int", IsNullable = true)]
-    public int? IdleReasonType { get; set; }
+    [SugarColumn(ColumnName = "idle_reason_type", ColumnDescription = "空闲原因类型", ColumnDataType = "int", IsNullable = true, DefaultValue = "0")]
+    public int? IdleReasonType { get; set; } = 0;
 
     /// <summary>
     /// 空闲原因描述
@@ -190,13 +190,13 @@ public class TaktPersonnelOperationRate : TaktCompanyEntityBase
     public decimal OvertimeHours { get; set; } = 0;
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options；DictValue=Id）
+    /// 班组长（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "team_leader", ColumnDescription = "班组长", ColumnDataType = "nvarchar", Length = 50, IsNullable = true)]
     public string? TeamLeader { get; set; }
 
     /// <summary>
-    /// 主管（选项 TaktEmployees/options；DictValue=Id）
+    /// 主管（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "supervisor", ColumnDescription = "主管", ColumnDataType = "nvarchar", Length = 50, IsNullable = true)]
     public string? Supervisor { get; set; }

@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Services.Logistics.Manufacturing.Bom.Quartz
-// 文件名称：TaktBomMaterialCostRecalculateJobHandler.cs
+// 文件名称：TaktBomMaterialCostHeaderRecalculateJobHandler.cs
 // 创建时间：2026-07-16
 // 创建人：Takt365(Cursor AI)
 // 功能描述：Quartz 重算成本（ExecuteParams 可指定 costingPeriod；空则当月）
@@ -18,7 +18,7 @@ namespace Takt.Infrastructure.Services.Logistics.Manufacturing.Bom.Quartz;
 /// <summary>
 /// Quartz：BOM 物料成本重算处理器（依赖 Job 入口已注入的租户/公司上下文）
 /// </summary>
-public sealed class TaktBomMaterialCostRecalculateJobHandler : ITaktQuartzJobHandler
+public sealed class TaktBomMaterialCostHeaderRecalculateJobHandler : ITaktQuartzJobHandler
 {
     private readonly ITaktBomCalculateService _bomCalculateService;
 
@@ -26,7 +26,7 @@ public sealed class TaktBomMaterialCostRecalculateJobHandler : ITaktQuartzJobHan
     /// 构造函数
     /// </summary>
     /// <param name="bomCalculateService">BOM 计算服务</param>
-    public TaktBomMaterialCostRecalculateJobHandler(ITaktBomCalculateService bomCalculateService)
+    public TaktBomMaterialCostHeaderRecalculateJobHandler(ITaktBomCalculateService bomCalculateService)
     {
         ArgumentNullException.ThrowIfNull(bomCalculateService);
         _bomCalculateService = bomCalculateService;
@@ -35,7 +35,7 @@ public sealed class TaktBomMaterialCostRecalculateJobHandler : ITaktQuartzJobHan
     /// <summary>
     /// nameof
     /// </summary>
-    public string HandlerKey => nameof(TaktBomMaterialCostRecalculateJobHandler);
+    public string HandlerKey => nameof(TaktBomMaterialCostHeaderRecalculateJobHandler);
 
     /// <summary>
     /// 执行任务逻辑
@@ -54,9 +54,9 @@ public sealed class TaktBomMaterialCostRecalculateJobHandler : ITaktQuartzJobHan
         var result = await _bomCalculateService.RunScheduledBomCalculateRecalculateAsync(asOfDate);
         if (result == null)
         {
-            context.ExecuteMessage = $"成本重算无结果（目标库 {target}，目标月无明细或上下文无效）";
+            context.ExecuteMessage = $"重算材料成本无结果（目标库 {target}，目标月无明细或上下文无效）";
             TaktLogger.Warning(
-                "[BomMaterialCost] Quartz 重算无结果 Target={Target} Plant={Plant} TaskCode={TaskCode} Tenant={Tenant} Company={Company}",
+                "[BomMaterialCostHeader] Quartz 重算无结果 Target={Target} Plant={Plant} TaskCode={TaskCode} Tenant={Tenant} Company={Company}",
                 target,
                 string.Empty,
                 task.TaskCode,
@@ -66,9 +66,9 @@ public sealed class TaktBomMaterialCostRecalculateJobHandler : ITaktQuartzJobHan
         }
         var plants = result.ProcessedPlants ?? string.Empty;
         context.ExecuteMessage =
-            $"成本重算完成（目标库 {target}，工厂 {plants}，月份 {result.ProcessedMonth}）：扫描 {result.ScannedRowCount}，刷新 {result.RefreshedGroupCount}，跳过 {result.SkippedGroupCount}，重置 {result.ResetGroupCount}";
+            $"重算材料成本完成（目标库 {target}，工厂 {plants}，月份 {result.ProcessedMonth}）：扫描 {result.ScannedRowCount}，刷新 {result.RefreshedGroupCount}，跳过 {result.SkippedGroupCount}，重置 {result.ResetGroupCount}";
         TaktLogger.Information(
-            "[BomMaterialCost] Quartz 重算完成 Target={Target} Plant={Plant} Period={Period} Scanned={Scanned} Refreshed={Refreshed} Skipped={Skipped} Reset={Reset} Tenant={Tenant} Company={Company}",
+            "[BomMaterialCostHeader] Quartz 重算完成 Target={Target} Plant={Plant} Period={Period} Scanned={Scanned} Refreshed={Refreshed} Skipped={Skipped} Reset={Reset} Tenant={Tenant} Company={Company}",
             target,
             plants,
             result.ProcessedMonth,

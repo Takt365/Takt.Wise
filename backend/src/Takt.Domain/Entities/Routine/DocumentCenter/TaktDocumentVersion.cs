@@ -18,19 +18,19 @@ namespace Takt.Domain.Entities.Routine.DocumentCenter;
 /// <summary>
 /// 文管文档版本子实体
 /// </summary>
-[SugarTable("takt_routine_document_center_version", "文管文档版本表")]
+[SugarTable("takt_routine_document_version", "文管文档版本表")]
 [SugarIndex("ix_document_version_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_document_version_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_document_version_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(DocumentId), OrderByType.Asc, nameof(VersionNo), OrderByType.Asc, true)]
-[SugarIndex("ix_document_version_document_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(DocumentId), OrderByType.Asc, false)]
+[SugarIndex("ix_document_version_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(DocumentHeaderId), OrderByType.Asc, nameof(VersionNo), OrderByType.Asc, true)]
+[SugarIndex("ix_document_version_document_header_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(DocumentHeaderId), OrderByType.Asc, false)]
 public class TaktDocumentVersion : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 文档 ID（选项 TaktDocuments/options；DictValue=Id）
+    /// 文档 ID（选项 TaktDocumentHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "document_id", ColumnDescription = "文档ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "document_header_id", ColumnDescription = "文档ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long DocumentId { get; set; }
+    public long DocumentHeaderId { get; set; }
     /// <summary>
     /// 行号（固定步长=10）
     /// </summary>
@@ -80,6 +80,11 @@ public class TaktDocumentVersion : TaktCompanyEntityBase
     /// <summary>
     /// 文档（主表）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(DocumentId))]
-    public TaktDocument? Document { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(DocumentHeaderId))]
+    public TaktDocumentHeader? DocumentHeader { get; set; }
+    /// <summary>
+    /// 本版本关联的修订历史
+    /// </summary>
+    [Navigate(NavigateType.OneToMany, nameof(TaktDocumentRevision.DocumentVersionId))]
+    public List<TaktDocumentRevision>? Revisions { get; set; }
 }

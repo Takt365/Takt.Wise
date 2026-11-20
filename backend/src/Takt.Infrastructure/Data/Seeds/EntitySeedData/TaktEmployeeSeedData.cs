@@ -54,7 +54,7 @@ public class TaktEmployeeSeedData : ITaktSeedDataCoordinator
             return (0, 0);
         }
 
-        var repository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktEmployee>>();
+        var repository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktEmployeeHeader>>();
         var addressRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktEmployeeAddress>>();
         var companyRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCompany>>();
         var sqlSugarContext = serviceProvider.GetRequiredService<TaktSeedContext>();
@@ -126,7 +126,7 @@ public class TaktEmployeeSeedData : ITaktSeedDataCoordinator
     /// <summary>
     /// 填充人事档案必填个人信息（种子演示数据）
     /// </summary>
-    private static void ApplySeedPersonalProfile(TaktEmployee employee, int sequence)
+    private static void ApplySeedPersonalProfile(TaktEmployeeHeader employee, int sequence)
     {
         employee.BirthDate = new DateTime(1990, 1, 1).AddDays(sequence);
         employee.IdCardCode = sequence switch
@@ -155,7 +155,7 @@ public class TaktEmployeeSeedData : ITaktSeedDataCoordinator
     private static async Task<(int InsertCount, int UpdateCount)> EnsureSeedAddressesAsync(
         ITaktCompanySeedRepository<TaktEmployeeAddress> addressRepository,
         TaktSeedContext sqlSugarContext,
-        TaktEmployee employee,
+        TaktEmployeeHeader employee,
         int sequence)
     {
         int insertCount = 0;
@@ -171,7 +171,7 @@ public class TaktEmployeeSeedData : ITaktSeedDataCoordinator
             var address = await addressRepository.FirstAsync(a =>
                 a.TenantCode == employee.TenantCode &&
                 a.CompanyCode == employee.CompanyCode &&
-                a.EmployeeId == employee.Id &&
+                a.EmployeeHeaderId == employee.Id &&
                 a.AddressType == sample.AddressType);
             if (address == null)
             {
@@ -179,7 +179,7 @@ public class TaktEmployeeSeedData : ITaktSeedDataCoordinator
                 {
                     TenantCode = employee.TenantCode,
                     CompanyCode = employee.CompanyCode,
-                    EmployeeId = employee.Id,
+                    EmployeeHeaderId = employee.Id,
                     AddressType = sample.AddressType,
                     Country = "CN",
                     Province = "110000",
@@ -211,8 +211,8 @@ public class TaktEmployeeSeedData : ITaktSeedDataCoordinator
     /// <summary>
     /// 创建或更新员工档案
     /// </summary>
-    private static async Task<(TaktEmployee Employee, int InsertCount, int UpdateCount)> CreateOrUpdateEmployeeAsync(
-        ITaktCompanySeedRepository<TaktEmployee> repository,
+    private static async Task<(TaktEmployeeHeader EmployeeHeader, int InsertCount, int UpdateCount)> CreateOrUpdateEmployeeAsync(
+        ITaktCompanySeedRepository<TaktEmployeeHeader> repository,
         TaktSeedContext sqlSugarContext,
         string tenantCode,
         string companyCode,
@@ -225,7 +225,7 @@ public class TaktEmployeeSeedData : ITaktSeedDataCoordinator
         var employee = await repository.FirstAsync(e => e.TenantCode == tenantCode && e.CompanyCode == companyCode && e.EmployeeCode == EmployeeCode);
         if (employee == null)
         {
-            employee = new TaktEmployee
+            employee = new TaktEmployeeHeader
             {
                 TenantCode = tenantCode,
                 CompanyCode = companyCode,

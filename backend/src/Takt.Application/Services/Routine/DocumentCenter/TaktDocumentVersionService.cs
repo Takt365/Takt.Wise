@@ -30,7 +30,7 @@ namespace Takt.Application.Services.Routine.DocumentCenter;
 public class TaktDocumentVersionService : TaktServiceBase, ITaktDocumentVersionService
 {
     private readonly ITaktCompanyRepository<TaktDocumentVersion> _documentVersionRepository;
-    private readonly ITaktApprovalRepository<TaktDocument> _documentRepository;
+    private readonly ITaktApprovalRepository<TaktDocumentHeader> _documentRepository;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -45,7 +45,7 @@ public class TaktDocumentVersionService : TaktServiceBase, ITaktDocumentVersionS
     /// <param name="localizationService">本地化服务</param>
     public TaktDocumentVersionService(
         ITaktCompanyRepository<TaktDocumentVersion> documentVersionRepository,
-        ITaktApprovalRepository<TaktDocument> documentRepository,
+        ITaktApprovalRepository<TaktDocumentHeader> documentRepository,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
@@ -132,18 +132,18 @@ public class TaktDocumentVersionService : TaktServiceBase, ITaktDocumentVersionS
         await StampDocumentVersionDocumentAsync(entity, dto);
         var isUnique_ix_document_version_unique = await _uniqueValidator.IsUniqueAsync(
             _documentVersionRepository,
-            x => x.DocumentId == entity.DocumentId
+            x => x.DocumentHeaderId == entity.DocumentHeaderId
                 && x.VersionNo == entity.VersionNo);
         if (!isUnique_ix_document_version_unique)
         {
-            throw new TaktBusinessException("文管文档版本的DocumentId、VersionNo已存在");
+            throw new TaktBusinessException("文管文档版本的DocumentHeaderId、VersionNo已存在");
         }
         if (entity.LineNumber <= 0)
         {
             var maxLine = await _documentVersionRepository.GetMaxIntAsync(
-                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.DocumentId == entity.DocumentId,
+                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.DocumentHeaderId == entity.DocumentHeaderId,
                 x => x.LineNumber);
-            var businessCode = entity.DocumentId.ToString();
+            var businessCode = entity.DocumentHeaderId.ToString();
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
         entity = await _documentVersionRepository.CreateAsync(entity);
@@ -167,12 +167,12 @@ public class TaktDocumentVersionService : TaktServiceBase, ITaktDocumentVersionS
         await StampDocumentVersionDocumentAsync(entity, dto);
         var isUnique_ix_document_version_unique = await _uniqueValidator.IsUniqueAsync(
             _documentVersionRepository,
-            x => x.DocumentId == entity.DocumentId
+            x => x.DocumentHeaderId == entity.DocumentHeaderId
                 && x.VersionNo == entity.VersionNo,
             id);
         if (!isUnique_ix_document_version_unique)
         {
-            throw new TaktBusinessException("文管文档版本的DocumentId、VersionNo已存在");
+            throw new TaktBusinessException("文管文档版本的DocumentHeaderId、VersionNo已存在");
         }
         await _documentVersionRepository.UpdateAsync(entity);
         return await GetDocumentVersionByIdAsync(id) ?? throw new TaktBusinessException("文管文档版本不存在");
@@ -279,25 +279,25 @@ public class TaktDocumentVersionService : TaktServiceBase, ITaktDocumentVersionS
                 var entity = rows[i].Adapt<TaktDocumentVersion>();
                 var importDto = rows[i].Adapt<TaktDocumentVersionCreateDto>();
                 await StampDocumentVersionDocumentAsync(entity, importDto);
-                var importKey = $"{entity.DocumentId}|{entity.VersionNo}";
+                var importKey = $"{entity.DocumentHeaderId}|{entity.VersionNo}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（DocumentId、VersionNo）");
+                    throw new TaktBusinessException("与Excel中其他行重复（DocumentHeaderId、VersionNo）");
                 }
                 var isUnique_ix_document_version_unique = await _uniqueValidator.IsUniqueAsync(
                     _documentVersionRepository,
-                    x => x.DocumentId == entity.DocumentId
+                    x => x.DocumentHeaderId == entity.DocumentHeaderId
                         && x.VersionNo == entity.VersionNo);
                 if (!isUnique_ix_document_version_unique)
                 {
-                    throw new TaktBusinessException("文管文档版本的DocumentId、VersionNo已存在");
+                    throw new TaktBusinessException("文管文档版本的DocumentHeaderId、VersionNo已存在");
                 }
                 if (entity.LineNumber <= 0)
                 {
                     var maxLine = await _documentVersionRepository.GetMaxIntAsync(
-                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.DocumentId == entity.DocumentId,
+                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.DocumentHeaderId == entity.DocumentHeaderId,
                         x => x.LineNumber);
-                    var businessCode = entity.DocumentId.ToString();
+                    var businessCode = entity.DocumentHeaderId.ToString();
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
                 await _documentVersionRepository.CreateAsync(entity);
@@ -357,16 +357,16 @@ public class TaktDocumentVersionService : TaktServiceBase, ITaktDocumentVersionS
     /// <returns>任务</returns>
     private async Task StampDocumentVersionDocumentAsync(TaktDocumentVersion entity, TaktDocumentVersionCreateDto dto)
     {
-        if (dto.DocumentId <= 0)
+        if (dto.DocumentHeaderId <= 0)
         {
             return;
         }
-        var master = await _documentRepository.GetByIdAsync(dto.DocumentId);
+        var master = await _documentRepository.GetByIdAsync(dto.DocumentHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("文管中心不存在");
         }
-        entity.DocumentId = master.Id;
+        entity.DocumentHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -431,10 +431,10 @@ public class TaktDocumentVersionService : TaktServiceBase, ITaktDocumentVersionS
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.DocumentId.HasValue == true)
+        if (queryDto?.DocumentHeaderId.HasValue == true)
         {
-            var documentId = queryDto.DocumentId.Value;
-            exp = exp.And(x => x.DocumentId == documentId);
+            var documentHeaderId = queryDto.DocumentHeaderId.Value;
+            exp = exp.And(x => x.DocumentHeaderId == documentHeaderId);
         }
 
         if (queryDto?.LineNumber.HasValue == true)
@@ -535,7 +535,7 @@ public class TaktDocumentVersionService : TaktServiceBase, ITaktDocumentVersionS
         {
             return true;
         }
-        if (queryDto.DocumentId.HasValue)
+        if (queryDto.DocumentHeaderId.HasValue)
         {
             return true;
         }

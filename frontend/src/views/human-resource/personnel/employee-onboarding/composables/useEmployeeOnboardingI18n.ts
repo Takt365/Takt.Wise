@@ -20,13 +20,13 @@ export const EMPLOYEEONBOARDING_SELF_I18N_KEY = buildEntitySelfI18nKey(EMPLOYEEO
 
 /** 列表业务列（不含主键） */
 export const EMPLOYEEONBOARDING_LIST_FIELDS = [
-  'offerId',
+  'hiringId',
   'offerName',
   'todoCode',
   'plannedJoinedDate',
   'candidateName',
   'mobile',
-  'employeeId',
+  'employeeHeaderId',
   'employeeCode',
   'employeeName',
   'employeeJoinedId',
@@ -37,13 +37,13 @@ export const EMPLOYEEONBOARDING_LIST_FIELDS = [
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const EMPLOYEEONBOARDING_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'offerId',
+  'hiringId',
   'offerName',
   'todoCode',
   'plannedJoinedDate',
   'candidateName',
   'mobile',
-  'employeeId',
+  'employeeHeaderId',
   'employeeCode',
   'employeeName',
   'employeeJoinedId',
@@ -64,7 +64,7 @@ export const EMPLOYEEONBOARDING_PLACEHOLDER = {
   companyCode: 'optional',
   cultureCode: 'optional',
   plantCode: 'optional',
-  offerId: 'select',
+  hiringId: 'select',
   todoCode: 'required',
   plannedJoinedDate: 'select',
   candidateName: 'select',
@@ -81,7 +81,7 @@ export type EmployeeOnboardingField = keyof typeof EMPLOYEEONBOARDING_PLACEHOLDE
 /** 高级查询可 trim 的字符串字段 */
 export const EMPLOYEEONBOARDING_QUERY_STRING_FIELDS = [
   'cultureCode',
-  'offerId',
+  'hiringId',
   'todoCode',
   'plannedJoinedDateStart',
   'plannedJoinedDateEnd',

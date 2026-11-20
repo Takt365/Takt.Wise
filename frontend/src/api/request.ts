@@ -140,6 +140,29 @@ function unwrapBinaryResponse<T>(response: AxiosResponse): T {
 }
 
 /**
+ * 将后端返回的 message 解析为可读文案（Excel 导入等可能直接返回 common.validation.* 键）
+ * @param message 后端 message 或翻译键
+ * @returns 本地化后的提示；未命中时返回原文或全角中文兜底
+ */
+function resolveApiErrorDisplayMessage(message?: string | null): string {
+  const raw = message?.trim() || '请求失败';
+  if (!raw.includes('.') || /\s/.test(raw)) {
+    return raw;
+  }
+
+  const translated = translateLocaleMessage(raw);
+  if (translated !== raw && !translated.includes('{field}')) {
+    return translated;
+  }
+
+  if (raw === 'common.validation.fullwidth.forbidden') {
+    return '不能包含全角字符';
+  }
+
+  return raw;
+}
+
+/**
  * 解包成功响应：返回 TaktApiResult.data；业务失败时提示并抛出 TaktApiError
  * @template T 业务数据类型
  * @param {AxiosResponse} response Axios 原始响应
@@ -158,7 +181,7 @@ function unwrapTaktApiResult<T>(response: AxiosResponse): T {
   }
 
   if (body.code !== TaktResultCode.Success) {
-    const errMsg = body.message || '请求失败';
+    const errMsg = resolveApiErrorDisplayMessage(body.message);
     if (body.code !== TaktResultCode.Unauthorized) {
       emitNotification('error', errMsg);
     }
@@ -316,18 +339,29 @@ function rejectFromAxiosError(error: unknown): Promise<unknown> {
   if (isTaktApiResult(data)) {
     if (data.code === TaktResultCode.Unauthorized && axiosError.config) {
       if (isSkipLoginAuthError(axiosError.config)) {
-        return Promise.reject(new TaktApiError(data.message, data.code, data.data));
+        return Promise.reject(new TaktApiError(
+          resolveApiErrorDisplayMessage(data.message),
+          data.code,
+          data.data,
+        ));
       }
-      return retryRequestAfterTokenRefresh(axiosError.config, data.message || undefined);
+      return retryRequestAfterTokenRefresh(
+        axiosError.config,
+        resolveApiErrorDisplayMessage(data.message || undefined),
+      );
     }
     if (data.code !== TaktResultCode.Unauthorized && !axiosConfig?.skipErrorNotification) {
-      const errMsg = data.message?.trim() || resolvedMessage;
+      const errMsg = resolveApiErrorDisplayMessage(data.message?.trim() || resolvedMessage);
       emitNotification('error', errMsg);
       if (isTenantDatabaseErrorMessage(errMsg)) {
         requestLogger.warn('租户业务库不可用', { action: 'tenantDatabase', url: axiosConfig?.url }, axiosError);
       }
     }
-    return Promise.reject(new TaktApiError(data.message || resolvedMessage, data.code, data.data));
+    return Promise.reject(new TaktApiError(
+      resolveApiErrorDisplayMessage(data.message || resolvedMessage),
+      data.code,
+      data.data,
+    ));
   }
 
   if (!axiosConfig?.skipErrorNotification) {

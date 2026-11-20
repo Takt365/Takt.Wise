@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/engineering-change/ec-te/components -->
 <!-- 文件名称：EcDetailForm.vue -->
-<!-- 功能描述：设变子表 ecDetail 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：设变子表 ecDetail 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -170,7 +170,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.discontinuedStatus"
-                  dict-type="logistics_materials_material_discontinued_status"
+                  dict-type="logistics_discontinued_status"
                   allow-clear
                   :placeholder="t('common.page.form.placeholder.select', { field: pi.label('discontinuedStatus') })"
                 />
@@ -288,7 +288,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.ecOldWarehouse"
-                  api-url="TaktWarehouses/options"
+                  api-url="TaktWarehouseHeaders/options"
                   allow-clear
                   :placeholder="t('common.page.form.placeholder.select', { field: pi.label('ecOldWarehouse') })"
                 />
@@ -392,7 +392,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.ecNewWarehouse"
-                  api-url="TaktWarehouses/options"
+                  api-url="TaktWarehouseHeaders/options"
                   allow-clear
                   :placeholder="t('common.page.form.placeholder.select', { field: pi.label('ecNewWarehouse') })"
                 />
@@ -444,7 +444,7 @@
 
 <script setup lang="ts">
 /**
- * 设变子表 ecDetail 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 设变子表 ecDetail 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/engineering-change/ec-te/components
  */
 import { useI18n } from 'vue-i18n'

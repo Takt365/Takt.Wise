@@ -4,7 +4,7 @@
 // 文件名称：TaktVendor.cs
 // 创建时间：2026-05-12
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt经销商实体，定义经销商领域模型
+// 功能描述：经销商实体，定义经销商领域模型
 // 
 // 业务语义说明：
 // Vendor（卖方/供应商）：含义更广，常作为"交易对方"的统称，既可指供货方，
@@ -36,12 +36,12 @@ namespace Takt.Domain.Entities.Logistics.Procurement;
 public class TaktVendor : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 经销商（与租户、公司、采购组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 经销商规则生成并展示，非手输；单据类型菜单：经销商）
+    /// 经销商编码（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）
     /// </summary>
     [SugarColumn(ColumnName = "vendor_code", ColumnDescription = "经销商", ColumnDataType = "nvarchar", Length = 10, IsNullable = false)]
     public string VendorCode { get; set; } = string.Empty;
     /// <summary>
-    /// 账户组
+    /// 账户组（字典 logistics_procurement_vendor_account_group；V10=国内，V20=亚洲，V30=欧洲，V40=非洲，V50=美洲，V60=大洋洲）
     /// </summary>
     [SugarColumn(ColumnName = "account_group", ColumnDescription = "账户组", ColumnDataType = "varchar", Length = 4, IsNullable = false, DefaultValue = "")]
     public string AccountGroup { get; set; } = string.Empty;
@@ -201,7 +201,7 @@ public class TaktVendor : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "planning_group", ColumnDescription = "计划组", ColumnDataType = "varchar", Length = 10, IsNullable = true)]
     public string? PlanningGroup { get; set; }
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
     [SugarColumn(ColumnName = "payment_terms", ColumnDescription = "付款条件", ColumnDataType = "nvarchar", Length = 40, IsNullable = false, DefaultValue = "COD")]
     public string PaymentTerms { get; set; } = "COD";
@@ -211,10 +211,10 @@ public class TaktVendor : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "double_invoice_check", ColumnDescription = "检查双重发票", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
     public int DoubleInvoiceCheck { get; set; } = 1;
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    [SugarColumn(ColumnName = "payment_method", ColumnDescription = "付款方式", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int PaymentMethod { get; set; } = 0;
+    [SugarColumn(ColumnName = "payment_method", ColumnDescription = "付款方式", ColumnDataType = "varchar", Length = 40, IsNullable = false, DefaultValue = "H")]
+    public string PaymentMethod { get; set; } = "H";
     /// <summary>
     /// 付款冻结（字典 sys_yes_no；0=否 1=是）
     /// </summary>
@@ -336,12 +336,12 @@ public class TaktVendor : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "tax_number3", ColumnDescription = "税号3", ColumnDataType = "nvarchar", Length = 60, IsNullable = true)]
     public string? TaxNumber3 { get; set; }
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     [SugarColumn(ColumnName = "credit_level", ColumnDescription = "信用等级", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int CreditLevel { get; set; } = 0;
     /// <summary>
-    /// 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     [SugarColumn(ColumnName = "vendor_level", ColumnDescription = "经销商等级", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int VendorLevel { get; set; } = 0;

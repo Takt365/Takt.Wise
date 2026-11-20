@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Manufacturing.Mps
 // 文件名称：TaktProductionTeamEquipmentDtos.cs
-// 创建时间：2026-08-22
+// 创建时间：2026-11-10
 // 创建人：Takt365(Auto Generated)
 // 功能描述：ProductionTeamEquipment 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktProductionTeamEquipment 生成，请按需审阅）
 // 
@@ -73,6 +73,11 @@ public class TaktProductionTeamEquipmentDto : TaktCompanyDtoBase
     public string ProdEquipCode { get; set; } = string.Empty;
 
     /// <summary>
+    /// 安置位置（冗余快照，与 TaktProductionEquipment.PlacementLocation 一致；物理场所 Placement Location；≠ 物料库位 BinLocation）
+    /// </summary>
+    public string PlacementLocation { get; set; } = string.Empty;
+
+    /// <summary>
     /// 设备台数（同型号多台时 &gt;1）
     /// </summary>
     public int EquipQuantity { get; set; } = 0;
@@ -110,7 +115,7 @@ public class TaktProductionTeamEquipmentQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -145,6 +150,11 @@ public class TaktProductionTeamEquipmentQueryDto : TaktPagedQuery
     /// 生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）
     /// </summary>
     public string? ProdEquipCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 安置位置（冗余快照，与 TaktProductionEquipment.PlacementLocation 一致；物理场所 Placement Location；≠ 物料库位 BinLocation）
+    /// </summary>
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 设备台数（同型号多台时 &gt;1）
@@ -202,7 +212,7 @@ public class TaktProductionTeamEquipmentCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -238,6 +248,12 @@ public class TaktProductionTeamEquipmentCreateDto
     /// 生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）
     /// </summary>
     public string ProdEquipCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 安置位置（冗余快照，与 TaktProductionEquipment.PlacementLocation 一致；物理场所 Placement Location；≠ 物料库位 BinLocation）
+    /// </summary>
+    [Required(ErrorMessage = "安置位置（冗余快照，与 TaktProductionEquipment.PlacementLocation 一致；物理场所 Placement Location；≠ 物料库位 BinLocation）不能为空")]
+    public string PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 设备台数（同型号多台时 &gt;1）
@@ -353,7 +369,7 @@ public class TaktProductionTeamEquipmentTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -388,6 +404,11 @@ public class TaktProductionTeamEquipmentTemplateDto
     /// 生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）
     /// </summary>
     public string? ProdEquipCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 安置位置（冗余快照，与 TaktProductionEquipment.PlacementLocation 一致；物理场所 Placement Location；≠ 物料库位 BinLocation）
+    /// </summary>
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 设备台数（同型号多台时 &gt;1）
@@ -432,7 +453,7 @@ public class TaktProductionTeamEquipmentImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -467,6 +488,11 @@ public class TaktProductionTeamEquipmentImportDto
     /// 生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）
     /// </summary>
     public string? ProdEquipCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 安置位置（冗余快照，与 TaktProductionEquipment.PlacementLocation 一致；物理场所 Placement Location；≠ 物料库位 BinLocation）
+    /// </summary>
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 设备台数（同型号多台时 &gt;1）
@@ -522,7 +548,7 @@ public class TaktProductionTeamEquipmentExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -552,6 +578,11 @@ public class TaktProductionTeamEquipmentExportDto
     /// 生产设备编码（冗余快照，与 TaktProductionEquipment.ProdEquipCode 一致）
     /// </summary>
     public string ProdEquipCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 安置位置（冗余快照，与 TaktProductionEquipment.PlacementLocation 一致；物理场所 Placement Location；≠ 物料库位 BinLocation）
+    /// </summary>
+    public string PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 设备台数（同型号多台时 &gt;1）

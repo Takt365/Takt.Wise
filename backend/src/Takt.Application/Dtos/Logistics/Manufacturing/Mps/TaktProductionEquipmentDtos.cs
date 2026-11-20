@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Manufacturing.Mps
 // 文件名称：TaktProductionEquipmentDtos.cs
-// 创建时间：2026-08-11
+// 创建时间：2026-11-10
 // 创建人：Takt365(Auto Generated)
 // 功能描述：ProductionEquipment 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktProductionEquipment 生成，请按需审阅）
 // 
@@ -35,14 +35,13 @@ public class TaktProductionEquipmentDto : TaktCompanyDtoBase
     [JsonConverter(typeof(ValueToStringConverter))]
     public long ProductionEquipmentId { get; set; }
 
-
     /// <summary>
     /// 设备类别（字典 logistics_maintenance_equip_category；Press/Injection/DieCasting/SMT/Assembly 等）
     /// </summary>
     public int EquipCategory { get; set; } = 0;
 
     /// <summary>
-    /// 生产设备编码（同一工厂+存放位置内不可重复；EquipCode / 资产MES编码）
+    /// 生产设备编码（同一工厂+安置位置内不可重复；EquipCode / 资产MES编码；前端表单选择编码规则后自动通过 TaktNumbering 生产设备编码规则生成并展示，非手输；单据类型菜单：生产设备）
     /// </summary>
     public string ProdEquipCode { get; set; } = string.Empty;
 
@@ -352,12 +351,18 @@ public class TaktProductionEquipmentDto : TaktCompanyDtoBase
     public DateTime? ScrapDate { get; set; }
 
     /// <summary>
-    /// 存放位置（车间/线体/工位等物理位置；与设备编码组合唯一）
+    /// 安置位置（车间/线体/工位等物理场所 Placement Location；与设备编码组合唯一；≠ 物料库位 BinLocation）
     /// </summary>
-    public string StorageLocation { get; set; } = string.Empty;
+    public string PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备管理员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备管理员（选项 TaktEmployeeHeaders/options；DictValue=Id）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? EquipAdministratorId { get; set; }
+
+    /// <summary>
+    /// 设备管理员名称（冗余：按 EquipAdministratorId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? EquipAdministratorName { get; set; } = string.Empty;
 
@@ -389,12 +394,12 @@ public class TaktProductionEquipmentQueryDto : TaktPagedQuery
     public string? TenantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司代码
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
     /// </summary>
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -409,7 +414,7 @@ public class TaktProductionEquipmentQueryDto : TaktPagedQuery
     public int? EquipCategory { get; set; }
 
     /// <summary>
-    /// 生产设备编码（同一工厂+存放位置内不可重复；EquipCode / 资产MES编码）
+    /// 生产设备编码（同一工厂+安置位置内不可重复；EquipCode / 资产MES编码；前端表单选择编码规则后自动通过 TaktNumbering 生产设备编码规则生成并展示，非手输；单据类型菜单：生产设备）
     /// </summary>
     public string? ProdEquipCode { get; set; } = string.Empty;
 
@@ -739,12 +744,18 @@ public class TaktProductionEquipmentQueryDto : TaktPagedQuery
     public DateTime? ScrapDateEnd { get; set; }
 
     /// <summary>
-    /// 存放位置（车间/线体/工位等物理位置；与设备编码组合唯一）
+    /// 安置位置（车间/线体/工位等物理场所 Placement Location；与设备编码组合唯一；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? StorageLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备管理员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备管理员（选项 TaktEmployeeHeaders/options；DictValue=Id）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? EquipAdministratorId { get; set; }
+
+    /// <summary>
+    /// 设备管理员名称（冗余：按 EquipAdministratorId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? EquipAdministratorName { get; set; } = string.Empty;
 
@@ -799,14 +810,13 @@ public class TaktProductionEquipmentCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
-    [Required(ErrorMessage = "工厂代码（选项 TaktPlants/options；DictValue=PlantCode）不能为空")]
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -815,10 +825,15 @@ public class TaktProductionEquipmentCreateDto
     public int EquipCategory { get; set; } = 0;
 
     /// <summary>
-    /// 生产设备编码（同一工厂+存放位置内不可重复；EquipCode / 资产MES编码）
+    /// 生产设备编码（同一工厂+安置位置内不可重复；EquipCode / 资产MES编码；前端表单选择编码规则后自动通过 TaktNumbering 生产设备编码规则生成并展示，非手输；单据类型菜单：生产设备）
     /// </summary>
-    [Required(ErrorMessage = "生产设备编码（同一工厂+存放位置内不可重复；EquipCode / 资产MES编码）不能为空")]
+    [Required(ErrorMessage = "生产设备编码（同一工厂+安置位置内不可重复；EquipCode / 资产MES编码；前端表单选择编码规则后自动通过 TaktNumbering 生产设备编码规则生成并展示，非手输；单据类型菜单：生产设备）不能为空")]
     public string ProdEquipCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+    /// </summary>
+    public string? NumberingRuleCode { get; set; }
 
     /// <summary>
     /// 生产设备名称（列表展示名）
@@ -1128,13 +1143,19 @@ public class TaktProductionEquipmentCreateDto
     public DateTime? ScrapDate { get; set; }
 
     /// <summary>
-    /// 存放位置（车间/线体/工位等物理位置；与设备编码组合唯一）
+    /// 安置位置（车间/线体/工位等物理场所 Placement Location；与设备编码组合唯一；≠ 物料库位 BinLocation）
     /// </summary>
-    [Required(ErrorMessage = "存放位置（车间/线体/工位等物理位置；与设备编码组合唯一）不能为空")]
-    public string StorageLocation { get; set; } = string.Empty;
+    [Required(ErrorMessage = "安置位置（车间/线体/工位等物理场所 Placement Location；与设备编码组合唯一；≠ 物料库位 BinLocation）不能为空")]
+    public string PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备管理员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备管理员（选项 TaktEmployeeHeaders/options；DictValue=Id）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? EquipAdministratorId { get; set; }
+
+    /// <summary>
+    /// 设备管理员名称（冗余：按 EquipAdministratorId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? EquipAdministratorName { get; set; } = string.Empty;
 
@@ -1219,7 +1240,7 @@ public class TaktProductionEquipmentSortDto
     /// <summary>
     /// 排序号（回填）
     /// </summary>
-    [Required(ErrorMessage = "排序号不能为空")]
+    [Required(ErrorMessage = "排序号（回填）不能为空")]
     public int SortOrder { get; set; } = 0;
 }
 
@@ -1243,12 +1264,12 @@ public class TaktProductionEquipmentTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
@@ -1258,7 +1279,7 @@ public class TaktProductionEquipmentTemplateDto
     public int? EquipCategory { get; set; }
 
     /// <summary>
-    /// 生产设备编码（同一工厂+存放位置内不可重复；EquipCode / 资产MES编码）
+    /// 生产设备编码（同一工厂+安置位置内不可重复；EquipCode / 资产MES编码；前端表单选择编码规则后自动通过 TaktNumbering 生产设备编码规则生成并展示，非手输；单据类型菜单：生产设备）
     /// </summary>
     public string? ProdEquipCode { get; set; } = string.Empty;
 
@@ -1568,12 +1589,18 @@ public class TaktProductionEquipmentTemplateDto
     public DateTime? ScrapDate { get; set; }
 
     /// <summary>
-    /// 存放位置（车间/线体/工位等物理位置；与设备编码组合唯一）
+    /// 安置位置（车间/线体/工位等物理场所 Placement Location；与设备编码组合唯一；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? StorageLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备管理员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备管理员（选项 TaktEmployeeHeaders/options；DictValue=Id）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? EquipAdministratorId { get; set; }
+
+    /// <summary>
+    /// 设备管理员名称（冗余：按 EquipAdministratorId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? EquipAdministratorName { get; set; } = string.Empty;
 
@@ -1610,12 +1637,12 @@ public class TaktProductionEquipmentImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
@@ -1625,7 +1652,7 @@ public class TaktProductionEquipmentImportDto
     public int? EquipCategory { get; set; }
 
     /// <summary>
-    /// 生产设备编码（同一工厂+存放位置内不可重复；EquipCode / 资产MES编码）
+    /// 生产设备编码（同一工厂+安置位置内不可重复；EquipCode / 资产MES编码；前端表单选择编码规则后自动通过 TaktNumbering 生产设备编码规则生成并展示，非手输；单据类型菜单：生产设备）
     /// </summary>
     public string? ProdEquipCode { get; set; } = string.Empty;
 
@@ -1935,12 +1962,18 @@ public class TaktProductionEquipmentImportDto
     public DateTime? ScrapDate { get; set; }
 
     /// <summary>
-    /// 存放位置（车间/线体/工位等物理位置；与设备编码组合唯一）
+    /// 安置位置（车间/线体/工位等物理场所 Placement Location；与设备编码组合唯一；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? StorageLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备管理员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备管理员（选项 TaktEmployeeHeaders/options；DictValue=Id）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? EquipAdministratorId { get; set; }
+
+    /// <summary>
+    /// 设备管理员名称（冗余：按 EquipAdministratorId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? EquipAdministratorName { get; set; } = string.Empty;
 
@@ -1988,12 +2021,17 @@ public class TaktProductionEquipmentExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 设备类别（字典 logistics_maintenance_equip_category；Press/Injection/DieCasting/SMT/Assembly 等）
     /// </summary>
     public int EquipCategory { get; set; } = 0;
 
     /// <summary>
-    /// 生产设备编码（同一工厂+存放位置内不可重复；EquipCode / 资产MES编码）
+    /// 生产设备编码（同一工厂+安置位置内不可重复；EquipCode / 资产MES编码；前端表单选择编码规则后自动通过 TaktNumbering 生产设备编码规则生成并展示，非手输；单据类型菜单：生产设备）
     /// </summary>
     public string ProdEquipCode { get; set; } = string.Empty;
 
@@ -2303,12 +2341,18 @@ public class TaktProductionEquipmentExportDto
     public DateTime? ScrapDate { get; set; }
 
     /// <summary>
-    /// 存放位置（车间/线体/工位等物理位置；与设备编码组合唯一）
+    /// 安置位置（车间/线体/工位等物理场所 Placement Location；与设备编码组合唯一；≠ 物料库位 BinLocation）
     /// </summary>
-    public string StorageLocation { get; set; } = string.Empty;
+    public string PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备管理员（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 设备管理员（选项 TaktEmployeeHeaders/options；DictValue=Id）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? EquipAdministratorId { get; set; }
+
+    /// <summary>
+    /// 设备管理员名称（冗余：按 EquipAdministratorId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     public string? EquipAdministratorName { get; set; } = string.Empty;
 

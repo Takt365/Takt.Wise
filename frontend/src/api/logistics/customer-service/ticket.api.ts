@@ -16,18 +16,18 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  CustomerServiceTicket,
-  CustomerServiceTicketCreate,
+  CustomerServiceContractTicket,
+  CustomerServiceContractTicketCreate,
   CustomerServiceTicketSort,
-  CustomerServiceTicketStatus,
-  CustomerServiceTicketUpdate
+  CustomerServiceContractTicketStatus,
+  CustomerServiceContractTicketUpdate
 } from '@/types/logistics/customer-service/ticket.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktCustomerServiceTickets
+ * @description TaktCustomerServiceContractTickets
  */
-const CUSTOMER_SERVICE_TICKET_API_BASE = 'TaktCustomerServiceTickets';
+const CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE = 'TaktCustomerServiceContractTickets';
 
 // ========================================
 // 基础 CRUD
@@ -36,11 +36,11 @@ const CUSTOMER_SERVICE_TICKET_API_BASE = 'TaktCustomerServiceTickets';
 /**
  * 获取服务工单列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<CustomerServiceTicket>>} 分页结果
+ * @returns {Promise<TaktPagedResult<CustomerServiceContractTicket>>} 分页结果
  */
-export function getCustomerServiceTicketList(queryDto: any): Promise<TaktPagedResult<CustomerServiceTicket>> {
-  return request<TaktPagedResult<CustomerServiceTicket>>({
-    url: `${CUSTOMER_SERVICE_TICKET_API_BASE}/list`,
+export function getCustomerServiceTicketList(queryDto: any): Promise<TaktPagedResult<CustomerServiceContractTicket>> {
+  return request<TaktPagedResult<CustomerServiceContractTicket>>({
+    url: `${CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE}/list`,
     method: 'get',
     params: queryDto,
   });
@@ -49,23 +49,23 @@ export function getCustomerServiceTicketList(queryDto: any): Promise<TaktPagedRe
 /**
  * 根据ID获取服务工单
  * @param {string} id 服务工单ID
- * @returns {Promise<CustomerServiceTicket>} 服务工单DTO
+ * @returns {Promise<CustomerServiceContractTicket>} 服务工单DTO
  */
-export function getCustomerServiceTicketById(id: string): Promise<CustomerServiceTicket> {
-  return request<CustomerServiceTicket>({
-    url: `${CUSTOMER_SERVICE_TICKET_API_BASE}/${id}`,
+export function getCustomerServiceTicketById(id: string): Promise<CustomerServiceContractTicket> {
+  return request<CustomerServiceContractTicket>({
+    url: `${CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE}/${id}`,
     method: 'get',
   });
 }
 
 /**
  * 创建服务工单
- * @param {CustomerServiceTicketCreate} dto 创建DTO
- * @returns {Promise<CustomerServiceTicket>} 服务工单DTO
+ * @param {CustomerServiceContractTicketCreate} dto 创建DTO
+ * @returns {Promise<CustomerServiceContractTicket>} 服务工单DTO
  */
-export function createCustomerServiceTicket(dto: CustomerServiceTicketCreate): Promise<CustomerServiceTicket> {
-  return request<CustomerServiceTicket>({
-    url: `${CUSTOMER_SERVICE_TICKET_API_BASE}`,
+export function createCustomerServiceContractTicket(dto: CustomerServiceContractTicketCreate): Promise<CustomerServiceContractTicket> {
+  return request<CustomerServiceContractTicket>({
+    url: `${CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE}`,
     method: 'post',
     data: dto,
   });
@@ -74,12 +74,12 @@ export function createCustomerServiceTicket(dto: CustomerServiceTicketCreate): P
 /**
  * 更新服务工单
  * @param {string} id 服务工单ID
- * @param {CustomerServiceTicketUpdate} dto 更新DTO
- * @returns {Promise<CustomerServiceTicket>} 服务工单DTO
+ * @param {CustomerServiceContractTicketUpdate} dto 更新DTO
+ * @returns {Promise<CustomerServiceContractTicket>} 服务工单DTO
  */
-export function updateCustomerServiceTicket(id: string, dto: CustomerServiceTicketUpdate): Promise<CustomerServiceTicket> {
-  return request<CustomerServiceTicket>({
-    url: `${CUSTOMER_SERVICE_TICKET_API_BASE}/${id}`,
+export function updateCustomerServiceContractTicket(id: string, dto: CustomerServiceContractTicketUpdate): Promise<CustomerServiceContractTicket> {
+  return request<CustomerServiceContractTicket>({
+    url: `${CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE}/${id}`,
     method: 'put',
     data: dto,
   });
@@ -92,7 +92,7 @@ export function updateCustomerServiceTicket(id: string, dto: CustomerServiceTick
  */
 export function deleteCustomerServiceTicketById(id: string): Promise<void> {
   return request({
-    url: `${CUSTOMER_SERVICE_TICKET_API_BASE}/${id}`,
+    url: `${CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE}/${id}`,
     method: 'delete',
   });
 }
@@ -104,7 +104,7 @@ export function deleteCustomerServiceTicketById(id: string): Promise<void> {
  */
 export function deleteCustomerServiceTicketBatch(ids: string[]): Promise<void> {
   return request({
-    url: `${CUSTOMER_SERVICE_TICKET_API_BASE}/batch`,
+    url: `${CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE}/batch`,
     method: 'delete',
     data: ids,
   });
@@ -112,12 +112,12 @@ export function deleteCustomerServiceTicketBatch(ids: string[]): Promise<void> {
 
 /**
  * 更新服务工单状态
- * @param {CustomerServiceTicketStatus} dto 状态 DTO
- * @returns {Promise<CustomerServiceTicket>} 服务工单DTO
+ * @param {CustomerServiceContractTicketStatus} dto 状态 DTO
+ * @returns {Promise<CustomerServiceContractTicket>} 服务工单DTO
  */
-export function updateCustomerServiceTicketStatus(dto: CustomerServiceTicketStatus): Promise<CustomerServiceTicket> {
-  return request<CustomerServiceTicket>({
-    url: `${CUSTOMER_SERVICE_TICKET_API_BASE}/status`,
+export function updateCustomerServiceTicketStatus(dto: CustomerServiceContractTicketStatus): Promise<CustomerServiceContractTicket> {
+  return request<CustomerServiceContractTicket>({
+    url: `${CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE}/status`,
     method: 'put',
     data: dto,
   });
@@ -126,11 +126,11 @@ export function updateCustomerServiceTicketStatus(dto: CustomerServiceTicketStat
 /**
  * 更新服务工单排序
  * @param {CustomerServiceTicketSort} dto 排序DTO
- * @returns {Promise<CustomerServiceTicket>} 服务工单DTO
+ * @returns {Promise<CustomerServiceContractTicket>} 服务工单DTO
  */
-export function updateCustomerServiceTicketSort(dto: CustomerServiceTicketSort): Promise<CustomerServiceTicket> {
-  return request<CustomerServiceTicket>({
-    url: `${CUSTOMER_SERVICE_TICKET_API_BASE}/sort`,
+export function updateCustomerServiceTicketSort(dto: CustomerServiceTicketSort): Promise<CustomerServiceContractTicket> {
+  return request<CustomerServiceContractTicket>({
+    url: `${CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE}/sort`,
     method: 'put',
     data: dto,
   });
@@ -151,7 +151,7 @@ export function getCustomerServiceTicketOptions(
   const plant = plantCode?.trim()
   const kw = keyword?.trim()
   return request<TaktSelectOption[]>({
-    url: `${CUSTOMER_SERVICE_TICKET_API_BASE}/options`,
+    url: `${CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE}/options`,
     method: 'get',
     params: {
       
@@ -173,7 +173,7 @@ export function getCustomerServiceTicketOptions(
  */
 export function getCustomerServiceTicketTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
   return request<Blob>({
-    url: `${CUSTOMER_SERVICE_TICKET_API_BASE}/template`,
+    url: `${CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE}/template`,
     method: 'get',
     params: {
       sheetName,
@@ -189,12 +189,12 @@ export function getCustomerServiceTicketTemplate(sheetName?: string, templateNam
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importCustomerServiceTicket(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importCustomerServiceContractTicket(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
   return request({
-    url: `${CUSTOMER_SERVICE_TICKET_API_BASE}/import`,
+    url: `${CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE}/import`,
     method: 'post',
     data: formData,
     headers: {
@@ -213,13 +213,13 @@ export function importCustomerServiceTicket(file: globalThis.File, sheetName?: s
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportCustomerServiceTicket(
+export function exportCustomerServiceContractTicket(
   query?: any,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {
   return request<Blob>({
-    url: `${CUSTOMER_SERVICE_TICKET_API_BASE}/export`,
+    url: `${CUSTOMER_SERVICE_CONTRACT_TICKET_API_BASE}/export`,
     method: 'get',
     params: {
       ...query,

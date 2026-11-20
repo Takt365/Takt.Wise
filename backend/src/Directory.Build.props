@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- 目标框架 -->
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <!-- 可空引用类型 -->
     <Nullable>enable</Nullable>
     <!-- 隐式 using -->

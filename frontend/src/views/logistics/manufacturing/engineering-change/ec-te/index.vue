@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/engineering-change/ec-te -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：设变管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：设变管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="ec-list-layout p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -23,7 +23,7 @@
       master-id-column-key="ecTeId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -73,7 +73,7 @@
           :update-disabled="updateDisabled"
           :update-loading="loading"
           :refresh-loading="loading"
-          @source="handleOpenSourceEcInput"
+          @source="handleOpenSourceEcHeaderInput"
           @update="handleUpdate"
           @export="handleExport"
           @advanced-query="handleAdvancedQuery"
@@ -101,7 +101,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -336,18 +336,18 @@
 
     <!-- 来源设变录入 -->
     <TaktModal
-      v-model:open="sourceEcInputVisible"
-      :title="t('logistics.manufacturing.engineering-change.ec-te.page.sourceEcInput.title')"
+      v-model:open="sourceEcHeaderInputVisible"
+      :title="t('logistics.manufacturing.engineering-change.ec-te.page.sourceEcHeaderInput.title')"
       :width="ecTeModalWidthPx"
       wrap-class-name="takt-form-modal-resizable ec-te-modal-no-body-scroll"
       :hide-footer="true"
       :cancel-text="t('common.page.button.close')"
-      @cancel="handleSourceEcInputCancel"
+      @cancel="handleSourceEcHeaderInputCancel"
     >
-      <SourceEcInput
-        v-if="sourceEcInputVisible"
-        ref="sourceEcInputRef"
-        @draft-ready="handleSourceEcDraftReady"
+      <SourceEcHeaderInput
+        v-if="sourceEcHeaderInputVisible"
+        ref="sourceEcHeaderInputRef"
+        @draft-ready="handleSourceEcHeaderDraftReady"
       />
     </TaktModal>
     <!-- 导入对话框 -->
@@ -388,7 +388,7 @@
 
 <script setup lang="ts">
 /**
- * 设变管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 设变管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/engineering-change/ec-te
  */
 import '../ec-list-layout.css'
@@ -399,7 +399,7 @@ import { useI18n } from 'vue-i18n'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import EcForm from './components/EcForm.vue'
 import EcSubPanels from './components/EcSubPanels.vue'
-import SourceEcInput from './components/SourceEcInput.vue'
+import SourceEcHeaderInput from './components/SourceEcHeaderInput.vue'
 import { provideEcMasterContext } from './composables/useEcMasterContext'
 import {
   useEcTeI18n,
@@ -419,7 +419,7 @@ import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth
 import {
   TAKT_ANALYSIS_PERIOD_MAX_MONTHS,
   buildDefaultThroughCurrentPeriodRange,
-} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import {
   EC_TE_TABLE_NAME,
   useEcTePersistSignalR,
@@ -509,9 +509,9 @@ const columnSettingVisible = ref(false)
 /** 导入对话框是否打开 */
 const importVisible = ref(false)
 /** 来源设变录入弹窗是否打开 */
-const sourceEcInputVisible = ref(false)
+const sourceEcHeaderInputVisible = ref(false)
 /** 来源设变录入组件 ref */
-const sourceEcInputRef = ref()
+const sourceEcHeaderInputRef = ref()
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
@@ -993,25 +993,25 @@ function handleImport() {
 }
 
 /** 打开来源设变录入弹窗 */
-function handleOpenSourceEcInput() {
-  sourceEcInputVisible.value = true
+function handleOpenSourceEcHeaderInput() {
+  sourceEcHeaderInputVisible.value = true
 }
 
 /** 关闭来源设变录入弹窗 */
-function handleSourceEcInputCancel() {
-  sourceEcInputVisible.value = false
-  nextTick(() => sourceEcInputRef.value?.resetFields?.())
+function handleSourceEcHeaderInputCancel() {
+  sourceEcHeaderInputVisible.value = false
+  nextTick(() => sourceEcHeaderInputRef.value?.resetFields?.())
 }
 
 /**
  * 来源设变草稿就绪：关闭来源弹窗，打开 ec-form 补全后保存
  * @param draft 创建草稿 DTO
  */
-function handleSourceEcDraftReady(draft: EcTeFormData) {
-  sourceEcInputVisible.value = false
-  nextTick(() => sourceEcInputRef.value?.resetFields?.())
+function handleSourceEcHeaderDraftReady(draft: EcTeFormData) {
+  sourceEcHeaderInputVisible.value = false
+  nextTick(() => sourceEcHeaderInputRef.value?.resetFields?.())
   sourceImportMode.value = true
-  formTitle.value = t('logistics.manufacturing.engineering-change.ec-te.page.sourceEcInput.formTitle')
+  formTitle.value = t('logistics.manufacturing.engineering-change.ec-te.page.sourceEcHeaderInput.formTitle')
   formData.value = { ...draft }
   formVisible.value = true
 }

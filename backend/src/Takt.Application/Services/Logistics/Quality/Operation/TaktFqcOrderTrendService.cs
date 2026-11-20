@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Quality.Operation
-// 文件名称：TaktFqcOrderTrendService.cs
+// 文件名称：TaktFqcOrderHeaderTrendService.cs
 // 创建时间：2026-07-23
 // 创建人：Takt365(Cursor AI)
 // 功能描述：FQC 成品检验月推移转置分析服务实现
@@ -25,26 +25,26 @@ namespace Takt.Application.Services.Logistics.Quality.Operation;
 /// <summary>
 /// FQC 成品检验月推移转置分析服务
 /// </summary>
-public class TaktFqcOrderTrendService : TaktServiceBase, ITaktFqcOrderTrendService
+public class TaktFqcOrderHeaderTrendService : TaktServiceBase, ITaktFqcOrderHeaderTrendService
 {
-    private readonly ITaktCompanyRepository<TaktFqcOrder> _fqcOrderRepository;
+    private readonly ITaktCompanyRepository<TaktFqcOrderHeader> _fqcOrderHeaderRepository;
     private readonly ITaktCompanyRepository<TaktCustomer> _customerRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="fqcOrderRepository">出货检验单仓储</param>
+    /// <param name="fqcOrderHeaderRepository">出货检验单仓储</param>
     /// <param name="customerRepository">客户仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
-    public TaktFqcOrderTrendService(
-        ITaktCompanyRepository<TaktFqcOrder> fqcOrderRepository,
+    public TaktFqcOrderHeaderTrendService(
+        ITaktCompanyRepository<TaktFqcOrderHeader> fqcOrderHeaderRepository,
         ITaktCompanyRepository<TaktCustomer> customerRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _fqcOrderRepository = fqcOrderRepository;
+        _fqcOrderHeaderRepository = fqcOrderHeaderRepository;
         _customerRepository = customerRepository;
     }
 
@@ -53,18 +53,18 @@ public class TaktFqcOrderTrendService : TaktServiceBase, ITaktFqcOrderTrendServi
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
     /// <returns>分析结果</returns>
-    public async Task<TaktQualityInspectionMonthlyTrendResultDto<TaktFqcOrderMonthlyTrendDto>> GetFqcOrderMonthlyTrendAnalysisAsync(
-        TaktFqcOrderMonthlyTrendQueryDto queryDto)
+    public async Task<TaktQualityInspectionMonthlyTrendResultDto<TaktFqcOrderHeaderMonthlyTrendDto>> GetFqcOrderHeaderMonthlyTrendAnalysisAsync(
+        TaktFqcOrderHeaderMonthlyTrendQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
         var pageIndex = TaktPagedClamp.NormalizePageIndex(queryDto.PageIndex);
         var pageSize = TaktPagedClamp.NormalizePageSize(queryDto.PageSize);
         var skip = TaktPagedClamp.ComputeSkip(pageIndex, pageSize);
-        var built = await BuildFqcOrderMonthlyTrendAnalysisAsync(queryDto);
+        var built = await BuildFqcOrderHeaderMonthlyTrendAnalysisAsync(queryDto);
         var pageRows = built.OrderedRows.Skip(skip).Take(pageSize).ToList();
-        return new TaktQualityInspectionMonthlyTrendResultDto<TaktFqcOrderMonthlyTrendDto>
+        return new TaktQualityInspectionMonthlyTrendResultDto<TaktFqcOrderHeaderMonthlyTrendDto>
         {
-            Paged = TaktPagedResult<TaktFqcOrderMonthlyTrendDto>.Create(
+            Paged = TaktPagedResult<TaktFqcOrderHeaderMonthlyTrendDto>.Create(
                 pageRows, built.OrderedRows.Count, pageIndex, pageSize),
             PeriodOrder = built.PeriodOrder,
             RowCount = built.OrderedRows.Count,
@@ -84,13 +84,13 @@ public class TaktFqcOrderTrendService : TaktServiceBase, ITaktFqcOrderTrendServi
     /// <param name="sheetName">工作表名称</param>
     /// <param name="fileName">文件名</param>
     /// <returns>Excel 文件</returns>
-    public async Task<(string fileName, byte[] fileContent)> ExportFqcOrderMonthlyTrendAnalysisAsync(
-        TaktFqcOrderMonthlyTrendQueryDto query,
+    public async Task<(string fileName, byte[] fileContent)> ExportFqcOrderHeaderMonthlyTrendAnalysisAsync(
+        TaktFqcOrderHeaderMonthlyTrendQueryDto query,
         string? sheetName = null,
         string? fileName = null)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var built = await BuildFqcOrderMonthlyTrendAnalysisAsync(query);
+        var built = await BuildFqcOrderHeaderMonthlyTrendAnalysisAsync(query);
         var columnKeys = new List<string> { "plantCode", "customerCode", "customerName" };
         var columnLabels = new List<string> { "工厂代码", "客户编码", "客户名称" };
         foreach (var period in built.PeriodOrder)
@@ -136,8 +136,8 @@ public class TaktFqcOrderTrendService : TaktServiceBase, ITaktFqcOrderTrendServi
     /// </summary>
     /// <param name="queryDto">查询条件</param>
     /// <returns>内存构建结果</returns>
-    private async Task<QualityInspectionMonthlyTrendBuilt<TaktFqcOrderMonthlyTrendDto>> BuildFqcOrderMonthlyTrendAnalysisAsync(
-        TaktFqcOrderMonthlyTrendQueryDto queryDto)
+    private async Task<QualityInspectionMonthlyTrendBuilt<TaktFqcOrderHeaderMonthlyTrendDto>> BuildFqcOrderHeaderMonthlyTrendAnalysisAsync(
+        TaktFqcOrderHeaderMonthlyTrendQueryDto queryDto)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(queryDto.PlantCode);
         EnsureThreeLayerContext();
@@ -149,11 +149,11 @@ public class TaktFqcOrderTrendService : TaktServiceBase, ITaktFqcOrderTrendServi
         var rangeStart = periodOrder.Count > 0
             ? DateTime.ParseExact(periodOrder[0] + "-01", "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
             : DateTime.Now;
-        var orders = await _fqcOrderRepository.GetListAsync(
-            BuildFqcOrderTrendExpression(plantCode, customerFilter, rangeStart, rangeEnd));
+        var orders = await _fqcOrderHeaderRepository.GetListAsync(
+            BuildFqcOrderHeaderTrendExpression(plantCode, customerFilter, rangeStart, rangeEnd));
         if (orders.Count == 0)
         {
-            return QualityInspectionMonthlyTrendBuilt<TaktFqcOrderMonthlyTrendDto>.Empty();
+            return QualityInspectionMonthlyTrendBuilt<TaktFqcOrderHeaderMonthlyTrendDto>.Empty();
         }
         var snapshots = orders.Select(o => new TaktInspectionTrendOrderSnapshot
         {
@@ -173,7 +173,7 @@ public class TaktFqcOrderTrendService : TaktServiceBase, ITaktFqcOrderTrendServi
             queryDto.TrendFilter,
             (plant, customerCode, _, _, monthly, focus) =>
             {
-                var row = new TaktFqcOrderMonthlyTrendDto
+                var row = new TaktFqcOrderHeaderMonthlyTrendDto
                 {
                     PlantCode = plant,
                     CustomerCode = customerCode,
@@ -194,13 +194,13 @@ public class TaktFqcOrderTrendService : TaktServiceBase, ITaktFqcOrderTrendServi
     /// <param name="rangeStart">期间起</param>
     /// <param name="rangeEnd">期间止</param>
     /// <returns>表达式</returns>
-    private Expression<Func<TaktFqcOrder, bool>> BuildFqcOrderTrendExpression(
+    private Expression<Func<TaktFqcOrderHeader, bool>> BuildFqcOrderHeaderTrendExpression(
         string plantCode,
         string? customerFilter,
         DateTime rangeStart,
         DateTime rangeEnd)
     {
-        var exp = Expressionable.Create<TaktFqcOrder>();
+        var exp = Expressionable.Create<TaktFqcOrderHeader>();
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
@@ -223,7 +223,7 @@ public class TaktFqcOrderTrendService : TaktServiceBase, ITaktFqcOrderTrendServi
     /// <returns>任务</returns>
     private async Task FillFqcTrendCustomerNamesAsync(
         string plantCode,
-        IReadOnlyList<TaktFqcOrderMonthlyTrendDto> rows)
+        IReadOnlyList<TaktFqcOrderHeaderMonthlyTrendDto> rows)
     {
         if (rows.Count == 0)
         {

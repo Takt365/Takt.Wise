@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.HumanResource.Benefits
 // 文件名称：TaktSocialInsuranceValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：SocialInsurance 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktSocialInsurance 生成，请按需审阅）
 // 
@@ -36,17 +36,17 @@ public class TaktSocialInsuranceCreateValidator : AbstractValidator<TaktSocialIn
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.EmployeeId <= 0)
+            .NotEmpty().WithMessage("区域文化编码不能为空")
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.EmployeeId <= 0)
+            .NotEmpty().WithMessage("工厂代码不能为空")
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.BenefitItemId)
             .GreaterThanOrEqualTo(0).WithMessage("福利项目不能为负数");
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("员工不能为负数");
         RuleFor(x => x.EmployeeName)
-            .NotEmpty().WithMessage("员工姓名不能为空").When(x => x.EmployeeId <= 0)
+            .NotEmpty().WithMessage("员工姓名不能为空")
             .MaximumLength(80).WithMessage("员工姓名长度不能超过80个字符");
         RuleFor(x => x.PayPeriod)
             .NotEmpty().WithMessage("缴纳期间不能为空")
@@ -81,17 +81,17 @@ public class TaktSocialInsuranceUpdateValidator : AbstractValidator<TaktSocialIn
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.EmployeeId <= 0)
+            .NotEmpty().WithMessage("区域文化编码不能为空")
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.EmployeeId <= 0)
+            .NotEmpty().WithMessage("工厂代码不能为空")
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.BenefitItemId)
             .GreaterThanOrEqualTo(0).WithMessage("福利项目不能为负数");
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("员工不能为负数");
         RuleFor(x => x.EmployeeName)
-            .NotEmpty().WithMessage("员工姓名不能为空").When(x => x.EmployeeId <= 0)
+            .NotEmpty().WithMessage("员工姓名不能为空")
             .MaximumLength(80).WithMessage("员工姓名长度不能超过80个字符");
         RuleFor(x => x.PayPeriod)
             .NotEmpty().WithMessage("缴纳期间不能为空")
@@ -127,7 +127,7 @@ public class TaktSocialInsuranceImportValidator : AbstractValidator<TaktSocialIn
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
         RuleFor(x => x.BenefitItemId)
             .GreaterThanOrEqualTo(0).WithMessage("福利项目不能为负数");
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("员工不能为负数");
         RuleFor(x => x.EmployeeName)
             .NotEmpty().WithMessage("员工姓名不能为空")

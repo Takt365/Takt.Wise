@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.HumanResource.Attendance
 // 文件名称：TaktShiftScheduleValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：ShiftSchedule 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktShiftSchedule 生成，请按需审阅）
 // 
@@ -43,7 +43,7 @@ public class TaktShiftScheduleCreateValidator : AbstractValidator<TaktShiftSched
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.DeptId)
             .GreaterThanOrEqualTo(0).WithMessage("部门不能为负数");
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("员工不能为负数");
         RuleFor(x => x.ShiftId)
             .GreaterThanOrEqualTo(0).WithMessage("班次不能为负数");
@@ -84,7 +84,7 @@ public class TaktShiftScheduleUpdateValidator : AbstractValidator<TaktShiftSched
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.DeptId)
             .GreaterThanOrEqualTo(0).WithMessage("部门不能为负数");
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("员工不能为负数");
         RuleFor(x => x.ShiftId)
             .GreaterThanOrEqualTo(0).WithMessage("班次不能为负数");
@@ -119,7 +119,7 @@ public class TaktShiftScheduleImportValidator : AbstractValidator<TaktShiftSched
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
         RuleFor(x => x.DeptId)
             .GreaterThanOrEqualTo(0).WithMessage("部门不能为负数");
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("员工不能为负数");
         RuleFor(x => x.ShiftId)
             .GreaterThanOrEqualTo(0).WithMessage("班次不能为负数");

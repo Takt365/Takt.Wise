@@ -129,10 +129,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('employeeId')">
+      <div v-show="isFieldVisible('employeeHeaderId')">
       <a-form-item :label="t('entity.socialinsurance.employeeid')">
         <a-input
-          v-model:value="advancedQueryForm.employeeId"
+          v-model:value="advancedQueryForm.employeeHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.socialinsurance.employeeid') })"
           show-count
           :maxlength="20"
@@ -368,7 +368,7 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import SocialInsuranceForm from './components/SocialInsuranceForm.vue'
 import { getSocialInsuranceList, getSocialInsuranceById, createSocialInsurance, updateSocialInsurance, deleteSocialInsuranceById, deleteSocialInsuranceBatch, getSocialInsuranceTemplate, importSocialInsurance, exportSocialInsurance, updateSocialInsuranceStatus } from '@/api/human-resource/benefits/socialInsurance.api'
 import type { SocialInsurance, SocialInsuranceQuery } from '@/types/human-resource/benefits/socialInsurance.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -419,7 +419,7 @@ const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
   benefitItemId: '',
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   payPeriod: '',
   socialSecurityBase: undefined as number | undefined,
@@ -441,7 +441,7 @@ const advancedQueryForm = ref({
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
   { key: 'benefitItemId', label: t('entity.socialinsurance.benefititemid') },
-  { key: 'employeeId', label: t('entity.socialinsurance.employeeid') },
+  { key: 'employeeHeaderId', label: t('entity.socialinsurance.employeeid') },
   { key: 'employeeName', label: t('entity.socialinsurance.employeename') },
   { key: 'payPeriod', label: t('entity.socialinsurance.payperiod') },
   { key: 'socialSecurityBase', label: t('entity.socialinsurance.socialsecuritybase') },
@@ -474,7 +474,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
@@ -499,7 +499,7 @@ function buildListQuery(overrides?: Partial<SocialInsuranceQuery>): SocialInsura
     }
   }
   assignTrimmed('benefitItemId', form.benefitItemId)
-  assignTrimmed('employeeId', form.employeeId)
+  assignTrimmed('employeeHeaderId', form.employeeHeaderId)
   assignTrimmed('employeeName', form.employeeName)
   assignTrimmed('payPeriod', form.payPeriod)
   if (form.socialSecurityBase !== undefined && form.socialSecurityBase !== null) {
@@ -542,7 +542,7 @@ function buildListQuery(overrides?: Partial<SocialInsuranceQuery>): SocialInsura
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -569,12 +569,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.socialinsurance.employeeid'),
-    dataIndex: 'employeeId',
-    key: 'employeeId',
+    dataIndex: 'employeeHeaderId',
+    key: 'employeeHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'employeeId') ?? ''
+    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'employeeHeaderId') ?? ''
   },
   {
     title: t('entity.socialinsurance.employeename'),
@@ -792,7 +792,7 @@ function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
   benefitItemId: '',
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   payPeriod: '',
   socialSecurityBase: undefined as number | undefined,
@@ -981,7 +981,7 @@ function handleAdvancedQuerySubmit() {
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
   benefitItemId: '',
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   payPeriod: '',
   socialSecurityBase: undefined as number | undefined,

@@ -83,7 +83,7 @@ const stats = ref<PcbaDefectBoardStat>({ ...EMPTY_STAT })
  * @returns {boolean} 是否可跳转
  */
 function canNavigateInspection(): boolean {
-  return permissionStore.canAccess(DASHBOARD_STATS_ROUTE.pcbaInspection)
+  return permissionStore.canAccess(DASHBOARD_STATS_ROUTE.pcbaInspectionHeader)
 }
 
 /**
@@ -91,7 +91,7 @@ function canNavigateInspection(): boolean {
  * @returns {boolean} 是否可跳转
  */
 function canNavigateRepair(): boolean {
-  return permissionStore.canAccess(DASHBOARD_STATS_ROUTE.pcbaRepair)
+  return permissionStore.canAccess(DASHBOARD_STATS_ROUTE.pcbaRepairHeader)
 }
 
 /**
@@ -104,13 +104,13 @@ function navigateByKind(kind: PcbaDefectRowKind): void {
     if (!canNavigateInspection()) {
       return
     }
-    void router.push(DASHBOARD_STATS_ROUTE.pcbaInspection)
+    void router.push(DASHBOARD_STATS_ROUTE.pcbaInspectionHeader)
     return
   }
   if (!canNavigateRepair()) {
     return
   }
-  void router.push(DASHBOARD_STATS_ROUTE.pcbaRepair)
+  void router.push(DASHBOARD_STATS_ROUTE.pcbaRepairHeader)
 }
 
 /**
@@ -179,9 +179,9 @@ const tableRows = computed<PcbaDefectRow[]>(() => [
  */
 async function loadData(): Promise<void> {
   const canInspection = permissionStore.hasPermission(
-    DASHBOARD_STATS_PERMISSION.pcbaInspectionList,
+    DASHBOARD_STATS_PERMISSION.pcbaInspectionHeaderList,
   )
-  const canRepair = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.pcbaRepairList)
+  const canRepair = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.pcbaRepairHeaderList)
   const canList = canInspection || canRepair
   loading.value = true
   try {

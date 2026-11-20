@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/procurement/source-of-supply -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt货源清单实体管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：货源清单实体管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -16,7 +16,20 @@
       :loading="loading"
       @search="handleSearch"
       @reset="handleReset"
-    />
+    >
+      <template #leading>
+        <a-range-picker
+          v-model:value="listPeriodRange"
+          picker="month"
+          format="YYYY-MM"
+          value-format="YYYY-MM"
+          :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+          :disabled-date="listPeriodLimit.disabledDate"
+          @calendar-change="listPeriodLimit.onCalendarChange"
+          @open-change="listPeriodLimit.onOpenChange"
+        />
+      </template>
+    </TaktQueryBar>
 
     <!-- 工具栏 -->
     <TaktToolsBar
@@ -62,6 +75,7 @@
       :data-source="dataSource"
       :loading="loading"
       :stripe="true"
+      :virtual="true"
       :row-key="getSourceOfSupplyId"
       :row-selection="rowSelection"
       :custom-row="onClickRow"
@@ -71,16 +85,39 @@
     >
       <!-- 字典/开关列渲染 -->
       <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'sourceStatus'">
-          <a-switch
-            :checked="getSourceOfSupplyDictValue(record, 'sourceStatus') === 1"
-            :checked-children="t('common.page.button.enable')" :un-checked-children="t('common.page.button.disable')"
-            @change="(checked: unknown) => handleSourceStatusChange(record, Boolean(checked))"
+        <template v-if="column.key === 'fixedSupplier'">
+          <TaktDictTag
+            :value="getSourceOfSupplyDictValue(record, 'fixedSupplier')"
+            dict-type="sys_yes_no"
           />
         </template>
-        <template v-else-if="column.key === 'isFixed'">
+        <template v-else-if="column.key === 'controlIndicator'">
           <TaktDictTag
-            :value="getSourceOfSupplyDictValue(record, 'isFixed')"
+            :value="getSourceOfSupplyDictValue(record, 'controlIndicator')"
+            dict-type="logistics_procurement_control_indicator"
+          />
+        </template>
+        <template v-else-if="column.key === 'materialPlanning'">
+          <TaktDictTag
+            :value="getSourceOfSupplyDictValue(record, 'materialPlanning')"
+            dict-type="logistics_procurement_material_planning"
+          />
+        </template>
+        <template v-else-if="column.key === 'orderUnit'">
+          <TaktDictTag
+            :value="getSourceOfSupplyDictValue(record, 'orderUnit')"
+            dict-type="logistics_materials_unit_of_measure_code"
+          />
+        </template>
+        <template v-else-if="column.key === 'specialStock'">
+          <TaktDictTag
+            :value="getSourceOfSupplyDictValue(record, 'specialStock')"
+            dict-type="logistics_materials_special_stock_type"
+          />
+        </template>
+        <template v-else-if="column.key === 'fixedSupplyingPlant'">
+          <TaktDictTag
+            :value="getSourceOfSupplyDictValue(record, 'fixedSupplyingPlant')"
             dict-type="sys_yes_no"
           />
         </template>
@@ -90,10 +127,10 @@
             dict-type="sys_yes_no"
           />
         </template>
-        <template v-else-if="column.key === 'purchaseUnit'">
+        <template v-else-if="column.key === 'fixedAgreementTerms'">
           <TaktDictTag
-            :value="getSourceOfSupplyDictValue(record, 'purchaseUnit')"
-            dict-type="logistics_materials_unit_of_measure_code"
+            :value="getSourceOfSupplyDictValue(record, 'fixedAgreementTerms')"
+            dict-type="sys_yes_no"
           />
         </template>
       </template>
@@ -137,13 +174,12 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('sourceOfSupplyCode')">
-      <a-form-item :label="pi.queryLabel('sourceOfSupplyCode')">
-        <a-input
-          v-model:value="advancedQueryForm.sourceOfSupplyCode"
-          :placeholder="pi.queryPh('sourceOfSupplyCode', 'required')"
-          show-count
-          :maxlength="20"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -158,6 +194,15 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('lineNumber')">
+      <a-form-item :label="pi.queryLabel('lineNumber')">
+        <a-input-number
+          v-model:value="advancedQueryForm.lineNumber"
+          :placeholder="pi.queryPh('lineNumber', 'required')"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
       <div v-show="isFieldVisible('supplierCode')">
       <a-form-item :label="pi.queryLabel('supplierCode')">
         <TaktSelect
@@ -168,90 +213,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('purchaseGroup')">
-      <a-form-item :label="pi.queryLabel('purchaseGroup')">
+      <div v-show="isFieldVisible('fixedSupplier')">
+      <a-form-item :label="pi.queryLabel('fixedSupplier')">
         <TaktSelect
-          v-model:value="advancedQueryForm.purchaseGroup"
-          api-url="TaktPurchaseGroups/options"
-          :placeholder="pi.queryPh('purchaseGroup', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('isFixed')">
-      <a-form-item :label="pi.queryLabel('isFixed')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.isFixed"
+          v-model:value="advancedQueryForm.fixedSupplier"
           dict-type="sys_yes_no"
-          :placeholder="pi.queryPh('isFixed', 'select')"
+          :placeholder="pi.queryPh('fixedSupplier', 'select')"
           allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('isBlocked')">
-      <a-form-item :label="pi.queryLabel('isBlocked')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.isBlocked"
-          dict-type="sys_yes_no"
-          :placeholder="pi.queryPh('isBlocked', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('purchaseUnit')">
-      <a-form-item :label="pi.queryLabel('purchaseUnit')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.purchaseUnit"
-          dict-type="logistics_materials_unit_of_measure_code"
-          :placeholder="pi.queryPh('purchaseUnit', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('minOrderQuantity')">
-      <a-form-item :label="pi.queryLabel('minOrderQuantity')">
-        <a-input-number
-          v-model:value="advancedQueryForm.minOrderQuantity"
-          :placeholder="pi.queryPh('minOrderQuantity', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('roundingValue')">
-      <a-form-item :label="pi.queryLabel('roundingValue')">
-        <a-input-number
-          v-model:value="advancedQueryForm.roundingValue"
-          :placeholder="pi.queryPh('roundingValue', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('plannedDeliveryTimeDays')">
-      <a-form-item :label="pi.queryLabel('plannedDeliveryTimeDays')">
-        <a-input-number
-          v-model:value="advancedQueryForm.plannedDeliveryTimeDays"
-          :placeholder="pi.queryPh('plannedDeliveryTimeDays', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('agreementNumber')">
-      <a-form-item :label="pi.queryLabel('agreementNumber')">
-        <a-input
-          v-model:value="advancedQueryForm.agreementNumber"
-          :placeholder="pi.queryPh('agreementNumber', 'required')"
-          show-count
-          :maxlength="50"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('agreementLineNumber')">
-      <a-form-item :label="pi.queryLabel('agreementLineNumber')">
-        <a-input-number
-          v-model:value="advancedQueryForm.agreementLineNumber"
-          :placeholder="pi.queryPh('agreementLineNumber', 'required')"
-          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -295,12 +263,159 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('sourceStatus')">
-      <a-form-item :label="pi.queryLabel('sourceStatus')">
+      <div v-show="isFieldVisible('purchasingOrganization')">
+      <a-form-item :label="pi.queryLabel('purchasingOrganization')">
         <TaktSelect
-          v-model:value="advancedQueryForm.sourceStatus"
-          dict-type="sys_normal_disable"
-          :placeholder="pi.queryPh('sourceStatus', 'select')"
+          v-model:value="advancedQueryForm.purchasingOrganization"
+          api-url="TaktPlants/options"
+          :placeholder="pi.queryPh('purchasingOrganization', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('purchasingDocumentCategory')">
+      <a-form-item :label="pi.queryLabel('purchasingDocumentCategory')">
+        <a-input
+          v-model:value="advancedQueryForm.purchasingDocumentCategory"
+          :placeholder="pi.queryPh('purchasingDocumentCategory', 'required')"
+          show-count
+          :maxlength="1"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('controlIndicator')">
+      <a-form-item :label="pi.queryLabel('controlIndicator')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.controlIndicator"
+          dict-type="logistics_procurement_control_indicator"
+          :placeholder="pi.queryPh('controlIndicator', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('materialPlanning')">
+      <a-form-item :label="pi.queryLabel('materialPlanning')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.materialPlanning"
+          dict-type="logistics_procurement_material_planning"
+          :placeholder="pi.queryPh('materialPlanning', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('orderUnit')">
+      <a-form-item :label="pi.queryLabel('orderUnit')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.orderUnit"
+          dict-type="logistics_materials_unit_of_measure_code"
+          :placeholder="pi.queryPh('orderUnit', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('logicalSystem')">
+      <a-form-item :label="pi.queryLabel('logicalSystem')">
+        <a-input
+          v-model:value="advancedQueryForm.logicalSystem"
+          :placeholder="pi.queryPh('logicalSystem', 'required')"
+          show-count
+          :maxlength="10"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('specialStock')">
+      <a-form-item :label="pi.queryLabel('specialStock')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.specialStock"
+          dict-type="logistics_materials_special_stock_type"
+          :placeholder="pi.queryPh('specialStock', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('centralContractCode')">
+      <a-form-item :label="pi.queryLabel('centralContractCode')">
+        <a-input
+          v-model:value="advancedQueryForm.centralContractCode"
+          :placeholder="pi.queryPh('centralContractCode', 'required')"
+          show-count
+          :maxlength="20"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('centralContractItem')">
+      <a-form-item :label="pi.queryLabel('centralContractItem')">
+        <a-input
+          v-model:value="advancedQueryForm.centralContractItem"
+          :placeholder="pi.queryPh('centralContractItem', 'required')"
+          show-count
+          :maxlength="5"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('fixedSupplyingPlant')">
+      <a-form-item :label="pi.queryLabel('fixedSupplyingPlant')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.fixedSupplyingPlant"
+          dict-type="sys_yes_no"
+          :placeholder="pi.queryPh('fixedSupplyingPlant', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('mpnMaterialCode')">
+      <a-form-item :label="pi.queryLabel('mpnMaterialCode')">
+        <a-input
+          v-model:value="advancedQueryForm.mpnMaterialCode"
+          :placeholder="pi.queryPh('mpnMaterialCode', 'required')"
+          show-count
+          :maxlength="40"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('isBlocked')">
+      <a-form-item :label="pi.queryLabel('isBlocked')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.isBlocked"
+          dict-type="sys_yes_no"
+          :placeholder="pi.queryPh('isBlocked', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('agreementCode')">
+      <a-form-item :label="pi.queryLabel('agreementCode')">
+        <a-input
+          v-model:value="advancedQueryForm.agreementCode"
+          :placeholder="pi.queryPh('agreementCode', 'required')"
+          show-count
+          :maxlength="20"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('agreementItem')">
+      <a-form-item :label="pi.queryLabel('agreementItem')">
+        <a-input
+          v-model:value="advancedQueryForm.agreementItem"
+          :placeholder="pi.queryPh('agreementItem', 'required')"
+          show-count
+          :maxlength="5"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('fixedAgreementTerms')">
+      <a-form-item :label="pi.queryLabel('fixedAgreementTerms')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.fixedAgreementTerms"
+          dict-type="sys_yes_no"
+          :placeholder="pi.queryPh('fixedAgreementTerms', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -416,12 +531,13 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
-import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
+import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import SourceOfSupplyForm from './components/SourceOfSupplyForm.vue'
-import { getSourceOfSupplyList, getSourceOfSupplyById, createSourceOfSupply, updateSourceOfSupply, deleteSourceOfSupplyById, deleteSourceOfSupplyBatch, getSourceOfSupplyTemplate, importSourceOfSupply, exportSourceOfSupply, updateSourceOfSupplyStatus } from '@/api/logistics/procurement/sourceOfSupply.api'
+import { getSourceOfSupplyList, getSourceOfSupplyById, createSourceOfSupply, updateSourceOfSupply, deleteSourceOfSupplyById, deleteSourceOfSupplyBatch, getSourceOfSupplyTemplate, importSourceOfSupply, exportSourceOfSupply } from '@/api/logistics/procurement/sourceOfSupply.api'
 import type { SourceOfSupply, SourceOfSupplyQuery } from '@/types/logistics/procurement/sourceOfSupply.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -483,7 +599,49 @@ const formModalWidthPx = useTaktContentModalWidth()
 /** 高级查询抽屉是否打开 */
 const advancedQueryVisible = ref(false)
 /**
- * 创建空的高级查询表单
+ * 是否存在任一业务查询条件（分页除外）；无参时不请求列表/导出
+ * @returns {boolean}
+ */
+function hasAnyListQueryFilter(): boolean {
+  const kw = (queryKeyword.value ?? '').trim()
+  if (kw.length > 0) {
+    return true
+  }
+  if (hasListPeriod()) {
+    return true
+  }
+  const form = advancedQueryForm.value
+  for (const key of SOURCEOFSUPPLY_QUERY_STRING_FIELDS) {
+    if (String(form[key] ?? '').trim().length > 0) {
+      return true
+    }
+  }
+  if (form.lineNumber !== undefined && form.lineNumber !== null) {
+    return true
+  }
+  if (form.fixedSupplier !== undefined && form.fixedSupplier !== null) {
+    return true
+  }
+  if (form.controlIndicator !== undefined && form.controlIndicator !== null) {
+    return true
+  }
+  if (form.materialPlanning !== undefined && form.materialPlanning !== null) {
+    return true
+  }
+  if (form.fixedSupplyingPlant !== undefined && form.fixedSupplyingPlant !== null) {
+    return true
+  }
+  if (form.isBlocked !== undefined && form.isBlocked !== null) {
+    return true
+  }
+  if (form.fixedAgreementTerms !== undefined && form.fixedAgreementTerms !== null) {
+    return true
+  }
+  return false
+}
+
+/**
+ * 创建空的高级查询表单（无默认填充；无参时列表保持空）
  * @returns {Record<string, unknown>} 高级查询初始模型
  */
 function createEmptyAdvancedQueryForm() {
@@ -493,14 +651,13 @@ function createEmptyAdvancedQueryForm() {
   >
   return {
     ...form,
-    isFixed: undefined as number | undefined,
+    lineNumber: undefined as number | undefined,
+    fixedSupplier: undefined as number | undefined,
+    controlIndicator: undefined as number | undefined,
+    materialPlanning: undefined as number | undefined,
+    fixedSupplyingPlant: undefined as number | undefined,
     isBlocked: undefined as number | undefined,
-    minOrderQuantity: undefined as number | undefined,
-    roundingValue: undefined as number | undefined,
-    plannedDeliveryTimeDays: undefined as number | undefined,
-    agreementLineNumber: undefined as number | undefined,
-    sourceStatus: undefined as number | undefined,
-  }
+    fixedAgreementTerms: undefined as number | undefined,  }
 }
 /** 高级查询表单模型 */
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
@@ -523,11 +680,26 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
+/** 查询栏期间（默认当前月；validFrom） */
+const {
+  range: listPeriodRange,
+  limit: listPeriodLimit,
+  reset: resetListPeriod,
+  hasPeriod: hasListPeriod,
+  applyDateRange: applyListPeriodDate,
+} = useListPeriodQuery()
+
+/** 将查询栏期间写入 validFromStart / validFromEnd */
+function applyListPeriod(query: object): void {
+  applyListPeriodDate(query, 'validFromStart', 'validFromEnd')
+}
+
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
+
 
 /**
- * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
+ * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
  * @returns {SourceOfSupplyQuery} 查询 DTO
  */
@@ -551,35 +723,37 @@ function buildListQuery(overrides?: Partial<SourceOfSupplyQuery>): SourceOfSuppl
   for (const key of SOURCEOFSUPPLY_QUERY_STRING_FIELDS) {
     assignTrimmed(key, form[key])
   }
-  if (form.isFixed !== undefined && form.isFixed !== null) {
-    query.isFixed = form.isFixed
+  if (form.lineNumber !== undefined && form.lineNumber !== null) {
+    query.lineNumber = form.lineNumber
+  }
+  if (form.fixedSupplier !== undefined && form.fixedSupplier !== null) {
+    query.fixedSupplier = form.fixedSupplier
+  }
+  if (form.controlIndicator !== undefined && form.controlIndicator !== null) {
+    query.controlIndicator = form.controlIndicator
+  }
+  if (form.materialPlanning !== undefined && form.materialPlanning !== null) {
+    query.materialPlanning = form.materialPlanning
+  }
+  if (form.fixedSupplyingPlant !== undefined && form.fixedSupplyingPlant !== null) {
+    query.fixedSupplyingPlant = form.fixedSupplyingPlant
   }
   if (form.isBlocked !== undefined && form.isBlocked !== null) {
     query.isBlocked = form.isBlocked
   }
-  if (form.minOrderQuantity !== undefined && form.minOrderQuantity !== null) {
-    query.minOrderQuantity = form.minOrderQuantity
+  if (form.fixedAgreementTerms !== undefined && form.fixedAgreementTerms !== null) {
+    query.fixedAgreementTerms = form.fixedAgreementTerms
   }
-  if (form.roundingValue !== undefined && form.roundingValue !== null) {
-    query.roundingValue = form.roundingValue
-  }
-  if (form.plannedDeliveryTimeDays !== undefined && form.plannedDeliveryTimeDays !== null) {
-    query.plannedDeliveryTimeDays = form.plannedDeliveryTimeDays
-  }
-  if (form.agreementLineNumber !== undefined && form.agreementLineNumber !== null) {
-    query.agreementLineNumber = form.agreementLineNumber
-  }
-  if (form.sourceStatus !== undefined && form.sourceStatus !== null) {
-    query.sourceStatus = form.sourceStatus
-  }
+  applyListPeriod(query)
   return query
 }
-/** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
+/** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
+
 
 /**
  * 构建列表标准文本列
@@ -649,12 +823,7 @@ const getSourceOfSupplyDictValue = (
   return String(value)
 }
 
-/** 将行字段/字典值转为有限 number */
-const toSourceOfSupplyNumber = (value: string | number | undefined | null): number => {
-  if (typeof value === 'number' && Number.isFinite(value)) return value
-  const num = Number(value ?? 0)
-  return Number.isFinite(num) ? num : 0
-}
+
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -698,6 +867,11 @@ const onClickRow = (record: SourceOfSupplyRowRecord) => ({
 async function loadData() {
   loading.value = true
   try {
+    if (!hasAnyListQueryFilter()) {
+      dataSource.value = []
+      total.value = 0
+      return
+    }
     const res = await getSourceOfSupplyList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
@@ -723,6 +897,7 @@ function handleSearch() {
 /** 重置查询条件并刷新列表 */
 function handleReset() {
   queryKeyword.value = ''
+  resetListPeriod()
   advancedQueryForm.value = createEmptyAdvancedQueryForm()
   currentPage.value = getTaktDefaultPageIndex()
   loadData()
@@ -830,6 +1005,9 @@ function handleImportCancel() {
 async function handleExport() {
   try {
     loading.value = true
+    if (!hasAnyListQueryFilter()) {
+      return
+    }
     const exportMeta = await exportSourceOfSupply(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
@@ -893,30 +1071,6 @@ async function handleDelete() {
       loadData()
     }
   })
-}
-/**
- * 行内状态切换
- * @param record 当前行
- * @param checked 是否启用
- */
-async function handleSourceStatusChange(record: SourceOfSupplyRowRecord, checked: boolean) {
-  const newVal = checked ? 1 : 0
-  const oldVal = toSourceOfSupplyNumber(getSourceOfSupplyDictValue(record, 'sourceStatus'))
-  const id = getSourceOfSupplyId(record)
-  const row = dataSource.value.find((item) => getSourceOfSupplyId(item) === id)
-  if (row) {
-    row.sourceStatus = newVal
-  }
-  try {
-    await updateSourceOfSupplyStatus({ sourceOfSupplyId: id, sourceStatus: newVal })
-    message.success(t('common.feedback.updated'))
-    
-  } catch (error: unknown) {
-    if (row) {
-      row.sourceStatus = oldVal
-    }
-    message.error(t('common.feedback.failed'))
-  }
 }
 /** 打开高级查询抽屉 */
 function handleAdvancedQuery() {

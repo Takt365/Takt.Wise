@@ -16,16 +16,16 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SopArgument,
+  SopExecArgument,
   SopArgumentCreate,
   SopArgumentUpdate
 } from '@/types/logistics/manufacturing/sop/argument.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktSopArguments
+ * @description TaktSopExecArguments
  */
-const SOP_ARGUMENT_API_BASE = 'TaktSopArguments';
+const SOP_ARGUMENT_API_BASE = 'TaktSopExecArguments';
 
 // ========================================
 // 基础 CRUD
@@ -34,10 +34,10 @@ const SOP_ARGUMENT_API_BASE = 'TaktSopArguments';
 /**
  * 获取SOP作业参数列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<SopArgument>>} 分页结果
+ * @returns {Promise<TaktPagedResult<SopExecArgument>>} 分页结果
  */
-export function getSopArgumentList(queryDto: any): Promise<TaktPagedResult<SopArgument>> {
-  return request<TaktPagedResult<SopArgument>>({
+export function getSopArgumentList(queryDto: any): Promise<TaktPagedResult<SopExecArgument>> {
+  return request<TaktPagedResult<SopExecArgument>>({
     url: `${SOP_ARGUMENT_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -47,10 +47,10 @@ export function getSopArgumentList(queryDto: any): Promise<TaktPagedResult<SopAr
 /**
  * 根据ID获取SOP作业参数
  * @param {string} id SOP作业参数ID
- * @returns {Promise<SopArgument>} SOP作业参数DTO
+ * @returns {Promise<SopExecArgument>} SOP作业参数DTO
  */
-export function getSopArgumentById(id: string): Promise<SopArgument> {
-  return request<SopArgument>({
+export function getSopArgumentById(id: string): Promise<SopExecArgument> {
+  return request<SopExecArgument>({
     url: `${SOP_ARGUMENT_API_BASE}/${id}`,
     method: 'get',
   });
@@ -59,10 +59,10 @@ export function getSopArgumentById(id: string): Promise<SopArgument> {
 /**
  * 创建SOP作业参数
  * @param {SopArgumentCreate} dto 创建DTO
- * @returns {Promise<SopArgument>} SOP作业参数DTO
+ * @returns {Promise<SopExecArgument>} SOP作业参数DTO
  */
-export function createSopArgument(dto: SopArgumentCreate): Promise<SopArgument> {
-  return request<SopArgument>({
+export function createSopExecArgument(dto: SopArgumentCreate): Promise<SopExecArgument> {
+  return request<SopExecArgument>({
     url: `${SOP_ARGUMENT_API_BASE}`,
     method: 'post',
     data: dto,
@@ -73,10 +73,10 @@ export function createSopArgument(dto: SopArgumentCreate): Promise<SopArgument> 
  * 更新SOP作业参数
  * @param {string} id SOP作业参数ID
  * @param {SopArgumentUpdate} dto 更新DTO
- * @returns {Promise<SopArgument>} SOP作业参数DTO
+ * @returns {Promise<SopExecArgument>} SOP作业参数DTO
  */
-export function updateSopArgument(id: string, dto: SopArgumentUpdate): Promise<SopArgument> {
-  return request<SopArgument>({
+export function updateSopExecArgument(id: string, dto: SopArgumentUpdate): Promise<SopExecArgument> {
+  return request<SopExecArgument>({
     url: `${SOP_ARGUMENT_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -161,7 +161,7 @@ export function getSopArgumentTemplate(sheetName?: string, templateName?: string
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importSopArgument(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importSopExecArgument(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -185,7 +185,7 @@ export function importSopArgument(file: globalThis.File, sheetName?: string): Pr
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportSopArgument(
+export function exportSopExecArgument(
   query?: any,
   sheetName?: string,
   exportName?: string

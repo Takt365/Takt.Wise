@@ -19,11 +19,11 @@ namespace Takt.Domain.Entities.Logistics.Quality.Complaint;
 /// 客诉处理记录实体
 /// </summary>
 [SugarTable("takt_logistics_quality_customer_complaint_handling", "客诉处理记录表")]
-[SugarIndex("ix_customer_complaint_handling_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
-[SugarIndex("ix_customer_complaint_handling_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
+[SugarIndex("ix_customer_complaint_header_handling_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
+[SugarIndex("ix_customer_complaint_header_handling_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
 [SugarIndex("ix_takt_logistics_quality_customer_complaint_handling_code_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, nameof(ComplaintHandlingCode), OrderByType.Asc, true)]
 [SugarIndex("ix_takt_logistics_quality_customer_complaint_handling_plant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_quality_customer_complaint_handling_complaint_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(ComplaintId), OrderByType.Asc, false)]
+[SugarIndex("ix_takt_logistics_quality_customer_complaint_handling_customer_complaint_header_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(CustomerComplaintHeaderId), OrderByType.Asc, false)]
 [SugarIndex("ix_takt_logistics_quality_customer_complaint_handling_handler_group_code", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(HandlerGroupCode), OrderByType.Asc, false)]
 public class TaktCustomerComplaintHandling : TaktCompanyEntityBase
 {
@@ -34,18 +34,18 @@ public class TaktCustomerComplaintHandling : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "complaint_handling_code", ColumnDescription = "客诉处理记录编码", ColumnDataType = "nvarchar", Length = 20, IsNullable = false)]
     public string ComplaintHandlingCode { get; set; } = string.Empty;
     /// <summary>
-    /// 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+    /// 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "complaint_id", ColumnDescription = "客诉ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "customer_complaint_header_id", ColumnDescription = "客诉ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long ComplaintId { get; set; }
+    public long CustomerComplaintHeaderId { get; set; }
     /// <summary>
     /// 客诉单号（冗余：按对应 Id 取主数据名称联动）
     /// </summary>
     [SugarColumn(ColumnName = "complaint_code", ColumnDescription = "客诉单号", ColumnDataType = "nvarchar", Length = 20, IsNullable = false)]
     public string ComplaintCode { get; set; } = string.Empty;
     /// <summary>
-    /// 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+    /// 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "complaint_item_id", ColumnDescription = "客诉明细ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
@@ -129,8 +129,8 @@ public class TaktCustomerComplaintHandling : TaktCompanyEntityBase
     /// <summary>
     /// 处理成本/损失金额
     /// </summary>
-    [SugarColumn(ColumnName = "handling_cost", ColumnDescription = "处理成本", ColumnDataType = "decimal", Length = 18, DecimalDigits =  2, IsNullable = true)]
-    public decimal? HandlingCost { get; set; }
+    [SugarColumn(ColumnName = "handling_cost", ColumnDescription = "处理成本", ColumnDataType = "decimal", Length = 18, DecimalDigits =  2, IsNullable = true, DefaultValue = "0")]
+    public decimal? HandlingCost { get; set; } = 0m;
     /// <summary>
     /// 客户反馈
     /// </summary>
@@ -139,8 +139,8 @@ public class TaktCustomerComplaintHandling : TaktCompanyEntityBase
     /// <summary>
     /// 客户满意度（字典 logistics_quality_customer_satisfaction）
     /// </summary>
-    [SugarColumn(ColumnName = "customer_satisfaction", ColumnDescription = "客户满意度", ColumnDataType = "int", IsNullable = true)]
-    public int? CustomerSatisfaction { get; set; }
+    [SugarColumn(ColumnName = "customer_satisfaction", ColumnDescription = "客户满意度", ColumnDataType = "int", IsNullable = true, DefaultValue = "0")]
+    public int? CustomerSatisfaction { get; set; } = 0;
     /// <summary>
     /// 文件名称（原始文件名，长度对齐 TaktFile.FileName）
     /// </summary>
@@ -160,6 +160,6 @@ public class TaktCustomerComplaintHandling : TaktCompanyEntityBase
     /// <summary>
     /// 客诉主表
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(ComplaintId))]
-    public TaktCustomerComplaint? Complaint { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(CustomerComplaintHeaderId))]
+    public TaktCustomerComplaintHeader? Complaint { get; set; }
 }

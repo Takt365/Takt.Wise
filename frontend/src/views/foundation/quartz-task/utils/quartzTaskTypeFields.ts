@@ -12,7 +12,7 @@
 
 import { TaktQuartzTaskType } from '@/constants/takt.constants'
 
-/** 任务类型字典码（与 TaktSelect dict-type、TaktDictTypeSeedData 一致） */
+/** 任务类型字典码（与 TaktSelect dict-type、TaktDictHeaderSeedData 一致） */
 export const QUARTZ_TASK_TYPE_DICT_TYPE = 'sys_quartz_task_type' as const
 
 /** 随任务类型切换显隐的执行参数字段 */

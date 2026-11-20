@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Accounting.Controlling
 // 文件名称：TaktStandardWageRateService.cs
-// 创建时间：2026-06-23
+// 创建时间：2026-11-10
 // 创建人：Takt365(Cursor AI)
 // 功能描述：标准工资率应用服务实现
 // 
@@ -51,12 +51,20 @@ public class TaktStandardWageRateService : TaktServiceBase, ITaktStandardWageRat
     }
 
     /// <summary>
-    /// 获取标准工资率列表（分页）
+    /// 获取标准工资率列表（分页；无业务查询条件时返回空结果）
     /// </summary>
     /// <param name="queryDto">查询DTO</param>
     /// <returns>分页结果</returns>
     public async Task<TaktPagedResult<TaktStandardWageRateDto>> GetStandardWageRateListAsync(TaktStandardWageRateQueryDto queryDto)
     {
+        if (!HasAnyListQueryFilter(queryDto))
+        {
+            return TaktPagedResult<TaktStandardWageRateDto>.Create(
+                new List<TaktStandardWageRateDto>(),
+                0,
+                queryDto.PageIndex,
+                queryDto.PageSize);
+        }
         var predicate = QueryExpression(queryDto);
         var (data, total) = await _standardWageRateRepository.GetPagedAsync(
             queryDto.PageIndex,
@@ -93,14 +101,22 @@ public class TaktStandardWageRateService : TaktServiceBase, ITaktStandardWageRat
     public async Task<List<TaktSelectOption>> GetStandardWageRateOptionsAsync(string? plantCode = null, string? keyword = null)
     {
         EnsureThreeLayerContext();
+        var normalizedPlantCode = plantCode?.Trim();
+        var normalizedKeyword = keyword?.Trim();
+        var predicate = Expressionable.Create<TaktStandardWageRate>()
+            .And(x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode)
+            .AndIF(!string.IsNullOrEmpty(normalizedPlantCode), x => x.PlantCode == normalizedPlantCode)
+            .AndIF(!string.IsNullOrEmpty(normalizedKeyword), x =>
+                (x.YearMonth != null && x.YearMonth.Contains(normalizedKeyword!)))
+            .ToExpression();
         var list = await _standardWageRateRepository.GetListAsync(
-            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode,
+            predicate,
             x => x.YearMonth ?? string.Empty,
             false);
         return list.Select(e => new TaktSelectOption
         {
-            DictValue = e.Id,
-            DictLabel = e.YearMonth ?? e.Id.ToString(),
+            DictValue = e.YearMonth,
+            DictLabel = e.YearMonth,
         }).ToList();
     }
 
@@ -112,6 +128,7 @@ public class TaktStandardWageRateService : TaktServiceBase, ITaktStandardWageRat
     public async Task<TaktStandardWageRateDto> CreateStandardWageRateAsync(TaktStandardWageRateCreateDto dto)
     {
         var entity = dto.Adapt<TaktStandardWageRate>();
+        ApplyStandardWageRateFormulas(entity);
         var isUnique_ix_standard_wage_rate_unique = await _uniqueValidator.IsUniqueAsync(
             _standardWageRateRepository,
             x => x.PlantCode == entity.PlantCode
@@ -138,6 +155,7 @@ public class TaktStandardWageRateService : TaktServiceBase, ITaktStandardWageRat
             throw new TaktBusinessException("标准工资率不存在");
         }
         dto.Adapt(entity);
+        ApplyStandardWageRateFormulas(entity);
         var isUnique_ix_standard_wage_rate_unique = await _uniqueValidator.IsUniqueAsync(
             _standardWageRateRepository,
             x => x.PlantCode == entity.PlantCode
@@ -219,6 +237,7 @@ public class TaktStandardWageRateService : TaktServiceBase, ITaktStandardWageRat
             try
             {
                 var entity = rows[i].Adapt<TaktStandardWageRate>();
+                ApplyStandardWageRateFormulas(entity);
                 var importKey = $"{entity.PlantCode}|{entity.YearMonth}";
                 if (!importSeenKeys.Add(importKey))
                 {
@@ -253,7 +272,15 @@ public class TaktStandardWageRateService : TaktServiceBase, ITaktStandardWageRat
     /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportStandardWageRateAsync(TaktStandardWageRateQueryDto? query = null, string? sheetName = null, string? fileName = null)
     {
-        var predicate = QueryExpression(query ?? new TaktStandardWageRateQueryDto());
+        var queryDto = query ?? new TaktStandardWageRateQueryDto();
+        if (!HasAnyListQueryFilter(queryDto))
+        {
+            return await TaktExcelHelper.ExportAsync(
+                new List<TaktStandardWageRateExportDto>(),
+                sheetName ?? "标准工资率数据",
+                fileName ?? "标准工资率导出.xlsx");
+        }
+        var predicate = QueryExpression(queryDto);
         var list = await _standardWageRateRepository.GetListAsync(predicate);
         if (list == null || list.Count == 0)
         {
@@ -282,126 +309,260 @@ public class TaktStandardWageRateService : TaktServiceBase, ITaktStandardWageRat
     {
         var exp = Expressionable.Create<TaktStandardWageRate>();
 
-        if (!string.IsNullOrEmpty(queryDto?.KeyWords))
+        if (!string.IsNullOrWhiteSpace(queryDto?.KeyWords))
         {
-            var keywords = queryDto.KeyWords;
+            var keywords = queryDto.KeyWords!.Trim();
             exp = exp.And(x =>
-                (x.YearMonth != null && x.YearMonth.Contains(keywords))
-                || SqlFunc.ToString(x.WorkingDays).Contains(keywords)
-                || SqlFunc.ToString(x.SalesAmount).Contains(keywords)
-                || SqlFunc.ToString(x.DirectLaborCount).Contains(keywords)
-                || SqlFunc.ToString(x.DirectLaborWage).Contains(keywords)
-                || SqlFunc.ToString(x.DirectOvertimeHours).Contains(keywords)
-                || SqlFunc.ToString(x.DirectOvertimeTotal).Contains(keywords)
-                || SqlFunc.ToString(x.DirectWageRate).Contains(keywords)
-                || SqlFunc.ToString(x.IndirectLaborCount).Contains(keywords)
-                || SqlFunc.ToString(x.IndirectLaborWage).Contains(keywords)
-                || SqlFunc.ToString(x.IndirectOvertimeHours).Contains(keywords)
-                || SqlFunc.ToString(x.IndirectOvertimeTotal).Contains(keywords)
-                || SqlFunc.ToString(x.IndirectWageRate).Contains(keywords)
+                (x.CultureCode != null && x.CultureCode.Contains(keywords))
                 || (x.PlantCode != null && x.PlantCode.Contains(keywords))
-                || (x.CultureCode != null && x.CultureCode.Contains(keywords))
+                || (x.YearMonth != null && x.YearMonth.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
-                || SqlFunc.ToString(x.CreatedAt).Contains(keywords)
             );
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.YearMonth))
+        if (!string.IsNullOrWhiteSpace(queryDto?.CultureCode))
         {
-            exp = exp.And(x => x.YearMonth != null && x.YearMonth.Contains(queryDto.YearMonth));
+            var cultureCode = queryDto.CultureCode;
+            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(cultureCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlantCode))
+        {
+            var plantCode = queryDto.PlantCode;
+            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.YearMonth))
+        {
+            var yearMonth = queryDto.YearMonth;
+            exp = exp.And(x => x.YearMonth != null && x.YearMonth.Contains(yearMonth));
         }
 
         if (queryDto?.WorkingDays.HasValue == true)
         {
-            exp = exp.And(x => x.WorkingDays == queryDto.WorkingDays);
+            var workingDays = queryDto.WorkingDays.Value;
+            exp = exp.And(x => x.WorkingDays == workingDays);
         }
 
         if (queryDto?.SalesAmount.HasValue == true)
         {
-            exp = exp.And(x => x.SalesAmount == queryDto.SalesAmount);
+            var salesAmount = queryDto.SalesAmount.Value;
+            exp = exp.And(x => x.SalesAmount == salesAmount);
         }
 
         if (queryDto?.DirectLaborCount.HasValue == true)
         {
-            exp = exp.And(x => x.DirectLaborCount == queryDto.DirectLaborCount);
+            var directLaborCount = queryDto.DirectLaborCount.Value;
+            exp = exp.And(x => x.DirectLaborCount == directLaborCount);
         }
 
         if (queryDto?.DirectLaborWage.HasValue == true)
         {
-            exp = exp.And(x => x.DirectLaborWage == queryDto.DirectLaborWage);
+            var directLaborWage = queryDto.DirectLaborWage.Value;
+            exp = exp.And(x => x.DirectLaborWage == directLaborWage);
         }
 
         if (queryDto?.DirectOvertimeHours.HasValue == true)
         {
-            exp = exp.And(x => x.DirectOvertimeHours == queryDto.DirectOvertimeHours);
+            var directOvertimeHours = queryDto.DirectOvertimeHours.Value;
+            exp = exp.And(x => x.DirectOvertimeHours == directOvertimeHours);
         }
 
         if (queryDto?.DirectOvertimeTotal.HasValue == true)
         {
-            exp = exp.And(x => x.DirectOvertimeTotal == queryDto.DirectOvertimeTotal);
+            var directOvertimeTotal = queryDto.DirectOvertimeTotal.Value;
+            exp = exp.And(x => x.DirectOvertimeTotal == directOvertimeTotal);
+        }
+
+        if (queryDto?.DirectLaborCost.HasValue == true)
+        {
+            var directLaborCost = queryDto.DirectLaborCost.Value;
+            exp = exp.And(x => x.DirectLaborCost == directLaborCost);
         }
 
         if (queryDto?.DirectWageRate.HasValue == true)
         {
-            exp = exp.And(x => x.DirectWageRate == queryDto.DirectWageRate);
+            var directWageRate = queryDto.DirectWageRate.Value;
+            exp = exp.And(x => x.DirectWageRate == directWageRate);
         }
 
         if (queryDto?.IndirectLaborCount.HasValue == true)
         {
-            exp = exp.And(x => x.IndirectLaborCount == queryDto.IndirectLaborCount);
+            var indirectLaborCount = queryDto.IndirectLaborCount.Value;
+            exp = exp.And(x => x.IndirectLaborCount == indirectLaborCount);
         }
 
         if (queryDto?.IndirectLaborWage.HasValue == true)
         {
-            exp = exp.And(x => x.IndirectLaborWage == queryDto.IndirectLaborWage);
+            var indirectLaborWage = queryDto.IndirectLaborWage.Value;
+            exp = exp.And(x => x.IndirectLaborWage == indirectLaborWage);
         }
 
         if (queryDto?.IndirectOvertimeHours.HasValue == true)
         {
-            exp = exp.And(x => x.IndirectOvertimeHours == queryDto.IndirectOvertimeHours);
+            var indirectOvertimeHours = queryDto.IndirectOvertimeHours.Value;
+            exp = exp.And(x => x.IndirectOvertimeHours == indirectOvertimeHours);
         }
 
         if (queryDto?.IndirectOvertimeTotal.HasValue == true)
         {
-            exp = exp.And(x => x.IndirectOvertimeTotal == queryDto.IndirectOvertimeTotal);
+            var indirectOvertimeTotal = queryDto.IndirectOvertimeTotal.Value;
+            exp = exp.And(x => x.IndirectOvertimeTotal == indirectOvertimeTotal);
+        }
+
+        if (queryDto?.IndirectLaborCost.HasValue == true)
+        {
+            var indirectLaborCost = queryDto.IndirectLaborCost.Value;
+            exp = exp.And(x => x.IndirectLaborCost == indirectLaborCost);
         }
 
         if (queryDto?.IndirectWageRate.HasValue == true)
         {
-            exp = exp.And(x => x.IndirectWageRate == queryDto.IndirectWageRate);
+            var indirectWageRate = queryDto.IndirectWageRate.Value;
+            exp = exp.And(x => x.IndirectWageRate == indirectWageRate);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PlantCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ExtField))
         {
-            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(queryDto.PlantCode));
+            var extField = queryDto.ExtField;
+            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(extField));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.CultureCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.Remark))
         {
-            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(queryDto.CultureCode));
-        }
-
-        if (!string.IsNullOrEmpty(queryDto?.ExtField))
-        {
-            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(queryDto.ExtField));
-        }
-
-        if (!string.IsNullOrEmpty(queryDto?.Remark))
-        {
-            exp = exp.And(x => x.Remark != null && x.Remark.Contains(queryDto.Remark));
+            var remark = queryDto.Remark;
+            exp = exp.And(x => x.Remark != null && x.Remark.Contains(remark));
         }
 
         if (queryDto?.CreatedAtStart.HasValue == true)
         {
-            exp = exp.And(x => x.CreatedAt >= queryDto.CreatedAtStart);
+            var createdAtStart = queryDto.CreatedAtStart.Value;
+            exp = exp.And(x => x.CreatedAt >= createdAtStart);
         }
 
         if (queryDto?.CreatedAtEnd.HasValue == true)
         {
-            exp = exp.And(x => x.CreatedAt <= queryDto.CreatedAtEnd);
+            var createdAtEnd = queryDto.CreatedAtEnd.Value;
+            exp = exp.And(x => x.CreatedAt <= createdAtEnd);
         }
 
         return exp.ToExpression();
+    }
+
+    /// <summary>
+    /// 是否存在任一业务查询条件（KeyWords / 字段 / 日期范围）；无参时列表与导出返回空，避免全表扫描
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>有条件为 true</returns>
+    private static bool HasAnyListQueryFilter(TaktStandardWageRateQueryDto? queryDto)
+    {
+        if (queryDto == null)
+        {
+            return false;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.CultureCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PlantCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.YearMonth))
+        {
+            return true;
+        }
+        if (queryDto.WorkingDays.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.SalesAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.DirectLaborCount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.DirectLaborWage.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.DirectOvertimeHours.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.DirectOvertimeTotal.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.DirectLaborCost.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.DirectWageRate.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.IndirectLaborCount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.IndirectLaborWage.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.IndirectOvertimeHours.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.IndirectOvertimeTotal.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.IndirectLaborCost.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.IndirectWageRate.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ExtField))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.Remark))
+        {
+            return true;
+        }
+        if (queryDto.CreatedAtStart.HasValue || queryDto.CreatedAtEnd.HasValue)
+        {
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// 按公式回填直接/间接人工费与工资率。
+    /// 直接人工费 = 直接工资 + 直接加班总额；间接人工费 = 间接工资 + 间接加班总额；
+    /// 工资率 = 人工费 ÷ 销售额（销售额为 0 时取 0）。
+    /// </summary>
+    /// <param name="entity">标准工资率实体</param>
+    private static void ApplyStandardWageRateFormulas(TaktStandardWageRate entity)
+    {
+        entity.DirectLaborCost = entity.DirectLaborWage + entity.DirectOvertimeTotal;
+        entity.IndirectLaborCost = entity.IndirectLaborWage + entity.IndirectOvertimeTotal;
+        entity.DirectWageRate = entity.SalesAmount == 0m
+            ? 0m
+            : entity.DirectLaborCost / entity.SalesAmount;
+        entity.IndirectWageRate = entity.SalesAmount == 0m
+            ? 0m
+            : entity.IndirectLaborCost / entity.SalesAmount;
     }
 }

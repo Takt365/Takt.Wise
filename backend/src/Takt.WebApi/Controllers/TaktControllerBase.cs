@@ -467,27 +467,62 @@ public abstract class TaktControllerBase : ControllerBase
     /// </summary>
     protected string ResolveLocalizedException(TaktLocalizedException lex)
     {
-        if (_localizationService == null) return lex.MessageKey;
+        if (_localizationService == null)
+        {
+            return ResolveUntranslatedValidationFallback(lex.MessageKey);
+        }
+
         if (!string.IsNullOrEmpty(lex.FieldKey) || lex.NamedTokens != null)
         {
-            return TaktValidationMessageHelper.Build(
+            var built = TaktValidationMessageHelper.Build(
                 k => _localizationService.Translate(k),
                 lex.MessageKey,
                 lex.FieldKey,
                 extraTokens: lex.NamedTokens,
                 fieldExtras: lex.FieldExtras.Length == 0 ? null : lex.FieldExtras);
+            return ResolveUntranslatedValidationFallback(lex.MessageKey, built);
         }
 
         try
         {
-            return lex.Arguments.Length > 0
+            var translated = lex.Arguments.Length > 0
                 ? _localizationService.Translate(lex.MessageKey, args: lex.Arguments)
                 : _localizationService.Translate(lex.MessageKey);
+            if (!string.Equals(translated, lex.MessageKey, StringComparison.Ordinal))
+            {
+                return translated;
+            }
+
+            // 与 TaktFullWidthMiddleware 对齐：Translate 未命中时再走校验本地化器，仍失败则中文兜底
+            var validation = _localizationService.TranslateValidation(lex.MessageKey);
+            return ResolveUntranslatedValidationFallback(lex.MessageKey, validation);
         }
         catch
         {
-            return lex.MessageKey;
+            return ResolveUntranslatedValidationFallback(lex.MessageKey);
         }
+    }
+
+    /// <summary>
+    /// 翻译结果仍为键本身时的校验文案兜底（对齐全角中间件）。
+    /// </summary>
+    /// <param name="messageKey">翻译键</param>
+    /// <param name="translated">已尝试翻译的文案；为空则仅按键兜底</param>
+    /// <returns>可读文案</returns>
+    private static string ResolveUntranslatedValidationFallback(string messageKey, string? translated = null)
+    {
+        if (!string.IsNullOrEmpty(translated)
+            && !string.Equals(translated, messageKey, StringComparison.Ordinal))
+        {
+            return translated;
+        }
+
+        if (string.Equals(messageKey, TaktValidationI18nKeys.FullWidthForbidden, StringComparison.Ordinal))
+        {
+            return "不能包含全角字符";
+        }
+
+        return messageKey;
     }
 
     /// <summary>

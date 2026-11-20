@@ -57,6 +57,27 @@ public class TaktProfitCentersController : TaktControllerBase
     }
 
     /// <summary>
+    /// 获取利润中心下拉选项（DictValue=ProfitCenterCode）
+    /// </summary>
+    /// <param name="plantCode">工厂代码（本表无工厂列，不参与过滤）</param>
+    /// <param name="keyword">编码或名称关键字</param>
+    /// <returns>下拉选项</returns>
+    [TaktPermission("accounting:controlling:profit:center:query", "利润中心选项")]
+    [HttpGet("options")]
+    public async Task<IActionResult> GetProfitCenterOptionsAsync([FromQuery] string? plantCode = null, [FromQuery] string? keyword = null)
+    {
+        try
+        {
+            var result = await _profitCenterService.GetProfitCenterOptionsAsync(plantCode, keyword);
+            return Success(result, "查询成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
     /// 根据ID获取利润中心
     /// </summary>
     /// <param name="id">利润中心ID</param>

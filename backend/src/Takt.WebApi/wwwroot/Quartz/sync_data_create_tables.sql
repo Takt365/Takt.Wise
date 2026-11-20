@@ -10,20 +10,24 @@
 --   TaktApprovalEntityBase      → 同上四列
 -- 本文件表：
 --   sync_ad      / TaktAdminDivision          → Core（仅 tenant_code）
---   sync_matgrp  / TaktMaterialGroup           → Core（仅 tenant_code）
---   sync_mfrmat  / TaktManufacturerMaterial   → Core（仅 tenant_code）
---   sync_distmat / TaktSellerMaterial         → Core（仅 tenant_code）
---   sync_matpkg  / TaktPackagingMaterial      → Company
---   sync_bc/bv   / TaktBomMaterialCostItem/Cost → Company
+--   sync_mat_grp  / TaktMaterialGroup           → Core（仅 tenant_code）
+--   sync_mfr_mat  / TaktManufacturerMaterial   → Core（仅 tenant_code）
+--   sync_dist_mat / TaktSellerMaterial         → Core（仅 tenant_code）
+--   sync_mat_pkg  / TaktPackagingMaterial      → Company
+--   sync_bom_line/sync_bom_header   / TaktBomMaterialCostItem/Cost → Company
 --   sync_pup/sp  / 采购条件 / 销售条件四级 → Company
 --   sync_sup/cus / TaktSupplier / TaktCustomer → Company
---   sync_taxcode / TaktTaxCode                 → Company
---   sync_taxcond / TaktTaxCondition            → Company
---   sync_po      / TaktPurchaseOrder(+Item)    → Company
---   sync_so      / TaktSalesOrder(+Item)       → Company
---   sync_matdoc  / TaktMaterialDocument(+Item) → Company
---   sync_miro    / TaktPurchaseInvoice(+Item)  → Company
---   sync_billing / TaktSalesInvoice(+Item)     → Company
+--   sync_tax_code / TaktTaxCode                 → Company
+--   sync_tax_cond / TaktTaxCondition            → Company
+--   sync_po      / TaktPurchaseOrderHeader+Line → Company
+--   sync_so      / TaktSalesOrderHeader+Line   → Company
+--   sync_mat_doc  / TaktMaterialDocument(+Item) → Company
+--   sync_pur_miro / TaktPurchaseInvoice(+Item)  → Company
+--   sync_sd_billing / TaktSalesInvoice(+Item)     → Company
+--   sync_av      / TaktAccountingVoucher(+Line) → Company
+--   sync_gl      / TaktGeneralLedgerVoucher(+Line) → Company
+--   sync_ap      / TaktPayableVoucher(+Line)    → Company
+--   sync_ar      / TaktReceivableVoucher(+Line) → Company
 -- 源表列与目标实体隔离列一致；sync 从源表读 tenant/company/culture/plant，禁止用任务占位符回填
 -- ========================================
 -- 手工执行前请将 USE 改为实际暂存库名（如 zTakt_900_Dev / zTakt_900_Prod）
@@ -65,7 +69,7 @@ END
 GO
 
 -- ----------------------------------------
--- 物料组（sync_matgrp）
+-- 物料组（sync_mat_grp）
 -- TaktMaterialGroup：Core，仅 tenant_code；唯一键 tenant_code + material_group_code
 -- ----------------------------------------
 IF OBJECT_ID(N'dbo.takt_logistics_materials_material_group', N'U') IS NULL
@@ -94,7 +98,7 @@ END
 GO
 
 -- ----------------------------------------
--- 制造商物料 / 销售商物料（sync_mfrmat / sync_distmat）
+-- 制造商物料 / 销售商物料（sync_mfr_mat / sync_dist_mat）
 -- TaktManufacturerMaterial / TaktSellerMaterial：Core，仅 tenant_code
 -- ----------------------------------------
 IF OBJECT_ID(N'dbo.takt_logistics_procurement_manufacturer_material', N'U') IS NULL
@@ -148,7 +152,7 @@ END
 GO
 
 -- ----------------------------------------
--- 包装物料（sync_matpkg）
+-- 包装物料（sync_mat_pkg）
 -- TaktPackagingMaterial：Company
 -- ----------------------------------------
 IF OBJECT_ID(N'dbo.takt_logistics_materials_packaging_material', N'U') IS NULL
@@ -192,11 +196,11 @@ END
 GO
 
 -- ----------------------------------------
--- BOM 物料成本明细 / 汇总（sync_bc / sync_bv）
+-- BOM 物料成本明细 / 汇总（sync_bom_line / sync_bom_header）
 -- ----------------------------------------
-IF OBJECT_ID(N'dbo.takt_logistics_manufacturing_bom_material_cost_item', N'U') IS NULL
+IF OBJECT_ID(N'dbo.takt_logistics_manufacturing_bom_material_cost_line', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_manufacturing_bom_material_cost_item] (
+  CREATE TABLE [dbo].[takt_logistics_manufacturing_bom_material_cost_line] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
@@ -224,6 +228,7 @@ BEGIN
     [net_purchase_price] DECIMAL(18,5) NULL,
     [purchase_price_unit] INT NULL,
     [purchase_currency_code] NVARCHAR(3) NULL,
+    [period_code] VARCHAR(7) NULL,
     [costing_date] DATETIME NULL,
     [ext_field] NVARCHAR(MAX) NULL,
     [remark] NVARCHAR(MAX) NULL,
@@ -236,16 +241,16 @@ BEGIN
     [deleted_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_bom_material_cost_item]
-    ON [dbo].[takt_logistics_manufacturing_bom_material_cost_item]
+    ON [dbo].[takt_logistics_manufacturing_bom_material_cost_line]
     ([tenant_code], [company_code], [plant_code], [bom_level], [bom_item_code], [product_code], [line_number], [component_code],
      [component_quantity], [batch_indicator], [production_related], [purchase_type],
      [special_procurement_type], [costing_date]);
 END
 GO
 
-IF OBJECT_ID(N'dbo.takt_logistics_manufacturing_bom_material_cost', N'U') IS NULL
+IF OBJECT_ID(N'dbo.takt_logistics_manufacturing_bom_material_cost_header', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_manufacturing_bom_material_cost] (
+  CREATE TABLE [dbo].[takt_logistics_manufacturing_bom_material_cost_header] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
@@ -259,7 +264,7 @@ BEGIN
     [product_monthly_calculation] DECIMAL(18,5) NULL,
     [latest_purchase_cost] DECIMAL(18,5) NULL,
     [currency_code] NVARCHAR(3) NULL,
-    [costing_period] NVARCHAR(7) NULL,
+    [period_code] NVARCHAR(7) NULL,
     [costing_date] DATETIME NULL,
     [ext_field] NVARCHAR(MAX) NULL,
     [remark] NVARCHAR(MAX) NULL,
@@ -272,17 +277,17 @@ BEGIN
     [deleted_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_bom_material_cost]
-    ON [dbo].[takt_logistics_manufacturing_bom_material_cost]
-    ([tenant_code], [company_code], [plant_code], [model_code], [product_code], [costing_period]);
+    ON [dbo].[takt_logistics_manufacturing_bom_material_cost_header]
+    ([tenant_code], [company_code], [plant_code], [model_code], [product_code], [period_code]);
 END
 GO
 
 -- ----------------------------------------
 -- 采购条件四级（sync_pup）
 -- ----------------------------------------
-IF OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_condition', N'U') IS NULL
+IF OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_condition_header', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_procurement_purchase_condition] (
+  CREATE TABLE [dbo].[takt_logistics_procurement_purchase_condition_header] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
@@ -298,20 +303,20 @@ BEGIN
     [pricing_date_control] INT NULL,
     [valid_from] DATETIME NULL,
     [valid_to] DATETIME NULL,
-    [purchase_inquiry_id] BIGINT NULL,
+    [purchase_inquiry_header_id] BIGINT NULL,
     [purchase_inquiry_code] VARCHAR(20) NULL,
     [variable_key] NVARCHAR(40) NULL,
     [is_deleted] INT NOT NULL CONSTRAINT [df_sap_purchase_condition_is_deleted] DEFAULT (0),
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_purchase_condition]
-    ON [dbo].[takt_logistics_procurement_purchase_condition] ([tenant_code], [company_code], [plant_code], [purchase_condition_code]);
+    ON [dbo].[takt_logistics_procurement_purchase_condition_header] ([tenant_code], [company_code], [plant_code], [purchase_condition_code]);
 END
 GO
 
-IF OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_condition_item', N'U') IS NULL
+IF OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_condition_line', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_procurement_purchase_condition_item] (
+  CREATE TABLE [dbo].[takt_logistics_procurement_purchase_condition_line] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
@@ -341,7 +346,7 @@ BEGIN
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_purchase_condition_item]
-    ON [dbo].[takt_logistics_procurement_purchase_condition_item] ([tenant_code], [company_code], [plant_code], [purchase_condition_code], [purchase_condition_seq]);
+    ON [dbo].[takt_logistics_procurement_purchase_condition_line] ([tenant_code], [company_code], [plant_code], [purchase_condition_code], [purchase_condition_seq]);
 END
 GO
 
@@ -398,9 +403,9 @@ GO
 -- ----------------------------------------
 -- 销售条件四级（sync_sp）
 -- ----------------------------------------
-IF OBJECT_ID(N'dbo.takt_logistics_sales_condition', N'U') IS NULL
+IF OBJECT_ID(N'dbo.takt_logistics_sales_condition_header', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_sales_condition] (
+  CREATE TABLE [dbo].[takt_logistics_sales_condition_header] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
@@ -416,20 +421,20 @@ BEGIN
     [pricing_date_control] INT NULL,
     [valid_from] DATETIME NULL,
     [valid_to] DATETIME NULL,
-    [sales_quotation_id] BIGINT NULL,
+    [sales_quotation_header_id] BIGINT NULL,
     [sales_quotation_code] VARCHAR(20) NULL,
     [variable_key] NVARCHAR(40) NULL,
     [is_deleted] INT NOT NULL CONSTRAINT [df_sap_sales_condition_is_deleted] DEFAULT (0),
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_sales_condition]
-    ON [dbo].[takt_logistics_sales_condition] ([tenant_code], [company_code], [plant_code], [sales_condition_code]);
+    ON [dbo].[takt_logistics_sales_condition_header] ([tenant_code], [company_code], [plant_code], [sales_condition_code]);
 END
 GO
 
-IF OBJECT_ID(N'dbo.takt_logistics_sales_condition_item', N'U') IS NULL
+IF OBJECT_ID(N'dbo.takt_logistics_sales_condition_line', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_sales_condition_item] (
+  CREATE TABLE [dbo].[takt_logistics_sales_condition_line] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
@@ -459,7 +464,7 @@ BEGIN
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_sales_condition_item]
-    ON [dbo].[takt_logistics_sales_condition_item] ([tenant_code], [company_code], [plant_code], [sales_condition_code], [sales_condition_seq]);
+    ON [dbo].[takt_logistics_sales_condition_line] ([tenant_code], [company_code], [plant_code], [sales_condition_code], [sales_condition_seq]);
 END
 GO
 
@@ -514,8 +519,8 @@ END
 GO
 
 -- 已有价格表补列 tax_amount（幂等）
-IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_condition_item', N'tax_amount') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_condition_item] ADD [tax_amount] DECIMAL(18,5) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_condition_line', N'tax_amount') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_condition_line] ADD [tax_amount] DECIMAL(18,5) NULL;
 GO
 IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_condition_scale_quantity', N'tax_amount') IS NULL
   ALTER TABLE [dbo].[takt_logistics_procurement_purchase_condition_scale_quantity] ADD [tax_amount] DECIMAL(18,5) NULL;
@@ -523,8 +528,8 @@ GO
 IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_condition_scale_value', N'tax_amount') IS NULL
   ALTER TABLE [dbo].[takt_logistics_procurement_purchase_condition_scale_value] ADD [tax_amount] DECIMAL(18,5) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_sales_condition_item', N'tax_amount') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_sales_condition_item] ADD [tax_amount] DECIMAL(18,5) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_condition_line', N'tax_amount') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_condition_line] ADD [tax_amount] DECIMAL(18,5) NULL;
 GO
 IF COL_LENGTH(N'dbo.takt_logistics_sales_condition_scale_quantity', N'tax_amount') IS NULL
   ALTER TABLE [dbo].[takt_logistics_sales_condition_scale_quantity] ADD [tax_amount] DECIMAL(18,5) NULL;
@@ -675,24 +680,23 @@ GO
 
 -- ----------------------------------------
 -- 采购订单 / 销售订单（sync_po / sync_so）
--- TaktPurchaseOrder(+Item) / TaktSalesOrder(+Item)：Company
+-- TaktPurchaseOrderHeader+Line / TaktSalesOrderHeader+Line：Company
 -- ----------------------------------------
-IF OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_order', N'U') IS NULL
+IF OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_order_header', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_procurement_purchase_order] (
+  CREATE TABLE [dbo].[takt_logistics_procurement_purchase_order_header] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
     [plant_code] NVARCHAR(4) NOT NULL,
     [purchase_order_code] NVARCHAR(20) NOT NULL,
-    [purchase_request_id] BIGINT NULL,
-    [purchase_request_code] NVARCHAR(20) NULL,
     [supplier_code] NVARCHAR(10) NOT NULL,
     [supplier_name1] NVARCHAR(140) NOT NULL,
     [order_date] DATETIME NOT NULL,
-    [required_arrival_date] DATETIME NULL,
-    [actual_arrival_date] DATETIME NULL,
     [purchase_group] NVARCHAR(3) NULL,
+    [purchase_order_type] NVARCHAR(20) NULL,
+    [payment_terms] NVARCHAR(40) NULL,
+    [pricing_procedure] NVARCHAR(20) NULL,
     [total_quantity] DECIMAL(18,4) NULL,
     [total_amount] DECIMAL(18,2) NULL,
     [discount_amount] DECIMAL(18,2) NULL,
@@ -702,10 +706,7 @@ BEGIN
     [tax_rate] INT NULL,
     [tax_amount] DECIMAL(18,2) NULL,
     [actual_amount] DECIMAL(18,2) NULL,
-    [received_quantity] DECIMAL(18,4) NULL,
-    [received_amount] DECIMAL(18,2) NULL,
-    [paid_amount] DECIMAL(18,2) NULL,
-    [payment_method] INT NULL,
+    [payment_method] VARCHAR(40) NULL,
     [delivery_method] INT NULL,
     [delivery_address] NVARCHAR(500) NULL,
     [order_status] INT NULL,
@@ -714,51 +715,70 @@ BEGIN
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_purchase_order]
-    ON [dbo].[takt_logistics_procurement_purchase_order]
+    ON [dbo].[takt_logistics_procurement_purchase_order_header]
     ([tenant_code], [company_code], [plant_code], [purchase_order_code], [supplier_code], [order_date]);
 END
 GO
 
-IF OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_order_item', N'U') IS NULL
+IF OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_order_line', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_procurement_purchase_order_item] (
+  CREATE TABLE [dbo].[takt_logistics_procurement_purchase_order_line] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
     [plant_code] NVARCHAR(4) NOT NULL,
-    [purchase_order_id] BIGINT NOT NULL,
+    [purchase_order_header_id] BIGINT NOT NULL,
     [purchase_order_code] NVARCHAR(20) NOT NULL,
     [line_number] INT NOT NULL,
-    [request_code] NVARCHAR(20) NULL,
-    [request_line_number] INT NULL,
     [material_code] NVARCHAR(20) NULL,
     [material_description] NVARCHAR(40) NOT NULL CONSTRAINT [df_sap_purchase_order_item_desc] DEFAULT (N''),
     [material_specification] NVARCHAR(70) NULL,
+    [purchase_condition_code] NVARCHAR(20) NULL,
+    [purchase_condition_line_number] INT NULL,
+    [supplier_material_code] NVARCHAR(40) NULL,
     [purchase_unit] NVARCHAR(20) NOT NULL CONSTRAINT [df_sap_purchase_order_item_unit] DEFAULT (N'PC'),
     [order_quantity] DECIMAL(18,5) NULL,
+    [pricing_condition_code] NVARCHAR(20) NULL,
+    [pricing_condition_line_number] INT NULL,
+    [purchase_request_code] NVARCHAR(20) NULL,
+    [purchase_request_line_number] INT NULL,
+    [required_arrival_date] DATETIME NULL,
+    [actual_arrival_date] DATETIME NULL,
+    [planned_delivery_time] INT NULL,
+    [min_order_quantity] INT NULL,
     [received_quantity] DECIMAL(18,5) NULL,
+    [received_amount] DECIMAL(18,2) NULL,
+    [paid_amount] DECIMAL(18,2) NULL,
     [purchase_per_unit] INT NULL,
     [purchase_unit_price] DECIMAL(18,5) NULL,
     [discount_rate] DECIMAL(5,2) NULL,
     [discount_amount] DECIMAL(18,5) NULL,
+    [tax_code] NVARCHAR(4) NULL,
     [tax_included_amount] DECIMAL(18,5) NULL,
     [untaxed_amount] DECIMAL(18,5) NULL,
     [tax_amount] DECIMAL(18,5) NULL,
     [purchase_amount] DECIMAL(18,5) NULL,
+    [pricing_date] DATETIME NULL,
+    [gross_weight] DECIMAL(18,10) NULL,
+    [net_weight] DECIMAL(18,10) NULL,
+    [weight_unit] NVARCHAR(3) NULL,
+    [volume] DECIMAL(18,10) NULL,
+    [volume_unit] NVARCHAR(3) NULL,
+    [profit_center_code] NVARCHAR(4) NULL,
     [delivery_status] INT NULL,
     [is_obsolete] INT NOT NULL CONSTRAINT [df_sap_purchase_order_item_obsolete] DEFAULT (0),
     [is_deleted] INT NOT NULL CONSTRAINT [df_sap_purchase_order_item_is_deleted] DEFAULT (0),
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_purchase_order_item]
-    ON [dbo].[takt_logistics_procurement_purchase_order_item]
-    ([tenant_code], [company_code], [purchase_order_id], [line_number], [material_code]);
+    ON [dbo].[takt_logistics_procurement_purchase_order_line]
+    ([tenant_code], [company_code], [purchase_order_header_id], [line_number], [material_code]);
 END
 GO
 
-IF OBJECT_ID(N'dbo.takt_logistics_sales_order', N'U') IS NULL
+IF OBJECT_ID(N'dbo.takt_logistics_sales_order_header', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_sales_order] (
+  CREATE TABLE [dbo].[takt_logistics_sales_order_header] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
@@ -767,9 +787,14 @@ BEGIN
     [customer_code] NVARCHAR(10) NOT NULL,
     [customer_name1] NVARCHAR(140) NOT NULL,
     [order_date] DATETIME NOT NULL,
-    [required_delivery_date] DATETIME NULL,
-    [actual_delivery_date] DATETIME NULL,
     [sales_group] NVARCHAR(3) NULL,
+    [sales_order_type] NVARCHAR(20) NULL,
+    [order_reason] NVARCHAR(20) NULL,
+    [sales_organization] NVARCHAR(4) NULL,
+    [pricing_procedure] NVARCHAR(20) NULL,
+    [invoice_type] NVARCHAR(20) NULL,
+    [purchase_order_code] NVARCHAR(20) NULL,
+    [purchase_order_date] DATETIME NULL,
     [total_quantity] DECIMAL(18,4) NULL,
     [total_amount] DECIMAL(18,2) NULL,
     [discount_amount] DECIMAL(18,2) NULL,
@@ -779,11 +804,8 @@ BEGIN
     [tax_rate] INT NULL,
     [tax_amount] DECIMAL(18,2) NULL,
     [actual_amount] DECIMAL(18,2) NULL,
-    [shipped_quantity] DECIMAL(18,4) NULL,
-    [shipped_amount] DECIMAL(18,2) NULL,
-    [received_amount] DECIMAL(18,2) NULL,
     [delivery_method] INT NULL,
-    [payment_method] INT NULL,
+    [payment_method] VARCHAR(40) NULL,
     [delivery_address] NVARCHAR(500) NULL,
     [order_status] INT NULL,
     [delivery_status] INT NULL,
@@ -791,19 +813,19 @@ BEGIN
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_sales_order]
-    ON [dbo].[takt_logistics_sales_order]
+    ON [dbo].[takt_logistics_sales_order_header]
     ([tenant_code], [company_code], [plant_code], [sales_order_code]);
 END
 GO
 
-IF OBJECT_ID(N'dbo.takt_logistics_sales_order_item', N'U') IS NULL
+IF OBJECT_ID(N'dbo.takt_logistics_sales_order_line', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_sales_order_item] (
+  CREATE TABLE [dbo].[takt_logistics_sales_order_line] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
     [plant_code] NVARCHAR(4) NOT NULL,
-    [sales_order_id] BIGINT NOT NULL,
+    [sales_order_header_id] BIGINT NOT NULL,
     [sales_order_code] NVARCHAR(20) NOT NULL,
     [line_number] INT NOT NULL,
     [material_code] NVARCHAR(20) NOT NULL,
@@ -811,7 +833,18 @@ BEGIN
     [material_specification] NVARCHAR(70) NULL,
     [sales_unit] NVARCHAR(5) NOT NULL CONSTRAINT [df_sap_sales_order_item_unit] DEFAULT (N'PC'),
     [order_quantity] DECIMAL(18,5) NULL,
+    [pricing_condition_code] NVARCHAR(20) NULL,
+    [pricing_condition_line_number] INT NULL,
+    [sales_quotation_code] NVARCHAR(20) NULL,
+    [sales_quotation_line_number] INT NULL,
+    [required_delivery_date] DATETIME NULL,
+    [actual_delivery_date] DATETIME NULL,
+    [planned_delivery_time] INT NULL,
+    [min_order_quantity] INT NULL,
+    [target_quantity] DECIMAL(18,5) NULL,
     [shipped_quantity] DECIMAL(18,5) NULL,
+    [shipped_amount] DECIMAL(18,2) NULL,
+    [received_amount] DECIMAL(18,2) NULL,
     [sales_per_unit] INT NULL,
     [sales_unit_price] DECIMAL(18,5) NULL,
     [discount_rate] DECIMAL(5,2) NULL,
@@ -820,14 +853,20 @@ BEGIN
     [untaxed_amount] DECIMAL(18,5) NULL,
     [tax_amount] DECIMAL(18,5) NULL,
     [sales_amount] DECIMAL(18,5) NULL,
+    [gross_weight] DECIMAL(18,10) NULL,
+    [net_weight] DECIMAL(18,10) NULL,
+    [weight_unit] NVARCHAR(3) NULL,
+    [volume] DECIMAL(18,10) NULL,
+    [volume_unit] NVARCHAR(3) NULL,
+    [profit_center_code] NVARCHAR(4) NULL,
     [delivery_status] INT NULL,
     [is_obsolete] INT NOT NULL CONSTRAINT [df_sap_sales_order_item_obsolete] DEFAULT (0),
     [is_deleted] INT NOT NULL CONSTRAINT [df_sap_sales_order_item_is_deleted] DEFAULT (0),
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_sales_order_item]
-    ON [dbo].[takt_logistics_sales_order_item]
-    ([tenant_code], [company_code], [sales_order_id], [line_number]);
+    ON [dbo].[takt_logistics_sales_order_line]
+    ([tenant_code], [company_code], [sales_order_header_id], [line_number]);
 END
 GO
 
@@ -835,10 +874,10 @@ GO
 -- 物料凭证 / 采购发票 / 销售发票暂存表
 -- 规则：表名与租户库相同；业务列与实体一致；隔离列按 TaktCompanyEntityBase
 -- ----------------------------------------
--- 物料凭证主（sync_matdoc；业务列=TaktMaterialDocument）
-IF OBJECT_ID(N'dbo.takt_logistics_materials_material_document', N'U') IS NULL
+-- 物料凭证主（sync_mat_doc；业务列=TaktMaterialDocument）
+IF OBJECT_ID(N'dbo.takt_logistics_materials_material_document_header', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_materials_material_document] (
+  CREATE TABLE [dbo].[takt_logistics_materials_material_document_header] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
@@ -859,19 +898,19 @@ BEGIN
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_material_document]
-    ON [dbo].[takt_logistics_materials_material_document]
+    ON [dbo].[takt_logistics_materials_material_document_header]
     ([tenant_code], [company_code], [material_document_year], [material_document_code]);
 END
 GO
 
--- 物料凭证明细（sync_matdoc；业务列=TaktMaterialDocumentItem，无 year；关联靠 material_document_id）
-IF OBJECT_ID(N'dbo.takt_logistics_materials_material_document_item', N'U') IS NULL
+-- 物料凭证明细（sync_mat_doc；业务列=TaktMaterialDocumentItem，无 year；关联靠 material_document_header_id）
+IF OBJECT_ID(N'dbo.takt_logistics_materials_material_document_line', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_materials_material_document_item] (
+  CREATE TABLE [dbo].[takt_logistics_materials_material_document_line] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
-    [material_document_id] BIGINT NOT NULL,
+    [material_document_header_id] BIGINT NOT NULL,
     [plant_code] NVARCHAR(4) NOT NULL,
     [material_document_code] NVARCHAR(10) NOT NULL,
     [line_number] INT NOT NULL,
@@ -883,7 +922,7 @@ BEGIN
     [auto_created_flag] NVARCHAR(1) NULL,
     [material_code] NVARCHAR(20) NOT NULL,
     [warehouse_code] NVARCHAR(4) NULL,
-    [prod_batch] NVARCHAR(10) NULL,
+    [prod_batch] NVARCHAR(20) NULL,
     [stock_type] NVARCHAR(1) NULL,
     [batch_status_key] NVARCHAR(1) NULL,
     [restricted_stock_flag] NVARCHAR(1) NULL,
@@ -982,15 +1021,15 @@ BEGIN
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_material_document_item]
-    ON [dbo].[takt_logistics_materials_material_document_item]
-    ([tenant_code], [company_code], [material_document_id], [line_number]);
+    ON [dbo].[takt_logistics_materials_material_document_line]
+    ([tenant_code], [company_code], [material_document_header_id], [line_number]);
 END
 GO
 
--- 采购发票主（sync_miro；业务列=TaktPurchaseInvoice）
-IF OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_invoice', N'U') IS NULL
+-- 采购发票主（sync_pur_miro；业务列=TaktPurchaseInvoice）
+IF OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_invoice_header', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_procurement_purchase_invoice] (
+  CREATE TABLE [dbo].[takt_logistics_procurement_purchase_invoice_header] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
@@ -1029,15 +1068,15 @@ BEGIN
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_purchase_invoice]
-    ON [dbo].[takt_logistics_procurement_purchase_invoice]
+    ON [dbo].[takt_logistics_procurement_purchase_invoice_header]
     ([tenant_code], [company_code], [fiscal_year], [purchase_invoice_code]);
 END
 GO
 
--- 采购发票明细（sync_miro；业务列=TaktPurchaseInvoiceItem + fiscal_year 关联键）
-IF OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_invoice_item', N'U') IS NULL
+-- 采购发票明细（sync_pur_miro；业务列=TaktPurchaseInvoiceItem + fiscal_year 关联键）
+IF OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_invoice_line', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_procurement_purchase_invoice_item] (
+  CREATE TABLE [dbo].[takt_logistics_procurement_purchase_invoice_line] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
@@ -1083,15 +1122,15 @@ BEGIN
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_purchase_invoice_item]
-    ON [dbo].[takt_logistics_procurement_purchase_invoice_item]
+    ON [dbo].[takt_logistics_procurement_purchase_invoice_line]
     ([tenant_code], [company_code], [fiscal_year], [purchase_invoice_code], [line_number]);
 END
 GO
 
--- 销售发票主（sync_billing；业务列=TaktSalesInvoice）
-IF OBJECT_ID(N'dbo.takt_logistics_sales_invoice', N'U') IS NULL
+-- 销售发票主（sync_sd_billing；业务列=TaktSalesInvoice）
+IF OBJECT_ID(N'dbo.takt_logistics_sales_billing_header', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_sales_invoice] (
+  CREATE TABLE [dbo].[takt_logistics_sales_billing_header] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
@@ -1140,7 +1179,7 @@ BEGIN
     [credit_account] NVARCHAR(10) NULL,
     [credit_currency_code] NVARCHAR(3) NULL,
     [credit_exchange_rate] DECIMAL(9,5) NULL,
-    [hierarchy_type_pricing] NVARCHAR(1) NULL,
+    [pricing_hierarchy_type] NVARCHAR(1) NULL,
     [customer_purchase_order] NVARCHAR(35) NULL,
     [trading_partner] NVARCHAR(6) NULL,
     [tax_departure_country] NVARCHAR(3) NULL,
@@ -1157,15 +1196,15 @@ BEGIN
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_sales_invoice]
-    ON [dbo].[takt_logistics_sales_invoice]
+    ON [dbo].[takt_logistics_sales_billing_header]
     ([tenant_code], [company_code], [billing_document_code]);
 END
 GO
 
--- 销售发票明细（sync_billing；业务列=TaktSalesInvoiceItem）
-IF OBJECT_ID(N'dbo.takt_logistics_sales_invoice_item', N'U') IS NULL
+-- 销售发票明细（sync_sd_billing；业务列=TaktSalesInvoiceItem）
+IF OBJECT_ID(N'dbo.takt_logistics_sales_billing_line', N'U') IS NULL
 BEGIN
-  CREATE TABLE [dbo].[takt_logistics_sales_invoice_item] (
+  CREATE TABLE [dbo].[takt_logistics_sales_billing_line] (
     [tenant_code] VARCHAR(3) NOT NULL,
     [company_code] VARCHAR(4) NOT NULL,
     [culture_code] VARCHAR(5) NOT NULL,
@@ -1254,7 +1293,7 @@ BEGIN
     [created_at] DATETIME NULL
   );
   CREATE UNIQUE INDEX [ux_sap_sales_invoice_item]
-    ON [dbo].[takt_logistics_sales_invoice_item]
+    ON [dbo].[takt_logistics_sales_billing_line]
     ([tenant_code], [company_code], [billing_document_code], [line_number]);
 END
 GO
@@ -1319,29 +1358,29 @@ DECLARE @company_table SYSNAME;
 DECLARE @ddl NVARCHAR(400);
 DECLARE company_tbl CURSOR LOCAL FAST_FORWARD FOR
 SELECT v.n FROM (VALUES
-  (N'takt_logistics_manufacturing_bom_material_cost_item'),
-  (N'takt_logistics_manufacturing_bom_material_cost'),
-  (N'takt_logistics_procurement_purchase_condition'),
-  (N'takt_logistics_procurement_purchase_condition_item'),
+  (N'takt_logistics_manufacturing_bom_material_cost_line'),
+  (N'takt_logistics_manufacturing_bom_material_cost_header'),
+  (N'takt_logistics_procurement_purchase_condition_header'),
+  (N'takt_logistics_procurement_purchase_condition_line'),
   (N'takt_logistics_procurement_purchase_condition_scale_quantity'),
   (N'takt_logistics_procurement_purchase_condition_scale_value'),
-  (N'takt_logistics_sales_condition'),
-  (N'takt_logistics_sales_condition_item'),
+  (N'takt_logistics_sales_condition_header'),
+  (N'takt_logistics_sales_condition_line'),
   (N'takt_logistics_sales_condition_scale_quantity'),
   (N'takt_logistics_sales_condition_scale_value'),
   (N'takt_logistics_procurement_supplier'),
   (N'takt_logistics_sales_customer'),
-  (N'takt_logistics_procurement_purchase_order'),
-  (N'takt_logistics_procurement_purchase_order_item'),
-  (N'takt_logistics_sales_order'),
-  (N'takt_logistics_sales_order_item'),
+  (N'takt_logistics_procurement_purchase_order_header'),
+  (N'takt_logistics_procurement_purchase_order_line'),
+  (N'takt_logistics_sales_order_header'),
+  (N'takt_logistics_sales_order_line'),
   (N'takt_logistics_materials_packaging_material'),
-  (N'takt_logistics_materials_material_document'),
-  (N'takt_logistics_materials_material_document_item'),
-  (N'takt_logistics_procurement_purchase_invoice'),
-  (N'takt_logistics_procurement_purchase_invoice_item'),
-  (N'takt_logistics_sales_invoice'),
-  (N'takt_logistics_sales_invoice_item')
+  (N'takt_logistics_materials_material_document_header'),
+  (N'takt_logistics_materials_material_document_line'),
+  (N'takt_logistics_procurement_purchase_invoice_header'),
+  (N'takt_logistics_procurement_purchase_invoice_line'),
+  (N'takt_logistics_sales_billing_header'),
+  (N'takt_logistics_sales_billing_line')
 ) v(n);
 OPEN company_tbl;
 FETCH NEXT FROM company_tbl INTO @company_table;
@@ -1387,17 +1426,17 @@ DEALLOCATE company_tbl;
 GO
 
 -- 实体有、旧 CREATE 缺的业务列
-IF COL_LENGTH(N'dbo.takt_logistics_manufacturing_bom_material_cost', N'material_type') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_manufacturing_bom_material_cost] ADD [material_type] NVARCHAR(4) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_manufacturing_bom_material_cost_header', N'material_type') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_manufacturing_bom_material_cost_header] ADD [material_type] NVARCHAR(4) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_manufacturing_bom_material_cost', N'latest_purchase_cost') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_manufacturing_bom_material_cost] ADD [latest_purchase_cost] DECIMAL(18,5) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_manufacturing_bom_material_cost_header', N'latest_purchase_cost') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_manufacturing_bom_material_cost_header] ADD [latest_purchase_cost] DECIMAL(18,5) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_condition', N'material_description') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_condition] ADD [material_description] NVARCHAR(40) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_condition_header', N'material_description') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_condition_header] ADD [material_description] NVARCHAR(40) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_sales_condition', N'material_description') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_sales_condition] ADD [material_description] NVARCHAR(40) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_condition_header', N'material_description') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_condition_header] ADD [material_description] NVARCHAR(40) NULL;
 GO
 IF COL_LENGTH(N'dbo.takt_logistics_sales_customer', N'tax_classification') IS NULL
   ALTER TABLE [dbo].[takt_logistics_sales_customer] ADD [tax_classification] NVARCHAR(4) NULL;
@@ -1416,31 +1455,31 @@ IF COL_LENGTH(N'dbo.takt_logistics_procurement_supplier', N'withholding_tax_code
 GO
 
 -- posted_by：旧暂存表缺列时补齐（物料凭证主 / 采购发票主 / 销售发票主）
-IF COL_LENGTH(N'dbo.takt_logistics_materials_material_document', N'posted_by') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_materials_material_document] ADD [posted_by] NVARCHAR(6) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_materials_material_document_header', N'posted_by') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_materials_material_document_header] ADD [posted_by] NVARCHAR(6) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_invoice', N'posted_by') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_invoice] ADD [posted_by] NVARCHAR(6) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_invoice_header', N'posted_by') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_invoice_header] ADD [posted_by] NVARCHAR(6) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_sales_invoice', N'posted_by') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_sales_invoice] ADD [posted_by] NVARCHAR(6) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_billing_header', N'posted_by') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_billing_header] ADD [posted_by] NVARCHAR(6) NULL;
 GO
 
 -- sales_by / sales_employee_* → sales_group（对齐 TaktSalesOrder.SalesGroup）
-IF COL_LENGTH(N'dbo.takt_logistics_sales_order', N'sales_group') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_sales_order] ADD [sales_group] NVARCHAR(3) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'sales_group') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_header] ADD [sales_group] NVARCHAR(3) NULL;
 GO
-IF OBJECT_ID(N'dbo.takt_logistics_sales_order', N'U') IS NOT NULL
-  AND COL_LENGTH(N'dbo.takt_logistics_sales_order', N'sales_by') IS NOT NULL
-  AND COL_LENGTH(N'dbo.takt_logistics_sales_order', N'sales_group') IS NOT NULL
-  UPDATE [dbo].[takt_logistics_sales_order]
+IF OBJECT_ID(N'dbo.takt_logistics_sales_order_header', N'U') IS NOT NULL
+  AND COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'sales_by') IS NOT NULL
+  AND COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'sales_group') IS NOT NULL
+  UPDATE [dbo].[takt_logistics_sales_order_header]
   SET [sales_group] = LEFT(LTRIM(RTRIM([sales_by])), 3)
   WHERE [sales_group] IS NULL AND NULLIF(LTRIM(RTRIM([sales_by])), N'') IS NOT NULL;
 GO
-IF OBJECT_ID(N'dbo.takt_logistics_sales_order', N'U') IS NOT NULL
-  AND COL_LENGTH(N'dbo.takt_logistics_sales_order', N'sales_employee_name') IS NOT NULL
-  AND COL_LENGTH(N'dbo.takt_logistics_sales_order', N'sales_group') IS NOT NULL
-  UPDATE [dbo].[takt_logistics_sales_order]
+IF OBJECT_ID(N'dbo.takt_logistics_sales_order_header', N'U') IS NOT NULL
+  AND COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'sales_employee_name') IS NOT NULL
+  AND COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'sales_group') IS NOT NULL
+  UPDATE [dbo].[takt_logistics_sales_order_header]
   SET [sales_group] = LEFT(LTRIM(RTRIM([sales_employee_name])), 3)
   WHERE [sales_group] IS NULL AND NULLIF(LTRIM(RTRIM([sales_employee_name])), N'') IS NOT NULL;
 GO
@@ -1470,44 +1509,186 @@ IF OBJECT_ID(N'dbo.takt_logistics_sales_customer', N'U') IS NOT NULL
 GO
 
 -- 销售订单 / 采购订单主表新增列
-IF COL_LENGTH(N'dbo.takt_logistics_sales_order', N'sales_order_type') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_sales_order] ADD [sales_order_type] NVARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'sales_order_type') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_header] ADD [sales_order_type] NVARCHAR(20) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_sales_order', N'order_reason') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_sales_order] ADD [order_reason] NVARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'order_reason') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_header] ADD [order_reason] NVARCHAR(20) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_sales_order', N'sales_organization') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_sales_order] ADD [sales_organization] NVARCHAR(4) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'sales_organization') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_header] ADD [sales_organization] NVARCHAR(4) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_sales_order', N'pricing_procedure') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_sales_order] ADD [pricing_procedure] NVARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'pricing_procedure') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_header] ADD [pricing_procedure] NVARCHAR(20) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_sales_order', N'pricing_condition_code') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_sales_order] ADD [pricing_condition_code] NVARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'invoice_type') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_header] ADD [invoice_type] NVARCHAR(20) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_sales_order', N'invoice_type') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_sales_order] ADD [invoice_type] NVARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'purchase_order_code') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_header] ADD [purchase_order_code] NVARCHAR(20) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_sales_order', N'purchase_order_code') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_sales_order] ADD [purchase_order_code] NVARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'purchase_order_date') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_header] ADD [purchase_order_date] DATETIME NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_sales_order', N'purchase_order_date') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_sales_order] ADD [purchase_order_date] DATETIME NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_header', N'purchase_order_type') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_header] ADD [purchase_order_type] NVARCHAR(20) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order', N'purchase_order_type') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order] ADD [purchase_order_type] NVARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_header', N'payment_terms') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_header] ADD [payment_terms] NVARCHAR(40) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order', N'payment_terms') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order] ADD [payment_terms] NVARCHAR(40) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_header', N'pricing_procedure') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_header] ADD [pricing_procedure] NVARCHAR(20) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order', N'pricing_procedure') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order] ADD [pricing_procedure] NVARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'payment_method') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_header] ADD [payment_method] VARCHAR(40) NULL;
 GO
-IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order', N'pricing_condition_code') IS NULL
-  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order] ADD [pricing_condition_code] NVARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_header', N'payment_method') < 40
+BEGIN
+  DECLARE @so_pay_df SYSNAME = (
+    SELECT dc.name
+    FROM sys.default_constraints AS dc
+    INNER JOIN sys.columns AS c
+      ON c.object_id = dc.parent_object_id AND c.column_id = dc.parent_column_id
+    WHERE dc.parent_object_id = OBJECT_ID(N'dbo.takt_logistics_sales_order_header')
+      AND c.name = N'payment_method');
+  IF @so_pay_df IS NOT NULL
+    EXEC(N'ALTER TABLE [dbo].[takt_logistics_sales_order_header] DROP CONSTRAINT [' + @so_pay_df + N']');
+  ALTER TABLE [dbo].[takt_logistics_sales_order_header] ALTER COLUMN [payment_method] VARCHAR(40) NULL;
+END
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_header', N'payment_method') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_header] ADD [payment_method] VARCHAR(40) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_header', N'payment_method') < 40
+BEGIN
+  DECLARE @po_pay_df SYSNAME = (
+    SELECT dc.name
+    FROM sys.default_constraints AS dc
+    INNER JOIN sys.columns AS c
+      ON c.object_id = dc.parent_object_id AND c.column_id = dc.parent_column_id
+    WHERE dc.parent_object_id = OBJECT_ID(N'dbo.takt_logistics_procurement_purchase_order_header')
+      AND c.name = N'payment_method');
+  IF @po_pay_df IS NOT NULL
+    EXEC(N'ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_header] DROP CONSTRAINT [' + @po_pay_df + N']');
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_header] ALTER COLUMN [payment_method] VARCHAR(40) NULL;
+END
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'pricing_condition_code') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [pricing_condition_code] NVARCHAR(20) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'pricing_condition_line_number') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [pricing_condition_line_number] INT NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'sales_quotation_code') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [sales_quotation_code] NVARCHAR(20) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'sales_quotation_line_number') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [sales_quotation_line_number] INT NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'required_delivery_date') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [required_delivery_date] DATETIME NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'actual_delivery_date') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [actual_delivery_date] DATETIME NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'planned_delivery_time') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [planned_delivery_time] INT NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'min_order_quantity') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [min_order_quantity] INT NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'target_quantity') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [target_quantity] DECIMAL(18,5) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'shipped_amount') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [shipped_amount] DECIMAL(18,2) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'received_amount') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [received_amount] DECIMAL(18,2) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'gross_weight') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [gross_weight] DECIMAL(18,10) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'net_weight') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [net_weight] DECIMAL(18,10) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'weight_unit') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [weight_unit] NVARCHAR(3) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'volume') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [volume] DECIMAL(18,10) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'volume_unit') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [volume_unit] NVARCHAR(3) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_sales_order_line', N'profit_center_code') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_sales_order_line] ADD [profit_center_code] NVARCHAR(4) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'purchase_condition_code') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [purchase_condition_code] NVARCHAR(20) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'purchase_condition_line_number') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [purchase_condition_line_number] INT NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'supplier_material_code') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [supplier_material_code] NVARCHAR(40) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'pricing_condition_code') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [pricing_condition_code] NVARCHAR(20) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'pricing_condition_line_number') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [pricing_condition_line_number] INT NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'purchase_request_code') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [purchase_request_code] NVARCHAR(20) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'purchase_request_line_number') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [purchase_request_line_number] INT NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'required_arrival_date') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [required_arrival_date] DATETIME NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'actual_arrival_date') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [actual_arrival_date] DATETIME NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'planned_delivery_time') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [planned_delivery_time] INT NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'min_order_quantity') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [min_order_quantity] INT NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'received_amount') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [received_amount] DECIMAL(18,2) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'paid_amount') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [paid_amount] DECIMAL(18,2) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'tax_code') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [tax_code] NVARCHAR(4) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'pricing_date') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [pricing_date] DATETIME NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'gross_weight') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [gross_weight] DECIMAL(18,10) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'net_weight') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [net_weight] DECIMAL(18,10) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'weight_unit') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [weight_unit] NVARCHAR(3) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'volume') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [volume] DECIMAL(18,10) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'volume_unit') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [volume_unit] NVARCHAR(3) NULL;
+GO
+IF COL_LENGTH(N'dbo.takt_logistics_procurement_purchase_order_line', N'profit_center_code') IS NULL
+  ALTER TABLE [dbo].[takt_logistics_procurement_purchase_order_line] ADD [profit_center_code] NVARCHAR(4) NULL;
 GO
 
--- 税收代码 / 税务条件（sync_taxcode / sync_taxcond）
+-- 税收代码 / 税务条件（sync_tax_code / sync_tax_cond）
 IF OBJECT_ID(N'dbo.takt_accounting_financial_tax_code', N'U') IS NULL
 BEGIN
   CREATE TABLE [dbo].[takt_accounting_financial_tax_code] (
@@ -1536,7 +1717,7 @@ BEGIN
     [id] BIGINT NOT NULL,
     [plant_code] NVARCHAR(4) NOT NULL,
     [application_code] VARCHAR(2) NOT NULL,
-    [condition_type_code] VARCHAR(4) NOT NULL,
+    [condition_type] VARCHAR(4) NOT NULL,
     [country_code] NVARCHAR(2) NOT NULL,
     [tax_code] VARCHAR(2) NOT NULL,
     [condition_record_code] NVARCHAR(10) NOT NULL,
@@ -1554,4 +1735,411 @@ BEGIN
 END
 GO
 
+-- 会计凭证 / 总账凭证 / 应付凭证 / 应收凭证（sync_av / sync_gl / sync_ap / sync_ar）
 
+-- 会计凭证主（sync_av）
+IF OBJECT_ID(N'dbo.takt_accounting_financial_accounting_voucher_header', N'U') IS NULL
+BEGIN
+  CREATE TABLE [dbo].[takt_accounting_financial_accounting_voucher_header] (
+    [id] BIGINT NOT NULL,
+    [plant_code] NVARCHAR(4) NOT NULL,
+    [accounting_voucher_code] NVARCHAR(40) NOT NULL,
+    [accounting_voucher_type] NVARCHAR(20) NOT NULL,
+    [controlling_area_code] NVARCHAR(4) NULL,
+    [document_date] DATETIME NOT NULL,
+    [posting_date] DATETIME NOT NULL,
+    [period_code] NVARCHAR(7) NOT NULL,
+    [voucher_currency_code] NVARCHAR(3) NOT NULL,
+    [exchange_rate] DECIMAL(18,6) NOT NULL,
+    [exchange_rate_type] NVARCHAR(1) NOT NULL,
+    [reference_code] NVARCHAR(40) NULL,
+    [header_text] NVARCHAR(200) NULL,
+    [base_currency_code] NVARCHAR(3) NOT NULL,
+    [is_calculate_tax] INT NOT NULL,
+    [is_tax_detail_changed] INT NOT NULL,
+    [is_reversal] INT NOT NULL,
+    [reversal_reason] NVARCHAR(2) NULL,
+    [reversal_indicator] NVARCHAR(40) NULL,
+    [reversal_about] NVARCHAR(40) NULL,
+    [reference_transaction] NVARCHAR(40) NULL,
+    [field_reference_key] NVARCHAR(40) NULL,
+    [transaction_code] NVARCHAR(40) NULL,
+    [posted_by] NVARCHAR(40) NULL,
+    [tenant_code] VARCHAR(3) NOT NULL,
+    [company_code] VARCHAR(4) NOT NULL,
+    [culture_code] VARCHAR(5) NOT NULL,
+    [ext_field] NVARCHAR(MAX) NULL,
+    [remark] NVARCHAR(500) NULL,
+    [is_deleted] INT NOT NULL CONSTRAINT [df_sap_av_hdr_is_deleted] DEFAULT (0),
+    [created_by] BIGINT NULL,
+    [created_at] DATETIME NULL,
+    [updated_by] BIGINT NULL,
+    [updated_at] DATETIME NULL,
+    [deleted_by] BIGINT NULL,
+    [deleted_at] DATETIME NULL,
+    CONSTRAINT [pk_sap_av_hdr] PRIMARY KEY CLUSTERED ([id])
+  );
+  CREATE UNIQUE INDEX [ux_sap_av_hdr]
+    ON [dbo].[takt_accounting_financial_accounting_voucher_header] ([tenant_code], [company_code], [accounting_voucher_code]);
+END
+GO
+
+-- 会计凭证明细（sync_av）
+IF OBJECT_ID(N'dbo.takt_accounting_financial_accounting_voucher_line', N'U') IS NULL
+BEGIN
+  CREATE TABLE [dbo].[takt_accounting_financial_accounting_voucher_line] (
+    [id] BIGINT NOT NULL,
+    [plant_code] NVARCHAR(4) NOT NULL,
+    [accounting_voucher_header_id] BIGINT NULL,
+    [accounting_voucher_code] NVARCHAR(40) NOT NULL,
+    [line_number] INT NOT NULL,
+    [clearing_date] DATETIME NULL,
+    [clearing_entry_date] DATETIME NULL,
+    [clearing_voucher_code] NVARCHAR(40) NULL,
+    [debit_credit_indicator] NVARCHAR(20) NOT NULL,
+    [cost_center_code] NVARCHAR(6) NULL,
+    [profit_center_code] NVARCHAR(4) NULL,
+    [account_type] NVARCHAR(1) NOT NULL,
+    [account_title_code] NVARCHAR(40) NOT NULL,
+    [account_title_name] NVARCHAR(200) NULL,
+    [general_ledger_amount] DECIMAL(18,2) NOT NULL,
+    [general_ledger_currency_code] NVARCHAR(3) NOT NULL,
+    [voucher_amount] DECIMAL(18,2) NOT NULL,
+    [amount] DECIMAL(18,2) NOT NULL,
+    [is_bs] INT NOT NULL,
+    [is_pl] INT NOT NULL,
+    [material_code] NVARCHAR(20) NULL,
+    [quantity] DECIMAL(18,3) NOT NULL,
+    [base_unit] NVARCHAR(3) NULL,
+    [customer_code] NVARCHAR(10) NULL,
+    [supplier_code] NVARCHAR(10) NULL,
+    [payment_terms] NVARCHAR(40) NULL,
+    [payment_method] NVARCHAR(40) NULL,
+    [line_text] NVARCHAR(200) NULL,
+    [invoice_reference_code] NVARCHAR(40) NULL,
+    [tax_code] NVARCHAR(2) NULL,
+    [net_amount] DECIMAL(18,2) NOT NULL,
+    [tax_amount] DECIMAL(18,2) NOT NULL,
+    [cost_element_code] NVARCHAR(4) NULL,
+    [is_obsolete] INT NOT NULL,
+    [tenant_code] VARCHAR(3) NOT NULL,
+    [company_code] VARCHAR(4) NOT NULL,
+    [culture_code] VARCHAR(5) NOT NULL,
+    [ext_field] NVARCHAR(MAX) NULL,
+    [remark] NVARCHAR(500) NULL,
+    [is_deleted] INT NOT NULL CONSTRAINT [df_sap_av_line_is_deleted] DEFAULT (0),
+    [created_by] BIGINT NULL,
+    [created_at] DATETIME NULL,
+    [updated_by] BIGINT NULL,
+    [updated_at] DATETIME NULL,
+    [deleted_by] BIGINT NULL,
+    [deleted_at] DATETIME NULL,
+    CONSTRAINT [pk_sap_av_line] PRIMARY KEY CLUSTERED ([id])
+  );
+  CREATE UNIQUE INDEX [ux_sap_av_line]
+    ON [dbo].[takt_accounting_financial_accounting_voucher_line] ([tenant_code], [company_code], [accounting_voucher_code], [line_number]);
+END
+GO
+
+-- 总账凭证主（sync_gl）
+IF OBJECT_ID(N'dbo.takt_accounting_financial_general_ledger_voucher_header', N'U') IS NULL
+BEGIN
+  CREATE TABLE [dbo].[takt_accounting_financial_general_ledger_voucher_header] (
+    [id] BIGINT NOT NULL,
+    [plant_code] NVARCHAR(4) NOT NULL,
+    [general_ledger_voucher_code] NVARCHAR(40) NOT NULL,
+    [line_number] INT NOT NULL,
+    [account_title_code] NVARCHAR(40) NULL,
+    [period_code] NVARCHAR(7) NOT NULL,
+    [posting_date] DATETIME NOT NULL,
+    [document_date] DATETIME NOT NULL,
+    [assignment] NVARCHAR(40) NULL,
+    [reference_code] NVARCHAR(40) NULL,
+    [general_ledger_voucher_type] NVARCHAR(20) NOT NULL,
+    [controlling_area_code] NVARCHAR(4) NULL,
+    [debit_credit_indicator] NVARCHAR(20) NULL,
+    [tax_code] NVARCHAR(2) NULL,
+    [amount] DECIMAL(18,2) NOT NULL,
+    [base_currency_code] NVARCHAR(3) NOT NULL,
+    [voucher_amount] DECIMAL(18,2) NOT NULL,
+    [general_ledger_amount] DECIMAL(18,2) NOT NULL,
+    [general_ledger_currency_code] NVARCHAR(3) NOT NULL,
+    [tax_amount] DECIMAL(18,2) NOT NULL,
+    [header_text] NVARCHAR(200) NULL,
+    [is_reverse_posting] INT NOT NULL,
+    [tenant_code] VARCHAR(3) NOT NULL,
+    [company_code] VARCHAR(4) NOT NULL,
+    [culture_code] VARCHAR(5) NOT NULL,
+    [ext_field] NVARCHAR(MAX) NULL,
+    [remark] NVARCHAR(500) NULL,
+    [is_deleted] INT NOT NULL CONSTRAINT [df_sap_gl_hdr_is_deleted] DEFAULT (0),
+    [created_by] BIGINT NULL,
+    [created_at] DATETIME NULL,
+    [updated_by] BIGINT NULL,
+    [updated_at] DATETIME NULL,
+    [deleted_by] BIGINT NULL,
+    [deleted_at] DATETIME NULL,
+    CONSTRAINT [pk_sap_gl_hdr] PRIMARY KEY CLUSTERED ([id])
+  );
+  CREATE UNIQUE INDEX [ux_sap_gl_hdr]
+    ON [dbo].[takt_accounting_financial_general_ledger_voucher_header] ([tenant_code], [company_code], [general_ledger_voucher_code]);
+END
+GO
+
+-- 总账凭证明细（sync_gl）
+IF OBJECT_ID(N'dbo.takt_accounting_financial_general_ledger_voucher_line', N'U') IS NULL
+BEGIN
+  CREATE TABLE [dbo].[takt_accounting_financial_general_ledger_voucher_line] (
+    [id] BIGINT NOT NULL,
+    [plant_code] NVARCHAR(4) NOT NULL,
+    [general_ledger_voucher_header_id] BIGINT NULL,
+    [general_ledger_voucher_code] NVARCHAR(40) NOT NULL,
+    [line_number] INT NOT NULL,
+    [account_title_code] NVARCHAR(40) NOT NULL,
+    [clearing_date] DATETIME NULL,
+    [clearing_voucher_code] NVARCHAR(40) NULL,
+    [assignment] NVARCHAR(40) NULL,
+    [reference_code] NVARCHAR(40) NULL,
+    [general_ledger_voucher_type] NVARCHAR(20) NOT NULL,
+    [debit_credit_indicator] NVARCHAR(20) NOT NULL,
+    [tax_code] NVARCHAR(2) NULL,
+    [amount] DECIMAL(18,2) NOT NULL,
+    [base_currency_code] NVARCHAR(3) NOT NULL,
+    [foreign_amount] DECIMAL(18,2) NOT NULL,
+    [tax_amount] DECIMAL(18,2) NOT NULL,
+    [line_text] NVARCHAR(200) NULL,
+    [cost_center_code] NVARCHAR(6) NULL,
+    [profit_center_code] NVARCHAR(4) NULL,
+    [is_open_item] INT NOT NULL,
+    [is_reversal_clearing] INT NOT NULL,
+    [is_reversal] INT NOT NULL,
+    [is_voucher_archived] INT NOT NULL,
+    [general_ledger_amount] DECIMAL(18,2) NOT NULL,
+    [general_ledger_currency_code] NVARCHAR(3) NOT NULL,
+    [is_reverse_posting] INT NOT NULL,
+    [is_obsolete] INT NOT NULL,
+    [tenant_code] VARCHAR(3) NOT NULL,
+    [company_code] VARCHAR(4) NOT NULL,
+    [culture_code] VARCHAR(5) NOT NULL,
+    [ext_field] NVARCHAR(MAX) NULL,
+    [remark] NVARCHAR(500) NULL,
+    [is_deleted] INT NOT NULL CONSTRAINT [df_sap_gl_line_is_deleted] DEFAULT (0),
+    [created_by] BIGINT NULL,
+    [created_at] DATETIME NULL,
+    [updated_by] BIGINT NULL,
+    [updated_at] DATETIME NULL,
+    [deleted_by] BIGINT NULL,
+    [deleted_at] DATETIME NULL,
+    CONSTRAINT [pk_sap_gl_line] PRIMARY KEY CLUSTERED ([id])
+  );
+  CREATE UNIQUE INDEX [ux_sap_gl_line]
+    ON [dbo].[takt_accounting_financial_general_ledger_voucher_line] ([tenant_code], [company_code], [general_ledger_voucher_code], [line_number]);
+END
+GO
+
+-- 应付凭证主（sync_ap）
+IF OBJECT_ID(N'dbo.takt_accounting_financial_payable_voucher_header', N'U') IS NULL
+BEGIN
+  CREATE TABLE [dbo].[takt_accounting_financial_payable_voucher_header] (
+    [id] BIGINT NOT NULL,
+    [plant_code] NVARCHAR(4) NOT NULL,
+    [payable_voucher_code] NVARCHAR(40) NOT NULL,
+    [line_number] INT NOT NULL,
+    [supplier_code] NVARCHAR(10) NULL,
+    [period_code] NVARCHAR(7) NOT NULL,
+    [posting_date] DATETIME NOT NULL,
+    [document_date] DATETIME NOT NULL,
+    [reference_code] NVARCHAR(40) NULL,
+    [payable_voucher_type] NVARCHAR(20) NOT NULL,
+    [controlling_area_code] NVARCHAR(4) NULL,
+    [debit_credit_indicator] NVARCHAR(20) NULL,
+    [amount] DECIMAL(18,2) NOT NULL,
+    [base_currency_code] NVARCHAR(3) NOT NULL,
+    [voucher_amount] DECIMAL(18,2) NOT NULL,
+    [tax_code] NVARCHAR(2) NULL,
+    [tax_amount] DECIMAL(18,2) NOT NULL,
+    [header_text] NVARCHAR(200) NULL,
+    [account_title_code] NVARCHAR(40) NULL,
+    [payment_terms] NVARCHAR(40) NULL,
+    [payment_method] NVARCHAR(40) NULL,
+    [is_voucher_archived] INT NOT NULL,
+    [general_ledger_currency_code] NVARCHAR(3) NOT NULL,
+    [general_ledger_amount] DECIMAL(18,2) NOT NULL,
+    [is_reverse_posting] INT NOT NULL,
+    [assignment] NVARCHAR(40) NULL,
+    [tenant_code] VARCHAR(3) NOT NULL,
+    [company_code] VARCHAR(4) NOT NULL,
+    [culture_code] VARCHAR(5) NOT NULL,
+    [ext_field] NVARCHAR(MAX) NULL,
+    [remark] NVARCHAR(500) NULL,
+    [is_deleted] INT NOT NULL CONSTRAINT [df_sap_ap_hdr_is_deleted] DEFAULT (0),
+    [created_by] BIGINT NULL,
+    [created_at] DATETIME NULL,
+    [updated_by] BIGINT NULL,
+    [updated_at] DATETIME NULL,
+    [deleted_by] BIGINT NULL,
+    [deleted_at] DATETIME NULL,
+    CONSTRAINT [pk_sap_ap_hdr] PRIMARY KEY CLUSTERED ([id])
+  );
+  CREATE UNIQUE INDEX [ux_sap_ap_hdr]
+    ON [dbo].[takt_accounting_financial_payable_voucher_header] ([tenant_code], [company_code], [payable_voucher_code]);
+END
+GO
+
+-- 应付凭证明细（sync_ap）
+IF OBJECT_ID(N'dbo.takt_accounting_financial_payable_voucher_line', N'U') IS NULL
+BEGIN
+  CREATE TABLE [dbo].[takt_accounting_financial_payable_voucher_line] (
+    [id] BIGINT NOT NULL,
+    [plant_code] NVARCHAR(4) NOT NULL,
+    [payable_voucher_header_id] BIGINT NULL,
+    [payable_voucher_code] NVARCHAR(40) NOT NULL,
+    [line_number] INT NOT NULL,
+    [supplier_code] NVARCHAR(10) NULL,
+    [clearing_date] DATETIME NULL,
+    [clearing_voucher_code] NVARCHAR(40) NULL,
+    [assignment] NVARCHAR(40) NULL,
+    [reference_code] NVARCHAR(40) NULL,
+    [payable_voucher_type] NVARCHAR(20) NOT NULL,
+    [debit_credit_indicator] NVARCHAR(20) NOT NULL,
+    [amount] DECIMAL(18,2) NOT NULL,
+    [base_currency_code] NVARCHAR(3) NOT NULL,
+    [voucher_amount] DECIMAL(18,2) NOT NULL,
+    [tax_code] NVARCHAR(2) NULL,
+    [tax_amount] DECIMAL(18,2) NOT NULL,
+    [line_text] NVARCHAR(200) NULL,
+    [account_title_code] NVARCHAR(40) NOT NULL,
+    [payment_terms] NVARCHAR(40) NULL,
+    [payment_method] NVARCHAR(40) NULL,
+    [invoice_reference_code] NVARCHAR(40) NULL,
+    [invoice_reference_line_number] INT NULL,
+    [is_voucher_archived] INT NOT NULL,
+    [general_ledger_currency_code] NVARCHAR(3) NOT NULL,
+    [general_ledger_amount] DECIMAL(18,2) NOT NULL,
+    [is_reverse_posting] INT NOT NULL,
+    [cost_center_code] NVARCHAR(6) NULL,
+    [profit_center_code] NVARCHAR(4) NULL,
+    [is_obsolete] INT NOT NULL,
+    [tenant_code] VARCHAR(3) NOT NULL,
+    [company_code] VARCHAR(4) NOT NULL,
+    [culture_code] VARCHAR(5) NOT NULL,
+    [ext_field] NVARCHAR(MAX) NULL,
+    [remark] NVARCHAR(500) NULL,
+    [is_deleted] INT NOT NULL CONSTRAINT [df_sap_ap_line_is_deleted] DEFAULT (0),
+    [created_by] BIGINT NULL,
+    [created_at] DATETIME NULL,
+    [updated_by] BIGINT NULL,
+    [updated_at] DATETIME NULL,
+    [deleted_by] BIGINT NULL,
+    [deleted_at] DATETIME NULL,
+    CONSTRAINT [pk_sap_ap_line] PRIMARY KEY CLUSTERED ([id])
+  );
+  CREATE UNIQUE INDEX [ux_sap_ap_line]
+    ON [dbo].[takt_accounting_financial_payable_voucher_line] ([tenant_code], [company_code], [payable_voucher_code], [line_number]);
+END
+GO
+
+-- 应收凭证主（sync_ar）
+IF OBJECT_ID(N'dbo.takt_accounting_financial_receivable_voucher_header', N'U') IS NULL
+BEGIN
+  CREATE TABLE [dbo].[takt_accounting_financial_receivable_voucher_header] (
+    [id] BIGINT NOT NULL,
+    [plant_code] NVARCHAR(4) NOT NULL,
+    [receivable_voucher_code] NVARCHAR(40) NOT NULL,
+    [line_number] INT NOT NULL,
+    [customer_code] NVARCHAR(10) NULL,
+    [period_code] NVARCHAR(7) NOT NULL,
+    [posting_date] DATETIME NOT NULL,
+    [document_date] DATETIME NOT NULL,
+    [reference_code] NVARCHAR(40) NULL,
+    [receivable_voucher_type] NVARCHAR(20) NOT NULL,
+    [controlling_area_code] NVARCHAR(4) NULL,
+    [debit_credit_indicator] NVARCHAR(20) NULL,
+    [amount] DECIMAL(18,2) NOT NULL,
+    [base_currency_code] NVARCHAR(3) NOT NULL,
+    [voucher_amount] DECIMAL(18,2) NOT NULL,
+    [tax_code] NVARCHAR(2) NULL,
+    [tax_amount] DECIMAL(18,2) NOT NULL,
+    [valuation_difference] DECIMAL(18,2) NOT NULL,
+    [header_text] NVARCHAR(200) NULL,
+    [account_title_code] NVARCHAR(40) NULL,
+    [payment_terms] NVARCHAR(40) NULL,
+    [payment_method] NVARCHAR(40) NULL,
+    [invoice_reference_code] NVARCHAR(40) NULL,
+    [invoice_reference_line_number] INT NULL,
+    [billing_voucher_code] NVARCHAR(40) NULL,
+    [general_ledger_currency_code] NVARCHAR(3) NOT NULL,
+    [general_ledger_amount] DECIMAL(18,2) NOT NULL,
+    [is_reverse_posting] INT NOT NULL,
+    [assignment] NVARCHAR(40) NULL,
+    [tenant_code] VARCHAR(3) NOT NULL,
+    [company_code] VARCHAR(4) NOT NULL,
+    [culture_code] VARCHAR(5) NOT NULL,
+    [ext_field] NVARCHAR(MAX) NULL,
+    [remark] NVARCHAR(500) NULL,
+    [is_deleted] INT NOT NULL CONSTRAINT [df_sap_ar_hdr_is_deleted] DEFAULT (0),
+    [created_by] BIGINT NULL,
+    [created_at] DATETIME NULL,
+    [updated_by] BIGINT NULL,
+    [updated_at] DATETIME NULL,
+    [deleted_by] BIGINT NULL,
+    [deleted_at] DATETIME NULL,
+    CONSTRAINT [pk_sap_ar_hdr] PRIMARY KEY CLUSTERED ([id])
+  );
+  CREATE UNIQUE INDEX [ux_sap_ar_hdr]
+    ON [dbo].[takt_accounting_financial_receivable_voucher_header] ([tenant_code], [company_code], [receivable_voucher_code]);
+END
+GO
+
+-- 应收凭证明细（sync_ar）
+IF OBJECT_ID(N'dbo.takt_accounting_financial_receivable_voucher_line', N'U') IS NULL
+BEGIN
+  CREATE TABLE [dbo].[takt_accounting_financial_receivable_voucher_line] (
+    [id] BIGINT NOT NULL,
+    [plant_code] NVARCHAR(4) NOT NULL,
+    [receivable_voucher_header_id] BIGINT NULL,
+    [receivable_voucher_code] NVARCHAR(40) NOT NULL,
+    [line_number] INT NOT NULL,
+    [customer_code] NVARCHAR(10) NULL,
+    [clearing_date] DATETIME NULL,
+    [clearing_voucher_code] NVARCHAR(40) NULL,
+    [assignment] NVARCHAR(40) NULL,
+    [reference_code] NVARCHAR(40) NULL,
+    [receivable_voucher_type] NVARCHAR(20) NOT NULL,
+    [debit_credit_indicator] NVARCHAR(20) NOT NULL,
+    [amount] DECIMAL(18,2) NOT NULL,
+    [base_currency_code] NVARCHAR(3) NOT NULL,
+    [voucher_amount] DECIMAL(18,2) NOT NULL,
+    [tax_code] NVARCHAR(2) NULL,
+    [tax_amount] DECIMAL(18,2) NOT NULL,
+    [line_text] NVARCHAR(200) NULL,
+    [account_title_code] NVARCHAR(40) NOT NULL,
+    [payment_terms] NVARCHAR(40) NULL,
+    [payment_method] NVARCHAR(40) NULL,
+    [invoice_reference_code] NVARCHAR(40) NULL,
+    [invoice_reference_line_number] INT NULL,
+    [billing_voucher_code] NVARCHAR(40) NULL,
+    [general_ledger_currency_code] NVARCHAR(3) NOT NULL,
+    [general_ledger_amount] DECIMAL(18,2) NOT NULL,
+    [is_reverse_posting] INT NOT NULL,
+    [cost_center_code] NVARCHAR(6) NULL,
+    [profit_center_code] NVARCHAR(4) NULL,
+    [is_obsolete] INT NOT NULL,
+    [tenant_code] VARCHAR(3) NOT NULL,
+    [company_code] VARCHAR(4) NOT NULL,
+    [culture_code] VARCHAR(5) NOT NULL,
+    [ext_field] NVARCHAR(MAX) NULL,
+    [remark] NVARCHAR(500) NULL,
+    [is_deleted] INT NOT NULL CONSTRAINT [df_sap_ar_line_is_deleted] DEFAULT (0),
+    [created_by] BIGINT NULL,
+    [created_at] DATETIME NULL,
+    [updated_by] BIGINT NULL,
+    [updated_at] DATETIME NULL,
+    [deleted_by] BIGINT NULL,
+    [deleted_at] DATETIME NULL,
+    CONSTRAINT [pk_sap_ar_line] PRIMARY KEY CLUSTERED ([id])
+  );
+  CREATE UNIQUE INDEX [ux_sap_ar_line]
+    ON [dbo].[takt_accounting_financial_receivable_voucher_line] ([tenant_code], [company_code], [receivable_voucher_code], [line_number]);
+END
+GO

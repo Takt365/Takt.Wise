@@ -30,7 +30,7 @@ namespace Takt.Application.Services.HumanResource.Personnel;
 public class TaktEmployeeAddressService : TaktServiceBase, ITaktEmployeeAddressService
 {
     private readonly ITaktCompanyRepository<TaktEmployeeAddress> _employeeAddressRepository;
-    private readonly ITaktCompanyRepository<TaktEmployee> _employeeRepository;
+    private readonly ITaktCompanyRepository<TaktEmployeeHeader> _employeeRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
     /// <summary>
@@ -43,7 +43,7 @@ public class TaktEmployeeAddressService : TaktServiceBase, ITaktEmployeeAddressS
     /// <param name="localizationService">本地化服务</param>
     public TaktEmployeeAddressService(
         ITaktCompanyRepository<TaktEmployeeAddress> employeeAddressRepository,
-        ITaktCompanyRepository<TaktEmployee> employeeRepository,
+        ITaktCompanyRepository<TaktEmployeeHeader> employeeRepository,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
@@ -127,11 +127,11 @@ public class TaktEmployeeAddressService : TaktServiceBase, ITaktEmployeeAddressS
         await StampEmployeeAddressEmployeeAsync(entity, dto);
         var isUnique_ix_employee_address_type_unique = await _uniqueValidator.IsUniqueAsync(
             _employeeAddressRepository,
-            x => x.EmployeeId == entity.EmployeeId
+            x => x.EmployeeHeaderId == entity.EmployeeHeaderId
                 && x.AddressType == entity.AddressType);
         if (!isUnique_ix_employee_address_type_unique)
         {
-            throw new TaktBusinessException("员工地址的EmployeeId、AddressType已存在");
+            throw new TaktBusinessException("员工地址的EmployeeHeaderId、AddressType已存在");
         }
         entity = await _employeeAddressRepository.CreateAsync(entity);
         return await GetEmployeeAddressByIdAsync(entity.Id) ?? entity.Adapt<TaktEmployeeAddressDto>();
@@ -154,12 +154,12 @@ public class TaktEmployeeAddressService : TaktServiceBase, ITaktEmployeeAddressS
         await StampEmployeeAddressEmployeeAsync(entity, dto);
         var isUnique_ix_employee_address_type_unique = await _uniqueValidator.IsUniqueAsync(
             _employeeAddressRepository,
-            x => x.EmployeeId == entity.EmployeeId
+            x => x.EmployeeHeaderId == entity.EmployeeHeaderId
                 && x.AddressType == entity.AddressType,
             id);
         if (!isUnique_ix_employee_address_type_unique)
         {
-            throw new TaktBusinessException("员工地址的EmployeeId、AddressType已存在");
+            throw new TaktBusinessException("员工地址的EmployeeHeaderId、AddressType已存在");
         }
         await _employeeAddressRepository.UpdateAsync(entity);
         return await GetEmployeeAddressByIdAsync(id) ?? throw new TaktBusinessException("员工地址不存在");
@@ -235,18 +235,18 @@ public class TaktEmployeeAddressService : TaktServiceBase, ITaktEmployeeAddressS
                 var entity = rows[i].Adapt<TaktEmployeeAddress>();
                 var importDto = rows[i].Adapt<TaktEmployeeAddressCreateDto>();
                 await StampEmployeeAddressEmployeeAsync(entity, importDto);
-                var importKey = $"{entity.EmployeeId}|{entity.AddressType}";
+                var importKey = $"{entity.EmployeeHeaderId}|{entity.AddressType}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（EmployeeId、AddressType）");
+                    throw new TaktBusinessException("与Excel中其他行重复（EmployeeHeaderId、AddressType）");
                 }
                 var isUnique_ix_employee_address_type_unique = await _uniqueValidator.IsUniqueAsync(
                     _employeeAddressRepository,
-                    x => x.EmployeeId == entity.EmployeeId
+                    x => x.EmployeeHeaderId == entity.EmployeeHeaderId
                         && x.AddressType == entity.AddressType);
                 if (!isUnique_ix_employee_address_type_unique)
                 {
-                    throw new TaktBusinessException("员工地址的EmployeeId、AddressType已存在");
+                    throw new TaktBusinessException("员工地址的EmployeeHeaderId、AddressType已存在");
                 }
                 await _employeeAddressRepository.CreateAsync(entity);
                 success += 1;
@@ -305,16 +305,16 @@ public class TaktEmployeeAddressService : TaktServiceBase, ITaktEmployeeAddressS
     /// <returns>任务</returns>
     private async Task StampEmployeeAddressEmployeeAsync(TaktEmployeeAddress entity, TaktEmployeeAddressCreateDto dto)
     {
-        if (dto.EmployeeId <= 0)
+        if (dto.EmployeeHeaderId <= 0)
         {
             return;
         }
-        var master = await _employeeRepository.GetByIdAsync(dto.EmployeeId);
+        var master = await _employeeRepository.GetByIdAsync(dto.EmployeeHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("员工不存在");
         }
-        entity.EmployeeId = master.Id;
+        entity.EmployeeHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -384,10 +384,10 @@ public class TaktEmployeeAddressService : TaktServiceBase, ITaktEmployeeAddressS
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.EmployeeId.HasValue == true)
+        if (queryDto?.EmployeeHeaderId.HasValue == true)
         {
-            var employeeId = queryDto.EmployeeId.Value;
-            exp = exp.And(x => x.EmployeeId == employeeId);
+            var employeeHeaderId = queryDto.EmployeeHeaderId.Value;
+            exp = exp.And(x => x.EmployeeHeaderId == employeeHeaderId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.EmployeeCode))
@@ -494,7 +494,7 @@ public class TaktEmployeeAddressService : TaktServiceBase, ITaktEmployeeAddressS
         {
             return true;
         }
-        if (queryDto.EmployeeId.HasValue)
+        if (queryDto.EmployeeHeaderId.HasValue)
         {
             return true;
         }

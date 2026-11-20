@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/sop-exec-step/components -->
 <!-- 文件名称：SopExecStepPanel.vue -->
-<!-- 功能描述：SOP 工位执行追溯实体主表实体右侧明细 sopExecStep 独立 CRUD（按主表选中 sopExecId 分页） -->
+<!-- 功能描述：SOP 工位执行追溯实体主表实体右侧明细 sopExecStep 独立 CRUD（按主表选中 sopExecHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -72,7 +72,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="single"
         :show-row-selection="true"
         @change="handleTableChange"
@@ -106,10 +106,10 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('execId')">
+      <div v-show="isFieldVisible('sopExecHeaderId')">
       <a-form-item :label="t('entity.sopexecstep.execid')">
         <a-input
-          v-model:value="advancedQueryForm.execId"
+          v-model:value="advancedQueryForm.sopExecHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecstep.execid') })"
           show-count
           :maxlength="20"
@@ -117,10 +117,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('stepId')">
+      <div v-show="isFieldVisible('sopDocStepId')">
       <a-form-item :label="t('entity.sopexecstep.stepid')">
         <a-input
-          v-model:value="advancedQueryForm.stepId"
+          v-model:value="advancedQueryForm.sopDocStepId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecstep.stepid') })"
           show-count
           :maxlength="20"
@@ -387,8 +387,8 @@ const formModalWidthPx = useTaktContentModalWidth()
 
 const advancedQueryVisible = ref(false)
 const advancedQueryForm = ref({
-  execId: '',
-  stepId: '',
+  sopExecHeaderId: '',
+  sopDocStepId: '',
   stepNo: undefined as number | undefined,
   startedAtStart: '',
   startedAtEnd: '',
@@ -408,8 +408,8 @@ const visibleQueryFieldKeys = ref<string[]>([])
 
 /** 高级查询字段元数据 */
 const queryFieldsMeta = computed(() => [
-  { key: 'execId', label: t('entity.sopexecstep.execid') },
-  { key: 'stepId', label: t('entity.sopexecstep.stepid') },
+  { key: 'sopExecHeaderId', label: t('entity.sopexecstep.execid') },
+  { key: 'sopDocStepId', label: t('entity.sopexecstep.stepid') },
   { key: 'stepNo', label: t('entity.sopexecstep.stepno') },
   { key: 'startedAtStart', label: t('entity.sopexecstep.startedatstart') },
   { key: 'startedAtEnd', label: t('entity.sopexecstep.startedatend') },
@@ -445,8 +445,8 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  execId: '',
-  stepId: '',
+  sopExecHeaderId: '',
+  sopDocStepId: '',
   stepNo: undefined as number | undefined,
   startedAtStart: '',
   startedAtEnd: '',
@@ -480,8 +480,8 @@ function handleColumnSettingReset() {
 const importVisible = ref(false)
 
 const entityIdName = 'sopExecStepId'
-const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.sopExecId)
-const masterSopExecId = computed(() => selecmedMasterRow.value?.sopExecId ?? '')
+const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.sopExecHeaderId)
+const masterSopExecId = computed(() => selecmedMasterRow.value?.sopExecHeaderId ?? '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
@@ -507,23 +507,23 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.sopexecstep.execid'),
-    dataIndex: 'execId',
-    key: 'execId',
+    dataIndex: 'sopExecHeaderId',
+    key: 'sopExecHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: SopExecStep }) =>
-      String(getSopExecStepField(record, 'execId') ?? ''),
+      String(getSopExecStepField(record, 'sopExecHeaderId') ?? ''),
   },
   {
     title: t('entity.sopexecstep.stepid'),
-    dataIndex: 'stepId',
-    key: 'stepId',
+    dataIndex: 'sopDocStepId',
+    key: 'sopDocStepId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: SopExecStep }) =>
-      String(getSopExecStepField(record, 'stepId') ?? ''),
+      String(getSopExecStepField(record, 'sopDocStepId') ?? ''),
   },
   {
     title: t('entity.sopexecstep.stepno'),
@@ -637,7 +637,7 @@ function onClickRow(record: SopExecStep) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -653,7 +653,7 @@ function buildListQuery(overrides?: Partial<SopExecStepQuery>): SopExecStepQuery
   const query: SopExecStepQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    sopExecId: masterSopExecId.value,
+    sopExecHeaderId: masterSopExecId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -665,8 +665,8 @@ function buildListQuery(overrides?: Partial<SopExecStepQuery>): SopExecStepQuery
       query[key] = v as never
     }
   }
-  assignTrimmed('execId', form.execId)
-  assignTrimmed('stepId', form.stepId)
+  assignTrimmed('sopExecHeaderId', form.sopExecHeaderId)
+  assignTrimmed('sopDocStepId', form.sopDocStepId)
   if (form.stepNo !== undefined && form.stepNo !== null) {
     query.stepNo = form.stepNo
   }
@@ -722,7 +722,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterSopExecId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Accounting.Controlling
 // 文件名称：TaktStandardWageRateDtos.cs
-// 创建时间：2026-06-24
+// 创建时间：2026-11-10
 // 创建人：Takt365(Auto Generated)
 // 功能描述：StandardWageRate 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktStandardWageRate 生成，请按需审阅）
 // 
@@ -22,7 +22,8 @@ namespace Takt.Application.Dtos.Accounting.Controlling;
 // ========================================
 
 /// <summary>
-/// 标准工资率实体
+/// 标准工资率实体：直接人工费 = 直接工资 + 直接加班总额；间接人工费 = 间接工资 + 间接加班总额；
+/// 直接工资率 = 直接人工费 ÷ 销售额；间接工资率 = 间接人工费 ÷ 销售额（销售额为 0 时取 0）。
 /// 对应前端 TaktStandardWageRateDto
 /// 继承 TaktCompanyDtoBase
 /// </summary>
@@ -35,6 +36,80 @@ public class TaktStandardWageRateDto : TaktCompanyDtoBase
     [JsonConverter(typeof(ValueToStringConverter))]
     public long StandardWageRateId { get; set; }
 
+    /// <summary>
+    /// 年月（yyyyMM）
+    /// </summary>
+    public string YearMonth { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 工作天数
+    /// </summary>
+    public decimal WorkingDays { get; set; }
+
+    /// <summary>
+    /// 销售额
+    /// </summary>
+    public decimal SalesAmount { get; set; }
+
+    /// <summary>
+    /// 直接人数
+    /// </summary>
+    public int DirectLaborCount { get; set; } = 0;
+
+    /// <summary>
+    /// 直接工资
+    /// </summary>
+    public decimal DirectLaborWage { get; set; }
+
+    /// <summary>
+    /// 直接加班小时
+    /// </summary>
+    public decimal DirectOvertimeHours { get; set; }
+
+    /// <summary>
+    /// 直接加班总额
+    /// </summary>
+    public decimal DirectOvertimeTotal { get; set; }
+
+    /// <summary>
+    /// 直接人工费（= 直接工资 + 直接加班总额）
+    /// </summary>
+    public decimal DirectLaborCost { get; set; }
+
+    /// <summary>
+    /// 直接工资率
+    /// </summary>
+    public decimal DirectWageRate { get; set; }
+
+    /// <summary>
+    /// 间接人数
+    /// </summary>
+    public int IndirectLaborCount { get; set; } = 0;
+
+    /// <summary>
+    /// 间接工资
+    /// </summary>
+    public decimal IndirectLaborWage { get; set; }
+
+    /// <summary>
+    /// 间接加班小时
+    /// </summary>
+    public decimal IndirectOvertimeHours { get; set; }
+
+    /// <summary>
+    /// 间接加班总额
+    /// </summary>
+    public decimal IndirectOvertimeTotal { get; set; }
+
+    /// <summary>
+    /// 间接人工费（= 间接工资 + 间接加班总额）
+    /// </summary>
+    public decimal IndirectLaborCost { get; set; }
+
+    /// <summary>
+    /// 间接工资率
+    /// </summary>
+    public decimal IndirectWageRate { get; set; }
 
 }
 
@@ -54,14 +129,19 @@ public class TaktStandardWageRateQueryDto : TaktPagedQuery
     public string? TenantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司代码
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
     /// </summary>
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// </summary>
+    public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 年月（yyyyMM）
@@ -99,6 +179,11 @@ public class TaktStandardWageRateQueryDto : TaktPagedQuery
     public decimal? DirectOvertimeTotal { get; set; }
 
     /// <summary>
+    /// 直接人工费
+    /// </summary>
+    public decimal? DirectLaborCost { get; set; }
+
+    /// <summary>
     /// 直接工资率
     /// </summary>
     public decimal? DirectWageRate { get; set; }
@@ -124,14 +209,14 @@ public class TaktStandardWageRateQueryDto : TaktPagedQuery
     public decimal? IndirectOvertimeTotal { get; set; }
 
     /// <summary>
+    /// 间接人工费
+    /// </summary>
+    public decimal? IndirectLaborCost { get; set; }
+
+    /// <summary>
     /// 间接工资率
     /// </summary>
     public decimal? IndirectWageRate { get; set; }
-
-    /// <summary>
-    /// 关联工厂
-    /// </summary>
-    public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 创建时间（范围查询-开始）
@@ -174,10 +259,14 @@ public class TaktStandardWageRateCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
+    /// <summary>
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
+    /// </summary>
+    public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 年月（yyyyMM）
@@ -216,6 +305,11 @@ public class TaktStandardWageRateCreateDto
     public decimal DirectOvertimeTotal { get; set; }
 
     /// <summary>
+    /// 直接人工费（= 直接工资 + 直接加班总额；服务端回填）
+    /// </summary>
+    public decimal DirectLaborCost { get; set; }
+
+    /// <summary>
     /// 直接工资率
     /// </summary>
     public decimal DirectWageRate { get; set; }
@@ -241,15 +335,14 @@ public class TaktStandardWageRateCreateDto
     public decimal IndirectOvertimeTotal { get; set; }
 
     /// <summary>
+    /// 间接人工费（= 间接工资 + 间接加班总额；服务端回填）
+    /// </summary>
+    public decimal IndirectLaborCost { get; set; }
+
+    /// <summary>
     /// 间接工资率
     /// </summary>
     public decimal IndirectWageRate { get; set; }
-
-    /// <summary>
-    /// 关联工厂
-    /// </summary>
-    [Required(ErrorMessage = "关联工厂不能为空")]
-    public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 扩展字段JSON
@@ -303,9 +396,14 @@ public class TaktStandardWageRateTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
+    /// </summary>
+    public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 年月（yyyyMM）
@@ -343,6 +441,11 @@ public class TaktStandardWageRateTemplateDto
     public decimal? DirectOvertimeTotal { get; set; }
 
     /// <summary>
+    /// 直接人工费
+    /// </summary>
+    public decimal? DirectLaborCost { get; set; }
+
+    /// <summary>
     /// 直接工资率
     /// </summary>
     public decimal? DirectWageRate { get; set; }
@@ -368,14 +471,14 @@ public class TaktStandardWageRateTemplateDto
     public decimal? IndirectOvertimeTotal { get; set; }
 
     /// <summary>
+    /// 间接人工费
+    /// </summary>
+    public decimal? IndirectLaborCost { get; set; }
+
+    /// <summary>
     /// 间接工资率
     /// </summary>
     public decimal? IndirectWageRate { get; set; }
-
-    /// <summary>
-    /// 关联工厂
-    /// </summary>
-    public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 扩展字段JSON
@@ -405,10 +508,14 @@ public class TaktStandardWageRateImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
+    /// <summary>
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
+    /// </summary>
+    public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 年月（yyyyMM）
@@ -446,6 +553,11 @@ public class TaktStandardWageRateImportDto
     public decimal? DirectOvertimeTotal { get; set; }
 
     /// <summary>
+    /// 直接人工费
+    /// </summary>
+    public decimal? DirectLaborCost { get; set; }
+
+    /// <summary>
     /// 直接工资率
     /// </summary>
     public decimal? DirectWageRate { get; set; }
@@ -471,14 +583,14 @@ public class TaktStandardWageRateImportDto
     public decimal? IndirectOvertimeTotal { get; set; }
 
     /// <summary>
+    /// 间接人工费
+    /// </summary>
+    public decimal? IndirectLaborCost { get; set; }
+
+    /// <summary>
     /// 间接工资率
     /// </summary>
     public decimal? IndirectWageRate { get; set; }
-
-    /// <summary>
-    /// 关联工厂
-    /// </summary>
-    public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 扩展字段JSON
@@ -512,6 +624,16 @@ public class TaktStandardWageRateExportDto
     /// 公司代码
     /// </summary>
     public string CompanyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// </summary>
+    public string PlantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 年月（yyyyMM）
@@ -549,6 +671,11 @@ public class TaktStandardWageRateExportDto
     public decimal DirectOvertimeTotal { get; set; }
 
     /// <summary>
+    /// 直接人工费
+    /// </summary>
+    public decimal DirectLaborCost { get; set; }
+
+    /// <summary>
     /// 直接工资率
     /// </summary>
     public decimal DirectWageRate { get; set; }
@@ -574,14 +701,14 @@ public class TaktStandardWageRateExportDto
     public decimal IndirectOvertimeTotal { get; set; }
 
     /// <summary>
+    /// 间接人工费
+    /// </summary>
+    public decimal IndirectLaborCost { get; set; }
+
+    /// <summary>
     /// 间接工资率
     /// </summary>
     public decimal IndirectWageRate { get; set; }
-
-    /// <summary>
-    /// 关联工厂
-    /// </summary>
-    public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 扩展字段JSON

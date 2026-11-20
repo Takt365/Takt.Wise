@@ -34,11 +34,11 @@ public class TaktSopCall : TaktCompanyEntityBase
     public long WorkstationId { get; set; }
 
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "exec_id", ColumnDescription = "执行追溯ID", ColumnDataType = "bigint", IsNullable = true)]
+    [SugarColumn(ColumnName = "sop_exec_header_id", ColumnDescription = "执行追溯ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ExecId { get; set; }
+    public long? SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质）
@@ -47,13 +47,13 @@ public class TaktSopCall : TaktCompanyEntityBase
     public int CallType { get; set; } = 1;
 
     /// <summary>
-    /// 呼叫人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 呼叫人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "caller_id", ColumnDescription = "呼叫人ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
     public long CallerId { get; set; }
     /// <summary>
-    /// 呼叫人名称（冗余：按 CallerId 取 TaktEmployee.EmployeeName 联动）
+    /// 呼叫人名称（冗余：按 CallerId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     [SugarColumn(ColumnName = "caller_name", ColumnDescription = "呼叫人名称", ColumnDataType = "nvarchar", Length = 80, IsNullable = true)]
     public string? CallerName { get; set; }
@@ -65,13 +65,13 @@ public class TaktSopCall : TaktCompanyEntityBase
     public DateTime CalledAt { get; set; } = DateTime.Now;
 
     /// <summary>
-    /// 响应人 ID（选项 TaktEmployees/options；DictValue=Id）
+    /// 响应人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "responded_by", ColumnDescription = "响应人ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? RespondedBy { get; set; }
     /// <summary>
-    /// 响应人名称（冗余：按 RespondedBy 取 TaktEmployee.EmployeeName 联动）
+    /// 响应人名称（冗余：按 RespondedBy 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     [SugarColumn(ColumnName = "responded_by_name", ColumnDescription = "响应人名称", ColumnDataType = "nvarchar", Length = 80, IsNullable = true)]
     public string? RespondedByName { get; set; }
@@ -85,8 +85,8 @@ public class TaktSopCall : TaktCompanyEntityBase
     /// <summary>
     /// 响应时长（秒）
     /// </summary>
-    [SugarColumn(ColumnName = "response_seconds", ColumnDescription = "响应时长秒", ColumnDataType = "int", IsNullable = true)]
-    public int? ResponseSeconds { get; set; }
+    [SugarColumn(ColumnName = "response_seconds", ColumnDescription = "响应时长秒", ColumnDataType = "int", IsNullable = true, DefaultValue = "0")]
+    public int? ResponseSeconds { get; set; } = 0;
 
     /// <summary>
     /// 呼叫状态（字典 logistics_manufacturing_sop_andon_status；1=待响应，2=已响应，3=已关闭）

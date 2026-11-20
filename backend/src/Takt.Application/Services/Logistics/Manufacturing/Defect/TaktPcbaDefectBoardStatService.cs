@@ -25,29 +25,29 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Defect;
 /// </summary>
 public class TaktPcbaDefectBoardStatService : TaktServiceBase, ITaktPcbaDefectBoardStatService
 {
-    private readonly ITaktCompanyRepository<TaktPcbaInspectionDetail> _pcbaInspectionDetailRepository;
-    private readonly ITaktCompanyRepository<TaktPcbaRepair> _pcbaRepairRepository;
-    private readonly ITaktCompanyRepository<TaktPcbaRepairDetail> _pcbaRepairDetailRepository;
+    private readonly ITaktCompanyRepository<TaktPcbaInspectionLine> _pcbaInspectionLineRepository;
+    private readonly ITaktCompanyRepository<TaktPcbaRepairHeader> _pcbaRepairHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktPcbaRepairLine> _pcbaRepairLineRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="pcbaInspectionDetailRepository">PCBA 检查明细仓储</param>
-    /// <param name="pcbaRepairRepository">PCBA 修理主表仓储</param>
-    /// <param name="pcbaRepairDetailRepository">PCBA 修理明细仓储</param>
+    /// <param name="pcbaInspectionLineRepository">PCBA 检查明细仓储</param>
+    /// <param name="pcbaRepairHeaderRepository">PCBA 修理主表仓储</param>
+    /// <param name="pcbaRepairLineRepository">PCBA 修理明细仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktPcbaDefectBoardStatService(
-        ITaktCompanyRepository<TaktPcbaInspectionDetail> pcbaInspectionDetailRepository,
-        ITaktCompanyRepository<TaktPcbaRepair> pcbaRepairRepository,
-        ITaktCompanyRepository<TaktPcbaRepairDetail> pcbaRepairDetailRepository,
+        ITaktCompanyRepository<TaktPcbaInspectionLine> pcbaInspectionLineRepository,
+        ITaktCompanyRepository<TaktPcbaRepairHeader> pcbaRepairHeaderRepository,
+        ITaktCompanyRepository<TaktPcbaRepairLine> pcbaRepairLineRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _pcbaInspectionDetailRepository = pcbaInspectionDetailRepository;
-        _pcbaRepairRepository = pcbaRepairRepository;
-        _pcbaRepairDetailRepository = pcbaRepairDetailRepository;
+        _pcbaInspectionLineRepository = pcbaInspectionLineRepository;
+        _pcbaRepairHeaderRepository = pcbaRepairHeaderRepository;
+        _pcbaRepairLineRepository = pcbaRepairLineRepository;
     }
 
     /// <inheritdoc />
@@ -61,37 +61,37 @@ public class TaktPcbaDefectBoardStatService : TaktServiceBase, ITaktPcbaDefectBo
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
 
-        Expression<Func<TaktPcbaInspectionDetail, bool>> inspectionPredicate = x =>
+        Expression<Func<TaktPcbaInspectionLine, bool>> inspectionPredicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.IsObsolete == 0
             && (
                 (x.TSideAssemblyDate != null && x.TSideAssemblyDate >= start && x.TSideAssemblyDate <= end)
                 || (x.BSideAssemblyDate != null && x.BSideAssemblyDate >= start && x.BSideAssemblyDate <= end))
-            && SqlFunc.Subqueryable<TaktPcbaInspection>()
+            && SqlFunc.Subqueryable<TaktPcbaInspectionHeader>()
                 .Where(h =>
-                    h.Id == x.PcbaInspectionId
+                    h.Id == x.PcbaInspectionHeaderId
                     && h.TenantCode == tenantCode
                     && h.CompanyCode == companyCode
                     && h.IsDeleted == 0)
                 .Any();
-        var inspectionDetails = await _pcbaInspectionDetailRepository.GetListAsync(inspectionPredicate);
+        var inspectionDetails = await _pcbaInspectionLineRepository.GetListAsync(inspectionPredicate);
         var inspectionQty = inspectionDetails.Sum(d => d.DailyCompletedQty);
 
-        Expression<Func<TaktPcbaRepair, bool>> repairHeaderPredicate = x =>
+        Expression<Func<TaktPcbaRepairHeader, bool>> repairHeaderPredicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.ProdDate >= start
             && x.ProdDate <= end;
-        var repairHeaders = await _pcbaRepairRepository.GetListAsync(repairHeaderPredicate);
+        var repairHeaders = await _pcbaRepairHeaderRepository.GetListAsync(repairHeaderPredicate);
         var repairIds = repairHeaders.Select(h => h.Id).ToList();
         var repairDetails = repairIds.Count == 0
-            ? new List<TaktPcbaRepairDetail>()
-            : await _pcbaRepairDetailRepository.GetListAsync(x =>
+            ? new List<TaktPcbaRepairLine>()
+            : await _pcbaRepairLineRepository.GetListAsync(x =>
                 x.TenantCode == tenantCode
                 && x.CompanyCode == companyCode
                 && x.IsObsolete == 0
-                && repairIds.Contains(x.PcbaRepairId));
+                && repairIds.Contains(x.PcbaRepairHeaderId));
         var repairQty = repairDetails.Sum(d => d.DefectQty);
 
         return new TaktPcbaDefectBoardStatDto

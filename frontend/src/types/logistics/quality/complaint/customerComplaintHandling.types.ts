@@ -34,9 +34,9 @@ export interface CustomerComplaintHandling extends CompanyDtoBase {
   complaintHandlingCode: string;
 
   /**
-   * 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+   * 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
    */
-  complaintId: string;
+  customerComplaintHeaderId: string;
 
   /**
    * 客诉 名称（填充字段）
@@ -49,7 +49,7 @@ export interface CustomerComplaintHandling extends CompanyDtoBase {
   complaintCode: string;
 
   /**
-   * 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+   * 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
    */
   complaintItemId?: string;
 
@@ -164,9 +164,9 @@ export interface CustomerComplaintHandling extends CompanyDtoBase {
   handlingStatus: number;
 
   /**
-   * 客诉主表 （主表：TaktCustomerComplaint）
+   * 客诉主表 （主表：TaktCustomerComplaintHeader）
    */
-  complaint?: CustomerComplaint;
+  complaint?: CustomerComplaintHeader;
 
 }
 
@@ -189,7 +189,7 @@ export interface CustomerComplaintHandlingQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -204,9 +204,9 @@ export interface CustomerComplaintHandlingQuery extends TaktPagedQuery {
   complaintHandlingCode?: string;
 
   /**
-   * 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+   * 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
    */
-  complaintId?: string;
+  customerComplaintHeaderId?: string;
 
   /**
    * 客诉单号（冗余：按对应 Id 取主数据名称联动）
@@ -214,7 +214,7 @@ export interface CustomerComplaintHandlingQuery extends TaktPagedQuery {
   complaintCode?: string;
 
   /**
-   * 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+   * 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
    */
   complaintItemId?: string;
 
@@ -378,7 +378,7 @@ export interface CustomerComplaintHandlingCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -393,9 +393,9 @@ export interface CustomerComplaintHandlingCreate {
   complaintHandlingCode: string;
 
   /**
-   * 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+   * 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
    */
-  complaintId: string;
+  customerComplaintHeaderId: string;
 
   /**
    * 客诉单号（冗余：按对应 Id 取主数据名称联动）
@@ -403,7 +403,7 @@ export interface CustomerComplaintHandlingCreate {
   complaintCode: string;
 
   /**
-   * 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+   * 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
    */
   complaintItemId?: string;
 
@@ -576,7 +576,7 @@ export interface CustomerComplaintHandlingTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -591,9 +591,9 @@ export interface CustomerComplaintHandlingTemplate {
   complaintHandlingCode?: string;
 
   /**
-   * 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+   * 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
    */
-  complaintId?: string;
+  customerComplaintHeaderId?: string;
 
   /**
    * 客诉单号（冗余：按对应 Id 取主数据名称联动）
@@ -601,7 +601,7 @@ export interface CustomerComplaintHandlingTemplate {
   complaintCode?: string;
 
   /**
-   * 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+   * 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
    */
   complaintItemId?: string;
 
@@ -740,7 +740,7 @@ export interface CustomerComplaintHandlingImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -755,9 +755,9 @@ export interface CustomerComplaintHandlingImport {
   complaintHandlingCode?: string;
 
   /**
-   * 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+   * 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
    */
-  complaintId?: string;
+  customerComplaintHeaderId?: string;
 
   /**
    * 客诉单号（冗余：按对应 Id 取主数据名称联动）
@@ -765,7 +765,7 @@ export interface CustomerComplaintHandlingImport {
   complaintCode?: string;
 
   /**
-   * 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+   * 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
    */
   complaintItemId?: string;
 
@@ -909,7 +909,7 @@ export interface CustomerComplaintHandlingExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -919,9 +919,9 @@ export interface CustomerComplaintHandlingExport {
   complaintHandlingCode: string;
 
   /**
-   * 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+   * 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
    */
-  complaintId: string;
+  customerComplaintHeaderId: string;
 
   /**
    * 客诉单号（冗余：按对应 Id 取主数据名称联动）
@@ -929,7 +929,7 @@ export interface CustomerComplaintHandlingExport {
   complaintCode: string;
 
   /**
-   * 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+   * 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
    */
   complaintItemId?: string;
 

@@ -2,20 +2,20 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/sales/condition/composables
 // 文件名称：useConditionI18n.ts
-// 功能描述：Takt销售条件实体字段清单 + useSalesConditionI18n（字段名映射一次，文案由 entity.salescondition.* 种子动态解析）
+// 功能描述：销售条件实体字段清单 + useSalesConditionI18n（字段名映射一次，文案由 entity.salesconditionheader.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import type { SalesConditionQuery } from '@/types/logistics/sales/condition.types'
+import type { SalesConditionQuery } from '@/types/logistics/sales/conditionHeader.types'
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktSalesConditionI18nSeedData 一致的实体 slug */
-export const SALESCONDITIONRECORD_ENTITY_SLUG = 'salescondition'
+/** 与 TaktSalesConditionHeaderI18nSeedData 一致的实体 slug */
+export const SALESCONDITIONRECORD_ENTITY_SLUG = 'salesconditionheader'
 
-/** entity.salescondition._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.salesconditionheader._self 静态属性（导入组件 entity-i18n-key 等） */
 export const SALESCONDITIONRECORD_SELF_I18N_KEY = buildEntitySelfI18nKey(SALESCONDITIONRECORD_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
@@ -31,7 +31,7 @@ export const SALESCONDITIONRECORD_LIST_FIELDS = [
   'pricingDateControl',
   'validFrom',
   'validTo',
-  'salesQuotationId',
+  'salesQuotationHeaderId',
   'salesQuotationCode',
   'variableKey',
 ] as const
@@ -53,7 +53,7 @@ export const SALESCONDITIONRECORD_PLACEHOLDER = {
   pricingDateControl: 'select',
   validFrom: 'select',
   validTo: 'select',
-  salesQuotationId: 'optional',
+  salesQuotationHeaderId: 'optional',
   salesQuotationCode: 'optional',
   variableKey: 'optional',
   extField: 'optional',
@@ -77,7 +77,7 @@ export const SALESCONDITIONRECORD_QUERY_STRING_FIELDS = [
   'validFromEnd',
   'validToStart',
   'validToEnd',
-  'salesQuotationId',
+  'salesQuotationHeaderId',
   'salesQuotationCode',
   'variableKey',
   'createdAtStart',

@@ -36,6 +36,14 @@ public interface ITaktProfitCenterService
     Task<TaktProfitCenterDto?> GetProfitCenterByIdAsync(long id);
 
     /// <summary>
+    /// 获取利润中心下拉选项（DictValue=ProfitCenterCode）
+    /// </summary>
+    /// <param name="plantCode">工厂代码（利润中心无工厂列，保留参数与其它 options 一致）</param>
+    /// <param name="keyword">编码或名称关键字</param>
+    /// <returns>下拉选项</returns>
+    Task<List<TaktSelectOption>> GetProfitCenterOptionsAsync(string? plantCode = null, string? keyword = null);
+
+    /// <summary>
     /// 获取利润中心树形选项列表（懒加载：仅 parentId 直接子级一层）
     /// </summary>
     /// <param name="parentId">父级ID（0=根）</param>

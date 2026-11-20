@@ -17,26 +17,26 @@ import type {
 
 /**
  * 品质事故明细 - 废弃零件明细行
- * 对应前端 TaktQualityIncidentItemDto
+ * 对应前端 TaktQualityIncidentLineDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 QualityIncidentItem
- * @description 对应后端 TaktQualityIncidentItemDto
+ * 对应前端 QualityIncidentLine
+ * @description 对应后端 TaktQualityIncidentLineDto
  */
-export interface QualityIncidentItem extends CompanyDtoBase {
+export interface QualityIncidentLine extends CompanyDtoBase {
   /**
-   * QualityIncidentItemID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
+   * QualityIncidentLineID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  qualityIncidentItemId: string;
+  qualityIncidentLineId: string;
 
   /**
-   * 品质事故主表 ID（关联 TaktQualityIncident.Id，选项 TaktQualityIncidents/options）
+   * 品质事故主表 ID（关联 TaktQualityIncidentHeader.Id，选项 TaktQualityIncidentHeaders/options）
    */
-  qualityIncidentId: string;
+  qualityIncidentHeaderId: string;
 
   /**
    * 品质事故主表 名称（填充字段）
    */
-  qualityIncidentName?: string;
+  qualityIncidentHeaderName?: string;
 
   /**
    * 品质事故编码（冗余字段，便于查询）
@@ -114,20 +114,20 @@ export interface QualityIncidentItem extends CompanyDtoBase {
   isObsolete: number;
 
   /**
-   * 品质事故主表(导航属性) （主表：TaktQualityIncident）
+   * 品质事故主表(导航属性) （主表：TaktQualityIncidentHeader）
    */
-  incident?: QualityIncident;
+  incident?: QualityIncidentHeader;
 
 }
 
 
 /**
- * QualityIncidentItem 分页查询 DTO
+ * QualityIncidentLine 分页查询 DTO
  * 继承 TaktPagedQuery
- * 对应前端 QualityIncidentItemQuery
- * @description 对应后端 TaktQualityIncidentItemQueryDto
+ * 对应前端 QualityIncidentLineQuery
+ * @description 对应后端 TaktQualityIncidentLineQueryDto
  */
-export interface QualityIncidentItemQuery extends TaktPagedQuery {
+export interface QualityIncidentLineQuery extends TaktPagedQuery {
   /**
    * 租户编码
    */
@@ -139,9 +139,9 @@ export interface QualityIncidentItemQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 品质事故主表 ID（关联 TaktQualityIncident.Id，选项 TaktQualityIncidents/options）
+   * 品质事故主表 ID（关联 TaktQualityIncidentHeader.Id，选项 TaktQualityIncidentHeaders/options）
    */
-  qualityIncidentId?: string;
+  qualityIncidentHeaderId?: string;
 
   /**
    * 品质事故编码（冗余字段，便于查询）
@@ -242,11 +242,11 @@ export interface QualityIncidentItemQuery extends TaktPagedQuery {
 
 
 /**
- * 创建QualityIncidentItem DTO
- * 对应前端 QualityIncidentItemCreate
- * @description 对应后端 TaktQualityIncidentItemCreateDto
+ * 创建QualityIncidentLine DTO
+ * 对应前端 QualityIncidentLineCreate
+ * @description 对应后端 TaktQualityIncidentLineCreateDto
  */
-export interface QualityIncidentItemCreate {
+export interface QualityIncidentLineCreate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -261,14 +261,14 @@ export interface QualityIncidentItemCreate {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 品质事故主表 ID（关联 TaktQualityIncident.Id，选项 TaktQualityIncidents/options）
+   * 品质事故主表 ID（关联 TaktQualityIncidentHeader.Id，选项 TaktQualityIncidentHeaders/options）
    */
-  qualityIncidentId: string;
+  qualityIncidentHeaderId: string;
 
   /**
    * 品质事故编码（冗余字段，便于查询）
@@ -359,30 +359,30 @@ export interface QualityIncidentItemCreate {
 
 
 /**
- * 更新QualityIncidentItem DTO
- * 继承 TaktQualityIncidentItemCreateDto，添加 QualityIncidentItemId 字段
- * 对应前端 QualityIncidentItemUpdate
- * @description 对应后端 TaktQualityIncidentItemUpdateDto
+ * 更新QualityIncidentLine DTO
+ * 继承 TaktQualityIncidentLineCreateDto，添加 QualityIncidentLineId 字段
+ * 对应前端 QualityIncidentLineUpdate
+ * @description 对应后端 TaktQualityIncidentLineUpdateDto
  */
-export interface QualityIncidentItemUpdate extends QualityIncidentItemCreate {
+export interface QualityIncidentLineUpdate extends QualityIncidentLineCreate {
   /**
-   * QualityIncidentItemID（标识要更新的实体）
+   * QualityIncidentLineID（标识要更新的实体）
    */
-  qualityIncidentItemId: string;
+  qualityIncidentLineId: string;
 
 }
 
 
 /**
- * QualityIncidentItem 作废/撤销作废 DTO
- * 对应前端 QualityIncidentItemObsolete
- * @description 对应后端 TaktQualityIncidentItemObsoleteDto
+ * QualityIncidentLine 作废/撤销作废 DTO
+ * 对应前端 QualityIncidentLineObsolete
+ * @description 对应后端 TaktQualityIncidentLineObsoleteDto
  */
-export interface QualityIncidentItemObsolete {
+export interface QualityIncidentLineObsolete {
   /**
-   * QualityIncidentItemID
+   * QualityIncidentLineID
    */
-  qualityIncidentItemId: string;
+  qualityIncidentLineId: string;
 
   /**
    * 是否作废（字典 sys_yes_no，0=否 1=是；编辑移除子行时标记作废）
@@ -393,11 +393,11 @@ export interface QualityIncidentItemObsolete {
 
 
 /**
- * QualityIncidentItem 导入模板行 DTO
- * 对应前端 QualityIncidentItemTemplate
- * @description 对应后端 TaktQualityIncidentItemTemplateDto
+ * QualityIncidentLine 导入模板行 DTO
+ * 对应前端 QualityIncidentLineTemplate
+ * @description 对应后端 TaktQualityIncidentLineTemplateDto
  */
-export interface QualityIncidentItemTemplate {
+export interface QualityIncidentLineTemplate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -409,9 +409,9 @@ export interface QualityIncidentItemTemplate {
   companyCode?: string;
 
   /**
-   * 品质事故主表 ID（关联 TaktQualityIncident.Id，选项 TaktQualityIncidents/options）
+   * 品质事故主表 ID（关联 TaktQualityIncidentHeader.Id，选项 TaktQualityIncidentHeaders/options）
    */
-  qualityIncidentId?: string;
+  qualityIncidentHeaderId?: string;
 
   /**
    * 品质事故编码（冗余字段，便于查询）
@@ -502,11 +502,11 @@ export interface QualityIncidentItemTemplate {
 
 
 /**
- * QualityIncidentItem 导入 DTO（独立实现，不继承 TemplateDto）
- * 对应前端 QualityIncidentItemImport
- * @description 对应后端 TaktQualityIncidentItemImportDto
+ * QualityIncidentLine 导入 DTO（独立实现，不继承 TemplateDto）
+ * 对应前端 QualityIncidentLineImport
+ * @description 对应后端 TaktQualityIncidentLineImportDto
  */
-export interface QualityIncidentItemImport {
+export interface QualityIncidentLineImport {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -521,14 +521,14 @@ export interface QualityIncidentItemImport {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
   /**
-   * 品质事故主表 ID（关联 TaktQualityIncident.Id，选项 TaktQualityIncidents/options）
+   * 品质事故主表 ID（关联 TaktQualityIncidentHeader.Id，选项 TaktQualityIncidentHeaders/options）
    */
-  qualityIncidentId?: string;
+  qualityIncidentHeaderId?: string;
 
   /**
    * 品质事故编码（冗余字段，便于查询）
@@ -619,15 +619,15 @@ export interface QualityIncidentItemImport {
 
 
 /**
- * QualityIncidentItem 导出 DTO（独立实现，不继承响应 Dto）
- * 对应前端 QualityIncidentItemExport
- * @description 对应后端 TaktQualityIncidentItemExportDto
+ * QualityIncidentLine 导出 DTO（独立实现，不继承响应 Dto）
+ * 对应前端 QualityIncidentLineExport
+ * @description 对应后端 TaktQualityIncidentLineExportDto
  */
-export interface QualityIncidentItemExport {
+export interface QualityIncidentLineExport {
   /**
-   * QualityIncidentItemID
+   * QualityIncidentLineID
    */
-  qualityIncidentItemId: string;
+  qualityIncidentLineId: string;
 
   /**
    * 公司代码
@@ -635,9 +635,9 @@ export interface QualityIncidentItemExport {
   companyCode: string;
 
   /**
-   * 品质事故主表 ID（关联 TaktQualityIncident.Id，选项 TaktQualityIncidents/options）
+   * 品质事故主表 ID（关联 TaktQualityIncidentHeader.Id，选项 TaktQualityIncidentHeaders/options）
    */
-  qualityIncidentId: string;
+  qualityIncidentHeaderId: string;
 
   /**
    * 品质事故编码（冗余字段，便于查询）

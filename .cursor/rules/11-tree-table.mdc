@@ -6,15 +6,15 @@ alwaysApply: true
 
 # 树表（Tree Table）规范
 
-**强制（全树统一）**：菜单、部门、科目、成本中心、利润中心、成本要素、行政区划及一切 `ParentId` 树——`GetXxxTreeAsync` / `TreeOptions` / 左树 / `TaktTreeSelect` **一律**按 `parentId` **一层懒加载**。❌ 禁止整表 `GetList` + 内存递归 Build；❌ 禁止前端 `getXxxTree('0')` 一次当全量；❌ 禁止按数据量阈值回退「list 拼全树」；❌ 禁止 `TaktTreeSelect :lazy="false"`（仅历史兼容探测，新代码不得写）。
+**强制（全树统一）**：菜单、部门、科目、成本中心、利润中心、成本要素、行政区划及一切 `ParentId` 树——`GetXxxTreeAsync` / `TreeOptions` / **左树** / **右树** / `TaktTreeSelect` **一律**按 `parentId` **一层懒加载**。❌ 禁止整表 `GetList` + 内存递归 Build；❌ 禁止前端 `getXxxTree('0')` 一次当全量；❌ 禁止按数据量阈值回退「list 拼全树」；❌ 禁止右区用 `getXxxList` 拼全量子级；❌ 禁止 `TaktTreeSelect :lazy="false"`（仅历史兼容探测，新代码不得写）。
 
-标准参照：`TaktAdminDivisionService` + `views/foundation/admin-division/index.vue` + `TaktLazyTreeHelper`。
+标准参照（三页同构）：`dept/index.vue` + `menu/index.vue` + `admin-division/index.vue`；后端 `TaktAdminDivisionService` + `TaktLazyTreeHelper`。
 
-**代码生成**：实体含 `ParentId` 时，`generate-all` 生成懒加载 `Get*TreeAsync(parentId)` / `TreeOptions(parentId)`（一层子节点）+ Vue 懒加载左树（`15-codegen`）；排除实体（Dept/Menu 等）Vue 须手工对齐 `admin-division`。
+**代码生成**：实体含 `ParentId` 时，`generate-all` 生成懒加载 `Get*TreeAsync(parentId)` / `TreeOptions(parentId)`（一层子节点）+ Vue **左右双 lazy**（`15-codegen` / `generate-vue-tree-from-api.cjs`）；排除实体（Dept/Menu 等）Vue 须手工对齐上述三页。
 
 通用命名、权限、i18n 见 `@.cursor/rules/00-project.mdc`；后端见 `01-backend`；前端见 `02-frontend`；树深/虚拟列表见 `07-overflow-vue` §3。
 
-**代码生成模板类型**：`TaktGenTable.GenTemplateCategory = tree`（对应 `dict.code.generator.template.type.tree`）。
+**代码生成模板类型**：`TaktGenHeader.GenTemplateType = tree`（对应 `dict.code.generator.template.type.tree`）。
 
 ---
 
@@ -23,10 +23,10 @@ alwaysApply: true
 | 场景 | 示例 |
 |------|------|
 | 组织/分类层级 | 部门、菜单、成本中心、科目 |
-| 左树右表 | 左侧导航树 + 右侧树形表格（部门管理） |
+| 左树右树 | 左侧导航树 + 右侧树形表格，**左右均 lazy**（部门/菜单/行政区划） |
 | 树选择 | `TaktTreeSelectOption` 下拉/表单选父节点 |
 
-❌ 单据头+明细（外键一对多）→ 见 `@.cursor/rules/10-master-detail.mdc`
+❌ 单据头+明细（外键一对多）→ 见 `@.cursor/rules/10-header-line.mdc`
 
 ---
 
@@ -77,7 +77,7 @@ public class TaktXxxTreeDto : TaktXxxDto
 |------|--------|------|
 | `GetXxxTreeAsync(long parentId = 0, bool includeDisabled = false)` | `List<TaktXxxTreeDto>` | **仅** `ParentId == parentId` 一层 |
 | `GetXxxTreeOptionsAsync(long parentId = 0)` | `List<TaktTreeSelectOption>` | 表单父级懒加载，带 `parentId` |
-| `GetXxxListAsync` | `TaktPagedResult<TaktXxxDto>` | 右侧表服务端分页（Query 含 `ParentId`） |
+| `GetXxxListAsync` | `TaktPagedResult<TaktXxxDto>` | 平铺分页（可选，属 12-crud；**非**树页右区数据源） |
 
 ### 3.3 禁止全表递归 Build（强制）
 
@@ -127,27 +127,30 @@ GET api/TaktXxxs/tree-options?parentId=0
 
 | 模式 | 组件 | 说明 |
 |------|------|------|
-| 左树右表 | `takt-tree-left-table` + `takt-tree-right-table` | 左侧懒加载导航；右侧 `getXxxList` 服务端分页 |
+| 左树右树 | `takt-tree-left-table` + `takt-tree-right-table` | **左右均** `getXxxTree(parentId)` 一层 lazy + virtual（部门/菜单/行政区划统一） |
 | 表单父级 | `TaktTreeSelect` + `:lazy="true"` + `tree-options?parentId=` | 选 ParentId（`14-vue-form` §四） |
 
-### 4.2 大数据树数据流（强制）
+### 4.2 大数据树数据流（强制 · 左右双 lazy）
 
 ```
 左侧：getXxxTree(parentId) 仅一层 → mapLazyTreeNodes → :load-data 展开再拉
-     + :virtual="true"（禁止一次渲染万级 DOM）
-右侧：getXxxList({ parentId, pageIndex, pageSize, … }) 服务端分页
-     选中左侧节点 → parentId 换源 → 重新 list
+     + :virtual="true"
+右侧：getXxxTree(parentId) 仅一层 → :load-children 展开再拉
+     + :virtual="true"（组件内拍平已加载节点；禁止一次拉整树）
+选中左侧节点 → 右树以该 Id 为 parentId 重拉一层
 ```
 
+**统一参照**：`views/human-resource/organization/dept/index.vue`、`views/identity/menu/index.vue`、`views/foundation/admin-division/index.vue`（三者同构）。
+
 - **禁止** `getXxxTree('0')` 拉整棵树进 `fullTableTree` 再 `flatten` + 客户端 slice
-- **禁止** 左侧 `:virtual="false"` 绑全量树节点
-- 展开「全部」仅作用于**已加载**节点（`collectTreeExpandableKeys`），不触发全量展开
-- 表单 `TaktTreeSelect`：**必须** `:lazy="true"`（与 `useLazyTree` / `TaktTreeSelect` 对齐）
+- **禁止** 左/右 `:virtual="false"` 绑全量树节点
+- **禁止** 右区默认改走 `getXxxList` 拼全量子级；**禁止**按阈值回退「list 拼全树」
+- 展开子节点 MUST 带 `parentId` 一层 API；表单 `TaktTreeSelect`：**必须** `:lazy="true"`
 
 ### 4.3 页面内编排（生成脚本产出）
 
 - `mapXxxLazyNodes` / `mergeLoadedChildren` / `taktIsLeafFlag`（`@/composables/useLazyTree`）
-- `reloadLeftTreeRoots` / `handleLeftTreeLoadData` / `loadRightList` / `refreshAfterMutation`
+- `reloadLeftTreeRoots` / `handleLeftTreeLoadData` / `loadRightChildrenByParentId` / `handleRightTreeLoadChildren` / `refreshAfterMutation`
 - `findParentAndOrderNum`：拖拽改 `parentId` + `sortOrder`
 
 ### 4.4 拖拽改父级
@@ -159,7 +162,7 @@ GET api/TaktXxxs/tree-options?parentId=0
 
 ```typescript
 export function getXxxTree(parentId: string, includeDisabled: boolean): Promise<XxxTree[]>
-export function getXxxList(query: { parentId?: string; pageIndex: number; pageSize: number }): Promise<TaktPagedResult<Xxx>>
+// 平铺 list 仍属 12-crud 能力（可选）；树页左右取数一律 getXxxTree(parentId)，禁止 list 当右树数据源
 ```
 
 - 树 DTO 一层即可；`isLeaf` 驱动展开图标；主键 **string**
@@ -172,15 +175,15 @@ export function getXxxList(query: { parentId?: string; pageIndex: number; pageSi
 |----|------|
 | 树深度 | 业务建议 ≤ **10** 层 |
 | 左侧渲染 | **必须** virtual + 懒加载；禁止万级 DOM |
-| 右侧列表 | **必须** 服务端分页（`TaktPagedQuery`）；禁止全量拍平 |
+| 右侧渲染 | **必须** virtual + 按 parentId 一层 lazy；禁止全量拍平 |
 | 左侧搜索 | 仅过滤已加载节点 |
 
 ---
 
 ## 六、Agent 约束
 
-- 新建/再生树页：**改前台流水脚本** `generate-vue-tree-from-api.cjs`，对照 `admin-division/index.vue`
-- 前端树表页必须 **懒加载 + virtual + 右侧 list 分页**，禁止全量树拍平
+- 新建/再生树页：**改前台流水脚本** `generate-vue-tree-from-api.cjs`，对照 `dept` / `menu` / `admin-division`（三页同构）
+- 前端树表页必须 **左右双 lazy + virtual**，禁止全量树拍平、禁止右区 list 拼树
 - `ParentId` 前后端类型一致（API string / DB long）
 - 视图/表单：`13-vue-view`、`14-vue-form`；生成后人工核对排除实体（Dept/Menu 等）
 - 实现清单：`.cursor/skills/11-tree-table/SKILL.md`

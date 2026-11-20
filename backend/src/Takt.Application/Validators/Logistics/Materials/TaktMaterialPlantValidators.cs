@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Materials
 // 文件名称：TaktMaterialPlantValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：MaterialPlant 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktMaterialPlant 生成，请按需审阅）
 // 
@@ -74,13 +74,13 @@ public class TaktMaterialPlantCreateValidator : AbstractValidator<TaktMaterialPl
         RuleFor(x => x.ProfitCenter)
             .NotEmpty().WithMessage("利润中心不能为空")
             .MaximumLength(4).WithMessage("利润中心长度不能超过4个字符");
-        RuleFor(x => x.ProductionLocation)
-            .NotEmpty().WithMessage("生产仓储不能为空")
-            .MaximumLength(4).WithMessage("生产仓储长度不能超过4个字符");
-        RuleFor(x => x.PurchasingLocation)
-            .NotEmpty().WithMessage("采购仓储不能为空")
-            .MaximumLength(4).WithMessage("采购仓储长度不能超过4个字符");
-        RuleFor(x => x.StorageLocation)
+        RuleFor(x => x.ProductionWarehouseCode)
+            .NotEmpty().WithMessage("生产仓库编码不能为空")
+            .MaximumLength(4).WithMessage("生产仓库编码长度不能超过4个字符");
+        RuleFor(x => x.PurchasingWarehouseCode)
+            .NotEmpty().WithMessage("采购仓库编码不能为空")
+            .MaximumLength(4).WithMessage("采购仓库编码长度不能超过4个字符");
+        RuleFor(x => x.BinLocation)
             .NotEmpty().WithMessage("库位不能为空")
             .MaximumLength(40).WithMessage("库位长度不能超过40个字符");
         RuleFor(x => x.DiscontinuedStatus)
@@ -154,13 +154,13 @@ public class TaktMaterialPlantUpdateValidator : AbstractValidator<TaktMaterialPl
         RuleFor(x => x.ProfitCenter)
             .NotEmpty().WithMessage("利润中心不能为空")
             .MaximumLength(4).WithMessage("利润中心长度不能超过4个字符");
-        RuleFor(x => x.ProductionLocation)
-            .NotEmpty().WithMessage("生产仓储不能为空")
-            .MaximumLength(4).WithMessage("生产仓储长度不能超过4个字符");
-        RuleFor(x => x.PurchasingLocation)
-            .NotEmpty().WithMessage("采购仓储不能为空")
-            .MaximumLength(4).WithMessage("采购仓储长度不能超过4个字符");
-        RuleFor(x => x.StorageLocation)
+        RuleFor(x => x.ProductionWarehouseCode)
+            .NotEmpty().WithMessage("生产仓库编码不能为空")
+            .MaximumLength(4).WithMessage("生产仓库编码长度不能超过4个字符");
+        RuleFor(x => x.PurchasingWarehouseCode)
+            .NotEmpty().WithMessage("采购仓库编码不能为空")
+            .MaximumLength(4).WithMessage("采购仓库编码长度不能超过4个字符");
+        RuleFor(x => x.BinLocation)
             .NotEmpty().WithMessage("库位不能为空")
             .MaximumLength(40).WithMessage("库位长度不能超过40个字符");
         RuleFor(x => x.DiscontinuedStatus)
@@ -228,13 +228,13 @@ public class TaktMaterialPlantImportValidator : AbstractValidator<TaktMaterialPl
         RuleFor(x => x.ProfitCenter)
             .NotEmpty().WithMessage("利润中心不能为空")
             .MaximumLength(4).WithMessage("利润中心长度不能超过4个字符");
-        RuleFor(x => x.ProductionLocation)
-            .NotEmpty().WithMessage("生产仓储不能为空")
-            .MaximumLength(4).WithMessage("生产仓储长度不能超过4个字符");
-        RuleFor(x => x.PurchasingLocation)
-            .NotEmpty().WithMessage("采购仓储不能为空")
-            .MaximumLength(4).WithMessage("采购仓储长度不能超过4个字符");
-        RuleFor(x => x.StorageLocation)
+        RuleFor(x => x.ProductionWarehouseCode)
+            .NotEmpty().WithMessage("生产仓库编码不能为空")
+            .MaximumLength(4).WithMessage("生产仓库编码长度不能超过4个字符");
+        RuleFor(x => x.PurchasingWarehouseCode)
+            .NotEmpty().WithMessage("采购仓库编码不能为空")
+            .MaximumLength(4).WithMessage("采购仓库编码长度不能超过4个字符");
+        RuleFor(x => x.BinLocation)
             .NotEmpty().WithMessage("库位不能为空")
             .MaximumLength(40).WithMessage("库位长度不能超过40个字符");
         RuleFor(x => x.DiscontinuedStatus)

@@ -20,22 +20,22 @@ namespace Takt.Domain.Entities.HumanResource.Personnel;
 /// </summary>
 [SugarTable("takt_human_resource_personnel_employee_reassignment", "员工调动表")]
 [SugarIndex("ix_employee_reassignment_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
-[SugarIndex("ix_employee_reassignment_employee", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeId), OrderByType.Asc, false)]
+[SugarIndex("ix_employee_reassignment_employee", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeHeaderId), OrderByType.Asc, false)]
 [SugarIndex("ix_employee_reassignment_approval", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(ApprovalStatus), OrderByType.Asc, false)]
 public class TaktEmployeeReassignment : TaktApprovalEntityBase
 {
     /// <summary>
-    /// 员工（选项 TaktEmployees/options；DictValue=Id）
+    /// 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "employee_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
-    public long EmployeeId { get; set; }
+    [SugarColumn(ColumnName = "employee_header_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
+    public long EmployeeHeaderId { get; set; }
     /// <summary>
-    /// 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     [SugarColumn(ColumnName = "employee_code", ColumnDescription = "员工编码", ColumnDataType = "varchar", Length = 6, IsNullable = false)]
     public string EmployeeCode { get; set; } = string.Empty;
     /// <summary>
-    /// 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     [SugarColumn(ColumnName = "employee_name", ColumnDescription = "员工姓名", ColumnDataType = "nvarchar", Length = 80, IsNullable = false)]
     public string EmployeeName { get; set; } = string.Empty;
@@ -43,7 +43,7 @@ public class TaktEmployeeReassignment : TaktApprovalEntityBase
     /// 调动类型（字典 humanresource_personnel_reassignment_type；0=转岗 1=调岗）
     /// </summary>
     [SugarColumn(ColumnName = "reassignment_type", ColumnDescription = "调动类型", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int ReassignmentType { get; set; }
+    public int ReassignmentType { get; set; } = 0;
     /// <summary>
     /// 调出部门（关联 TaktDept.Id，选项 TaktDepts/tree-options）
     /// </summary>
@@ -102,6 +102,6 @@ public class TaktEmployeeReassignment : TaktApprovalEntityBase
     /// <summary>
     /// 员工主档（多对一）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(EmployeeId))]
-    public TaktEmployee? Employee { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(EmployeeHeaderId))]
+    public TaktEmployeeHeader? EmployeeHeader { get; set; }
 }

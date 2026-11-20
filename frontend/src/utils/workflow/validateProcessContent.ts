@@ -10,7 +10,7 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import type { FlowTreeNode } from '@/components/business/TaktFlowAntDesigner/config/taktFlowTree'
+import type { FlowTreeNode } from '@/components/business/TaktFlowDesigner/config/taktFlowTree'
 
 /** ProcessContent 校验结果 */
 export interface ProcessContentValidationResult {

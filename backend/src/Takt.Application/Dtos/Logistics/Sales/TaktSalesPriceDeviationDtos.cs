@@ -54,7 +54,7 @@ public class TaktSalesPriceDeviationQueryDto : TaktPagedQuery
 public class TaktSalesPricePeriodPriceDto
 {
     /// <summary>
-    /// 定价记录号
+    /// 定价条件编码
     /// </summary>
     public string SalesConditionCode { get; set; } = string.Empty;
 
@@ -210,7 +210,7 @@ public class TaktSalesPriceDeviationDto
     public string ScrPricesText { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代表 SCR 定价记录号（多条时用分号拼接编码）
+    /// 代表 SCR 定价条件编码（多条时用分号拼接编码）
     /// </summary>
     public string ScrSalesConditionCodes { get; set; } = string.Empty;
 

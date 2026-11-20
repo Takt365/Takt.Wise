@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/materials/material-plant/components -->
 <!-- 文件名称：MaterialPlantForm.vue -->
-<!-- 功能描述：Takt工厂物料实体维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：工厂物料实体 <para>业务唯一键维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -16,7 +16,7 @@
     layout="horizontal"
     label-align="right"
   >
-    <a-tabs
+    <TaktFormTabs
       v-model:active-key="activeTab"
       class="material-plant-form-tabs"
     >
@@ -27,6 +27,508 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('plantCode')"
+                name="plantCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.plantCode"
+                  api-url="TaktPlants/options"
+                  :placeholder="pi.ph('plantCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('materialCode')"
+                name="materialCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.materialCode"
+                  api-url="TaktGeneralMaterials/options"
+                  :placeholder="pi.ph('materialCode')"
+                  :disabled="!!formData?.materialPlantId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('materialDescription')"
+                name="materialDescription"
+              >
+                <a-textarea
+                  v-model:value="formState.materialDescription"
+                  :placeholder="pi.ph('materialDescription')"
+                  :rows="2"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('materialSpecification')"
+                name="materialSpecification"
+              >
+                <a-input
+                  v-model:value="formState.materialSpecification"
+                  :placeholder="pi.ph('materialSpecification')"
+                  show-count
+                  :maxlength="70"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('industrySector')"
+                name="industrySector"
+              >
+                <TaktSelect
+                  v-model:value="formState.industrySector"
+                  dict-type="logistics_materials_industry_sector"
+                  :placeholder="pi.ph('industrySector')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('materialHierarchy')"
+                name="materialHierarchy"
+              >
+                <a-input
+                  v-model:value="formState.materialHierarchy"
+                  :placeholder="pi.ph('materialHierarchy')"
+                  show-count
+                  :maxlength="200"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('materialGroup')"
+                name="materialGroup"
+              >
+                <TaktSelect
+                  v-model:value="formState.materialGroup"
+                  api-url="TaktMaterialGroups/options"
+                  :placeholder="pi.ph('materialGroup')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('materialType')"
+                name="materialType"
+              >
+                <TaktSelect
+                  v-model:value="formState.materialType"
+                  dict-type="logistics_materials_material_type"
+                  :placeholder="pi.ph('materialType')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('baseUnit')"
+                name="baseUnit"
+              >
+                <TaktSelect
+                  v-model:value="formState.baseUnit"
+                  dict-type="logistics_materials_unit_of_measure_code"
+                  :placeholder="pi.ph('baseUnit')"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-1"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (2/5)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('purchaseGroup')"
+                name="purchaseGroup"
+              >
+                <TaktSelect
+                  v-model:value="formState.purchaseGroup"
+                  api-url="TaktPurchaseGroups/options"
+                  :placeholder="pi.ph('purchaseGroup')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('purchaseType')"
+                name="purchaseType"
+              >
+                <TaktSelect
+                  v-model:value="formState.purchaseType"
+                  dict-type="logistics_procurement_type"
+                  :placeholder="pi.ph('purchaseType')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('specialProcurement')"
+                name="specialProcurement"
+              >
+                <TaktSelect
+                  v-model:value="formState.specialProcurement"
+                  dict-type="logistics_procurement_special_procurement_type"
+                  :placeholder="pi.ph('specialProcurement')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('isBulk')"
+                name="isBulk"
+              >
+                <TaktSelect
+                  v-model:value="formState.isBulk"
+                  dict-type="sys_yes_no"
+                  :placeholder="pi.ph('isBulk')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('minOrderQuantity')"
+                name="minOrderQuantity"
+              >
+                <a-input-number
+                  v-model:value="formState.minOrderQuantity"
+                  :placeholder="pi.ph('minOrderQuantity')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('roundingValue')"
+                name="roundingValue"
+              >
+                <a-input-number
+                  v-model:value="formState.roundingValue"
+                  :placeholder="pi.ph('roundingValue')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('plannedDeliveryTimeDays')"
+                name="plannedDeliveryTimeDays"
+              >
+                <a-input-number
+                  v-model:value="formState.plannedDeliveryTimeDays"
+                  :placeholder="pi.ph('plannedDeliveryTimeDays')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('inHouseProductionDays')"
+                name="inHouseProductionDays"
+              >
+                <a-input-number
+                  v-model:value="formState.inHouseProductionDays"
+                  :placeholder="pi.ph('inHouseProductionDays')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('manufacturer')"
+                name="manufacturer"
+              >
+                <TaktSelect
+                  v-model:value="formState.manufacturer"
+                  api-url="TaktSuppliers/options"
+                  :placeholder="pi.ph('manufacturer')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('manufacturerMaterialCode')"
+                name="manufacturerMaterialCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.manufacturerMaterialCode"
+                  api-url="TaktManufacturerMaterials/options"
+                  :placeholder="pi.ph('manufacturerMaterialCode')"
+                  :disabled="!!formData?.materialPlantId"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-2"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (3/5)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('currencyCode')"
+                name="currencyCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.currencyCode"
+                  dict-type="accounting_financial_currency_code"
+                  :placeholder="pi.ph('currencyCode')"
+                  :disabled="!!formData?.materialPlantId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('priceControl')"
+                name="priceControl"
+              >
+                <TaktSelect
+                  v-model:value="formState.priceControl"
+                  dict-type="logistics_materials_price_control"
+                  :placeholder="pi.ph('priceControl')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('priceUnit')"
+                name="priceUnit"
+              >
+                <TaktSelect
+                  v-model:value="formState.priceUnit"
+                  dict-type="logistics_materials_price_unit_param"
+                  :placeholder="pi.ph('priceUnit')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('valuation')"
+                name="valuation"
+              >
+                <TaktSelect
+                  v-model:value="formState.valuation"
+                  dict-type="logistics_materials_valuation_class"
+                  :placeholder="pi.ph('valuation')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('movingPrice')"
+                name="movingPrice"
+              >
+                <a-input-number
+                  v-model:value="formState.movingPrice"
+                  :placeholder="pi.ph('movingPrice')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('differenceCode')"
+                name="differenceCode"
+              >
+                <a-input
+                  v-model:value="formState.differenceCode"
+                  :placeholder="pi.ph('differenceCode')"
+                  show-count
+                  :maxlength="6"
+                  allow-clear
+                  :disabled="!!formData?.materialPlantId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('profitCenter')"
+                name="profitCenter"
+              >
+                <TaktSelect
+                  v-model:value="formState.profitCenter"
+                  api-url="TaktProfitCenters/options"
+                  :placeholder="pi.ph('profitCenter')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('currentStock')"
+                name="currentStock"
+              >
+                <a-input-number
+                  v-model:value="formState.currentStock"
+                  :placeholder="pi.ph('currentStock')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('productionWarehouseCode')"
+                name="productionWarehouseCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.productionWarehouseCode"
+                  api-url="TaktWarehouseHeaders/options"
+                  :placeholder="pi.ph('productionWarehouseCode')"
+                  :disabled="!!formData?.materialPlantId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('purchasingWarehouseCode')"
+                name="purchasingWarehouseCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.purchasingWarehouseCode"
+                  api-url="TaktWarehouseHeaders/options"
+                  :placeholder="pi.ph('purchasingWarehouseCode')"
+                  :disabled="!!formData?.materialPlantId"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-3"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (4/5)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('binLocation')"
+                name="binLocation"
+              >
+                <TaktSelect
+                  v-model:value="formState.binLocation"
+                  api-url="TaktWarehouseBinLocations/options"
+                  :placeholder="pi.ph('binLocation')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('requiresInspection')"
+                name="requiresInspection"
+              >
+                <TaktSelect
+                  v-model:value="formState.requiresInspection"
+                  dict-type="sys_yes_no"
+                  :placeholder="pi.ph('requiresInspection')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('isBatch')"
+                name="isBatch"
+              >
+                <TaktSelect
+                  v-model:value="formState.isBatch"
+                  dict-type="sys_yes_no"
+                  :placeholder="pi.ph('isBatch')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('discontinuedStatus')"
+                name="discontinuedStatus"
+              >
+                <TaktSelect
+                  v-model:value="formState.discontinuedStatus"
+                  dict-type="logistics_discontinued_status"
+                  :placeholder="pi.ph('discontinuedStatus')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('materialStatus')"
+                name="materialStatus"
+              >
+                <TaktSelect
+                  v-model:value="formState.materialStatus"
+                  dict-type="sys_normal_disable"
+                  :placeholder="pi.ph('materialStatus')"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-4"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (5/5)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('tenantCode')"
+                name="tenantCode"
+              >
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="pi.ph('tenantCode')"
+                  show-count
+                  :maxlength="20"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('companyCode')"
+                name="companyCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.companyCode"
+                  api-url="TaktCompanies/options"
+                  :placeholder="pi.ph('companyCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="24">
               <a-form-item
                 name="extField"
@@ -71,15 +573,16 @@
           </a-row>
         </div>
       </a-tab-pane>
-    </a-tabs>
+    </TaktFormTabs>
   </a-form>
 </template>
 
 <script setup lang="ts">
 /**
- * Takt工厂物料实体维护表单 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
+ * Takt工厂物料实体 <para>业务唯一键维护表单 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
  * @module views/logistics/materials/material-plant/components
  */
+
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useMaterialPlantI18n } from '../composables/useMaterialPlantI18n'
@@ -88,7 +591,7 @@ import { useMaterialPlantI18n } from '../composables/useMaterialPlantI18n'
 const pi = useMaterialPlantI18n()
 import type { MaterialPlantCreate } from '@/types/logistics/materials/materialPlant.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -97,11 +600,11 @@ const { t } = useI18n()
 
 /** Pinia：租户上下文 */
 const tenantStore = useTenantStore()
-/** Pinia：用户上下文 */
+/** Pinia：用户上下文（当前公司 CultureCode 注入源） */
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / 公司默认语言（登录或公司切换注入，表单只读）
+ * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -112,15 +615,21 @@ function applyScopeDefaults(target: Record<string, unknown>, force = false) {
   if (force || !target.companyCode) {
     target.companyCode = tenantStore.companyCode
   }
-  if (force || !target.plantCode) {
-    target.plantCode = tenantStore.currentCompanyRelatedPlant || ''
+  if (force || !target.cultureCode) {
+    target.cultureCode = userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? ''
   }
-
+  if (force || !target.plantCode) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) {
+      target.plantCode = nextPlant
+    }
+  }
 }
 /** 表单内容区高度 class（多 Tab 大表单固定 10 行高度） */
 const formContentClass = 'takt-form-content-rows-10'
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
+
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -138,14 +647,13 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   materialType: "ROH",
   purchaseType: "F",
   currencyCode: "CNY",
   priceControl: "V",
   priceUnit: 1000,
-  discontinuedStatus: "Z0",
   materialStatus: 1
 }
 
@@ -155,12 +663,14 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
+
+
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 materialPlantId 才视为编辑） */
 watch(
@@ -188,7 +698,7 @@ watch(
 
 /** 公司/租户切换时，新增态表单同步隔离字段 */
 watch(
-  () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
+  () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
     if (!props.formData?.materialPlantId) {
       applyScopeDefaults(formState, true)
@@ -198,13 +708,6 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  plantCode: [
-    {
-      required: true,
-      message: pi.ph('plantCode'),
-      trigger: 'change'
-    }
-  ],
   materialCode: [
     {
       required: true,
@@ -399,24 +902,24 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  productionLocation: [
+  productionWarehouseCode: [
     {
       required: true,
-      message: pi.ph('productionLocation'),
+      message: pi.ph('productionWarehouseCode'),
       trigger: 'change'
     }
   ],
-  purchasingLocation: [
+  purchasingWarehouseCode: [
     {
       required: true,
-      message: pi.ph('purchasingLocation'),
+      message: pi.ph('purchasingWarehouseCode'),
       trigger: 'change'
     }
   ],
-  storageLocation: [
+  binLocation: [
     {
       required: true,
-      message: pi.ph('storageLocation'),
+      message: pi.ph('binLocation'),
       trigger: 'change'
     }
   ],
@@ -479,53 +982,135 @@ function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('specialProcurement' in payload) {
     const rawspecialProcurement = payload.specialProcurement
-    payload.specialProcurement = typeof rawspecialProcurement === 'number' ? rawspecialProcurement : Number(rawspecialProcurement)
+    if (rawspecialProcurement === undefined || rawspecialProcurement === null || rawspecialProcurement === '') {
+      delete payload.specialProcurement
+    } else {
+      const numspecialProcurement = typeof rawspecialProcurement === 'number' ? rawspecialProcurement : Number(rawspecialProcurement)
+      if (Number.isFinite(numspecialProcurement)) payload.specialProcurement = numspecialProcurement
+      else delete payload.specialProcurement
+    }
   }
   if ('isBulk' in payload) {
     const rawisBulk = payload.isBulk
-    payload.isBulk = typeof rawisBulk === 'number' ? rawisBulk : Number(rawisBulk)
+    if (rawisBulk === undefined || rawisBulk === null || rawisBulk === '') {
+      delete payload.isBulk
+    } else {
+      const numisBulk = typeof rawisBulk === 'number' ? rawisBulk : Number(rawisBulk)
+      if (Number.isFinite(numisBulk)) payload.isBulk = numisBulk
+      else delete payload.isBulk
+    }
   }
   if ('minOrderQuantity' in payload) {
     const rawminOrderQuantity = payload.minOrderQuantity
-    payload.minOrderQuantity = typeof rawminOrderQuantity === 'number' ? rawminOrderQuantity : Number(rawminOrderQuantity)
+    if (rawminOrderQuantity === undefined || rawminOrderQuantity === null || rawminOrderQuantity === '') {
+      delete payload.minOrderQuantity
+    } else {
+      const numminOrderQuantity = typeof rawminOrderQuantity === 'number' ? rawminOrderQuantity : Number(rawminOrderQuantity)
+      if (Number.isFinite(numminOrderQuantity)) payload.minOrderQuantity = numminOrderQuantity
+      else delete payload.minOrderQuantity
+    }
   }
   if ('roundingValue' in payload) {
     const rawroundingValue = payload.roundingValue
-    payload.roundingValue = typeof rawroundingValue === 'number' ? rawroundingValue : Number(rawroundingValue)
+    if (rawroundingValue === undefined || rawroundingValue === null || rawroundingValue === '') {
+      delete payload.roundingValue
+    } else {
+      const numroundingValue = typeof rawroundingValue === 'number' ? rawroundingValue : Number(rawroundingValue)
+      if (Number.isFinite(numroundingValue)) payload.roundingValue = numroundingValue
+      else delete payload.roundingValue
+    }
   }
   if ('plannedDeliveryTimeDays' in payload) {
     const rawplannedDeliveryTimeDays = payload.plannedDeliveryTimeDays
-    payload.plannedDeliveryTimeDays = typeof rawplannedDeliveryTimeDays === 'number' ? rawplannedDeliveryTimeDays : Number(rawplannedDeliveryTimeDays)
+    if (rawplannedDeliveryTimeDays === undefined || rawplannedDeliveryTimeDays === null || rawplannedDeliveryTimeDays === '') {
+      delete payload.plannedDeliveryTimeDays
+    } else {
+      const numplannedDeliveryTimeDays = typeof rawplannedDeliveryTimeDays === 'number' ? rawplannedDeliveryTimeDays : Number(rawplannedDeliveryTimeDays)
+      if (Number.isFinite(numplannedDeliveryTimeDays)) payload.plannedDeliveryTimeDays = numplannedDeliveryTimeDays
+      else delete payload.plannedDeliveryTimeDays
+    }
   }
   if ('inHouseProductionDays' in payload) {
     const rawinHouseProductionDays = payload.inHouseProductionDays
-    payload.inHouseProductionDays = typeof rawinHouseProductionDays === 'number' ? rawinHouseProductionDays : Number(rawinHouseProductionDays)
+    if (rawinHouseProductionDays === undefined || rawinHouseProductionDays === null || rawinHouseProductionDays === '') {
+      delete payload.inHouseProductionDays
+    } else {
+      const numinHouseProductionDays = typeof rawinHouseProductionDays === 'number' ? rawinHouseProductionDays : Number(rawinHouseProductionDays)
+      if (Number.isFinite(numinHouseProductionDays)) payload.inHouseProductionDays = numinHouseProductionDays
+      else delete payload.inHouseProductionDays
+    }
   }
   if ('priceUnit' in payload) {
     const rawpriceUnit = payload.priceUnit
-    payload.priceUnit = typeof rawpriceUnit === 'number' ? rawpriceUnit : Number(rawpriceUnit)
+    if (rawpriceUnit === undefined || rawpriceUnit === null || rawpriceUnit === '') {
+      delete payload.priceUnit
+    } else {
+      const numpriceUnit = typeof rawpriceUnit === 'number' ? rawpriceUnit : Number(rawpriceUnit)
+      if (Number.isFinite(numpriceUnit)) payload.priceUnit = numpriceUnit
+      else delete payload.priceUnit
+    }
   }
   if ('movingPrice' in payload) {
     const rawmovingPrice = payload.movingPrice
-    payload.movingPrice = typeof rawmovingPrice === 'number' ? rawmovingPrice : Number(rawmovingPrice)
+    if (rawmovingPrice === undefined || rawmovingPrice === null || rawmovingPrice === '') {
+      delete payload.movingPrice
+    } else {
+      const nummovingPrice = typeof rawmovingPrice === 'number' ? rawmovingPrice : Number(rawmovingPrice)
+      if (Number.isFinite(nummovingPrice)) payload.movingPrice = nummovingPrice
+      else delete payload.movingPrice
+    }
   }
   if ('currentStock' in payload) {
     const rawcurrentStock = payload.currentStock
-    payload.currentStock = typeof rawcurrentStock === 'number' ? rawcurrentStock : Number(rawcurrentStock)
+    if (rawcurrentStock === undefined || rawcurrentStock === null || rawcurrentStock === '') {
+      delete payload.currentStock
+    } else {
+      const numcurrentStock = typeof rawcurrentStock === 'number' ? rawcurrentStock : Number(rawcurrentStock)
+      if (Number.isFinite(numcurrentStock)) payload.currentStock = numcurrentStock
+      else delete payload.currentStock
+    }
   }
   if ('requiresInspection' in payload) {
     const rawrequiresInspection = payload.requiresInspection
-    payload.requiresInspection = typeof rawrequiresInspection === 'number' ? rawrequiresInspection : Number(rawrequiresInspection)
+    if (rawrequiresInspection === undefined || rawrequiresInspection === null || rawrequiresInspection === '') {
+      delete payload.requiresInspection
+    } else {
+      const numrequiresInspection = typeof rawrequiresInspection === 'number' ? rawrequiresInspection : Number(rawrequiresInspection)
+      if (Number.isFinite(numrequiresInspection)) payload.requiresInspection = numrequiresInspection
+      else delete payload.requiresInspection
+    }
   }
   if ('isBatch' in payload) {
     const rawisBatch = payload.isBatch
-    payload.isBatch = typeof rawisBatch === 'number' ? rawisBatch : Number(rawisBatch)
+    if (rawisBatch === undefined || rawisBatch === null || rawisBatch === '') {
+      delete payload.isBatch
+    } else {
+      const numisBatch = typeof rawisBatch === 'number' ? rawisBatch : Number(rawisBatch)
+      if (Number.isFinite(numisBatch)) payload.isBatch = numisBatch
+      else delete payload.isBatch
+    }
   }
   if ('materialStatus' in payload) {
     const rawmaterialStatus = payload.materialStatus
-    payload.materialStatus = typeof rawmaterialStatus === 'number' ? rawmaterialStatus : Number(rawmaterialStatus)
+    if (rawmaterialStatus === undefined || rawmaterialStatus === null || rawmaterialStatus === '') {
+      delete payload.materialStatus
+    } else {
+      const nummaterialStatus = typeof rawmaterialStatus === 'number' ? rawmaterialStatus : Number(rawmaterialStatus)
+      if (Number.isFinite(nummaterialStatus)) payload.materialStatus = nummaterialStatus
+      else delete payload.materialStatus
+    }
   }
   if ('sortOrder' in payload) delete payload.sortOrder
+  if (!payload.plantCode) {
+    // 只读工厂：未注入时勿提交空串触发 FluentValidation
+    const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
+    if (scopedPlant) payload.plantCode = scopedPlant
+  }
+
+  if (props.formData?.materialPlantId) {
+    payload.materialPlantId = props.formData.materialPlantId
+    delete payload.numberingRuleCode
+  }
   return payload
 }
 

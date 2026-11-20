@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Manufacturing.Bom
-// 文件名称：TaktBillOfMaterialExplosionDtos.cs
+// 文件名称：TaktBillOfMaterialHeaderExplosionDtos.cs
 // 创建时间：2026-06-02
 // 创建人：Takt365(Cursor AI)
 // 功能描述：BOM 递归展开 DTO（单层存储、运行时多层展开，参照 CS03 展开视图）
@@ -17,13 +17,13 @@ namespace Takt.Application.Dtos.Logistics.Manufacturing.Bom;
 /// <summary>
 /// BOM 递归展开查询参数
 /// </summary>
-public class TaktBillOfMaterialExplosionQueryDto
+public class TaktBillOfMaterialHeaderExplosionQueryDto
 {
     /// <summary>
     /// 展开根 BOM ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long BillOfMaterialId { get; set; }
+    public long BillOfMaterialHeaderId { get; set; }
 
     /// <summary>
     /// 需求数量（父件数量，默认 1）
@@ -44,13 +44,13 @@ public class TaktBillOfMaterialExplosionQueryDto
 /// <summary>
 /// BOM 递归展开结果
 /// </summary>
-public class TaktBillOfMaterialExplosionDto
+public class TaktBillOfMaterialHeaderExplosionDto
 {
     /// <summary>
     /// 根 BOM ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long BillOfMaterialId { get; set; }
+    public long BillOfMaterialHeaderId { get; set; }
 
     /// <summary>
     /// BOM 编码
@@ -75,7 +75,7 @@ public class TaktBillOfMaterialExplosionDto
     /// <summary>
     /// 展开行列表（按层级、行号排序）
     /// </summary>
-    public List<TaktBillOfMaterialExplosionLineDto> Lines { get; set; } = new();
+    public List<TaktBillOfMaterialHeaderExplosionLineDto> Lines { get; set; } = new();
 
     /// <summary>
     /// 父件物料描述
@@ -86,7 +86,7 @@ public class TaktBillOfMaterialExplosionDto
 /// <summary>
 /// BOM 展开行（运行时计算，不落库）
 /// </summary>
-public class TaktBillOfMaterialExplosionLineDto
+public class TaktBillOfMaterialHeaderExplosionLineDto
 {
     /// <summary>
     /// 层级（0=父件，1=直接子件，依次递增）
@@ -102,13 +102,13 @@ public class TaktBillOfMaterialExplosionLineDto
     /// 来源 BOM ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long SourceBillOfMaterialId { get; set; }
+    public long SourceBillOfMaterialHeaderId { get; set; }
 
     /// <summary>
     /// 来源 BOM 明细行 ID（层级 0 为空）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SourceBillOfMaterialItemId { get; set; }
+    public long? SourceBillOfMaterialLineId { get; set; }
 
     /// <summary>
     /// 行号（层级 0 为 0）

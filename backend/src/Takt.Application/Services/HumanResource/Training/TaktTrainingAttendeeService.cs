@@ -272,7 +272,7 @@ public class TaktTrainingAttendeeService : TaktServiceBase, ITaktTrainingAttende
         {
             var keywords = queryDto.KeyWords;
             exp = exp.And(x =>
-                SqlFunc.ToString(x.EmployeeId).Contains(keywords)
+                SqlFunc.ToString(x.EmployeeHeaderId).Contains(keywords)
                 || (x.EmployeeName != null && x.EmployeeName.Contains(keywords))
                 || SqlFunc.ToString(x.TrainingCourseId).Contains(keywords)
                 || (x.CourseName != null && x.CourseName.Contains(keywords))
@@ -295,9 +295,9 @@ public class TaktTrainingAttendeeService : TaktServiceBase, ITaktTrainingAttende
             );
         }
 
-        if (queryDto?.EmployeeId.HasValue == true)
+        if (queryDto?.EmployeeHeaderId.HasValue == true)
         {
-            exp = exp.And(x => x.EmployeeId == queryDto.EmployeeId);
+            exp = exp.And(x => x.EmployeeHeaderId == queryDto.EmployeeHeaderId);
         }
 
         if (!string.IsNullOrEmpty(queryDto?.EmployeeName))

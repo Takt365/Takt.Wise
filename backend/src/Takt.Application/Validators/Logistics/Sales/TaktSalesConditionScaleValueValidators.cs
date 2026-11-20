@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Sales
 // 文件名称：TaktSalesConditionScaleValueValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：SalesConditionScaleValue 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktSalesConditionScaleValue 生成，请按需审阅）
 // 
@@ -36,16 +36,16 @@ public class TaktSalesConditionScaleValueCreateValidator : AbstractValidator<Tak
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空")
+            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.SalesConditionLineId <= 0)
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空")
+            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.SalesConditionLineId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.SalesConditionItemId)
+        RuleFor(x => x.SalesConditionLineId)
             .GreaterThanOrEqualTo(0).WithMessage("销售条件行 ID不能为负数");
         RuleFor(x => x.SalesConditionCode)
-            .NotEmpty().WithMessage("定价记录号不能为空")
-            .MaximumLength(20).WithMessage("定价记录号长度不能超过20个字符");
+            .NotEmpty().WithMessage("定价条件编码不能为空")
+            .MaximumLength(20).WithMessage("定价条件编码长度不能超过20个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -76,16 +76,16 @@ public class TaktSalesConditionScaleValueUpdateValidator : AbstractValidator<Tak
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空")
+            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.SalesConditionLineId <= 0)
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空")
+            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.SalesConditionLineId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.SalesConditionItemId)
+        RuleFor(x => x.SalesConditionLineId)
             .GreaterThanOrEqualTo(0).WithMessage("销售条件行 ID不能为负数");
         RuleFor(x => x.SalesConditionCode)
-            .NotEmpty().WithMessage("定价记录号不能为空")
-            .MaximumLength(20).WithMessage("定价记录号长度不能超过20个字符");
+            .NotEmpty().WithMessage("定价条件编码不能为空")
+            .MaximumLength(20).WithMessage("定价条件编码长度不能超过20个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -115,11 +115,11 @@ public class TaktSalesConditionScaleValueImportValidator : AbstractValidator<Tak
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符").When(x => !string.IsNullOrWhiteSpace(x.CultureCode));
         RuleFor(x => x.PlantCode)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
-        RuleFor(x => x.SalesConditionItemId)
+        RuleFor(x => x.SalesConditionLineId)
             .GreaterThanOrEqualTo(0).WithMessage("销售条件行 ID不能为负数");
         RuleFor(x => x.SalesConditionCode)
-            .NotEmpty().WithMessage("定价记录号不能为空")
-            .MaximumLength(20).WithMessage("定价记录号长度不能超过20个字符");
+            .NotEmpty().WithMessage("定价条件编码不能为空")
+            .MaximumLength(20).WithMessage("定价条件编码长度不能超过20个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符").When(x => !string.IsNullOrWhiteSpace(x.ExtField));
         RuleFor(x => x.Remark)

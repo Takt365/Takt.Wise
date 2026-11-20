@@ -8,7 +8,7 @@
 // biome-ignore lint: disable
 export {}
 declare global {
-  const BOM_MATERIAL_COST_ITEM_TABLE_NAME: typeof import('./composables/useBomMaterialCostItemRecalculateSignalr').BOM_MATERIAL_COST_ITEM_TABLE_NAME
+  const BOM_MATERIAL_COST_ITEM_TABLE_NAME: typeof import('./composables/useBomMaterialCostLineRecalculateSignalr').BOM_MATERIAL_COST_ITEM_TABLE_NAME
   const EC_NOTIFICATION_TABLE_NAME: typeof import('./composables/useEcChangeSignalrRefresh').EC_NOTIFICATION_TABLE_NAME
   const EC_TE_TABLE_NAME: typeof import('./composables/useEcTePersistSignalr').EC_TE_TABLE_NAME
   const EffectScope: typeof import('vue').EffectScope
@@ -17,7 +17,7 @@ declare global {
   const QUARTZ_TABLE_NAME: typeof import('./composables/useQuartzSignalrRefresh').QUARTZ_TABLE_NAME
   const TAKT_CAPTCHA_BEHAVIOR_TRACK_HEIGHT: typeof import('./composables/useTaktCaptchaBehavior').TAKT_CAPTCHA_BEHAVIOR_TRACK_HEIGHT
   const TAKT_CAPTCHA_SLIDER_TRACK_HEIGHT: typeof import('./composables/useTaktCaptchaSlider').TAKT_CAPTCHA_SLIDER_TRACK_HEIGHT
-  const TAKT_MASTER_DETAIL_LR_SCROLL_Y_KEY: typeof import('./composables/useTaktMasterDetailLrScrollY').TAKT_MASTER_DETAIL_LR_SCROLL_Y_KEY
+  const TAKT_HEADER_LINE_LR_SCROLL_Y_KEY: typeof import('./composables/useTaktHeaderLineLrScrollY').TAKT_HEADER_LINE_LR_SCROLL_Y_KEY
   const WORKFLOW_TABLE_NAMES: typeof import('./composables/useWorkflowSignalrRefresh').WORKFLOW_TABLE_NAMES
   const acceptHMRUpdate: typeof import('pinia').acceptHMRUpdate
   const buildCurrentMonthPeriodRange: typeof import('./composables/useListPeriodQuery').buildCurrentMonthPeriodRange
@@ -30,7 +30,7 @@ declare global {
   const defineComponent: typeof import('vue').defineComponent
   const defineStore: typeof import('pinia').defineStore
   const effectScope: typeof import('vue').effectScope
-  const formatBomMaterialCostItemRecalculateDuration: typeof import('./composables/useBomMaterialCostItemRecalculateSignalr').formatBomMaterialCostItemRecalculateDuration
+  const formatBomMaterialCostLineRecalculateDuration: typeof import('./composables/useBomMaterialCostLineRecalculateSignalr').formatBomMaterialCostLineRecalculateDuration
   const formatEcTePersistDuration: typeof import('./composables/useEcTePersistSignalr').formatEcTePersistDuration
   const getActivePinia: typeof import('pinia').getActivePinia
   const getCurrentInstance: typeof import('vue').getCurrentInstance
@@ -52,7 +52,7 @@ declare global {
   const mapStores: typeof import('pinia').mapStores
   const mapWritableState: typeof import('pinia').mapWritableState
   const markRaw: typeof import('vue').markRaw
-  const measureMasterDetailLrTableScrollY: typeof import('./composables/useTaktMasterDetailLrScrollY').measureMasterDetailLrTableScrollY
+  const measureHeaderLineLrTableScrollY: typeof import('./composables/useTaktHeaderLineLrScrollY').measureHeaderLineLrTableScrollY
   const mergeLoadedChildren: typeof import('./composables/useLazyTree').mergeLoadedChildren
   const message: typeof import('ant-design-vue').message
   const nextTick: typeof import('vue').nextTick
@@ -76,7 +76,7 @@ declare global {
   const probeSessionCaptchaRequiredAsync: typeof import('./composables/useTaktLoginCaptcha').probeSessionCaptchaRequiredAsync
   const prodPeriodRangeToQuery: typeof import('./composables/useListPeriodQuery').prodPeriodRangeToQuery
   const provide: typeof import('vue').provide
-  const provideTaktMasterDetailLrScrollY: typeof import('./composables/useTaktMasterDetailLrScrollY').provideTaktMasterDetailLrScrollY
+  const provideTaktLineLrScrollY: typeof import('./composables/useTaktHeaderLineLrScrollY').provideTaktLineLrScrollY
   const reactive: typeof import('vue').reactive
   const readonly: typeof import('vue').readonly
   const ref: typeof import('vue').ref
@@ -99,7 +99,7 @@ declare global {
   const useAnalysisPeriodRangeLimit: typeof import('./composables/useAnalysisPeriodRangeLimit').useAnalysisPeriodRangeLimit
   const useAnalysisQueryDefaults: typeof import('./composables/useAnalysisQueryDefaults').useAnalysisQueryDefaults
   const useAttrs: typeof import('vue').useAttrs
-  const useBomMaterialCostItemRecalculateSignalR: typeof import('./composables/useBomMaterialCostItemRecalculateSignalr').useBomMaterialCostItemRecalculateSignalR
+  const useBomMaterialCostLineRecalculateSignalR: typeof import('./composables/useBomMaterialCostLineRecalculateSignalr').useBomMaterialCostLineRecalculateSignalR
   const useBusinessScopeRouteKey: typeof import('./composables/useBusinessScopeRouteKey').useBusinessScopeRouteKey
   const useCompanyRelatedPlant: typeof import('./composables/useCompanyRelatedPlant').useCompanyRelatedPlant
   const useCssModule: typeof import('vue').useCssModule
@@ -129,8 +129,8 @@ declare global {
   const useTaktFillHeightScrollY: typeof import('./composables/useTaktFillHeightScrollY').useTaktFillHeightScrollY
   const useTaktFlowSubmit: typeof import('./composables/useTaktFlowSubmit').useTaktFlowSubmit
   const useTaktFormNumbering: typeof import('./composables/useTaktFormNumbering').useTaktFormNumbering
+  const useTaktHeaderLineLrScrollY: typeof import('./composables/useTaktHeaderLineLrScrollY').useTaktHeaderLineLrScrollY
   const useTaktLoginCaptcha: typeof import('./composables/useTaktLoginCaptcha').useTaktLoginCaptcha
-  const useTaktMasterDetailLrScrollY: typeof import('./composables/useTaktMasterDetailLrScrollY').useTaktMasterDetailLrScrollY
   const useTaktTableContainerScrollY: typeof import('./composables/useTaktTableContainerScrollY').useTaktTableContainerScrollY
   const useTaktTableViewportScrollY: typeof import('./composables/useTaktTableViewportScrollY').useTaktTableViewportScrollY
   const useTemplateRef: typeof import('vue').useTemplateRef
@@ -164,11 +164,11 @@ declare global {
   export type { UseTaktFormNumberingOptions } from './composables/useTaktFormNumbering'
   import('./composables/useTaktFormNumbering')
   // @ts-ignore
+  export type { TaktHeaderLineLrScrollMeasureRefs, MeasureLineLrTableScrollYOptions } from './composables/useTaktHeaderLineLrScrollY'
+  import('./composables/useTaktHeaderLineLrScrollY')
+  // @ts-ignore
   export type { TaktCaptchaPanelExpose, UseTaktLoginCaptchaOptions } from './composables/useTaktLoginCaptcha'
   import('./composables/useTaktLoginCaptcha')
-  // @ts-ignore
-  export type { TaktMasterDetailLrScrollMeasureRefs, MeasureMasterDetailLrTableScrollYOptions } from './composables/useTaktMasterDetailLrScrollY'
-  import('./composables/useTaktMasterDetailLrScrollY')
 }
 
 // for vue template auto import
@@ -176,7 +176,7 @@ import { UnwrapRef } from 'vue'
 declare module 'vue' {
   interface GlobalComponents {}
   interface ComponentCustomProperties {
-    readonly BOM_MATERIAL_COST_ITEM_TABLE_NAME: UnwrapRef<typeof import('./composables/useBomMaterialCostItemRecalculateSignalr')['BOM_MATERIAL_COST_ITEM_TABLE_NAME']>
+    readonly BOM_MATERIAL_COST_ITEM_TABLE_NAME: UnwrapRef<typeof import('./composables/useBomMaterialCostLineRecalculateSignalr')['BOM_MATERIAL_COST_ITEM_TABLE_NAME']>
     readonly EC_NOTIFICATION_TABLE_NAME: UnwrapRef<typeof import('./composables/useEcChangeSignalrRefresh')['EC_NOTIFICATION_TABLE_NAME']>
     readonly EC_TE_TABLE_NAME: UnwrapRef<typeof import('./composables/useEcTePersistSignalr')['EC_TE_TABLE_NAME']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
@@ -185,7 +185,7 @@ declare module 'vue' {
     readonly QUARTZ_TABLE_NAME: UnwrapRef<typeof import('./composables/useQuartzSignalrRefresh')['QUARTZ_TABLE_NAME']>
     readonly TAKT_CAPTCHA_BEHAVIOR_TRACK_HEIGHT: UnwrapRef<typeof import('./composables/useTaktCaptchaBehavior')['TAKT_CAPTCHA_BEHAVIOR_TRACK_HEIGHT']>
     readonly TAKT_CAPTCHA_SLIDER_TRACK_HEIGHT: UnwrapRef<typeof import('./composables/useTaktCaptchaSlider')['TAKT_CAPTCHA_SLIDER_TRACK_HEIGHT']>
-    readonly TAKT_MASTER_DETAIL_LR_SCROLL_Y_KEY: UnwrapRef<typeof import('./composables/useTaktMasterDetailLrScrollY')['TAKT_MASTER_DETAIL_LR_SCROLL_Y_KEY']>
+    readonly TAKT_HEADER_LINE_LR_SCROLL_Y_KEY: UnwrapRef<typeof import('./composables/useTaktHeaderLineLrScrollY')['TAKT_HEADER_LINE_LR_SCROLL_Y_KEY']>
     readonly WORKFLOW_TABLE_NAMES: UnwrapRef<typeof import('./composables/useWorkflowSignalrRefresh')['WORKFLOW_TABLE_NAMES']>
     readonly acceptHMRUpdate: UnwrapRef<typeof import('pinia')['acceptHMRUpdate']>
     readonly buildCurrentMonthPeriodRange: UnwrapRef<typeof import('./composables/useListPeriodQuery')['buildCurrentMonthPeriodRange']>
@@ -198,7 +198,7 @@ declare module 'vue' {
     readonly defineComponent: UnwrapRef<typeof import('vue')['defineComponent']>
     readonly defineStore: UnwrapRef<typeof import('pinia')['defineStore']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
-    readonly formatBomMaterialCostItemRecalculateDuration: UnwrapRef<typeof import('./composables/useBomMaterialCostItemRecalculateSignalr')['formatBomMaterialCostItemRecalculateDuration']>
+    readonly formatBomMaterialCostLineRecalculateDuration: UnwrapRef<typeof import('./composables/useBomMaterialCostLineRecalculateSignalr')['formatBomMaterialCostLineRecalculateDuration']>
     readonly formatEcTePersistDuration: UnwrapRef<typeof import('./composables/useEcTePersistSignalr')['formatEcTePersistDuration']>
     readonly getActivePinia: UnwrapRef<typeof import('pinia')['getActivePinia']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
@@ -220,7 +220,7 @@ declare module 'vue' {
     readonly mapStores: UnwrapRef<typeof import('pinia')['mapStores']>
     readonly mapWritableState: UnwrapRef<typeof import('pinia')['mapWritableState']>
     readonly markRaw: UnwrapRef<typeof import('vue')['markRaw']>
-    readonly measureMasterDetailLrTableScrollY: UnwrapRef<typeof import('./composables/useTaktMasterDetailLrScrollY')['measureMasterDetailLrTableScrollY']>
+    readonly measureHeaderLineLrTableScrollY: UnwrapRef<typeof import('./composables/useTaktHeaderLineLrScrollY')['measureHeaderLineLrTableScrollY']>
     readonly mergeLoadedChildren: UnwrapRef<typeof import('./composables/useLazyTree')['mergeLoadedChildren']>
     readonly message: UnwrapRef<typeof import('ant-design-vue')['message']>
     readonly nextTick: UnwrapRef<typeof import('vue')['nextTick']>
@@ -244,7 +244,7 @@ declare module 'vue' {
     readonly probeSessionCaptchaRequiredAsync: UnwrapRef<typeof import('./composables/useTaktLoginCaptcha')['probeSessionCaptchaRequiredAsync']>
     readonly prodPeriodRangeToQuery: UnwrapRef<typeof import('./composables/useListPeriodQuery')['prodPeriodRangeToQuery']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
-    readonly provideTaktMasterDetailLrScrollY: UnwrapRef<typeof import('./composables/useTaktMasterDetailLrScrollY')['provideTaktMasterDetailLrScrollY']>
+    readonly provideTaktLineLrScrollY: UnwrapRef<typeof import('./composables/useTaktHeaderLineLrScrollY')['provideTaktLineLrScrollY']>
     readonly reactive: UnwrapRef<typeof import('vue')['reactive']>
     readonly readonly: UnwrapRef<typeof import('vue')['readonly']>
     readonly ref: UnwrapRef<typeof import('vue')['ref']>
@@ -267,7 +267,7 @@ declare module 'vue' {
     readonly useAnalysisPeriodRangeLimit: UnwrapRef<typeof import('./composables/useAnalysisPeriodRangeLimit')['useAnalysisPeriodRangeLimit']>
     readonly useAnalysisQueryDefaults: UnwrapRef<typeof import('./composables/useAnalysisQueryDefaults')['useAnalysisQueryDefaults']>
     readonly useAttrs: UnwrapRef<typeof import('vue')['useAttrs']>
-    readonly useBomMaterialCostItemRecalculateSignalR: UnwrapRef<typeof import('./composables/useBomMaterialCostItemRecalculateSignalr')['useBomMaterialCostItemRecalculateSignalR']>
+    readonly useBomMaterialCostLineRecalculateSignalR: UnwrapRef<typeof import('./composables/useBomMaterialCostLineRecalculateSignalr')['useBomMaterialCostLineRecalculateSignalR']>
     readonly useBusinessScopeRouteKey: UnwrapRef<typeof import('./composables/useBusinessScopeRouteKey')['useBusinessScopeRouteKey']>
     readonly useCompanyRelatedPlant: UnwrapRef<typeof import('./composables/useCompanyRelatedPlant')['useCompanyRelatedPlant']>
     readonly useCssModule: UnwrapRef<typeof import('vue')['useCssModule']>
@@ -297,8 +297,8 @@ declare module 'vue' {
     readonly useTaktFillHeightScrollY: UnwrapRef<typeof import('./composables/useTaktFillHeightScrollY')['useTaktFillHeightScrollY']>
     readonly useTaktFlowSubmit: UnwrapRef<typeof import('./composables/useTaktFlowSubmit')['useTaktFlowSubmit']>
     readonly useTaktFormNumbering: UnwrapRef<typeof import('./composables/useTaktFormNumbering')['useTaktFormNumbering']>
+    readonly useTaktHeaderLineLrScrollY: UnwrapRef<typeof import('./composables/useTaktHeaderLineLrScrollY')['useTaktHeaderLineLrScrollY']>
     readonly useTaktLoginCaptcha: UnwrapRef<typeof import('./composables/useTaktLoginCaptcha')['useTaktLoginCaptcha']>
-    readonly useTaktMasterDetailLrScrollY: UnwrapRef<typeof import('./composables/useTaktMasterDetailLrScrollY')['useTaktMasterDetailLrScrollY']>
     readonly useTaktTableContainerScrollY: UnwrapRef<typeof import('./composables/useTaktTableContainerScrollY')['useTaktTableContainerScrollY']>
     readonly useTaktTableViewportScrollY: UnwrapRef<typeof import('./composables/useTaktTableViewportScrollY')['useTaktTableViewportScrollY']>
     readonly useTemplateRef: UnwrapRef<typeof import('vue')['useTemplateRef']>

@@ -4,7 +4,7 @@
 // 文件名称：TaktPackagingMaterial.cs
 // 创建时间：2025-02-02
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt包装物料实体，定义物料海关、尺寸、重量及包装信息
+// 功能描述：包装物料实体，定义物料海关、尺寸、重量及包装信息
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -101,14 +101,14 @@ public class TaktPackagingMaterial : TaktCompanyEntityBase
     /// <summary>
     /// 毛重（包含包装物的总重量，单位：千克）
     /// </summary>
-    [SugarColumn(ColumnName = "gross_weight", ColumnDescription = "毛重", ColumnDataType = "decimal", Length = 18, DecimalDigits = 10, IsNullable = true)]
-    public decimal? GrossWeight { get; set; }
+    [SugarColumn(ColumnName = "gross_weight", ColumnDescription = "毛重", ColumnDataType = "decimal", Length = 18, DecimalDigits = 10, IsNullable = true, DefaultValue = "0")]
+    public decimal? GrossWeight { get; set; } = 0m;
 
     /// <summary>
     /// 净重（不含包装物的净重量，单位：千克）
     /// </summary>
-    [SugarColumn(ColumnName = "net_weight", ColumnDescription = "净重", ColumnDataType = "decimal", Length = 18, DecimalDigits = 10, IsNullable = true)]
-    public decimal? NetWeight { get; set; }
+    [SugarColumn(ColumnName = "net_weight", ColumnDescription = "净重", ColumnDataType = "decimal", Length = 18, DecimalDigits = 10, IsNullable = true, DefaultValue = "0")]
+    public decimal? NetWeight { get; set; } = 0m;
 
     /// <summary>
     /// 重量单位（字典 logistics_materials_unit_of_measure_code；DictValue=KG/G/T 等；默认 KG）
@@ -119,8 +119,8 @@ public class TaktPackagingMaterial : TaktCompanyEntityBase
     /// <summary>
     /// 业务量/容积（一个包装单位的体积，单位：立方米）
     /// </summary>
-    [SugarColumn(ColumnName = "business_volume", ColumnDescription = "业务量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 6, IsNullable = true)]
-    public decimal? BusinessVolume { get; set; }
+    [SugarColumn(ColumnName = "business_volume", ColumnDescription = "业务量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 6, IsNullable = true, DefaultValue = "0")]
+    public decimal? BusinessVolume { get; set; } = 0m;
 
     /// <summary>
     /// 体积单位（字典 logistics_materials_unit_of_measure_code；DictValue=M3/L/ML 等；默认 M3）
@@ -149,8 +149,8 @@ public class TaktPackagingMaterial : TaktCompanyEntityBase
     /// <summary>
     /// 每包装数量（一个包装包含的基本单位数量）
     /// </summary>
-    [SugarColumn(ColumnName = "quantity_per_packing", ColumnDescription = "每包装数量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = true)]
-    public decimal? QuantityPerPacking { get; set; }
+    [SugarColumn(ColumnName = "quantity_per_packing", ColumnDescription = "每包装数量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? QuantityPerPacking { get; set; } = 0m;
 
     /// <summary>
     /// 包装规格（含多段规格说明，可超默认短串）

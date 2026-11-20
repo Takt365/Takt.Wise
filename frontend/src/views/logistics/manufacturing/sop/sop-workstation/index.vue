@@ -323,7 +323,7 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import SopWorkstationForm from './components/SopWorkstationForm.vue'
 import { getSopWorkstationList, getSopWorkstationById, createSopWorkstation, updateSopWorkstation, deleteSopWorkstationById, deleteSopWorkstationBatch, getSopWorkstationTemplate, importSopWorkstation, exportSopWorkstation, updateSopWorkstationStatus } from '@/api/logistics/manufacturing/sop/sopWorkstation.api'
 import type { SopWorkstation, SopWorkstationQuery, SopWorkstationCreate, SopWorkstationUpdate } from '@/types/logistics/manufacturing/sop/sopWorkstation.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -415,7 +415,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表格 scroll.y（服务端分页固定视口高度；scroll.x 由 TaktSingleTable 按列宽累计） */
 const tableScroll = { y: 'calc(100vh - 300px)' } as const
@@ -441,7 +441,7 @@ function buildListQuery(overrides?: Partial<SopWorkstationQuery>): SopWorkstatio
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 

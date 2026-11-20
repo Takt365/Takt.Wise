@@ -144,7 +144,7 @@ import {
   buildDefaultPriceDeltaMonths,
   isCostingMonthInRange,
   periodRangeToCostingDateQuery,
-} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import {
   buildBomExportBaseName,
   buildBomExportFileName,
@@ -248,7 +248,7 @@ function compareNullablePriceDelta(
 const columns = computed<TableColumnsType>(() => {
   const cols: TableColumnsType = [
     {
-      title: t('entity.bommaterialcost.modelcode'),
+      title: t('entity.bommaterialcostheader.modelcode'),
       dataIndex: 'modelCode',
       key: 'modelCode',
       width: 120,
@@ -261,7 +261,7 @@ const columns = computed<TableColumnsType>(() => {
         }),
     },
     {
-      title: t('entity.bommaterialcost.productcode'),
+      title: t('entity.bommaterialcostheader.productcode'),
       dataIndex: 'productCode',
       key: 'productCode',
       width: 140,
@@ -274,7 +274,7 @@ const columns = computed<TableColumnsType>(() => {
         }),
     },
     {
-      title: t('entity.bommaterialcost.productdescription'),
+      title: t('entity.bommaterialcostheader.productdescription'),
       dataIndex: 'productDescription',
       key: 'productDescription',
       width: 200,

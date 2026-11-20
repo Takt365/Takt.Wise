@@ -69,33 +69,33 @@
     />
     <TaktModal
       v-model:open="formVisible"
-      :title="t('common.dialog.title.create', { entity: t('entity.ticket._self') })"
+      :title="t('common.dialog.title.create', { entity: t('entity.helpticketheader._self') })"
       :width="formModalWidthPx"
       :confirm-loading="formLoading"
       @ok="handleFormSubmit"
     >
       <a-form ref="formRef" :model="formState" :rules="rules" layout="horizontal" label-align="right">
-        <a-form-item :label="t('entity.ticket.title')" name="title">
+        <a-form-item :label="t('entity.helpticketheader.title')" name="title">
           <a-input v-model:value="formState.title" size="small" allow-clear />
         </a-form-item>
-        <a-form-item :label="t('entity.ticket.content')" name="content">
+        <a-form-item :label="t('entity.helpticketheader.content')" name="content">
           <a-textarea v-model:value="formState.content" :rows="3" size="small" />
         </a-form-item>
-        <a-form-item :label="t('entity.ticket.urgency')" name="urgency">
+        <a-form-item :label="t('entity.helpticketheader.urgency')" name="urgency">
           <TaktSelect
             v-model:value="formState.urgency"
             dict-type="sys_urgency_level"
             size="small"
           />
         </a-form-item>
-        <a-form-item :label="t('entity.ticket.impact')" name="impact">
+        <a-form-item :label="t('entity.helpticketheader.impact')" name="impact">
           <TaktSelect
             v-model:value="formState.impact"
             dict-type="sys_impact_level"
             size="small"
           />
         </a-form-item>
-        <a-form-item :label="t('entity.ticket.priority')" name="priority">
+        <a-form-item :label="t('entity.helpticketheader.priority')" name="priority">
           <TaktSelect
             v-model:value="computedPriority"
             dict-type="sys_priority_level"
@@ -103,14 +103,14 @@
             disabled
           />
         </a-form-item>
-        <a-form-item :label="t('entity.ticket.categorycode')" name="categoryCode">
+        <a-form-item :label="t('entity.helpticketheader.categorycode')" name="categoryCode">
           <a-input v-model:value="formState.categoryCode" size="small" allow-clear />
         </a-form-item>
-        <a-form-item :label="t('entity.ticket.assetcode')" name="assetCode">
+        <a-form-item :label="t('entity.helpticketheader.assetcode')" name="equipCode">
           <TaktSelect
-            v-model:value="formState.assetCode"
+            v-model:value="formState.equipCode"
             :options="assetOptions"
-            :placeholder="t('common.page.form.placeholder.select', { field: t('entity.ticket.assetcode') })"
+            :placeholder="t('common.page.form.placeholder.select', { field: t('entity.helpticketheader.assetcode') })"
             size="small"
             allow-clear
           />
@@ -139,24 +139,24 @@ import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import type { Rule } from 'ant-design-vue/es/form'
-import { getMyTicketList, submitTicket } from '@/api/routine/help-desk/ticket.api'
+import { getMyTicketList, submitTicket } from '@/api/routine/help-desk/ticketWorkflow.api'
 import { getAssetList } from '@/api/accounting/financial/asset.api'
-import type { Ticket, TicketSubmit } from '@/types/routine/help-desk/ticket.types'
-import { resolveTicketPriority } from '@/utils/taktTicketPriority'
+import type { HelpTicketHeader, TicketSubmit } from '@/types/routine/help-desk/ticketHeader.types'
+import { resolveTicketPriority } from '@/utils/taktHelpTicketPriority'
 import TicketWorkflowDrawer from '../ticket/components/TicketWorkflowDrawer.vue'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** 快捷查询占位 */
 const searchPlaceholder = computed(() =>
-  t('common.page.form.placeholder.search', { keyword: t('entity.ticket._self') })
+  t('common.page.form.placeholder.search', { keyword: t('entity.helpticketheader._self') })
 )
 /** 查询关键字 */
 const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 列表数据 */
-const dataSource = ref<Ticket[]>([])
+const dataSource = ref<HelpTicketHeader[]>([])
 /** 当前页 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -164,7 +164,7 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 总数 */
 const total = ref(0)
 /** 选中行 */
-const selecmedRow = ref<Ticket | null>(null)
+const selecmedRow = ref<HelpTicketHeader | null>(null)
 /** 选中 keys */
 const selecmedRowKeys = ref<(string | number)[]>([])
 /** 工具栏：打开工单流程 */
@@ -199,39 +199,39 @@ const formState = ref<TicketSubmit>({
   urgency: 3,
   impact: 3,
   categoryCode: '',
-  assetCode: '',
+  equipCode: '',
 })
 /** 由紧急度×影响范围自动计算的优先级预览 */
 const computedPriority = computed(() =>
   resolveTicketPriority(formState.value.urgency, formState.value.impact),
 )
-/** 资产号码下拉选项 */
+/** 设备编码下拉选项 */
 const assetOptions = ref<Array<{ label: string; value: string }>>([])
 /** 新建表单规则 */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  title: [{ required: true, message: t('common.page.form.placeholder.required', { field: t('entity.ticket.title') }), trigger: 'blur' }],
+  title: [{ required: true, message: t('common.page.form.placeholder.required', { field: t('entity.helpticketheader.title') }), trigger: 'blur' }],
 }))
 /** 表格列 */
 const columns = computed<TableColumnsType>(() => [
-  { title: t('entity.ticket.no'), dataIndex: 'ticketCode', key: 'ticketCode', width: 140, ellipsis: true },
-  { title: t('entity.ticket.title'), dataIndex: 'title', key: 'title', width: 200, ellipsis: true },
-  { title: t('entity.ticket.status'), dataIndex: 'ticketStatus', key: 'ticketStatus', width: 120 },
-  { title: t('entity.ticket.priority'), dataIndex: 'priority', key: 'priority', width: 100 },
-  { title: t('entity.ticket.categorycode'), dataIndex: 'categoryCode', key: 'categoryCode', width: 120, ellipsis: true },
-  { title: t('entity.ticket.assetcode'), dataIndex: 'assetCode', key: 'assetCode', width: 120, ellipsis: true },
+  { title: t('entity.helpticketheader.no'), dataIndex: 'ticketCode', key: 'ticketCode', width: 140, ellipsis: true },
+  { title: t('entity.helpticketheader.title'), dataIndex: 'title', key: 'title', width: 200, ellipsis: true },
+  { title: t('entity.helpticketheader.status'), dataIndex: 'ticketStatus', key: 'ticketStatus', width: 120 },
+  { title: t('entity.helpticketheader.priority'), dataIndex: 'priority', key: 'priority', width: 100 },
+  { title: t('entity.helpticketheader.categorycode'), dataIndex: 'categoryCode', key: 'categoryCode', width: 120, ellipsis: true },
+  { title: t('entity.helpticketheader.assetcode'), dataIndex: 'equipCode', key: 'equipCode', width: 120, ellipsis: true },
   { title: t('common.page.entity.createdat'), dataIndex: 'createdAt', key: 'createdAt', width: 160, ellipsis: true }])
 /** row-key */
-const getTicketId = (record: Ticket): string => record.ticketId ?? ''
+const getTicketId = (record: HelpTicketHeader): string => record.helpTicketHeaderId ?? ''
 /** 行选择 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: Ticket[]) => {
+  onChange: (keys: (string | number)[], rows: HelpTicketHeader[]) => {
     selecmedRowKeys.value = keys
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
 }))
 /** 行点击 */
-const onClickRow = (record: Ticket) => ({
+const onClickRow = (record: HelpTicketHeader) => ({
   onClick: () => {
     const key = getTicketId(record)
     const index = selecmedRowKeys.value.indexOf(key)
@@ -298,7 +298,7 @@ function handlePaginationSizeChange(_current: number, size: number) {
 
 /** 新建工单 */
 function handleCreate() {
-  formState.value = { title: '', content: '', urgency: 3, impact: 3, categoryCode: '', assetCode: '' }
+  formState.value = { title: '', content: '', urgency: 3, impact: 3, categoryCode: '', equipCode: '' }
   formVisible.value = true
 }
 /** 加载资产选项 */
@@ -325,7 +325,7 @@ async function handleFormSubmit() {
   formLoading.value = true
   try {
     await submitTicket(formState.value)
-    message.success(t('common.feedback.created', { target: t('entity.ticket._self') }))
+    message.success(t('common.feedback.created', { target: t('entity.helpticketheader._self') }))
     formVisible.value = false
     loadData()
   } finally {

@@ -75,7 +75,7 @@ public static class TaktEcExecTransposedHelper
     /// </summary>
     /// <param name="deptCode">部门编码</param>
     /// <param name="scheduledDate">预定日期（生管）</param>
-    /// <param name="purchaseOrderIssueDate">采购订单发行日期（采购）</param>
+    /// <param name="purchaseOrderHeaderIssueDate">采购订单发行日期（采购）</param>
     /// <param name="inspectionDate">检验日期（受检/品管）</param>
     /// <param name="outboundDate">出库日期（部管）</param>
     /// <param name="productionDate">生产日期（制二/制一）</param>
@@ -85,7 +85,7 @@ public static class TaktEcExecTransposedHelper
     public static DateTime? ResolveCompletedDate(
         string deptCode,
         DateTime? scheduledDate,
-        DateTime? purchaseOrderIssueDate,
+        DateTime? purchaseOrderHeaderIssueDate,
         DateTime? inspectionDate,
         DateTime? outboundDate,
         DateTime? productionDate,
@@ -96,7 +96,7 @@ public static class TaktEcExecTransposedHelper
         DateTime? primary = deptCode switch
         {
             _ when deptCode == TaktEcDeptCodes.Pc => scheduledDate,
-            _ when deptCode == TaktEcDeptCodes.Pur => purchaseOrderIssueDate,
+            _ when deptCode == TaktEcDeptCodes.Pur => purchaseOrderHeaderIssueDate,
             _ when deptCode == TaktEcDeptCodes.Iqc => inspectionDate,
             _ when deptCode == TaktEcDeptCodes.Mc => outboundDate,
             _ when deptCode == TaktEcDeptCodes.Mfg2 => productionDate,

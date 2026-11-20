@@ -17,16 +17,16 @@ import type {
 
 /**
  * 序列号入库主表实体
- * 对应前端 TaktSerialInboundDto
+ * 对应前端 TaktSerialInboundHeaderDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 SerialInbound
- * @description 对应后端 TaktSerialInboundDto
+ * 对应前端 SerialInboundHeader
+ * @description 对应后端 TaktSerialInboundHeaderDto
  */
-export interface SerialInbound extends CompanyDtoBase {
+export interface SerialInboundHeader extends CompanyDtoBase {
   /**
-   * SerialInboundID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
+   * SerialInboundHeaderID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  serialInboundId: string;
+  serialInboundHeaderId: string;
 
   /**
    * 工厂代码（选项 TaktPlants/options，DictValue=PlantCode）
@@ -49,12 +49,12 @@ export interface SerialInbound extends CompanyDtoBase {
   inboundType: number;
 
   /**
-   * 仓库编码（关联 TaktWarehouse.WarehouseCode，选项 TaktWarehouses/options）
+   * 仓库编码（关联 TaktWarehouseHeader.WarehouseCode，选项 TaktWarehouseHeaders/options）
    */
   warehouseCode: string;
 
   /**
-   * 库位编码（关联 TaktStorageLocation.LocationCode，选项 TaktStorageLocations/options）
+   * 库位编码（关联 TaktWarehouseBinLocation.LocationCode，选项 TaktWarehouseBinLocations/options）
    */
   locationCode: string;
 
@@ -64,20 +64,20 @@ export interface SerialInbound extends CompanyDtoBase {
   totalQuantity: number;
 
   /**
-   * 序列号入库明细列表（主子表关系） （子表：TaktSerialInboundItem）
+   * 序列号入库明细列表（主子表关系） （子表：TaktSerialInboundLine）
    */
-  items?: SerialInboundItem[];
+  items?: SerialInboundLine[];
 
 }
 
 
 /**
- * SerialInbound 分页查询 DTO
+ * SerialInboundHeader 分页查询 DTO
  * 继承 TaktPagedQuery
- * 对应前端 SerialInboundQuery
- * @description 对应后端 TaktSerialInboundQueryDto
+ * 对应前端 SerialInboundHeaderQuery
+ * @description 对应后端 TaktSerialInboundHeaderQueryDto
  */
-export interface SerialInboundQuery extends TaktPagedQuery {
+export interface SerialInboundHeaderQuery extends TaktPagedQuery {
   /**
    * 租户编码
    */
@@ -114,12 +114,12 @@ export interface SerialInboundQuery extends TaktPagedQuery {
   inboundType?: number;
 
   /**
-   * 仓库编码（关联 TaktWarehouse.WarehouseCode，选项 TaktWarehouses/options）
+   * 仓库编码（关联 TaktWarehouseHeader.WarehouseCode，选项 TaktWarehouseHeaders/options）
    */
   warehouseCode?: string;
 
   /**
-   * 库位编码（关联 TaktStorageLocation.LocationCode，选项 TaktStorageLocations/options）
+   * 库位编码（关联 TaktWarehouseBinLocation.LocationCode，选项 TaktWarehouseBinLocations/options）
    */
   locationCode?: string;
 
@@ -152,11 +152,11 @@ export interface SerialInboundQuery extends TaktPagedQuery {
 
 
 /**
- * 创建SerialInbound DTO
- * 对应前端 SerialInboundCreate
- * @description 对应后端 TaktSerialInboundCreateDto
+ * 创建SerialInboundHeader DTO
+ * 对应前端 SerialInboundHeaderCreate
+ * @description 对应后端 TaktSerialInboundHeaderCreateDto
  */
-export interface SerialInboundCreate {
+export interface SerialInboundHeaderCreate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -171,7 +171,7 @@ export interface SerialInboundCreate {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
@@ -196,12 +196,12 @@ export interface SerialInboundCreate {
   inboundType: number;
 
   /**
-   * 仓库编码（关联 TaktWarehouse.WarehouseCode，选项 TaktWarehouses/options）
+   * 仓库编码（关联 TaktWarehouseHeader.WarehouseCode，选项 TaktWarehouseHeaders/options）
    */
   warehouseCode: string;
 
   /**
-   * 库位编码（关联 TaktStorageLocation.LocationCode，选项 TaktStorageLocations/options）
+   * 库位编码（关联 TaktWarehouseBinLocation.LocationCode，选项 TaktWarehouseBinLocations/options）
    */
   locationCode: string;
 
@@ -213,7 +213,7 @@ export interface SerialInboundCreate {
   /**
    * 序列号入库明细列表（主子表关系）（子表，级联保存）
    */
-  items?: SerialInboundItemCreate[];
+  items?: SerialInboundLineCreate[];
 
   /**
    * 扩展字段JSON
@@ -229,26 +229,26 @@ export interface SerialInboundCreate {
 
 
 /**
- * 更新SerialInbound DTO
- * 继承 TaktSerialInboundCreateDto，添加 SerialInboundId 字段
- * 对应前端 SerialInboundUpdate
- * @description 对应后端 TaktSerialInboundUpdateDto
+ * 更新SerialInboundHeader DTO
+ * 继承 TaktSerialInboundHeaderCreateDto，添加 SerialInboundHeaderId 字段
+ * 对应前端 SerialInboundHeaderUpdate
+ * @description 对应后端 TaktSerialInboundHeaderUpdateDto
  */
-export interface SerialInboundUpdate extends SerialInboundCreate {
+export interface SerialInboundHeaderUpdate extends SerialInboundHeaderCreate {
   /**
-   * SerialInboundID（标识要更新的实体）
+   * SerialInboundHeaderID（标识要更新的实体）
    */
-  serialInboundId: string;
+  serialInboundHeaderId: string;
 
 }
 
 
 /**
- * SerialInbound 导入模板行 DTO
- * 对应前端 SerialInboundTemplate
- * @description 对应后端 TaktSerialInboundTemplateDto
+ * SerialInboundHeader 导入模板行 DTO
+ * 对应前端 SerialInboundHeaderTemplate
+ * @description 对应后端 TaktSerialInboundHeaderTemplateDto
  */
-export interface SerialInboundTemplate {
+export interface SerialInboundHeaderTemplate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -280,12 +280,12 @@ export interface SerialInboundTemplate {
   inboundType?: number;
 
   /**
-   * 仓库编码（关联 TaktWarehouse.WarehouseCode，选项 TaktWarehouses/options）
+   * 仓库编码（关联 TaktWarehouseHeader.WarehouseCode，选项 TaktWarehouseHeaders/options）
    */
   warehouseCode?: string;
 
   /**
-   * 库位编码（关联 TaktStorageLocation.LocationCode，选项 TaktStorageLocations/options）
+   * 库位编码（关联 TaktWarehouseBinLocation.LocationCode，选项 TaktWarehouseBinLocations/options）
    */
   locationCode?: string;
 
@@ -297,7 +297,7 @@ export interface SerialInboundTemplate {
   /**
    * 序列号入库明细列表（主子表关系）（子表，级联保存）
    */
-  items?: SerialInboundItemCreate[];
+  items?: SerialInboundLineCreate[];
 
   /**
    * 扩展字段JSON
@@ -313,11 +313,11 @@ export interface SerialInboundTemplate {
 
 
 /**
- * SerialInbound 导入 DTO（独立实现，不继承 TemplateDto）
- * 对应前端 SerialInboundImport
- * @description 对应后端 TaktSerialInboundImportDto
+ * SerialInboundHeader 导入 DTO（独立实现，不继承 TemplateDto）
+ * 对应前端 SerialInboundHeaderImport
+ * @description 对应后端 TaktSerialInboundHeaderImportDto
  */
-export interface SerialInboundImport {
+export interface SerialInboundHeaderImport {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -332,7 +332,7 @@ export interface SerialInboundImport {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -357,12 +357,12 @@ export interface SerialInboundImport {
   inboundType?: number;
 
   /**
-   * 仓库编码（关联 TaktWarehouse.WarehouseCode，选项 TaktWarehouses/options）
+   * 仓库编码（关联 TaktWarehouseHeader.WarehouseCode，选项 TaktWarehouseHeaders/options）
    */
   warehouseCode?: string;
 
   /**
-   * 库位编码（关联 TaktStorageLocation.LocationCode，选项 TaktStorageLocations/options）
+   * 库位编码（关联 TaktWarehouseBinLocation.LocationCode，选项 TaktWarehouseBinLocations/options）
    */
   locationCode?: string;
 
@@ -374,7 +374,7 @@ export interface SerialInboundImport {
   /**
    * 序列号入库明细列表（主子表关系）（子表，级联保存）
    */
-  items?: SerialInboundItemCreate[];
+  items?: SerialInboundLineCreate[];
 
   /**
    * 扩展字段JSON
@@ -390,15 +390,15 @@ export interface SerialInboundImport {
 
 
 /**
- * SerialInbound 导出 DTO（独立实现，不继承响应 Dto）
- * 对应前端 SerialInboundExport
- * @description 对应后端 TaktSerialInboundExportDto
+ * SerialInboundHeader 导出 DTO（独立实现，不继承响应 Dto）
+ * 对应前端 SerialInboundHeaderExport
+ * @description 对应后端 TaktSerialInboundHeaderExportDto
  */
-export interface SerialInboundExport {
+export interface SerialInboundHeaderExport {
   /**
-   * SerialInboundID
+   * SerialInboundHeaderID
    */
-  serialInboundId: string;
+  serialInboundHeaderId: string;
 
   /**
    * 公司代码
@@ -426,12 +426,12 @@ export interface SerialInboundExport {
   inboundType: number;
 
   /**
-   * 仓库编码（关联 TaktWarehouse.WarehouseCode，选项 TaktWarehouses/options）
+   * 仓库编码（关联 TaktWarehouseHeader.WarehouseCode，选项 TaktWarehouseHeaders/options）
    */
   warehouseCode: string;
 
   /**
-   * 库位编码（关联 TaktStorageLocation.LocationCode，选项 TaktStorageLocations/options）
+   * 库位编码（关联 TaktWarehouseBinLocation.LocationCode，选项 TaktWarehouseBinLocations/options）
    */
   locationCode: string;
 

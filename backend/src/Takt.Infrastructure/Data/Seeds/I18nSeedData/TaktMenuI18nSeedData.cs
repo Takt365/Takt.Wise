@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData
 // 文件名称：TaktMenuI18nSeedData.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Cursor AI)
 // 功能描述：菜单导航国际化翻译种子（menu.* 键，与 TaktMenuLevel1~4SeedData I18nKey 对齐）
 // 
@@ -22,7 +22,7 @@ namespace Takt.Infrastructure.Data.Seeds.I18nSeedData;
 /// <summary>
 /// 菜单导航国际化翻译种子（键前缀 menu.*，与菜单种子 I18nKey 一致）
 /// 幂等性：存在则更新，不存在则创建
-/// TranslationText 为菜单显示名 MenuName；由 generate-menu-i18n-seed.cjs 从 Level1~4 种子生成
+/// CultureLineText 为菜单显示名 MenuName；由 generate-menu-i18n-seed.cjs 从 Level1~4 种子生成
 /// 与 I18nSeedData.Identity.TaktMenuI18nSeedData（entity.menu.* 实体字段）职责不同
 /// </summary>
 public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
@@ -48,9 +48,9 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             return (0, 0);
         }
 
-        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktTranslation>>();
-        var cultureRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCulture>>();
-        var cultureIdByCode = (await cultureRepository.GetListAsync(c => c.TenantCode == tenantCode))
+        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureLine>>();
+        var cultureHeaderRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureHeader>>();
+        var cultureHeaderIdByCode = (await cultureHeaderRepository.GetListAsync(c => c.TenantCode == tenantCode))
             .ToDictionary(c => c.CultureCode, c => c.Id);
         int insertCount = 0;
         int updateCount = 0;
@@ -59,14 +59,14 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
 
         foreach (var row in GetMenuTranslations())
         {
-            if (!cultureIdByCode.TryGetValue(row.CultureCode, out var cultureId))
+            if (!cultureHeaderIdByCode.TryGetValue(row.CultureCode, out var cultureHeaderId))
             {
                 TaktLogger.Warning("未找到区域文化 {CultureCode}，跳过翻译 {I18nKey}", row.CultureCode, row.I18nKey);
                 continue;
             }
 
-            var item = new TranslationSeedItem(row.I18nKey, row.CultureCode, row.TranslationText, row.ContextNote);
-            var (_, i, u) = await CreateOrUpdateTranslationAsync(repository, tenantCode, cultureId, item);
+            var item = new CultureLineSeedItem(row.I18nKey, row.CultureCode, row.CultureLineText, row.ContextNote);
+            var (_, i, u) = await CreateOrUpdateCultureLineAsync(repository, tenantCode, cultureHeaderId, item);
             insertCount += i;
             updateCount += u;
         }
@@ -79,7 +79,7 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
     /// <summary>
     /// 菜单导航翻译列表（en-US / ja-JP / zh-CN / zh-HK）
     /// </summary>
-    private static List<(string I18nKey, string CultureCode, string TranslationText, string? ContextNote)> GetMenuTranslations()
+    private static List<(string I18nKey, string CultureCode, string CultureLineText, string? ContextNote)> GetMenuTranslations()
     {
         return new List<(string, string, string, string?)>
         {
@@ -731,6 +731,15 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             // menu.accounting.financial.expense
             ("menu.accounting.financial.expense", "zh-HK", "费用管理_hk", "菜单导航"),
 
+            // menu.accounting.financial.inventory.provision
+            ("menu.accounting.financial.inventory.provision", "en-US", "存货跌价准备_us", "菜单导航"),
+            // menu.accounting.financial.inventory.provision
+            ("menu.accounting.financial.inventory.provision", "ja-JP", "存货跌价准备_jp", "菜单导航"),
+            // menu.accounting.financial.inventory.provision
+            ("menu.accounting.financial.inventory.provision", "zh-CN", "存货跌价准备", "菜单导航"),
+            // menu.accounting.financial.inventory.provision
+            ("menu.accounting.financial.inventory.provision", "zh-HK", "存货跌价准备_hk", "菜单导航"),
+
             // menu.accounting.financial.exchange.rate
             ("menu.accounting.financial.exchange.rate", "en-US", "汇率维护_us", "菜单导航"),
             // menu.accounting.financial.exchange.rate
@@ -820,6 +829,42 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             ("menu.accounting.financial.tax.condition", "zh-CN", "税务条件", "菜单导航"),
             // menu.accounting.financial.tax.condition
             ("menu.accounting.financial.tax.condition", "zh-HK", "税务条件_hk", "菜单导航"),
+
+            // menu.accounting.financial.accounting.voucher
+            ("menu.accounting.financial.accounting.voucher", "en-US", "会计凭证_us", "菜单导航"),
+            // menu.accounting.financial.accounting.voucher
+            ("menu.accounting.financial.accounting.voucher", "ja-JP", "会计凭证_jp", "菜单导航"),
+            // menu.accounting.financial.accounting.voucher
+            ("menu.accounting.financial.accounting.voucher", "zh-CN", "会计凭证", "菜单导航"),
+            // menu.accounting.financial.accounting.voucher
+            ("menu.accounting.financial.accounting.voucher", "zh-HK", "会计凭证_hk", "菜单导航"),
+
+            // menu.accounting.financial.receivable.voucher
+            ("menu.accounting.financial.receivable.voucher", "en-US", "应收凭证_us", "菜单导航"),
+            // menu.accounting.financial.receivable.voucher
+            ("menu.accounting.financial.receivable.voucher", "ja-JP", "应收凭证_jp", "菜单导航"),
+            // menu.accounting.financial.receivable.voucher
+            ("menu.accounting.financial.receivable.voucher", "zh-CN", "应收凭证", "菜单导航"),
+            // menu.accounting.financial.receivable.voucher
+            ("menu.accounting.financial.receivable.voucher", "zh-HK", "应收凭证_hk", "菜单导航"),
+
+            // menu.accounting.financial.payable.voucher
+            ("menu.accounting.financial.payable.voucher", "en-US", "应付凭证_us", "菜单导航"),
+            // menu.accounting.financial.payable.voucher
+            ("menu.accounting.financial.payable.voucher", "ja-JP", "应付凭证_jp", "菜单导航"),
+            // menu.accounting.financial.payable.voucher
+            ("menu.accounting.financial.payable.voucher", "zh-CN", "应付凭证", "菜单导航"),
+            // menu.accounting.financial.payable.voucher
+            ("menu.accounting.financial.payable.voucher", "zh-HK", "应付凭证_hk", "菜单导航"),
+
+            // menu.accounting.financial.general.ledger.voucher
+            ("menu.accounting.financial.general.ledger.voucher", "en-US", "总账凭证_us", "菜单导航"),
+            // menu.accounting.financial.general.ledger.voucher
+            ("menu.accounting.financial.general.ledger.voucher", "ja-JP", "总账凭证_jp", "菜单导航"),
+            // menu.accounting.financial.general.ledger.voucher
+            ("menu.accounting.financial.general.ledger.voucher", "zh-CN", "总账凭证", "菜单导航"),
+            // menu.accounting.financial.general.ledger.voucher
+            ("menu.accounting.financial.general.ledger.voucher", "zh-HK", "总账凭证_hk", "菜单导航"),
 
             // menu.accounting.controlling.profit.center
             ("menu.accounting.controlling.profit.center", "en-US", "利润中心_us", "菜单导航"),
@@ -947,14 +992,14 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             // menu.logistics.materials.material.outbound.trend
             ("menu.logistics.materials.material.outbound.trend", "zh-HK", "物料出库推移_hk", "菜单导航"),
 
-            // menu.logistics.materials.material.moving.price
-            ("menu.logistics.materials.material.moving.price", "en-US", "移动价格_us", "菜单导航"),
-            // menu.logistics.materials.material.moving.price
-            ("menu.logistics.materials.material.moving.price", "ja-JP", "移动价格_jp", "菜单导航"),
-            // menu.logistics.materials.material.moving.price
-            ("menu.logistics.materials.material.moving.price", "zh-CN", "移动价格", "菜单导航"),
-            // menu.logistics.materials.material.moving.price
-            ("menu.logistics.materials.material.moving.price", "zh-HK", "移动价格_hk", "菜单导航"),
+            // menu.logistics.materials.material.valuation
+            ("menu.logistics.materials.material.valuation", "en-US", "物料评估_us", "菜单导航"),
+            // menu.logistics.materials.material.valuation
+            ("menu.logistics.materials.material.valuation", "ja-JP", "物料评估_jp", "菜单导航"),
+            // menu.logistics.materials.material.valuation
+            ("menu.logistics.materials.material.valuation", "zh-CN", "物料评估", "菜单导航"),
+            // menu.logistics.materials.material.valuation
+            ("menu.logistics.materials.material.valuation", "zh-HK", "物料评估_hk", "菜单导航"),
 
             // menu.logistics.materials.material.moving.trend
             ("menu.logistics.materials.material.moving.trend", "en-US", "移动价格推移_us", "菜单导航"),
@@ -964,15 +1009,6 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             ("menu.logistics.materials.material.moving.trend", "zh-CN", "移动价格推移", "菜单导航"),
             // menu.logistics.materials.material.moving.trend
             ("menu.logistics.materials.material.moving.trend", "zh-HK", "移动价格推移_hk", "菜单导航"),
-
-            // menu.logistics.materials.inventory.reserve
-            ("menu.logistics.materials.inventory.reserve", "en-US", "存货跌价准备_us", "菜单导航"),
-            // menu.logistics.materials.inventory.reserve
-            ("menu.logistics.materials.inventory.reserve", "ja-JP", "存货跌价准备_jp", "菜单导航"),
-            // menu.logistics.materials.inventory.reserve
-            ("menu.logistics.materials.inventory.reserve", "zh-CN", "存货跌价准备", "菜单导航"),
-            // menu.logistics.materials.inventory.reserve
-            ("menu.logistics.materials.inventory.reserve", "zh-HK", "存货跌价准备_hk", "菜单导航"),
 
             // menu.logistics.materials.material.group
             ("menu.logistics.materials.material.group", "en-US", "物料组_us", "菜单导航"),
@@ -1019,14 +1055,14 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             // menu.logistics.procurement.purchase.order
             ("menu.logistics.procurement.purchase.order", "zh-HK", "采购订单_hk", "菜单导航"),
 
-            // menu.logistics.procurement.condition
-            ("menu.logistics.procurement.condition", "en-US", "采购条件_us", "菜单导航"),
-            // menu.logistics.procurement.condition
-            ("menu.logistics.procurement.condition", "ja-JP", "采购条件_jp", "菜单导航"),
-            // menu.logistics.procurement.condition
-            ("menu.logistics.procurement.condition", "zh-CN", "采购条件", "菜单导航"),
-            // menu.logistics.procurement.condition
-            ("menu.logistics.procurement.condition", "zh-HK", "采购条件_hk", "菜单导航"),
+            // menu.logistics.procurement.purchase.condition
+            ("menu.logistics.procurement.purchase.condition", "en-US", "采购条件_us", "菜单导航"),
+            // menu.logistics.procurement.purchase.condition
+            ("menu.logistics.procurement.purchase.condition", "ja-JP", "采购条件_jp", "菜单导航"),
+            // menu.logistics.procurement.purchase.condition
+            ("menu.logistics.procurement.purchase.condition", "zh-CN", "采购条件", "菜单导航"),
+            // menu.logistics.procurement.purchase.condition
+            ("menu.logistics.procurement.purchase.condition", "zh-HK", "采购条件_hk", "菜单导航"),
 
             // menu.logistics.procurement.purchase.price.trend
             ("menu.logistics.procurement.purchase.price.trend", "en-US", "采购价格推移_us", "菜单导航"),
@@ -1038,13 +1074,13 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             ("menu.logistics.procurement.purchase.price.trend", "zh-HK", "采购价格推移_hk", "菜单导航"),
 
             // menu.logistics.procurement.purchase.price.deviation
-            ("menu.logistics.procurement.purchase.price.deviation", "en-US", "Purchase Price Deviation", "菜单导航"),
+            ("menu.logistics.procurement.purchase.price.deviation", "en-US", "采购价偏离_us", "菜单导航"),
             // menu.logistics.procurement.purchase.price.deviation
-            ("menu.logistics.procurement.purchase.price.deviation", "ja-JP", "調達価格乖離", "菜单导航"),
+            ("menu.logistics.procurement.purchase.price.deviation", "ja-JP", "采购价偏离_jp", "菜单导航"),
             // menu.logistics.procurement.purchase.price.deviation
             ("menu.logistics.procurement.purchase.price.deviation", "zh-CN", "采购价偏离", "菜单导航"),
             // menu.logistics.procurement.purchase.price.deviation
-            ("menu.logistics.procurement.purchase.price.deviation", "zh-HK", "採購價偏離", "菜单导航"),
+            ("menu.logistics.procurement.purchase.price.deviation", "zh-HK", "采购价偏离_hk", "菜单导航"),
 
             // menu.logistics.procurement.purchase.invoice
             ("menu.logistics.procurement.purchase.invoice", "en-US", "采购发票_us", "菜单导航"),
@@ -1280,14 +1316,14 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             // menu.logistics.maintenance.equipment
             ("menu.logistics.maintenance.equipment", "zh-HK", "设备信息_hk", "菜单导航"),
 
-            // menu.logistics.maintenance.workorder
-            ("menu.logistics.maintenance.workorder", "en-US", "维护工单_us", "菜单导航"),
-            // menu.logistics.maintenance.workorder
-            ("menu.logistics.maintenance.workorder", "ja-JP", "维护工单_jp", "菜单导航"),
-            // menu.logistics.maintenance.workorder
-            ("menu.logistics.maintenance.workorder", "zh-CN", "维护工单", "菜单导航"),
-            // menu.logistics.maintenance.workorder
-            ("menu.logistics.maintenance.workorder", "zh-HK", "维护工单_hk", "菜单导航"),
+            // menu.logistics.maintenance.ticket
+            ("menu.logistics.maintenance.ticket", "en-US", "维护工单_us", "菜单导航"),
+            // menu.logistics.maintenance.ticket
+            ("menu.logistics.maintenance.ticket", "ja-JP", "维护工单_jp", "菜单导航"),
+            // menu.logistics.maintenance.ticket
+            ("menu.logistics.maintenance.ticket", "zh-CN", "维护工单", "菜单导航"),
+            // menu.logistics.maintenance.ticket
+            ("menu.logistics.maintenance.ticket", "zh-HK", "维护工单_hk", "菜单导航"),
 
             // menu.logistics.maintenance.history
             ("menu.logistics.maintenance.history", "en-US", "维护履历_us", "菜单导航"),
@@ -1353,22 +1389,22 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             ("menu.logistics.sales.price.trend", "zh-HK", "销售价格推移_hk", "菜单导航"),
 
             // menu.logistics.sales.price.deviation
-            ("menu.logistics.sales.price.deviation", "en-US", "Sales Price Deviation", "菜单导航"),
+            ("menu.logistics.sales.price.deviation", "en-US", "销售价偏离_us", "菜单导航"),
             // menu.logistics.sales.price.deviation
-            ("menu.logistics.sales.price.deviation", "ja-JP", "販売価格乖離", "菜单导航"),
+            ("menu.logistics.sales.price.deviation", "ja-JP", "销售价偏离_jp", "菜单导航"),
             // menu.logistics.sales.price.deviation
             ("menu.logistics.sales.price.deviation", "zh-CN", "销售价偏离", "菜单导航"),
             // menu.logistics.sales.price.deviation
-            ("menu.logistics.sales.price.deviation", "zh-HK", "銷售價偏離", "菜单导航"),
+            ("menu.logistics.sales.price.deviation", "zh-HK", "销售价偏离_hk", "菜单导航"),
 
-            // menu.logistics.sales.invoice
-            ("menu.logistics.sales.invoice", "en-US", "销售发票_us", "菜单导航"),
-            // menu.logistics.sales.invoice
-            ("menu.logistics.sales.invoice", "ja-JP", "销售发票_jp", "菜单导航"),
-            // menu.logistics.sales.invoice
-            ("menu.logistics.sales.invoice", "zh-CN", "销售发票", "菜单导航"),
-            // menu.logistics.sales.invoice
-            ("menu.logistics.sales.invoice", "zh-HK", "销售发票_hk", "菜单导航"),
+            // menu.logistics.sales.billing
+            ("menu.logistics.sales.billing", "en-US", "销售开票_us", "菜单导航"),
+            // menu.logistics.sales.billing
+            ("menu.logistics.sales.billing", "ja-JP", "销售开票_jp", "菜单导航"),
+            // menu.logistics.sales.billing
+            ("menu.logistics.sales.billing", "zh-CN", "销售开票", "菜单导航"),
+            // menu.logistics.sales.billing
+            ("menu.logistics.sales.billing", "zh-HK", "销售开票_hk", "菜单导航"),
 
             // menu.logistics.sales.actual.trend
             ("menu.logistics.sales.actual.trend", "en-US", "销售实绩推移_us", "菜单导航"),
@@ -1631,14 +1667,23 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             // menu.human.resource.attendance.leave
             ("menu.human.resource.attendance.leave", "zh-HK", "请假管理_hk", "菜单导航"),
 
-            // menu.human.resource.attendance.overtime
-            ("menu.human.resource.attendance.overtime", "en-US", "加班管理_us", "菜单导航"),
-            // menu.human.resource.attendance.overtime
-            ("menu.human.resource.attendance.overtime", "ja-JP", "加班管理_jp", "菜单导航"),
-            // menu.human.resource.attendance.overtime
-            ("menu.human.resource.attendance.overtime", "zh-CN", "加班管理", "菜单导航"),
-            // menu.human.resource.attendance.overtime
-            ("menu.human.resource.attendance.overtime", "zh-HK", "加班管理_hk", "菜单导航"),
+            // menu.human.resource.attendance.overtimeHeader
+            ("menu.human.resource.attendance.overtimeHeader", "en-US", "加班管理_us", "菜单导航"),
+            // menu.human.resource.attendance.overtimeHeader
+            ("menu.human.resource.attendance.overtimeHeader", "ja-JP", "加班管理_jp", "菜单导航"),
+            // menu.human.resource.attendance.overtimeHeader
+            ("menu.human.resource.attendance.overtimeHeader", "zh-CN", "加班管理", "菜单导航"),
+            // menu.human.resource.attendance.overtimeHeader
+            ("menu.human.resource.attendance.overtimeHeader", "zh-HK", "加班管理_hk", "菜单导航"),
+
+            // menu.human.resource.attendance.trip
+            ("menu.human.resource.attendance.trip", "en-US", "出差管理_us", "菜单导航"),
+            // menu.human.resource.attendance.trip
+            ("menu.human.resource.attendance.trip", "ja-JP", "出差管理_jp", "菜单导航"),
+            // menu.human.resource.attendance.trip
+            ("menu.human.resource.attendance.trip", "zh-CN", "出差管理", "菜单导航"),
+            // menu.human.resource.attendance.trip
+            ("menu.human.resource.attendance.trip", "zh-HK", "出差管理_hk", "菜单导航"),
 
             // menu.human.resource.compensation.salary.item
             ("menu.human.resource.compensation.salary.item", "en-US", "薪资项目_us", "菜单导航"),
@@ -1667,14 +1712,14 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             // menu.human.resource.compensation.pay.scale
             ("menu.human.resource.compensation.pay.scale", "zh-HK", "薪级_hk", "菜单导航"),
 
-            // menu.human.resource.compensation.emp.salary
-            ("menu.human.resource.compensation.emp.salary", "en-US", "员工定薪_us", "菜单导航"),
-            // menu.human.resource.compensation.emp.salary
-            ("menu.human.resource.compensation.emp.salary", "ja-JP", "员工定薪_jp", "菜单导航"),
-            // menu.human.resource.compensation.emp.salary
-            ("menu.human.resource.compensation.emp.salary", "zh-CN", "员工定薪", "菜单导航"),
-            // menu.human.resource.compensation.emp.salary
-            ("menu.human.resource.compensation.emp.salary", "zh-HK", "员工定薪_hk", "菜单导航"),
+            // menu.human.resource.compensation.salary.determination
+            ("menu.human.resource.compensation.salary.determination", "en-US", "员工定薪_us", "菜单导航"),
+            // menu.human.resource.compensation.salary.determination
+            ("menu.human.resource.compensation.salary.determination", "ja-JP", "员工定薪_jp", "菜单导航"),
+            // menu.human.resource.compensation.salary.determination
+            ("menu.human.resource.compensation.salary.determination", "zh-CN", "员工定薪", "菜单导航"),
+            // menu.human.resource.compensation.salary.determination
+            ("menu.human.resource.compensation.salary.determination", "zh-HK", "员工定薪_hk", "菜单导航"),
 
             // menu.human.resource.compensation.bonus.plan
             ("menu.human.resource.compensation.bonus.plan", "en-US", "奖金方案_us", "菜单导航"),
@@ -1712,14 +1757,14 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             // menu.human.resource.benefits.benefit.item
             ("menu.human.resource.benefits.benefit.item", "zh-HK", "福利项目_hk", "菜单导航"),
 
-            // menu.human.resource.benefits.emp.benefit.plan
-            ("menu.human.resource.benefits.emp.benefit.plan", "en-US", "员工福利方案_us", "菜单导航"),
-            // menu.human.resource.benefits.emp.benefit.plan
-            ("menu.human.resource.benefits.emp.benefit.plan", "ja-JP", "员工福利方案_jp", "菜单导航"),
-            // menu.human.resource.benefits.emp.benefit.plan
-            ("menu.human.resource.benefits.emp.benefit.plan", "zh-CN", "员工福利方案", "菜单导航"),
-            // menu.human.resource.benefits.emp.benefit.plan
-            ("menu.human.resource.benefits.emp.benefit.plan", "zh-HK", "员工福利方案_hk", "菜单导航"),
+            // menu.human.resource.benefits.benefit.plan
+            ("menu.human.resource.benefits.benefit.plan", "en-US", "员工福利方案_us", "菜单导航"),
+            // menu.human.resource.benefits.benefit.plan
+            ("menu.human.resource.benefits.benefit.plan", "ja-JP", "员工福利方案_jp", "菜单导航"),
+            // menu.human.resource.benefits.benefit.plan
+            ("menu.human.resource.benefits.benefit.plan", "zh-CN", "员工福利方案", "菜单导航"),
+            // menu.human.resource.benefits.benefit.plan
+            ("menu.human.resource.benefits.benefit.plan", "zh-HK", "员工福利方案_hk", "菜单导航"),
 
             // menu.human.resource.benefits.social.insurance
             ("menu.human.resource.benefits.social.insurance", "en-US", "社保公积金_us", "菜单导航"),
@@ -1739,14 +1784,14 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             // menu.human.resource.performance.perf.cycle
             ("menu.human.resource.performance.perf.cycle", "zh-HK", "绩效周期_hk", "菜单导航"),
 
-            // menu.human.resource.performance.perf.scheme
-            ("menu.human.resource.performance.perf.scheme", "en-US", "绩效方案_us", "菜单导航"),
-            // menu.human.resource.performance.perf.scheme
-            ("menu.human.resource.performance.perf.scheme", "ja-JP", "绩效方案_jp", "菜单导航"),
-            // menu.human.resource.performance.perf.scheme
-            ("menu.human.resource.performance.perf.scheme", "zh-CN", "绩效方案", "菜单导航"),
-            // menu.human.resource.performance.perf.scheme
-            ("menu.human.resource.performance.perf.scheme", "zh-HK", "绩效方案_hk", "菜单导航"),
+            // menu.human.resource.performance.perf.plan
+            ("menu.human.resource.performance.perf.plan", "en-US", "绩效方案_us", "菜单导航"),
+            // menu.human.resource.performance.perf.plan
+            ("menu.human.resource.performance.perf.plan", "ja-JP", "绩效方案_jp", "菜单导航"),
+            // menu.human.resource.performance.perf.plan
+            ("menu.human.resource.performance.perf.plan", "zh-CN", "绩效方案", "菜单导航"),
+            // menu.human.resource.performance.perf.plan
+            ("menu.human.resource.performance.perf.plan", "zh-HK", "绩效方案_hk", "菜单导航"),
 
             // menu.human.resource.performance.perf.objective
             ("menu.human.resource.performance.perf.objective", "en-US", "绩效目标_us", "菜单导航"),
@@ -1802,14 +1847,14 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             // menu.human.resource.training.attendee
             ("menu.human.resource.training.attendee", "zh-HK", "参训记录_hk", "菜单导航"),
 
-            // menu.human.resource.talent.staffing.requirement
-            ("menu.human.resource.talent.staffing.requirement", "en-US", "用人需求_us", "菜单导航"),
-            // menu.human.resource.talent.staffing.requirement
-            ("menu.human.resource.talent.staffing.requirement", "ja-JP", "用人需求_jp", "菜单导航"),
-            // menu.human.resource.talent.staffing.requirement
-            ("menu.human.resource.talent.staffing.requirement", "zh-CN", "用人需求", "菜单导航"),
-            // menu.human.resource.talent.staffing.requirement
-            ("menu.human.resource.talent.staffing.requirement", "zh-HK", "用人需求_hk", "菜单导航"),
+            // menu.human.resource.talent.staffing.requisition
+            ("menu.human.resource.talent.staffing.requisition", "en-US", "用人需求_us", "菜单导航"),
+            // menu.human.resource.talent.staffing.requisition
+            ("menu.human.resource.talent.staffing.requisition", "ja-JP", "用人需求_jp", "菜单导航"),
+            // menu.human.resource.talent.staffing.requisition
+            ("menu.human.resource.talent.staffing.requisition", "zh-CN", "用人需求", "菜单导航"),
+            // menu.human.resource.talent.staffing.requisition
+            ("menu.human.resource.talent.staffing.requisition", "zh-HK", "用人需求_hk", "菜单导航"),
 
             // menu.human.resource.talent.job.posting
             ("menu.human.resource.talent.job.posting", "en-US", "职位发布_us", "菜单导航"),
@@ -1820,14 +1865,14 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             // menu.human.resource.talent.job.posting
             ("menu.human.resource.talent.job.posting", "zh-HK", "职位发布_hk", "菜单导航"),
 
-            // menu.human.resource.talent.offer
-            ("menu.human.resource.talent.offer", "en-US", "录用_us", "菜单导航"),
-            // menu.human.resource.talent.offer
-            ("menu.human.resource.talent.offer", "ja-JP", "录用_jp", "菜单导航"),
-            // menu.human.resource.talent.offer
-            ("menu.human.resource.talent.offer", "zh-CN", "录用", "菜单导航"),
-            // menu.human.resource.talent.offer
-            ("menu.human.resource.talent.offer", "zh-HK", "录用_hk", "菜单导航"),
+            // menu.human.resource.talent.hiring
+            ("menu.human.resource.talent.hiring", "en-US", "正式录用_us", "菜单导航"),
+            // menu.human.resource.talent.hiring
+            ("menu.human.resource.talent.hiring", "ja-JP", "正式录用_jp", "菜单导航"),
+            // menu.human.resource.talent.hiring
+            ("menu.human.resource.talent.hiring", "zh-CN", "正式录用", "菜单导航"),
+            // menu.human.resource.talent.hiring
+            ("menu.human.resource.talent.hiring", "zh-HK", "正式录用_hk", "菜单导航"),
 
             // menu.statistics.quickquery.configurable
             ("menu.statistics.quickquery.configurable", "en-US", "定制报表_us", "菜单导航"),
@@ -1947,31 +1992,13 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             ("menu.routine.help.desk.ticket", "zh-HK", "工单管理_hk", "菜单导航"),
 
             // menu.routine.help.desk.knowledge
-            ("menu.routine.help.desk.knowledge", "en-US", "知识库（FAQ）_us", "菜单导航"),
+            ("menu.routine.help.desk.knowledge", "en-US", "知识库_us", "菜单导航"),
             // menu.routine.help.desk.knowledge
-            ("menu.routine.help.desk.knowledge", "ja-JP", "知识库（FAQ）_jp", "菜单导航"),
+            ("menu.routine.help.desk.knowledge", "ja-JP", "知识库_jp", "菜单导航"),
             // menu.routine.help.desk.knowledge
-            ("menu.routine.help.desk.knowledge", "zh-CN", "知识库（FAQ）", "菜单导航"),
+            ("menu.routine.help.desk.knowledge", "zh-CN", "知识库", "菜单导航"),
             // menu.routine.help.desk.knowledge
-            ("menu.routine.help.desk.knowledge", "zh-HK", "知识库（FAQ）_hk", "菜单导航"),
-
-            // menu.routine.help.desk.my.asset
-            ("menu.routine.help.desk.my.asset", "en-US", "我的资产_us", "菜单导航"),
-            // menu.routine.help.desk.my.asset
-            ("menu.routine.help.desk.my.asset", "ja-JP", "我的资产_jp", "菜单导航"),
-            // menu.routine.help.desk.my.asset
-            ("menu.routine.help.desk.my.asset", "zh-CN", "我的资产", "菜单导航"),
-            // menu.routine.help.desk.my.asset
-            ("menu.routine.help.desk.my.asset", "zh-HK", "我的资产_hk", "菜单导航"),
-
-            // menu.routine.help.desk.it.asset
-            ("menu.routine.help.desk.it.asset", "en-US", "IT设备保修_us", "菜单导航"),
-            // menu.routine.help.desk.it.asset
-            ("menu.routine.help.desk.it.asset", "ja-JP", "IT设备保修_jp", "菜单导航"),
-            // menu.routine.help.desk.it.asset
-            ("menu.routine.help.desk.it.asset", "zh-CN", "IT设备保修", "菜单导航"),
-            // menu.routine.help.desk.it.asset
-            ("menu.routine.help.desk.it.asset", "zh-HK", "IT设备保修_hk", "菜单导航"),
+            ("menu.routine.help.desk.knowledge", "zh-HK", "知识库_hk", "菜单导航"),
 
             // menu.logistics.manufacturing.bom.bill.of.material
             ("menu.logistics.manufacturing.bom.bill.of.material", "en-US", "物料清单_us", "菜单导航"),
@@ -2930,59 +2957,59 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
     }
 
     /// <summary>
-    /// 填充 TaktTranslation 全部业务字段（含租户基类字段）
+    /// 填充 TaktCultureLine 全部业务字段（含租户基类字段）
     /// </summary>
-    private static void ApplyTranslationFields(
-        TaktTranslation translation,
+    private static void ApplyCultureLineFields(
+        TaktCultureLine cultureLine,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        translation.TenantCode = tenantCode;
-        translation.CultureId = cultureId;
-        translation.CultureCode = item.CultureCode;
-        translation.I18nKey = item.I18nKey;
-        translation.TranslationText = item.TranslationText;
-        translation.ResourceGroup = "Foundation";
-        translation.ResourceType = "frontend";
-        translation.ContextNote = item.ContextNote;
-        translation.ExtField = null;
-        translation.Remark = null;
-        translation.IsDeleted = 0;
-        translation.DeletedBy = null;
-        translation.DeletedAt = null;
+        cultureLine.TenantCode = tenantCode;
+        cultureLine.CultureHeaderId = cultureHeaderId;
+        cultureLine.CultureCode = item.CultureCode;
+        cultureLine.I18nKey = item.I18nKey;
+        cultureLine.CultureLineText = item.CultureLineText;
+        cultureLine.ResourceGroup = "Foundation";
+        cultureLine.ResourceType = "frontend";
+        cultureLine.ContextNote = item.ContextNote;
+        cultureLine.ExtField = null;
+        cultureLine.Remark = null;
+        cultureLine.IsDeleted = 0;
+        cultureLine.DeletedBy = null;
+        cultureLine.DeletedAt = null;
     }
 
-    private static async Task<(TaktTranslation Translation, int InsertCount, int UpdateCount)> CreateOrUpdateTranslationAsync(
-        ITaktTenantSeedRepository<TaktTranslation> repository,
+    private static async Task<(TaktCultureLine CultureLine, int InsertCount, int UpdateCount)> CreateOrUpdateCultureLineAsync(
+        ITaktTenantSeedRepository<TaktCultureLine> repository,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        var translation = await repository.FirstAsync(t =>
+        var cultureLine = await repository.FirstAsync(t =>
             t.TenantCode == tenantCode &&
             t.I18nKey == item.I18nKey &&
             t.CultureCode == item.CultureCode);
 
-        if (translation == null)
+        if (cultureLine == null)
         {
-            translation = new TaktTranslation();
-            ApplyTranslationFields(translation, tenantCode, cultureId, item);
-            translation = await repository.CreateAsync(translation);
-            return (translation, 1, 0);
+            cultureLine = new TaktCultureLine();
+            ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+            cultureLine = await repository.CreateAsync(cultureLine);
+            return (cultureLine, 1, 0);
         }
 
-        ApplyTranslationFields(translation, tenantCode, cultureId, item);
-        await repository.UpdateAsync(translation);
-        return (translation, 0, 1);
+        ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+        await repository.UpdateAsync(cultureLine);
+        return (cultureLine, 0, 1);
     }
 
     /// <summary>
-    /// 翻译种子项（CultureId 由 SeedAsync 解析）
+    /// 翻译种子项（CultureHeaderId 由 SeedAsync 解析）
     /// </summary>
-    private sealed record TranslationSeedItem(
+    private sealed record CultureLineSeedItem(
         string I18nKey,
         string CultureCode,
-        string TranslationText,
+        string CultureLineText,
         string? ContextNote);
 }

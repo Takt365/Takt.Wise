@@ -145,6 +145,7 @@ HTTP 路由、权限末段与前端 API 完整映射见 `@.cursor/rules/12-crud.
   - **权威顺序**：先定 C# 属性名（PascalCase），`[SugarColumn(ColumnName)]` 由属性名推导为 snake_case（`TaktStringHelper.ToSnakeCase` / 代码生成器 `Entity.cs.sbn`），❌ 禁止属性名与列名各写一套导致混用前缀。
   - **须加前缀的通用字段**（跨表 JOIN/投影易歧义的核心标识）→ **必须**加 `{实体短名}` 前缀：
     - `Code`、`Title`、`Name`、`Status`、`Type`、`No`
+  - **「xxx类型」字段（强制）**：`ColumnDescription` / XML 摘要语义为「…类型」时，属性名**必须**以 `Type` 结尾（如 `生成模板类型` → `GenTemplateType`，列名 `gen_template_type`）；❌ 禁止用 `Category`/`Kind`/`Class` 等代替 `Type`（`DictHeaderCode` 等字典主档编码字段除外）
   - **可不**再加实体前缀（本表语义已足够、或列名已表达领域）：
     - 内容与运营：`Content`、`Summary`、`Description`、`Tags`、`Attachments`
     - 时间：`PublishTime`、`ExpireTime`、`EffectiveTime`
@@ -197,14 +198,14 @@ HTTP 路由、权限末段与前端 API 完整映射见 `@.cursor/rules/12-crud.
 - Application/Infrastructure 可用 `Takt.Shared.Enums` 或 `TaktDictValueConstants` 比较，写入实体前转为 `int`
 - DTO 与实体对齐用 `int`；禁止在实体文件 `using Takt.Shared.Enums`
 
-**字典与分层**（§1.8.2）：有 `DictTypeCode` 的字段用 `int` + 字典；禁止平行枚举；后端比较用 `TaktDictValueConstants`。
+**字典与分层**（§1.8.2）：有 `DictHeaderCode` 的字段用 `int` + 字典；禁止平行枚举；后端比较用 `TaktDictValueConstants`。
 
 **实体字段 XML summary 字典/选项注释（强制，全局统一）**：
 
 | 形态 | 写法 |
 |------|------|
-| 仅字典类型 | `字段名（字典 {dict_type_code}）` |
-| 字典 + 取值说明 | `字段名（字典 {dict_type_code}；0=否 1=是）` 或 `…；DictValue=Z1～Z4` |
+| 仅字典类型 | `字段名（字典 {dict_header_code}）` |
+| 字典 + 取值说明 | `字段名（字典 {dict_header_code}；0=否 1=是）` 或 `…；DictValue=Z1～Z4` |
 | 选项列表 | `字段名（选项 TaktXxxs/options；DictValue=XxxCode）` |
 
 | 规则 | 说明 |
@@ -214,7 +215,7 @@ HTTP 路由、权限末段与前端 API 完整映射见 `@.cursor/rules/12-crud.
 | ❌ 禁止 | 在 summary 写外部系统字段码（完全多余） |
 
 ```text
-✅ 客户端等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+✅ 客户端等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
 ✅ 具有供应商的清算（字典 sys_yes_no；0=否 1=是）
 ✅ 注册国家（字典 sys_country_code；DictValue=ISO alpha-2）
 ❌ 具有供应商的清算（字典 sys_yes_no，0=否 1=是；外系统字段码）
@@ -232,9 +233,9 @@ HTTP 路由、权限末段与前端 API 完整映射见 `@.cursor/rules/12-crud.
 
 ```text
 ✅ ColumnDescription = "客户名称" / "物料编码" / "责任人名称" / "调休对应"
-✅ /// <summary>责任人名称（冗余：按 ResponsiblePersonId 取 TaktEmployee.EmployeeName 联动）</summary>
+✅ /// <summary>责任人名称（冗余：按 ResponsiblePersonId 取 TaktEmployeeHeader.EmployeeName 联动）</summary>
 ✅ /// <summary>调休对应（多对；上班日=>所补放假日，分号分隔；Length=200）</summary>
-❌ ColumnDescription = "责任人名称（冗余：按 ResponsiblePersonId 取 TaktEmployee.EmployeeName 联动）"
+❌ ColumnDescription = "责任人名称（冗余：按 ResponsiblePersonId 取 TaktEmployeeHeader.EmployeeName 联动）"
 ❌ ColumnDescription = "客户等级（字典 xxx；0=普通 1=VIP）"  ← 字典细节只写 summary
 ❌ ColumnDescription = "调休对应（上班日=>放假日）"  ← 映射说明只写 summary
 ```
@@ -304,7 +305,7 @@ HTTP 路由、权限末段与前端 API 完整映射见 `@.cursor/rules/12-crud.
 - 新增 i18n 种子：强制执行 `00-project` §1.6；新增菜单/按钮权限：强制执行 §1.7
 - 新建/修改工具类（Helper/Utils）：见 `@.cursor/rules/04-utils-csharp.mdc`
 - 列表/分页/导出/数值类型：见 `@.cursor/rules/06-overflow-csharp.mdc`；联调见 `08-overflow-fullstack`
-- 主子表级联扩展：见 `@.cursor/rules/10-master-detail.mdc`（**叠加**在 12-crud 之上）
+- 主子表级联扩展：见 `@.cursor/rules/10-header-line.mdc`（**叠加**在 12-crud 之上）
 - 树表 ParentId 扩展：见 `@.cursor/rules/11-tree-table.mdc`（**叠加**在 12-crud 之上）
 - 前端 `utils/` 对齐：见 `@.cursor/rules/05-utils-vue.mdc` §十
 - 工作流运行时/引擎/实体：见 `@.cursor/rules/09-workflow.mdc`；清单 `.cursor/skills/09-workflow/`

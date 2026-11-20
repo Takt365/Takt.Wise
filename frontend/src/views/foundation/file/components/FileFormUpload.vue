@@ -49,7 +49,7 @@
             <TaktSelect
               v-else
               v-model:value="formState[field.name]"
-              :dict-type="field.dictType!"
+              :dict-type="field.dictHeader!"
               :placeholder="t('common.page.form.placeholder.select', { field: t(field.labelKey) })"
               size="small"
             />
@@ -167,7 +167,7 @@ import type { Rule } from 'ant-design-vue/es/form'
 import type { FileUploadMeta } from '@/types/foundation/file.types'
 import { uploadFile } from '@/api/foundation/file.api'
 import TaktSelect from '@/components/business/TaktSelect/index.vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import {
   TaktFileChunkUploader,
   TaktFileChunkUploadStatus,
@@ -203,7 +203,7 @@ const taktFileMaxSizeMb = ref(500)
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Pinia：字典缓存（OSS 提供商下拉过滤） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 一级目录菜单 → 上传路径选项 */
 const { uploadPathOptions } = useMenuUploadPath()
 /** 菜单树（默认标签依赖一级目录展示名） */
@@ -211,7 +211,7 @@ const menuStore = useMenuStore()
 /** OSS 提供商下拉（仅后端已实现的 aliyun） */
 const ossProviderSelectOptions = computed(() =>
   filterOssProviderSelectOptions(
-    dictDataStore.getDictOptionsForSelect('sys_oss_provider', {
+    dictLineStore.getDictOptionsForSelect('sys_oss_provider', {
       labelField: 'dictLabel',
       valueField: 'dictValue',
     }),
@@ -220,13 +220,13 @@ const ossProviderSelectOptions = computed(() =>
 /** 存储相关表单项（uploadPath 完全由一级菜单推导，替代已删除的 sys_upload_path） */
 type StorageSelectField =
   | { name: 'uploadPath'; labelKey: 'entity.file.path'; menuUploadPath: true }
-  | { name: 'storageNaming'; labelKey: 'entity.file.name'; dictType: 'sys_storage_naming' }
-  | { name: 'storageType'; labelKey: 'entity.file.storagetype'; dictType: 'sys_storage_type' }
+  | { name: 'storageNaming'; labelKey: 'entity.file.name'; dictHeader: 'sys_storage_naming' }
+  | { name: 'storageType'; labelKey: 'entity.file.storagetype'; dictHeader: 'sys_storage_type' }
 
 const storageSelectFields: StorageSelectField[] = [
   { name: 'uploadPath', labelKey: 'entity.file.path', menuUploadPath: true },
-  { name: 'storageNaming', dictType: 'sys_storage_naming', labelKey: 'entity.file.name' },
-  { name: 'storageType', dictType: 'sys_storage_type', labelKey: 'entity.file.storagetype' }]
+  { name: 'storageNaming', dictHeader: 'sys_storage_naming', labelKey: 'entity.file.name' },
+  { name: 'storageType', dictHeader: 'sys_storage_type', labelKey: 'entity.file.storagetype' }]
 
 /**
  * 是否为菜单推导的上传路径字段

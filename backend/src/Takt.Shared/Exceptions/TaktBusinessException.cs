@@ -4,7 +4,7 @@
 // 文件名称：TaktBusinessException.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt业务异常，用于业务逻辑错误处理
+// 功能描述：业务异常，用于业务逻辑错误处理
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

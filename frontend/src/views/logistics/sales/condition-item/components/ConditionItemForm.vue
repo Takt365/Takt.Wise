@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/sales/condition-item/components -->
 <!-- 文件名称：ConditionItemForm.vue -->
-<!-- 功能描述：Takt销售条件行实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：销售条件行实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -45,12 +45,12 @@
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useSalesConditionItemI18n } from '../composables/useConditionItemI18n'
+import { useSalesConditionLineI18n } from '../composables/useConditionLineI18n'
 
 /** 实体字段 i18n */
-const pi = useSalesConditionItemI18n()
+const pi = useSalesConditionLineI18n()
 
-import type { SalesConditionItemCreate } from '@/types/logistics/sales/conditionItem.types'
+import type { SalesConditionLineCreate } from '@/types/logistics/sales/conditionLine.types'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -75,7 +75,7 @@ const salesConditionScaleQuantityFormColumns = computed<TaktEditableTableColumn[
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<SalesConditionItemCreate & { salesConditionItemId?: string }> | null | undefined) {
+function syncChildRowsFromFormData(val: Partial<SalesConditionLineCreate & { salesConditionLineId?: string }> | null | undefined) {
   const rows_salesConditionScaleQuantity = ((val as any)?.scaleQuantities ?? []) as Record<string, unknown>[]
   childSalesConditionScaleQuantityRows.value = rows_salesConditionScaleQuantity
 }
@@ -88,7 +88,7 @@ function createDefaultSalesConditionScaleQuantityRow(): Record<string, unknown> 
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.salesConditionItemId ?? ''
+  const masterId = props.formData?.salesConditionLineId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
@@ -97,14 +97,14 @@ function buildSubmitPayload() {
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      salesConditionItemId: masterId,
+      salesConditionLineId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SalesConditionItemCreate & { salesConditionItemId?: string }> | null
+  formData?: Partial<SalesConditionLineCreate & { salesConditionLineId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -123,11 +123,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 salesConditionItemId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 salesConditionLineId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.salesConditionItemId) {
+    if (val?.salesConditionLineId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).scaleQuantities
@@ -165,8 +165,8 @@ function getValues(): Record<string, any> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('sortOrder' in payload) delete payload.sortOrder
 
-  if (props.formData?.salesConditionItemId) {
-    payload.salesConditionItemId = props.formData.salesConditionItemId
+  if (props.formData?.salesConditionLineId) {
+    payload.salesConditionLineId = props.formData.salesConditionLineId
   }
   return payload
 }
@@ -178,7 +178,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesConditionItemId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesConditionLineId)
   childSalesConditionScaleQuantityRows.value = []
   salesConditionScaleQuantityTableRef.value?.resetRows?.()
   formRef.value?.clearValidate()

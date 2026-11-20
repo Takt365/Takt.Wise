@@ -25,7 +25,7 @@ import type {
 export interface BalanceSheet extends CompanyDtoBase {
 
   /**
-   * 会计期间编码（YYYYMM；资产负债表日所属报告期）
+   * 会计期间（YYYY-MM；Length=7；资产负债表日所属报告期）
    */
   periodCode?: string;
 
@@ -138,7 +138,7 @@ export interface BalanceSheetExport {
   plantCode: string;
 
   /**
-   * 会计期间编码（YYYYMM；资产负债表日所属报告期）
+   * 会计期间（YYYY-MM；Length=7；资产负债表日所属报告期）
    */
   periodCode: string;
 

@@ -130,17 +130,17 @@ export interface EquipmentOperationRate extends CompanyDtoBase {
   downtimeReason?: string;
 
   /**
-   * 设备操作员（选项 TaktEmployees/options，存员工姓名或工号）
+   * 设备操作员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
    */
   equipmentOperator?: string;
 
   /**
-   * 设备维护员（选项 TaktEmployees/options，存员工姓名或工号）
+   * 设备维护员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
    */
   equipmentMaintainer?: string;
 
   /**
-   * 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+   * 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
    */
   teamLeader?: string;
 
@@ -288,17 +288,17 @@ export interface EquipmentOperationRateExport {
   downtimeReason?: string;
 
   /**
-   * 设备操作员（选项 TaktEmployees/options，存员工姓名或工号）
+   * 设备操作员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
    */
   equipmentOperator?: string;
 
   /**
-   * 设备维护员（选项 TaktEmployees/options，存员工姓名或工号）
+   * 设备维护员（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
    */
   equipmentMaintainer?: string;
 
   /**
-   * 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+   * 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
    */
   teamLeader?: string;
 

@@ -57,7 +57,7 @@ import { resolveCurrentCompanyRelatedPlantCode } from '@/composables/useCompanyR
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import ModelCostTrendQueryForm from './components/ModelCostTrendQueryForm.vue'
 import { provideModelCostTrendQueryContext } from './composables/useModelCostTrendQueryContext'
-import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import ModelCostTrendPanel from './components/ModelCostTrendPanel.vue'
 import { useAnalysisPeriodRangeLimit } from '@/composables/useAnalysisPeriodRangeLimit'
 

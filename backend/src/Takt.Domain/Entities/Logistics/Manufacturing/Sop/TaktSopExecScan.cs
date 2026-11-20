@@ -22,15 +22,15 @@ namespace Takt.Domain.Entities.Logistics.Manufacturing.Sop;
 [SugarTable("takt_logistics_manufacturing_sop_exec_scan", "SOP物料扫码记录表")]
 [SugarIndex("ix_sop_exec_scan_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_sop_exec_scan_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_manufacturing_sop_exec_scan_exec", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(ExecId), OrderByType.Asc, false)]
+[SugarIndex("ix_takt_logistics_manufacturing_sop_exec_scan_exec", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(SopExecHeaderId), OrderByType.Asc, false)]
 public class TaktSopExecScan : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+    /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "exec_id", ColumnDescription = "执行追溯ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "sop_exec_header_id", ColumnDescription = "执行追溯ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long ExecId { get; set; }
+    public long SopExecHeaderId { get; set; }
 
     /// <summary>
     /// 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -40,11 +40,11 @@ public class TaktSopExecScan : TaktCompanyEntityBase
     public long? ExecStepId { get; set; }
 
     /// <summary>
-    /// 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+    /// 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "step_id", ColumnDescription = "工步ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "sop_doc_step_id", ColumnDescription = "工步ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long StepId { get; set; }
+    public long SopDocStepId { get; set; }
 
     /// <summary>
     /// 扫描条码
@@ -79,6 +79,6 @@ public class TaktSopExecScan : TaktCompanyEntityBase
     /// <summary>
     /// 执行追溯
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(ExecId))]
-    public TaktSopExec? Exec { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(SopExecHeaderId))]
+    public TaktSopExecHeader? SopExecHeader { get; set; }
 }

@@ -23,7 +23,7 @@ namespace Takt.Domain.Entities.Routine.NewsCenter;
 [SugarTable("takt_routine_news_center_comment", "新闻中心评论表")]
 [SugarIndex("ix_news_comment_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_news_comment_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_news_comment_news_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(NewsId), OrderByType.Asc, false)]
+[SugarIndex("ix_news_comment_news_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(NewsHeaderId), OrderByType.Asc, false)]
 [SugarIndex("ix_news_comment_parent_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(ParentId), OrderByType.Asc, false)]
 [SugarIndex("ix_news_comment_user_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(UserId), OrderByType.Asc, false)]
 [SugarIndex("ix_news_comment_time", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(CommentTime), OrderByType.Desc, false)]
@@ -32,11 +32,11 @@ namespace Takt.Domain.Entities.Routine.NewsCenter;
 public class TaktNewsComment : TaktApprovalEntityBase
 {
     /// <summary>
-    /// 新闻 ID（选项 TaktNews/options；DictValue=Id）
+    /// 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "news_id", ColumnDescription = "新闻ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "news_header_id", ColumnDescription = "新闻ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long NewsId { get; set; }
+    public long NewsHeaderId { get; set; }
     /// <summary>
     /// 行号（固定步长=10）
     /// </summary>
@@ -118,8 +118,8 @@ public class TaktNewsComment : TaktApprovalEntityBase
     /// <summary>
     /// 新闻（主表）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(NewsId))]
-    public TaktNews? News { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(NewsHeaderId))]
+    public TaktNewsHeader? NewsHeader { get; set; }
     /// <summary>
     /// 评论点赞记录列表（主子表关系）
     /// </summary>

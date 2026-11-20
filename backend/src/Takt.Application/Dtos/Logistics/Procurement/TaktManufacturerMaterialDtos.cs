@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Procurement
 // 文件名称：TaktManufacturerMaterialDtos.cs
-// 创建时间：2026-08-11
+// 创建时间：2026-11-10
 // 创建人：Takt365(Auto Generated)
 // 功能描述：ManufacturerMaterial 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktManufacturerMaterial 生成，请按需审阅）
 // 
@@ -22,9 +22,9 @@ namespace Takt.Application.Dtos.Logistics.Procurement;
 // ========================================
 
 /// <summary>
-/// Takt制造商物料实体（租户内共享）
+/// Takt制造商物料实体（租户内共享） 组合 4：无关联工厂、无语言（TaktTenantCoreEntityBase；仅租户）
 /// 对应前端 TaktManufacturerMaterialDto
-/// 继承 TaktTenantCoreDtoBase（组合 4）
+/// 继承 TaktTenantCoreDtoBase
 /// </summary>
 public class TaktManufacturerMaterialDto : TaktTenantCoreDtoBase
 {
@@ -76,12 +76,12 @@ public class TaktManufacturerMaterialDto : TaktTenantCoreDtoBase
     public string MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料描述（回填：随物料）
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
     /// </summary>
     public string MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 制造商物料编码（制造商内部的物料编码）
+    /// 制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）
     /// </summary>
     public string ManufacturerMaterialCode { get; set; } = string.Empty;
 
@@ -153,12 +153,12 @@ public class TaktManufacturerMaterialQueryDto : TaktPagedQuery
     public string? MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料描述（回填：随物料）
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
     /// </summary>
     public string? MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 制造商物料编码（制造商内部的物料编码）
+    /// 制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）
     /// </summary>
     public string? ManufacturerMaterialCode { get; set; } = string.Empty;
 
@@ -252,16 +252,21 @@ public class TaktManufacturerMaterialCreateDto
     public string MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料描述（回填：随物料）
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
     /// </summary>
-    [Required(ErrorMessage = "物料描述（回填：随物料）不能为空")]
+    [Required(ErrorMessage = "物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）不能为空")]
     public string MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 制造商物料编码（制造商内部的物料编码）
+    /// 制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）
     /// </summary>
-    [Required(ErrorMessage = "制造商物料编码（制造商内部的物料编码）不能为空")]
+    [Required(ErrorMessage = "制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）不能为空")]
     public string ManufacturerMaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+    /// </summary>
+    public string? NumberingRuleCode { get; set; }
 
     /// <summary>
     /// 制造商物料描述
@@ -361,12 +366,12 @@ public class TaktManufacturerMaterialTemplateDto
     public string? MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料描述（回填：随物料）
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
     /// </summary>
     public string? MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 制造商物料编码（制造商内部的物料编码）
+    /// 制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）
     /// </summary>
     public string? ManufacturerMaterialCode { get; set; } = string.Empty;
 
@@ -443,12 +448,12 @@ public class TaktManufacturerMaterialImportDto
     public string? MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料描述（回填：随物料）
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
     /// </summary>
     public string? MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 制造商物料编码（制造商内部的物料编码）
+    /// 制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）
     /// </summary>
     public string? ManufacturerMaterialCode { get; set; } = string.Empty;
 
@@ -531,12 +536,12 @@ public class TaktManufacturerMaterialExportDto
     public string MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料描述（回填：随物料）
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
     /// </summary>
     public string MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 制造商物料编码（制造商内部的物料编码）
+    /// 制造商物料编码（制造商内部的物料编码；前端表单选择编码规则后自动通过 TaktNumbering 制造商物料编码规则生成并展示，非手输；单据类型菜单：制造商物料）
     /// </summary>
     public string ManufacturerMaterialCode { get; set; } = string.Empty;
 

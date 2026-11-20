@@ -24,12 +24,12 @@ import type {
  */
 export interface MaintenanceNotification extends ApprovalDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -111,12 +111,12 @@ export interface MaintenanceNotification extends ApprovalDtoBase {
   /**
    * 关联维护工单ID（转工单后回填，序列化为string以避免Javascript精度问题）
    */
-  maintenanceWorkOrderId?: string;
+  maintenanceTicketHeaderId?: string;
 
   /**
    * 关联维护工单号（冗余）
    */
-  maintenanceWorkOrderCode?: string;
+  maintenanceTicketHeaderCode?: string;
 
   /**
    * 通知图片（JSON格式，存储图片URL列表）
@@ -224,12 +224,12 @@ export interface MaintenanceNotificationExport {
   /**
    * 关联维护工单ID（转工单后回填，序列化为string以避免Javascript精度问题）
    */
-  maintenanceWorkOrderId?: string;
+  maintenanceTicketHeaderId?: string;
 
   /**
    * 关联维护工单号（冗余）
    */
-  maintenanceWorkOrderCode?: string;
+  maintenanceTicketHeaderCode?: string;
 
   /**
    * 通知图片（JSON格式，存储图片URL列表）

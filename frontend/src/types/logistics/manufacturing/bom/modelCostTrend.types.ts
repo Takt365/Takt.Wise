@@ -13,7 +13,7 @@
 import type { TaktPagedQuery, TaktPagedResult } from '@/types/common.types';
 
 /** 机种成本推移查询 */
-export interface BomMaterialCostItemModelCostTrendQuery extends TaktPagedQuery {
+export interface BomMaterialCostLineModelCostTrendQuery extends TaktPagedQuery {
   plantCode: string;
   /** 物料类型（字典 logistics_materials_material_type） */
   materialType?: string;
@@ -27,7 +27,7 @@ export interface BomMaterialCostItemModelCostTrendQuery extends TaktPagedQuery {
  * 机种成本推移行（一个成品）
  * @description 各月成品成本、相邻月差额、组件差异（编码-用量:价格）
  */
-export interface BomMaterialCostItemModelCostTrend {
+export interface BomMaterialCostLineModelCostTrend {
   plantCode: string;
   modelCode: string;
   modelName: string;
@@ -47,8 +47,8 @@ export interface BomMaterialCostItemModelCostTrend {
 }
 
 /** 机种成本推移分析结果 */
-export interface BomMaterialCostItemModelCostTrendResult {
-  paged: TaktPagedResult<BomMaterialCostItemModelCostTrend>;
+export interface BomMaterialCostLineModelCostTrendResult {
+  paged: TaktPagedResult<BomMaterialCostLineModelCostTrend>;
   periodOrder: string[];
   comparePeriod?: string | null;
   modelCount: number;

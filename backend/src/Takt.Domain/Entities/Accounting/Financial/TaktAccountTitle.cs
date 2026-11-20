@@ -48,7 +48,7 @@ public class TaktAccountTitle : TaktCompanyEntityBase
     /// 余额方向（0=借方，1=贷方）
     /// </summary>
     [SugarColumn(ColumnName = "balance_direction", ColumnDescription = "余额方向", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int BalanceDirection { get; set; }
+    public int BalanceDirection { get; set; } = 0;
     /// <summary>
     /// 科目层级
     /// </summary>
@@ -63,7 +63,7 @@ public class TaktAccountTitle : TaktCompanyEntityBase
     /// 辅助核算（字典 sys_yes_no；1=是，0=否）
     /// </summary>
     [SugarColumn(ColumnName = "is_auxiliary", ColumnDescription = "辅助核算", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int IsAuxiliary { get; set; }
+    public int IsAuxiliary { get; set; } = 0;
     /// <summary>
     /// 辅助核算类型 / 统驭标识（字典 accounting_financial_auxiliary_type；D=客户，K=供应商，A=资产，S=总账无辅助，M=物料）
     /// </summary>
@@ -73,22 +73,22 @@ public class TaktAccountTitle : TaktCompanyEntityBase
     /// 数量核算（字典 sys_yes_no；1=是，0=否）
     /// </summary>
     [SugarColumn(ColumnName = "is_quantity", ColumnDescription = "数量核算", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int IsQuantity { get; set; }
+    public int IsQuantity { get; set; } = 0;
     /// <summary>
     /// 外币核算（字典 sys_yes_no；1=是，0=否）
     /// </summary>
     [SugarColumn(ColumnName = "is_currency", ColumnDescription = "外币核算", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int IsCurrency { get; set; }
+    public int IsCurrency { get; set; } = 0;
     /// <summary>
     /// 现金科目（字典 sys_yes_no；1=是，0=否）
     /// </summary>
     [SugarColumn(ColumnName = "is_cash", ColumnDescription = "现金科目", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int IsCash { get; set; }
+    public int IsCash { get; set; } = 0;
     /// <summary>
     /// 银行科目（字典 sys_yes_no；1=是，0=否）
     /// </summary>
     [SugarColumn(ColumnName = "is_bank", ColumnDescription = "银行科目", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int IsBank { get; set; }
+    public int IsBank { get; set; } = 0;
     /// <summary>
     /// 生效日期
     /// </summary>
@@ -103,7 +103,7 @@ public class TaktAccountTitle : TaktCompanyEntityBase
     /// 排序号（回填）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
     /// <summary>
     /// 科目状态（字典 sys_normal_disable；1=启用，0=禁用）
     /// </summary>

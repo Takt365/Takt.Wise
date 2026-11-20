@@ -293,7 +293,7 @@ public class TaktEcExecDeptAccess
                 .Select(x => new TaktEcBatchStageLine
                 {
                     EcCode = x.EcCode,
-                    StageCode = TaktEcBatchStageCodes.PurchaseOrder,
+                    StageCode = TaktEcBatchStageCodes.PurchaseOrderHeader,
                     EcGrainKey = x.EcGrainKey ?? string.Empty,
                     StageDate = x.InboundDate,
                     ProdBatch = string.Empty,

@@ -130,9 +130,9 @@
             {{ isEdit ? t('workflow.scheme.page.designer.label.edit') : t('workflow.scheme.page.designer.label.create') }}
           </div>
           <div class="scheme-designer-section__body">
-            <TaktFlowAntDesigner
+            <TaktFlowDesigner
               ref="flowDesignerRef"
-              :key="'flow-ant-designer-' + (form.flowSchemeId ?? 'new')"
+              :key="'flow-designer-' + (form.flowSchemeId ?? 'new')"
               :model-value="form.processContent || ''"
               @update:model-value="(v: string) => { form.processContent = v }"
             />
@@ -169,8 +169,8 @@
 <script setup lang="ts">
 import { message } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
-import TaktFlowAntDesigner from '@/components/business/TaktFlowAntDesigner/index.vue'
-import TaktFlowBasicSetting from '@/components/business/TaktFlowAntDesigner/BasicSetting/TaktFlowBasicSetting.vue'
+import TaktFlowDesigner from '@/components/business/TaktFlowDesigner/index.vue'
+import TaktFlowBasicSetting from '@/components/business/TaktFlowDesigner/BasicSetting/TaktFlowBasicSetting.vue'
 import TaktFormDesigner from '@/components/business/TaktFormDesigner/index.vue'
 import { getFlowFormList, getFlowFormById, createFlowForm, updateFlowForm } from '@/api/workflow/flowForm.api'
 import type { FlowSchemeFormModel } from '@/types/workflow/flowScheme.types'
@@ -197,7 +197,7 @@ const currentStep = ref(0)
 // Ant Design 表单实例
 const formRef = ref()
 // 流程设计器实例
-const flowDesignerRef = ref<InstanceType<typeof TaktFlowAntDesigner> | null>(null)
+const flowDesignerRef = ref<InstanceType<typeof TaktFlowDesigner> | null>(null)
 // 关联表单设计器实例
 const formDesignerRef = ref<InstanceType<typeof TaktFormDesigner> | null>(null)
 // 新建表单编码与名称
@@ -515,7 +515,7 @@ defineExpose({
   display: flex;
   flex-direction: column;
 }
-.scheme-designer-section__body .takt-flow-logic-designer {
+.scheme-designer-section__body .takt-flow-designer {
   flex: 1;
   min-height: 0;
 }

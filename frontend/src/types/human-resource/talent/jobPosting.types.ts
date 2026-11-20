@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/human-resource/talent
 // 文件名称：jobPosting.types.ts
-// 创建时间：2026-06-24
+// 创建时间：2026-06-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：human-resource/talent 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -17,26 +17,26 @@ import type {
 
 /**
  * 职位发布（业务发布单，非审批单；状态见 posting_status）
- * 对应前端 TaktTalentJobPostingDto
+ * 对应前端 TaktJobPostingDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 TalentJobPosting
- * @description 对应后端 TaktTalentJobPostingDto
+ * 对应前端 JobPosting
+ * @description 对应后端 TaktJobPostingDto
  */
-export interface TalentJobPosting extends CompanyDtoBase {
+export interface JobPosting extends CompanyDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
   /**
-   * 用人需求ID
+   * 招聘计划ID
    */
-  staffingRequirementId?: string;
+  staffingRequisitionId?: string;
 
   /**
    * 发布编码（租户+公司内唯一）
@@ -46,27 +46,12 @@ export interface TalentJobPosting extends CompanyDtoBase {
   /**
    * 职位标题
    */
-  talentJobPostingTitle?: string;
+  jobPostingTitle?: string;
 
   /**
    * 发布状态（0=草稿，1=招聘中，2=已暂停，3=已关闭）
    */
   postingStatus?: number;
-
-  /**
-   * 职位发布日期
-   */
-  publishDate?: string;
-
-  /**
-   * 招聘开放日期
-   */
-  openDate?: string;
-
-  /**
-   * 招聘关闭日期
-   */
-  closeDate?: string;
 
   /**
    * 发布渠道（0=官网，1=招聘网站，2=内推，3=校园，9=其他）
@@ -79,14 +64,9 @@ export interface TalentJobPosting extends CompanyDtoBase {
   reason?: string;
 
   /**
-   * 录用信息（子表，级联保存）
-   */
-  talentOffers?: TalentOfferCreate[];
-
-  /**
    * 扩展字段JSON
    */
-  extField?: string;
+  ExtField?: string;
 
   /**
    * 备注
@@ -96,15 +76,15 @@ export interface TalentJobPosting extends CompanyDtoBase {
 }
 
 /**
- * TalentJobPosting 导出 DTO（独立实现，不继承响应 Dto）
- * 对应前端 TalentJobPostingExport
- * @description 对应后端 TaktTalentJobPostingExportDto
+ * JobPosting 导出 DTO（独立实现，不继承响应 Dto）
+ * 对应前端 JobPostingExport
+ * @description 对应后端 TaktJobPostingExportDto
  */
-export interface TalentJobPostingExport {
+export interface JobPostingExport {
   /**
-   * TalentJobPostingID
+   * JobPostingID
    */
-  talentJobPostingId: string;
+  jobPostingId: string;
 
   /**
    * 公司代码
@@ -112,9 +92,9 @@ export interface TalentJobPostingExport {
   companyCode: string;
 
   /**
-   * 用人需求ID
+   * 招聘计划ID
    */
-  staffingRequirementId: string;
+  staffingRequisitionId: string;
 
   /**
    * 发布编码（租户+公司内唯一）
@@ -124,7 +104,7 @@ export interface TalentJobPostingExport {
   /**
    * 职位标题
    */
-  talentJobPostingTitle: string;
+  jobPostingTitle: string;
 
   /**
    * 发布状态（0=草稿，1=招聘中，2=已暂停，3=已关闭）
@@ -159,7 +139,7 @@ export interface TalentJobPostingExport {
   /**
    * 扩展字段JSON
    */
-  extField?: string;
+  ExtField?: string;
 
   /**
    * 备注

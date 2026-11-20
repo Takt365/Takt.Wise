@@ -19,21 +19,21 @@ namespace Takt.Domain.Entities.Logistics.Quality.Operation;
 [SugarTable("takt_logistics_quality_fqc_defect_handling", "出货检验不良处理记录表")]
 [SugarIndex("ix_fqc_defect_handling_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_fqc_defect_handling_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_quality_fqc_defect_handling_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(FqcOrderItemId), OrderByType.Asc, nameof(DefectCode), OrderByType.Asc, nameof(HandlingMethod), OrderByType.Asc, true)]
+[SugarIndex("ix_takt_logistics_quality_fqc_defect_handling_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(FqcOrderLineId), OrderByType.Asc, nameof(DefectCode), OrderByType.Asc, nameof(HandlingMethod), OrderByType.Asc, true)]
 [SugarIndex("ix_takt_logistics_quality_fqc_defect_handling_defect_type", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(DefectType), OrderByType.Asc, false)]
 public class TaktFqcDefectHandling : TaktCompanyEntityBase
 {
     /// <summary>
-    /// FQC不良处理编码（前端表单选择编码规则后自动通过 TaktNumbering FQC不良处理编码规则生成并展示，非手输；单据类型菜单：入库检验）
+    /// FQC不良处理编码（前缀 23 + 8 位序号；创建时由规则 LG-QLT-FQC-DEF 生成，非手输）
     /// </summary>
     [SugarColumn(ColumnName = "fqc_defect_handling_code", ColumnDescription = "FQC不良处理编码", ColumnDataType = "nvarchar", Length = 20, IsNullable = false)]
     public string FqcDefectHandlingCode { get; set; } = string.Empty;
     /// <summary>
-    /// FQC检验单明细 ID（选项 TaktFqcOrderItems/options；DictValue=Id）
+    /// FQC检验单明细 ID（选项 TaktFqcOrderLines/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "fqc_order_item_id", ColumnDescription = "FQC检验单明细ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "fqc_order_line_id", ColumnDescription = "FQC检验单明细ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long FqcOrderItemId { get; set; }
+    public long FqcOrderLineId { get; set; }
     /// <summary>
     /// FQC检验单编码（冗余：按对应 Id 取主数据名称联动）
     /// </summary>
@@ -171,6 +171,6 @@ public class TaktFqcDefectHandling : TaktCompanyEntityBase
     /// <summary>
     /// FQC检验单明细（主表）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(FqcOrderItemId))]
-    public TaktFqcOrderItem? OrderItem { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(FqcOrderLineId))]
+    public TaktFqcOrderLine? OrderItem { get; set; }
 }

@@ -1,0 +1,102 @@
+---
+description: Takt 主子表 Header/Line（实体含 OneToMany/ManyToOne 主从导航时强制）；与 00-project、01-backend、02-frontend、06~08-overflow 一并生效
+globs: backend/**/*Header*.cs,backend/**/*Line*.cs,backend/**/*Item*.cs,backend/**/*Detail*.cs,backend/**/TaktDictHeader*.cs,backend/**/TaktDictLine*.cs,frontend/src/components/business/TaktLineTable*/**/*,frontend/src/views/**/*
+alwaysApply: true
+---
+
+# 主子表（Header + 业务子表）规范
+
+**标准公式（强制）**：
+
+```text
+一对多 = 主表统一 Header + 子表用各业务名称后缀
+```
+
+| 侧 | 命名 | 说明 |
+|----|------|------|
+| **主表** | `Takt{Biz}Header` | 凡 OneToMany / 子→主 ManyToOne；**多处**子表仍只加一次 `Header` |
+| **行型子表** | `Takt{Biz}Line` | 单据明细行（原 `*Item`/`*Detail`）→ 业务后缀 **`Line`** |
+| **其它子表** | `Takt{Biz}{业务后缀}` | Comment / Reply / Attendee / Material / Companion…；FK → `*Header.Id` |
+
+**强制基线**：主表与子表实体均须遵守 `@.cursor/rules/12-crud.mdc`。本章规定命名、级联 Fill/Save 与 UI 扩展。
+
+**代码生成**：实体含 `[Navigate] OneToMany` / 单据式主从时，`generate-all` 生成级联与 Vue 壳（`15-codegen`）；复杂 UI 仍参照 `dict/index.vue` / LR panel。
+
+通用命名见 `00-project`；后端 `01-backend`；前端 `02-frontend`；分页溢出 `06`/`07`/`08`。
+
+**代码生成模板**：`TaktGenHeader.GenTemplateType = sub`。
+
+---
+
+## 〇、实体命名（强制）
+
+**判定**：存在主从导航 `NavigateType.OneToMany`（主）与/或 `NavigateType.ManyToOne`（子→主）时，按本节命名。
+
+```text
+✅ TaktSalesBillingHeader ↔ TaktSalesBillingLine
+✅ TaktSalesOrderHeader ↔ TaktSalesOrderLine
+✅ TaktNewsHeader ↔ Comment / Like / Read / Favorite / Share（业务后缀）
+✅ TaktEcTeHeader ↔ Line + Attachment（多子表，主表仍一个 Header）
+❌ TaktSalesInvoice + TaktSalesInvoiceItem（主表缺 Header）
+❌ **仅** Workflow、RBAC 不套本章
+```
+
+表名：`takt_{模块}_{实体蛇形}`（如 `takt_logistics_sales_billing_header` / `_line`）。
+
+### 0.1 外键与 API
+
+| 子表 | 外键 | 控制器 |
+|------|------|--------|
+| Line | `{Biz}HeaderId` | `Takt{Biz}Headers` / `Takt{Biz}Lines` |
+| 附属 | `{Biz}HeaderId` | Headers / 附属复数 |
+
+主键/外键 API 与前端 types 一律 **`string`**。
+
+### 0.2 存量
+
+目标态只保留 Header/Line；禁止双名兼容（`00-project` §1.9）。**类名与 `[controller]`** 须跟 Header/Line。
+
+### 0.3 菜单 / 权限 / 前端目录（强制去 Header）
+
+`*Header` 仅保留在 Domain/DTO/Service/Controller/api/types 类名与文件名；**菜单与页面壳去掉 Header 后缀**（流水线：`stripDocumentHeaderSuffixFromPascal` / `stripDocumentHeaderSuffixFromKebab`）：
+
+| 落点 | 规则 | 例（`TaktPurchaseOrderHeader` / `TaktPurchaseConditionHeader`） |
+|------|------|------|
+| MenuCode | 业务名大写下划线，**无 HEADER** | `LOGISTICS_PROCUREMENT_PURCHASE_ORDER` / `…_PURCHASE_CONDITION` |
+| Permission | 业务名冒号分段，**无 header** | `logistics:procurement:purchase:order:list` / `…:purchase:condition:list` |
+| RoutePath / ComponentPath / `views/` | kebab **无 -header** | `/logistics/procurement/purchase-order` / `…/purchase-condition` |
+| I18nKey `menu.*` | 与路由段对齐 | `menu.logistics.procurement.purchase.order` |
+
+❌ `LOGISTICS_PROCUREMENT_CONDITION`（丢了 Purchase）；❌ `…:purchase:order:header`；❌ `views/.../purchase-order-header`。
+
+---
+
+## 一、适用 / 排除
+
+| 适用 | 排除 |
+|------|------|
+| 凡存在 OneToMany / 子→主 ManyToOne 的业务主从（单据行、多附属） | **仅** Workflow、RBAC；树形 `ParentId` 走 `11-tree-table`（非 Header/Line 命名） |
+
+---
+
+## 二、后端要点
+
+- 实体/DTO/服务/控制器：`*Header` / `*Line`
+- Fill：`Fill{Biz}HeaderDetailsAsync`；Save：`Save{Biz}HeaderChildrenAsync`
+- 主表 list **禁止**默认加载全量子表；子表 list 按 HeaderId 分页
+
+---
+
+## 三、前端要点
+
+- 列表：`TaktHeaderLineTableLr` / `Tb`；`getXxxHeaderList` + `getXxxLineList({ xxxHeaderId })`
+- API：`Takt{Biz}Headers` / `Takt{Biz}Lines`
+
+---
+
+## 四、Agent 约束
+
+- **一对多**：主表统一 `Header`；子表用业务后缀（行型=`Line`，其余=Comment/Reply/…）
+- 多处 OneToMany → 主表仍只加一次 Header；FK 一律 `{Biz}HeaderId`
+- **仅** Workflow / RBAC 不套本章；树形走 `11-tree-table`
+- 实现清单：`.cursor/skills/10-header-line/SKILL.md`

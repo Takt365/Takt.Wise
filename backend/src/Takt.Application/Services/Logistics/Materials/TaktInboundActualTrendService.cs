@@ -34,7 +34,7 @@ public class TaktInboundActualTrendService : TaktServiceBase, ITaktInboundActual
     /// </summary>
     private const int MaterialNameLookupBatchSize = 500;
 
-    private readonly ITaktCompanyRepository<TaktMaterialDocumentItem> _itemRepository;
+    private readonly ITaktCompanyRepository<TaktMaterialDocumentLine> _itemRepository;
     private readonly ITaktCompanyRepository<TaktSupplier> _supplierRepository;
     private readonly ITaktTenantRepository<TaktCompany> _companyRepository;
     private readonly ITaktInboundActualTrendAnalysisBuilder _analysisBuilder;
@@ -49,7 +49,7 @@ public class TaktInboundActualTrendService : TaktServiceBase, ITaktInboundActual
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktInboundActualTrendService(
-        ITaktCompanyRepository<TaktMaterialDocumentItem> itemRepository,
+        ITaktCompanyRepository<TaktMaterialDocumentLine> itemRepository,
         ITaktCompanyRepository<TaktSupplier> supplierRepository,
         ITaktTenantRepository<TaktCompany> companyRepository,
         ITaktInboundActualTrendAnalysisBuilder analysisBuilder,

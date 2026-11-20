@@ -20,14 +20,14 @@ namespace Takt.Domain.Entities.HumanResource.Personnel;
 /// </summary>
 [SugarTable("takt_human_resource_personnel_employee_onboarding", "入职待办表")]
 [SugarIndex("ix_employee_onboarding_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
-[SugarIndex("ix_employee_onboarding_offer", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(OfferId), OrderByType.Asc, false)]
+[SugarIndex("ix_employee_onboarding_hiring", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(HiringId), OrderByType.Asc, false)]
 public class TaktEmployeeOnboarding : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+    /// 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "offer_id", ColumnDescription = "录用信息ID", ColumnDataType = "bigint", IsNullable = false)]
-    public long OfferId { get; set; }
+    [SugarColumn(ColumnName = "hiring_id", ColumnDescription = "正式录用ID", ColumnDataType = "bigint", IsNullable = false)]
+    public long HiringId { get; set; }
     /// <summary>
     /// 待办单号（租户+公司内业务编码）
     /// </summary>
@@ -49,17 +49,17 @@ public class TaktEmployeeOnboarding : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "mobile", ColumnDescription = "候选人手机", ColumnDataType = "varchar", Length = 11, IsNullable = true)]
     public string? Mobile { get; set; }
     /// <summary>
-    /// 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+    /// 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "employee_id", ColumnDescription = "关联员工ID", ColumnDataType = "bigint", IsNullable = true)]
-    public long? EmployeeId { get; set; }
+    [SugarColumn(ColumnName = "employee_header_id", ColumnDescription = "关联员工ID", ColumnDataType = "bigint", IsNullable = true)]
+    public long? EmployeeHeaderId { get; set; }
     /// <summary>
-    /// 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+    /// 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
     /// </summary>
     [SugarColumn(ColumnName = "employee_code", ColumnDescription = "员工编码", ColumnDataType = "varchar", Length = 6, IsNullable = true)]
     public string? EmployeeCode { get; set; }
     /// <summary>
-    /// 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+    /// 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
     /// </summary>
     [SugarColumn(ColumnName = "employee_name", ColumnDescription = "员工姓名", ColumnDataType = "nvarchar", Length = 80, IsNullable = true)]
     public string? EmployeeName { get; set; }
@@ -77,7 +77,7 @@ public class TaktEmployeeOnboarding : TaktCompanyEntityBase
     /// 待办状态（字典 humanresource_personnel_onboarding_status；0=待办理 1=办理中 2=已完成 3=已取消）
     /// </summary>
     [SugarColumn(ColumnName = "todo_status", ColumnDescription = "待办状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int TodoStatus { get; set; }
+    public int TodoStatus { get; set; } = 0;
 
     // ========================================
     // 导航属性区域
@@ -86,14 +86,14 @@ public class TaktEmployeeOnboarding : TaktCompanyEntityBase
     /// <summary>
     /// 员工主档（多对一；建档回填后可有值）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(EmployeeId))]
-    public TaktEmployee? Employee { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(EmployeeHeaderId))]
+    public TaktEmployeeHeader? EmployeeHeader { get; set; }
 
     /// <summary>
-    /// 录用信息
+    /// 正式录用
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(OfferId))]
-    public TaktTalentOffer? Offer { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(HiringId))]
+    public TaktTalentHiring? Hiring { get; set; }
 
     /// <summary>
     /// 入职上岗单

@@ -30,7 +30,7 @@ export interface StandardOperationTime extends ApprovalDtoBase {
   materialCode?: string;
 
   /**
-   * 工作中心（选项 TaktWorkCenters/options，按工厂 ExtValue 过滤）
+   * 工作中心（选项 TaktWorkCenterHeaders/options，按工厂 ExtValue 过滤）
    */
   workCenter?: string;
 
@@ -113,7 +113,7 @@ export interface StandardOperationTimeExport {
   materialCode: string;
 
   /**
-   * 工作中心（选项 TaktWorkCenters/options，按工厂 ExtValue 过滤）
+   * 工作中心（选项 TaktWorkCenterHeaders/options，按工厂 ExtValue 过滤）
    */
   workCenter: string;
 

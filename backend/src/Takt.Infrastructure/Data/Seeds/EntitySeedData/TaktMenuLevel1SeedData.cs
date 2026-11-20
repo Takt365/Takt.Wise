@@ -4,7 +4,7 @@
 // 文件名称：TaktMenuLevel1SeedData.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt 一级（顶级）菜单种子数据。
+// 功能描述： 一级（顶级）菜单种子数据。
 //           初始化 ParentId = 0 的根节点：含主页、各业务域目录（MenuType=0）及少量直接挂接页面的根菜单（MenuType=1）。
 //           顺序与 SortOrder 需与 TaktMenuLevel2SeedData 中父级引用保持一致。
 // 

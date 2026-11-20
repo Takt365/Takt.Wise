@@ -36,12 +36,12 @@ export default {
       mds: '主需求计划 MDS',
       success: 'MPS 已生成',
     },
-    apsSchedule: {
+    apsScheduleHeader: {
       pickOrders: '选择 APS 订单',
       scheduleSuccess: 'APS 排程完成',
       releaseSuccess: '生产工单已发布',
     },
-    purchasePlan: {
+    purchasePlanHeader: {
       convertSuccess: '已转采购申请',
     },
     plannedOrder: {

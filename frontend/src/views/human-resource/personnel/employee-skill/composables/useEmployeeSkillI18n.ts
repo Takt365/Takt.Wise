@@ -20,7 +20,7 @@ export const EMPLOYEESKILL_SELF_I18N_KEY = buildEntitySelfI18nKey(EMPLOYEESKILL_
 
 /** 列表业务列（不含主键） */
 export const EMPLOYEESKILL_LIST_FIELDS = [
-  'employeeId',
+  'employeeHeaderId',
   'employeeCode',
   'employeeName',
   'skillName',
@@ -33,7 +33,7 @@ export const EMPLOYEESKILL_LIST_FIELDS = [
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const EMPLOYEESKILL_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'employeeId',
+  'employeeHeaderId',
   'employeeCode',
   'employeeName',
   'skillName',

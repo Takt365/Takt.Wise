@@ -209,25 +209,25 @@
               <TaktSelect
                 v-model="record.displayType"
                 dict-type="code_generator_display_type"
-                :placeholder="t('common.page.form.placeholder.select', { field: t('entity.gentablecolumn.htmltype') })"
+                :placeholder="t('common.page.form.placeholder.select', { field: t('entity.genline.htmltype') })"
                 allow-clear
                 size="small"
                 style="width: 100%"
-                @change="(v: unknown) => { const t = Array.isArray(v) ? v[0] : v; if (!['select','checkbox','radio'].includes(String(t))) record.dictTypeCode = '' }"
+                @change="(v: unknown) => { const t = Array.isArray(v) ? v[0] : v; if (!['select','checkbox','radio'].includes(String(t))) record.dictHeaderCode = '' }"
               />
             </template>
             <!-- 字典：选择绑定的字典类型编码 -->
-            <template v-else-if="column.key === 'dictTypeCode'">
+            <template v-else-if="column.key === 'dictHeaderCode'">
               <TaktSelect
-                v-model="record.dictTypeCode"
-                :options="dictTypeOptions"
+                v-model="record.dictHeaderCode"
+                :options="dictHeaderOptions"
                 :field-names="{ label: 'dictLabel', value: 'extLabel' }"
-                :placeholder="t('common.page.form.placeholder.select', { field: t('entity.gentablecolumn.dicttype') })"
+                :placeholder="t('common.page.form.placeholder.select', { field: t('entity.genline.dicttype') })"
                 allow-clear
                 size="small"
                 style="width: 100%"
                 :show-search="true"
-                :filter-option="filterDictTypeOption"
+                :filter-option="filterDictHeaderOption"
               />
             </template>
           </template>
@@ -381,10 +381,10 @@ interface TableColumnItem {
   csharpType?: string
   isRequired?: number
   displayType?: string
-  dictTypeCode?: string
+  dictHeaderCode?: string
   isNullable?: boolean
 }
-import { getDictTypeOptions } from '@/api/foundation/dictType.api'
+import { getDictHeaderOptions } from '@/api/foundation/dictHeader.api'
 import { getFlowEngineApprovalTables } from '@/api/workflow/flowEngine.api'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
@@ -554,7 +554,7 @@ const tableColumnLoading = ref(false)
 /** 表列网格数据：用于第二步展示字段列表 */
 const tableColumnList = ref<TableColumnItem[]>([])
 /** 字典类型选项：供「字典」列选择绑定的字典类型编码 */
-const dictTypeOptions = ref<TaktSelectOption[]>([])
+const dictHeaderOptions = ref<TaktSelectOption[]>([])
 
 /** 审计字段 / 基类通用字段 / 实例字段：在字段网格中隐藏 */
 /** 可选显隐的审计/通用列（在字段网格中隐藏）；ext_field、remark 必须显示，不在此集合中 */
@@ -693,7 +693,7 @@ function mapDatabaseColumns(list: DatabaseTableColumnInfo[]): TableColumnItem[] 
         : (mappedCsharp === 'int' || mappedCsharp === 'long' || mappedCsharp === 'decimal')
           ? 'InputNumber'
           : 'input',
-      dictTypeCode: '',
+      dictHeaderCode: '',
       isNullable: item.isNullable
     }
   })
@@ -766,11 +766,11 @@ watch(() => form.relatedTableName, (tableName) => {
 }, { immediate: true })
 
 // 加载字典类型选项（用于「字典」列下拉）
-getDictTypeOptions()
-  .then((list: TaktSelectOption[]) => { dictTypeOptions.value = list ?? [] })
-  .catch(() => { dictTypeOptions.value = [] })
+getDictHeaderOptions()
+  .then((list: TaktSelectOption[]) => { dictHeaderOptions.value = list ?? [] })
+  .catch(() => { dictHeaderOptions.value = [] })
 
-function filterDictTypeOption(input: string, option?: unknown) {
+function filterDictHeaderOption(input: string, option?: unknown) {
   const label = String((option as { label?: string })?.label ?? '').toLowerCase()
   return label.includes((input ?? '').trim().toLowerCase())
 }
@@ -858,16 +858,16 @@ const stepItems = computed(() => steps.value.map(item => ({ key: item.title, tit
 
 /** 第二步字段网格列配置：列名、描述、DB类型 等 */
 const dataTableColumns = computed(() => [
-  { title: t('entity.gentablecolumn.databasecolumnname'), dataIndex: 'dbColumnName', key: 'dbColumnName', width: 160 },
-  { title: t('entity.gentablecolumn.columncomment'), dataIndex: 'columnDescription', key: 'columnDescription', width: 200 },
-  { title: t('entity.gentablecolumn.databasedatatype'), dataIndex: 'dataType', key: 'dataType', width: 120 },
-  { title: t('entity.gentablecolumn.csharpdatatype'), dataIndex: 'csharpType', key: 'csharpType', width: 120 },
-  { title: t('entity.gentablecolumn.csharpcolumnname'), dataIndex: 'csharpColumnName', key: 'csharpColumnName', width: 160 },
-  { title: t('entity.gentablecolumn.length'), dataIndex: 'length', key: 'length', width: 80 },
-  { title: t('entity.gentablecolumn.decimaldigits'), dataIndex: 'decimalDigits', key: 'decimalDigits', width: 80 },
-  { title: t('entity.gentablecolumn.isrequired'), dataIndex: 'isRequired', key: 'isRequired', width: 80 },
-  { title: t('entity.gentablecolumn.htmltype'), dataIndex: 'displayType', key: 'displayType', width: 120 },
-  { title: t('entity.gentablecolumn.dicttype'), dataIndex: 'dictTypeCode', key: 'dictTypeCode', width: 160 }
+  { title: t('entity.genline.databasecolumnname'), dataIndex: 'dbColumnName', key: 'dbColumnName', width: 160 },
+  { title: t('entity.genline.columncomment'), dataIndex: 'columnDescription', key: 'columnDescription', width: 200 },
+  { title: t('entity.genline.databasedatatype'), dataIndex: 'dataType', key: 'dataType', width: 120 },
+  { title: t('entity.genline.csharpdatatype'), dataIndex: 'csharpType', key: 'csharpType', width: 120 },
+  { title: t('entity.genline.csharpcolumnname'), dataIndex: 'csharpColumnName', key: 'csharpColumnName', width: 160 },
+  { title: t('entity.genline.length'), dataIndex: 'length', key: 'length', width: 80 },
+  { title: t('entity.genline.decimaldigits'), dataIndex: 'decimalDigits', key: 'decimalDigits', width: 80 },
+  { title: t('entity.genline.isrequired'), dataIndex: 'isRequired', key: 'isRequired', width: 80 },
+  { title: t('entity.genline.htmltype'), dataIndex: 'displayType', key: 'displayType', width: 120 },
+  { title: t('entity.genline.dicttype'), dataIndex: 'dictHeaderCode', key: 'dictHeaderCode', width: 160 }
 ])
 
 /** 当前步骤需要校验的字段名：第一步 表单信息（新增含编码规则） */
@@ -926,7 +926,7 @@ function syncFieldsToFormModel() {
       decimalDigits: col.decimalDigits,
       isRequired: col.isRequired,
       displayType: col.displayType,
-      dictTypeCode: col.dictTypeCode,
+      dictHeaderCode: col.dictHeaderCode,
       csharpType: col.csharpType,
       csharpColumnName: col.csharpColumnName
     }

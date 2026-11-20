@@ -56,7 +56,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -170,7 +170,7 @@
       <a-form-item :label="pi.label('discontinuedStatus')">
         <TaktSelect
           v-model:value="advancedQueryForm.discontinuedStatus"
-          dict-type="logistics_materials_material_discontinued_status"
+          dict-type="logistics_discontinued_status"
           allow-clear
           :placeholder="t('common.page.form.placeholder.select', { field: pi.label('discontinuedStatus') })"
         />
@@ -232,7 +232,7 @@
       <a-form-item :label="pi.label('ecOldWarehouse')">
         <TaktSelect
           v-model:value="advancedQueryForm.ecOldWarehouse"
-          api-url="TaktWarehouses/options"
+          api-url="TaktWarehouseHeaders/options"
           allow-clear
           :placeholder="t('common.page.form.placeholder.select', { field: pi.label('ecOldWarehouse') })"
         />
@@ -314,7 +314,7 @@
       <a-form-item :label="pi.label('ecNewWarehouse')">
         <TaktSelect
           v-model:value="advancedQueryForm.ecNewWarehouse"
-          api-url="TaktWarehouses/options"
+          api-url="TaktWarehouseHeaders/options"
           allow-clear
           :placeholder="t('common.page.form.placeholder.select', { field: pi.label('ecNewWarehouse') })"
         />
@@ -466,7 +466,7 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -512,7 +512,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: false })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: false })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -742,7 +742,7 @@ function onClickRow(record: EcDetail) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -853,7 +853,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterEcId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

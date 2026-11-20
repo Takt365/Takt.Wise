@@ -75,12 +75,12 @@ public class TaktEcExecutionTask : TaktCompanyEntityBase
     /// 任务状态（0待执行 1执行中 2已完成 3阻塞 4超时）
     /// </summary>
     [SugarColumn(ColumnName = "task_status", ColumnDescription = "任务状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int TaskStatus { get; set; }
+    public int TaskStatus { get; set; } = 0;
     /// <summary>
     /// 进度百分比 0-100
     /// </summary>
     [SugarColumn(ColumnName = "progress_percent", ColumnDescription = "进度百分比", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int ProgressPercent { get; set; }
+    public int ProgressPercent { get; set; } = 0;
     /// <summary>
     /// 截止日期
     /// </summary>

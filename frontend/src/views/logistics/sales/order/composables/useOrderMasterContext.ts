@@ -2,15 +2,15 @@
 // 项目名称：节拍智控 · TaktWise (TDF)
 // 命名空间：@/views/logistics/sales/order/composables
 // 文件名称：useOrderMasterContext.ts
-// 功能描述：Takt销售订单实体主表选中行上下文（供右侧明细面板读取）
+// 功能描述：销售订单实体主表选中行上下文（供右侧明细面板读取）
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { SalesOrder } from '@/types/logistics/sales/order.types'
+import type { SalesOrderHeader } from '@/types/logistics/sales/orderHeader.types'
 
 /** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
-export type SalesOrderRowRecord = SalesOrder | Record<string, unknown>
+export type SalesOrderRowRecord = SalesOrderHeader | Record<string, unknown>
 
 /** 主表选中行上下文 */
 export interface SalesOrderMasterContext {

@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Output
-// 文件名称：TaktPcbaOutputDerivedFieldsHelper.cs
+// 文件名称：TaktPcbaOutputHeaderDerivedFieldsHelper.cs
 // 创建时间：2026-07-06
 // 创建人：Takt365(Cursor AI)
 // 功能描述：PCBA日报明细派生字段计算（标准工时/标准点数/人员与设备标准产能、投入工数、达成率）
@@ -22,7 +22,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Output;
 /// <summary>
 /// PCBA日报明细派生字段计算辅助
 /// </summary>
-internal static class TaktPcbaOutputDerivedFieldsHelper
+internal static class TaktPcbaOutputHeaderDerivedFieldsHelper
 {
     /// <summary>
     /// 设备稼动率时间类别：天
@@ -78,14 +78,14 @@ internal static class TaktPcbaOutputDerivedFieldsHelper
         ITaktApprovalRepository<TaktStandardOperationTime> standardOperationTimeRepository,
         ITaktCompanyRepository<TaktStandardOperationRate> standardOperationRateRepository,
         ITaktCompanyRepository<TaktEquipmentOperationRate> equipmentOperationRateRepository,
-        TaktPcbaOutput master,
-        TaktPcbaOutputDetail detail,
+        TaktPcbaOutputHeader master,
+        TaktPcbaOutputLine detail,
         string tenantCode,
         string companyCode)
     {
         ArgumentNullException.ThrowIfNull(master);
         ArgumentNullException.ThrowIfNull(detail);
-        var operationTimes = await TaktAssyOutputDerivedFieldsHelper.ResolveStandardOperationTimesByMaterialAsync(
+        var operationTimes = await TaktAssyOutputHeaderDerivedFieldsHelper.ResolveStandardOperationTimesByMaterialAsync(
             standardOperationTimeRepository,
             tenantCode,
             companyCode,
@@ -94,7 +94,7 @@ internal static class TaktPcbaOutputDerivedFieldsHelper
             master.ProdDate);
         detail.StdMinutes = CalculateStdMinutesForWorkCenter(operationTimes, detail.TimePeriod);
         detail.StdShorts = CalculateStdShortsForWorkCenter(operationTimes, detail.TimePeriod);
-        var personnelRatePercent = await TaktAssyOutputDerivedFieldsHelper.ResolvePersonnelOperationRatePercentAsync(
+        var personnelRatePercent = await TaktAssyOutputHeaderDerivedFieldsHelper.ResolvePersonnelOperationRatePercentAsync(
             standardOperationRateRepository,
             tenantCode,
             companyCode,
@@ -116,7 +116,7 @@ internal static class TaktPcbaOutputDerivedFieldsHelper
             1,
             detail.StdMinutes,
             equipmentRatePercent);
-        TaktPcbaOutputDetailDerivedFieldsHelper.ApplyLaborDerivedFields(detail);
+        TaktPcbaOutputLineDerivedFieldsHelper.ApplyLaborDerivedFields(detail);
     }
 
     /// <summary>

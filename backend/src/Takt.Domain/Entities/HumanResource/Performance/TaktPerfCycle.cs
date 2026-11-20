@@ -41,13 +41,13 @@ public class TaktPerfCycle : TaktCompanyEntityBase
     /// <summary>
     /// 周期年度
     /// </summary>
-    [SugarColumn(ColumnName = "cycle_year", ColumnDescription = "周期年度", ColumnDataType = "int", IsNullable = false)]
-    public int CycleYear { get; set; }
+    [SugarColumn(ColumnName = "cycle_year", ColumnDescription = "周期年度", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int CycleYear { get; set; } = 0;
     /// <summary>
     /// 周期序号
     /// </summary>
     [SugarColumn(ColumnName = "cycle_sequence", ColumnDescription = "周期序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int CycleSequence { get; set; }
+    public int CycleSequence { get; set; } = 0;
     /// <summary>
     /// 开始日期
     /// </summary>
@@ -97,5 +97,5 @@ public class TaktPerfCycle : TaktCompanyEntityBase
     /// 状态（字典 humanresource_performance_cycle_schedule_status；0=待启动 1=目标设定中 2=进行中 3=评审中 4=已完成 5=已归档）
     /// </summary>
     [SugarColumn(ColumnName = "cycle_schedule_status", ColumnDescription = "状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int CycleScheduleStatus { get; set; }
+    public int CycleScheduleStatus { get; set; } = 0;
 }

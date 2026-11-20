@@ -4,7 +4,7 @@
 // 文件名称：TaktEmployeeAddress.cs
 // 创建时间：2026-07-23
 // 创建人：Takt365(Cursor AI)
-// 功能描述：员工地址子表（家庭/工作/常住；主子表关系，外键 EmployeeId）
+// 功能描述：员工地址子表（家庭/工作/常住；主子表关系，外键 EmployeeHeaderId）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -19,30 +19,30 @@ namespace Takt.Domain.Entities.HumanResource.Personnel;
 /// </summary>
 [SugarTable("takt_human_resource_personnel_employee_address", "员工地址表")]
 [SugarIndex("ix_employee_address_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
-[SugarIndex("ix_employee_address_employee", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeId), OrderByType.Asc, false)]
-[SugarIndex("ix_employee_address_type_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeId), OrderByType.Asc, nameof(AddressType), OrderByType.Asc, true)]
+[SugarIndex("ix_employee_address_employee", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeHeaderId), OrderByType.Asc, false)]
+[SugarIndex("ix_employee_address_type_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeHeaderId), OrderByType.Asc, nameof(AddressType), OrderByType.Asc, true)]
 public class TaktEmployeeAddress : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 员工（主子表关系；选项 TaktEmployees/options；DictValue=Id）
+    /// 员工（主子表关系；选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "employee_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
-    public long EmployeeId { get; set; }
+    [SugarColumn(ColumnName = "employee_header_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
+    public long EmployeeHeaderId { get; set; }
     /// <summary>
-    /// 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+    /// 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
     /// </summary>
     [SugarColumn(ColumnName = "employee_code", ColumnDescription = "员工编码", ColumnDataType = "varchar", Length = 6, IsNullable = false)]
     public string EmployeeCode { get; set; } = string.Empty;
     /// <summary>
-    /// 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+    /// 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
     /// </summary>
     [SugarColumn(ColumnName = "employee_name", ColumnDescription = "员工姓名", ColumnDataType = "nvarchar", Length = 80, IsNullable = false)]
     public string EmployeeName { get; set; } = string.Empty;
     /// <summary>
     /// 地址类型（字典 humanresource_personnel_employee_address_type；1=家庭 2=工作 3=常住）
     /// </summary>
-    [SugarColumn(ColumnName = "address_type", ColumnDescription = "地址类型", ColumnDataType = "int", IsNullable = false)]
-    public int AddressType { get; set; }
+    [SugarColumn(ColumnName = "address_type", ColumnDescription = "地址类型", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int AddressType { get; set; } = 0;
     /// <summary>
     /// 国家（字典 sys_country_code；DictValue=ISO alpha-2）
     /// </summary>
@@ -81,6 +81,6 @@ public class TaktEmployeeAddress : TaktCompanyEntityBase
     /// <summary>
     /// 员工主档（多对一）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(EmployeeId))]
-    public TaktEmployee? Employee { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(EmployeeHeaderId))]
+    public TaktEmployeeHeader? EmployeeHeader { get; set; }
 }

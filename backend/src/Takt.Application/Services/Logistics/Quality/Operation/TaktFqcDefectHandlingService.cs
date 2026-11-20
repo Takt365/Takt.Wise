@@ -30,32 +30,36 @@ namespace Takt.Application.Services.Logistics.Quality.Operation;
 public class TaktFqcDefectHandlingService : TaktServiceBase, ITaktFqcDefectHandlingService
 {
     private readonly ITaktCompanyRepository<TaktFqcDefectHandling> _fqcDefectHandlingRepository;
-    private readonly ITaktCompanyRepository<TaktFqcOrderItem> _fqcOrderItemRepository;
+    private readonly ITaktCompanyRepository<TaktFqcOrderLine> _fqcOrderLineRepository;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
+    private readonly ITaktNumberingGenerator _numberingGenerator;
 
     /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="fqcDefectHandlingRepository">出货检验不良处理记录仓储</param>
-    /// <param name="fqcOrderItemRepository">出货检验单明细仓储</param>
+    /// <param name="fqcOrderLineRepository">出货检验单明细仓储</param>
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="numberingGenerator">业务编码生成器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktFqcDefectHandlingService(
         ITaktCompanyRepository<TaktFqcDefectHandling> fqcDefectHandlingRepository,
-        ITaktCompanyRepository<TaktFqcOrderItem> fqcOrderItemRepository,
+        ITaktCompanyRepository<TaktFqcOrderLine> fqcOrderLineRepository,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
+        ITaktNumberingGenerator numberingGenerator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
         _fqcDefectHandlingRepository = fqcDefectHandlingRepository;
-        _fqcOrderItemRepository = fqcOrderItemRepository;
+        _fqcOrderLineRepository = fqcOrderLineRepository;
         _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
+        _numberingGenerator = numberingGenerator;
     }
 
     /// <summary>
@@ -129,22 +133,35 @@ public class TaktFqcDefectHandlingService : TaktServiceBase, ITaktFqcDefectHandl
     {
         var entity = dto.Adapt<TaktFqcDefectHandling>();
         entity.IsObsolete = 0;
-        await StampFqcDefectHandlingFqcOrderItemAsync(entity, dto);
+        await StampFqcDefectHandlingFqcOrderLineAsync(entity, dto);
+        var existingRows = await _fqcDefectHandlingRepository.GetListAsync(
+            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode);
+        var generated = await _numberingGenerator.GenerateNextAsync(
+            "LG-QLT-FQC-DEF",
+            existingRows
+                .Select(x => (string?)x.FqcDefectHandlingCode)
+                .Where(x => x != null && x.StartsWith("23", StringComparison.Ordinal))
+                .ToList());
+        if (string.IsNullOrWhiteSpace(generated.BusinessCode))
+        {
+            throw new TaktBusinessException("FQC不良处理编码生成失败");
+        }
+        entity.FqcDefectHandlingCode = generated.BusinessCode;
         var isUnique_ix_takt_logistics_quality_fqc_defect_handling_unique = await _uniqueValidator.IsUniqueAsync(
             _fqcDefectHandlingRepository,
-            x => x.FqcOrderItemId == entity.FqcOrderItemId
+            x => x.FqcOrderLineId == entity.FqcOrderLineId
                 && x.DefectCode == entity.DefectCode
                 && x.HandlingMethod == entity.HandlingMethod);
         if (!isUnique_ix_takt_logistics_quality_fqc_defect_handling_unique)
         {
-            throw new TaktBusinessException("出货检验不良处理记录的FqcOrderItemId、DefectCode、HandlingMethod已存在");
+            throw new TaktBusinessException("出货检验不良处理记录的FqcOrderLineId、DefectCode、HandlingMethod已存在");
         }
         if (entity.LineNumber <= 0)
         {
             var maxLine = await _fqcDefectHandlingRepository.GetMaxIntAsync(
-                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.FqcOrderItemId == entity.FqcOrderItemId,
+                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.FqcOrderLineId == entity.FqcOrderLineId,
                 x => x.LineNumber);
-            var businessCode = entity.FqcOrderItemId.ToString();
+            var businessCode = entity.FqcOrderLineId.ToString();
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
         entity = await _fqcDefectHandlingRepository.CreateAsync(entity);
@@ -165,16 +182,16 @@ public class TaktFqcDefectHandlingService : TaktServiceBase, ITaktFqcDefectHandl
             throw new TaktBusinessException("出货检验不良处理记录不存在");
         }
         dto.Adapt(entity);
-        await StampFqcDefectHandlingFqcOrderItemAsync(entity, dto);
+        await StampFqcDefectHandlingFqcOrderLineAsync(entity, dto);
         var isUnique_ix_takt_logistics_quality_fqc_defect_handling_unique = await _uniqueValidator.IsUniqueAsync(
             _fqcDefectHandlingRepository,
-            x => x.FqcOrderItemId == entity.FqcOrderItemId
+            x => x.FqcOrderLineId == entity.FqcOrderLineId
                 && x.DefectCode == entity.DefectCode
                 && x.HandlingMethod == entity.HandlingMethod,
             id);
         if (!isUnique_ix_takt_logistics_quality_fqc_defect_handling_unique)
         {
-            throw new TaktBusinessException("出货检验不良处理记录的FqcOrderItemId、DefectCode、HandlingMethod已存在");
+            throw new TaktBusinessException("出货检验不良处理记录的FqcOrderLineId、DefectCode、HandlingMethod已存在");
         }
         await _fqcDefectHandlingRepository.UpdateAsync(entity);
         return await GetFqcDefectHandlingByIdAsync(id) ?? throw new TaktBusinessException("出货检验不良处理记录不存在");
@@ -297,27 +314,27 @@ public class TaktFqcDefectHandlingService : TaktServiceBase, ITaktFqcDefectHandl
             {
                 var entity = rows[i].Adapt<TaktFqcDefectHandling>();
                 var importDto = rows[i].Adapt<TaktFqcDefectHandlingCreateDto>();
-                await StampFqcDefectHandlingFqcOrderItemAsync(entity, importDto);
-                var importKey = $"{entity.FqcOrderItemId}|{entity.DefectCode}|{entity.HandlingMethod}";
+                await StampFqcDefectHandlingFqcOrderLineAsync(entity, importDto);
+                var importKey = $"{entity.FqcOrderLineId}|{entity.DefectCode}|{entity.HandlingMethod}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（FqcOrderItemId、DefectCode、HandlingMethod）");
+                    throw new TaktBusinessException("与Excel中其他行重复（FqcOrderLineId、DefectCode、HandlingMethod）");
                 }
                 var isUnique_ix_takt_logistics_quality_fqc_defect_handling_unique = await _uniqueValidator.IsUniqueAsync(
                     _fqcDefectHandlingRepository,
-                    x => x.FqcOrderItemId == entity.FqcOrderItemId
+                    x => x.FqcOrderLineId == entity.FqcOrderLineId
                         && x.DefectCode == entity.DefectCode
                         && x.HandlingMethod == entity.HandlingMethod);
                 if (!isUnique_ix_takt_logistics_quality_fqc_defect_handling_unique)
                 {
-                    throw new TaktBusinessException("出货检验不良处理记录的FqcOrderItemId、DefectCode、HandlingMethod已存在");
+                    throw new TaktBusinessException("出货检验不良处理记录的FqcOrderLineId、DefectCode、HandlingMethod已存在");
                 }
                 if (entity.LineNumber <= 0)
                 {
                     var maxLine = await _fqcDefectHandlingRepository.GetMaxIntAsync(
-                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.FqcOrderItemId == entity.FqcOrderItemId,
+                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.FqcOrderLineId == entity.FqcOrderLineId,
                         x => x.LineNumber);
-                    var businessCode = entity.FqcOrderItemId.ToString();
+                    var businessCode = entity.FqcOrderLineId.ToString();
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
                 await _fqcDefectHandlingRepository.CreateAsync(entity);
@@ -375,18 +392,18 @@ public class TaktFqcDefectHandlingService : TaktServiceBase, ITaktFqcDefectHandl
     /// <param name="entity">当前实体</param>
     /// <param name="dto">创建 DTO</param>
     /// <returns>任务</returns>
-    private async Task StampFqcDefectHandlingFqcOrderItemAsync(TaktFqcDefectHandling entity, TaktFqcDefectHandlingCreateDto dto)
+    private async Task StampFqcDefectHandlingFqcOrderLineAsync(TaktFqcDefectHandling entity, TaktFqcDefectHandlingCreateDto dto)
     {
-        if (dto.FqcOrderItemId <= 0)
+        if (dto.FqcOrderLineId <= 0)
         {
             return;
         }
-        var master = await _fqcOrderItemRepository.GetByIdAsync(dto.FqcOrderItemId);
+        var master = await _fqcOrderLineRepository.GetByIdAsync(dto.FqcOrderLineId);
         if (master == null)
         {
             throw new TaktBusinessException("出货检验单明细不存在");
         }
-        entity.FqcOrderItemId = master.Id;
+        entity.FqcOrderLineId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -475,10 +492,10 @@ public class TaktFqcDefectHandlingService : TaktServiceBase, ITaktFqcDefectHandl
             exp = exp.And(x => x.FqcDefectHandlingCode != null && x.FqcDefectHandlingCode.Contains(fqcDefectHandlingCode));
         }
 
-        if (queryDto?.FqcOrderItemId.HasValue == true)
+        if (queryDto?.FqcOrderLineId.HasValue == true)
         {
-            var fqcOrderItemId = queryDto.FqcOrderItemId.Value;
-            exp = exp.And(x => x.FqcOrderItemId == fqcOrderItemId);
+            var fqcOrderLineId = queryDto.FqcOrderLineId.Value;
+            exp = exp.And(x => x.FqcOrderLineId == fqcOrderLineId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.FqcOrderCode))
@@ -691,7 +708,7 @@ public class TaktFqcDefectHandlingService : TaktServiceBase, ITaktFqcDefectHandl
         {
             return true;
         }
-        if (queryDto.FqcOrderItemId.HasValue)
+        if (queryDto.FqcOrderLineId.HasValue)
         {
             return true;
         }

@@ -307,7 +307,7 @@
 <script setup lang="ts">
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 /**
- * 定制报表主实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 定制报表主实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/statistics/quick-query/configurable
  */
 import { useRouter } from 'vue-router'

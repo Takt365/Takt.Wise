@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/revision/components -->
 <!-- 文件名称：ContentPanel.vue -->
-<!-- 功能描述：SOP 版本实体主表实体右侧明细 sopContent 独立 CRUD（按主表选中 revisionId 分页） -->
+<!-- 功能描述：SOP 版本实体主表实体右侧明细 sopDocContent 独立 CRUD（按主表选中 sopDocRevisionId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -68,12 +68,12 @@
         :row-selection="rowSelection"
         :custom-row="onClickRow"
         :visible-column-keys="visibleColumnKeys"
-        id-column-key="sopContentId"
+        id-column-key="sopDocContentId"
         :show-pagination="true"
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -120,12 +120,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('sopId')">
-      <a-form-item :label="pi.queryLabel('sopId')">
+      <div v-show="isFieldVisible('sopDocHeaderId')">
+      <a-form-item :label="pi.queryLabel('sopDocHeaderId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.sopId"
-          api-url="TaktSopDocs/options"
-          :placeholder="pi.queryPh('sopId', 'select')"
+          v-model:value="advancedQueryForm.sopDocHeaderId"
+          api-url="TaktSopDocHeaders/options"
+          :placeholder="pi.queryPh('sopDocHeaderId', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -230,7 +230,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      id-column-key="sopContentId"
+      id-column-key="sopDocContentId"
       action-column-key="action"
       entity-scope="company"
       table-mode="masterDetailDetail"
@@ -242,14 +242,14 @@
 
 <script setup lang="ts">
 /**
- * SOP 版本实体子表 sopContent 右栏面板
+ * SOP 版本实体子表 sopDocContent 右栏面板
  * @module views/logistics/manufacturing/sop/revision/components
  */
 import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -262,15 +262,15 @@ import { useSopRevisionMasterContext } from '../composables/useRevisionMasterCon
 import {
   getSopContentList,
   getSopContentById,
-  createSopContent,
-  updateSopContent,
+  createSopDocContent,
+  updateSopDocContent,
   deleteSopContentById,
   deleteSopContentBatch,
   getSopContentTemplate,
-  importSopContent,
-  exportSopContent,
+  importSopDocContent,
+  exportSopDocContent,
 } from '@/api/logistics/manufacturing/sop/content.api'
-import type { SopContent, SopContentQuery } from '@/types/logistics/manufacturing/sop/content.types'
+import type { SopDocContent, SopContentQuery } from '@/types/logistics/manufacturing/sop/content.types'
 
 import {
   useSopContentI18n,
@@ -288,7 +288,7 @@ const { t } = useI18n()
 const { selecmedMasterRow } = useSopRevisionMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSopContent')
+const excelNames = taktExcelEntityNames('TaktSopDocContent')
 /** 快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() }),
@@ -308,7 +308,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap)
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap)
 }
 
 /** 监听子表容器尺寸变化 */
@@ -330,17 +330,17 @@ function stopDetailTableScrollObserve(): void {
   detailTableScrollResizeObserver?.disconnect()
   detailTableScrollResizeObserver = null
 }
-const dataSource = ref<SopContent[]>([])
+const dataSource = ref<SopDocContent[]>([])
 const currentPage = ref(getTaktDefaultPageIndex())
 const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
 const queryKeyword = ref('')
-const selecmedRow = ref<SopContent | null>(null)
-const selecmedRows = ref<SopContent[]>([])
+const selecmedRow = ref<SopDocContent | null>(null)
+const selecmedRows = ref<SopDocContent[]>([])
 const selecmedRowKeys = ref<(string | number)[]>([])
 const formVisible = ref(false)
 const formTitle = ref('')
-const formData = ref<Partial<SopContent>>({})
+const formData = ref<Partial<SopDocContent>>({})
 const formLoading = ref(false)
 const formRef = ref()
 /** 表单弹窗宽度：（视口 − 左侧菜单）× 80% */
@@ -417,54 +417,54 @@ function handleColumnSettingReset() {
 }
 const importVisible = ref(false)
 
-const entityIdName = 'sopContentId'
+const entityIdName = 'sopDocContentId'
 const masterSopRevisionId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['sopRevisionId']
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['sopDocRevisionId']
   return id != null ? String(id) : ''
 })
 const hasMasterSelection = computed(() => masterSopRevisionId.value !== '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
-function getSopContentId(record: SopContent | Record<string, unknown>): string {
-  return String((record as SopContent)?.[entityIdName] ?? '')
+function getSopContentId(record: SopDocContent | Record<string, unknown>): string {
+  return String((record as SopDocContent)?.[entityIdName] ?? '')
 }
 
-function getSopContentField(record: SopContent | Record<string, unknown>, field: string): unknown {
-  return (record as SopContent)?.[field as keyof SopContent]
+function getSopContentField(record: SopDocContent | Record<string, unknown>, field: string): unknown {
+  return (record as SopDocContent)?.[field as keyof SopDocContent]
 }
 
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'sopContentId',
-    key: 'sopContentId',
+    dataIndex: 'sopDocContentId',
+    key: 'sopDocContentId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: SopContent }) =>
-      String(getSopContentField(record, 'sopContentId') ?? ''),
+    customRender: ({ record }: { record: SopDocContent }) =>
+      String(getSopContentField(record, 'sopDocContentId') ?? ''),
   },
   {
-    title: pi.label('revisionId'),
-    dataIndex: 'revisionId',
-    key: 'revisionId',
+    title: pi.label('sopDocRevisionId'),
+    dataIndex: 'sopDocRevisionId',
+    key: 'sopDocRevisionId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopContent }) =>
-      String(getSopContentField(record, 'revisionId') ?? ''),
+    customRender: ({ record }: { record: SopDocContent }) =>
+      String(getSopContentField(record, 'sopDocRevisionId') ?? ''),
   },
   {
-    title: pi.label('sopId'),
-    dataIndex: 'sopId',
-    key: 'sopId',
+    title: pi.label('sopDocHeaderId'),
+    dataIndex: 'sopDocHeaderId',
+    key: 'sopDocHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopContent }) =>
-      String(getSopContentField(record, 'sopId') ?? ''),
+    customRender: ({ record }: { record: SopDocContent }) =>
+      String(getSopContentField(record, 'sopDocHeaderId') ?? ''),
   },
   {
     title: pi.label('contentTitle'),
@@ -473,7 +473,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopContent }) =>
+    customRender: ({ record }: { record: SopDocContent }) =>
       String(getSopContentField(record, 'contentTitle') ?? ''),
   },
   CreateActionColumn({
@@ -484,7 +484,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:sop:doc:update',
-        onClick: (record: SopContent) => void handleEdit(record),
+        onClick: (record: SopDocContent) => void handleEdit(record),
       },
       {
         key: 'delete',
@@ -492,7 +492,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:sop:doc:delete',
-        onClick: (record: SopContent) => void handleDeleteOne(record),
+        onClick: (record: SopDocContent) => void handleDeleteOne(record),
       },
     ],
   }),
@@ -500,19 +500,19 @@ const columns = computed<TableColumnsType>(() => [
 
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: SopContent[]) => {
+  onChange: (keys: (string | number)[], rows: SopDocContent[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: SopContent, selecmed: boolean) => {
+  onSelect: (record: SopDocContent, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
     } else if (selecmedRow.value && getSopContentId(selecmedRow.value) === getSopContentId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: SopContent[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: SopDocContent[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   },
 }))
@@ -521,7 +521,7 @@ const rowSelection = computed(() => ({
  * 行点击选中（与左主表 masterCustomRow 一致，联动 rowSelection）
  * @param record 行数据
  */
-function onClickRow(record: SopContent) {
+function onClickRow(record: SopDocContent) {
   const key = getSopContentId(record)
   return {
     onClick: () => {
@@ -530,7 +530,7 @@ function onClickRow(record: SopContent) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -546,7 +546,7 @@ function buildListQuery(overrides?: Partial<SopContentQuery>): SopContentQuery {
   const query: SopContentQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    revisionId: masterSopRevisionId.value,
+    sopDocRevisionId: masterSopRevisionId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -596,7 +596,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterSopRevisionId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)
@@ -652,7 +652,7 @@ function handleCreate() {
   formVisible.value = true
 }
 
-async function handleEdit(record: SopContent) {
+async function handleEdit(record: SopDocContent) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
@@ -686,12 +686,12 @@ async function handleFormSubmit() {
   formLoading.value = true
   try {
     const payload = refInst.getValues?.()
-    const id = formData.value?.sopContentId
+    const id = formData.value?.sopDocContentId
     if (id) {
-      await updateSopContent(id, payload)
+      await updateSopDocContent(id, payload)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createSopContent(payload)
+      await createSopDocContent(payload)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -705,7 +705,7 @@ function handleFormCancel() {
   formVisible.value = false
 }
 
-async function handleDeleteOne(record: SopContent) {
+async function handleDeleteOne(record: SopDocContent) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', {
@@ -768,7 +768,7 @@ async function handleDownloadTemplate(sheetName?: string, fileName?: string): Pr
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importSopContent(file, sheetName)
+  const raw = await importSopDocContent(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -794,7 +794,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportSopContent(
+    const exportMeta = await exportSopDocContent(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase

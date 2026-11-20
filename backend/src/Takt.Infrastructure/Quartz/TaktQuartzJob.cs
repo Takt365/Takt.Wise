@@ -39,8 +39,9 @@ public abstract class TaktQuartzJobBase : IJob
     /// Quartz 调度入口
     /// </summary>
     /// <param name="context">执行上下文</param>
+    /// <param name="cancellationToken">调度取消标记</param>
     /// <returns>任务</returns>
-    public async Task Execute(IJobExecutionContext context)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         using var scope = _serviceScopeFactory.CreateScope();
@@ -53,7 +54,7 @@ public abstract class TaktQuartzJobBase : IJob
             TaktQuartzJobDataMapHelper.GetStringOrNull(data, TaktQuartzJobDataKeys.CompanyCode),
             TaktQuartzJobDataMapHelper.GetStringOrNull(data, TaktQuartzJobDataKeys.UserName));
         var executor = scope.ServiceProvider.GetRequiredService<TaktQuartzJobExecutor>();
-        await executor.ExecuteAsync(context, context.CancellationToken);
+        await executor.ExecuteAsync(context, cancellationToken);
     }
 }
 

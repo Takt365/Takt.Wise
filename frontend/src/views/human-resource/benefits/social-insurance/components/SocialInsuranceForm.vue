@@ -56,10 +56,10 @@
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.socialinsurance.employeeid')"
-                name="employeeId"
+                name="employeeHeaderId"
               >
                 <a-input
-                  v-model:value="formState.employeeId"
+                  v-model:value="formState.employeeHeaderId"
                   :placeholder="t('common.page.form.placeholder.required', { field: t('entity.socialinsurance.employeeid') })"
                   show-count
                   :maxlength="20"
@@ -296,7 +296,7 @@ import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { SocialInsuranceCreate } from '@/types/human-resource/benefits/socialInsurance.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -333,7 +333,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","benefitItemId","employeeId","employeeName","payPeriod","socialSecurityBase","pensionAmount","medicalAmount","unemploymentAmount","injuryAmount","maternityAmount","housingFundBase","housingFundAmount","totalAmount","payStatus","plantCode","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","benefitItemId","employeeHeaderId","employeeName","payPeriod","socialSecurityBase","pensionAmount","medicalAmount","unemploymentAmount","injuryAmount","maternityAmount","housingFundBase","housingFundAmount","totalAmount","payStatus","plantCode","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -351,7 +351,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   payStatus: 0
 }
@@ -362,11 +362,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 socialInsuranceId 才视为编辑） */
@@ -406,7 +406,7 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  employeeId: [
+  employeeHeaderId: [
     {
       required: true,
       message: t('common.page.form.placeholder.required', { field: t('entity.socialinsurance.employeeid') }),

@@ -29,7 +29,7 @@ export default {
       assyOrder: '组立按工单',
       assyBatch: '组立按批次',
       smtInspection: 'SMT检查',
-      pcbaRepair: 'PCBA修理',
+      pcbaRepairHeader: 'PCBA修理',
     },
     smt: {
       inspectionDate: '检查日期',

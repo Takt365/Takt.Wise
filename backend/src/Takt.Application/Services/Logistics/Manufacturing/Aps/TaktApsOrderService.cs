@@ -571,10 +571,10 @@ public class TaktApsOrderService : TaktServiceBase, ITaktApsOrderService
             exp = exp.And(x => x.OrderStatus == orderStatus);
         }
 
-        if (queryDto?.ApsScheduleId.HasValue == true)
+        if (queryDto?.ApsScheduleHeaderId.HasValue == true)
         {
-            var apsScheduleId = queryDto.ApsScheduleId.Value;
-            exp = exp.And(x => x.ApsScheduleId == apsScheduleId);
+            var apsScheduleHeaderId = queryDto.ApsScheduleHeaderId.Value;
+            exp = exp.And(x => x.ApsScheduleHeaderId == apsScheduleHeaderId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.ExtField))
@@ -683,7 +683,7 @@ public class TaktApsOrderService : TaktServiceBase, ITaktApsOrderService
         {
             return true;
         }
-        if (queryDto.ApsScheduleId.HasValue)
+        if (queryDto.ApsScheduleHeaderId.HasValue)
         {
             return true;
         }

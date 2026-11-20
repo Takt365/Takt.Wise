@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Quality.Complaint
-// 文件名称：TaktCustomerComplaintTrendDtos.cs
+// 文件名称：TaktCustomerComplaintHeaderTrendDtos.cs
 // 创建时间：2026-07-18
 // 创建人：Takt365(Cursor AI)
 // 功能描述：顾客投诉月度推移分析 DTO（customer-complaint-trend）
@@ -17,7 +17,7 @@ namespace Takt.Application.Dtos.Logistics.Quality.Complaint;
 /// <summary>
 /// 顾客投诉月度推移分析查询 DTO
 /// </summary>
-public class TaktCustomerComplaintMonthlyTrendQueryDto : TaktPagedQuery
+public class TaktCustomerComplaintHeaderMonthlyTrendQueryDto : TaktPagedQuery
 {
     /// <summary>
     /// 工厂代码（必填；映射实体 PlantCode）
@@ -63,7 +63,7 @@ public class TaktCustomerComplaintMonthlyTrendQueryDto : TaktPagedQuery
 /// <summary>
 /// 顾客投诉月度推移转置行（行=工厂+客户，列=各月投诉件数）
 /// </summary>
-public class TaktCustomerComplaintMonthlyTrendDto
+public class TaktCustomerComplaintHeaderMonthlyTrendDto
 {
     /// <summary>
     /// 工厂代码
@@ -114,12 +114,12 @@ public class TaktCustomerComplaintMonthlyTrendDto
 /// <summary>
 /// 顾客投诉月度推移分析结果
 /// </summary>
-public class TaktCustomerComplaintMonthlyTrendResultDto
+public class TaktCustomerComplaintHeaderMonthlyTrendResultDto
 {
     /// <summary>
     /// 分页行
     /// </summary>
-    public TaktPagedResult<TaktCustomerComplaintMonthlyTrendDto> Paged { get; set; } = null!;
+    public TaktPagedResult<TaktCustomerComplaintHeaderMonthlyTrendDto> Paged { get; set; } = null!;
 
     /// <summary>
     /// 期间列顺序 yyyy-MM

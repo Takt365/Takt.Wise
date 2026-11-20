@@ -385,7 +385,7 @@ public class TaktPlantService : TaktServiceBase, ITaktPlantService
                 || (x.AccountHolder != null && x.AccountHolder.Contains(keywords))
                 || (x.PurchasingOrganization != null && x.PurchasingOrganization.Contains(keywords))
                 || (x.SalesOrganization != null && x.SalesOrganization.Contains(keywords))
-                || (x.MaterialRequirementsPlanning != null && x.MaterialRequirementsPlanning.Contains(keywords))
+                || (x.MaterialRequirementsPlanningHeader != null && x.MaterialRequirementsPlanningHeader.Contains(keywords))
                 || (x.DistributionChannel != null && x.DistributionChannel.Contains(keywords))
                 || (x.IntercompanyBillingProductGroup != null && x.IntercompanyBillingProductGroup.Contains(keywords))
                 || (x.TaxIndicator != null && x.TaxIndicator.Contains(keywords))
@@ -615,10 +615,10 @@ public class TaktPlantService : TaktServiceBase, ITaktPlantService
             exp = exp.And(x => x.SalesOrganization != null && x.SalesOrganization.Contains(salesOrganization));
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialRequirementsPlanning))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialRequirementsPlanningHeader))
         {
-            var materialRequirementsPlanning = queryDto.MaterialRequirementsPlanning;
-            exp = exp.And(x => x.MaterialRequirementsPlanning != null && x.MaterialRequirementsPlanning.Contains(materialRequirementsPlanning));
+            var materialRequirementsPlanningHeader = queryDto.MaterialRequirementsPlanningHeader;
+            exp = exp.And(x => x.MaterialRequirementsPlanningHeader != null && x.MaterialRequirementsPlanningHeader.Contains(materialRequirementsPlanningHeader));
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.DistributionChannel))
@@ -891,7 +891,7 @@ public class TaktPlantService : TaktServiceBase, ITaktPlantService
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.MaterialRequirementsPlanning))
+        if (!string.IsNullOrWhiteSpace(queryDto.MaterialRequirementsPlanningHeader))
         {
             return true;
         }

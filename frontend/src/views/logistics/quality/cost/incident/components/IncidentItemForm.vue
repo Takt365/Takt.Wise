@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/incident/components -->
 <!-- 文件名称：IncidentItemForm.vue -->
-<!-- 功能描述：品质事故主表子表 qualityIncidentItem 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：品质事故主表子表 qualityIncidentLine 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -60,7 +60,7 @@
                   v-model:value="formState.materialCode"
                   api-url="TaktGeneralMaterials/options"
                   :placeholder="pi.ph('materialCode')"
-                  :disabled="!!formData?.qualityIncidentItemId"
+                  :disabled="!!formData?.qualityIncidentLineId"
                 />
               </a-form-item>
             </a-col>
@@ -264,18 +264,18 @@
 
 <script setup lang="ts">
 /**
- * 品质事故主表子表 qualityIncidentItem 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 品质事故主表子表 qualityIncidentLine 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/quality/cost/incident/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useQualityIncidentItemI18n } from '../composables/useIncidentItemI18n'
+import { useQualityIncidentLineI18n } from '../composables/useIncidentItemI18n'
 
 /** 实体字段 i18n */
-const pi = useQualityIncidentItemI18n()
+const pi = useQualityIncidentLineI18n()
 
-import type { QualityIncidentItemCreate } from '@/types/logistics/quality/cost/incidentItem.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import type { QualityIncidentLineCreate } from '@/types/logistics/quality/cost/incidentItem.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -312,7 +312,7 @@ const formFields = ["tenantCode","companyCode","cultureCode","lineNumber","mater
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<QualityIncidentItemCreate & { qualityIncidentItemId?: string }> | null
+  formData?: Partial<QualityIncidentLineCreate & { qualityIncidentLineId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
   /** 主表选中行 Id（Create/Update 提交时写入外键） */
@@ -338,18 +338,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 qualityIncidentItemId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 qualityIncidentLineId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.qualityIncidentItemId) {
+    if (val?.qualityIncidentLineId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -373,7 +373,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
   () => {
-    if (!props.formData?.qualityIncidentItemId) {
+    if (!props.formData?.qualityIncidentLineId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -546,7 +546,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 qualityIncidentId） */
+/** 映射为 Create/Update DTO（含主表外键 qualityIncidentHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
@@ -661,20 +661,20 @@ function getValues(): Record<string, any> {
   }
   if ('sortOrder' in payload) delete payload.sortOrder
 
-  if (props.formData?.qualityIncidentItemId) {
-    payload.qualityIncidentItemId = props.formData.qualityIncidentItemId
+  if (props.formData?.qualityIncidentLineId) {
+    payload.qualityIncidentLineId = props.formData.qualityIncidentLineId
   }
-  payload.qualityIncidentId = props.masterId
+  payload.qualityIncidentHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {
     const masterCode = masterRow.qualityIncidentCode ?? masterRow.QualityIncidentCode
-    const masterName = masterRow.qualityIncidentName ?? masterRow.QualityIncidentName
+    const masterName = masterRow.qualityIncidentHeaderName ?? masterRow.QualityIncidentHeaderName
     if (masterCode != null && masterCode !== '' && !payload.qualityIncidentCode) {
       payload.qualityIncidentCode = masterCode
     }
-    if (masterName != null && masterName !== '' && !payload.qualityIncidentName) {
-      payload.qualityIncidentName = masterName
+    if (masterName != null && masterName !== '' && !payload.qualityIncidentHeaderName) {
+      payload.qualityIncidentHeaderName = masterName
     }
     const masterPlant = masterRow.plantCode ?? masterRow.PlantCode
     if (masterPlant != null && masterPlant !== '' && !payload.plantCode) {
@@ -695,7 +695,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.qualityIncidentItemId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.qualityIncidentLineId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

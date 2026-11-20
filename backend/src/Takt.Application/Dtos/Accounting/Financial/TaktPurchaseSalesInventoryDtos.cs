@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Accounting.Financial
 // 文件名称：TaktPurchaseSalesInventoryDtos.cs
-// 创建时间：2026-07-18
+// 创建时间：2026-11-10
 // 创建人：Takt365(Auto Generated)
 // 功能描述：PurchaseSalesInventory 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktPurchaseSalesInventory 生成，请按需审阅）
 // 
@@ -22,7 +22,7 @@ namespace Takt.Application.Dtos.Accounting.Financial;
 // ========================================
 
 /// <summary>
-/// 进销存表实体（存货数量金额账；CAS《存货》成本流转 / IAS 2 inventory movement） 勾稽：期末数量/成本 = 期初 + 采购入库 + 生产入库 + 其他入库调整 − 出库成本结转； 销售收入单独列示，不计入存货成本等式（避免收入与成本混淆）。 唯一键：租户 + 公司 + 工厂 + 期间 + 物料 + 评估类别
+/// 进销存表（存货数量金额账；IAS 2 Inventories / CAS《企业会计准则第1号——存货》成本流转） 主勾稽：期末量/额 = 期初 + 本期入库 − 本期出库； 入库可拆采购入库/工单入库；出库可拆销货/领料/调拨出/调整出等； 净量/净额为对应方向轧差；差异列用于采购/生产/销货/其他成本差异分析。 唯一键：租户 + 公司 + 工厂 + 期间 + 物料 + 评估类 + 库存地点
 /// 对应前端 TaktPurchaseSalesInventoryDto
 /// 继承 TaktCompanyDtoBase
 /// </summary>
@@ -35,26 +35,20 @@ public class TaktPurchaseSalesInventoryDto : TaktCompanyDtoBase
     [JsonConverter(typeof(ValueToStringConverter))]
     public long PurchaseSalesInventoryId { get; set; }
 
-
     /// <summary>
-    /// 会计期间编码（YYYYMM）
+    /// 会计期间（YYYY-MM；Length=7）
     /// </summary>
     public string PeriodCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料编码（选项 TaktMaterials/options 或 TaktMaterialPlants/options，DictValue=MaterialCode）
+    /// 物料编码（品号；选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
     public string MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料名称（冗余）
+    /// 物料描述（品名；冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription 联动）
     /// </summary>
-    public string MaterialName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 评估类别（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）
-    /// </summary>
-    public string Valuation { get; set; } = string.Empty;
+    public string MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// 计量单位
@@ -62,82 +56,292 @@ public class TaktPurchaseSalesInventoryDto : TaktCompanyDtoBase
     public string? UnitCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 期初数量
+    /// 库存地点（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
+    /// </summary>
+    public string WarehouseCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 库存地点描述（冗余：按 WarehouseCode 取 TaktWarehouseHeader.WarehouseName 联动）
+    /// </summary>
+    public string? WarehouseDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode；Length=40）
+    /// </summary>
+    public string? BinLocation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 利润中心（对应对方物料 BU；选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；与 TaktMaterialPlant.ProfitCenter 同长）
+    /// </summary>
+    public string? ProfitCenter { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 评估类（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）
+    /// </summary>
+    public string Valuation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 评估类描述（冗余：按 Valuation 取字典标签联动）
+    /// </summary>
+    public string? ValuationDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 期初库存量
     /// </summary>
     public decimal OpeningQty { get; set; }
 
     /// <summary>
-    /// 期初存货成本金额（IAS 2 / CAS 成本口径）
+    /// 期初库存额（IAS 2 / CAS 成本口径）
     /// </summary>
     public decimal OpeningAmount { get; set; }
 
     /// <summary>
-    /// 本期采购入库数量
+    /// 本期入库量（各类入库合计）
     /// </summary>
-    public decimal PurchaseQty { get; set; }
+    public decimal InboundQty { get; set; }
 
     /// <summary>
-    /// 本期采购入库成本金额
+    /// 本期入库额
     /// </summary>
-    public decimal PurchaseAmount { get; set; }
+    public decimal InboundAmount { get; set; }
 
     /// <summary>
-    /// 本期生产入库数量（自制半成品/产成品）
+    /// 本期出库量（各类出库合计）
     /// </summary>
-    public decimal ProductionQty { get; set; }
+    public decimal OutboundQty { get; set; }
 
     /// <summary>
-    /// 本期生产入库成本金额
+    /// 本期出库额（结转成本合计）
     /// </summary>
-    public decimal ProductionAmount { get; set; }
+    public decimal OutboundAmount { get; set; }
 
     /// <summary>
-    /// 本期出库数量（销售/领用等发出）
+    /// 本期销货量
+    /// </summary>
+    public decimal SalesQty { get; set; }
+
+    /// <summary>
+    /// 本期销货额（销货出库结转成本）
+    /// </summary>
+    public decimal SalesAmount { get; set; }
+
+    /// <summary>
+    /// 本期销退量
+    /// </summary>
+    public decimal SalesReturnQty { get; set; }
+
+    /// <summary>
+    /// 本期销退额
+    /// </summary>
+    public decimal SalesReturnAmount { get; set; }
+
+    /// <summary>
+    /// 本期领料量
     /// </summary>
     public decimal IssueQty { get; set; }
 
     /// <summary>
-    /// 本期出库结转成本（营业成本/领用成本；计入存货成本等式减项）
+    /// 本期领料额
     /// </summary>
-    public decimal IssueCostAmount { get; set; }
+    public decimal IssueAmount { get; set; }
 
     /// <summary>
-    /// 本期销售收入金额（利润表口径；不参与存货成本等式）
+    /// 本期退料量
     /// </summary>
-    public decimal SalesRevenueAmount { get; set; }
+    public decimal IssueReturnQty { get; set; }
 
     /// <summary>
-    /// 本期调整数量（盘盈盘亏、报废等，可正可负）
+    /// 本期退料额
     /// </summary>
-    public decimal AdjustQty { get; set; }
+    public decimal IssueReturnAmount { get; set; }
 
     /// <summary>
-    /// 本期调整成本金额
+    /// 本期调拨（入）量
     /// </summary>
-    public decimal AdjustAmount { get; set; }
+    public decimal TransferInQty { get; set; }
 
     /// <summary>
-    /// 期末数量（= 期初 + 采购 + 生产 + 调整 − 出库）
+    /// 本期调拨（入）额
+    /// </summary>
+    public decimal TransferInAmount { get; set; }
+
+    /// <summary>
+    /// 本期调拨（出）量
+    /// </summary>
+    public decimal TransferOutQty { get; set; }
+
+    /// <summary>
+    /// 本期调拨（出）额
+    /// </summary>
+    public decimal TransferOutAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整（入）量
+    /// </summary>
+    public decimal AdjustInQty { get; set; }
+
+    /// <summary>
+    /// 本期调整（入）额
+    /// </summary>
+    public decimal AdjustInAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整（出）量
+    /// </summary>
+    public decimal AdjustOutQty { get; set; }
+
+    /// <summary>
+    /// 本期调整（出）额
+    /// </summary>
+    public decimal AdjustOutAmount { get; set; }
+
+    /// <summary>
+    /// 期末库存量（= 期初库存量 + 本期入库量 − 本期出库量）
     /// </summary>
     public decimal ClosingQty { get; set; }
 
     /// <summary>
-    /// 期末存货成本金额（= 期初 + 采购 + 生产 + 调整 − 出库结转成本）
+    /// 期末库存额（= 期初库存额 + 本期入库额 − 本期出库额）
     /// </summary>
     public decimal ClosingAmount { get; set; }
 
     /// <summary>
-    /// 期末单位成本（期末数量&gt;0 时 = 期末成本/期末数量）
+    /// 本期入库净量（入库相关轧差）
     /// </summary>
-    public decimal ClosingUnitCost { get; set; }
+    public decimal NetInboundQty { get; set; }
 
     /// <summary>
-    /// 币种（字典 accounting_financial_currency_code）
+    /// 本期入库净额
+    /// </summary>
+    public decimal NetInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期销货净量（= 本期销货量 − 本期销退量）
+    /// </summary>
+    public decimal NetSalesQty { get; set; }
+
+    /// <summary>
+    /// 本期销货净额（= 本期销货额 − 本期销退额）
+    /// </summary>
+    public decimal NetSalesAmount { get; set; }
+
+    /// <summary>
+    /// 本期领料净量（= 本期领料量 − 本期退料量）
+    /// </summary>
+    public decimal NetIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期领料净额（= 本期领料额 − 本期退料额）
+    /// </summary>
+    public decimal NetIssueAmount { get; set; }
+
+    /// <summary>
+    /// 本期调拨净量（= 本期调拨入量 − 本期调拨出量）
+    /// </summary>
+    public decimal NetTransferQty { get; set; }
+
+    /// <summary>
+    /// 本期调拨净额（= 本期调拨入额 − 本期调拨出额）
+    /// </summary>
+    public decimal NetTransferAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整净量（= 本期调整入量 − 本期调整出量）
+    /// </summary>
+    public decimal NetAdjustQty { get; set; }
+
+    /// <summary>
+    /// 本期调整净额（= 本期调整入额 − 本期调整出额）
+    /// </summary>
+    public decimal NetAdjustAmount { get; set; }
+
+    /// <summary>
+    /// 本期库存净量（= 期末库存量 − 期初库存量）
+    /// </summary>
+    public decimal NetInventoryQty { get; set; }
+
+    /// <summary>
+    /// 本期库存净额（= 期末库存额 − 期初库存额）
+    /// </summary>
+    public decimal NetInventoryAmount { get; set; }
+
+    /// <summary>
+    /// 本期采购净量
+    /// </summary>
+    public decimal NetPurchaseQty { get; set; }
+
+    /// <summary>
+    /// 本期采购净额
+    /// </summary>
+    public decimal NetPurchaseAmount { get; set; }
+
+    /// <summary>
+    /// 本期采购入库量
+    /// </summary>
+    public decimal PurchaseInboundQty { get; set; }
+
+    /// <summary>
+    /// 本期采购入库额
+    /// </summary>
+    public decimal PurchaseInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期工单入库量
+    /// </summary>
+    public decimal ProductionInboundQty { get; set; }
+
+    /// <summary>
+    /// 本期工单入库额
+    /// </summary>
+    public decimal ProductionInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期库存领料量
+    /// </summary>
+    public decimal StockIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期库存领料额
+    /// </summary>
+    public decimal StockIssueAmount { get; set; }
+
+    /// <summary>
+    /// 本期工单领料量
+    /// </summary>
+    public decimal ProductionIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期工单领料额
+    /// </summary>
+    public decimal ProductionIssueAmount { get; set; }
+
+    /// <summary>
+    /// 采购差异（采购价格/数量成本差异）
+    /// </summary>
+    public decimal PurchaseVariance { get; set; }
+
+    /// <summary>
+    /// 生产差异（工单入库/领用成本差异）
+    /// </summary>
+    public decimal ProductionVariance { get; set; }
+
+    /// <summary>
+    /// 销货差异（销货出库成本差异）
+    /// </summary>
+    public decimal SalesVariance { get; set; }
+
+    /// <summary>
+    /// 其他差异
+    /// </summary>
+    public decimal OtherVariance { get; set; }
+
+    /// <summary>
+    /// 币种（字典 accounting_financial_currency_code；ISO 4217）
     /// </summary>
     public string CurrencyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 排序号（回填）（越小越靠前）
+    /// 排序号（回填；越小越靠前）
     /// </summary>
     public int SortOrder { get; set; } = 0;
 
@@ -164,39 +368,34 @@ public class TaktPurchaseSalesInventoryQueryDto : TaktPagedQuery
     public string? TenantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司代码
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
     /// </summary>
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 关联工厂（选项 TaktPlants/options，DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM）
+    /// 会计期间（YYYY-MM；Length=7）
     /// </summary>
     public string? PeriodCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料编码（选项 TaktMaterials/options 或 TaktMaterialPlants/options，DictValue=MaterialCode）
+    /// 物料编码（品号；选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
     public string? MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料名称（冗余）
+    /// 物料描述（品名；冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription 联动）
     /// </summary>
-    public string? MaterialName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 评估类别（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）
-    /// </summary>
-    public string? Valuation { get; set; } = string.Empty;
+    public string? MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// 计量单位
@@ -204,82 +403,292 @@ public class TaktPurchaseSalesInventoryQueryDto : TaktPagedQuery
     public string? UnitCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 期初数量
+    /// 库存地点（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
+    /// </summary>
+    public string? WarehouseCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 库存地点描述（冗余：按 WarehouseCode 取 TaktWarehouseHeader.WarehouseName 联动）
+    /// </summary>
+    public string? WarehouseDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode；Length=40）
+    /// </summary>
+    public string? BinLocation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 利润中心（对应对方物料 BU；选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；与 TaktMaterialPlant.ProfitCenter 同长）
+    /// </summary>
+    public string? ProfitCenter { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 评估类（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）
+    /// </summary>
+    public string? Valuation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 评估类描述（冗余：按 Valuation 取字典标签联动）
+    /// </summary>
+    public string? ValuationDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 期初库存量
     /// </summary>
     public decimal? OpeningQty { get; set; }
 
     /// <summary>
-    /// 期初存货成本金额（IAS 2 / CAS 成本口径）
+    /// 期初库存额（IAS 2 / CAS 成本口径）
     /// </summary>
     public decimal? OpeningAmount { get; set; }
 
     /// <summary>
-    /// 本期采购入库数量
+    /// 本期入库量（各类入库合计）
     /// </summary>
-    public decimal? PurchaseQty { get; set; }
+    public decimal? InboundQty { get; set; }
 
     /// <summary>
-    /// 本期采购入库成本金额
+    /// 本期入库额
     /// </summary>
-    public decimal? PurchaseAmount { get; set; }
+    public decimal? InboundAmount { get; set; }
 
     /// <summary>
-    /// 本期生产入库数量（自制半成品/产成品）
+    /// 本期出库量（各类出库合计）
     /// </summary>
-    public decimal? ProductionQty { get; set; }
+    public decimal? OutboundQty { get; set; }
 
     /// <summary>
-    /// 本期生产入库成本金额
+    /// 本期出库额（结转成本合计）
     /// </summary>
-    public decimal? ProductionAmount { get; set; }
+    public decimal? OutboundAmount { get; set; }
 
     /// <summary>
-    /// 本期出库数量（销售/领用等发出）
+    /// 本期销货量
+    /// </summary>
+    public decimal? SalesQty { get; set; }
+
+    /// <summary>
+    /// 本期销货额（销货出库结转成本）
+    /// </summary>
+    public decimal? SalesAmount { get; set; }
+
+    /// <summary>
+    /// 本期销退量
+    /// </summary>
+    public decimal? SalesReturnQty { get; set; }
+
+    /// <summary>
+    /// 本期销退额
+    /// </summary>
+    public decimal? SalesReturnAmount { get; set; }
+
+    /// <summary>
+    /// 本期领料量
     /// </summary>
     public decimal? IssueQty { get; set; }
 
     /// <summary>
-    /// 本期出库结转成本（营业成本/领用成本；计入存货成本等式减项）
+    /// 本期领料额
     /// </summary>
-    public decimal? IssueCostAmount { get; set; }
+    public decimal? IssueAmount { get; set; }
 
     /// <summary>
-    /// 本期销售收入金额（利润表口径；不参与存货成本等式）
+    /// 本期退料量
     /// </summary>
-    public decimal? SalesRevenueAmount { get; set; }
+    public decimal? IssueReturnQty { get; set; }
 
     /// <summary>
-    /// 本期调整数量（盘盈盘亏、报废等，可正可负）
+    /// 本期退料额
     /// </summary>
-    public decimal? AdjustQty { get; set; }
+    public decimal? IssueReturnAmount { get; set; }
 
     /// <summary>
-    /// 本期调整成本金额
+    /// 本期调拨（入）量
     /// </summary>
-    public decimal? AdjustAmount { get; set; }
+    public decimal? TransferInQty { get; set; }
 
     /// <summary>
-    /// 期末数量（= 期初 + 采购 + 生产 + 调整 − 出库）
+    /// 本期调拨（入）额
+    /// </summary>
+    public decimal? TransferInAmount { get; set; }
+
+    /// <summary>
+    /// 本期调拨（出）量
+    /// </summary>
+    public decimal? TransferOutQty { get; set; }
+
+    /// <summary>
+    /// 本期调拨（出）额
+    /// </summary>
+    public decimal? TransferOutAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整（入）量
+    /// </summary>
+    public decimal? AdjustInQty { get; set; }
+
+    /// <summary>
+    /// 本期调整（入）额
+    /// </summary>
+    public decimal? AdjustInAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整（出）量
+    /// </summary>
+    public decimal? AdjustOutQty { get; set; }
+
+    /// <summary>
+    /// 本期调整（出）额
+    /// </summary>
+    public decimal? AdjustOutAmount { get; set; }
+
+    /// <summary>
+    /// 期末库存量（= 期初库存量 + 本期入库量 − 本期出库量）
     /// </summary>
     public decimal? ClosingQty { get; set; }
 
     /// <summary>
-    /// 期末存货成本金额（= 期初 + 采购 + 生产 + 调整 − 出库结转成本）
+    /// 期末库存额（= 期初库存额 + 本期入库额 − 本期出库额）
     /// </summary>
     public decimal? ClosingAmount { get; set; }
 
     /// <summary>
-    /// 期末单位成本（期末数量&gt;0 时 = 期末成本/期末数量）
+    /// 本期入库净量（入库相关轧差）
     /// </summary>
-    public decimal? ClosingUnitCost { get; set; }
+    public decimal? NetInboundQty { get; set; }
 
     /// <summary>
-    /// 币种（字典 accounting_financial_currency_code）
+    /// 本期入库净额
+    /// </summary>
+    public decimal? NetInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期销货净量（= 本期销货量 − 本期销退量）
+    /// </summary>
+    public decimal? NetSalesQty { get; set; }
+
+    /// <summary>
+    /// 本期销货净额（= 本期销货额 − 本期销退额）
+    /// </summary>
+    public decimal? NetSalesAmount { get; set; }
+
+    /// <summary>
+    /// 本期领料净量（= 本期领料量 − 本期退料量）
+    /// </summary>
+    public decimal? NetIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期领料净额（= 本期领料额 − 本期退料额）
+    /// </summary>
+    public decimal? NetIssueAmount { get; set; }
+
+    /// <summary>
+    /// 本期调拨净量（= 本期调拨入量 − 本期调拨出量）
+    /// </summary>
+    public decimal? NetTransferQty { get; set; }
+
+    /// <summary>
+    /// 本期调拨净额（= 本期调拨入额 − 本期调拨出额）
+    /// </summary>
+    public decimal? NetTransferAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整净量（= 本期调整入量 − 本期调整出量）
+    /// </summary>
+    public decimal? NetAdjustQty { get; set; }
+
+    /// <summary>
+    /// 本期调整净额（= 本期调整入额 − 本期调整出额）
+    /// </summary>
+    public decimal? NetAdjustAmount { get; set; }
+
+    /// <summary>
+    /// 本期库存净量（= 期末库存量 − 期初库存量）
+    /// </summary>
+    public decimal? NetInventoryQty { get; set; }
+
+    /// <summary>
+    /// 本期库存净额（= 期末库存额 − 期初库存额）
+    /// </summary>
+    public decimal? NetInventoryAmount { get; set; }
+
+    /// <summary>
+    /// 本期采购净量
+    /// </summary>
+    public decimal? NetPurchaseQty { get; set; }
+
+    /// <summary>
+    /// 本期采购净额
+    /// </summary>
+    public decimal? NetPurchaseAmount { get; set; }
+
+    /// <summary>
+    /// 本期采购入库量
+    /// </summary>
+    public decimal? PurchaseInboundQty { get; set; }
+
+    /// <summary>
+    /// 本期采购入库额
+    /// </summary>
+    public decimal? PurchaseInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期工单入库量
+    /// </summary>
+    public decimal? ProductionInboundQty { get; set; }
+
+    /// <summary>
+    /// 本期工单入库额
+    /// </summary>
+    public decimal? ProductionInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期库存领料量
+    /// </summary>
+    public decimal? StockIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期库存领料额
+    /// </summary>
+    public decimal? StockIssueAmount { get; set; }
+
+    /// <summary>
+    /// 本期工单领料量
+    /// </summary>
+    public decimal? ProductionIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期工单领料额
+    /// </summary>
+    public decimal? ProductionIssueAmount { get; set; }
+
+    /// <summary>
+    /// 采购差异（采购价格/数量成本差异）
+    /// </summary>
+    public decimal? PurchaseVariance { get; set; }
+
+    /// <summary>
+    /// 生产差异（工单入库/领用成本差异）
+    /// </summary>
+    public decimal? ProductionVariance { get; set; }
+
+    /// <summary>
+    /// 销货差异（销货出库成本差异）
+    /// </summary>
+    public decimal? SalesVariance { get; set; }
+
+    /// <summary>
+    /// 其他差异
+    /// </summary>
+    public decimal? OtherVariance { get; set; }
+
+    /// <summary>
+    /// 币种（字典 accounting_financial_currency_code；ISO 4217）
     /// </summary>
     public string? CurrencyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 排序号（回填）（越小越靠前）
+    /// 排序号（回填；越小越靠前）
     /// </summary>
     public int? SortOrder { get; set; }
 
@@ -307,11 +716,6 @@ public class TaktPurchaseSalesInventoryQueryDto : TaktPagedQuery
     /// 备注（模糊查询）
     /// </summary>
     public string? Remark { get; set; }
-
-    /// <summary>
-    /// 物料描述（冗余）
-    /// </summary>
-    public string MaterialDescription { get; set; } = string.Empty;
 }
 
 // ========================================
@@ -334,40 +738,32 @@ public class TaktPurchaseSalesInventoryCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
-
     /// <summary>
-    /// 关联工厂（选项 TaktPlants/options，DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
-    [Required(ErrorMessage = "关联工厂（选项 TaktPlants/options，DictValue=PlantCode）不能为空")]
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM）
+    /// 会计期间（YYYY-MM；Length=7）
     /// </summary>
-    [Required(ErrorMessage = "会计期间编码（YYYYMM）不能为空")]
+    [Required(ErrorMessage = "会计期间（YYYY-MM；Length=7）不能为空")]
     public string PeriodCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料编码（选项 TaktMaterials/options 或 TaktMaterialPlants/options，DictValue=MaterialCode）
+    /// 物料编码（品号；选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
-    [Required(ErrorMessage = "物料编码（选项 TaktMaterials/options 或 TaktMaterialPlants/options，DictValue=MaterialCode）不能为空")]
+    [Required(ErrorMessage = "物料编码（品号；选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）不能为空")]
     public string MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料名称（冗余）
+    /// 物料描述（品名；冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription 联动）
     /// </summary>
-    [Required(ErrorMessage = "物料名称（冗余）不能为空")]
-    public string MaterialName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 评估类别（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）
-    /// </summary>
-    [Required(ErrorMessage = "评估类别（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）不能为空")]
-    public string Valuation { get; set; } = string.Empty;
+    [Required(ErrorMessage = "物料描述（品名；冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription 联动）不能为空")]
+    public string MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// 计量单位
@@ -375,79 +771,291 @@ public class TaktPurchaseSalesInventoryCreateDto
     public string? UnitCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 期初数量
+    /// 库存地点（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
+    /// </summary>
+    [Required(ErrorMessage = "库存地点（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）不能为空")]
+    public string WarehouseCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 库存地点描述（冗余：按 WarehouseCode 取 TaktWarehouseHeader.WarehouseName 联动）
+    /// </summary>
+    public string? WarehouseDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode；Length=40）
+    /// </summary>
+    public string? BinLocation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 利润中心（对应对方物料 BU；选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；与 TaktMaterialPlant.ProfitCenter 同长）
+    /// </summary>
+    public string? ProfitCenter { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 评估类（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）
+    /// </summary>
+    [Required(ErrorMessage = "评估类（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）不能为空")]
+    public string Valuation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 评估类描述（冗余：按 Valuation 取字典标签联动）
+    /// </summary>
+    public string? ValuationDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 期初库存量
     /// </summary>
     public decimal OpeningQty { get; set; }
 
     /// <summary>
-    /// 期初存货成本金额（IAS 2 / CAS 成本口径）
+    /// 期初库存额（IAS 2 / CAS 成本口径）
     /// </summary>
     public decimal OpeningAmount { get; set; }
 
     /// <summary>
-    /// 本期采购入库数量
+    /// 本期入库量（各类入库合计）
     /// </summary>
-    public decimal PurchaseQty { get; set; }
+    public decimal InboundQty { get; set; }
 
     /// <summary>
-    /// 本期采购入库成本金额
+    /// 本期入库额
     /// </summary>
-    public decimal PurchaseAmount { get; set; }
+    public decimal InboundAmount { get; set; }
 
     /// <summary>
-    /// 本期生产入库数量（自制半成品/产成品）
+    /// 本期出库量（各类出库合计）
     /// </summary>
-    public decimal ProductionQty { get; set; }
+    public decimal OutboundQty { get; set; }
 
     /// <summary>
-    /// 本期生产入库成本金额
+    /// 本期出库额（结转成本合计）
     /// </summary>
-    public decimal ProductionAmount { get; set; }
+    public decimal OutboundAmount { get; set; }
 
     /// <summary>
-    /// 本期出库数量（销售/领用等发出）
+    /// 本期销货量
+    /// </summary>
+    public decimal SalesQty { get; set; }
+
+    /// <summary>
+    /// 本期销货额（销货出库结转成本）
+    /// </summary>
+    public decimal SalesAmount { get; set; }
+
+    /// <summary>
+    /// 本期销退量
+    /// </summary>
+    public decimal SalesReturnQty { get; set; }
+
+    /// <summary>
+    /// 本期销退额
+    /// </summary>
+    public decimal SalesReturnAmount { get; set; }
+
+    /// <summary>
+    /// 本期领料量
     /// </summary>
     public decimal IssueQty { get; set; }
 
     /// <summary>
-    /// 本期出库结转成本（营业成本/领用成本；计入存货成本等式减项）
+    /// 本期领料额
     /// </summary>
-    public decimal IssueCostAmount { get; set; }
+    public decimal IssueAmount { get; set; }
 
     /// <summary>
-    /// 本期销售收入金额（利润表口径；不参与存货成本等式）
+    /// 本期退料量
     /// </summary>
-    public decimal SalesRevenueAmount { get; set; }
+    public decimal IssueReturnQty { get; set; }
 
     /// <summary>
-    /// 本期调整数量（盘盈盘亏、报废等，可正可负）
+    /// 本期退料额
     /// </summary>
-    public decimal AdjustQty { get; set; }
+    public decimal IssueReturnAmount { get; set; }
 
     /// <summary>
-    /// 本期调整成本金额
+    /// 本期调拨（入）量
     /// </summary>
-    public decimal AdjustAmount { get; set; }
+    public decimal TransferInQty { get; set; }
 
     /// <summary>
-    /// 期末数量（= 期初 + 采购 + 生产 + 调整 − 出库）
+    /// 本期调拨（入）额
+    /// </summary>
+    public decimal TransferInAmount { get; set; }
+
+    /// <summary>
+    /// 本期调拨（出）量
+    /// </summary>
+    public decimal TransferOutQty { get; set; }
+
+    /// <summary>
+    /// 本期调拨（出）额
+    /// </summary>
+    public decimal TransferOutAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整（入）量
+    /// </summary>
+    public decimal AdjustInQty { get; set; }
+
+    /// <summary>
+    /// 本期调整（入）额
+    /// </summary>
+    public decimal AdjustInAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整（出）量
+    /// </summary>
+    public decimal AdjustOutQty { get; set; }
+
+    /// <summary>
+    /// 本期调整（出）额
+    /// </summary>
+    public decimal AdjustOutAmount { get; set; }
+
+    /// <summary>
+    /// 期末库存量（= 期初库存量 + 本期入库量 − 本期出库量）
     /// </summary>
     public decimal ClosingQty { get; set; }
 
     /// <summary>
-    /// 期末存货成本金额（= 期初 + 采购 + 生产 + 调整 − 出库结转成本）
+    /// 期末库存额（= 期初库存额 + 本期入库额 − 本期出库额）
     /// </summary>
     public decimal ClosingAmount { get; set; }
 
     /// <summary>
-    /// 期末单位成本（期末数量&gt;0 时 = 期末成本/期末数量）
+    /// 本期入库净量（入库相关轧差）
     /// </summary>
-    public decimal ClosingUnitCost { get; set; }
+    public decimal NetInboundQty { get; set; }
 
     /// <summary>
-    /// 币种（字典 accounting_financial_currency_code）
+    /// 本期入库净额
     /// </summary>
-    [Required(ErrorMessage = "币种（字典 accounting_financial_currency_code）不能为空")]
+    public decimal NetInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期销货净量（= 本期销货量 − 本期销退量）
+    /// </summary>
+    public decimal NetSalesQty { get; set; }
+
+    /// <summary>
+    /// 本期销货净额（= 本期销货额 − 本期销退额）
+    /// </summary>
+    public decimal NetSalesAmount { get; set; }
+
+    /// <summary>
+    /// 本期领料净量（= 本期领料量 − 本期退料量）
+    /// </summary>
+    public decimal NetIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期领料净额（= 本期领料额 − 本期退料额）
+    /// </summary>
+    public decimal NetIssueAmount { get; set; }
+
+    /// <summary>
+    /// 本期调拨净量（= 本期调拨入量 − 本期调拨出量）
+    /// </summary>
+    public decimal NetTransferQty { get; set; }
+
+    /// <summary>
+    /// 本期调拨净额（= 本期调拨入额 − 本期调拨出额）
+    /// </summary>
+    public decimal NetTransferAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整净量（= 本期调整入量 − 本期调整出量）
+    /// </summary>
+    public decimal NetAdjustQty { get; set; }
+
+    /// <summary>
+    /// 本期调整净额（= 本期调整入额 − 本期调整出额）
+    /// </summary>
+    public decimal NetAdjustAmount { get; set; }
+
+    /// <summary>
+    /// 本期库存净量（= 期末库存量 − 期初库存量）
+    /// </summary>
+    public decimal NetInventoryQty { get; set; }
+
+    /// <summary>
+    /// 本期库存净额（= 期末库存额 − 期初库存额）
+    /// </summary>
+    public decimal NetInventoryAmount { get; set; }
+
+    /// <summary>
+    /// 本期采购净量
+    /// </summary>
+    public decimal NetPurchaseQty { get; set; }
+
+    /// <summary>
+    /// 本期采购净额
+    /// </summary>
+    public decimal NetPurchaseAmount { get; set; }
+
+    /// <summary>
+    /// 本期采购入库量
+    /// </summary>
+    public decimal PurchaseInboundQty { get; set; }
+
+    /// <summary>
+    /// 本期采购入库额
+    /// </summary>
+    public decimal PurchaseInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期工单入库量
+    /// </summary>
+    public decimal ProductionInboundQty { get; set; }
+
+    /// <summary>
+    /// 本期工单入库额
+    /// </summary>
+    public decimal ProductionInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期库存领料量
+    /// </summary>
+    public decimal StockIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期库存领料额
+    /// </summary>
+    public decimal StockIssueAmount { get; set; }
+
+    /// <summary>
+    /// 本期工单领料量
+    /// </summary>
+    public decimal ProductionIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期工单领料额
+    /// </summary>
+    public decimal ProductionIssueAmount { get; set; }
+
+    /// <summary>
+    /// 采购差异（采购价格/数量成本差异）
+    /// </summary>
+    public decimal PurchaseVariance { get; set; }
+
+    /// <summary>
+    /// 生产差异（工单入库/领用成本差异）
+    /// </summary>
+    public decimal ProductionVariance { get; set; }
+
+    /// <summary>
+    /// 销货差异（销货出库成本差异）
+    /// </summary>
+    public decimal SalesVariance { get; set; }
+
+    /// <summary>
+    /// 其他差异
+    /// </summary>
+    public decimal OtherVariance { get; set; }
+
+    /// <summary>
+    /// 币种（字典 accounting_financial_currency_code；ISO 4217）
+    /// </summary>
+    [Required(ErrorMessage = "币种（字典 accounting_financial_currency_code；ISO 4217）不能为空")]
     public string CurrencyCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -529,9 +1137,9 @@ public class TaktPurchaseSalesInventorySortDto
     public long PurchaseSalesInventoryId { get; set; }
 
     /// <summary>
-    /// 排序号（回填）（越小越靠前）
+    /// 排序号（回填；越小越靠前）
     /// </summary>
-    [Required(ErrorMessage = "排序号（越小越靠前）不能为空")]
+    [Required(ErrorMessage = "排序号（回填；越小越靠前）不能为空")]
     public int SortOrder { get; set; } = 0;
 }
 
@@ -555,34 +1163,29 @@ public class TaktPurchaseSalesInventoryTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 关联工厂（选项 TaktPlants/options，DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM）
+    /// 会计期间（YYYY-MM；Length=7）
     /// </summary>
     public string? PeriodCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料编码（选项 TaktMaterials/options 或 TaktMaterialPlants/options，DictValue=MaterialCode）
+    /// 物料编码（品号；选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
     public string? MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料名称（冗余）
+    /// 物料描述（品名；冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription 联动）
     /// </summary>
-    public string? MaterialName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 评估类别（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）
-    /// </summary>
-    public string? Valuation { get; set; } = string.Empty;
+    public string? MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// 计量单位
@@ -590,77 +1193,287 @@ public class TaktPurchaseSalesInventoryTemplateDto
     public string? UnitCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 期初数量
+    /// 库存地点（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
+    /// </summary>
+    public string? WarehouseCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 库存地点描述（冗余：按 WarehouseCode 取 TaktWarehouseHeader.WarehouseName 联动）
+    /// </summary>
+    public string? WarehouseDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode；Length=40）
+    /// </summary>
+    public string? BinLocation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 利润中心（对应对方物料 BU；选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；与 TaktMaterialPlant.ProfitCenter 同长）
+    /// </summary>
+    public string? ProfitCenter { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 评估类（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）
+    /// </summary>
+    public string? Valuation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 评估类描述（冗余：按 Valuation 取字典标签联动）
+    /// </summary>
+    public string? ValuationDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 期初库存量
     /// </summary>
     public decimal? OpeningQty { get; set; }
 
     /// <summary>
-    /// 期初存货成本金额（IAS 2 / CAS 成本口径）
+    /// 期初库存额（IAS 2 / CAS 成本口径）
     /// </summary>
     public decimal? OpeningAmount { get; set; }
 
     /// <summary>
-    /// 本期采购入库数量
+    /// 本期入库量（各类入库合计）
     /// </summary>
-    public decimal? PurchaseQty { get; set; }
+    public decimal? InboundQty { get; set; }
 
     /// <summary>
-    /// 本期采购入库成本金额
+    /// 本期入库额
     /// </summary>
-    public decimal? PurchaseAmount { get; set; }
+    public decimal? InboundAmount { get; set; }
 
     /// <summary>
-    /// 本期生产入库数量（自制半成品/产成品）
+    /// 本期出库量（各类出库合计）
     /// </summary>
-    public decimal? ProductionQty { get; set; }
+    public decimal? OutboundQty { get; set; }
 
     /// <summary>
-    /// 本期生产入库成本金额
+    /// 本期出库额（结转成本合计）
     /// </summary>
-    public decimal? ProductionAmount { get; set; }
+    public decimal? OutboundAmount { get; set; }
 
     /// <summary>
-    /// 本期出库数量（销售/领用等发出）
+    /// 本期销货量
+    /// </summary>
+    public decimal? SalesQty { get; set; }
+
+    /// <summary>
+    /// 本期销货额（销货出库结转成本）
+    /// </summary>
+    public decimal? SalesAmount { get; set; }
+
+    /// <summary>
+    /// 本期销退量
+    /// </summary>
+    public decimal? SalesReturnQty { get; set; }
+
+    /// <summary>
+    /// 本期销退额
+    /// </summary>
+    public decimal? SalesReturnAmount { get; set; }
+
+    /// <summary>
+    /// 本期领料量
     /// </summary>
     public decimal? IssueQty { get; set; }
 
     /// <summary>
-    /// 本期出库结转成本（营业成本/领用成本；计入存货成本等式减项）
+    /// 本期领料额
     /// </summary>
-    public decimal? IssueCostAmount { get; set; }
+    public decimal? IssueAmount { get; set; }
 
     /// <summary>
-    /// 本期销售收入金额（利润表口径；不参与存货成本等式）
+    /// 本期退料量
     /// </summary>
-    public decimal? SalesRevenueAmount { get; set; }
+    public decimal? IssueReturnQty { get; set; }
 
     /// <summary>
-    /// 本期调整数量（盘盈盘亏、报废等，可正可负）
+    /// 本期退料额
     /// </summary>
-    public decimal? AdjustQty { get; set; }
+    public decimal? IssueReturnAmount { get; set; }
 
     /// <summary>
-    /// 本期调整成本金额
+    /// 本期调拨（入）量
     /// </summary>
-    public decimal? AdjustAmount { get; set; }
+    public decimal? TransferInQty { get; set; }
 
     /// <summary>
-    /// 期末数量（= 期初 + 采购 + 生产 + 调整 − 出库）
+    /// 本期调拨（入）额
+    /// </summary>
+    public decimal? TransferInAmount { get; set; }
+
+    /// <summary>
+    /// 本期调拨（出）量
+    /// </summary>
+    public decimal? TransferOutQty { get; set; }
+
+    /// <summary>
+    /// 本期调拨（出）额
+    /// </summary>
+    public decimal? TransferOutAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整（入）量
+    /// </summary>
+    public decimal? AdjustInQty { get; set; }
+
+    /// <summary>
+    /// 本期调整（入）额
+    /// </summary>
+    public decimal? AdjustInAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整（出）量
+    /// </summary>
+    public decimal? AdjustOutQty { get; set; }
+
+    /// <summary>
+    /// 本期调整（出）额
+    /// </summary>
+    public decimal? AdjustOutAmount { get; set; }
+
+    /// <summary>
+    /// 期末库存量（= 期初库存量 + 本期入库量 − 本期出库量）
     /// </summary>
     public decimal? ClosingQty { get; set; }
 
     /// <summary>
-    /// 期末存货成本金额（= 期初 + 采购 + 生产 + 调整 − 出库结转成本）
+    /// 期末库存额（= 期初库存额 + 本期入库额 − 本期出库额）
     /// </summary>
     public decimal? ClosingAmount { get; set; }
 
     /// <summary>
-    /// 期末单位成本（期末数量&gt;0 时 = 期末成本/期末数量）
+    /// 本期入库净量（入库相关轧差）
     /// </summary>
-    public decimal? ClosingUnitCost { get; set; }
+    public decimal? NetInboundQty { get; set; }
 
     /// <summary>
-    /// 币种（字典 accounting_financial_currency_code）
+    /// 本期入库净额
+    /// </summary>
+    public decimal? NetInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期销货净量（= 本期销货量 − 本期销退量）
+    /// </summary>
+    public decimal? NetSalesQty { get; set; }
+
+    /// <summary>
+    /// 本期销货净额（= 本期销货额 − 本期销退额）
+    /// </summary>
+    public decimal? NetSalesAmount { get; set; }
+
+    /// <summary>
+    /// 本期领料净量（= 本期领料量 − 本期退料量）
+    /// </summary>
+    public decimal? NetIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期领料净额（= 本期领料额 − 本期退料额）
+    /// </summary>
+    public decimal? NetIssueAmount { get; set; }
+
+    /// <summary>
+    /// 本期调拨净量（= 本期调拨入量 − 本期调拨出量）
+    /// </summary>
+    public decimal? NetTransferQty { get; set; }
+
+    /// <summary>
+    /// 本期调拨净额（= 本期调拨入额 − 本期调拨出额）
+    /// </summary>
+    public decimal? NetTransferAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整净量（= 本期调整入量 − 本期调整出量）
+    /// </summary>
+    public decimal? NetAdjustQty { get; set; }
+
+    /// <summary>
+    /// 本期调整净额（= 本期调整入额 − 本期调整出额）
+    /// </summary>
+    public decimal? NetAdjustAmount { get; set; }
+
+    /// <summary>
+    /// 本期库存净量（= 期末库存量 − 期初库存量）
+    /// </summary>
+    public decimal? NetInventoryQty { get; set; }
+
+    /// <summary>
+    /// 本期库存净额（= 期末库存额 − 期初库存额）
+    /// </summary>
+    public decimal? NetInventoryAmount { get; set; }
+
+    /// <summary>
+    /// 本期采购净量
+    /// </summary>
+    public decimal? NetPurchaseQty { get; set; }
+
+    /// <summary>
+    /// 本期采购净额
+    /// </summary>
+    public decimal? NetPurchaseAmount { get; set; }
+
+    /// <summary>
+    /// 本期采购入库量
+    /// </summary>
+    public decimal? PurchaseInboundQty { get; set; }
+
+    /// <summary>
+    /// 本期采购入库额
+    /// </summary>
+    public decimal? PurchaseInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期工单入库量
+    /// </summary>
+    public decimal? ProductionInboundQty { get; set; }
+
+    /// <summary>
+    /// 本期工单入库额
+    /// </summary>
+    public decimal? ProductionInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期库存领料量
+    /// </summary>
+    public decimal? StockIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期库存领料额
+    /// </summary>
+    public decimal? StockIssueAmount { get; set; }
+
+    /// <summary>
+    /// 本期工单领料量
+    /// </summary>
+    public decimal? ProductionIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期工单领料额
+    /// </summary>
+    public decimal? ProductionIssueAmount { get; set; }
+
+    /// <summary>
+    /// 采购差异（采购价格/数量成本差异）
+    /// </summary>
+    public decimal? PurchaseVariance { get; set; }
+
+    /// <summary>
+    /// 生产差异（工单入库/领用成本差异）
+    /// </summary>
+    public decimal? ProductionVariance { get; set; }
+
+    /// <summary>
+    /// 销货差异（销货出库成本差异）
+    /// </summary>
+    public decimal? SalesVariance { get; set; }
+
+    /// <summary>
+    /// 其他差异
+    /// </summary>
+    public decimal? OtherVariance { get; set; }
+
+    /// <summary>
+    /// 币种（字典 accounting_financial_currency_code；ISO 4217）
     /// </summary>
     public string? CurrencyCode { get; set; } = string.Empty;
 
@@ -697,35 +1510,29 @@ public class TaktPurchaseSalesInventoryImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
-
     /// <summary>
-    /// 关联工厂（选项 TaktPlants/options，DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM）
+    /// 会计期间（YYYY-MM；Length=7）
     /// </summary>
     public string? PeriodCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料编码（选项 TaktMaterials/options 或 TaktMaterialPlants/options，DictValue=MaterialCode）
+    /// 物料编码（品号；选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
     public string? MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料名称（冗余）
+    /// 物料描述（品名；冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription 联动）
     /// </summary>
-    public string? MaterialName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 评估类别（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）
-    /// </summary>
-    public string? Valuation { get; set; } = string.Empty;
+    public string? MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// 计量单位
@@ -733,77 +1540,287 @@ public class TaktPurchaseSalesInventoryImportDto
     public string? UnitCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 期初数量
+    /// 库存地点（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
+    /// </summary>
+    public string? WarehouseCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 库存地点描述（冗余：按 WarehouseCode 取 TaktWarehouseHeader.WarehouseName 联动）
+    /// </summary>
+    public string? WarehouseDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode；Length=40）
+    /// </summary>
+    public string? BinLocation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 利润中心（对应对方物料 BU；选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；与 TaktMaterialPlant.ProfitCenter 同长）
+    /// </summary>
+    public string? ProfitCenter { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 评估类（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）
+    /// </summary>
+    public string? Valuation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 评估类描述（冗余：按 Valuation 取字典标签联动）
+    /// </summary>
+    public string? ValuationDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 期初库存量
     /// </summary>
     public decimal? OpeningQty { get; set; }
 
     /// <summary>
-    /// 期初存货成本金额（IAS 2 / CAS 成本口径）
+    /// 期初库存额（IAS 2 / CAS 成本口径）
     /// </summary>
     public decimal? OpeningAmount { get; set; }
 
     /// <summary>
-    /// 本期采购入库数量
+    /// 本期入库量（各类入库合计）
     /// </summary>
-    public decimal? PurchaseQty { get; set; }
+    public decimal? InboundQty { get; set; }
 
     /// <summary>
-    /// 本期采购入库成本金额
+    /// 本期入库额
     /// </summary>
-    public decimal? PurchaseAmount { get; set; }
+    public decimal? InboundAmount { get; set; }
 
     /// <summary>
-    /// 本期生产入库数量（自制半成品/产成品）
+    /// 本期出库量（各类出库合计）
     /// </summary>
-    public decimal? ProductionQty { get; set; }
+    public decimal? OutboundQty { get; set; }
 
     /// <summary>
-    /// 本期生产入库成本金额
+    /// 本期出库额（结转成本合计）
     /// </summary>
-    public decimal? ProductionAmount { get; set; }
+    public decimal? OutboundAmount { get; set; }
 
     /// <summary>
-    /// 本期出库数量（销售/领用等发出）
+    /// 本期销货量
+    /// </summary>
+    public decimal? SalesQty { get; set; }
+
+    /// <summary>
+    /// 本期销货额（销货出库结转成本）
+    /// </summary>
+    public decimal? SalesAmount { get; set; }
+
+    /// <summary>
+    /// 本期销退量
+    /// </summary>
+    public decimal? SalesReturnQty { get; set; }
+
+    /// <summary>
+    /// 本期销退额
+    /// </summary>
+    public decimal? SalesReturnAmount { get; set; }
+
+    /// <summary>
+    /// 本期领料量
     /// </summary>
     public decimal? IssueQty { get; set; }
 
     /// <summary>
-    /// 本期出库结转成本（营业成本/领用成本；计入存货成本等式减项）
+    /// 本期领料额
     /// </summary>
-    public decimal? IssueCostAmount { get; set; }
+    public decimal? IssueAmount { get; set; }
 
     /// <summary>
-    /// 本期销售收入金额（利润表口径；不参与存货成本等式）
+    /// 本期退料量
     /// </summary>
-    public decimal? SalesRevenueAmount { get; set; }
+    public decimal? IssueReturnQty { get; set; }
 
     /// <summary>
-    /// 本期调整数量（盘盈盘亏、报废等，可正可负）
+    /// 本期退料额
     /// </summary>
-    public decimal? AdjustQty { get; set; }
+    public decimal? IssueReturnAmount { get; set; }
 
     /// <summary>
-    /// 本期调整成本金额
+    /// 本期调拨（入）量
     /// </summary>
-    public decimal? AdjustAmount { get; set; }
+    public decimal? TransferInQty { get; set; }
 
     /// <summary>
-    /// 期末数量（= 期初 + 采购 + 生产 + 调整 − 出库）
+    /// 本期调拨（入）额
+    /// </summary>
+    public decimal? TransferInAmount { get; set; }
+
+    /// <summary>
+    /// 本期调拨（出）量
+    /// </summary>
+    public decimal? TransferOutQty { get; set; }
+
+    /// <summary>
+    /// 本期调拨（出）额
+    /// </summary>
+    public decimal? TransferOutAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整（入）量
+    /// </summary>
+    public decimal? AdjustInQty { get; set; }
+
+    /// <summary>
+    /// 本期调整（入）额
+    /// </summary>
+    public decimal? AdjustInAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整（出）量
+    /// </summary>
+    public decimal? AdjustOutQty { get; set; }
+
+    /// <summary>
+    /// 本期调整（出）额
+    /// </summary>
+    public decimal? AdjustOutAmount { get; set; }
+
+    /// <summary>
+    /// 期末库存量（= 期初库存量 + 本期入库量 − 本期出库量）
     /// </summary>
     public decimal? ClosingQty { get; set; }
 
     /// <summary>
-    /// 期末存货成本金额（= 期初 + 采购 + 生产 + 调整 − 出库结转成本）
+    /// 期末库存额（= 期初库存额 + 本期入库额 − 本期出库额）
     /// </summary>
     public decimal? ClosingAmount { get; set; }
 
     /// <summary>
-    /// 期末单位成本（期末数量&gt;0 时 = 期末成本/期末数量）
+    /// 本期入库净量（入库相关轧差）
     /// </summary>
-    public decimal? ClosingUnitCost { get; set; }
+    public decimal? NetInboundQty { get; set; }
 
     /// <summary>
-    /// 币种（字典 accounting_financial_currency_code）
+    /// 本期入库净额
+    /// </summary>
+    public decimal? NetInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期销货净量（= 本期销货量 − 本期销退量）
+    /// </summary>
+    public decimal? NetSalesQty { get; set; }
+
+    /// <summary>
+    /// 本期销货净额（= 本期销货额 − 本期销退额）
+    /// </summary>
+    public decimal? NetSalesAmount { get; set; }
+
+    /// <summary>
+    /// 本期领料净量（= 本期领料量 − 本期退料量）
+    /// </summary>
+    public decimal? NetIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期领料净额（= 本期领料额 − 本期退料额）
+    /// </summary>
+    public decimal? NetIssueAmount { get; set; }
+
+    /// <summary>
+    /// 本期调拨净量（= 本期调拨入量 − 本期调拨出量）
+    /// </summary>
+    public decimal? NetTransferQty { get; set; }
+
+    /// <summary>
+    /// 本期调拨净额（= 本期调拨入额 − 本期调拨出额）
+    /// </summary>
+    public decimal? NetTransferAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整净量（= 本期调整入量 − 本期调整出量）
+    /// </summary>
+    public decimal? NetAdjustQty { get; set; }
+
+    /// <summary>
+    /// 本期调整净额（= 本期调整入额 − 本期调整出额）
+    /// </summary>
+    public decimal? NetAdjustAmount { get; set; }
+
+    /// <summary>
+    /// 本期库存净量（= 期末库存量 − 期初库存量）
+    /// </summary>
+    public decimal? NetInventoryQty { get; set; }
+
+    /// <summary>
+    /// 本期库存净额（= 期末库存额 − 期初库存额）
+    /// </summary>
+    public decimal? NetInventoryAmount { get; set; }
+
+    /// <summary>
+    /// 本期采购净量
+    /// </summary>
+    public decimal? NetPurchaseQty { get; set; }
+
+    /// <summary>
+    /// 本期采购净额
+    /// </summary>
+    public decimal? NetPurchaseAmount { get; set; }
+
+    /// <summary>
+    /// 本期采购入库量
+    /// </summary>
+    public decimal? PurchaseInboundQty { get; set; }
+
+    /// <summary>
+    /// 本期采购入库额
+    /// </summary>
+    public decimal? PurchaseInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期工单入库量
+    /// </summary>
+    public decimal? ProductionInboundQty { get; set; }
+
+    /// <summary>
+    /// 本期工单入库额
+    /// </summary>
+    public decimal? ProductionInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期库存领料量
+    /// </summary>
+    public decimal? StockIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期库存领料额
+    /// </summary>
+    public decimal? StockIssueAmount { get; set; }
+
+    /// <summary>
+    /// 本期工单领料量
+    /// </summary>
+    public decimal? ProductionIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期工单领料额
+    /// </summary>
+    public decimal? ProductionIssueAmount { get; set; }
+
+    /// <summary>
+    /// 采购差异（采购价格/数量成本差异）
+    /// </summary>
+    public decimal? PurchaseVariance { get; set; }
+
+    /// <summary>
+    /// 生产差异（工单入库/领用成本差异）
+    /// </summary>
+    public decimal? ProductionVariance { get; set; }
+
+    /// <summary>
+    /// 销货差异（销货出库成本差异）
+    /// </summary>
+    public decimal? SalesVariance { get; set; }
+
+    /// <summary>
+    /// 其他差异
+    /// </summary>
+    public decimal? OtherVariance { get; set; }
+
+    /// <summary>
+    /// 币种（字典 accounting_financial_currency_code；ISO 4217）
     /// </summary>
     public string? CurrencyCode { get; set; } = string.Empty;
 
@@ -846,29 +1863,29 @@ public class TaktPurchaseSalesInventoryExportDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 关联工厂（选项 TaktPlants/options，DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
     /// </summary>
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 会计期间编码（YYYYMM）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 会计期间（YYYY-MM；Length=7）
     /// </summary>
     public string PeriodCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料编码（选项 TaktMaterials/options 或 TaktMaterialPlants/options，DictValue=MaterialCode）
+    /// 物料编码（品号；选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
     public string MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料名称（冗余）
+    /// 物料描述（品名；冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription 联动）
     /// </summary>
-    public string MaterialName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 评估类别（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）
-    /// </summary>
-    public string Valuation { get; set; } = string.Empty;
+    public string MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// 计量单位
@@ -876,82 +1893,292 @@ public class TaktPurchaseSalesInventoryExportDto
     public string? UnitCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 期初数量
+    /// 库存地点（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
+    /// </summary>
+    public string WarehouseCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 库存地点描述（冗余：按 WarehouseCode 取 TaktWarehouseHeader.WarehouseName 联动）
+    /// </summary>
+    public string? WarehouseDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode；Length=40）
+    /// </summary>
+    public string? BinLocation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 利润中心（对应对方物料 BU；选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；与 TaktMaterialPlant.ProfitCenter 同长）
+    /// </summary>
+    public string? ProfitCenter { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 评估类（字典 logistics_materials_valuation_class；Z792=成品，Z790=半成品，Z300=原材料）
+    /// </summary>
+    public string Valuation { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 评估类描述（冗余：按 Valuation 取字典标签联动）
+    /// </summary>
+    public string? ValuationDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 期初库存量
     /// </summary>
     public decimal OpeningQty { get; set; }
 
     /// <summary>
-    /// 期初存货成本金额（IAS 2 / CAS 成本口径）
+    /// 期初库存额（IAS 2 / CAS 成本口径）
     /// </summary>
     public decimal OpeningAmount { get; set; }
 
     /// <summary>
-    /// 本期采购入库数量
+    /// 本期入库量（各类入库合计）
     /// </summary>
-    public decimal PurchaseQty { get; set; }
+    public decimal InboundQty { get; set; }
 
     /// <summary>
-    /// 本期采购入库成本金额
+    /// 本期入库额
     /// </summary>
-    public decimal PurchaseAmount { get; set; }
+    public decimal InboundAmount { get; set; }
 
     /// <summary>
-    /// 本期生产入库数量（自制半成品/产成品）
+    /// 本期出库量（各类出库合计）
     /// </summary>
-    public decimal ProductionQty { get; set; }
+    public decimal OutboundQty { get; set; }
 
     /// <summary>
-    /// 本期生产入库成本金额
+    /// 本期出库额（结转成本合计）
     /// </summary>
-    public decimal ProductionAmount { get; set; }
+    public decimal OutboundAmount { get; set; }
 
     /// <summary>
-    /// 本期出库数量（销售/领用等发出）
+    /// 本期销货量
+    /// </summary>
+    public decimal SalesQty { get; set; }
+
+    /// <summary>
+    /// 本期销货额（销货出库结转成本）
+    /// </summary>
+    public decimal SalesAmount { get; set; }
+
+    /// <summary>
+    /// 本期销退量
+    /// </summary>
+    public decimal SalesReturnQty { get; set; }
+
+    /// <summary>
+    /// 本期销退额
+    /// </summary>
+    public decimal SalesReturnAmount { get; set; }
+
+    /// <summary>
+    /// 本期领料量
     /// </summary>
     public decimal IssueQty { get; set; }
 
     /// <summary>
-    /// 本期出库结转成本（营业成本/领用成本；计入存货成本等式减项）
+    /// 本期领料额
     /// </summary>
-    public decimal IssueCostAmount { get; set; }
+    public decimal IssueAmount { get; set; }
 
     /// <summary>
-    /// 本期销售收入金额（利润表口径；不参与存货成本等式）
+    /// 本期退料量
     /// </summary>
-    public decimal SalesRevenueAmount { get; set; }
+    public decimal IssueReturnQty { get; set; }
 
     /// <summary>
-    /// 本期调整数量（盘盈盘亏、报废等，可正可负）
+    /// 本期退料额
     /// </summary>
-    public decimal AdjustQty { get; set; }
+    public decimal IssueReturnAmount { get; set; }
 
     /// <summary>
-    /// 本期调整成本金额
+    /// 本期调拨（入）量
     /// </summary>
-    public decimal AdjustAmount { get; set; }
+    public decimal TransferInQty { get; set; }
 
     /// <summary>
-    /// 期末数量（= 期初 + 采购 + 生产 + 调整 − 出库）
+    /// 本期调拨（入）额
+    /// </summary>
+    public decimal TransferInAmount { get; set; }
+
+    /// <summary>
+    /// 本期调拨（出）量
+    /// </summary>
+    public decimal TransferOutQty { get; set; }
+
+    /// <summary>
+    /// 本期调拨（出）额
+    /// </summary>
+    public decimal TransferOutAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整（入）量
+    /// </summary>
+    public decimal AdjustInQty { get; set; }
+
+    /// <summary>
+    /// 本期调整（入）额
+    /// </summary>
+    public decimal AdjustInAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整（出）量
+    /// </summary>
+    public decimal AdjustOutQty { get; set; }
+
+    /// <summary>
+    /// 本期调整（出）额
+    /// </summary>
+    public decimal AdjustOutAmount { get; set; }
+
+    /// <summary>
+    /// 期末库存量（= 期初库存量 + 本期入库量 − 本期出库量）
     /// </summary>
     public decimal ClosingQty { get; set; }
 
     /// <summary>
-    /// 期末存货成本金额（= 期初 + 采购 + 生产 + 调整 − 出库结转成本）
+    /// 期末库存额（= 期初库存额 + 本期入库额 − 本期出库额）
     /// </summary>
     public decimal ClosingAmount { get; set; }
 
     /// <summary>
-    /// 期末单位成本（期末数量&gt;0 时 = 期末成本/期末数量）
+    /// 本期入库净量（入库相关轧差）
     /// </summary>
-    public decimal ClosingUnitCost { get; set; }
+    public decimal NetInboundQty { get; set; }
 
     /// <summary>
-    /// 币种（字典 accounting_financial_currency_code）
+    /// 本期入库净额
+    /// </summary>
+    public decimal NetInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期销货净量（= 本期销货量 − 本期销退量）
+    /// </summary>
+    public decimal NetSalesQty { get; set; }
+
+    /// <summary>
+    /// 本期销货净额（= 本期销货额 − 本期销退额）
+    /// </summary>
+    public decimal NetSalesAmount { get; set; }
+
+    /// <summary>
+    /// 本期领料净量（= 本期领料量 − 本期退料量）
+    /// </summary>
+    public decimal NetIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期领料净额（= 本期领料额 − 本期退料额）
+    /// </summary>
+    public decimal NetIssueAmount { get; set; }
+
+    /// <summary>
+    /// 本期调拨净量（= 本期调拨入量 − 本期调拨出量）
+    /// </summary>
+    public decimal NetTransferQty { get; set; }
+
+    /// <summary>
+    /// 本期调拨净额（= 本期调拨入额 − 本期调拨出额）
+    /// </summary>
+    public decimal NetTransferAmount { get; set; }
+
+    /// <summary>
+    /// 本期调整净量（= 本期调整入量 − 本期调整出量）
+    /// </summary>
+    public decimal NetAdjustQty { get; set; }
+
+    /// <summary>
+    /// 本期调整净额（= 本期调整入额 − 本期调整出额）
+    /// </summary>
+    public decimal NetAdjustAmount { get; set; }
+
+    /// <summary>
+    /// 本期库存净量（= 期末库存量 − 期初库存量）
+    /// </summary>
+    public decimal NetInventoryQty { get; set; }
+
+    /// <summary>
+    /// 本期库存净额（= 期末库存额 − 期初库存额）
+    /// </summary>
+    public decimal NetInventoryAmount { get; set; }
+
+    /// <summary>
+    /// 本期采购净量
+    /// </summary>
+    public decimal NetPurchaseQty { get; set; }
+
+    /// <summary>
+    /// 本期采购净额
+    /// </summary>
+    public decimal NetPurchaseAmount { get; set; }
+
+    /// <summary>
+    /// 本期采购入库量
+    /// </summary>
+    public decimal PurchaseInboundQty { get; set; }
+
+    /// <summary>
+    /// 本期采购入库额
+    /// </summary>
+    public decimal PurchaseInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期工单入库量
+    /// </summary>
+    public decimal ProductionInboundQty { get; set; }
+
+    /// <summary>
+    /// 本期工单入库额
+    /// </summary>
+    public decimal ProductionInboundAmount { get; set; }
+
+    /// <summary>
+    /// 本期库存领料量
+    /// </summary>
+    public decimal StockIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期库存领料额
+    /// </summary>
+    public decimal StockIssueAmount { get; set; }
+
+    /// <summary>
+    /// 本期工单领料量
+    /// </summary>
+    public decimal ProductionIssueQty { get; set; }
+
+    /// <summary>
+    /// 本期工单领料额
+    /// </summary>
+    public decimal ProductionIssueAmount { get; set; }
+
+    /// <summary>
+    /// 采购差异（采购价格/数量成本差异）
+    /// </summary>
+    public decimal PurchaseVariance { get; set; }
+
+    /// <summary>
+    /// 生产差异（工单入库/领用成本差异）
+    /// </summary>
+    public decimal ProductionVariance { get; set; }
+
+    /// <summary>
+    /// 销货差异（销货出库成本差异）
+    /// </summary>
+    public decimal SalesVariance { get; set; }
+
+    /// <summary>
+    /// 其他差异
+    /// </summary>
+    public decimal OtherVariance { get; set; }
+
+    /// <summary>
+    /// 币种（字典 accounting_financial_currency_code；ISO 4217）
     /// </summary>
     public string CurrencyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 排序号（回填）（越小越靠前）
+    /// 排序号（回填；越小越靠前）
     /// </summary>
     public int SortOrder { get; set; } = 0;
 

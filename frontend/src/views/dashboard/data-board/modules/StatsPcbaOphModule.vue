@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控·TaktWise -->
 <!-- 命名空间：frontend/src/views/dashboard/dataBoard.types/modules -->
 <!-- 文件名称：StatsPcbaOphModule.vue -->
-<!-- 功能描述：数据看板 PCBA OPH（近三月；TaktPcbaOutputDetail 当日完成数合计） -->
+<!-- 功能描述：数据看板 PCBA OPH（近三月；TaktPcbaOutputLine 当日完成数合计） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 /**
- * PCBA OPH：近三个自然月当日完成数合计（TaktPcbaOutputDetail.DailyCompletedQty）
+ * PCBA OPH：近三个自然月当日完成数合计（TaktPcbaOutputLine.DailyCompletedQty）
  */
 import { useI18n } from 'vue-i18n'
 import StatsMetricGrid from '../components/StatsMetricGrid.vue'
@@ -75,7 +75,7 @@ const metricItems = computed(() => {
         title: t('dashboard.data-board.page.pcbaoph.monthqty', { month: range.month }),
         value: Math.round(Number(stat.monthProdActualQty) || 0),
         precision: 0,
-        routePath: DASHBOARD_STATS_ROUTE.pcbaOutput,
+        routePath: DASHBOARD_STATS_ROUTE.pcbaOutputHeader,
       }
     }),
   )
@@ -89,7 +89,7 @@ const metricItems = computed(() => {
  */
 async function loadMonthStat(start: string, end: string): Promise<OutputProductionStat> {
   const res = await fetchDashboardGet<OutputProductionStat>(
-    DASHBOARD_STATS_API.pcbaOutputProductionStat,
+    DASHBOARD_STATS_API.pcbaOutputHeaderProductionStat,
     { prodDateStart: start, prodDateEnd: end },
   )
   return { ...EMPTY_STAT, ...res, teams: res?.teams ?? [] }
@@ -100,7 +100,7 @@ async function loadMonthStat(start: string, end: string): Promise<OutputProducti
  * @returns {Promise<void>}
  */
 async function loadData(): Promise<void> {
-  const canList = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.pcbaOutputList)
+  const canList = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.pcbaOutputHeaderList)
   const ranges = getLastThreeCalendarMonthRanges()
   loading.value = true
   try {

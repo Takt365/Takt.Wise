@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/manufacturing/sop/step/composables
 // 文件名称：useStepI18n.ts
-// 功能描述：SOP 工步实体字段清单 + useSopStepI18n（字段名映射一次，文案由 entity.sopstep.* 种子动态解析）
+// 功能描述：SOP 工步实体字段清单 + useSopStepI18n（字段名映射一次，文案由 entity.sopdocstep.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -12,15 +12,15 @@ import type { SopStepQuery } from '@/types/logistics/manufacturing/sop/step.type
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktSopStepI18nSeedData 一致的实体 slug */
-export const SOPSTEP_ENTITY_SLUG = 'sopstep'
+/** 与 TaktSopDocStepI18nSeedData 一致的实体 slug */
+export const SOPSTEP_ENTITY_SLUG = 'sopdocstep'
 
-/** entity.sopstep._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.sopdocstep._self 静态属性（导入组件 entity-i18n-key 等） */
 export const SOPSTEP_SELF_I18N_KEY = buildEntitySelfI18nKey(SOPSTEP_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
 export const SOPSTEP_LIST_FIELDS = [
-  'contentId',
+  'sopDocContentId',
   'stepNo',
   'stepTitle',
   'stepDescription',
@@ -34,7 +34,7 @@ export const SOPSTEP_PLACEHOLDER = {
   companyCode: 'optional',
   cultureCode: 'optional',
   plantCode: 'optional',
-  contentId: 'select',
+  sopDocContentId: 'select',
   stepNo: 'select',
   stepTitle: 'required',
   stepDescription: 'optional',
@@ -50,7 +50,7 @@ export type SopStepField = keyof typeof SOPSTEP_PLACEHOLDER
 /** 高级查询可 trim 的字符串字段 */
 export const SOPSTEP_QUERY_STRING_FIELDS = [
   'cultureCode',
-  'contentId',
+  'sopDocContentId',
   'stepTitle',
   'stepDescription',
   'safetyAlert',

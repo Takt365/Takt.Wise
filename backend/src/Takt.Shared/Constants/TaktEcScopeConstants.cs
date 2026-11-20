@@ -50,12 +50,12 @@ public static class TaktEcScopeConstants
     public const string NewWarehousePcbaGate = "C003";
 
     /// <summary>
-    /// 计划物料停产状态（字典 logistics_materials_material_discontinued_status；非此值视为 EOL）
+    /// 计划物料停产状态（字典 logistics_discontinued_status；非此值视为 EOL）
     /// </summary>
     public const string PlannedMaterialStatus = "Z0";
 
     /// <summary>
-    /// 停产操作默认写入的根物料停产状态（字典 logistics_materials_material_discontinued_status；生产结束）
+    /// 停产操作默认写入的根物料停产状态（字典 logistics_discontinued_status；生产结束）
     /// </summary>
     public const string EolMaterialStatus = "ZQ";
 

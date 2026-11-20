@@ -18,7 +18,7 @@ export const TaktFlowApprovalTable = {
   /** 请假 */
   leave: 'takt_human_resource_attendance_leave',
   /** 加班 */
-  overtime: 'takt_human_resource_attendance_overtime',
+  overtimeHeader: 'takt_human_resource_attendance_overtime_header',
   /** 公告 */
   announcement: 'takt_routine_announcement',
   /** 会议 */

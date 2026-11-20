@@ -72,7 +72,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :show-row-selection="true"
         @change="handleTableChange"
@@ -126,10 +126,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('routingItemId')">
+      <div v-show="isFieldVisible('routingLineId')">
       <a-form-item :label="t('entity.apsoperation.routingitemid')">
         <a-input
-          v-model:value="advancedQueryForm.routingItemId"
+          v-model:value="advancedQueryForm.routingLineId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.apsoperation.routingitemid') })"
           show-count
           :maxlength="20"
@@ -170,10 +170,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('workCenterResourceId')">
+      <div v-show="isFieldVisible('workCenterLineId')">
       <a-form-item :label="t('entity.apsoperation.workcenterresourceid')">
         <a-input
-          v-model:value="advancedQueryForm.workCenterResourceId"
+          v-model:value="advancedQueryForm.workCenterLineId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.apsoperation.workcenterresourceid') })"
           show-count
           :maxlength="20"
@@ -410,11 +410,11 @@ const advancedQueryVisible = ref(false)
 const advancedQueryForm = ref({
   apsOrderCode: '',
   lineNumber: undefined as number | undefined,
-  routingItemId: '',
+  routingLineId: '',
   processCode: '',
   processName: '',
   workCenterCode: '',
-  workCenterResourceId: '',
+  workCenterLineId: '',
   plannedStartTimeStart: '',
   plannedStartTimeEnd: '',
   plannedEndTimeStart: '',
@@ -433,11 +433,11 @@ const visibleQueryFieldKeys = ref<string[]>([])
 const queryFieldsMeta = computed(() => [
   { key: 'apsOrderCode', label: t('entity.apsoperation.apsordercode') },
   { key: 'lineNumber', label: t('entity.apsoperation.linenumber') },
-  { key: 'routingItemId', label: t('entity.apsoperation.routingitemid') },
+  { key: 'routingLineId', label: t('entity.apsoperation.routingitemid') },
   { key: 'processCode', label: t('entity.apsoperation.processcode') },
   { key: 'processName', label: t('entity.apsoperation.processname') },
   { key: 'workCenterCode', label: t('entity.apsoperation.workcentercode') },
-  { key: 'workCenterResourceId', label: t('entity.apsoperation.workcenterresourceid') },
+  { key: 'workCenterLineId', label: t('entity.apsoperation.workcenterresourceid') },
   { key: 'plannedStartTimeStart', label: t('common.page.entity.createdatstart').replace(t('common.page.entity.createdat'), t('entity.apsoperation.plannedstarttime')) },
   { key: 'plannedStartTimeEnd', label: t('common.page.entity.createdatend').replace(t('common.page.entity.createdat'), t('entity.apsoperation.plannedstarttime')) },
   { key: 'plannedEndTimeStart', label: t('common.page.entity.createdatstart').replace(t('common.page.entity.createdat'), t('entity.apsoperation.plannedendtime')) },
@@ -472,11 +472,11 @@ function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
   apsOrderCode: '',
   lineNumber: undefined as number | undefined,
-  routingItemId: '',
+  routingLineId: '',
   processCode: '',
   processName: '',
   workCenterCode: '',
-  workCenterResourceId: '',
+  workCenterLineId: '',
   plannedStartTimeStart: '',
   plannedStartTimeEnd: '',
   plannedEndTimeStart: '',
@@ -555,13 +555,13 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.apsoperation.routingitemid'),
-    dataIndex: 'routingItemId',
-    key: 'routingItemId',
+    dataIndex: 'routingLineId',
+    key: 'routingLineId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: ApsOperation }) =>
-      String(getApsOperationField(record, 'routingItemId') ?? ''),
+      String(getApsOperationField(record, 'routingLineId') ?? ''),
   },
   {
     title: t('entity.apsoperation.processcode'),
@@ -595,13 +595,13 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.apsoperation.workcenterresourceid'),
-    dataIndex: 'workCenterResourceId',
-    key: 'workCenterResourceId',
+    dataIndex: 'workCenterLineId',
+    key: 'workCenterLineId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: ApsOperation }) =>
-      String(getApsOperationField(record, 'workCenterResourceId') ?? ''),
+      String(getApsOperationField(record, 'workCenterLineId') ?? ''),
   },
   {
     title: t('entity.apsoperation.plannedstarttime'),
@@ -705,7 +705,7 @@ function onClickRow(record: ApsOperation) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -737,11 +737,11 @@ function buildListQuery(overrides?: Partial<ApsOperationQuery>): ApsOperationQue
   if (form.lineNumber !== undefined && form.lineNumber !== null) {
     query.lineNumber = form.lineNumber
   }
-  assignTrimmed('routingItemId', form.routingItemId)
+  assignTrimmed('routingLineId', form.routingLineId)
   assignTrimmed('processCode', form.processCode)
   assignTrimmed('processName', form.processName)
   assignTrimmed('workCenterCode', form.workCenterCode)
-  assignTrimmed('workCenterResourceId', form.workCenterResourceId)
+  assignTrimmed('workCenterLineId', form.workCenterLineId)
   assignTrimmed('plannedStartTimeStart', form.plannedStartTimeStart)
   assignTrimmed('plannedStartTimeEnd', form.plannedStartTimeEnd)
   assignTrimmed('plannedEndTimeStart', form.plannedEndTimeStart)
@@ -794,7 +794,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterApsOrderId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

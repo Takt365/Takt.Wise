@@ -4,7 +4,7 @@
 // 文件名称：TaktMenuSeedData.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt菜单种子数据协调器，统一协调处理所有层级的菜单初始化。
+// 功能描述：菜单种子数据协调器，统一协调处理所有层级的菜单初始化。
 //           按顺序调用 Level1 → Level2 → Level3 → Level4 → Level5 → Button → Other 种子数据。
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.

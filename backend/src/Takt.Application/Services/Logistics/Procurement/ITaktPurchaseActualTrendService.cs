@@ -69,5 +69,5 @@ public interface ITaktPurchaseActualTrendService
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
     /// <returns>采购发票统计</returns>
-    Task<TaktPurchaseInvoiceStatDto> GetPurchaseActualTrendInvoiceStatAsync(TaktProcurementStatQueryDto queryDto);
+    Task<TaktPurchaseInvoiceHeaderStatDto> GetPurchaseActualTrendInvoiceStatAsync(TaktProcurementStatQueryDto queryDto);
 }

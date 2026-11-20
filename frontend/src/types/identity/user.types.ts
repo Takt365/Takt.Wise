@@ -51,7 +51,7 @@ export interface User extends TenantCultureDtoBase {
   /**
    * 关联的员工ID（必须关联人事档案）
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
    * 关联的员工名称（填充字段）
@@ -166,10 +166,10 @@ export interface UserQuery extends TaktPagedQuery {
   /**
    * 关联的员工ID（必须关联人事档案）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -285,10 +285,10 @@ export interface UserCreate {
   /**
    * 关联的员工ID（必须关联人事档案）
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -403,10 +403,10 @@ export interface UserTemplate {
   /**
    * 关联的员工ID（必须关联人事档案）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -487,7 +487,7 @@ export interface UserImport {
   /**
    * 关联的员工ID（必须关联人事档案）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
    * 员工编码（导入时按编码匹配人事档案）
@@ -505,7 +505,7 @@ export interface UserImport {
   statusName?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -586,7 +586,7 @@ export interface UserExport {
   /**
    * 关联的员工ID（必须关联人事档案）
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
    * 关联的员工名称（填充字段）
@@ -609,7 +609,7 @@ export interface UserExport {
   roleNames?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -753,12 +753,12 @@ export interface UpdateMyProfile {
   nickName: string;
 
   /**
-   * 手机号码（TaktEmployee.Mobile）
+   * 手机号码（TaktEmployeeHeader.Mobile）
    */
   mobile?: string | null;
 
   /**
-   * 电子邮箱（TaktEmployee.Email）
+   * 电子邮箱（TaktEmployeeHeader.Email）
    */
   email?: string | null;
 }

@@ -116,7 +116,7 @@ public class TaktPlantCreateValidator : AbstractValidator<TaktPlantCreateDto>
         RuleFor(x => x.SalesOrganization)
             .NotEmpty().WithMessage("销售组织不能为空")
             .MaximumLength(4).WithMessage("销售组织长度不能超过4个字符");
-        RuleFor(x => x.MaterialRequirementsPlanning)
+        RuleFor(x => x.MaterialRequirementsPlanningHeader)
             .NotEmpty().WithMessage("物料需求计划不能为空")
             .MaximumLength(10).WithMessage("物料需求计划长度不能超过10个字符");
         RuleFor(x => x.DistributionChannel)
@@ -253,7 +253,7 @@ public class TaktPlantUpdateValidator : AbstractValidator<TaktPlantUpdateDto>
         RuleFor(x => x.SalesOrganization)
             .NotEmpty().WithMessage("销售组织不能为空")
             .MaximumLength(4).WithMessage("销售组织长度不能超过4个字符");
-        RuleFor(x => x.MaterialRequirementsPlanning)
+        RuleFor(x => x.MaterialRequirementsPlanningHeader)
             .NotEmpty().WithMessage("物料需求计划不能为空")
             .MaximumLength(10).WithMessage("物料需求计划长度不能超过10个字符");
         RuleFor(x => x.DistributionChannel)
@@ -386,7 +386,7 @@ public class TaktPlantImportValidator : AbstractValidator<TaktPlantImportDto>
         RuleFor(x => x.SalesOrganization)
             .NotEmpty().WithMessage("销售组织不能为空")
             .MaximumLength(4).WithMessage("销售组织长度不能超过4个字符");
-        RuleFor(x => x.MaterialRequirementsPlanning)
+        RuleFor(x => x.MaterialRequirementsPlanningHeader)
             .NotEmpty().WithMessage("物料需求计划不能为空")
             .MaximumLength(10).WithMessage("物料需求计划长度不能超过10个字符");
         RuleFor(x => x.DistributionChannel)

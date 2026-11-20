@@ -154,7 +154,7 @@ public static class TaktObservabilityCollectionExtensions
                 })
                 .AllowAnonymous()
                 .WithName("HealthCheck")
-                .WithOpenApi();
+                .WithSummary("存活检查");
 
             app.MapHealthChecks("/health/ready", new HealthCheckOptions
                 {
@@ -163,7 +163,7 @@ public static class TaktObservabilityCollectionExtensions
                 })
                 .AllowAnonymous()
                 .WithName("HealthCheckReady")
-                .WithOpenApi();
+                .WithSummary("就绪检查");
         }
 
         if (options.PrometheusEnabled)

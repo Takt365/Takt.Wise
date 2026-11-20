@@ -13,7 +13,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 import { useUserStore } from '@/stores/identity/useUserStore';
-import { useTranslationStore } from '@/stores/foundation/useTranslationStore';
+import { useCultureLineStore } from '@/stores/foundation/useCultureLineStore';
 import { useMenuStore } from '@/stores/identity/useMenuStore';
 import { usePermissionStore } from '@/stores/identity/usePermissionStore';
 import { useSignalRStore } from '@/stores/foundation/useSignalrStore';
@@ -134,7 +134,7 @@ router.beforeEach(async (to) => {
 
   try {
     await userStore.loadUserProfile();
-    await useTranslationStore().loadTranslationMessagesAsync(String(i18n.global.locale.value));
+    await useCultureLineStore().loadCultureLineMessagesAsync(String(i18n.global.locale.value));
     await ensureMenuAndRoutesLoaded();
     void useHeaderNotificationStore().hydratePersistedUnreadAsync().catch(() => undefined);
     void useSignalRStore().connectSignalRAsync().catch(() => undefined);

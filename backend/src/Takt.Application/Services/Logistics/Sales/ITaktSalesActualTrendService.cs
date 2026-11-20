@@ -16,12 +16,12 @@ using Takt.Shared.Options;
 namespace Takt.Application.Services.Logistics.Sales;
 
 /// <summary>
-/// 销售实绩推移分析服务（读销售发票行；与销售发票 CRUD 分离）
+/// 销售实绩推移分析服务（读销售开票行；与销售开票 CRUD 分离）
 /// </summary>
 public interface ITaktSalesActualTrendService
 {
     /// <summary>
-    /// 推移查询栏工厂选项：仅当前公司 RelatedPlant，且须存在于销售发票物料凭证行 PlantCode
+    /// 推移查询栏工厂选项：仅当前公司 RelatedPlant，且须存在于销售开票物料凭证行 PlantCode
     /// </summary>
     /// <param name="plantCode">工厂代码（可选）</param>
     /// <param name="keyword">搜索关键字（可选）</param>
@@ -65,9 +65,9 @@ public interface ITaktSalesActualTrendService
         string? fileName = null);
 
     /// <summary>
-    /// 销售发票金额统计（数据看板；按开票日期）
+    /// 销售开票金额统计（数据看板；按开票日期）
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
-    /// <returns>销售发票统计</returns>
-    Task<TaktSalesInvoiceStatDto> GetSalesActualTrendInvoiceStatAsync(TaktSalesInvoiceStatQueryDto queryDto);
+    /// <returns>销售开票统计</returns>
+    Task<TaktSalesBillingStatDto> GetSalesActualTrendBillingStatAsync(TaktSalesBillingStatQueryDto queryDto);
 }

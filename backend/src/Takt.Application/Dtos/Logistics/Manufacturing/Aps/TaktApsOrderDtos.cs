@@ -77,7 +77,7 @@ public class TaktApsOrderDto : TaktCompanyDtoBase
     public string UnitOfMeasure { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     public string? RoutingCode { get; set; } = string.Empty;
 
@@ -100,12 +100,12 @@ public class TaktApsOrderDto : TaktCompanyDtoBase
     /// 关联 APS 排程批次 ID（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ApsScheduleId { get; set; }
+    public long? ApsScheduleHeaderId { get; set; }
 
     /// <summary>
     /// 关联 APS 排程批次 名称（填充字段）
     /// </summary>
-    public string? ApsScheduleName { get; set; }
+    public string? ApsScheduleHeaderName { get; set; }
 
     /// <summary>
     /// APS 工序排程列表
@@ -136,7 +136,7 @@ public class TaktApsOrderQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -182,7 +182,7 @@ public class TaktApsOrderQueryDto : TaktPagedQuery
     public string? UnitOfMeasure { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     public string? RoutingCode { get; set; } = string.Empty;
 
@@ -215,7 +215,7 @@ public class TaktApsOrderQueryDto : TaktPagedQuery
     /// 关联 APS 排程批次 ID（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ApsScheduleId { get; set; }
+    public long? ApsScheduleHeaderId { get; set; }
 
     /// <summary>
     /// 创建时间（范围查询-开始）
@@ -258,7 +258,7 @@ public class TaktApsOrderCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -307,7 +307,7 @@ public class TaktApsOrderCreateDto
     public string UnitOfMeasure { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     public string? RoutingCode { get; set; } = string.Empty;
 
@@ -330,7 +330,7 @@ public class TaktApsOrderCreateDto
     /// 关联 APS 排程批次 ID（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ApsScheduleId { get; set; }
+    public long? ApsScheduleHeaderId { get; set; }
 
     /// <summary>
     /// APS 工序排程列表（子表，级联保存）
@@ -418,7 +418,7 @@ public class TaktApsOrderTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -464,7 +464,7 @@ public class TaktApsOrderTemplateDto
     public string? UnitOfMeasure { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     public string? RoutingCode { get; set; } = string.Empty;
 
@@ -487,7 +487,7 @@ public class TaktApsOrderTemplateDto
     /// 关联 APS 排程批次 ID（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ApsScheduleId { get; set; }
+    public long? ApsScheduleHeaderId { get; set; }
 
     /// <summary>
     /// APS 工序排程列表（子表，级联保存）
@@ -522,7 +522,7 @@ public class TaktApsOrderImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -568,7 +568,7 @@ public class TaktApsOrderImportDto
     public string? UnitOfMeasure { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     public string? RoutingCode { get; set; } = string.Empty;
 
@@ -591,7 +591,7 @@ public class TaktApsOrderImportDto
     /// 关联 APS 排程批次 ID（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ApsScheduleId { get; set; }
+    public long? ApsScheduleHeaderId { get; set; }
 
     /// <summary>
     /// APS 工序排程列表（子表，级联保存）
@@ -637,7 +637,7 @@ public class TaktApsOrderExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -678,7 +678,7 @@ public class TaktApsOrderExportDto
     public string UnitOfMeasure { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     public string? RoutingCode { get; set; } = string.Empty;
 
@@ -701,7 +701,7 @@ public class TaktApsOrderExportDto
     /// 关联 APS 排程批次 ID（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ApsScheduleId { get; set; }
+    public long? ApsScheduleHeaderId { get; set; }
 
     /// <summary>
     /// 扩展字段JSON

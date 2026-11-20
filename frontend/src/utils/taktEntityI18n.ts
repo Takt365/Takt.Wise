@@ -32,7 +32,7 @@ export const COMMON_ENTITY_FIELD_I18N_KEYS: Readonly<Record<string, string>> = {
 /** 全局属性 camelCase → I18nKey 末段覆盖 */
 const ENTITY_FIELD_I18N_SEGMENT: Readonly<Record<string, string>> = {
   passwordHash: 'password',
-  employeeId: 'employeeid',
+  employeeHeaderId: 'employeeid',
   dictCode: 'code',
   typeCode: 'code',
   themeCode: 'code',
@@ -49,11 +49,11 @@ const ENTITY_PROPERTY_I18N_SEGMENT_BY_SLUG: Readonly<Record<string, Readonly<Rec
 
 /**
  * 业务自声明 CultureCode 的实体 slug（组合 4；≠ 基类隔离 CultureCode）
- * - culture：去重后 entity.culture.code（cultureCode strip → code）
- * - translation：无相邻重复 → entity.translation.culturecode
+ * - culture：去重后 entity.cultureheader.code（cultureCode strip → code）
+ * - cultureLine：无相邻重复 → entity.cultureLine.culturecode
  * 均不走 common.page.entity.culturecode
  */
-const ENTITY_OWN_CULTURE_CODE_SLUGS = new Set(['culture', 'translation'])
+const ENTITY_OWN_CULTURE_CODE_SLUGS = new Set(['culture', 'cultureLine'])
 
 /**
  * 去掉属性名中与实体 slug 重复的前缀（plantCode + plant → code）
@@ -115,7 +115,7 @@ export function buildEntityI18nKey(entitySlug: string, fieldName: string): strin
  */
 export function resolveEntityFieldI18nKey(entitySlug: string, fieldName: string): string {
   const slug = entitySlug.toLowerCase()
-  // Culture / Translation：业务 CultureCode，走 entity.*（culture→code 去重；translation→culturecode）
+  // CultureHeader / CultureLine：业务 CultureCode，走 entity.*（culture→code 去重；cultureLine→culturecode）
   if (fieldName === 'cultureCode' && ENTITY_OWN_CULTURE_CODE_SLUGS.has(slug)) {
     return buildEntityI18nKey(slug, fieldName)
   }

@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Output
-// 文件名称：TaktAssyOutputDetailDerivedFieldsHelper.cs
+// 文件名称：TaktAssyOutputLineDerivedFieldsHelper.cs
 // 创建时间：2026-07-06
 // 创建人：Takt365(Cursor AI)
 // 功能描述：组立日报明细派生字段计算与混合生产桶刷新（投入/实际工时、MixedProd、混合生产备注、达成率）
@@ -20,7 +20,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Output;
 /// <summary>
 /// 组立日报明细派生字段计算辅助（服务层编排，含仓储查询）
 /// </summary>
-internal static class TaktAssyOutputDetailDerivedFieldsHelper
+internal static class TaktAssyOutputLineDerivedFieldsHelper
 {
     /// <summary>
     /// 按主表与混合生产笔数写入明细派生字段（投入工时、标准产能、实际工时、间接工时、MixedProd、达成率）
@@ -31,8 +31,8 @@ internal static class TaktAssyOutputDetailDerivedFieldsHelper
     /// <param name="operationRatePercent">标准生产稼动率(%)</param>
     /// <param name="mixedProdBucketRemark">混合生产桶备注；传入时仅对有产量/报工行写入 Remark</param>
     public static void ApplyCalculatedFields(
-        TaktAssyOutputDetail detail,
-        TaktAssyOutput master,
+        TaktAssyOutputLine detail,
+        TaktAssyOutputHeader master,
         int mixedProdCount,
         decimal operationRatePercent,
         string? mixedProdBucketRemark = null)
@@ -72,7 +72,7 @@ internal static class TaktAssyOutputDetailDerivedFieldsHelper
     /// </summary>
     /// <param name="detail">组立日报明细</param>
     /// <param name="directLabor">主表直接人员</param>
-    public static void ApplyCleaningTimePeriodDefaults(TaktAssyOutputDetail detail, int directLabor)
+    public static void ApplyCleaningTimePeriodDefaults(TaktAssyOutputLine detail, int directLabor)
     {
         ArgumentNullException.ThrowIfNull(detail);
         if (!TaktProductionStatHelper.IsAssyCleaningTimePeriod(detail.TimePeriod))
@@ -85,7 +85,7 @@ internal static class TaktAssyOutputDetailDerivedFieldsHelper
             detail.DowntimeReason = string.Empty;
             return;
         }
-        detail.DowntimeReason = TaktAssyOutputTimePeriodConstants.CleaningStopReasonDictLabel;
+        detail.DowntimeReason = TaktAssyOutputHeaderTimePeriodConstants.CleaningStopReasonDictLabel;
         detail.DowntimeMinutes = TaktProductionStatHelper.CalculateAssyCleaningDowntimeMinutes(directLabor);
     }
 
@@ -96,7 +96,7 @@ internal static class TaktAssyOutputDetailDerivedFieldsHelper
     /// <param name="mixedProdCount">同桶内有产量/报工明细总数（≥2 为混合）</param>
     /// <param name="mixedProdBucketRemark">混合生产桶备注；null 表示不改动 Remark</param>
     public static void ApplyMixedProdFields(
-        TaktAssyOutputDetail detail,
+        TaktAssyOutputLine detail,
         int mixedProdCount,
         string? mixedProdBucketRemark = null)
     {
@@ -120,7 +120,7 @@ internal static class TaktAssyOutputDetailDerivedFieldsHelper
     /// <summary>
     /// 刷新同一生产日期、生产班组、生产时段桶内有产量/报工明细的 MixedProd 与混合生产备注（不重算工时/达成率）
     /// </summary>
-    /// <param name="assyOutputRepository">组立日报仓储</param>
+    /// <param name="assyOutputHeaderRepository">组立日报仓储</param>
     /// <param name="detailRepository">组立日报明细仓储</param>
     /// <param name="tenantCode">租户编码</param>
     /// <param name="companyCode">公司编码</param>
@@ -129,8 +129,8 @@ internal static class TaktAssyOutputDetailDerivedFieldsHelper
     /// <param name="timePeriod">生产时段</param>
     /// <returns>任务</returns>
     public static async Task RefreshMixedProdBucketAsync(
-        ITaktCompanyRepository<TaktAssyOutput> assyOutputRepository,
-        ITaktCompanyRepository<TaktAssyOutputDetail> detailRepository,
+        ITaktCompanyRepository<TaktAssyOutputHeader> assyOutputHeaderRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> detailRepository,
         string tenantCode,
         string companyCode,
         string TeamCode,
@@ -144,7 +144,7 @@ internal static class TaktAssyOutputDetailDerivedFieldsHelper
             return;
         }
         var prodDateOnly = prodDate.Date;
-        var masters = await assyOutputRepository.GetListAsync(m =>
+        var masters = await assyOutputHeaderRepository.GetListAsync(m =>
             m.TenantCode == tenantCode
             && m.CompanyCode == companyCode
             && m.TeamCode == TeamCode
@@ -156,7 +156,7 @@ internal static class TaktAssyOutputDetailDerivedFieldsHelper
         var masterById = masters.ToDictionary(m => m.Id);
         var masterIds = masterById.Keys.ToList();
         var details = await detailRepository.GetListAsync(d =>
-            masterIds.Contains(d.AssyOutputId)
+            masterIds.Contains(d.AssyOutputHeaderId)
             && d.TimePeriod == timePeriod);
         if (details.Count == 0)
         {
@@ -169,12 +169,12 @@ internal static class TaktAssyOutputDetailDerivedFieldsHelper
         var mixedProdBucketRemark = TaktProductionStatHelper.BuildAssyMixedProdBucketRemark(
             activeDetails.Select(d =>
             {
-                var orderCode = masterById.TryGetValue(d.AssyOutputId, out var masterEntry)
+                var orderCode = masterById.TryGetValue(d.AssyOutputHeaderId, out var masterEntry)
                     ? masterEntry.ProdOrderCode
                     : d.ProdOrderCode;
                 return (orderCode, d.TimePeriod);
             }));
-        var detailsToUpdate = new List<TaktAssyOutputDetail>();
+        var detailsToUpdate = new List<TaktAssyOutputLine>();
         foreach (var detail in details)
         {
             if (TaktProductionStatHelper.IsAssyDetailWithoutProduction(detail.ProdActualQty, detail.ConfirmMinutes))

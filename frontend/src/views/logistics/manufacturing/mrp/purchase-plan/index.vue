@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mrp/purchase-plan -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt采购计划实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：采购计划实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getPurchasePlanId"
+      :master-row-key="getPurchasePlanHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="purchasePlanId"
+      master-id-column-key="purchasePlanHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="approval"
       @master-change="handleTableChange"
@@ -76,25 +76,25 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'planStatus'">
           <a-switch
-            :checked="getPurchasePlanDictValue(record, 'planStatus') === 1"
+            :checked="getPurchasePlanHeaderDictValue(record, 'planStatus') === 1"
             :checked-children="t('common.page.button.enable')" :un-checked-children="t('common.page.button.disable')"
             @change="(checked: unknown) => handlePlanStatusChange(record, Boolean(checked))"
           />
         </template>
         <template v-else-if="column.key === 'convertedStatus'">
           <TaktDictTag
-            :value="getPurchasePlanDictValue(record, 'convertedStatus')"
+            :value="getPurchasePlanHeaderDictValue(record, 'convertedStatus')"
             dict-type="sys_convert_status"
           />
         </template>
       </template>
       <template #detail>
-        <PurchasePlanItemPanel
-          ref="purchasePlanItemPanelRef"
+        <PurchasePlanLinePanel
+          ref="purchasePlanLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -106,8 +106,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <PurchasePlanForm
-        :key="formData?.purchasePlanId ?? 'create'"
+      <PurchasePlanHeaderForm
+        :key="formData?.purchasePlanHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -145,11 +145,11 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('materialRequirementsPlanningId')">
-      <a-form-item :label="pi.queryLabel('materialRequirementsPlanningId')">
+      <div v-show="isFieldVisible('materialRequirementsPlanningHeaderId')">
+      <a-form-item :label="pi.queryLabel('materialRequirementsPlanningHeaderId')">
         <a-input
-          v-model:value="advancedQueryForm.materialRequirementsPlanningId"
-          :placeholder="pi.queryPh('materialRequirementsPlanningId', 'required')"
+          v-model:value="advancedQueryForm.materialRequirementsPlanningHeaderId"
+          :placeholder="pi.queryPh('materialRequirementsPlanningHeaderId', 'required')"
           show-count
           :maxlength="20"
           allow-clear
@@ -167,11 +167,11 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('productionPlanId')">
-      <a-form-item :label="pi.queryLabel('productionPlanId')">
+      <div v-show="isFieldVisible('productionPlanHeaderId')">
+      <a-form-item :label="pi.queryLabel('productionPlanHeaderId')">
         <a-input
-          v-model:value="advancedQueryForm.productionPlanId"
-          :placeholder="pi.queryPh('productionPlanId', 'required')"
+          v-model:value="advancedQueryForm.productionPlanHeaderId"
+          :placeholder="pi.queryPh('productionPlanHeaderId', 'required')"
           show-count
           :maxlength="20"
           allow-clear
@@ -522,7 +522,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'purchasePlanId'"
+      :id-column-key="'purchasePlanHeaderId'"
       :action-column-key="'action'"
       entity-scope="approval"
       table-mode="masterDetailMaster"
@@ -534,7 +534,7 @@
 
 <script setup lang="ts">
 /**
- * Takt采购计划实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * Takt采购计划实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/mrp/purchase-plan
  */
 import { message, Modal } from 'ant-design-vue'
@@ -543,32 +543,32 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import PurchasePlanForm from './components/PurchasePlanForm.vue'
-import PurchasePlanItemPanel from './components/PurchasePlanItemPanel.vue'
-import { providePurchasePlanMasterContext, type PurchasePlanRowRecord } from './composables/usePurchasePlanMasterContext'
-import { getPurchasePlanList, getPurchasePlanById, createPurchasePlan, updatePurchasePlan, deletePurchasePlanById, deletePurchasePlanBatch, getPurchasePlanTemplate, importPurchasePlan, exportPurchasePlan, updatePurchasePlanStatus } from '@/api/logistics/manufacturing/mrp/purchasePlan.api'
-import type { PurchasePlan, PurchasePlanQuery } from '@/types/logistics/manufacturing/mrp/purchasePlan.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import PurchasePlanHeaderForm from './components/PurchasePlanHeaderForm.vue'
+import PurchasePlanLinePanel from './components/PurchasePlanLinePanel.vue'
+import { providePurchasePlanHeaderMasterContext, type PurchasePlanHeaderRowRecord } from './composables/usePurchasePlanHeaderMasterContext'
+import { getPurchasePlanHeaderList, getPurchasePlanHeaderById, createPurchasePlanHeader, updatePurchasePlanHeader, deletePurchasePlanHeaderById, deletePurchasePlanHeaderBatch, getPurchasePlanHeaderTemplate, importPurchasePlanHeader, exportPurchasePlanHeader, updatePurchasePlanHeaderStatus } from '@/api/logistics/manufacturing/mrp/purchasePlanHeader.api'
+import type { PurchasePlanHeader, PurchasePlanHeaderQuery } from '@/types/logistics/manufacturing/mrp/purchasePlanHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  usePurchasePlanI18n,
+  usePurchasePlanHeaderI18n,
   PURCHASEPLAN_LIST_FIELDS,
   PURCHASEPLAN_QUERY_STRING_FIELDS,
   PURCHASEPLAN_QUERY_FIELDS,
   PURCHASEPLAN_SELF_I18N_KEY,
-} from './composables/usePurchasePlanI18n'
+} from './composables/usePurchasePlanHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = usePurchasePlanI18n()
+const pi = usePurchasePlanHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktPurchasePlan')
+const excelNames = taktExcelEntityNames('TaktPurchasePlanHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -579,7 +579,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<PurchasePlan[]>([])
+const dataSource = ref<PurchasePlanHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -587,9 +587,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<PurchasePlanRowRecord | null>(null)
+const selecmedRow = ref<PurchasePlanHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<PurchasePlanRowRecord[]>([])
+const selecmedRows = ref<PurchasePlanHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -598,7 +598,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<PurchasePlan> | null>(null)
+const formData = ref<Partial<PurchasePlanHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -681,27 +681,27 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'purchasePlanId'
+const entityIdName = 'purchasePlanHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = providePurchasePlanMasterContext()
-const purchasePlanItemPanelRef = ref<InstanceType<typeof PurchasePlanItemPanel> | null>(null)
+const { selecmedMasterRow } = providePurchasePlanHeaderMasterContext()
+const purchasePlanLinePanelRef = ref<InstanceType<typeof PurchasePlanLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {PurchasePlanQuery} 查询 DTO
+ * @returns {PurchasePlanHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<PurchasePlanQuery>): PurchasePlanQuery {
+function buildListQuery(overrides?: Partial<PurchasePlanHeaderQuery>): PurchasePlanHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: PurchasePlanQuery = {
+  const query: PurchasePlanHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -709,7 +709,7 @@ function buildListQuery(overrides?: Partial<PurchasePlanQuery>): PurchasePlanQue
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof PurchasePlanQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof PurchasePlanHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -744,7 +744,7 @@ function buildListQuery(overrides?: Partial<PurchasePlanQuery>): PurchasePlanQue
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -752,9 +752,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: PurchasePlanRowRecord | null) {
+function syncMasterSelection(record: PurchasePlanHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getPurchasePlanId(record) : ''
+  selecmedMasterKey.value = record ? getPurchasePlanHeaderId(record) : ''
 }
 
 /**
@@ -762,8 +762,8 @@ function syncMasterSelection(record: PurchasePlanRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as PurchasePlanRowRecord
-  const key = getPurchasePlanId(row)
+  const row = record as unknown as PurchasePlanHeaderRowRecord
+  const key = getPurchasePlanHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -780,16 +780,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadPurchasePlanDetail(record: PurchasePlanRowRecord): Promise<PurchasePlan | null> {
-  const id = getPurchasePlanId(record)
+async function loadPurchasePlanHeaderDetail(record: PurchasePlanHeaderRowRecord): Promise<PurchasePlanHeader | null> {
+  const id = getPurchasePlanHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getPurchasePlanById(id)
-    const index = dataSource.value.findIndex((row) => getPurchasePlanId(row) === id)
+    const detail = await getPurchasePlanHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getPurchasePlanHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as PurchasePlan
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as PurchasePlanHeader
     }
     return detail
   } catch (error: any) {
@@ -802,13 +802,13 @@ async function loadPurchasePlanDetail(record: PurchasePlanRowRecord): Promise<Pu
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'purchasePlanId',
-    key: 'purchasePlanId',
+    dataIndex: 'purchasePlanHeaderId',
+    key: 'purchasePlanHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'purchasePlanId') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'purchasePlanHeaderId') ?? ''
   },
   {
     title: pi.label('purchasePlanCode'),
@@ -817,16 +817,16 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'purchasePlanCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'purchasePlanCode') ?? ''
   },
   {
-    title: pi.label('materialRequirementsPlanningId'),
-    dataIndex: 'materialRequirementsPlanningId',
-    key: 'materialRequirementsPlanningId',
+    title: pi.label('materialRequirementsPlanningHeaderId'),
+    dataIndex: 'materialRequirementsPlanningHeaderId',
+    key: 'materialRequirementsPlanningHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'materialRequirementsPlanningId') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'materialRequirementsPlanningHeaderId') ?? ''
   },
   {
     title: pi.label('materialRequirementsPlanningCode'),
@@ -835,16 +835,16 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'materialRequirementsPlanningCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'materialRequirementsPlanningCode') ?? ''
   },
   {
-    title: pi.label('productionPlanId'),
-    dataIndex: 'productionPlanId',
-    key: 'productionPlanId',
+    title: pi.label('productionPlanHeaderId'),
+    dataIndex: 'productionPlanHeaderId',
+    key: 'productionPlanHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'productionPlanId') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'productionPlanHeaderId') ?? ''
   },
   {
     title: pi.label('productionPlanCode'),
@@ -853,7 +853,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'productionPlanCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'productionPlanCode') ?? ''
   },
   {
     title: pi.label('planDate'),
@@ -862,7 +862,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'planDate') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'planDate') ?? ''
   },
   {
     title: pi.label('planPeriodStart'),
@@ -871,7 +871,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'planPeriodStart') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'planPeriodStart') ?? ''
   },
   {
     title: pi.label('planPeriodEnd'),
@@ -880,7 +880,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'planPeriodEnd') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'planPeriodEnd') ?? ''
   },
   {
     title: pi.label('purchaseGroupCode'),
@@ -889,7 +889,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'purchaseGroupCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'purchaseGroupCode') ?? ''
   },
   {
     title: pi.label('plannerGroupCode'),
@@ -898,7 +898,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'plannerGroupCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'plannerGroupCode') ?? ''
   },
   {
     title: pi.label('plannerGroupName'),
@@ -907,7 +907,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'plannerGroupName') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'plannerGroupName') ?? ''
   },
   {
     title: pi.label('plannerGroupName'),
@@ -916,7 +916,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'plannerGroupName') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'plannerGroupName') ?? ''
   },
   {
     title: pi.label('totalQuantity'),
@@ -925,7 +925,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'totalQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'totalQuantity') ?? ''
   },
   {
     title: pi.label('totalAmount'),
@@ -934,7 +934,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'totalAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'totalAmount') ?? ''
   },
   {
     title: pi.label('convertedQuantity'),
@@ -943,7 +943,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'convertedQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'convertedQuantity') ?? ''
   },
   {
     title: pi.label('convertedAmount'),
@@ -952,7 +952,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'convertedAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'convertedAmount') ?? ''
   },
   {
     title: pi.label('planStatus'),
@@ -977,7 +977,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchasePlanField(record, 'planDescription') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchasePlanHeaderField(record, 'planDescription') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -987,7 +987,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:mrp:purchase:plan:update',
-        onClick: (record: PurchasePlanRowRecord) => handleEdit(record)
+        onClick: (record: PurchasePlanHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -995,14 +995,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:mrp:purchase:plan:delete',
-        onClick: (record: PurchasePlanRowRecord) => handleDeleteOne(record)
+        onClick: (record: PurchasePlanHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getPurchasePlanId = (record: PurchasePlanRowRecord): string => {
+const getPurchasePlanHeaderId = (record: PurchasePlanHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -1011,14 +1011,14 @@ const getPurchasePlanId = (record: PurchasePlanRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getPurchasePlanField = (record: any, field: string): any => record?.[field]
+const getPurchasePlanHeaderField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getPurchasePlanDictValue = (
-  record: PurchasePlanRowRecord,
+const getPurchasePlanHeaderDictValue = (
+  record: PurchasePlanHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -1028,7 +1028,7 @@ const getPurchasePlanDictValue = (
 }
 
 /** 将行字段/字典值转为有限 number */
-const toPurchasePlanNumber = (value: string | number | undefined | null): number => {
+const toPurchasePlanHeaderNumber = (value: string | number | undefined | null): number => {
   if (typeof value === 'number' && Number.isFinite(value)) return value
   const num = Number(value ?? 0)
   return Number.isFinite(num) ? num : 0
@@ -1037,7 +1037,7 @@ const toPurchasePlanNumber = (value: string | number | undefined | null): number
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: PurchasePlanRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: PurchasePlanHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -1047,16 +1047,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: PurchasePlanRowRecord, selecmed: boolean) => {
+  onSelect: (record: PurchasePlanHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getPurchasePlanId(selecmedRow.value) === getPurchasePlanId(record)) {
+    } else if (selecmedRow.value && getPurchasePlanHeaderId(selecmedRow.value) === getPurchasePlanHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: PurchasePlanRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: PurchasePlanHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -1071,11 +1071,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getPurchasePlanList(buildListQuery())
+    const res = await getPurchasePlanHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[PurchasePlan] 加载数据失败', { error })
+    logger.error('[PurchasePlanHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -1100,9 +1100,9 @@ function handleReset() {
   cultureCode: '',
   plantCode: '',
   purchasePlanCode: '',
-  materialRequirementsPlanningId: '',
+  materialRequirementsPlanningHeaderId: '',
   materialRequirementsPlanningCode: '',
-  productionPlanId: '',
+  productionPlanHeaderId: '',
   productionPlanCode: '',
   planDateStart: '',
   planDateEnd: '',
@@ -1145,11 +1145,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: PurchasePlanRowRecord) {
+async function handleEdit(record: PurchasePlanHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadPurchasePlanDetail(record)
+    const detail = await loadPurchasePlanHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -1179,17 +1179,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updatePurchasePlan(id, payload as any)
+      await updatePurchasePlanHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createPurchasePlan(payload as any)
+      await createPurchasePlanHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  purchasePlanItemPanelRef.value?.reload?.()
+  purchasePlanLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -1210,13 +1210,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getPurchasePlanTemplate(sheetName, fileName)
+  const res = await getPurchasePlanHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importPurchasePlan(file, sheetName)
+  const raw = await importPurchasePlanHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1225,7 +1225,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    purchasePlanItemPanelRef.value?.reload?.()
+    purchasePlanLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -1243,7 +1243,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportPurchasePlan(
+    const exportMeta = await exportPurchasePlanHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1268,21 +1268,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[PurchasePlan] 导出失败', { error })
+    logger.error('[PurchasePlanHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: PurchasePlanRowRecord) {
+async function handleDeleteOne(record: PurchasePlanHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deletePurchasePlanById((record as any)[entityIdName])
+      await deletePurchasePlanHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1305,7 +1305,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deletePurchasePlanBatch(ids)
+      await deletePurchasePlanHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1320,16 +1320,16 @@ async function handleDelete() {
  * @param record 当前行
  * @param checked 是否启用
  */
-async function handlePlanStatusChange(record: PurchasePlanRowRecord, checked: boolean) {
+async function handlePlanStatusChange(record: PurchasePlanHeaderRowRecord, checked: boolean) {
   const newVal = checked ? 1 : 0
-  const oldVal = toPurchasePlanNumber(getPurchasePlanDictValue(record, 'planStatus'))
-  const id = getPurchasePlanId(record)
-  const row = dataSource.value.find((item) => getPurchasePlanId(item) === id)
+  const oldVal = toPurchasePlanHeaderNumber(getPurchasePlanHeaderDictValue(record, 'planStatus'))
+  const id = getPurchasePlanHeaderId(record)
+  const row = dataSource.value.find((item) => getPurchasePlanHeaderId(item) === id)
   if (row) {
     row.planStatus = newVal
   }
   try {
-    await updatePurchasePlanStatus({ purchasePlanId: id, planStatus: newVal })
+    await updatePurchasePlanHeaderStatus({ purchasePlanHeaderId: id, planStatus: newVal })
     message.success(t('common.feedback.updated'))
     
   } catch (error: unknown) {
@@ -1356,9 +1356,9 @@ function handleAdvancedQueryReset() {
   cultureCode: '',
   plantCode: '',
   purchasePlanCode: '',
-  materialRequirementsPlanningId: '',
+  materialRequirementsPlanningHeaderId: '',
   materialRequirementsPlanningCode: '',
-  productionPlanId: '',
+  productionPlanHeaderId: '',
   productionPlanCode: '',
   planDateStart: '',
   planDateEnd: '',

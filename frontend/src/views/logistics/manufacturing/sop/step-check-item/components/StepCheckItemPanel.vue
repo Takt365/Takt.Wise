@@ -2,14 +2,14 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/step-check-item/components -->
 <!-- 文件名称：StepCheckItemPanel.vue -->
-<!-- 功能描述：SOP 工步实体主表实体右侧明细 sopStepCheckItem 独立 CRUD（按主表选中 sopStepId 分页） -->
+<!-- 功能描述：SOP 工步实体主表实体右侧明细 sopDocStepCheckItem 独立 CRUD（按主表选中 sopDocStepId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
 <template>
   <div class="step-check-item-panel flex h-full min-h-0 flex-col overflow-hidden">
     <div class="mb-2 text-sm font-medium text-text">
-      {{ t('entity.sopstepcheckitem._self') }}
+      {{ t('entity.sopdocstepcheckitem._self') }}
     </div>
     <TaktQueryBar
       v-model="queryKeyword"
@@ -67,12 +67,12 @@
         :row-selection="rowSelection"
         :custom-row="onClickRow"
         :visible-column-keys="visibleColumnKeys"
-        id-column-key="sopStepCheckItemId"
+        id-column-key="sopDocStepCheckItemId"
         :show-pagination="true"
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="single"
         :show-row-selection="true"
         @change="handleTableChange"
@@ -106,11 +106,11 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('stepId')">
-      <a-form-item :label="t('entity.sopstepcheckitem.stepid')">
+      <div v-show="isFieldVisible('sopDocStepId')">
+      <a-form-item :label="t('entity.sopdocstepcheckitem.stepid')">
         <a-input
-          v-model:value="advancedQueryForm.stepId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepcheckitem.stepid') })"
+          v-model:value="advancedQueryForm.sopDocStepId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepcheckitem.stepid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -118,10 +118,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('checkItemName')">
-      <a-form-item :label="t('entity.sopstepcheckitem.checkitemname')">
+      <a-form-item :label="t('entity.sopdocstepcheckitem.checkitemname')">
         <a-input
           v-model:value="advancedQueryForm.checkItemName"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepcheckitem.checkitemname') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepcheckitem.checkitemname') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -129,10 +129,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('checkMethod')">
-      <a-form-item :label="t('entity.sopstepcheckitem.checkmethod')">
+      <a-form-item :label="t('entity.sopdocstepcheckitem.checkmethod')">
         <a-input
           v-model:value="advancedQueryForm.checkMethod"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepcheckitem.checkmethod') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepcheckitem.checkmethod') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -140,10 +140,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('checkStandard')">
-      <a-form-item :label="t('entity.sopstepcheckitem.checkstandard')">
+      <a-form-item :label="t('entity.sopdocstepcheckitem.checkstandard')">
         <a-input
           v-model:value="advancedQueryForm.checkStandard"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepcheckitem.checkstandard') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepcheckitem.checkstandard') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -151,11 +151,11 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('isRequired')">
-      <a-form-item :label="t('entity.sopstepcheckitem.isrequired')">
+      <a-form-item :label="t('entity.sopdocstepcheckitem.isrequired')">
         <TaktSelect
           v-model:value="advancedQueryForm.isRequired"
           dict-type="sys_yes_no"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopstepcheckitem.isrequired') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocstepcheckitem.isrequired') })"
           allow-clear
         />
       </a-form-item>
@@ -226,14 +226,14 @@
     </TaktQueryDrawer>
     <TaktModal
       v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: t('entity.sopstepcheckitem._self') })"
+      :title="t('common.dialog.title.import', { entity: t('entity.sopdocstepcheckitem._self') })"
       :width="600"
       :footer="null"
       :cancel-text="t('common.page.button.close')"
       @cancel="handleImportCancel"
     >
       <TaktImportFile
-        entity-i18n-key="entity.sopstepcheckitem._self"
+        entity-i18n-key="entity.sopdocstepcheckitem._self"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -248,7 +248,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      id-column-key="sopStepCheckItemId"
+      id-column-key="sopDocStepCheckItemId"
       action-column-key="action"
       entity-scope="company"
       table-mode="single"
@@ -260,7 +260,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 工步实体子表 sopStepCheckItem 右栏面板
+ * SOP 工步实体子表 sopDocStepCheckItem 右栏面板
  * @module views/logistics/manufacturing/sop/step-check-item/components
  */
 import { message, Modal } from 'ant-design-vue'
@@ -277,38 +277,38 @@ import { useSopStepMasterContext } from '../composables/useStepMasterContext'
 import {
   getSopStepCheckItemList,
   getSopStepCheckItemById,
-  createSopStepCheckItem,
-  updateSopStepCheckItem,
+  createSopDocStepCheckItem,
+  updateSopDocStepCheckItem,
   deleteSopStepCheckItemById,
   deleteSopStepCheckItemBatch,
   getSopStepCheckItemTemplate,
-  importSopStepCheckItem,
-  exportSopStepCheckItem,
+  importSopDocStepCheckItem,
+  exportSopDocStepCheckItem,
 } from '@/api/logistics/manufacturing/sop/stepCheckItem.api'
-import type { SopStepCheckItem, SopStepCheckItemQuery } from '@/types/logistics/manufacturing/sop/stepCheckItem.types'
+import type { SopDocStepCheckItem, SopStepCheckItemQuery } from '@/types/logistics/manufacturing/sop/stepCheckItem.types'
 
 const { t } = useI18n()
 const { selecmedMasterRow } = useSopStepMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSopStepCheckItem')
+const excelNames = taktExcelEntityNames('TaktSopDocStepCheckItem')
 /** 快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.sopstepcheckitem._self') }),
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.sopdocstepcheckitem._self') }),
 )
 
 const loading = ref(false)
-const dataSource = ref<SopStepCheckItem[]>([])
+const dataSource = ref<SopDocStepCheckItem[]>([])
 const currentPage = ref(getTaktDefaultPageIndex())
 const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
 const queryKeyword = ref('')
-const selecmedRow = ref<SopStepCheckItem | null>(null)
-const selecmedRows = ref<SopStepCheckItem[]>([])
+const selecmedRow = ref<SopDocStepCheckItem | null>(null)
+const selecmedRows = ref<SopDocStepCheckItem[]>([])
 const selecmedRowKeys = ref<(string | number)[]>([])
 const formVisible = ref(false)
 const formTitle = ref('')
-const formData = ref<Partial<SopStepCheckItem>>({})
+const formData = ref<Partial<SopDocStepCheckItem>>({})
 const formLoading = ref(false)
 const formRef = ref()
 /** 表单弹窗宽度：（视口 − 左侧菜单）× 80% */
@@ -316,7 +316,7 @@ const formModalWidthPx = useTaktContentModalWidth()
 
 const advancedQueryVisible = ref(false)
 const advancedQueryForm = ref({
-  stepId: '',
+  sopDocStepId: '',
   checkItemName: '',
   checkMethod: '',
   checkStandard: '',
@@ -330,11 +330,11 @@ const visibleQueryFieldKeys = ref<string[]>([])
 
 /** 高级查询字段元数据 */
 const queryFieldsMeta = computed(() => [
-  { key: 'stepId', label: t('entity.sopstepcheckitem.stepid') },
-  { key: 'checkItemName', label: t('entity.sopstepcheckitem.checkitemname') },
-  { key: 'checkMethod', label: t('entity.sopstepcheckitem.checkmethod') },
-  { key: 'checkStandard', label: t('entity.sopstepcheckitem.checkstandard') },
-  { key: 'isRequired', label: t('entity.sopstepcheckitem.isrequired') },
+  { key: 'sopDocStepId', label: t('entity.sopdocstepcheckitem.stepid') },
+  { key: 'checkItemName', label: t('entity.sopdocstepcheckitem.checkitemname') },
+  { key: 'checkMethod', label: t('entity.sopdocstepcheckitem.checkmethod') },
+  { key: 'checkStandard', label: t('entity.sopdocstepcheckitem.checkstandard') },
+  { key: 'isRequired', label: t('entity.sopdocstepcheckitem.isrequired') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -360,7 +360,7 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  stepId: '',
+  sopDocStepId: '',
   checkItemName: '',
   checkMethod: '',
   checkStandard: '',
@@ -387,90 +387,90 @@ function handleColumnSettingReset() {
 }
 const importVisible = ref(false)
 
-const entityIdName = 'sopStepCheckItemId'
-const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.sopStepId)
-const masterSopStepId = computed(() => selecmedMasterRow.value?.sopStepId ?? '')
+const entityIdName = 'sopDocStepCheckItemId'
+const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.sopDocStepId)
+const masterSopStepId = computed(() => selecmedMasterRow.value?.sopDocStepId ?? '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
-function getSopStepCheckItemId(record: SopStepCheckItem | Record<string, unknown>): string {
-  return String((record as SopStepCheckItem)?.[entityIdName] ?? '')
+function getSopStepCheckItemId(record: SopDocStepCheckItem | Record<string, unknown>): string {
+  return String((record as SopDocStepCheckItem)?.[entityIdName] ?? '')
 }
 
-function getSopStepCheckItemField(record: SopStepCheckItem | Record<string, unknown>, field: string): unknown {
-  return (record as SopStepCheckItem)?.[field as keyof SopStepCheckItem]
+function getSopStepCheckItemField(record: SopDocStepCheckItem | Record<string, unknown>, field: string): unknown {
+  return (record as SopDocStepCheckItem)?.[field as keyof SopDocStepCheckItem]
 }
 
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'sopStepCheckItemId',
-    key: 'sopStepCheckItemId',
+    dataIndex: 'sopDocStepCheckItemId',
+    key: 'sopDocStepCheckItemId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: SopStepCheckItem }) =>
-      String(getSopStepCheckItemField(record, 'sopStepCheckItemId') ?? ''),
+    customRender: ({ record }: { record: SopDocStepCheckItem }) =>
+      String(getSopStepCheckItemField(record, 'sopDocStepCheckItemId') ?? ''),
   },
   {
-    title: t('entity.sopstepcheckitem.stepid'),
-    dataIndex: 'stepId',
-    key: 'stepId',
+    title: t('entity.sopdocstepcheckitem.stepid'),
+    dataIndex: 'sopDocStepId',
+    key: 'sopDocStepId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepCheckItem }) =>
-      String(getSopStepCheckItemField(record, 'stepId') ?? ''),
+    customRender: ({ record }: { record: SopDocStepCheckItem }) =>
+      String(getSopStepCheckItemField(record, 'sopDocStepId') ?? ''),
   },
   {
-    title: t('entity.sopstepcheckitem.checkitemname'),
+    title: t('entity.sopdocstepcheckitem.checkitemname'),
     dataIndex: 'checkItemName',
     key: 'checkItemName',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepCheckItem }) =>
+    customRender: ({ record }: { record: SopDocStepCheckItem }) =>
       String(getSopStepCheckItemField(record, 'checkItemName') ?? ''),
   },
   {
-    title: t('entity.sopstepcheckitem.checkmethod'),
+    title: t('entity.sopdocstepcheckitem.checkmethod'),
     dataIndex: 'checkMethod',
     key: 'checkMethod',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepCheckItem }) =>
+    customRender: ({ record }: { record: SopDocStepCheckItem }) =>
       String(getSopStepCheckItemField(record, 'checkMethod') ?? ''),
   },
   {
-    title: t('entity.sopstepcheckitem.checkstandard'),
+    title: t('entity.sopdocstepcheckitem.checkstandard'),
     dataIndex: 'checkStandard',
     key: 'checkStandard',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepCheckItem }) =>
+    customRender: ({ record }: { record: SopDocStepCheckItem }) =>
       String(getSopStepCheckItemField(record, 'checkStandard') ?? ''),
   },
   {
-    title: t('entity.sopstepcheckitem.isrequired'),
+    title: t('entity.sopdocstepcheckitem.isrequired'),
     dataIndex: 'isRequired',
     key: 'isRequired',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepCheckItem }) =>
+    customRender: ({ record }: { record: SopDocStepCheckItem }) =>
       String(getSopStepCheckItemField(record, 'isRequired') ?? ''),
   },
   {
-    title: t('entity.sopstepcheckitem.step'),
+    title: t('entity.sopdocstepcheckitem.step'),
     dataIndex: 'step',
     key: 'step',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepCheckItem }) =>
+    customRender: ({ record }: { record: SopDocStepCheckItem }) =>
       String(getSopStepCheckItemField(record, 'step') ?? ''),
   },
   CreateActionColumn({
@@ -481,7 +481,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:sop:doc:update',
-        onClick: (record: SopStepCheckItem) => void handleEdit(record),
+        onClick: (record: SopDocStepCheckItem) => void handleEdit(record),
       },
       {
         key: 'delete',
@@ -489,25 +489,25 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:sop:doc:delete',
-        onClick: (record: SopStepCheckItem) => void handleDeleteOne(record),
+        onClick: (record: SopDocStepCheckItem) => void handleDeleteOne(record),
       }],
   })])
 
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: SopStepCheckItem[]) => {
+  onChange: (keys: (string | number)[], rows: SopDocStepCheckItem[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: SopStepCheckItem, selecmed: boolean) => {
+  onSelect: (record: SopDocStepCheckItem, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
     } else if (getSopStepCheckItemId(selecmedRow.value) === getSopStepCheckItemId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: SopStepCheckItem[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: SopDocStepCheckItem[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   },
 }))
@@ -516,7 +516,7 @@ const rowSelection = computed(() => ({
  * 行点击选中（与左主表 masterCustomRow 一致，联动 rowSelection）
  * @param record 行数据
  */
-function onClickRow(record: SopStepCheckItem) {
+function onClickRow(record: SopDocStepCheckItem) {
   const key = getSopStepCheckItemId(record)
   return {
     onClick: () => {
@@ -525,7 +525,7 @@ function onClickRow(record: SopStepCheckItem) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -541,7 +541,7 @@ function buildListQuery(overrides?: Partial<SopStepCheckItemQuery>): SopStepChec
   const query: SopStepCheckItemQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    sopStepId: masterSopStepId.value,
+    sopDocStepId: masterSopStepId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -553,7 +553,7 @@ function buildListQuery(overrides?: Partial<SopStepCheckItemQuery>): SopStepChec
       query[key] = v as never
     }
   }
-  assignTrimmed('stepId', form.stepId)
+  assignTrimmed('sopDocStepId', form.sopDocStepId)
   assignTrimmed('checkItemName', form.checkItemName)
   assignTrimmed('checkMethod', form.checkMethod)
   assignTrimmed('checkStandard', form.checkStandard)
@@ -599,7 +599,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterSopStepId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)
@@ -620,13 +620,13 @@ function handleCreate() {
     message.warning(t('common.status.empty'))
     return
   }
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.sopstepcheckitem._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.sopdocstepcheckitem._self') })
   formData.value = {}
   formVisible.value = true
 }
 
-async function handleEdit(record: SopStepCheckItem) {
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.sopstepcheckitem._self') })
+async function handleEdit(record: SopDocStepCheckItem) {
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.sopdocstepcheckitem._self') })
   formLoading.value = true
   try {
     const detail = await getSopStepCheckItemById(getSopStepCheckItemId(record))
@@ -643,7 +643,7 @@ function handleUpdate() {
   } else {
     message.warning(t('common.tip.select.to.action', {
       action: t('common.page.button.edit'),
-      entity: t('entity.sopstepcheckitem._self'),
+      entity: t('entity.sopdocstepcheckitem._self'),
     }))
   }
 }
@@ -659,13 +659,13 @@ async function handleFormSubmit() {
   formLoading.value = true
   try {
     const payload = refInst.getValues?.()
-    const id = formData.value?.sopStepCheckItemId
+    const id = formData.value?.sopDocStepCheckItemId
     if (id) {
-      await updateSopStepCheckItem(id, payload)
-      message.success(t('common.feedback.updated', { target: t('entity.sopstepcheckitem._self') }))
+      await updateSopDocStepCheckItem(id, payload)
+      message.success(t('common.feedback.updated', { target: t('entity.sopdocstepcheckitem._self') }))
     } else {
-      await createSopStepCheckItem(payload)
-      message.success(t('common.feedback.created', { target: t('entity.sopstepcheckitem._self') }))
+      await createSopDocStepCheckItem(payload)
+      message.success(t('common.feedback.created', { target: t('entity.sopdocstepcheckitem._self') }))
     }
     formVisible.value = false
     await loadData()
@@ -678,18 +678,18 @@ function handleFormCancel() {
   formVisible.value = false
 }
 
-async function handleDeleteOne(record: SopStepCheckItem) {
+async function handleDeleteOne(record: SopDocStepCheckItem) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', {
-      entity: t('entity.sopstepcheckitem._self'),
-      name: t('common.tip.this.target', { target: t('entity.sopstepcheckitem._self') }),
+      entity: t('entity.sopdocstepcheckitem._self'),
+      name: t('common.tip.this.target', { target: t('entity.sopdocstepcheckitem._self') }),
     }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       await deleteSopStepCheckItemById(getSopStepCheckItemId(record))
-      message.success(t('common.feedback.deleted', { target: t('entity.sopstepcheckitem._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.sopdocstepcheckitem._self') }))
       await loadData()
     },
   })
@@ -699,14 +699,14 @@ async function handleDelete() {
   if (!hasMasterSelection.value || selecmedRows.value.length === 0) {
     message.warning(t('common.tip.select.to.action', {
       action: t('common.page.button.delete'),
-      entity: t('entity.sopstepcheckitem._self'),
+      entity: t('entity.sopdocstepcheckitem._self'),
     }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.count', {
-      entity: t('entity.sopstepcheckitem._self'),
+      entity: t('entity.sopdocstepcheckitem._self'),
       count: selecmedRows.value.length,
     }),
     okText: t('common.page.button.delete'),
@@ -714,7 +714,7 @@ async function handleDelete() {
     onOk: async () => {
       const ids = selecmedRows.value.map((r) => getSopStepCheckItemId(r)).filter(Boolean)
       await deleteSopStepCheckItemBatch(ids)
-      message.success(t('common.feedback.deleted', { target: t('entity.sopstepcheckitem._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.sopdocstepcheckitem._self') }))
       await loadData()
     },
   })
@@ -741,7 +741,7 @@ async function handleImportFile(
   file: File,
   sheetName?: string,
 ): Promise<{ success: number; fail: number; errors: string[] }> {
-  return await importSopStepCheckItem(file, sheetName)
+  return await importSopDocStepCheckItem(file, sheetName)
 }
 
 function handleImportSuccess(result: { success: number; fail: number; errors: string[] }) {
@@ -763,7 +763,7 @@ async function handleExport() {
   }
   try {
     loading.value = true
-    const exportMeta = await exportSopStepCheckItem(
+    const exportMeta = await exportSopDocStepCheckItem(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -786,10 +786,10 @@ async function handleExport() {
     link.click()
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
-    message.success(t('common.feedback.export.success', { target: t('entity.sopstepcheckitem._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.sopdocstepcheckitem._self') }))
   } catch (error: unknown) {
     const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.export.failed', { target: t('entity.sopstepcheckitem._self') }))
+    message.error(err?.message || t('common.feedback.export.failed', { target: t('entity.sopdocstepcheckitem._self') }))
   } finally {
     loading.value = false
   }

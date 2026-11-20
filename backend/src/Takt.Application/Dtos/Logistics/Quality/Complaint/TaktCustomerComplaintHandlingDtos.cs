@@ -41,10 +41,10 @@ public class TaktCustomerComplaintHandlingDto : TaktCompanyDtoBase
     public string ComplaintHandlingCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+    /// 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long ComplaintId { get; set; }
+    public long CustomerComplaintHeaderId { get; set; }
 
     /// <summary>
     /// 客诉 名称（填充字段）
@@ -57,7 +57,7 @@ public class TaktCustomerComplaintHandlingDto : TaktCompanyDtoBase
     public string ComplaintCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+    /// 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? ComplaintItemId { get; set; }
@@ -175,9 +175,9 @@ public class TaktCustomerComplaintHandlingDto : TaktCompanyDtoBase
 
     /// <summary>
     /// 客诉主表
-    /// （主表：TaktCustomerComplaint）
+    /// （主表：TaktCustomerComplaintHeader）
     /// </summary>
-    public TaktCustomerComplaintDto? Complaint { get; set; }
+    public TaktCustomerComplaintHeaderDto? Complaint { get; set; }
 
 }
 
@@ -202,7 +202,7 @@ public class TaktCustomerComplaintHandlingQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -217,10 +217,10 @@ public class TaktCustomerComplaintHandlingQueryDto : TaktPagedQuery
     public string? ComplaintHandlingCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+    /// 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ComplaintId { get; set; }
+    public long? CustomerComplaintHeaderId { get; set; }
 
     /// <summary>
     /// 客诉单号（冗余：按对应 Id 取主数据名称联动）
@@ -228,7 +228,7 @@ public class TaktCustomerComplaintHandlingQueryDto : TaktPagedQuery
     public string? ComplaintCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+    /// 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? ComplaintItemId { get; set; }
@@ -395,7 +395,7 @@ public class TaktCustomerComplaintHandlingCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -411,10 +411,10 @@ public class TaktCustomerComplaintHandlingCreateDto
     public string ComplaintHandlingCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+    /// 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long ComplaintId { get; set; }
+    public long CustomerComplaintHeaderId { get; set; }
 
     /// <summary>
     /// 客诉单号（冗余：按对应 Id 取主数据名称联动）
@@ -422,7 +422,7 @@ public class TaktCustomerComplaintHandlingCreateDto
     public string ComplaintCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+    /// 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? ComplaintItemId { get; set; }
@@ -610,7 +610,7 @@ public class TaktCustomerComplaintHandlingTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -625,10 +625,10 @@ public class TaktCustomerComplaintHandlingTemplateDto
     public string? ComplaintHandlingCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+    /// 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ComplaintId { get; set; }
+    public long? CustomerComplaintHeaderId { get; set; }
 
     /// <summary>
     /// 客诉单号（冗余：按对应 Id 取主数据名称联动）
@@ -636,7 +636,7 @@ public class TaktCustomerComplaintHandlingTemplateDto
     public string? ComplaintCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+    /// 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? ComplaintItemId { get; set; }
@@ -775,7 +775,7 @@ public class TaktCustomerComplaintHandlingImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -790,10 +790,10 @@ public class TaktCustomerComplaintHandlingImportDto
     public string? ComplaintHandlingCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+    /// 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? ComplaintId { get; set; }
+    public long? CustomerComplaintHeaderId { get; set; }
 
     /// <summary>
     /// 客诉单号（冗余：按对应 Id 取主数据名称联动）
@@ -801,7 +801,7 @@ public class TaktCustomerComplaintHandlingImportDto
     public string? ComplaintCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+    /// 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? ComplaintItemId { get; set; }
@@ -951,7 +951,7 @@ public class TaktCustomerComplaintHandlingExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -961,10 +961,10 @@ public class TaktCustomerComplaintHandlingExportDto
     public string ComplaintHandlingCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客诉 ID（选项 TaktCustomerComplaints/options；DictValue=Id）
+    /// 客诉 ID（选项 TaktCustomerComplaintHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long ComplaintId { get; set; }
+    public long CustomerComplaintHeaderId { get; set; }
 
     /// <summary>
     /// 客诉单号（冗余：按对应 Id 取主数据名称联动）
@@ -972,7 +972,7 @@ public class TaktCustomerComplaintHandlingExportDto
     public string ComplaintCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客诉明细 ID（选项 TaktCustomerComplaintItems/options；DictValue=Id）
+    /// 客诉明细 ID（选项 TaktCustomerComplaintLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? ComplaintItemId { get; set; }

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Mps
 // 文件名称：TaktProductionEquipmentService.cs
-// 创建时间：2026-07-24
+// 创建时间：2026-11-10
 // 创建人：Takt365(Cursor AI)
 // 功能描述：生产设备应用服务实现
 // 
@@ -31,6 +31,7 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
 {
     private readonly ITaktCompanyRepository<TaktProductionEquipment> _productionEquipmentRepository;
     private readonly ITaktSortOrderGenerator _sortOrderGenerator;
+    private readonly ITaktNumberingGenerator _numberingGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
     /// <summary>
@@ -38,12 +39,14 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
     /// </summary>
     /// <param name="productionEquipmentRepository">生产设备仓储</param>
     /// <param name="sortOrderGenerator">排序号生成器</param>
+    /// <param name="numberingGenerator">编码生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktProductionEquipmentService(
         ITaktCompanyRepository<TaktProductionEquipment> productionEquipmentRepository,
         ITaktSortOrderGenerator sortOrderGenerator,
+        ITaktNumberingGenerator numberingGenerator,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
@@ -51,16 +54,25 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
     {
         _productionEquipmentRepository = productionEquipmentRepository;
         _sortOrderGenerator = sortOrderGenerator;
+        _numberingGenerator = numberingGenerator;
         _uniqueValidator = uniqueValidator;
     }
 
     /// <summary>
-    /// 获取生产设备列表（分页）
+    /// 获取生产设备列表（分页；无业务查询条件时返回空结果）
     /// </summary>
     /// <param name="queryDto">查询DTO</param>
     /// <returns>分页结果</returns>
     public async Task<TaktPagedResult<TaktProductionEquipmentDto>> GetProductionEquipmentListAsync(TaktProductionEquipmentQueryDto queryDto)
     {
+        if (!HasAnyListQueryFilter(queryDto))
+        {
+            return TaktPagedResult<TaktProductionEquipmentDto>.Create(
+                new List<TaktProductionEquipmentDto>(),
+                0,
+                queryDto.PageIndex,
+                queryDto.PageSize);
+        }
         var predicate = QueryExpression(queryDto);
         var (data, total) = await _productionEquipmentRepository.GetPagedAsync(
             queryDto.PageIndex,
@@ -116,21 +128,34 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
     public async Task<TaktProductionEquipmentDto> CreateProductionEquipmentAsync(TaktProductionEquipmentCreateDto dto)
     {
         var entity = dto.Adapt<TaktProductionEquipment>();
+        if (!string.IsNullOrWhiteSpace(dto.NumberingRuleCode))
+        {
+            var generated = await _numberingGenerator.GenerateNextAsync(dto.NumberingRuleCode.Trim());
+            if (string.IsNullOrWhiteSpace(generated.BusinessCode))
+            {
+                throw new TaktBusinessException("业务编码生成失败");
+            }
+            entity.ProdEquipCode = generated.BusinessCode;
+        }
+        else if (string.IsNullOrWhiteSpace(entity.ProdEquipCode))
+        {
+            throw new TaktBusinessException("生产设备编码不能为空");
+        }
         var isUnique_ix_takt_logistics_manufacturing_mps_production_equipment_unique = await _uniqueValidator.IsUniqueAsync(
             _productionEquipmentRepository,
             x => x.PlantCode == entity.PlantCode
-                && x.StorageLocation == entity.StorageLocation
+                && x.PlacementLocation == entity.PlacementLocation
                 && x.ProdEquipCode == entity.ProdEquipCode);
         if (!isUnique_ix_takt_logistics_manufacturing_mps_production_equipment_unique)
         {
-            throw new TaktBusinessException("生产设备的PlantCode、StorageLocation、ProdEquipCode已存在");
+            throw new TaktBusinessException("生产设备的PlantCode、PlacementLocation、ProdEquipCode已存在");
         }
         if (entity.SortOrder <= 0)
         {
             var maxSort = await _productionEquipmentRepository.GetMaxIntAsync(
-                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode,
+                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.EquipAdministratorId == entity.EquipAdministratorId,
                 x => x.SortOrder);
-            entity.SortOrder = _sortOrderGenerator.GenerateNext(maxSort);
+            entity.SortOrder = _sortOrderGenerator.GenerateNextForMaster(entity.EquipAdministratorId.GetValueOrDefault(), maxSort);
         }
         entity = await _productionEquipmentRepository.CreateAsync(entity);
         return await GetProductionEquipmentByIdAsync(entity.Id) ?? entity.Adapt<TaktProductionEquipmentDto>();
@@ -153,12 +178,12 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
         var isUnique_ix_takt_logistics_manufacturing_mps_production_equipment_unique = await _uniqueValidator.IsUniqueAsync(
             _productionEquipmentRepository,
             x => x.PlantCode == entity.PlantCode
-                && x.StorageLocation == entity.StorageLocation
+                && x.PlacementLocation == entity.PlacementLocation
                 && x.ProdEquipCode == entity.ProdEquipCode,
             id);
         if (!isUnique_ix_takt_logistics_manufacturing_mps_production_equipment_unique)
         {
-            throw new TaktBusinessException("生产设备的PlantCode、StorageLocation、ProdEquipCode已存在");
+            throw new TaktBusinessException("生产设备的PlantCode、PlacementLocation、ProdEquipCode已存在");
         }
         await _productionEquipmentRepository.UpdateAsync(entity);
         return await GetProductionEquipmentByIdAsync(id) ?? throw new TaktBusinessException("生产设备不存在");
@@ -261,32 +286,31 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
             return (0, 0, errors);
         }
         var importSeenKeys = new HashSet<string>(StringComparer.Ordinal);
-        var importSortMax = await _productionEquipmentRepository.GetMaxIntAsync(
-            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode,
-            x => x.SortOrder);
         for (var i = 0; i < rows.Count; i++)
         {
             try
             {
                 var entity = rows[i].Adapt<TaktProductionEquipment>();
-                var importKey = $"{entity.PlantCode}|{entity.StorageLocation}|{entity.ProdEquipCode}";
+                var importKey = $"{entity.PlantCode}|{entity.PlacementLocation}|{entity.ProdEquipCode}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（PlantCode、StorageLocation、ProdEquipCode）");
+                    throw new TaktBusinessException("与Excel中其他行重复（PlantCode、PlacementLocation、ProdEquipCode）");
                 }
                 var isUnique_ix_takt_logistics_manufacturing_mps_production_equipment_unique = await _uniqueValidator.IsUniqueAsync(
                     _productionEquipmentRepository,
                     x => x.PlantCode == entity.PlantCode
-                        && x.StorageLocation == entity.StorageLocation
+                        && x.PlacementLocation == entity.PlacementLocation
                         && x.ProdEquipCode == entity.ProdEquipCode);
                 if (!isUnique_ix_takt_logistics_manufacturing_mps_production_equipment_unique)
                 {
-                    throw new TaktBusinessException("生产设备的PlantCode、StorageLocation、ProdEquipCode已存在");
+                    throw new TaktBusinessException("生产设备的PlantCode、PlacementLocation、ProdEquipCode已存在");
                 }
                 if (entity.SortOrder <= 0)
                 {
-                    entity.SortOrder = _sortOrderGenerator.GenerateNext(importSortMax);
-                    importSortMax = entity.SortOrder;
+                    var maxSort = await _productionEquipmentRepository.GetMaxIntAsync(
+                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.EquipAdministratorId == entity.EquipAdministratorId,
+                        x => x.SortOrder);
+                    entity.SortOrder = _sortOrderGenerator.GenerateNextForMaster(entity.EquipAdministratorId.GetValueOrDefault(), maxSort);
                 }
                 await _productionEquipmentRepository.CreateAsync(entity);
                 success += 1;
@@ -309,7 +333,15 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
     /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportProductionEquipmentAsync(TaktProductionEquipmentQueryDto? query = null, string? sheetName = null, string? fileName = null)
     {
-        var predicate = QueryExpression(query ?? new TaktProductionEquipmentQueryDto());
+        var queryDto = query ?? new TaktProductionEquipmentQueryDto();
+        if (!HasAnyListQueryFilter(queryDto))
+        {
+            return await TaktExcelHelper.ExportAsync(
+                new List<TaktProductionEquipmentExportDto>(),
+                sheetName ?? "生产设备数据",
+                fileName ?? "生产设备导出.xlsx");
+        }
+        var predicate = QueryExpression(queryDto);
         var list = await _productionEquipmentRepository.GetListAsync(predicate);
         if (list == null || list.Count == 0)
         {
@@ -338,12 +370,12 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
     {
         var exp = Expressionable.Create<TaktProductionEquipment>();
 
-        if (!string.IsNullOrEmpty(queryDto?.KeyWords))
+        if (!string.IsNullOrWhiteSpace(queryDto?.KeyWords))
         {
-            var keywords = queryDto.KeyWords;
+            var keywords = queryDto.KeyWords!.Trim();
             exp = exp.And(x =>
-                (x.PlantCode != null && x.PlantCode.Contains(keywords))
-                || SqlFunc.ToString(x.EquipCategory).Contains(keywords)
+                (x.CultureCode != null && x.CultureCode.Contains(keywords))
+                || (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.ProdEquipCode != null && x.ProdEquipCode.Contains(keywords))
                 || (x.ProdEquipName != null && x.ProdEquipName.Contains(keywords))
                 || (x.Manufacturer != null && x.Manufacturer.Contains(keywords))
@@ -352,456 +384,799 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
                 || (x.ModelCode != null && x.ModelCode.Contains(keywords))
                 || (x.SerialCode != null && x.SerialCode.Contains(keywords))
                 || (x.EquipSpecification != null && x.EquipSpecification.Contains(keywords))
-                || SqlFunc.ToString(x.StdCycleTimeSeconds).Contains(keywords)
-                || SqlFunc.ToString(x.StdMinutesPerUnit).Contains(keywords)
-                || SqlFunc.ToString(x.StdMinutesPerCycle).Contains(keywords)
-                || SqlFunc.ToString(x.TheoreticalSpm).Contains(keywords)
-                || SqlFunc.ToString(x.TheoreticalCycleTimeSeconds).Contains(keywords)
-                || SqlFunc.ToString(x.StdEquipHourlyCapacity).Contains(keywords)
-                || SqlFunc.ToString(x.AvailabilityRate).Contains(keywords)
-                || SqlFunc.ToString(x.PerformanceRate).Contains(keywords)
-                || SqlFunc.ToString(x.SetupMinutes).Contains(keywords)
-                || SqlFunc.ToString(x.MoldChangeMinutes).Contains(keywords)
-                || SqlFunc.ToString(x.MaterialChangeMinutes).Contains(keywords)
-                || SqlFunc.ToString(x.MtbfHours).Contains(keywords)
-                || SqlFunc.ToString(x.MttrHours).Contains(keywords)
-                || SqlFunc.ToString(x.RepeatabilityAccuracy).Contains(keywords)
-                || SqlFunc.ToString(x.ShutHeightAccuracy).Contains(keywords)
-                || SqlFunc.ToString(x.InjectionAccuracy).Contains(keywords)
-                || SqlFunc.ToString(x.TemperatureControlAccuracy).Contains(keywords)
-                || SqlFunc.ToString(x.PressureControlAccuracy).Contains(keywords)
-                || SqlFunc.ToString(x.ProcessCapabilityCpk).Contains(keywords)
-                || SqlFunc.ToString(x.MaxDimensionalTolerance).Contains(keywords)
                 || (x.MaxMoldDimension != null && x.MaxMoldDimension.Contains(keywords))
                 || (x.MinMoldDimension != null && x.MinMoldDimension.Contains(keywords))
-                || SqlFunc.ToString(x.MaxMoldWeightTon).Contains(keywords)
                 || (x.MoldHeightRange != null && x.MoldHeightRange.Contains(keywords))
-                || SqlFunc.ToString(x.EjectionType).Contains(keywords)
-                || SqlFunc.ToString(x.EjectionStrokeMm).Contains(keywords)
-                || SqlFunc.ToString(x.CavityCount).Contains(keywords)
-                || SqlFunc.ToString(x.QuickMoldChange).Contains(keywords)
                 || (x.MoldCode != null && x.MoldCode.Contains(keywords))
-                || SqlFunc.ToString(x.RatedTonnage).Contains(keywords)
-                || SqlFunc.ToString(x.ClampingForceKn).Contains(keywords)
-                || SqlFunc.ToString(x.MaxStrokeMm).Contains(keywords)
-                || SqlFunc.ToString(x.OpenStrokeMm).Contains(keywords)
                 || (x.PlatenSize != null && x.PlatenSize.Contains(keywords))
-                || SqlFunc.ToString(x.RatedVoltage).Contains(keywords)
-                || SqlFunc.ToString(x.RatedPowerKw).Contains(keywords)
-                || SqlFunc.ToString(x.AirConsumptionLpm).Contains(keywords)
-                || SqlFunc.ToString(x.CoolingWaterFlowLpm).Contains(keywords)
-                || SqlFunc.ToString(x.OperatorCount).Contains(keywords)
-                || SqlFunc.ToString(x.IsCriticalResource).Contains(keywords)
-                || SqlFunc.ToString(x.ParallelCapacity).Contains(keywords)
-                || SqlFunc.ToString(x.AllowRushOrder).Contains(keywords)
-                || SqlFunc.ToString(x.WarmupMinutes).Contains(keywords)
                 || (x.OperatingTempRange != null && x.OperatingTempRange.Contains(keywords))
                 || (x.OperatingHumidityRange != null && x.OperatingHumidityRange.Contains(keywords))
-                || SqlFunc.ToString(x.NoiseLevelDb).Contains(keywords)
-                || SqlFunc.ToString(x.EquipmentRunStatus).Contains(keywords)
-                || SqlFunc.ToString(x.MaintenanceIntervalHours).Contains(keywords)
-                || SqlFunc.ToString(x.CumulativeRunHours).Contains(keywords)
                 || (x.InterfaceType != null && x.InterfaceType.Contains(keywords))
-                || (x.StorageLocation != null && x.StorageLocation.Contains(keywords))
+                || (x.PlacementLocation != null && x.PlacementLocation.Contains(keywords))
                 || (x.EquipAdministratorName != null && x.EquipAdministratorName.Contains(keywords))
-                || SqlFunc.ToString(x.SortOrder).Contains(keywords)
-                || SqlFunc.ToString(x.ProdEquipStatus).Contains(keywords)
-                || (x.CultureCode != null && x.CultureCode.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
-                || SqlFunc.ToString(x.ManufacturingDate).Contains(keywords)
-                || SqlFunc.ToString(x.CommissioningDate).Contains(keywords)
-                || SqlFunc.ToString(x.DecommissioningDate).Contains(keywords)
-                || SqlFunc.ToString(x.ScrapDate).Contains(keywords)
-                || SqlFunc.ToString(x.CreatedAt).Contains(keywords)
             );
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PlantCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.CultureCode))
         {
-            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(queryDto.PlantCode));
+            var cultureCode = queryDto.CultureCode;
+            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(cultureCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlantCode))
+        {
+            var plantCode = queryDto.PlantCode;
+            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
         if (queryDto?.EquipCategory.HasValue == true)
         {
-            exp = exp.And(x => x.EquipCategory == queryDto.EquipCategory);
+            var equipCategory = queryDto.EquipCategory.Value;
+            exp = exp.And(x => x.EquipCategory == equipCategory);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.ProdEquipCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ProdEquipCode))
         {
-            exp = exp.And(x => x.ProdEquipCode != null && x.ProdEquipCode.Contains(queryDto.ProdEquipCode));
+            var prodEquipCode = queryDto.ProdEquipCode;
+            exp = exp.And(x => x.ProdEquipCode != null && x.ProdEquipCode.Contains(prodEquipCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.ProdEquipName))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ProdEquipName))
         {
-            exp = exp.And(x => x.ProdEquipName != null && x.ProdEquipName.Contains(queryDto.ProdEquipName));
+            var prodEquipName = queryDto.ProdEquipName;
+            exp = exp.And(x => x.ProdEquipName != null && x.ProdEquipName.Contains(prodEquipName));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.Manufacturer))
+        if (!string.IsNullOrWhiteSpace(queryDto?.Manufacturer))
         {
-            exp = exp.And(x => x.Manufacturer != null && x.Manufacturer.Contains(queryDto.Manufacturer));
+            var manufacturer = queryDto.Manufacturer;
+            exp = exp.And(x => x.Manufacturer != null && x.Manufacturer.Contains(manufacturer));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.EquipBrand))
+        if (!string.IsNullOrWhiteSpace(queryDto?.EquipBrand))
         {
-            exp = exp.And(x => x.EquipBrand != null && x.EquipBrand.Contains(queryDto.EquipBrand));
+            var equipBrand = queryDto.EquipBrand;
+            exp = exp.And(x => x.EquipBrand != null && x.EquipBrand.Contains(equipBrand));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MachineType))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MachineType))
         {
-            exp = exp.And(x => x.MachineType != null && x.MachineType.Contains(queryDto.MachineType));
+            var machineType = queryDto.MachineType;
+            exp = exp.And(x => x.MachineType != null && x.MachineType.Contains(machineType));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.ModelCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ModelCode))
         {
-            exp = exp.And(x => x.ModelCode != null && x.ModelCode.Contains(queryDto.ModelCode));
+            var modelCode = queryDto.ModelCode;
+            exp = exp.And(x => x.ModelCode != null && x.ModelCode.Contains(modelCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.SerialCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.SerialCode))
         {
-            exp = exp.And(x => x.SerialCode != null && x.SerialCode.Contains(queryDto.SerialCode));
+            var serialCode = queryDto.SerialCode;
+            exp = exp.And(x => x.SerialCode != null && x.SerialCode.Contains(serialCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.EquipSpecification))
+        if (!string.IsNullOrWhiteSpace(queryDto?.EquipSpecification))
         {
-            exp = exp.And(x => x.EquipSpecification != null && x.EquipSpecification.Contains(queryDto.EquipSpecification));
+            var equipSpecification = queryDto.EquipSpecification;
+            exp = exp.And(x => x.EquipSpecification != null && x.EquipSpecification.Contains(equipSpecification));
         }
 
         if (queryDto?.StdCycleTimeSeconds.HasValue == true)
         {
-            exp = exp.And(x => x.StdCycleTimeSeconds == queryDto.StdCycleTimeSeconds);
+            var stdCycleTimeSeconds = queryDto.StdCycleTimeSeconds.Value;
+            exp = exp.And(x => x.StdCycleTimeSeconds == stdCycleTimeSeconds);
         }
 
         if (queryDto?.StdMinutesPerUnit.HasValue == true)
         {
-            exp = exp.And(x => x.StdMinutesPerUnit == queryDto.StdMinutesPerUnit);
+            var stdMinutesPerUnit = queryDto.StdMinutesPerUnit.Value;
+            exp = exp.And(x => x.StdMinutesPerUnit == stdMinutesPerUnit);
         }
 
         if (queryDto?.StdMinutesPerCycle.HasValue == true)
         {
-            exp = exp.And(x => x.StdMinutesPerCycle == queryDto.StdMinutesPerCycle);
+            var stdMinutesPerCycle = queryDto.StdMinutesPerCycle.Value;
+            exp = exp.And(x => x.StdMinutesPerCycle == stdMinutesPerCycle);
         }
 
         if (queryDto?.TheoreticalSpm.HasValue == true)
         {
-            exp = exp.And(x => x.TheoreticalSpm == queryDto.TheoreticalSpm);
+            var theoreticalSpm = queryDto.TheoreticalSpm.Value;
+            exp = exp.And(x => x.TheoreticalSpm == theoreticalSpm);
         }
 
         if (queryDto?.TheoreticalCycleTimeSeconds.HasValue == true)
         {
-            exp = exp.And(x => x.TheoreticalCycleTimeSeconds == queryDto.TheoreticalCycleTimeSeconds);
+            var theoreticalCycleTimeSeconds = queryDto.TheoreticalCycleTimeSeconds.Value;
+            exp = exp.And(x => x.TheoreticalCycleTimeSeconds == theoreticalCycleTimeSeconds);
         }
 
         if (queryDto?.StdEquipHourlyCapacity.HasValue == true)
         {
-            exp = exp.And(x => x.StdEquipHourlyCapacity == queryDto.StdEquipHourlyCapacity);
+            var stdEquipHourlyCapacity = queryDto.StdEquipHourlyCapacity.Value;
+            exp = exp.And(x => x.StdEquipHourlyCapacity == stdEquipHourlyCapacity);
         }
 
         if (queryDto?.AvailabilityRate.HasValue == true)
         {
-            exp = exp.And(x => x.AvailabilityRate == queryDto.AvailabilityRate);
+            var availabilityRate = queryDto.AvailabilityRate.Value;
+            exp = exp.And(x => x.AvailabilityRate == availabilityRate);
         }
 
         if (queryDto?.PerformanceRate.HasValue == true)
         {
-            exp = exp.And(x => x.PerformanceRate == queryDto.PerformanceRate);
+            var performanceRate = queryDto.PerformanceRate.Value;
+            exp = exp.And(x => x.PerformanceRate == performanceRate);
         }
 
         if (queryDto?.SetupMinutes.HasValue == true)
         {
-            exp = exp.And(x => x.SetupMinutes == queryDto.SetupMinutes);
+            var setupMinutes = queryDto.SetupMinutes.Value;
+            exp = exp.And(x => x.SetupMinutes == setupMinutes);
         }
 
         if (queryDto?.MoldChangeMinutes.HasValue == true)
         {
-            exp = exp.And(x => x.MoldChangeMinutes == queryDto.MoldChangeMinutes);
+            var moldChangeMinutes = queryDto.MoldChangeMinutes.Value;
+            exp = exp.And(x => x.MoldChangeMinutes == moldChangeMinutes);
         }
 
         if (queryDto?.MaterialChangeMinutes.HasValue == true)
         {
-            exp = exp.And(x => x.MaterialChangeMinutes == queryDto.MaterialChangeMinutes);
+            var materialChangeMinutes = queryDto.MaterialChangeMinutes.Value;
+            exp = exp.And(x => x.MaterialChangeMinutes == materialChangeMinutes);
         }
 
         if (queryDto?.MtbfHours.HasValue == true)
         {
-            exp = exp.And(x => x.MtbfHours == queryDto.MtbfHours);
+            var mtbfHours = queryDto.MtbfHours.Value;
+            exp = exp.And(x => x.MtbfHours == mtbfHours);
         }
 
         if (queryDto?.MttrHours.HasValue == true)
         {
-            exp = exp.And(x => x.MttrHours == queryDto.MttrHours);
+            var mttrHours = queryDto.MttrHours.Value;
+            exp = exp.And(x => x.MttrHours == mttrHours);
         }
 
         if (queryDto?.RepeatabilityAccuracy.HasValue == true)
         {
-            exp = exp.And(x => x.RepeatabilityAccuracy == queryDto.RepeatabilityAccuracy);
+            var repeatabilityAccuracy = queryDto.RepeatabilityAccuracy.Value;
+            exp = exp.And(x => x.RepeatabilityAccuracy == repeatabilityAccuracy);
         }
 
         if (queryDto?.ShutHeightAccuracy.HasValue == true)
         {
-            exp = exp.And(x => x.ShutHeightAccuracy == queryDto.ShutHeightAccuracy);
+            var shutHeightAccuracy = queryDto.ShutHeightAccuracy.Value;
+            exp = exp.And(x => x.ShutHeightAccuracy == shutHeightAccuracy);
         }
 
         if (queryDto?.InjectionAccuracy.HasValue == true)
         {
-            exp = exp.And(x => x.InjectionAccuracy == queryDto.InjectionAccuracy);
+            var injectionAccuracy = queryDto.InjectionAccuracy.Value;
+            exp = exp.And(x => x.InjectionAccuracy == injectionAccuracy);
         }
 
         if (queryDto?.TemperatureControlAccuracy.HasValue == true)
         {
-            exp = exp.And(x => x.TemperatureControlAccuracy == queryDto.TemperatureControlAccuracy);
+            var temperatureControlAccuracy = queryDto.TemperatureControlAccuracy.Value;
+            exp = exp.And(x => x.TemperatureControlAccuracy == temperatureControlAccuracy);
         }
 
         if (queryDto?.PressureControlAccuracy.HasValue == true)
         {
-            exp = exp.And(x => x.PressureControlAccuracy == queryDto.PressureControlAccuracy);
+            var pressureControlAccuracy = queryDto.PressureControlAccuracy.Value;
+            exp = exp.And(x => x.PressureControlAccuracy == pressureControlAccuracy);
         }
 
         if (queryDto?.ProcessCapabilityCpk.HasValue == true)
         {
-            exp = exp.And(x => x.ProcessCapabilityCpk == queryDto.ProcessCapabilityCpk);
+            var processCapabilityCpk = queryDto.ProcessCapabilityCpk.Value;
+            exp = exp.And(x => x.ProcessCapabilityCpk == processCapabilityCpk);
         }
 
         if (queryDto?.MaxDimensionalTolerance.HasValue == true)
         {
-            exp = exp.And(x => x.MaxDimensionalTolerance == queryDto.MaxDimensionalTolerance);
+            var maxDimensionalTolerance = queryDto.MaxDimensionalTolerance.Value;
+            exp = exp.And(x => x.MaxDimensionalTolerance == maxDimensionalTolerance);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MaxMoldDimension))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaxMoldDimension))
         {
-            exp = exp.And(x => x.MaxMoldDimension != null && x.MaxMoldDimension.Contains(queryDto.MaxMoldDimension));
+            var maxMoldDimension = queryDto.MaxMoldDimension;
+            exp = exp.And(x => x.MaxMoldDimension != null && x.MaxMoldDimension.Contains(maxMoldDimension));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MinMoldDimension))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MinMoldDimension))
         {
-            exp = exp.And(x => x.MinMoldDimension != null && x.MinMoldDimension.Contains(queryDto.MinMoldDimension));
+            var minMoldDimension = queryDto.MinMoldDimension;
+            exp = exp.And(x => x.MinMoldDimension != null && x.MinMoldDimension.Contains(minMoldDimension));
         }
 
         if (queryDto?.MaxMoldWeightTon.HasValue == true)
         {
-            exp = exp.And(x => x.MaxMoldWeightTon == queryDto.MaxMoldWeightTon);
+            var maxMoldWeightTon = queryDto.MaxMoldWeightTon.Value;
+            exp = exp.And(x => x.MaxMoldWeightTon == maxMoldWeightTon);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MoldHeightRange))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MoldHeightRange))
         {
-            exp = exp.And(x => x.MoldHeightRange != null && x.MoldHeightRange.Contains(queryDto.MoldHeightRange));
+            var moldHeightRange = queryDto.MoldHeightRange;
+            exp = exp.And(x => x.MoldHeightRange != null && x.MoldHeightRange.Contains(moldHeightRange));
         }
 
         if (queryDto?.EjectionType.HasValue == true)
         {
-            exp = exp.And(x => x.EjectionType == queryDto.EjectionType);
+            var ejectionType = queryDto.EjectionType.Value;
+            exp = exp.And(x => x.EjectionType == ejectionType);
         }
 
         if (queryDto?.EjectionStrokeMm.HasValue == true)
         {
-            exp = exp.And(x => x.EjectionStrokeMm == queryDto.EjectionStrokeMm);
+            var ejectionStrokeMm = queryDto.EjectionStrokeMm.Value;
+            exp = exp.And(x => x.EjectionStrokeMm == ejectionStrokeMm);
         }
 
         if (queryDto?.CavityCount.HasValue == true)
         {
-            exp = exp.And(x => x.CavityCount == queryDto.CavityCount);
+            var cavityCount = queryDto.CavityCount.Value;
+            exp = exp.And(x => x.CavityCount == cavityCount);
         }
 
         if (queryDto?.QuickMoldChange.HasValue == true)
         {
-            exp = exp.And(x => x.QuickMoldChange == queryDto.QuickMoldChange);
+            var quickMoldChange = queryDto.QuickMoldChange.Value;
+            exp = exp.And(x => x.QuickMoldChange == quickMoldChange);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MoldCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MoldCode))
         {
-            exp = exp.And(x => x.MoldCode != null && x.MoldCode.Contains(queryDto.MoldCode));
+            var moldCode = queryDto.MoldCode;
+            exp = exp.And(x => x.MoldCode != null && x.MoldCode.Contains(moldCode));
         }
 
         if (queryDto?.RatedTonnage.HasValue == true)
         {
-            exp = exp.And(x => x.RatedTonnage == queryDto.RatedTonnage);
+            var ratedTonnage = queryDto.RatedTonnage.Value;
+            exp = exp.And(x => x.RatedTonnage == ratedTonnage);
         }
 
         if (queryDto?.ClampingForceKn.HasValue == true)
         {
-            exp = exp.And(x => x.ClampingForceKn == queryDto.ClampingForceKn);
+            var clampingForceKn = queryDto.ClampingForceKn.Value;
+            exp = exp.And(x => x.ClampingForceKn == clampingForceKn);
         }
 
         if (queryDto?.MaxStrokeMm.HasValue == true)
         {
-            exp = exp.And(x => x.MaxStrokeMm == queryDto.MaxStrokeMm);
+            var maxStrokeMm = queryDto.MaxStrokeMm.Value;
+            exp = exp.And(x => x.MaxStrokeMm == maxStrokeMm);
         }
 
         if (queryDto?.OpenStrokeMm.HasValue == true)
         {
-            exp = exp.And(x => x.OpenStrokeMm == queryDto.OpenStrokeMm);
+            var openStrokeMm = queryDto.OpenStrokeMm.Value;
+            exp = exp.And(x => x.OpenStrokeMm == openStrokeMm);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PlatenSize))
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlatenSize))
         {
-            exp = exp.And(x => x.PlatenSize != null && x.PlatenSize.Contains(queryDto.PlatenSize));
+            var platenSize = queryDto.PlatenSize;
+            exp = exp.And(x => x.PlatenSize != null && x.PlatenSize.Contains(platenSize));
         }
 
         if (queryDto?.RatedVoltage.HasValue == true)
         {
-            exp = exp.And(x => x.RatedVoltage == queryDto.RatedVoltage);
+            var ratedVoltage = queryDto.RatedVoltage.Value;
+            exp = exp.And(x => x.RatedVoltage == ratedVoltage);
         }
 
         if (queryDto?.RatedPowerKw.HasValue == true)
         {
-            exp = exp.And(x => x.RatedPowerKw == queryDto.RatedPowerKw);
+            var ratedPowerKw = queryDto.RatedPowerKw.Value;
+            exp = exp.And(x => x.RatedPowerKw == ratedPowerKw);
         }
 
         if (queryDto?.AirConsumptionLpm.HasValue == true)
         {
-            exp = exp.And(x => x.AirConsumptionLpm == queryDto.AirConsumptionLpm);
+            var airConsumptionLpm = queryDto.AirConsumptionLpm.Value;
+            exp = exp.And(x => x.AirConsumptionLpm == airConsumptionLpm);
         }
 
         if (queryDto?.CoolingWaterFlowLpm.HasValue == true)
         {
-            exp = exp.And(x => x.CoolingWaterFlowLpm == queryDto.CoolingWaterFlowLpm);
+            var coolingWaterFlowLpm = queryDto.CoolingWaterFlowLpm.Value;
+            exp = exp.And(x => x.CoolingWaterFlowLpm == coolingWaterFlowLpm);
         }
 
         if (queryDto?.OperatorCount.HasValue == true)
         {
-            exp = exp.And(x => x.OperatorCount == queryDto.OperatorCount);
+            var operatorCount = queryDto.OperatorCount.Value;
+            exp = exp.And(x => x.OperatorCount == operatorCount);
         }
 
         if (queryDto?.IsCriticalResource.HasValue == true)
         {
-            exp = exp.And(x => x.IsCriticalResource == queryDto.IsCriticalResource);
+            var isCriticalResource = queryDto.IsCriticalResource.Value;
+            exp = exp.And(x => x.IsCriticalResource == isCriticalResource);
         }
 
         if (queryDto?.ParallelCapacity.HasValue == true)
         {
-            exp = exp.And(x => x.ParallelCapacity == queryDto.ParallelCapacity);
+            var parallelCapacity = queryDto.ParallelCapacity.Value;
+            exp = exp.And(x => x.ParallelCapacity == parallelCapacity);
         }
 
         if (queryDto?.AllowRushOrder.HasValue == true)
         {
-            exp = exp.And(x => x.AllowRushOrder == queryDto.AllowRushOrder);
+            var allowRushOrder = queryDto.AllowRushOrder.Value;
+            exp = exp.And(x => x.AllowRushOrder == allowRushOrder);
         }
 
         if (queryDto?.WarmupMinutes.HasValue == true)
         {
-            exp = exp.And(x => x.WarmupMinutes == queryDto.WarmupMinutes);
+            var warmupMinutes = queryDto.WarmupMinutes.Value;
+            exp = exp.And(x => x.WarmupMinutes == warmupMinutes);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.OperatingTempRange))
+        if (!string.IsNullOrWhiteSpace(queryDto?.OperatingTempRange))
         {
-            exp = exp.And(x => x.OperatingTempRange != null && x.OperatingTempRange.Contains(queryDto.OperatingTempRange));
+            var operatingTempRange = queryDto.OperatingTempRange;
+            exp = exp.And(x => x.OperatingTempRange != null && x.OperatingTempRange.Contains(operatingTempRange));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.OperatingHumidityRange))
+        if (!string.IsNullOrWhiteSpace(queryDto?.OperatingHumidityRange))
         {
-            exp = exp.And(x => x.OperatingHumidityRange != null && x.OperatingHumidityRange.Contains(queryDto.OperatingHumidityRange));
+            var operatingHumidityRange = queryDto.OperatingHumidityRange;
+            exp = exp.And(x => x.OperatingHumidityRange != null && x.OperatingHumidityRange.Contains(operatingHumidityRange));
         }
 
         if (queryDto?.NoiseLevelDb.HasValue == true)
         {
-            exp = exp.And(x => x.NoiseLevelDb == queryDto.NoiseLevelDb);
+            var noiseLevelDb = queryDto.NoiseLevelDb.Value;
+            exp = exp.And(x => x.NoiseLevelDb == noiseLevelDb);
         }
 
         if (queryDto?.EquipmentRunStatus.HasValue == true)
         {
-            exp = exp.And(x => x.EquipmentRunStatus == queryDto.EquipmentRunStatus);
+            var equipmentRunStatus = queryDto.EquipmentRunStatus.Value;
+            exp = exp.And(x => x.EquipmentRunStatus == equipmentRunStatus);
         }
 
         if (queryDto?.MaintenanceIntervalHours.HasValue == true)
         {
-            exp = exp.And(x => x.MaintenanceIntervalHours == queryDto.MaintenanceIntervalHours);
+            var maintenanceIntervalHours = queryDto.MaintenanceIntervalHours.Value;
+            exp = exp.And(x => x.MaintenanceIntervalHours == maintenanceIntervalHours);
         }
 
         if (queryDto?.CumulativeRunHours.HasValue == true)
         {
-            exp = exp.And(x => x.CumulativeRunHours == queryDto.CumulativeRunHours);
+            var cumulativeRunHours = queryDto.CumulativeRunHours.Value;
+            exp = exp.And(x => x.CumulativeRunHours == cumulativeRunHours);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.InterfaceType))
+        if (!string.IsNullOrWhiteSpace(queryDto?.InterfaceType))
         {
-            exp = exp.And(x => x.InterfaceType != null && x.InterfaceType.Contains(queryDto.InterfaceType));
+            var interfaceType = queryDto.InterfaceType;
+            exp = exp.And(x => x.InterfaceType != null && x.InterfaceType.Contains(interfaceType));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.StorageLocation))
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlacementLocation))
         {
-            exp = exp.And(x => x.StorageLocation != null && x.StorageLocation.Contains(queryDto.StorageLocation));
+            var placementLocation = queryDto.PlacementLocation;
+            exp = exp.And(x => x.PlacementLocation != null && x.PlacementLocation.Contains(placementLocation));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.EquipAdministratorName))
+        if (queryDto?.EquipAdministratorId.HasValue == true)
         {
-            exp = exp.And(x => x.EquipAdministratorName != null && x.EquipAdministratorName.Contains(queryDto.EquipAdministratorName));
+            var equipAdministratorId = queryDto.EquipAdministratorId.Value;
+            exp = exp.And(x => x.EquipAdministratorId == equipAdministratorId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.EquipAdministratorName))
+        {
+            var equipAdministratorName = queryDto.EquipAdministratorName;
+            exp = exp.And(x => x.EquipAdministratorName != null && x.EquipAdministratorName.Contains(equipAdministratorName));
         }
 
         if (queryDto?.SortOrder.HasValue == true)
         {
-            exp = exp.And(x => x.SortOrder == queryDto.SortOrder);
+            var sortOrder = queryDto.SortOrder.Value;
+            exp = exp.And(x => x.SortOrder == sortOrder);
         }
 
         if (queryDto?.ProdEquipStatus.HasValue == true)
         {
-            exp = exp.And(x => x.ProdEquipStatus == queryDto.ProdEquipStatus);
+            var prodEquipStatus = queryDto.ProdEquipStatus.Value;
+            exp = exp.And(x => x.ProdEquipStatus == prodEquipStatus);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.CultureCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ExtField))
         {
-            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(queryDto.CultureCode));
+            var extField = queryDto.ExtField;
+            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(extField));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.ExtField))
+        if (!string.IsNullOrWhiteSpace(queryDto?.Remark))
         {
-            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(queryDto.ExtField));
-        }
-
-        if (!string.IsNullOrEmpty(queryDto?.Remark))
-        {
-            exp = exp.And(x => x.Remark != null && x.Remark.Contains(queryDto.Remark));
+            var remark = queryDto.Remark;
+            exp = exp.And(x => x.Remark != null && x.Remark.Contains(remark));
         }
 
         if (queryDto?.ManufacturingDateStart.HasValue == true)
         {
-            exp = exp.And(x => x.ManufacturingDate >= queryDto.ManufacturingDateStart);
+            var manufacturingDateStart = queryDto.ManufacturingDateStart.Value;
+            exp = exp.And(x => x.ManufacturingDate >= manufacturingDateStart);
         }
 
         if (queryDto?.ManufacturingDateEnd.HasValue == true)
         {
-            exp = exp.And(x => x.ManufacturingDate <= queryDto.ManufacturingDateEnd);
+            var manufacturingDateEnd = queryDto.ManufacturingDateEnd.Value;
+            exp = exp.And(x => x.ManufacturingDate <= manufacturingDateEnd);
         }
 
         if (queryDto?.CommissioningDateStart.HasValue == true)
         {
-            exp = exp.And(x => x.CommissioningDate >= queryDto.CommissioningDateStart);
+            var commissioningDateStart = queryDto.CommissioningDateStart.Value;
+            exp = exp.And(x => x.CommissioningDate >= commissioningDateStart);
         }
 
         if (queryDto?.CommissioningDateEnd.HasValue == true)
         {
-            exp = exp.And(x => x.CommissioningDate <= queryDto.CommissioningDateEnd);
+            var commissioningDateEnd = queryDto.CommissioningDateEnd.Value;
+            exp = exp.And(x => x.CommissioningDate <= commissioningDateEnd);
         }
 
         if (queryDto?.DecommissioningDateStart.HasValue == true)
         {
-            exp = exp.And(x => x.DecommissioningDate >= queryDto.DecommissioningDateStart);
+            var decommissioningDateStart = queryDto.DecommissioningDateStart.Value;
+            exp = exp.And(x => x.DecommissioningDate >= decommissioningDateStart);
         }
 
         if (queryDto?.DecommissioningDateEnd.HasValue == true)
         {
-            exp = exp.And(x => x.DecommissioningDate <= queryDto.DecommissioningDateEnd);
+            var decommissioningDateEnd = queryDto.DecommissioningDateEnd.Value;
+            exp = exp.And(x => x.DecommissioningDate <= decommissioningDateEnd);
         }
 
         if (queryDto?.ScrapDateStart.HasValue == true)
         {
-            exp = exp.And(x => x.ScrapDate >= queryDto.ScrapDateStart);
+            var scrapDateStart = queryDto.ScrapDateStart.Value;
+            exp = exp.And(x => x.ScrapDate >= scrapDateStart);
         }
 
         if (queryDto?.ScrapDateEnd.HasValue == true)
         {
-            exp = exp.And(x => x.ScrapDate <= queryDto.ScrapDateEnd);
+            var scrapDateEnd = queryDto.ScrapDateEnd.Value;
+            exp = exp.And(x => x.ScrapDate <= scrapDateEnd);
         }
 
         if (queryDto?.CreatedAtStart.HasValue == true)
         {
-            exp = exp.And(x => x.CreatedAt >= queryDto.CreatedAtStart);
+            var createdAtStart = queryDto.CreatedAtStart.Value;
+            exp = exp.And(x => x.CreatedAt >= createdAtStart);
         }
 
         if (queryDto?.CreatedAtEnd.HasValue == true)
         {
-            exp = exp.And(x => x.CreatedAt <= queryDto.CreatedAtEnd);
+            var createdAtEnd = queryDto.CreatedAtEnd.Value;
+            exp = exp.And(x => x.CreatedAt <= createdAtEnd);
         }
 
         return exp.ToExpression();
+    }
+
+    /// <summary>
+    /// 是否存在任一业务查询条件（KeyWords / 字段 / 日期范围）；无参时列表与导出返回空，避免全表扫描
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>有条件为 true</returns>
+    private static bool HasAnyListQueryFilter(TaktProductionEquipmentQueryDto? queryDto)
+    {
+        if (queryDto == null)
+        {
+            return false;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.CultureCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PlantCode))
+        {
+            return true;
+        }
+        if (queryDto.EquipCategory.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ProdEquipCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ProdEquipName))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.Manufacturer))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.EquipBrand))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.MachineType))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ModelCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.SerialCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.EquipSpecification))
+        {
+            return true;
+        }
+        if (queryDto.StdCycleTimeSeconds.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.StdMinutesPerUnit.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.StdMinutesPerCycle.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.TheoreticalSpm.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.TheoreticalCycleTimeSeconds.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.StdEquipHourlyCapacity.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.AvailabilityRate.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.PerformanceRate.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.SetupMinutes.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.MoldChangeMinutes.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.MaterialChangeMinutes.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.MtbfHours.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.MttrHours.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.RepeatabilityAccuracy.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ShutHeightAccuracy.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.InjectionAccuracy.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.TemperatureControlAccuracy.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.PressureControlAccuracy.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ProcessCapabilityCpk.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.MaxDimensionalTolerance.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.MaxMoldDimension))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.MinMoldDimension))
+        {
+            return true;
+        }
+        if (queryDto.MaxMoldWeightTon.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.MoldHeightRange))
+        {
+            return true;
+        }
+        if (queryDto.EjectionType.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.EjectionStrokeMm.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.CavityCount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.QuickMoldChange.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.MoldCode))
+        {
+            return true;
+        }
+        if (queryDto.RatedTonnage.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ClampingForceKn.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.MaxStrokeMm.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.OpenStrokeMm.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PlatenSize))
+        {
+            return true;
+        }
+        if (queryDto.RatedVoltage.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.RatedPowerKw.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.AirConsumptionLpm.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.CoolingWaterFlowLpm.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.OperatorCount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.IsCriticalResource.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ParallelCapacity.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.AllowRushOrder.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.WarmupMinutes.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.OperatingTempRange))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.OperatingHumidityRange))
+        {
+            return true;
+        }
+        if (queryDto.NoiseLevelDb.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.EquipmentRunStatus.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.MaintenanceIntervalHours.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.CumulativeRunHours.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.InterfaceType))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PlacementLocation))
+        {
+            return true;
+        }
+        if (queryDto.EquipAdministratorId.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.EquipAdministratorName))
+        {
+            return true;
+        }
+        if (queryDto.SortOrder.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ProdEquipStatus.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ExtField))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.Remark))
+        {
+            return true;
+        }
+        if (queryDto.ManufacturingDateStart.HasValue || queryDto.ManufacturingDateEnd.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.CommissioningDateStart.HasValue || queryDto.CommissioningDateEnd.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.DecommissioningDateStart.HasValue || queryDto.DecommissioningDateEnd.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ScrapDateStart.HasValue || queryDto.ScrapDateEnd.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.CreatedAtStart.HasValue || queryDto.CreatedAtEnd.HasValue)
+        {
+            return true;
+        }
+        return false;
     }
 }

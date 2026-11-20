@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/routine/meeting-center/meeting/components -->
 <!-- 文件名称：MeetingNotificationPanel.vue -->
-<!-- 功能描述：会议通知投递记录只读面板（按主表 meetingId 分页；系统派发；支持收件人确认回执） -->
+<!-- 功能描述：会议通知投递记录只读面板（按主表 meetingHeaderId 分页；系统派发；支持收件人确认回执） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -53,7 +53,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="false"
@@ -85,13 +85,13 @@ import { message } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { RiCheckLine } from '@remixicon/vue'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
-import { useMeetingMasterContext } from '../composables/useMeetingMasterContext'
+import { useMeetingHeaderMasterContext } from '../composables/useMeetingHeaderMasterContext'
 import {
   useMeetingNotificationI18n,
   MEETINGNOTIFICATION_DEFAULT_VISIBLE_COLUMN_KEYS,
@@ -109,7 +109,7 @@ import { useUserStore } from '@/stores/identity/useUserStore'
 const pi = useMeetingNotificationI18n()
 const { t } = useI18n()
 const userStore = useUserStore()
-const { selecmedMasterRow } = useMeetingMasterContext()
+const { selecmedMasterRow } = useMeetingHeaderMasterContext()
 
 /** Excel 导出默认命名 */
 const excelNames = taktExcelEntityNames('TaktMeetingNotification')
@@ -129,7 +129,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: false })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: false })
 }
 
 function startDetailTableScrollObserve(): void {
@@ -160,7 +160,7 @@ const visibleColumnKeys = ref<string[]>([...MEETINGNOTIFICATION_DEFAULT_VISIBLE_
 
 const entityIdName = 'meetingNotificationId'
 const masterMeetingId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['meetingId']
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['meetingHeaderId']
   return id != null ? String(id) : ''
 })
 const hasMasterSelection = computed(() => masterMeetingId.value !== '')
@@ -242,7 +242,7 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
     customRender: ({ record }) =>
       h(TaktDictTag, {
-        dictType: 'routine_meeting_center_notification_type',
+        dictHeader: 'routine_meeting_center_notification_type',
         value: getField(record, 'notificationType'),
       }),
   },
@@ -255,7 +255,7 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
     customRender: ({ record }) =>
       h(TaktDictTag, {
-        dictType: 'routine_meeting_center_notification_status',
+        dictHeader: 'routine_meeting_center_notification_status',
         value: getField(record, 'deliveryStatus'),
       }),
   },
@@ -332,7 +332,7 @@ function buildListQuery(overrides?: { pageIndex?: number; pageSize?: number }): 
     pageSize: overrides?.pageSize ?? pageSize.value,
   }
   if (masterMeetingId.value) {
-    query.meetingId = masterMeetingId.value
+    query.meetingHeaderId = masterMeetingId.value
   }
   const kw = (queryKeyword.value ?? '').trim()
   if (kw) {

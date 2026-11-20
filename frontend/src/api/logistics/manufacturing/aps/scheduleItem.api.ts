@@ -16,18 +16,18 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  ApsScheduleItem,
-  ApsScheduleItemCreate,
-  ApsScheduleItemObsolete,
-  ApsScheduleItemStatus,
-  ApsScheduleItemUpdate
+  ApsScheduleLine,
+  ApsScheduleLineCreate,
+  ApsScheduleLineObsolete,
+  ApsScheduleLineStatus,
+  ApsScheduleLineUpdate
 } from '@/types/logistics/manufacturing/aps/scheduleItem.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktApsScheduleItems
+ * @description TaktApsScheduleLines
  */
-const APS_SCHEDULE_ITEM_API_BASE = 'TaktApsScheduleItems';
+const APS_SCHEDULE_ITEM_API_BASE = 'TaktApsScheduleLines';
 
 // ========================================
 // 基础 CRUD
@@ -36,10 +36,10 @@ const APS_SCHEDULE_ITEM_API_BASE = 'TaktApsScheduleItems';
 /**
  * 获取APS排程明细列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<ApsScheduleItem>>} 分页结果
+ * @returns {Promise<TaktPagedResult<ApsScheduleLine>>} 分页结果
  */
-export function getApsScheduleItemList(queryDto: any): Promise<TaktPagedResult<ApsScheduleItem>> {
-  return request<TaktPagedResult<ApsScheduleItem>>({
+export function getApsScheduleLineList(queryDto: any): Promise<TaktPagedResult<ApsScheduleLine>> {
+  return request<TaktPagedResult<ApsScheduleLine>>({
     url: `${APS_SCHEDULE_ITEM_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -49,10 +49,10 @@ export function getApsScheduleItemList(queryDto: any): Promise<TaktPagedResult<A
 /**
  * 根据ID获取APS排程明细
  * @param {string} id APS排程明细ID
- * @returns {Promise<ApsScheduleItem>} APS排程明细DTO
+ * @returns {Promise<ApsScheduleLine>} APS排程明细DTO
  */
-export function getApsScheduleItemById(id: string): Promise<ApsScheduleItem> {
-  return request<ApsScheduleItem>({
+export function getApsScheduleLineById(id: string): Promise<ApsScheduleLine> {
+  return request<ApsScheduleLine>({
     url: `${APS_SCHEDULE_ITEM_API_BASE}/${id}`,
     method: 'get',
   });
@@ -60,11 +60,11 @@ export function getApsScheduleItemById(id: string): Promise<ApsScheduleItem> {
 
 /**
  * 创建APS排程明细
- * @param {ApsScheduleItemCreate} dto 创建DTO
- * @returns {Promise<ApsScheduleItem>} APS排程明细DTO
+ * @param {ApsScheduleLineCreate} dto 创建DTO
+ * @returns {Promise<ApsScheduleLine>} APS排程明细DTO
  */
-export function createApsScheduleItem(dto: ApsScheduleItemCreate): Promise<ApsScheduleItem> {
-  return request<ApsScheduleItem>({
+export function createApsScheduleLine(dto: ApsScheduleLineCreate): Promise<ApsScheduleLine> {
+  return request<ApsScheduleLine>({
     url: `${APS_SCHEDULE_ITEM_API_BASE}`,
     method: 'post',
     data: dto,
@@ -74,11 +74,11 @@ export function createApsScheduleItem(dto: ApsScheduleItemCreate): Promise<ApsSc
 /**
  * 更新APS排程明细
  * @param {string} id APS排程明细ID
- * @param {ApsScheduleItemUpdate} dto 更新DTO
- * @returns {Promise<ApsScheduleItem>} APS排程明细DTO
+ * @param {ApsScheduleLineUpdate} dto 更新DTO
+ * @returns {Promise<ApsScheduleLine>} APS排程明细DTO
  */
-export function updateApsScheduleItem(id: string, dto: ApsScheduleItemUpdate): Promise<ApsScheduleItem> {
-  return request<ApsScheduleItem>({
+export function updateApsScheduleLine(id: string, dto: ApsScheduleLineUpdate): Promise<ApsScheduleLine> {
+  return request<ApsScheduleLine>({
     url: `${APS_SCHEDULE_ITEM_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -90,7 +90,7 @@ export function updateApsScheduleItem(id: string, dto: ApsScheduleItemUpdate): P
  * @param {string} id APS排程明细ID
  * @returns {Promise<void>} 操作结果
  */
-export function deleteApsScheduleItemById(id: string): Promise<void> {
+export function deleteApsScheduleLineById(id: string): Promise<void> {
   return request({
     url: `${APS_SCHEDULE_ITEM_API_BASE}/${id}`,
     method: 'delete',
@@ -102,7 +102,7 @@ export function deleteApsScheduleItemById(id: string): Promise<void> {
  * @param {string[]} ids ID列表
  * @returns {Promise<void>} 操作结果
  */
-export function deleteApsScheduleItemBatch(ids: string[]): Promise<void> {
+export function deleteApsScheduleLineBatch(ids: string[]): Promise<void> {
   return request({
     url: `${APS_SCHEDULE_ITEM_API_BASE}/batch`,
     method: 'delete',
@@ -112,11 +112,11 @@ export function deleteApsScheduleItemBatch(ids: string[]): Promise<void> {
 
 /**
  * 更新APS排程明细状态
- * @param {ApsScheduleItemStatus} dto 状态 DTO
- * @returns {Promise<ApsScheduleItem>} APS排程明细DTO
+ * @param {ApsScheduleLineStatus} dto 状态 DTO
+ * @returns {Promise<ApsScheduleLine>} APS排程明细DTO
  */
-export function updateApsScheduleItemStatus(dto: ApsScheduleItemStatus): Promise<ApsScheduleItem> {
-  return request<ApsScheduleItem>({
+export function updateApsScheduleLineStatus(dto: ApsScheduleLineStatus): Promise<ApsScheduleLine> {
+  return request<ApsScheduleLine>({
     url: `${APS_SCHEDULE_ITEM_API_BASE}/status`,
     method: 'put',
     data: dto,
@@ -125,11 +125,11 @@ export function updateApsScheduleItemStatus(dto: ApsScheduleItemStatus): Promise
 
 /**
  * 更新APS排程明细作废状态
- * @param {ApsScheduleItemObsolete} dto 作废 DTO
- * @returns {Promise<ApsScheduleItem>} APS排程明细DTO
+ * @param {ApsScheduleLineObsolete} dto 作废 DTO
+ * @returns {Promise<ApsScheduleLine>} APS排程明细DTO
  */
-export function updateApsScheduleItemObsolete(dto: ApsScheduleItemObsolete): Promise<ApsScheduleItem> {
-  return request<ApsScheduleItem>({
+export function updateApsScheduleLineObsolete(dto: ApsScheduleLineObsolete): Promise<ApsScheduleLine> {
+  return request<ApsScheduleLine>({
     url: `${APS_SCHEDULE_ITEM_API_BASE}/obsolete`,
     method: 'put',
     data: dto,
@@ -144,7 +144,7 @@ export function updateApsScheduleItemObsolete(dto: ApsScheduleItemObsolete): Pro
  * 获取APS排程明细选项列表
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getApsScheduleItemOptions(
+export function getApsScheduleLineOptions(
   plantCode?: string,
   keyword?: string
 ): Promise<TaktSelectOption[]> {
@@ -171,7 +171,7 @@ export function getApsScheduleItemOptions(
  * @param {string} templateName templateName
  * @returns {Promise<Blob>} Excel文件
  */
-export function getApsScheduleItemTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
+export function getApsScheduleLineTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
   return request<Blob>({
     url: `${APS_SCHEDULE_ITEM_API_BASE}/template`,
     method: 'get',
@@ -189,7 +189,7 @@ export function getApsScheduleItemTemplate(sheetName?: string, templateName?: st
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importApsScheduleItem(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importApsScheduleLine(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -213,7 +213,7 @@ export function importApsScheduleItem(file: globalThis.File, sheetName?: string)
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportApsScheduleItem(
+export function exportApsScheduleLine(
   query?: any,
   sheetName?: string,
   exportName?: string

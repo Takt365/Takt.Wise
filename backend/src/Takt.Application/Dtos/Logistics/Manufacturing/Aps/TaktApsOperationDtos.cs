@@ -22,7 +22,7 @@ namespace Takt.Application.Dtos.Logistics.Manufacturing.Aps;
 // ========================================
 
 /// <summary>
-/// APS 工序排程（APS_Order → Operation，关联 RoutingItem 与 WC/Resource）
+/// APS 工序排程（APS_Order → Operation，关联 RoutingLine 与 WC/Resource）
 /// 对应前端 TaktApsOperationDto
 /// 继承 TaktCompanyDtoBase
 /// </summary>
@@ -57,15 +57,15 @@ public class TaktApsOperationDto : TaktCompanyDtoBase
     public int LineNumber { get; set; } = 0;
 
     /// <summary>
-    /// 工艺路线工序 ID（选项 TaktRoutingItems/options；DictValue=Id）
+    /// 工艺路线工序 ID（选项 TaktRoutingLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? RoutingItemId { get; set; }
+    public long? RoutingLineId { get; set; }
 
     /// <summary>
     /// 工艺路线工序 名称（填充字段）
     /// </summary>
-    public string? RoutingItemName { get; set; }
+    public string? RoutingLineName { get; set; }
 
     /// <summary>
     /// 工序编码
@@ -78,20 +78,20 @@ public class TaktApsOperationDto : TaktCompanyDtoBase
     public string? ProcessName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心资源 ID（选项 TaktWorkCenterResources/options；DictValue=Id）
+    /// 工作中心资源 ID（选项 TaktWorkCenterLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? WorkCenterResourceId { get; set; }
+    public long? WorkCenterLineId { get; set; }
 
     /// <summary>
     /// 工作中心资源 名称（填充字段）
     /// </summary>
-    public string? WorkCenterResourceName { get; set; }
+    public string? WorkCenterLineName { get; set; }
 
     /// <summary>
     /// 计划开始时间
@@ -146,7 +146,7 @@ public class TaktApsOperationQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -172,10 +172,10 @@ public class TaktApsOperationQueryDto : TaktPagedQuery
     public int? LineNumber { get; set; }
 
     /// <summary>
-    /// 工艺路线工序 ID（选项 TaktRoutingItems/options；DictValue=Id）
+    /// 工艺路线工序 ID（选项 TaktRoutingLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? RoutingItemId { get; set; }
+    public long? RoutingLineId { get; set; }
 
     /// <summary>
     /// 工序编码
@@ -188,15 +188,15 @@ public class TaktApsOperationQueryDto : TaktPagedQuery
     public string? ProcessName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心资源 ID（选项 TaktWorkCenterResources/options；DictValue=Id）
+    /// 工作中心资源 ID（选项 TaktWorkCenterLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? WorkCenterResourceId { get; set; }
+    public long? WorkCenterLineId { get; set; }
 
     /// <summary>
     /// 计划开始时间（范围查询-开始）
@@ -279,7 +279,7 @@ public class TaktApsOperationCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -305,10 +305,10 @@ public class TaktApsOperationCreateDto
     public int LineNumber { get; set; } = 0;
 
     /// <summary>
-    /// 工艺路线工序 ID（选项 TaktRoutingItems/options；DictValue=Id）
+    /// 工艺路线工序 ID（选项 TaktRoutingLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? RoutingItemId { get; set; }
+    public long? RoutingLineId { get; set; }
 
     /// <summary>
     /// 工序编码
@@ -322,15 +322,15 @@ public class TaktApsOperationCreateDto
     public string? ProcessName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心资源 ID（选项 TaktWorkCenterResources/options；DictValue=Id）
+    /// 工作中心资源 ID（选项 TaktWorkCenterLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? WorkCenterResourceId { get; set; }
+    public long? WorkCenterLineId { get; set; }
 
     /// <summary>
     /// 计划开始时间
@@ -461,7 +461,7 @@ public class TaktApsOperationTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -487,10 +487,10 @@ public class TaktApsOperationTemplateDto
     public int? LineNumber { get; set; }
 
     /// <summary>
-    /// 工艺路线工序 ID（选项 TaktRoutingItems/options；DictValue=Id）
+    /// 工艺路线工序 ID（选项 TaktRoutingLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? RoutingItemId { get; set; }
+    public long? RoutingLineId { get; set; }
 
     /// <summary>
     /// 工序编码
@@ -503,15 +503,15 @@ public class TaktApsOperationTemplateDto
     public string? ProcessName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心资源 ID（选项 TaktWorkCenterResources/options；DictValue=Id）
+    /// 工作中心资源 ID（选项 TaktWorkCenterLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? WorkCenterResourceId { get; set; }
+    public long? WorkCenterLineId { get; set; }
 
     /// <summary>
     /// 计划开始时间
@@ -571,7 +571,7 @@ public class TaktApsOperationImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -597,10 +597,10 @@ public class TaktApsOperationImportDto
     public int? LineNumber { get; set; }
 
     /// <summary>
-    /// 工艺路线工序 ID（选项 TaktRoutingItems/options；DictValue=Id）
+    /// 工艺路线工序 ID（选项 TaktRoutingLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? RoutingItemId { get; set; }
+    public long? RoutingLineId { get; set; }
 
     /// <summary>
     /// 工序编码
@@ -613,15 +613,15 @@ public class TaktApsOperationImportDto
     public string? ProcessName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心资源 ID（选项 TaktWorkCenterResources/options；DictValue=Id）
+    /// 工作中心资源 ID（选项 TaktWorkCenterLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? WorkCenterResourceId { get; set; }
+    public long? WorkCenterLineId { get; set; }
 
     /// <summary>
     /// 计划开始时间
@@ -692,7 +692,7 @@ public class TaktApsOperationExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -713,10 +713,10 @@ public class TaktApsOperationExportDto
     public int LineNumber { get; set; } = 0;
 
     /// <summary>
-    /// 工艺路线工序 ID（选项 TaktRoutingItems/options；DictValue=Id）
+    /// 工艺路线工序 ID（选项 TaktRoutingLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? RoutingItemId { get; set; }
+    public long? RoutingLineId { get; set; }
 
     /// <summary>
     /// 工序编码
@@ -729,15 +729,15 @@ public class TaktApsOperationExportDto
     public string? ProcessName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心资源 ID（选项 TaktWorkCenterResources/options；DictValue=Id）
+    /// 工作中心资源 ID（选项 TaktWorkCenterLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? WorkCenterResourceId { get; set; }
+    public long? WorkCenterLineId { get; set; }
 
     /// <summary>
     /// 计划开始时间

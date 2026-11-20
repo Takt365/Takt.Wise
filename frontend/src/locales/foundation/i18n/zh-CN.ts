@@ -12,7 +12,7 @@
 
 export default {
   page: {
-    translation: {
+    cultureLine: {
       multilang: {
         suffix: "（多语言）",
       },

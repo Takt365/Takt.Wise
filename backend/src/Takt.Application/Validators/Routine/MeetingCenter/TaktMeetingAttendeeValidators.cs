@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Routine.MeetingCenter
 // 文件名称：TaktMeetingAttendeeValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：MeetingAttendee 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktMeetingAttendee 生成，请按需审阅）
 // 
@@ -41,7 +41,7 @@ public class TaktMeetingAttendeeCreateValidator : AbstractValidator<TaktMeetingA
         RuleFor(x => x.PlantCode)
             .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.UserId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.MeetingId)
+        RuleFor(x => x.MeetingHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("会议 ID不能为负数");
         RuleFor(x => x.UserId)
             .GreaterThanOrEqualTo(0).WithMessage("用户 ID不能为负数");
@@ -83,7 +83,7 @@ public class TaktMeetingAttendeeUpdateValidator : AbstractValidator<TaktMeetingA
         RuleFor(x => x.PlantCode)
             .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.UserId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.MeetingId)
+        RuleFor(x => x.MeetingHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("会议 ID不能为负数");
         RuleFor(x => x.UserId)
             .GreaterThanOrEqualTo(0).WithMessage("用户 ID不能为负数");
@@ -119,7 +119,7 @@ public class TaktMeetingAttendeeImportValidator : AbstractValidator<TaktMeetingA
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符").When(x => !string.IsNullOrWhiteSpace(x.CultureCode));
         RuleFor(x => x.PlantCode)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
-        RuleFor(x => x.MeetingId)
+        RuleFor(x => x.MeetingHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("会议 ID不能为负数");
         RuleFor(x => x.UserId)
             .GreaterThanOrEqualTo(0).WithMessage("用户 ID不能为负数");

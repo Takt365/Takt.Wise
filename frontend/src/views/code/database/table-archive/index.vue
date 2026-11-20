@@ -161,9 +161,9 @@
       @resize-column="handleResizeColumn"
     >
       <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'archiveKeyKind'">
+        <template v-if="column.key === 'archiveKeyType'">
           <TaktDictTag
-            :value="record.archiveKeyKind"
+            :value="record.archiveKeyType"
             dict-type="sys_archive_key_kind"
           />
         </template>
@@ -257,12 +257,12 @@
             />
           </a-form-item>
         </div>
-        <div v-show="isFieldVisible('archiveKeyKind')">
-          <a-form-item :label="pi.queryLabel('archiveKeyKind')">
+        <div v-show="isFieldVisible('archiveKeyType')">
+          <a-form-item :label="pi.queryLabel('archiveKeyType')">
             <TaktSelect
-              v-model:value="advancedQueryForm.archiveKeyKind"
+              v-model:value="advancedQueryForm.archiveKeyType"
               dict-type="sys_archive_key_kind"
-              :placeholder="pi.queryPh('archiveKeyKind', 'select')"
+              :placeholder="pi.queryPh('archiveKeyType', 'select')"
               allow-clear
               class="w-full"
             />
@@ -580,7 +580,7 @@ function createEmptyAdvancedQueryForm() {
   ) as Record<(typeof TABLE_ARCHIVE_QUERY_STRING_FIELDS)[number], string>
   return {
     ...form,
-    archiveKeyKind: undefined as number | undefined,
+    archiveKeyType: undefined as number | undefined,
     retainHotYears: undefined as number | undefined,
     sortOrder: undefined as number | undefined,
     archiveStatus: undefined as number | undefined,
@@ -638,8 +638,8 @@ function buildListQuery(overrides?: Partial<TableArchiveQuery>): TableArchiveQue
       query[key] = v as never
     }
   }
-  if (form.archiveKeyKind !== undefined && form.archiveKeyKind !== null) {
-    query.archiveKeyKind = form.archiveKeyKind
+  if (form.archiveKeyType !== undefined && form.archiveKeyType !== null) {
+    query.archiveKeyType = form.archiveKeyType
   }
   if (form.retainHotYears !== undefined && form.retainHotYears !== null) {
     query.retainHotYears = form.retainHotYears

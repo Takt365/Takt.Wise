@@ -104,9 +104,9 @@ public class TaktAssetDto : TaktCompanyDtoBase
     public string? UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资产位置
+    /// 安置位置（物理场所 Placement Location；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? AssetLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 购买日期
@@ -171,7 +171,7 @@ public class TaktAssetQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -249,9 +249,9 @@ public class TaktAssetQueryDto : TaktPagedQuery
     public string? UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资产位置
+    /// 安置位置（物理场所 Placement Location；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? AssetLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 购买日期（范围查询-开始）
@@ -354,7 +354,7 @@ public class TaktAssetCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -436,9 +436,9 @@ public class TaktAssetCreateDto
     public string? UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资产位置
+    /// 安置位置（物理场所 Placement Location；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? AssetLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 购买日期
@@ -556,7 +556,7 @@ public class TaktAssetTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -634,9 +634,9 @@ public class TaktAssetTemplateDto
     public string? UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资产位置
+    /// 安置位置（物理场所 Placement Location；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? AssetLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 购买日期
@@ -706,7 +706,7 @@ public class TaktAssetImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -784,9 +784,9 @@ public class TaktAssetImportDto
     public string? UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资产位置
+    /// 安置位置（物理场所 Placement Location；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? AssetLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 购买日期
@@ -867,7 +867,7 @@ public class TaktAssetExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -940,9 +940,9 @@ public class TaktAssetExportDto
     public string? UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资产位置
+    /// 安置位置（物理场所 Placement Location；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? AssetLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 购买日期

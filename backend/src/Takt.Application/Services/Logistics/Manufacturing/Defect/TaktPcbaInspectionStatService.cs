@@ -1,10 +1,10 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Defect
-// 文件名称：TaktPcbaInspectionStatService.cs
+// 文件名称：TaktPcbaInspectionHeaderStatService.cs
 // 创建时间：2026-08-31
 // 创建人：Takt365(Cursor AI)
-// 功能描述：PCBA 检查不良看板统计服务（与 TaktPcbaInspection CRUD 分离）
+// 功能描述：PCBA 检查不良看板统计服务（与 TaktPcbaInspectionHeader CRUD 分离）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -23,27 +23,27 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Defect;
 /// <summary>
 /// PCBA 检查不良看板统计服务（读检查明细；与 CRUD 分离）
 /// </summary>
-public class TaktPcbaInspectionStatService : TaktServiceBase, ITaktPcbaInspectionStatService
+public class TaktPcbaInspectionHeaderStatService : TaktServiceBase, ITaktPcbaInspectionHeaderStatService
 {
-    private readonly ITaktCompanyRepository<TaktPcbaInspectionDetail> _pcbaInspectionDetailRepository;
+    private readonly ITaktCompanyRepository<TaktPcbaInspectionLine> _pcbaInspectionLineRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="pcbaInspectionDetailRepository">PCBA 检查明细仓储</param>
+    /// <param name="pcbaInspectionLineRepository">PCBA 检查明细仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
-    public TaktPcbaInspectionStatService(
-        ITaktCompanyRepository<TaktPcbaInspectionDetail> pcbaInspectionDetailRepository,
+    public TaktPcbaInspectionHeaderStatService(
+        ITaktCompanyRepository<TaktPcbaInspectionLine> pcbaInspectionLineRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _pcbaInspectionDetailRepository = pcbaInspectionDetailRepository;
+        _pcbaInspectionLineRepository = pcbaInspectionLineRepository;
     }
 
     /// <inheritdoc />
-    public async Task<TaktPcbaInspectionStatDto> GetPcbaInspectionStatAsync(TaktDefectStatQueryDto queryDto)
+    public async Task<TaktPcbaInspectionHeaderStatDto> GetPcbaInspectionHeaderStatAsync(TaktDefectStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
         EnsureThreeLayerContext();
@@ -52,21 +52,21 @@ public class TaktPcbaInspectionStatService : TaktServiceBase, ITaktPcbaInspectio
             queryDto.ProdDateEnd);
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
-        Expression<Func<TaktPcbaInspectionDetail, bool>> detailPredicate = x =>
+        Expression<Func<TaktPcbaInspectionLine, bool>> detailPredicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.IsObsolete == 0
             && (
                 (x.TSideAssemblyDate != null && x.TSideAssemblyDate >= start && x.TSideAssemblyDate <= end)
                 || (x.BSideAssemblyDate != null && x.BSideAssemblyDate >= start && x.BSideAssemblyDate <= end))
-            && SqlFunc.Subqueryable<TaktPcbaInspection>()
+            && SqlFunc.Subqueryable<TaktPcbaInspectionHeader>()
                 .Where(h =>
-                    h.Id == x.PcbaInspectionId
+                    h.Id == x.PcbaInspectionHeaderId
                     && h.TenantCode == tenantCode
                     && h.CompanyCode == companyCode
                     && h.IsDeleted == 0)
                 .Any();
-        var details = await _pcbaInspectionDetailRepository.GetListAsync(detailPredicate);
+        var details = await _pcbaInspectionLineRepository.GetListAsync(detailPredicate);
         var teams = details
             .GroupBy(d => d.TeamCode ?? string.Empty, StringComparer.Ordinal)
             .OrderBy(g => g.Key, StringComparer.Ordinal)
@@ -89,7 +89,7 @@ public class TaktPcbaInspectionStatService : TaktServiceBase, ITaktPcbaInspectio
         var monthBaseQty = teams.Sum(t => t.BaseQty);
         var monthDefectQty = teams.Sum(t => t.DefectQty);
         var monthGoodQty = Math.Max(0m, monthBaseQty - monthDefectQty);
-        return new TaktPcbaInspectionStatDto
+        return new TaktPcbaInspectionHeaderStatDto
         {
             StatMonth = statMonth,
             MonthBaseQty = monthBaseQty,

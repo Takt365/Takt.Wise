@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/routine/news-center/news-comment/components -->
 <!-- 文件名称：NewsCommentPanel.vue -->
-<!-- 功能描述：新闻中心主实体 支持分类、置顶、推荐、社交统计主表实体右侧明细 newsComment 独立 CRUD（按主表选中 newsId 分页） -->
+<!-- 功能描述：新闻中心主实体 支持分类、置顶、推荐、社交统计主表实体右侧明细 newsComment 独立 CRUD（按主表选中 newsHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -73,7 +73,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -477,7 +477,7 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -493,7 +493,7 @@ import { formatSummaryValue } from '@/components/business/TaktEditableTable/edit
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 import NewsCommentForm from './NewsCommentForm.vue'
-import { useNewsMasterContext } from '../composables/useNewsMasterContext'
+import { useNewsHeaderMasterContext } from '../composables/useNewsHeaderMasterContext'
 import {
   getNewsCommentList,
   getNewsCommentById,
@@ -520,7 +520,7 @@ import {
 const pi = useNewsCommentI18n()
 
 const { t } = useI18n()
-const { selecmedMasterRow } = useNewsMasterContext()
+const { selecmedMasterRow } = useNewsHeaderMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktNewsComment')
@@ -543,7 +543,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -680,7 +680,7 @@ const importVisible = ref(false)
 
 const entityIdName = 'newsCommentId'
 const masterNewsId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['newsId']
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['newsHeaderId']
   return id != null ? String(id) : ''
 })
 const hasMasterSelection = computed(() => masterNewsId.value !== '')
@@ -708,14 +708,14 @@ const columns = computed<TableColumnsType>(() => [
       String(getNewsCommentField(record, 'newsCommentId') ?? ''),
   },
   {
-    title: pi.label('newsId'),
-    dataIndex: 'newsId',
-    key: 'newsId',
+    title: pi.label('newsHeaderId'),
+    dataIndex: 'newsHeaderId',
+    key: 'newsHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: NewsComment }) =>
-      String(getNewsCommentField(record, 'newsId') ?? ''),
+      String(getNewsCommentField(record, 'newsHeaderId') ?? ''),
   },
   {
     title: pi.label('lineNumber'),
@@ -980,7 +980,7 @@ function onClickRow(record: NewsComment) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -996,7 +996,7 @@ function buildListQuery(overrides?: Partial<NewsCommentQuery>): NewsCommentQuery
   const query: NewsCommentQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    newsId: masterNewsId.value,
+    newsHeaderId: masterNewsId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -1067,7 +1067,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterNewsId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

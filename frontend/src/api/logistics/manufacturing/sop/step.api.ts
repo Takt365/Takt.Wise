@@ -16,16 +16,16 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SopStep,
+  SopDocStep,
   SopStepCreate,
   SopStepUpdate
 } from '@/types/logistics/manufacturing/sop/step.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktSopSteps
+ * @description TaktSopDocSteps
  */
-const SOP_STEP_API_BASE = 'TaktSopSteps';
+const SOP_STEP_API_BASE = 'TaktSopDocSteps';
 
 // ========================================
 // 基础 CRUD
@@ -34,10 +34,10 @@ const SOP_STEP_API_BASE = 'TaktSopSteps';
 /**
  * 获取SOP工步列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<SopStep>>} 分页结果
+ * @returns {Promise<TaktPagedResult<SopDocStep>>} 分页结果
  */
-export function getSopStepList(queryDto: any): Promise<TaktPagedResult<SopStep>> {
-  return request<TaktPagedResult<SopStep>>({
+export function getSopStepList(queryDto: any): Promise<TaktPagedResult<SopDocStep>> {
+  return request<TaktPagedResult<SopDocStep>>({
     url: `${SOP_STEP_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -47,10 +47,10 @@ export function getSopStepList(queryDto: any): Promise<TaktPagedResult<SopStep>>
 /**
  * 根据ID获取SOP工步
  * @param {string} id SOP工步ID
- * @returns {Promise<SopStep>} SOP工步DTO
+ * @returns {Promise<SopDocStep>} SOP工步DTO
  */
-export function getSopStepById(id: string): Promise<SopStep> {
-  return request<SopStep>({
+export function getSopStepById(id: string): Promise<SopDocStep> {
+  return request<SopDocStep>({
     url: `${SOP_STEP_API_BASE}/${id}`,
     method: 'get',
   });
@@ -59,10 +59,10 @@ export function getSopStepById(id: string): Promise<SopStep> {
 /**
  * 创建SOP工步
  * @param {SopStepCreate} dto 创建DTO
- * @returns {Promise<SopStep>} SOP工步DTO
+ * @returns {Promise<SopDocStep>} SOP工步DTO
  */
-export function createSopStep(dto: SopStepCreate): Promise<SopStep> {
-  return request<SopStep>({
+export function createSopDocStep(dto: SopStepCreate): Promise<SopDocStep> {
+  return request<SopDocStep>({
     url: `${SOP_STEP_API_BASE}`,
     method: 'post',
     data: dto,
@@ -73,10 +73,10 @@ export function createSopStep(dto: SopStepCreate): Promise<SopStep> {
  * 更新SOP工步
  * @param {string} id SOP工步ID
  * @param {SopStepUpdate} dto 更新DTO
- * @returns {Promise<SopStep>} SOP工步DTO
+ * @returns {Promise<SopDocStep>} SOP工步DTO
  */
-export function updateSopStep(id: string, dto: SopStepUpdate): Promise<SopStep> {
-  return request<SopStep>({
+export function updateSopDocStep(id: string, dto: SopStepUpdate): Promise<SopDocStep> {
+  return request<SopDocStep>({
     url: `${SOP_STEP_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -161,7 +161,7 @@ export function getSopStepTemplate(sheetName?: string, templateName?: string): P
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importSopStep(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importSopDocStep(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -185,7 +185,7 @@ export function importSopStep(file: globalThis.File, sheetName?: string): Promis
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportSopStep(
+export function exportSopDocStep(
   query?: any,
   sheetName?: string,
   exportName?: string

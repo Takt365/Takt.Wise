@@ -100,7 +100,7 @@ public class TaktBomMaterialZeroPriceDto
     /// <summary>
     /// 核算月（yyyy-MM）
     /// </summary>
-    public string CostingPeriod { get; set; } = string.Empty;
+    public string PeriodCode { get; set; } = string.Empty;
 }
 
 /// <summary>
@@ -128,7 +128,7 @@ public class TaktBomMaterialZeroPriceResultDto
     /// <summary>
     /// 核算月（yyyy-MM）
     /// </summary>
-    public string CostingPeriod { get; set; } = string.Empty;
+    public string PeriodCode { get; set; } = string.Empty;
 }
 
 /// <summary>
@@ -402,4 +402,77 @@ public class TaktBomMaterialZeroPriceStripLeadingZeroResultDto
     /// 去掉前导 0 后与已有唯一键冲突而跳过的行数
     /// </summary>
     public int SkippedConflictCount { get; set; }
+}
+
+/// <summary>
+/// 标准价格回填（工厂+核算月；机种可选；空标准价写入物料评估标准价/价格单位/币种）
+/// </summary>
+public class TaktBomMaterialZeroPriceStandardBackfillDto
+{
+    /// <summary>
+    /// 工厂代码（必填）
+    /// </summary>
+    [Required]
+    public string PlantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 机种编码（兼容单值；与 ModelCodes 合并；空=全部机种）
+    /// </summary>
+    public string? ModelCode { get; set; }
+
+    /// <summary>
+    /// 机种编码多选（逗号/分号分隔）
+    /// </summary>
+    public string? ModelCodes { get; set; }
+
+    /// <summary>
+    /// 核算日期起（须与止同月）
+    /// </summary>
+    public DateTime? CostingDateStart { get; set; }
+
+    /// <summary>
+    /// 核算日期止（须与起同月）
+    /// </summary>
+    public DateTime? CostingDateEnd { get; set; }
+}
+
+/// <summary>
+/// 标准价格回填结果
+/// </summary>
+public class TaktBomMaterialZeroPriceStandardBackfillResultDto
+{
+    /// <summary>
+    /// 扫描明细行数
+    /// </summary>
+    public int ScannedRowCount { get; set; }
+
+    /// <summary>
+    /// 写入行数
+    /// </summary>
+    public int UpdatedRowCount { get; set; }
+
+    /// <summary>
+    /// 无标准价跳过行数
+    /// </summary>
+    public int SkippedNoPriceCount { get; set; }
+
+    /// <summary>
+    /// 未变化行数
+    /// </summary>
+    public int UnchangedRowCount { get; set; }
+
+    /// <summary>
+    /// 工厂
+    /// </summary>
+    public string ProcessedPlants { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 核算月 yyyy-MM
+    /// </summary>
+    public string ProcessedMonth { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 明细物理表
+    /// </summary>
+    public string? ItemPhysicalTable { get; set; }
 }

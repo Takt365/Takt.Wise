@@ -40,7 +40,7 @@ export interface ProductionTeam extends CompanyDtoBase {
   teamCategory?: string;
 
   /**
-   * 班组长姓名（选项 TaktEmployees/options，存员工姓名或工号）
+   * 班组长姓名（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
    */
   teamLeaderName?: string;
 
@@ -108,7 +108,7 @@ export interface ProductionTeamExport {
   teamCategory: string;
 
   /**
-   * 班组长姓名（选项 TaktEmployees/options，存员工姓名或工号）
+   * 班组长姓名（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
    */
   teamLeaderName?: string;
 

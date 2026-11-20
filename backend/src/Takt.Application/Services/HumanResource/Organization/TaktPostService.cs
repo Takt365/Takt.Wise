@@ -151,15 +151,15 @@ public class TaktPostService : TaktServiceBase, ITaktPostService
         entity = await _postRepository.CreateAsync(entity);
         if (dto.EmployeeIds != null)
         {
-            foreach (var employeeId in dto.EmployeeIds.Distinct())
+            foreach (var employeeHeaderId in dto.EmployeeIds.Distinct())
             {
-                var links = await _rbacService.GetEmployeePostIdsAsync(employeeId);
+                var links = await _rbacService.GetEmployeePostIdsAsync(employeeHeaderId);
                 var ids = links.Select(x => x.PostId).Distinct().ToList();
                 if (!ids.Contains(entity.Id))
                 {
                     ids.Add(entity.Id);
                 }
-                await _rbacService.AssignEmployeePostsAsync(employeeId, ids.ToArray());
+                await _rbacService.AssignEmployeePostsAsync(employeeHeaderId, ids.ToArray());
             }
         }
         return await GetPostByIdAsync(entity.Id) ?? entity.Adapt<TaktPostDto>();
@@ -192,15 +192,15 @@ public class TaktPostService : TaktServiceBase, ITaktPostService
         await _postRepository.UpdateAsync(entity);
         if (dto.EmployeeIds != null)
         {
-            foreach (var employeeId in dto.EmployeeIds.Distinct())
+            foreach (var employeeHeaderId in dto.EmployeeIds.Distinct())
             {
-                var links = await _rbacService.GetEmployeePostIdsAsync(employeeId);
+                var links = await _rbacService.GetEmployeePostIdsAsync(employeeHeaderId);
                 var ids = links.Select(x => x.PostId).Distinct().ToList();
                 if (!ids.Contains(entity.Id))
                 {
                     ids.Add(entity.Id);
                 }
-                await _rbacService.AssignEmployeePostsAsync(employeeId, ids.ToArray());
+                await _rbacService.AssignEmployeePostsAsync(employeeHeaderId, ids.ToArray());
             }
         }
         return await GetPostByIdAsync(id) ?? throw new TaktBusinessException("岗位不存在");

@@ -14,7 +14,7 @@ export default {
   page: {
     tabs: {
       employee: {
-        info: "Employee",
+        info: "EmployeeHeader",
       },
       user: {
         info: "User Info",
@@ -24,10 +24,10 @@ export default {
     tip: {
       employee: {
         option: {
-          missing: "Employee option not found. Please refresh and try again.",
+          missing: "EmployeeHeader option not found. Please refresh and try again.",
         },
         snapshot: {
-          hint: "Employee snapshot will appear after you select an employee.",
+          hint: "EmployeeHeader snapshot will appear after you select an employee.",
         },
         link: {
           create: {

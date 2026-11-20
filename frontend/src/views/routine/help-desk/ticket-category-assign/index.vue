@@ -57,12 +57,12 @@
       entity-scope="company"
       :columns="columns"
       :visible-column-keys="visibleColumnKeys"
-      :id-column-key="'ticketCategoryAssignId'"
+      :id-column-key="'helpTicketCategoryAssignId'"
       table-mode="single"
       :data-source="dataSource"
       :loading="loading"
       :stripe="true"
-      :row-key="getTicketCategoryAssignId"
+      :row-key="getHelpTicketCategoryAssignId"
       :row-selection="rowSelection"
       :custom-row="onClickRow"
 
@@ -92,7 +92,7 @@
       @cancel="handleFormCancel"
     >
       <TicketCategoryAssignForm
-        :key="formData?.ticketCategoryAssignId ?? 'create'"
+        :key="formData?.helpTicketCategoryAssignId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -110,10 +110,10 @@
     >
       <template #default="{ isFieldVisible }">
       <div v-show="isFieldVisible('categoryCode')">
-      <a-form-item :label="t('entity.ticketcategoryassign.categorycode')">
+      <a-form-item :label="t('entity.helpticketcategoryassign.categorycode')">
         <a-input
           v-model:value="advancedQueryForm.categoryCode"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketcategoryassign.categorycode') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketcategoryassign.categorycode') })"
           show-count
           :maxlength="50"
           allow-clear
@@ -121,10 +121,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('assigneeId')">
-      <a-form-item :label="t('entity.ticketcategoryassign.assigneeid')">
+      <a-form-item :label="t('entity.helpticketcategoryassign.assigneeid')">
         <a-input
           v-model:value="advancedQueryForm.assigneeId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketcategoryassign.assigneeid') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketcategoryassign.assigneeid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -132,10 +132,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('assigneeName')">
-      <a-form-item :label="t('entity.ticketcategoryassign.assigneename')">
+      <a-form-item :label="t('entity.helpticketcategoryassign.assigneename')">
         <a-input
           v-model:value="advancedQueryForm.assigneeName"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketcategoryassign.assigneename') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketcategoryassign.assigneename') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -210,14 +210,14 @@
     <!-- 导入对话框 -->
     <TaktModal
       v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: t('entity.ticketcategoryassign._self') })"
+      :title="t('common.dialog.title.import', { entity: t('entity.helpticketcategoryassign._self') })"
       :width="600"
       :footer="null"
       :cancel-text="t('common.page.button.close')"
       @cancel="handleImportCancel"
     >
       <TaktImportFile
-        entity-i18n-key="entity.ticketcategoryassign._self"
+        entity-i18n-key="entity.helpticketcategoryassign._self"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -233,7 +233,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'ticketCategoryAssignId'"
+      :id-column-key="'helpTicketCategoryAssignId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -255,8 +255,8 @@ import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import TicketCategoryAssignForm from './components/TicketCategoryAssignForm.vue'
-import { getTicketCategoryAssignList, getTicketCategoryAssignById, createTicketCategoryAssign, updateTicketCategoryAssign, deleteTicketCategoryAssignById, deleteTicketCategoryAssignBatch, getTicketCategoryAssignTemplate, importTicketCategoryAssign, exportTicketCategoryAssign } from '@/api/routine/help-desk/ticketCategoryAssign.api'
-import type { TicketCategoryAssign, TicketCategoryAssignQuery } from '@/types/routine/help-desk/ticketCategoryAssign.types'
+import { getTicketCategoryAssignList, getTicketCategoryAssignById, createTicketCategoryAssign, updateTicketCategoryAssign, deleteTicketCategoryAssignById, deleteTicketCategoryAssignBatch, getTicketCategoryAssignTemplate, importTicketCategoryAssign, exportTicketCategoryAssign } from '@/api/routine/help-desk/helpTicketCategoryAssign.api'
+import type { HelpTicketCategoryAssign, TicketCategoryAssignQuery } from '@/types/routine/help-desk/helpTicketCategoryAssign.types'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -264,10 +264,10 @@ import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktTicketCategoryAssign')
+const excelNames = taktExcelEntityNames('TaktHelpTicketCategoryAssign')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.ticketcategoryassign._self') })
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.helpticketcategoryassign._self') })
 )
 
 /** 快捷查询关键字 */
@@ -275,7 +275,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<TicketCategoryAssign[]>([])
+const dataSource = ref<HelpTicketCategoryAssign[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -283,9 +283,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<TicketCategoryAssign | null>(null)
+const selecmedRow = ref<HelpTicketCategoryAssign | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<TicketCategoryAssign[]>([])
+const selecmedRows = ref<HelpTicketCategoryAssign[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -294,7 +294,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<TicketCategoryAssign> | null>(null)
+const formData = ref<Partial<HelpTicketCategoryAssign> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -316,9 +316,9 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'categoryCode', label: t('entity.ticketcategoryassign.categorycode') },
-  { key: 'assigneeId', label: t('entity.ticketcategoryassign.assigneeid') },
-  { key: 'assigneeName', label: t('entity.ticketcategoryassign.assigneename') },
+  { key: 'categoryCode', label: t('entity.helpticketcategoryassign.categorycode') },
+  { key: 'assigneeId', label: t('entity.helpticketcategoryassign.assigneeid') },
+  { key: 'assigneeName', label: t('entity.helpticketcategoryassign.assigneename') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -332,7 +332,7 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'ticketCategoryAssignId'
+const entityIdName = 'helpTicketCategoryAssignId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
@@ -379,16 +379,16 @@ onMounted(async () => {
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'ticketCategoryAssignId',
-    key: 'ticketCategoryAssignId',
+    dataIndex: 'helpTicketCategoryAssignId',
+    key: 'helpTicketCategoryAssignId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getTicketCategoryAssignField(record, 'ticketCategoryAssignId') ?? ''
+    customRender: ({ record }: { record: any }) => getTicketCategoryAssignField(record, 'helpTicketCategoryAssignId') ?? ''
   },
   {
-    title: t('entity.ticketcategoryassign.categorycode'),
+    title: t('entity.helpticketcategoryassign.categorycode'),
     dataIndex: 'categoryCode',
     key: 'categoryCode',
     width: 120,
@@ -397,7 +397,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketCategoryAssignField(record, 'categoryCode') ?? ''
   },
   {
-    title: t('entity.ticketcategoryassign.assigneeid'),
+    title: t('entity.helpticketcategoryassign.assigneeid'),
     dataIndex: 'assigneeId',
     key: 'assigneeId',
     width: 120,
@@ -406,7 +406,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getTicketCategoryAssignField(record, 'assigneeId') ?? ''
   },
   {
-    title: t('entity.ticketcategoryassign.assigneename'),
+    title: t('entity.helpticketcategoryassign.assigneename'),
     dataIndex: 'assigneeName',
     key: 'assigneeName',
     width: 120,
@@ -422,7 +422,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'routine:help:desk:ticket:category:assign:update',
-        onClick: (record: TicketCategoryAssign) => handleEdit(record)
+        onClick: (record: HelpTicketCategoryAssign) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -430,14 +430,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'routine:help:desk:ticket:category:assign:delete',
-        onClick: (record: TicketCategoryAssign) => handleDeleteOne(record)
+        onClick: (record: HelpTicketCategoryAssign) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getTicketCategoryAssignId = (record: any): string => record?.[entityIdName] ?? ''
+const getHelpTicketCategoryAssignId = (record: any): string => record?.[entityIdName] ?? ''
 /**
  * 读取行字段值
  * @param record 行数据
@@ -448,34 +448,34 @@ const getTicketCategoryAssignField = (record: any, field: string): any => record
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: TicketCategoryAssign[]) => {
+  onChange: (keys: (string | number)[], rows: HelpTicketCategoryAssign[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: TicketCategoryAssign, selecmed: boolean) => {
+  onSelect: (record: HelpTicketCategoryAssign, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
-    } else if (selecmedRow.value && getTicketCategoryAssignId(selecmedRow.value) === getTicketCategoryAssignId(record)) {
+    } else if (selecmedRow.value && getHelpTicketCategoryAssignId(selecmedRow.value) === getHelpTicketCategoryAssignId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: TicketCategoryAssign[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: HelpTicketCategoryAssign[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   }
 }))
 
 /** 行点击切换选中（与 rowSelection 联动） */
-const onClickRow = (record: TicketCategoryAssign) => ({
+const onClickRow = (record: HelpTicketCategoryAssign) => ({
   onClick: () => {
-    const key = getTicketCategoryAssignId(record)
+    const key = getHelpTicketCategoryAssignId(record)
     const index = selecmedRowKeys.value.indexOf(key)
     if (index > -1) {
       selecmedRowKeys.value.splice(index, 1)
     } else {
       selecmedRowKeys.value.push(key)
     }
-    selecmedRows.value = dataSource.value.filter((item) => selecmedRowKeys.value.includes(getTicketCategoryAssignId(item)))
+    selecmedRows.value = dataSource.value.filter((item) => selecmedRowKeys.value.includes(getHelpTicketCategoryAssignId(item)))
     selecmedRow.value = selecmedRowKeys.value.length === 1 ? (selecmedRows.value[0] ?? null) : null
     if (rowSelection.value.onChange) {
       rowSelection.value.onChange(selecmedRowKeys.value, selecmedRows.value)
@@ -491,7 +491,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[TicketCategoryAssign] 加载数据失败', { error })
+    logger.error('[HelpTicketCategoryAssign] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -527,14 +527,14 @@ function handleReset() {
 
 /** 打开新增弹窗 */
 function handleCreate() {
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.ticketcategoryassign._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.helpticketcategoryassign._self') })
   formData.value = null
   formVisible.value = true
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗 */
-function handleEdit(record: TicketCategoryAssign) {
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.ticketcategoryassign._self') })
+function handleEdit(record: HelpTicketCategoryAssign) {
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.helpticketcategoryassign._self') })
   formData.value = { ...record }
   formVisible.value = true
 }
@@ -544,7 +544,7 @@ function handleUpdate() {
   if (selecmedRow.value) {
     handleEdit(selecmedRow.value)
   } else {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.ticketcategoryassign._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.helpticketcategoryassign._self') }))
   }
 }
 /** 提交新增/编辑表单 */
@@ -562,10 +562,10 @@ async function handleFormSubmit() {
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
       await updateTicketCategoryAssign(id, payload as any)
-      message.success(t('common.feedback.updated', { target: t('entity.ticketcategoryassign._self') }))
+      message.success(t('common.feedback.updated', { target: t('entity.helpticketcategoryassign._self') }))
     } else {
       await createTicketCategoryAssign(payload as any)
-      message.success(t('common.feedback.created', { target: t('entity.ticketcategoryassign._self') }))
+      message.success(t('common.feedback.created', { target: t('entity.helpticketcategoryassign._self') }))
     }
     formVisible.value = false
     formData.value = null
@@ -635,24 +635,24 @@ async function handleExport() {
     link.click()
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
-    message.success(t('common.feedback.export.success', { target: t('entity.ticketcategoryassign._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.helpticketcategoryassign._self') }))
   } catch (error: any) {
-    logger.error('[TicketCategoryAssign] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.ticketcategoryassign._self') }))
+    logger.error('[HelpTicketCategoryAssign] 导出失败', { error })
+    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.helpticketcategoryassign._self') }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: TicketCategoryAssign) {
+async function handleDeleteOne(record: HelpTicketCategoryAssign) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.entity', { entity: t('entity.ticketcategoryassign._self'), name: t('common.tip.this.target', { target: t('entity.ticketcategoryassign._self') }) }),
+    content: t('common.tip.confirm.delete.entity', { entity: t('entity.helpticketcategoryassign._self'), name: t('common.tip.this.target', { target: t('entity.helpticketcategoryassign._self') }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       await deleteTicketCategoryAssignById((record as any)[entityIdName])
-      message.success(t('common.feedback.deleted', { target: t('entity.ticketcategoryassign._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.helpticketcategoryassign._self') }))
       loadData()
     }
   })
@@ -660,18 +660,18 @@ async function handleDeleteOne(record: TicketCategoryAssign) {
 /** 批量删除选中行 */
 async function handleDelete() {
   if (selecmedRows.value.length === 0) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.ticketcategoryassign._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.helpticketcategoryassign._self') }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.count', { entity: t('entity.ticketcategoryassign._self'), count: selecmedRows.value.length }),
+    content: t('common.tip.confirm.delete.count', { entity: t('entity.helpticketcategoryassign._self'), count: selecmedRows.value.length }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
       await deleteTicketCategoryAssignBatch(ids)
-      message.success(t('common.feedback.deleted', { target: t('entity.ticketcategoryassign._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.helpticketcategoryassign._self') }))
       loadData()
     }
   })

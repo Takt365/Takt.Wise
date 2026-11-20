@@ -45,10 +45,10 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
     /// </summary>
     private const int OrderIdChunkSize = 500;
 
-    private readonly ITaktCompanyRepository<TaktSalesOrder> _salesOrderRepository;
-    private readonly ITaktCompanyRepository<TaktSalesOrderItem> _salesOrderItemRepository;
-    private readonly ITaktCompanyRepository<TaktSalesCondition> _salesConditionRepository;
-    private readonly ITaktCompanyRepository<TaktSalesConditionItem> _salesConditionItemRepository;
+    private readonly ITaktCompanyRepository<TaktSalesOrderHeader> _salesOrderRepository;
+    private readonly ITaktCompanyRepository<TaktSalesOrderLine> _salesOrderLineRepository;
+    private readonly ITaktCompanyRepository<TaktSalesConditionHeader> _salesConditionRepository;
+    private readonly ITaktCompanyRepository<TaktSalesConditionLine> _salesConditionLineRepository;
     private readonly ITaktCompanyRepository<TaktSalesConditionScaleQuantity> _scaleQuantityRepository;
     private readonly ITaktCompanyRepository<TaktSalesConditionScaleValue> _scaleValueRepository;
 
@@ -56,18 +56,18 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
     /// 构造函数
     /// </summary>
     /// <param name="salesOrderRepository">销售订单仓储</param>
-    /// <param name="salesOrderItemRepository">销售订单明细仓储</param>
+    /// <param name="salesOrderLineRepository">销售订单明细仓储</param>
     /// <param name="salesConditionRepository">销售条件仓储</param>
-    /// <param name="salesConditionItemRepository">销售条件行仓储</param>
+    /// <param name="salesConditionLineRepository">销售条件行仓储</param>
     /// <param name="scaleQuantityRepository">数量等级仓储</param>
     /// <param name="scaleValueRepository">价值等级仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktSalesPriceDeviationService(
-        ITaktCompanyRepository<TaktSalesOrder> salesOrderRepository,
-        ITaktCompanyRepository<TaktSalesOrderItem> salesOrderItemRepository,
-        ITaktCompanyRepository<TaktSalesCondition> salesConditionRepository,
-        ITaktCompanyRepository<TaktSalesConditionItem> salesConditionItemRepository,
+        ITaktCompanyRepository<TaktSalesOrderHeader> salesOrderRepository,
+        ITaktCompanyRepository<TaktSalesOrderLine> salesOrderLineRepository,
+        ITaktCompanyRepository<TaktSalesConditionHeader> salesConditionRepository,
+        ITaktCompanyRepository<TaktSalesConditionLine> salesConditionLineRepository,
         ITaktCompanyRepository<TaktSalesConditionScaleQuantity> scaleQuantityRepository,
         ITaktCompanyRepository<TaktSalesConditionScaleValue> scaleValueRepository,
         ITaktUserContext? userContext = null,
@@ -75,9 +75,9 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
         : base(userContext, localizationService)
     {
         _salesOrderRepository = salesOrderRepository;
-        _salesOrderItemRepository = salesOrderItemRepository;
+        _salesOrderLineRepository = salesOrderLineRepository;
         _salesConditionRepository = salesConditionRepository;
-        _salesConditionItemRepository = salesConditionItemRepository;
+        _salesConditionLineRepository = salesConditionLineRepository;
         _scaleQuantityRepository = scaleQuantityRepository;
         _scaleValueRepository = scaleValueRepository;
     }
@@ -132,7 +132,7 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
             && x.OrderDate <= rangeEnd
             && x.CustomerCode != null
             && x.CustomerCode != string.Empty);
-        IEnumerable<TaktSalesOrder> filtered = list;
+        IEnumerable<TaktSalesOrderHeader> filtered = list;
         if (!string.IsNullOrWhiteSpace(keyword))
         {
             var kw = keyword.Trim();
@@ -195,8 +195,8 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
         {
             var take = Math.Min(OrderIdChunkSize, orderIds.Count - offset);
             var chunkIds = orderIds.GetRange(offset, take);
-            var items = await _salesOrderItemRepository.GetListAsync(
-                x => chunkIds.Contains(x.SalesOrderId)
+            var items = await _salesOrderLineRepository.GetListAsync(
+                x => chunkIds.Contains(x.SalesOrderHeaderId)
                     && x.IsObsolete == 0
                     && x.MaterialCode != null
                     && x.MaterialCode != string.Empty);
@@ -280,7 +280,7 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
             "工厂", "销售订单", "行号", "订单日期", "价格日期",
             "客户编码", "客户名称", "物料编码", "物料描述", "币种",
             "订购数量", "SO单价", "SO价格单位", "SO折算单价",
-            "原因", "SCR定价记录号",
+            "原因", "SCR定价条件编码",
             "SCR有效起", "SCR有效止", "周期价目数", "周期内销售条件",
             "最近SCR折算单价", "偏离金额", "偏离方向",
         };
@@ -372,8 +372,8 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
 
         var orderById = orders.ToDictionary(x => x.Id);
         var orderIds = orderById.Keys.ToList();
-        var items = await _salesOrderItemRepository.GetListAsync(
-            x => orderIds.Contains(x.SalesOrderId) && x.IsObsolete == 0);
+        var items = await _salesOrderLineRepository.GetListAsync(
+            x => orderIds.Contains(x.SalesOrderHeaderId) && x.IsObsolete == 0);
         if (!string.IsNullOrWhiteSpace(queryDto.MaterialCode))
         {
             var material = queryDto.MaterialCode.Trim();
@@ -399,27 +399,27 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
         var priceById = prices.ToDictionary(x => x.Id);
         var priceIds = priceById.Keys.ToList();
         var priceItems = priceIds.Count == 0
-            ? new List<TaktSalesConditionItem>()
-            : await _salesConditionItemRepository.GetListAsync(
-                x => priceIds.Contains(x.SalesConditionId) && x.IsObsolete == 0);
+            ? new List<TaktSalesConditionLine>()
+            : await _salesConditionLineRepository.GetListAsync(
+                x => priceIds.Contains(x.SalesConditionHeaderId) && x.IsObsolete == 0);
         var priceItemIds = priceItems.Select(x => x.Id).ToList();
         var scaleQuantities = priceItemIds.Count == 0
             ? new List<TaktSalesConditionScaleQuantity>()
             : await _scaleQuantityRepository.GetListAsync(
-                x => priceItemIds.Contains(x.SalesConditionItemId) && x.IsObsolete == 0);
+                x => priceItemIds.Contains(x.SalesConditionLineId) && x.IsObsolete == 0);
         var scaleValues = priceItemIds.Count == 0
             ? new List<TaktSalesConditionScaleValue>()
             : await _scaleValueRepository.GetListAsync(
-                x => priceItemIds.Contains(x.SalesConditionItemId) && x.IsObsolete == 0);
+                x => priceItemIds.Contains(x.SalesConditionLineId) && x.IsObsolete == 0);
 
         var priceItemsByPriceId = priceItems
-            .GroupBy(x => x.SalesConditionId)
+            .GroupBy(x => x.SalesConditionHeaderId)
             .ToDictionary(g => g.Key, g => g.OrderBy(x => x.SalesConditionSeq).ToList());
         var scaleQtyByItemId = scaleQuantities
-            .GroupBy(x => x.SalesConditionItemId)
+            .GroupBy(x => x.SalesConditionLineId)
             .ToDictionary(g => g.Key, g => g.OrderBy(x => x.SalesScaleSeq).ToList());
         var scaleValByItemId = scaleValues
-            .GroupBy(x => x.SalesConditionItemId)
+            .GroupBy(x => x.SalesConditionLineId)
             .ToDictionary(g => g.Key, g => g.OrderBy(x => x.SalesScaleSeq).ToList());
 
         var pricesByCustomerMaterial = prices
@@ -434,7 +434,7 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
 
         foreach (var item in items)
         {
-            if (!orderById.TryGetValue(item.SalesOrderId, out var order))
+            if (!orderById.TryGetValue(item.SalesOrderHeaderId, out var order))
             {
                 continue;
             }
@@ -543,16 +543,16 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
     /// <summary>
     /// 解析价格日期落在 ValidFrom～ValidTo 内的全部 SCR 头
     /// </summary>
-    private static List<TaktSalesCondition> ResolveScrsInPeriod(
-        TaktSalesOrderItem item,
-        TaktSalesOrder order,
+    private static List<TaktSalesConditionHeader> ResolveScrsInPeriod(
+        TaktSalesOrderLine item,
+        TaktSalesOrderHeader order,
         DateTime pricingDate,
-        IReadOnlyDictionary<string, List<TaktSalesCondition>> pricesByCustomerMaterial)
+        IReadOnlyDictionary<string, List<TaktSalesConditionHeader>> pricesByCustomerMaterial)
     {
         var key = $"{order.CustomerCode}\u001f{item.MaterialCode}";
         if (!pricesByCustomerMaterial.TryGetValue(key, out var byCm))
         {
-            return new List<TaktSalesCondition>();
+            return new List<TaktSalesConditionHeader>();
         }
         return byCm
             .Where(p => p.ValidFrom.Date <= pricingDate && p.ValidTo.Date >= pricingDate)
@@ -565,8 +565,8 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
     /// 收集同周期 SCR 的全部价目点（条件行 + 数量等级 + 价值等级）
     /// </summary>
     private static List<TaktSalesPricePeriodPriceDto> CollectPeriodPrices(
-        IReadOnlyList<TaktSalesCondition> pirs,
-        IReadOnlyDictionary<long, List<TaktSalesConditionItem>> priceItemsByPriceId,
+        IReadOnlyList<TaktSalesConditionHeader> pirs,
+        IReadOnlyDictionary<long, List<TaktSalesConditionLine>> priceItemsByPriceId,
         IReadOnlyDictionary<long, List<TaktSalesConditionScaleQuantity>> scaleQtyByItemId,
         IReadOnlyDictionary<long, List<TaktSalesConditionScaleValue>> scaleValByItemId)
     {

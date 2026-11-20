@@ -43,7 +43,7 @@ public class TaktUserCreateValidator : AbstractValidator<TaktUserCreateDto>
             .MaximumLength(20).WithMessage("昵称长度不能超过20个字符");
         RuleFor(x => x.PasswordHash)
             .MaximumLength(255).WithMessage("密码哈希值长度不能超过255个字符");
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("关联的员工ID不能为负数");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
@@ -82,7 +82,7 @@ public class TaktUserUpdateValidator : AbstractValidator<TaktUserUpdateDto>
             .MaximumLength(20).WithMessage("昵称长度不能超过20个字符");
         RuleFor(x => x.PasswordHash)
             .MaximumLength(255).WithMessage("密码哈希值长度不能超过255个字符");
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("关联的员工ID不能为负数");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
@@ -117,7 +117,7 @@ public class TaktUserImportValidator : AbstractValidator<TaktUserImportDto>
             .MaximumLength(20).WithMessage("昵称长度不能超过20个字符");
         RuleFor(x => x.PasswordHash)
             .MaximumLength(255).WithMessage("密码哈希值长度不能超过255个字符").When(x => !string.IsNullOrWhiteSpace(x.PasswordHash));
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("关联的员工ID不能为负数");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符").When(x => !string.IsNullOrWhiteSpace(x.ExtField));

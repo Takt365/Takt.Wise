@@ -4,7 +4,7 @@
 // 文件名称：TaktMaterialDescription.cs
 // 创建时间：2026-07-23
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt物料多语言描述实体
+// 功能描述：物料多语言描述实体
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

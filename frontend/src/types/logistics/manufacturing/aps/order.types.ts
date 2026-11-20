@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/logistics/manufacturing/aps
-// 文件名称：order.types.ts
+// 文件名称：orderHeader.types.ts
 // 创建时间：2026-07-24
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/manufacturing/aps 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
@@ -24,12 +24,12 @@ import type {
  */
 export interface ApsOrder extends CompanyDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -69,7 +69,7 @@ export interface ApsOrder extends CompanyDtoBase {
   unitOfMeasure?: string;
 
   /**
-   * 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+   * 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
    */
   routingCode?: string;
 
@@ -91,7 +91,7 @@ export interface ApsOrder extends CompanyDtoBase {
   /**
    * 关联 APS 排程批次 ID（可选）
    */
-  apsScheduleId?: string;
+  apsScheduleHeaderId?: string;
 
   /**
    * APS 工序排程列表（子表，级联保存）
@@ -162,7 +162,7 @@ export interface ApsOrderExport {
   unitOfMeasure: string;
 
   /**
-   * 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+   * 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
    */
   routingCode?: string;
 
@@ -184,7 +184,7 @@ export interface ApsOrderExport {
   /**
    * 关联 APS 排程批次 ID（可选）
    */
-  apsScheduleId?: string;
+  apsScheduleHeaderId?: string;
 
   /**
    * 扩展字段JSON

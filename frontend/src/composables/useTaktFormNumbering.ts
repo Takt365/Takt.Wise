@@ -28,39 +28,49 @@ export interface UseTaktFormNumberingOptions {
 /**
  * 监听编码规则选择并预览业务编码（不落库、不占用流水）
  * @param options 配置项
- * @returns void
+ * @returns 主动按当前规则再预览一次（规则值未变化时 watch 不会触发）
  */
-export function useTaktFormNumbering(options: UseTaktFormNumberingOptions): void {
+export function useTaktFormNumbering(options: UseTaktFormNumberingOptions): { preview: () => void } {
   const ruleField = options.ruleCodeField ?? 'numberingRuleCode';
   const codeField = options.businessCodeField;
   let previewSeq = 0;
 
+  /**
+   * 按当前规则预览业务编码
+   * @returns void
+   */
+  function preview(): void {
+    if (options.isEdit.value) {
+      return;
+    }
+    const trimmed = String(options.formState[ruleField] ?? '').trim();
+    if (!trimmed) {
+      options.formState[codeField] = '';
+      return;
+    }
+    const seq = ++previewSeq;
+    void (async () => {
+      try {
+        const result = await previewNumberingNext(trimmed);
+        if (seq !== previewSeq) {
+          return;
+        }
+        options.formState[codeField] = result.businessCode ?? '';
+      } catch {
+        if (seq !== previewSeq) {
+          return;
+        }
+        options.formState[codeField] = '';
+      }
+    })();
+  }
+
   watch(
     () => options.formState[ruleField],
-    (ruleCode) => {
-      if (options.isEdit.value) {
-        return;
-      }
-      const trimmed = String(ruleCode ?? '').trim();
-      if (!trimmed) {
-        options.formState[codeField] = '';
-        return;
-      }
-      const seq = ++previewSeq;
-      void (async () => {
-        try {
-          const result = await previewNumberingNext(trimmed);
-          if (seq !== previewSeq) {
-            return;
-          }
-          options.formState[codeField] = result.businessCode ?? '';
-        } catch {
-          if (seq !== previewSeq) {
-            return;
-          }
-          options.formState[codeField] = '';
-        }
-      })();
+    () => {
+      preview();
     },
   );
+
+  return { preview };
 }

@@ -273,7 +273,11 @@ public static class TaktNumberingHelper
         rule.Description = NormalizeSegmentDescription(
             ResolveEffectiveSegmentDescription(rule.Description));
         rule.DocumentType = NormalizeDocumentType(rule.DocumentType);
-        if (string.IsNullOrWhiteSpace(rule.Separator))
+        if (rule.Separator == null)
+        {
+            rule.Separator = "-";
+        }
+        else if (rule.Separator.Length > 0 && string.IsNullOrWhiteSpace(rule.Separator))
         {
             rule.Separator = "-";
         }
@@ -286,7 +290,7 @@ public static class TaktNumberingHelper
     /// <param name="sequence">流水号</param>
     /// <param name="referenceTime">参考时间</param>
     /// <returns>业务编码</returns>
-    public static string FormatBusinessCode(TaktNumberingModel rule, int sequence, DateTime? referenceTime = null)
+    public static string FormatBusinessCode(TaktNumberingModel rule, long sequence, DateTime? referenceTime = null)
     {
         if (sequence < 0)
         {
@@ -294,7 +298,9 @@ public static class TaktNumberingHelper
         }
         var time = referenceTime ?? DateTime.Now;
         var length = rule.SequenceLength <= 0 ? 6 : rule.SequenceLength;
-        var separator = string.IsNullOrWhiteSpace(rule.Separator) ? "-" : rule.Separator.Trim();
+        var separator = rule.Separator == null
+            ? "-"
+            : (rule.Separator.Length == 0 ? string.Empty : (string.IsNullOrWhiteSpace(rule.Separator) ? "-" : rule.Separator.Trim()));
         var parts = new List<string>();
         foreach (var segmentKey in ResolveSegmentKeys(rule))
         {
@@ -324,7 +330,7 @@ public static class TaktNumberingHelper
     /// <param name="dateFormat">日期格式（有值时只统计含当前日期段的编码）</param>
     /// <param name="referenceTime">参考时间</param>
     /// <returns>最大已占用流水；无有效编码为 0</returns>
-    public static int ResolveMaxSequenceFromBusinessCodes(
+    public static long ResolveMaxSequenceFromBusinessCodes(
         IEnumerable<string?>? codes,
         int sequenceLength,
         string? separator,
@@ -338,7 +344,7 @@ public static class TaktNumberingHelper
         var datePart = string.IsNullOrWhiteSpace(dateFormat)
             ? null
             : FormatDateSegment(dateFormat, referenceTime ?? DateTime.Now);
-        var max = 0;
+        long max = 0;
         foreach (var raw in codes)
         {
             if (string.IsNullOrWhiteSpace(raw))
@@ -367,13 +373,13 @@ public static class TaktNumberingHelper
     /// <param name="now">当前时间</param>
     /// <param name="businessMaxSequence">业务表最大已占用流水；空/0 → 下一号为 SequenceStep（通常 1）</param>
     /// <returns>预览流水号</returns>
-    public static int ComputePreviewSequence(
+    public static long ComputePreviewSequence(
         TaktNumberingModel rule,
         DateTime now,
-        int businessMaxSequence = 0)
+        long businessMaxSequence = 0)
     {
         var step = rule.SequenceStep <= 0 ? 1 : rule.SequenceStep;
-        return checked(Math.Max(0, businessMaxSequence) + step);
+        return checked(Math.Max(0L, businessMaxSequence) + step);
     }
 
     /// <summary>
@@ -430,13 +436,18 @@ public static class TaktNumberingHelper
     /// <param name="now">当前时间</param>
     /// <param name="businessMaxSequence">业务表最大已占用流水；无数据传 0</param>
     /// <returns>业务编码与本次发出流水</returns>
-    public static (string BusinessCode, int IssuedSequence) BuildNextBusinessCode(
+    public static (string BusinessCode, long IssuedSequence) BuildNextBusinessCode(
         TaktNumberingModel rule,
         DateTime now,
-        int businessMaxSequence = 0)
+        long businessMaxSequence = 0)
     {
         var step = rule.SequenceStep <= 0 ? 1 : rule.SequenceStep;
-        var issueSequence = checked(Math.Max(0, businessMaxSequence) + step);
+        var issueSequence = checked(Math.Max(0L, businessMaxSequence) + step);
+        var length = rule.SequenceLength <= 0 ? 6 : rule.SequenceLength;
+        if (issueSequence > MaxSequenceValue(length))
+        {
+            throw new TaktBusinessException($"流水号已用尽，最大为 {new string('9', length)}");
+        }
         var code = FormatBusinessCode(rule, issueSequence, now);
         return (code, issueSequence);
     }
@@ -453,7 +464,7 @@ public static class TaktNumberingHelper
         string businessCode,
         int sequenceLength,
         string? separator,
-        out int sequence)
+        out long sequence)
     {
         sequence = 0;
         if (string.IsNullOrWhiteSpace(businessCode))
@@ -497,13 +508,32 @@ public static class TaktNumberingHelper
         {
             return false;
         }
-        if (!int.TryParse(digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var parsed)
+        if (!long.TryParse(digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var parsed)
             || parsed < 0)
         {
             return false;
         }
         sequence = parsed;
         return true;
+    }
+
+    /// <summary>
+    /// 流水位数对应的最大流水（10 位为 9999999999）
+    /// </summary>
+    /// <param name="sequenceLength">流水位数</param>
+    /// <returns>该位数的最大流水</returns>
+    private static long MaxSequenceValue(int sequenceLength)
+    {
+        if (sequenceLength <= 0 || sequenceLength > 18)
+        {
+            throw new TaktBusinessException("流水位数无效");
+        }
+        long max = 0;
+        for (var i = 0; i < sequenceLength; i++)
+        {
+            max = checked(max * 10 + 9);
+        }
+        return max;
     }
 
     private static bool Assign(string value, out string resetPeriod)
@@ -538,7 +568,7 @@ public static class TaktNumberingHelper
     private static string? ResolveSegmentValue(
         TaktNumberingModel rule,
         string segmentKey,
-        int sequence,
+        long sequence,
         int sequenceLength,
         DateTime time)
     {

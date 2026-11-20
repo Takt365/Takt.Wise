@@ -453,7 +453,7 @@
 
 <script setup lang="ts">
 /**
- * 设变维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 设变维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/engineering-change/ec-te/components
  */
 import { useI18n } from 'vue-i18n'
@@ -465,13 +465,13 @@ import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import EcAttachmentForm from './EcAttachmentForm.vue'
 import TaktDictTag from '@/components/common/TaktDictTag/index.vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 import { getEcAttachmentList } from '@/api/logistics/manufacturing/engineering-change/ecAttachment.api'
 import { getEcDetailList } from '@/api/logistics/manufacturing/engineering-change/ecDetail.api'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import {
   computeFormHostRatioScrollYPx,
   TAKT_TABLE_SCROLL_Y_MIN,
@@ -846,7 +846,7 @@ function computeEcDetailTableScrollYPx(hostEl?: HTMLElement | null): number {
   if (tableBody == null || tableBody.clientHeight <= 0) {
     return ratioY
   }
-  const fittedY = measureMasterDetailLrTableScrollY(host, { reserveSummaryRow: false })
+  const fittedY = measureHeaderLineLrTableScrollY(host, { reserveSummaryRow: false })
   return Math.max(TAKT_TABLE_SCROLL_Y_MIN, Math.min(ratioY, fittedY))
 }
 
@@ -887,7 +887,7 @@ function bindEcDetailFormHostResizeObserver(): void {
 }
 
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   void nextTick(() => {
     recalcEcDetailTableScrollY()
     bindEcDetailFormHostResizeObserver()
@@ -1055,7 +1055,7 @@ const ecAttachmentTableColumns = computed<TableColumnsType>(() => {
       width: 120,
       ellipsis: true,
       customRender: ({ record }) => h(TaktDictTag, {
-        dictType: 'logistics_manufacturing_ec_attachment_type',
+        dictHeader: 'logistics_manufacturing_ec_attachment_type',
         value: String((record as Record<string, unknown>).attachmentType ?? ''),
       }),
     },
@@ -1279,7 +1279,7 @@ function onAttachmentClickRow(record: Record<string, unknown>) {
       attachmentSelecmedRow.value = record
     },
     class: attachmentSelecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -1497,11 +1497,11 @@ function buildSubmitPayload() {
   if (props.sourceImportMode) {
     payload.ecEntryDate = formatLocalTodayYmd()
   }
-  // 大明细：不回传 EcDetails，仅带 SourceEcId，由服务端从来源表物化
+  // 大明细：不回传 EcDetails，仅带 SourceEcHeaderId，由服务端从来源表物化
   const detailsDeferred = Boolean(formState.detailsDeferred ?? props.formData?.detailsDeferred)
-  const sourceEcId = String(formState.sourceEcId ?? props.formData?.sourceEcId ?? '').trim()
-  if (detailsDeferred && sourceEcId) {
-    payload.sourceEcId = sourceEcId
+  const sourceEcHeaderId = String(formState.sourceEcHeaderId ?? props.formData?.sourceEcHeaderId ?? '').trim()
+  if (detailsDeferred && sourceEcHeaderId) {
+    payload.sourceEcHeaderId = sourceEcHeaderId
     payload.detailsDeferred = true
     payload.deferredDetailCount = Number(formState.deferredDetailCount ?? props.formData?.deferredDetailCount ?? 0)
     payload.ecDetails = []
@@ -1557,16 +1557,16 @@ function applySourceImportEcStatus(target: Record<string, unknown>) {
 }
 
 /** 字典下拉 */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 字典项转为下拉（数值 value + 翻译后的标签）
- * @param dictType 字典类型
+ * @param dictHeader 字典类型
  * @param includeValues 仅保留这些值；空则全部
  * @returns {{ label: string; value: number }[]} 选项
  */
-function scopeDictOptions(dictType: string, includeValues?: readonly number[]) {
-  return dictDataStore.getDictOptionsForSelect(dictType, {
+function scopeDictOptions(dictHeader: string, includeValues?: readonly number[]) {
+  return dictLineStore.getDictOptionsForSelect(dictHeader, {
     valueField: 'dictValue',
     labelField: 'dictLabel',
   }).flatMap((option) => {
@@ -1911,7 +1911,7 @@ async function validate() {
   const attachmentRows = childEcAttachmentRows.value
   if (props.sourceImportMode && attachmentRows.length === 0) {
     activeTab.value = 'tab-3'
-    const msg = t('logistics.manufacturing.engineering-change.ec-te.page.sourceEcInput.attachmentRequired')
+    const msg = t('logistics.manufacturing.engineering-change.ec-te.page.sourceEcHeaderInput.attachmentRequired')
     message.warning(msg)
     throw new Error(msg)
   }
@@ -1939,7 +1939,7 @@ async function validate() {
     }
     if (!url || url === '-' || !fileName) {
       activeTab.value = 'tab-3'
-      const msg = t('logistics.manufacturing.engineering-change.ec-te.page.sourceEcInput.attachmentUploadRequired', { row: i + 1 })
+      const msg = t('logistics.manufacturing.engineering-change.ec-te.page.sourceEcHeaderInput.attachmentUploadRequired', { row: i + 1 })
       message.warning(msg)
       throw new Error(msg)
     }

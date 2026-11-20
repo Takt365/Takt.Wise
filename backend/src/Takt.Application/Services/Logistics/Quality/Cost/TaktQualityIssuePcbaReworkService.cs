@@ -30,7 +30,7 @@ namespace Takt.Application.Services.Logistics.Quality.Cost;
 public class TaktQualityIssuePcbaReworkService : TaktServiceBase, ITaktQualityIssuePcbaReworkService
 {
     private readonly ITaktCompanyRepository<TaktQualityIssuePcbaRework> _qualityIssuePcbaReworkRepository;
-    private readonly ITaktCompanyRepository<TaktQualityIssue> _qualityIssueRepository;
+    private readonly ITaktCompanyRepository<TaktQualityIssueHeader> _qualityIssueRepository;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -45,7 +45,7 @@ public class TaktQualityIssuePcbaReworkService : TaktServiceBase, ITaktQualityIs
     /// <param name="localizationService">本地化服务</param>
     public TaktQualityIssuePcbaReworkService(
         ITaktCompanyRepository<TaktQualityIssuePcbaRework> qualityIssuePcbaReworkRepository,
-        ITaktCompanyRepository<TaktQualityIssue> qualityIssueRepository,
+        ITaktCompanyRepository<TaktQualityIssueHeader> qualityIssueRepository,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
@@ -132,18 +132,18 @@ public class TaktQualityIssuePcbaReworkService : TaktServiceBase, ITaktQualityIs
         await StampQualityIssuePcbaReworkQualityIssueAsync(entity, dto);
         var isUnique_ix_takt_logistics_quality_issue_pcba_rework_line_unique = await _uniqueValidator.IsUniqueAsync(
             _qualityIssuePcbaReworkRepository,
-            x => x.QualityIssueId == entity.QualityIssueId
+            x => x.QualityIssueHeaderId == entity.QualityIssueHeaderId
                 && x.LineNumber == entity.LineNumber);
         if (!isUnique_ix_takt_logistics_quality_issue_pcba_rework_line_unique)
         {
-            throw new TaktBusinessException("质量问题PCBA不良改修费用明细的QualityIssueId、LineNumber已存在");
+            throw new TaktBusinessException("质量问题PCBA不良改修费用明细的QualityIssueHeaderId、LineNumber已存在");
         }
         if (entity.LineNumber <= 0)
         {
             var maxLine = await _qualityIssuePcbaReworkRepository.GetMaxIntAsync(
-                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.QualityIssueId == entity.QualityIssueId,
+                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.QualityIssueHeaderId == entity.QualityIssueHeaderId,
                 x => x.LineNumber);
-            var businessCode = !string.IsNullOrWhiteSpace(entity.QualityIssueCode) ? entity.QualityIssueCode : entity.QualityIssueId.ToString();
+            var businessCode = !string.IsNullOrWhiteSpace(entity.QualityIssueCode) ? entity.QualityIssueCode : entity.QualityIssueHeaderId.ToString();
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
         entity = await _qualityIssuePcbaReworkRepository.CreateAsync(entity);
@@ -167,12 +167,12 @@ public class TaktQualityIssuePcbaReworkService : TaktServiceBase, ITaktQualityIs
         await StampQualityIssuePcbaReworkQualityIssueAsync(entity, dto);
         var isUnique_ix_takt_logistics_quality_issue_pcba_rework_line_unique = await _uniqueValidator.IsUniqueAsync(
             _qualityIssuePcbaReworkRepository,
-            x => x.QualityIssueId == entity.QualityIssueId
+            x => x.QualityIssueHeaderId == entity.QualityIssueHeaderId
                 && x.LineNumber == entity.LineNumber,
             id);
         if (!isUnique_ix_takt_logistics_quality_issue_pcba_rework_line_unique)
         {
-            throw new TaktBusinessException("质量问题PCBA不良改修费用明细的QualityIssueId、LineNumber已存在");
+            throw new TaktBusinessException("质量问题PCBA不良改修费用明细的QualityIssueHeaderId、LineNumber已存在");
         }
         await _qualityIssuePcbaReworkRepository.UpdateAsync(entity);
         return await GetQualityIssuePcbaReworkByIdAsync(id) ?? throw new TaktBusinessException("质量问题PCBA不良改修费用明细不存在");
@@ -279,25 +279,25 @@ public class TaktQualityIssuePcbaReworkService : TaktServiceBase, ITaktQualityIs
                 var entity = rows[i].Adapt<TaktQualityIssuePcbaRework>();
                 var importDto = rows[i].Adapt<TaktQualityIssuePcbaReworkCreateDto>();
                 await StampQualityIssuePcbaReworkQualityIssueAsync(entity, importDto);
-                var importKey = $"{entity.QualityIssueId}|{entity.LineNumber}";
+                var importKey = $"{entity.QualityIssueHeaderId}|{entity.LineNumber}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（QualityIssueId、LineNumber）");
+                    throw new TaktBusinessException("与Excel中其他行重复（QualityIssueHeaderId、LineNumber）");
                 }
                 var isUnique_ix_takt_logistics_quality_issue_pcba_rework_line_unique = await _uniqueValidator.IsUniqueAsync(
                     _qualityIssuePcbaReworkRepository,
-                    x => x.QualityIssueId == entity.QualityIssueId
+                    x => x.QualityIssueHeaderId == entity.QualityIssueHeaderId
                         && x.LineNumber == entity.LineNumber);
                 if (!isUnique_ix_takt_logistics_quality_issue_pcba_rework_line_unique)
                 {
-                    throw new TaktBusinessException("质量问题PCBA不良改修费用明细的QualityIssueId、LineNumber已存在");
+                    throw new TaktBusinessException("质量问题PCBA不良改修费用明细的QualityIssueHeaderId、LineNumber已存在");
                 }
                 if (entity.LineNumber <= 0)
                 {
                     var maxLine = await _qualityIssuePcbaReworkRepository.GetMaxIntAsync(
-                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.QualityIssueId == entity.QualityIssueId,
+                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.QualityIssueHeaderId == entity.QualityIssueHeaderId,
                         x => x.LineNumber);
-                    var businessCode = !string.IsNullOrWhiteSpace(entity.QualityIssueCode) ? entity.QualityIssueCode : entity.QualityIssueId.ToString();
+                    var businessCode = !string.IsNullOrWhiteSpace(entity.QualityIssueCode) ? entity.QualityIssueCode : entity.QualityIssueHeaderId.ToString();
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
                 await _qualityIssuePcbaReworkRepository.CreateAsync(entity);
@@ -357,16 +357,16 @@ public class TaktQualityIssuePcbaReworkService : TaktServiceBase, ITaktQualityIs
     /// <returns>任务</returns>
     private async Task StampQualityIssuePcbaReworkQualityIssueAsync(TaktQualityIssuePcbaRework entity, TaktQualityIssuePcbaReworkCreateDto dto)
     {
-        if (dto.QualityIssueId <= 0)
+        if (dto.QualityIssueHeaderId <= 0)
         {
             return;
         }
-        var master = await _qualityIssueRepository.GetByIdAsync(dto.QualityIssueId);
+        var master = await _qualityIssueRepository.GetByIdAsync(dto.QualityIssueHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("品质问题应对主不存在");
         }
-        entity.QualityIssueId = master.Id;
+        entity.QualityIssueHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -440,10 +440,10 @@ public class TaktQualityIssuePcbaReworkService : TaktServiceBase, ITaktQualityIs
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.QualityIssueId.HasValue == true)
+        if (queryDto?.QualityIssueHeaderId.HasValue == true)
         {
-            var qualityIssueId = queryDto.QualityIssueId.Value;
-            exp = exp.And(x => x.QualityIssueId == qualityIssueId);
+            var qualityIssueHeaderId = queryDto.QualityIssueHeaderId.Value;
+            exp = exp.And(x => x.QualityIssueHeaderId == qualityIssueHeaderId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.QualityIssueCode))
@@ -592,7 +592,7 @@ public class TaktQualityIssuePcbaReworkService : TaktServiceBase, ITaktQualityIs
         {
             return true;
         }
-        if (queryDto.QualityIssueId.HasValue)
+        if (queryDto.QualityIssueHeaderId.HasValue)
         {
             return true;
         }

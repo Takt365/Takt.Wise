@@ -35,7 +35,7 @@ export default {
       overview: "统计概览",
       change: "变更统计",
       online: "在线统计",
-      salesinvoice: "销售发票",
+      salesinvoice: "销售开票",
       salesorder: "销售订单",
       assyoph: "组立OPH",
       pcbaoph: "PCBA OPH",
@@ -65,7 +65,7 @@ export default {
       todayvisits: "今日访问",
     },
     salesinvoice: {
-      summaryTitle: "销售发票",
+      summaryTitle: "销售开票",
       monthamount: "{month}月金额",
     },
     salesorder: {

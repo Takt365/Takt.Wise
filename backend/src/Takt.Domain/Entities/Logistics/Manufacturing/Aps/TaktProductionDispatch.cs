@@ -53,7 +53,7 @@ public class TaktProductionDispatch : TaktCompanyEntityBase
     public long? ApsOperationId { get; set; }
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     [SugarColumn(ColumnName = "work_center_code", ColumnDescription = "工作中心编码", ColumnDataType = "nvarchar", Length = 10, IsNullable = true)]
     public string? WorkCenterCode { get; set; }

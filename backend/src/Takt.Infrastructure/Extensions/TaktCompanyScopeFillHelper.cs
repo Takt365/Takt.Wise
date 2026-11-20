@@ -4,7 +4,7 @@
 // 文件名称：TaktCompanyScopeFillHelper.cs
 // 创建时间：2026-08-11
 // 创建人：Takt365(Cursor AI)
-// 功能描述：公司级/审批级实体创建时注入 CultureCode、PlantCode（均仅 Database 同序映射：Company↔Plant↔Culture）
+// 功能描述：公司级/审批级实体创建时注入 CultureCode、PlantCode（均仅 Database 同序映射：Company↔Plant↔CultureHeader）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

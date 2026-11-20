@@ -52,7 +52,7 @@ public class TaktFlowScheme : TaktCompanyEntityBase
     /// 流程分类（字典 sys_flow_category；0=通用流程 1=业务流程 2=系统流程）
     /// </summary>
     [SugarColumn(ColumnName = "process_category", ColumnDescription = "流程分类", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int ProcessCategory { get; set; }
+    public int ProcessCategory { get; set; } = 0;
     /// <summary>
     /// 流程说明
     /// </summary>
@@ -87,7 +87,7 @@ public class TaktFlowScheme : TaktCompanyEntityBase
     /// 排序号（回填）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
     /// <summary>
     /// 发布状态（字典 sys_scheme_status；0=草稿 1=已发布 2=已禁用）
     /// </summary>

@@ -77,6 +77,6 @@ Vue 3 `<script setup>` + TS | Ant Design Vue 4 `a-*` | Tailwind 4 | Pinia | vue-
 - **视图/表单（强制）**：`13-vue-view`、`14-vue-form`
 - utils：`05-utils-vue`
 - 溢出/虚拟列表/主键：`07-overflow-vue`、`08-overflow-fullstack`
-- 主子表：`10-master-detail`（takt-master-detail-table、展开行）
+- 主子表：`10-header-line`（`TaktHeaderLineTableLr`/`Tb`、展开行）
 - 树表：`11-tree-table`（takt-tree-left/right-table）
 - 工作流页/设计器：`09-workflow`

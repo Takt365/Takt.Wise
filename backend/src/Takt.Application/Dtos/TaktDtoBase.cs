@@ -14,7 +14,7 @@ namespace Takt.Application.Dtos;
 
 // ========================================
 // 租户 DTO 四组合（对齐 Scope）
-// 4 Core / 2 Culture / 3 Plant / 1 Tenant(默认)
+// 4 Core / 2 CultureHeader / 3 Plant / 1 Tenant(默认)
 // ========================================
 
 /// <summary>
@@ -82,7 +82,7 @@ public abstract class TaktTenantCoreDtoBase
 public abstract class TaktTenantCultureDtoBase : TaktTenantCoreDtoBase
 {
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = "mul";
 }
@@ -129,7 +129,7 @@ public abstract class TaktCompanyDtoBase
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -207,7 +207,7 @@ public abstract class TaktApprovalDtoBase
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 

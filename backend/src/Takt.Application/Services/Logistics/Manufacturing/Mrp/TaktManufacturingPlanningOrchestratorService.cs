@@ -46,64 +46,64 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     private const int ProcurementTypeBuy = 1;
     private const int PlannedOrderStatusReleased = 2;
 
-    private readonly ITaktApprovalRepository<TaktMasterDemandSchedule> _mdsRepository;
+    private readonly ITaktApprovalRepository<TaktMasterDemandScheduleHeader> _mdsRepository;
     private readonly ITaktCompanyRepository<TaktMasterDemandScheduleLine> _mdsLineRepository;
-    private readonly ITaktApprovalRepository<TaktSalesForecast> _salesForecastRepository;
-    private readonly ITaktCompanyRepository<TaktSalesForecastItem> _salesForecastItemRepository;
+    private readonly ITaktApprovalRepository<TaktSalesForecastHeader> _salesForecastHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktSalesForecastLine> _salesForecastLineRepository;
     private readonly ITaktTenantRepository<TaktFinancialPeriod> _financialPeriodRepository;
-    private readonly ITaktApprovalRepository<TaktRouting> _routingRepository;
-    private readonly ITaktCompanyRepository<TaktRoutingItem> _routingItemRepository;
+    private readonly ITaktApprovalRepository<TaktRoutingHeader> _routingHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktRoutingLine> _routingLineRepository;
     private readonly ITaktCompanyRepository<TaktApsOperation> _apsOperationRepository;
-    private readonly ITaktApprovalRepository<TaktMasterProductionSchedule> _mpsRepository;
+    private readonly ITaktApprovalRepository<TaktMasterProductionScheduleHeader> _mpsRepository;
     private readonly ITaktCompanyRepository<TaktMasterProductionScheduleLine> _mpsLineRepository;
-    private readonly ITaktApprovalRepository<TaktMaterialRequirementsPlanning> _mrpRepository;
-    private readonly ITaktCompanyRepository<TaktMaterialRequirementsPlanningItem> _mrpItemRepository;
-    private readonly ITaktCompanyRepository<TaktBillOfMaterial> _bomRepository;
+    private readonly ITaktApprovalRepository<TaktMaterialRequirementsPlanningHeader> _mrpRepository;
+    private readonly ITaktCompanyRepository<TaktMaterialRequirementsPlanningLine> _mrpItemRepository;
+    private readonly ITaktCompanyRepository<TaktBillOfMaterialHeader> _bomRepository;
     private readonly ITaktCompanyRepository<TaktMaterialPlant> _materialPlantRepository;
     private readonly ITaktCompanyRepository<TaktPlannedOrder> _plannedOrderRepository;
-    private readonly ITaktCompanyRepository<TaktPurchaseOrderItem> _purchaseOrderItemRepository;
-    private readonly ITaktApprovalRepository<TaktProductionPlan> _productionPlanRepository;
-    private readonly ITaktCompanyRepository<TaktProductionPlanItem> _productionPlanItemRepository;
-    private readonly ITaktApprovalRepository<TaktPurchasePlan> _purchasePlanRepository;
-    private readonly ITaktCompanyRepository<TaktPurchasePlanItem> _purchasePlanItemRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseOrderLine> _purchaseOrderLineRepository;
+    private readonly ITaktApprovalRepository<TaktProductionPlanHeader> _productionPlanHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktProductionPlanLine> _productionPlanLineRepository;
+    private readonly ITaktApprovalRepository<TaktPurchasePlanHeader> _purchasePlanHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktPurchasePlanLine> _purchasePlanLineRepository;
     private readonly ITaktCompanyRepository<TaktApsOrder> _apsOrderRepository;
-    private readonly ITaktCompanyRepository<TaktApsSchedule> _apsScheduleRepository;
-    private readonly ITaktCompanyRepository<TaktApsScheduleItem> _apsScheduleItemRepository;
+    private readonly ITaktCompanyRepository<TaktApsScheduleHeader> _apsScheduleHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktApsScheduleLine> _apsScheduleLineRepository;
     private readonly ITaktCompanyRepository<TaktProductionOrder> _productionOrderRepository;
-    private readonly ITaktBillOfMaterialExplosionService _billOfMaterialExplosionService;
-    private readonly ITaktPurchaseRequestService _purchaseRequestService;
+    private readonly ITaktBillOfMaterialHeaderExplosionService _billOfMaterialHeaderExplosionService;
+    private readonly ITaktPurchaseRequestHeaderService _purchaseRequestHeaderService;
     private readonly ITaktProcurementChainOrchestrator _procurementChainOrchestrator;
 
     /// <summary>
     /// 初始化制造计划编排服务
     /// </summary>
     public TaktManufacturingPlanningOrchestratorService(
-        ITaktApprovalRepository<TaktMasterDemandSchedule> mdsRepository,
+        ITaktApprovalRepository<TaktMasterDemandScheduleHeader> mdsRepository,
         ITaktCompanyRepository<TaktMasterDemandScheduleLine> mdsLineRepository,
-        ITaktApprovalRepository<TaktSalesForecast> salesForecastRepository,
-        ITaktCompanyRepository<TaktSalesForecastItem> salesForecastItemRepository,
+        ITaktApprovalRepository<TaktSalesForecastHeader> salesForecastHeaderRepository,
+        ITaktCompanyRepository<TaktSalesForecastLine> salesForecastLineRepository,
         ITaktTenantRepository<TaktFinancialPeriod> financialPeriodRepository,
-        ITaktApprovalRepository<TaktRouting> routingRepository,
-        ITaktCompanyRepository<TaktRoutingItem> routingItemRepository,
+        ITaktApprovalRepository<TaktRoutingHeader> routingHeaderRepository,
+        ITaktCompanyRepository<TaktRoutingLine> routingLineRepository,
         ITaktCompanyRepository<TaktApsOperation> apsOperationRepository,
-        ITaktApprovalRepository<TaktMasterProductionSchedule> mpsRepository,
+        ITaktApprovalRepository<TaktMasterProductionScheduleHeader> mpsRepository,
         ITaktCompanyRepository<TaktMasterProductionScheduleLine> mpsLineRepository,
-        ITaktApprovalRepository<TaktMaterialRequirementsPlanning> mrpRepository,
-        ITaktCompanyRepository<TaktMaterialRequirementsPlanningItem> mrpItemRepository,
-        ITaktCompanyRepository<TaktBillOfMaterial> bomRepository,
+        ITaktApprovalRepository<TaktMaterialRequirementsPlanningHeader> mrpRepository,
+        ITaktCompanyRepository<TaktMaterialRequirementsPlanningLine> mrpItemRepository,
+        ITaktCompanyRepository<TaktBillOfMaterialHeader> bomRepository,
         ITaktCompanyRepository<TaktMaterialPlant> materialPlantRepository,
         ITaktCompanyRepository<TaktPlannedOrder> plannedOrderRepository,
-        ITaktCompanyRepository<TaktPurchaseOrderItem> purchaseOrderItemRepository,
-        ITaktApprovalRepository<TaktProductionPlan> productionPlanRepository,
-        ITaktCompanyRepository<TaktProductionPlanItem> productionPlanItemRepository,
-        ITaktApprovalRepository<TaktPurchasePlan> purchasePlanRepository,
-        ITaktCompanyRepository<TaktPurchasePlanItem> purchasePlanItemRepository,
+        ITaktCompanyRepository<TaktPurchaseOrderLine> purchaseOrderLineRepository,
+        ITaktApprovalRepository<TaktProductionPlanHeader> productionPlanHeaderRepository,
+        ITaktCompanyRepository<TaktProductionPlanLine> productionPlanLineRepository,
+        ITaktApprovalRepository<TaktPurchasePlanHeader> purchasePlanHeaderRepository,
+        ITaktCompanyRepository<TaktPurchasePlanLine> purchasePlanLineRepository,
         ITaktCompanyRepository<TaktApsOrder> apsOrderRepository,
-        ITaktCompanyRepository<TaktApsSchedule> apsScheduleRepository,
-        ITaktCompanyRepository<TaktApsScheduleItem> apsScheduleItemRepository,
+        ITaktCompanyRepository<TaktApsScheduleHeader> apsScheduleHeaderRepository,
+        ITaktCompanyRepository<TaktApsScheduleLine> apsScheduleLineRepository,
         ITaktCompanyRepository<TaktProductionOrder> productionOrderRepository,
-        ITaktBillOfMaterialExplosionService billOfMaterialExplosionService,
-        ITaktPurchaseRequestService purchaseRequestService,
+        ITaktBillOfMaterialHeaderExplosionService billOfMaterialHeaderExplosionService,
+        ITaktPurchaseRequestHeaderService purchaseRequestHeaderService,
         ITaktProcurementChainOrchestrator procurementChainOrchestrator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
@@ -111,11 +111,11 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     {
         _mdsRepository = mdsRepository;
         _mdsLineRepository = mdsLineRepository;
-        _salesForecastRepository = salesForecastRepository;
-        _salesForecastItemRepository = salesForecastItemRepository;
+        _salesForecastHeaderRepository = salesForecastHeaderRepository;
+        _salesForecastLineRepository = salesForecastLineRepository;
         _financialPeriodRepository = financialPeriodRepository;
-        _routingRepository = routingRepository;
-        _routingItemRepository = routingItemRepository;
+        _routingHeaderRepository = routingHeaderRepository;
+        _routingLineRepository = routingLineRepository;
         _apsOperationRepository = apsOperationRepository;
         _mpsRepository = mpsRepository;
         _mpsLineRepository = mpsLineRepository;
@@ -124,17 +124,17 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         _bomRepository = bomRepository;
         _materialPlantRepository = materialPlantRepository;
         _plannedOrderRepository = plannedOrderRepository;
-        _purchaseOrderItemRepository = purchaseOrderItemRepository;
-        _productionPlanRepository = productionPlanRepository;
-        _productionPlanItemRepository = productionPlanItemRepository;
-        _purchasePlanRepository = purchasePlanRepository;
-        _purchasePlanItemRepository = purchasePlanItemRepository;
+        _purchaseOrderLineRepository = purchaseOrderLineRepository;
+        _productionPlanHeaderRepository = productionPlanHeaderRepository;
+        _productionPlanLineRepository = productionPlanLineRepository;
+        _purchasePlanHeaderRepository = purchasePlanHeaderRepository;
+        _purchasePlanLineRepository = purchasePlanLineRepository;
         _apsOrderRepository = apsOrderRepository;
-        _apsScheduleRepository = apsScheduleRepository;
-        _apsScheduleItemRepository = apsScheduleItemRepository;
+        _apsScheduleHeaderRepository = apsScheduleHeaderRepository;
+        _apsScheduleLineRepository = apsScheduleLineRepository;
         _productionOrderRepository = productionOrderRepository;
-        _billOfMaterialExplosionService = billOfMaterialExplosionService;
-        _purchaseRequestService = purchaseRequestService;
+        _billOfMaterialHeaderExplosionService = billOfMaterialHeaderExplosionService;
+        _purchaseRequestHeaderService = purchaseRequestHeaderService;
         _procurementChainOrchestrator = procurementChainOrchestrator;
     }
 
@@ -143,15 +143,15 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     /// </summary>
     /// <param name="dto">销售预测主键列表</param>
     /// <returns>编排结果</returns>
-    public async Task<TaktManufacturingPlanningFlowResultDto> RunMdsFromSalesForecastAsync(TaktMdsRunFromSalesForecastDto dto)
+    public async Task<TaktManufacturingPlanningFlowResultDto> RunMdsFromSalesForecastHeaderAsync(TaktMdsRunFromSalesForecastHeaderDto dto)
     {
         ArgumentNullException.ThrowIfNull(dto);
         EnsureThreeLayerContext();
-        var ids = ParseIdList(dto.SalesForecastIds);
-        var forecasts = new List<TaktSalesForecast>(ids.Count);
+        var ids = ParseIdList(dto.SalesForecastHeaderIds);
+        var forecasts = new List<TaktSalesForecastHeader>(ids.Count);
         foreach (var id in ids)
         {
-            var forecast = await _salesForecastRepository.GetByIdAsync(id)
+            var forecast = await _salesForecastHeaderRepository.GetByIdAsync(id)
                 ?? throw new TaktBusinessException($"销售预测不存在：{id}");
             forecasts.Add(forecast);
         }
@@ -165,7 +165,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         var merged = new Dictionary<string, TaktMasterDemandScheduleLine>(StringComparer.OrdinalIgnoreCase);
         foreach (var forecast in forecasts)
         {
-            var items = await _salesForecastItemRepository.GetListAsync(x => x.SalesForecastId == forecast.Id && x.IsObsolete == 0);
+            var items = await _salesForecastLineRepository.GetListAsync(x => x.SalesForecastHeaderId == forecast.Id && x.IsObsolete == 0);
             foreach (var group in items.GroupBy(x => $"{x.FiscalYear}|{x.PlanMonth}"))
             {
                 var latest = group.OrderBy(x => x.VersionNo).ThenBy(x => x.LineNumber).Last();
@@ -184,7 +184,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                         CompanyCode = CurrentCompanyCode,
                         PlantCode = plantCode,
                         DemandSourceType = 1,
-                        SalesForecastId = forecast.Id,
+                        SalesForecastHeaderId = forecast.Id,
                         SalesForecastLineNumber = latest.LineNumber,
                         SalesForecastVersionNo = latest.VersionNo,
                         MaterialCode = forecast.MaterialCode,
@@ -209,16 +209,16 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             throw new TaktBusinessException("销售预测没有可转入 MDS 的版本数量");
         }
 
-        TaktMasterDemandSchedule mds;
-        if (dto.MasterDemandScheduleId is > 0)
+        TaktMasterDemandScheduleHeader mds;
+        if (dto.MasterDemandScheduleHeaderId is > 0)
         {
-            mds = await _mdsRepository.GetByIdAsync(dto.MasterDemandScheduleId.Value)
+            mds = await _mdsRepository.GetByIdAsync(dto.MasterDemandScheduleHeaderId.Value)
                 ?? throw new TaktBusinessException("主需求计划不存在");
-            await _mdsLineRepository.DeleteAsync(x => x.MasterDemandScheduleId == mds.Id);
+            await _mdsLineRepository.DeleteAsync(x => x.MasterDemandScheduleHeaderId == mds.Id);
         }
         else
         {
-            mds = new TaktMasterDemandSchedule
+            mds = new TaktMasterDemandScheduleHeader
             {
                 TenantCode = CurrentTenantCode,
                 CompanyCode = CurrentCompanyCode,
@@ -240,7 +240,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         var lineNo = 10;
         foreach (var line in merged.Values.OrderBy(x => x.BucketStart).ThenBy(x => x.MaterialCode))
         {
-            line.MasterDemandScheduleId = mds.Id;
+            line.MasterDemandScheduleHeaderId = mds.Id;
             line.MdsCode = mds.MdsCode;
             line.LineNumber = lineNo;
             await _mdsLineRepository.CreateAsync(line);
@@ -264,7 +264,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     {
         ArgumentNullException.ThrowIfNull(dto);
         EnsureThreeLayerContext();
-        var mds = await _mdsRepository.GetByIdAsync(dto.MasterDemandScheduleId)
+        var mds = await _mdsRepository.GetByIdAsync(dto.MasterDemandScheduleHeaderId)
             ?? throw new TaktBusinessException("主需求计划不存在");
         if (mds.TenantCode != CurrentTenantCode || mds.CompanyCode != CurrentCompanyCode)
         {
@@ -272,7 +272,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         }
 
         var mdsLines = await _mdsLineRepository.GetListAsync(x =>
-            x.MasterDemandScheduleId == mds.Id
+            x.MasterDemandScheduleHeaderId == mds.Id
             && x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode);
         if (mdsLines.Count == 0)
@@ -280,22 +280,22 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             throw new TaktBusinessException("MDS 无明细行，无法生成 MPS");
         }
 
-        TaktMasterProductionSchedule mps;
-        if (dto.MasterProductionScheduleId is > 0)
+        TaktMasterProductionScheduleHeader mps;
+        if (dto.MasterProductionScheduleHeaderId is > 0)
         {
-            mps = await _mpsRepository.GetByIdAsync(dto.MasterProductionScheduleId.Value)
+            mps = await _mpsRepository.GetByIdAsync(dto.MasterProductionScheduleHeaderId.Value)
                 ?? throw new TaktBusinessException("主生产计划不存在");
-            await _mpsLineRepository.DeleteAsync(x => x.MasterProductionScheduleId == mps.Id);
+            await _mpsLineRepository.DeleteAsync(x => x.MasterProductionScheduleHeaderId == mps.Id);
         }
         else
         {
-            mps = new TaktMasterProductionSchedule
+            mps = new TaktMasterProductionScheduleHeader
             {
                 TenantCode = CurrentTenantCode,
                 CompanyCode = CurrentCompanyCode,
                 PlantCode = mds.PlantCode,
                 MpsCode = BuildFlowCode("MPS"),
-                MasterDemandScheduleId = mds.Id,
+                MasterDemandScheduleHeaderId = mds.Id,
                 MdsCode = mds.MdsCode,
                 PlanPeriodStart = mdsLines.Min(l => l.BucketStart),
                 PlanPeriodEnd = mdsLines.Max(l => l.BucketEnd),
@@ -306,7 +306,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             mps = await _mpsRepository.CreateAsync(mps);
         }
 
-        var forecastBatchById = await LoadSalesForecastPlannedBatchAsync(mdsLines);
+        var forecastBatchById = await LoadSalesForecastHeaderPlannedBatchAsync(mdsLines);
         foreach (var mdsLine in mdsLines.OrderBy(l => l.BucketStart).ThenBy(l => l.MaterialCode))
         {
             var gross = mdsLine.DemandQuantity;
@@ -314,7 +314,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             {
                 TenantCode = CurrentTenantCode,
                 CompanyCode = CurrentCompanyCode,
-                MasterProductionScheduleId = mps.Id,
+                MasterProductionScheduleHeaderId = mps.Id,
                 MpsCode = mps.MpsCode,
                 MasterDemandScheduleLineId = mdsLine.Id,
                 MaterialCode = mdsLine.MaterialCode,
@@ -350,13 +350,13 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         ArgumentNullException.ThrowIfNull(dto);
         EnsureThreeLayerContext();
         var options = dto.Options ?? new TaktMrpRunOptionsDto();
-        var mrp = await LoadMrpHeaderAsync(dto.MaterialRequirementsPlanningId);
+        var mrp = await LoadMrpHeaderAsync(dto.MaterialRequirementsPlanningHeaderId);
         if (mrp.RunStatus != MrpRunStatusDraft && mrp.RunStatus != MrpRunStatusCompleted)
         {
             throw new TaktBusinessException("MRP 当前状态不允许运算");
         }
 
-        if (mrp.MasterProductionScheduleId is not > 0)
+        if (mrp.MasterProductionScheduleHeaderId is not > 0)
         {
             throw new TaktBusinessException("MRP 未关联 MPS，无法运算");
         }
@@ -367,7 +367,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         try
         {
             var mpsLines = await _mpsLineRepository.GetListAsync(x =>
-                x.MasterProductionScheduleId == mrp.MasterProductionScheduleId
+                x.MasterProductionScheduleHeaderId == mrp.MasterProductionScheduleHeaderId
                 && x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode);
             var demandMap = new Dictionary<string, MrpDemandAccumulator>(StringComparer.OrdinalIgnoreCase);
@@ -400,7 +400,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
 
             var scheduledByMaterial = await BuildScheduledReceiptsByMaterialAsync(mrp.PlantCode, options);
 
-            await _mrpItemRepository.DeleteAsync(x => x.MaterialRequirementsPlanningId == mrp.Id);
+            await _mrpItemRepository.DeleteAsync(x => x.MaterialRequirementsPlanningHeaderId == mrp.Id);
 
             var lineNumber = 10;
             var itemCount = 0;
@@ -413,11 +413,11 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                 scheduledByMaterial[bucket.MaterialCode] = 0;
                 procurementByMaterial.TryGetValue(bucket.MaterialCode, out var procurementType);
 
-                var item = new TaktMaterialRequirementsPlanningItem
+                var item = new TaktMaterialRequirementsPlanningLine
                 {
                     TenantCode = CurrentTenantCode,
                     CompanyCode = CurrentCompanyCode,
-                    MaterialRequirementsPlanningId = mrp.Id,
+                    MaterialRequirementsPlanningHeaderId = mrp.Id,
                     MaterialRequirementsPlanningCode = mrp.MaterialRequirementsPlanningCode,
                     LineNumber = lineNumber,
                     MaterialCode = bucket.MaterialCode,
@@ -462,19 +462,19 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     /// <summary>
     /// 发布 MRP 运算结果（自制→计划订单+生产计划，外购→采购计划）
     /// </summary>
-    /// <param name="materialRequirementsPlanningId">MRP 头表 ID</param>
+    /// <param name="materialRequirementsPlanningHeaderId">MRP 头表 ID</param>
     /// <returns>编排结果</returns>
-    public async Task<TaktManufacturingPlanningFlowResultDto> PublishMrpAsync(long materialRequirementsPlanningId)
+    public async Task<TaktManufacturingPlanningFlowResultDto> PublishMrpAsync(long materialRequirementsPlanningHeaderId)
     {
         EnsureThreeLayerContext();
-        var mrp = await LoadMrpHeaderAsync(materialRequirementsPlanningId);
+        var mrp = await LoadMrpHeaderAsync(materialRequirementsPlanningHeaderId);
         if (mrp.RunStatus != MrpRunStatusCompleted)
         {
             throw new TaktBusinessException("MRP 须先完成运算才能发布");
         }
 
         var items = await _mrpItemRepository.GetListAsync(x =>
-            x.MaterialRequirementsPlanningId == mrp.Id
+            x.MaterialRequirementsPlanningHeaderId == mrp.Id
             && x.IsObsolete == 0
             && x.NetRequirement > 0);
         var makeItems = items.Where(x => x.ProcurementType == ProcurementTypeMake).ToList();
@@ -483,13 +483,13 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
 
         if (makeItems.Count > 0)
         {
-            var productionPlan = new TaktProductionPlan
+            var productionPlanHeader = new TaktProductionPlanHeader
             {
                 TenantCode = CurrentTenantCode,
                 CompanyCode = CurrentCompanyCode,
                 PlantCode = mrp.PlantCode,
                 ProductionPlanCode = BuildFlowCode("PP"),
-                MaterialRequirementsPlanningId = mrp.Id,
+                MaterialRequirementsPlanningHeaderId = mrp.Id,
                 MaterialRequirementsPlanningCode = mrp.MaterialRequirementsPlanningCode,
                 PlanDate = DateTime.Now,
                 PlanPeriodStart = mrp.PlanPeriodStart,
@@ -498,19 +498,19 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                 ConvertedStatus = 0,
                 ApprovalStatus = 0
             };
-            productionPlan = await _productionPlanRepository.CreateAsync(productionPlan);
-            mrp.ProductionPlanId = productionPlan.Id;
-            createdIds.Add(productionPlan.Id.ToString());
+            productionPlanHeader = await _productionPlanHeaderRepository.CreateAsync(productionPlanHeader);
+            mrp.ProductionPlanHeaderId = productionPlanHeader.Id;
+            createdIds.Add(productionPlanHeader.Id.ToString());
 
             var ppLine = 10;
             foreach (var item in makeItems)
             {
-                await _productionPlanItemRepository.CreateAsync(new TaktProductionPlanItem
+                await _productionPlanLineRepository.CreateAsync(new TaktProductionPlanLine
                 {
                     TenantCode = CurrentTenantCode,
                     CompanyCode = CurrentCompanyCode,
-                    ProductionPlanId = productionPlan.Id,
-                    ProductionPlanCode = productionPlan.ProductionPlanCode,
+                    ProductionPlanHeaderId = productionPlanHeader.Id,
+                    ProductionPlanCode = productionPlanHeader.ProductionPlanCode,
                     LineNumber = ppLine,
                     MaterialCode = item.MaterialCode,
                     PlannedBatch = item.PlannedBatch,
@@ -520,7 +520,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                     PlanQuantity = item.NetRequirement,
                     PlannedStartDate = item.RequirementDate,
                     PlannedEndDate = item.RequirementDate,
-                    MaterialRequirementsPlanningItemId = item.Id,
+                    MaterialRequirementsPlanningLineId = item.Id,
                     IsObsolete = 0
                 });
                 ppLine = checked(ppLine + 10);
@@ -531,9 +531,9 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                     CompanyCode = CurrentCompanyCode,
                     PlantCode = mrp.PlantCode,
                     PlannedOrderCode = BuildFlowCode("PO"),
-                    MaterialRequirementsPlanningId = mrp.Id,
+                    MaterialRequirementsPlanningHeaderId = mrp.Id,
                     MaterialRequirementsPlanningCode = mrp.MaterialRequirementsPlanningCode,
-                    MaterialRequirementsPlanningItemId = item.Id,
+                    MaterialRequirementsPlanningLineId = item.Id,
                     MaterialCode = item.MaterialCode,
                     PlannedBatch = item.PlannedBatch,
                     PlannedQuantity = item.NetRequirement,
@@ -549,15 +549,15 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
 
         if (buyItems.Count > 0)
         {
-            var purchasePlan = new TaktPurchasePlan
+            var purchasePlanHeader = new TaktPurchasePlanHeader
             {
                 TenantCode = CurrentTenantCode,
                 CompanyCode = CurrentCompanyCode,
                 PlantCode = mrp.PlantCode,
                 PurchasePlanCode = BuildFlowCode("BP"),
-                MaterialRequirementsPlanningId = mrp.Id,
+                MaterialRequirementsPlanningHeaderId = mrp.Id,
                 MaterialRequirementsPlanningCode = mrp.MaterialRequirementsPlanningCode,
-                ProductionPlanId = mrp.ProductionPlanId,
+                ProductionPlanHeaderId = mrp.ProductionPlanHeaderId,
                 PlanDate = DateTime.Now,
                 PlanPeriodStart = mrp.PlanPeriodStart,
                 PlanPeriodEnd = mrp.PlanPeriodEnd,
@@ -565,19 +565,19 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                 ConvertedStatus = 0,
                 ApprovalStatus = 0
             };
-            purchasePlan = await _purchasePlanRepository.CreateAsync(purchasePlan);
-            mrp.PurchasePlanId = purchasePlan.Id;
-            createdIds.Add(purchasePlan.Id.ToString());
+            purchasePlanHeader = await _purchasePlanHeaderRepository.CreateAsync(purchasePlanHeader);
+            mrp.PurchasePlanHeaderId = purchasePlanHeader.Id;
+            createdIds.Add(purchasePlanHeader.Id.ToString());
 
             var bpLine = 10;
             foreach (var item in buyItems)
             {
-                await _purchasePlanItemRepository.CreateAsync(new TaktPurchasePlanItem
+                await _purchasePlanLineRepository.CreateAsync(new TaktPurchasePlanLine
                 {
                     TenantCode = CurrentTenantCode,
                     CompanyCode = CurrentCompanyCode,
-                    PurchasePlanId = purchasePlan.Id,
-                    PurchasePlanCode = purchasePlan.PurchasePlanCode,
+                    PurchasePlanHeaderId = purchasePlanHeader.Id,
+                    PurchasePlanCode = purchasePlanHeader.PurchasePlanCode,
                     LineNumber = bpLine,
                     MaterialCode = item.MaterialCode,
                     MaterialDescription = item.MaterialDescription,
@@ -585,7 +585,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                     PlanUnit = item.PlanUnit,
                     PlanQuantity = item.NetRequirement,
                     PlannedArrivalDate = item.RequirementDate,
-                    MaterialRequirementsPlanningItemId = item.Id,
+                    MaterialRequirementsPlanningLineId = item.Id,
                     IsObsolete = 0
                 });
                 bpLine = checked(bpLine + 10);
@@ -643,7 +643,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                 OrderStatus = 0
             };
             apsOrder = await _apsOrderRepository.CreateAsync(apsOrder);
-            await CreateApsOperationsFromRoutingAsync(apsOrder);
+            await CreateApsOperationsFromRoutingHeaderAsync(apsOrder);
             planned.OrderStatus = PlannedOrderStatusReleased;
             await _plannedOrderRepository.UpdateAsync(planned);
             created.Add(apsOrder.Id.ToString());
@@ -661,7 +661,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     /// </summary>
     /// <param name="dto">APS 排程参数</param>
     /// <returns>编排结果</returns>
-    public async Task<TaktManufacturingPlanningFlowResultDto> RunApsSchedulingAsync(TaktApsScheduleRunDto dto)
+    public async Task<TaktManufacturingPlanningFlowResultDto> RunApsSchedulingAsync(TaktApsScheduleHeaderRunDto dto)
     {
         ArgumentNullException.ThrowIfNull(dto);
         EnsureThreeLayerContext();
@@ -679,16 +679,16 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             throw new TaktBusinessException("无 APS 订单可排程");
         }
 
-        TaktApsSchedule schedule;
-        if (dto.ApsScheduleId is > 0)
+        TaktApsScheduleHeader schedule;
+        if (dto.ApsScheduleHeaderId is > 0)
         {
-            schedule = await _apsScheduleRepository.GetByIdAsync(dto.ApsScheduleId.Value)
+            schedule = await _apsScheduleHeaderRepository.GetByIdAsync(dto.ApsScheduleHeaderId.Value)
                 ?? throw new TaktBusinessException("APS 排程批次不存在");
         }
         else
         {
             var first = orders[0];
-            schedule = new TaktApsSchedule
+            schedule = new TaktApsScheduleHeader
             {
                 TenantCode = CurrentTenantCode,
                 CompanyCode = CurrentCompanyCode,
@@ -701,10 +701,10 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                 PlanEndTime = orders.Max(o => o.PlannedEndTime ?? DateTime.Now.AddDays(7)),
                 ScheduleStatus = 2
             };
-            schedule = await _apsScheduleRepository.CreateAsync(schedule);
+            schedule = await _apsScheduleHeaderRepository.CreateAsync(schedule);
         }
 
-        await _apsScheduleItemRepository.DeleteAsync(x => x.ApsScheduleId == schedule.Id);
+        await _apsScheduleLineRepository.DeleteAsync(x => x.ApsScheduleHeaderId == schedule.Id);
         var line = 10;
         DateTime? scheduleEnd = null;
         foreach (var order in orders.OrderBy(o => o.PlannedStartTime ?? DateTime.MaxValue).ThenBy(o => o.ApsOrderCode))
@@ -712,7 +712,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             var operations = await _apsOperationRepository.GetListAsync(x => x.ApsOrderId == order.Id && x.IsObsolete == 0);
             if (operations.Count == 0)
             {
-                await CreateApsOperationsFromRoutingAsync(order);
+                await CreateApsOperationsFromRoutingHeaderAsync(order);
                 operations = await _apsOperationRepository.GetListAsync(x => x.ApsOrderId == order.Id && x.IsObsolete == 0);
             }
 
@@ -721,7 +721,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             if (operations.Count == 0)
             {
                 var end = order.PlannedEndTime ?? cursor.AddDays(1);
-                await _apsScheduleItemRepository.CreateAsync(BuildScheduleItem(schedule, order, null, line, sequence, cursor, end));
+                await _apsScheduleLineRepository.CreateAsync(BuildScheduleItem(schedule, order, null, line, sequence, cursor, end));
                 cursor = end;
                 line = checked(line + 10);
             }
@@ -740,7 +740,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                     operation.PlannedEndTime = end;
                     operation.OperationStatus = 1;
                     await _apsOperationRepository.UpdateAsync(operation);
-                    await _apsScheduleItemRepository.CreateAsync(BuildScheduleItem(schedule, order, operation, line, sequence, cursor, end));
+                    await _apsScheduleLineRepository.CreateAsync(BuildScheduleItem(schedule, order, operation, line, sequence, cursor, end));
                     cursor = end;
                     line = checked(line + 10);
                     sequence++;
@@ -749,7 +749,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
 
             order.PlannedStartTime = order.PlannedStartTime ?? schedule.PlanStartTime;
             order.PlannedEndTime = cursor;
-            order.ApsScheduleId = schedule.Id;
+            order.ApsScheduleHeaderId = schedule.Id;
             order.OrderStatus = 1;
             await _apsOrderRepository.UpdateAsync(order);
             scheduleEnd = cursor;
@@ -758,7 +758,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         if (scheduleEnd.HasValue)
         {
             schedule.PlanEndTime = scheduleEnd.Value;
-            await _apsScheduleRepository.UpdateAsync(schedule);
+            await _apsScheduleHeaderRepository.UpdateAsync(schedule);
         }
 
         return new TaktManufacturingPlanningFlowResultDto
@@ -819,17 +819,17 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     /// <summary>
     /// 采购计划转采购申请
     /// </summary>
-    /// <param name="purchasePlanId">采购计划 ID</param>
+    /// <param name="purchasePlanHeaderId">采购计划 ID</param>
     /// <param name="dto">转 PR 选项</param>
     /// <returns>编排结果</returns>
-    public async Task<TaktManufacturingPlanningFlowResultDto> ConvertPurchasePlanToPurchaseRequestAsync(long purchasePlanId, TaktConvertPurchasePlanToPrDto? dto = null)
+    public async Task<TaktManufacturingPlanningFlowResultDto> ConvertPurchasePlanHeaderToPurchaseRequestHeaderAsync(long purchasePlanHeaderId, TaktConvertPurchasePlanHeaderToPrDto? dto = null)
     {
         EnsureThreeLayerContext();
-        dto ??= new TaktConvertPurchasePlanToPrDto();
-        var plan = await _purchasePlanRepository.GetByIdAsync(purchasePlanId)
+        dto ??= new TaktConvertPurchasePlanHeaderToPrDto();
+        var plan = await _purchasePlanHeaderRepository.GetByIdAsync(purchasePlanHeaderId)
             ?? throw new TaktBusinessException("采购计划不存在");
-        var planItems = await _purchasePlanItemRepository.GetListAsync(x =>
-            x.PurchasePlanId == plan.Id && x.IsObsolete == 0 && x.PlanQuantity > 0);
+        var planItems = await _purchasePlanLineRepository.GetListAsync(x =>
+            x.PurchasePlanHeaderId == plan.Id && x.IsObsolete == 0 && x.PlanQuantity > 0);
         if (planItems.Count == 0)
         {
             throw new TaktBusinessException("采购计划无有效明细");
@@ -844,21 +844,19 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             .Select(x => x.ReferenceSupplierName1)
             .FirstOrDefault(x => !string.IsNullOrWhiteSpace(x))
             ?.Trim() ?? supplierCode;
-        var createDto = new TaktPurchaseRequestCreateDto
+        var createDto = new TaktPurchaseRequestHeaderCreateDto
         {
             TenantCode = CurrentTenantCode,
             CompanyCode = CurrentCompanyCode,
             PlantCode = plan.PlantCode,
             PurchaseRequestCode = requestCode,
-            PurchasePlanId = plan.Id,
-            PurchasePlanCode = plan.PurchasePlanCode,
             RequestDate = DateTime.Now,
             RequestEmployeeName = CurrentUserName ?? "system",
             RequestStatus = 1,
             ChainScheme = 1,
             SupplierCode = supplierCode,
             SupplierName1 = supplierName1,
-            Items = planItems.Select(item => new TaktPurchaseRequestItemCreateDto
+            Items = planItems.Select(item => new TaktPurchaseRequestLineCreateDto
             {
                 LineNumber = item.LineNumber,
                 AllocationCategory = "K",
@@ -867,26 +865,27 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                 MaterialSpecification = item.MaterialSpecification,
                 RequestUnit = item.PlanUnit,
                 RequestQuantity = item.PlanQuantity - item.ConvertedQuantity,
+                PurchasePlanCode = plan.PurchasePlanCode,
+                PurchasePlanLineNumber = item.LineNumber,
                 PurchaseRequestUnitPrice = item.EstimatedUnitPrice,
-                TaxIncludedAmount = item.EstimatedAmount,
-                PurchasePlanItemId = item.Id
+                TaxIncludedAmount = item.EstimatedAmount
             }).ToList()
         };
         createDto.TotalQuantity = createDto.Items?.Sum(x => x.RequestQuantity) ?? 0;
         createDto.TotalAmount = createDto.Items?.Sum(x => x.TaxIncludedAmount) ?? 0;
 
-        var created = await _purchaseRequestService.CreatePurchaseRequestAsync(createDto);
+        var created = await _purchaseRequestHeaderService.CreatePurchaseRequestHeaderAsync(createDto);
         if (dto.SubmitForCountersign)
         {
-            await _procurementChainOrchestrator.SubmitPurchaseRequestForCountersignAsync(created.PurchaseRequestId);
+            await _procurementChainOrchestrator.SubmitPurchaseRequestHeaderForCountersignHeaderAsync(created.PurchaseRequestHeaderId);
         }
 
         plan.ConvertedStatus = 1;
-        await _purchasePlanRepository.UpdateAsync(plan);
+        await _purchasePlanHeaderRepository.UpdateAsync(plan);
 
         return new TaktManufacturingPlanningFlowResultDto
         {
-            EntityId = created.PurchaseRequestId,
+            EntityId = created.PurchaseRequestHeaderId,
             EntityCode = created.PurchaseRequestCode,
             ProcessedCount = planItems.Count
         };
@@ -896,7 +895,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     // 私有辅助
     // ========================================
 
-    private async Task<TaktMaterialRequirementsPlanning> LoadMrpHeaderAsync(long mrpId)
+    private async Task<TaktMaterialRequirementsPlanningHeader> LoadMrpHeaderAsync(long mrpId)
     {
         var mrp = await _mrpRepository.GetByIdAsync(mrpId)
             ?? throw new TaktBusinessException("物料需求计划不存在");
@@ -924,9 +923,9 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             return;
         }
 
-        var explosion = await _billOfMaterialExplosionService.GetBillOfMaterialExplosionAsync(new TaktBillOfMaterialExplosionQueryDto
+        var explosion = await _billOfMaterialHeaderExplosionService.GetBillOfMaterialHeaderExplosionAsync(new TaktBillOfMaterialHeaderExplosionQueryDto
         {
-            BillOfMaterialId = bom.Id,
+            BillOfMaterialHeaderId = bom.Id,
             Quantity = quantity,
             MaxLevel = options.MaxBomLevel,
             IncludeLevelZero = false
@@ -950,7 +949,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         }
     }
 
-    private async Task<TaktBillOfMaterial?> FindPublishedBomAsync(string plantCode, string materialCode, int bomType)
+    private async Task<TaktBillOfMaterialHeader?> FindPublishedBomAsync(string plantCode, string materialCode, int bomType)
     {
         var now = DateTime.Now;
         var candidates = await _bomRepository.GetListAsync(x =>
@@ -987,7 +986,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
 
         if (options.IncludeOpenPurchaseOrders)
         {
-            var poItems = await _purchaseOrderItemRepository.GetListAsync(x =>
+            var poItems = await _purchaseOrderLineRepository.GetListAsync(x =>
                 x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode);
             foreach (var row in poItems)
@@ -1082,11 +1081,11 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     /// </summary>
     /// <param name="mdsLines">本次参与 MPS 的 MDS 行</param>
     /// <returns>销售预测 Id → 计划批次</returns>
-    private async Task<Dictionary<long, string?>> LoadSalesForecastPlannedBatchAsync(IReadOnlyList<TaktMasterDemandScheduleLine> mdsLines)
+    private async Task<Dictionary<long, string?>> LoadSalesForecastHeaderPlannedBatchAsync(IReadOnlyList<TaktMasterDemandScheduleLine> mdsLines)
     {
         var forecastIds = mdsLines
-            .Where(line => line.SalesForecastId is > 0 && string.IsNullOrWhiteSpace(line.PlannedBatch))
-            .Select(line => line.SalesForecastId!.Value)
+            .Where(line => line.SalesForecastHeaderId is > 0 && string.IsNullOrWhiteSpace(line.PlannedBatch))
+            .Select(line => line.SalesForecastHeaderId!.Value)
             .Distinct()
             .ToList();
         var result = new Dictionary<long, string?>();
@@ -1095,7 +1094,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             return result;
         }
 
-        var forecasts = await _salesForecastRepository.GetListAsync(x => forecastIds.Contains(x.Id));
+        var forecasts = await _salesForecastHeaderRepository.GetListAsync(x => forecastIds.Contains(x.Id));
         foreach (var forecast in forecasts)
         {
             result[forecast.Id] = forecast.PlannedBatch;
@@ -1119,8 +1118,8 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             return line.PlannedBatch.Trim();
         }
 
-        if (line.SalesForecastId is > 0
-            && forecastBatchById.TryGetValue(line.SalesForecastId.Value, out var forecastBatch)
+        if (line.SalesForecastHeaderId is > 0
+            && forecastBatchById.TryGetValue(line.SalesForecastHeaderId.Value, out var forecastBatch)
             && !string.IsNullOrWhiteSpace(forecastBatch))
         {
             return forecastBatch.Trim();
@@ -1134,7 +1133,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     /// </summary>
     /// <param name="order">APS 订单</param>
     /// <returns>任务</returns>
-    private async Task CreateApsOperationsFromRoutingAsync(TaktApsOrder order)
+    private async Task CreateApsOperationsFromRoutingHeaderAsync(TaktApsOrder order)
     {
         var existing = await _apsOperationRepository.GetListAsync(x => x.ApsOrderId == order.Id && x.IsObsolete == 0);
         if (existing.Count > 0 || string.IsNullOrWhiteSpace(order.RoutingCode))
@@ -1142,17 +1141,17 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             return;
         }
 
-        var routings = await _routingRepository.GetListAsync(x =>
+        var routings = await _routingHeaderRepository.GetListAsync(x =>
             x.PlantCode == order.PlantCode
             && x.RoutingCode == order.RoutingCode
             && (x.RoutingStatus == 2 || x.RoutingStatus == 4));
-        var routing = routings.OrderByDescending(x => x.RoutingStatus).FirstOrDefault();
-        if (routing == null)
+        var routingHeader = routings.OrderByDescending(x => x.RoutingStatus).FirstOrDefault();
+        if (routingHeader == null)
         {
             return;
         }
 
-        var items = await _routingItemRepository.GetListAsync(x => x.RoutingId == routing.Id && x.IsObsolete == 0);
+        var items = await _routingLineRepository.GetListAsync(x => x.RoutingHeaderId == routingHeader.Id && x.IsObsolete == 0);
         var line = 10;
         foreach (var item in items.OrderBy(x => x.SortOrder).ThenBy(x => x.LineNumber))
         {
@@ -1180,7 +1179,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                 ApsOrderId = order.Id,
                 ApsOrderCode = orderCode,
                 LineNumber = line,
-                RoutingItemId = item.Id,
+                RoutingLineId = item.Id,
                 ProcessCode = processCode,
                 ProcessName = processName,
                 PlannedDurationMinutes = duration,
@@ -1193,8 +1192,8 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     /// <summary>
     /// 组装一条 APS 排程工序
     /// </summary>
-    private static TaktApsScheduleItem BuildScheduleItem(
-        TaktApsSchedule schedule,
+    private static TaktApsScheduleLine BuildScheduleItem(
+        TaktApsScheduleHeader schedule,
         TaktApsOrder order,
         TaktApsOperation? operation,
         int lineNumber,
@@ -1208,16 +1207,16 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         var perPiece = operation == null || order.OrderQuantity <= 0
             ? 0
             : decimal.Round(operation.PlannedDurationMinutes / order.OrderQuantity, 2, MidpointRounding.AwayFromZero);
-        return new TaktApsScheduleItem
+        return new TaktApsScheduleLine
         {
             TenantCode = order.TenantCode,
             CompanyCode = order.CompanyCode,
             PlantCode = order.PlantCode,
-            ApsScheduleId = schedule.Id,
+            ApsScheduleHeaderId = schedule.Id,
             ApsScheduleCode = schedule.ScheduleCode,
             ApsOrderId = order.Id,
             ApsOperationId = operation?.Id,
-            RoutingItemId = operation?.RoutingItemId,
+            RoutingLineId = operation?.RoutingLineId,
             LineNumber = lineNumber,
             WorkOrderCode = orderCode,
             ProductCode = order.MaterialCode,

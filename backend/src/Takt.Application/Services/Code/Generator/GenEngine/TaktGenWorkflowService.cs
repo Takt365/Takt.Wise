@@ -32,17 +32,17 @@ namespace Takt.Application.Services.Code.Generator.GenEngine;
 /// </summary>
 public class TaktGenWorkflowService : ITaktGenWorkflowService
 {
-    private const string GenButtonCategoryDictTypeCode = "code_generator_button_category";
+    private const string GenButtonCategoryDictHeaderCode = "code_generator_button_category";
 
     /// <summary>
-    /// 生成菜单/字段翻译 SQL 时使用的区域文化，与 <c>TaktCultureSeedData</c> 种子一致（4 种）。
+    /// 生成菜单/字段翻译 SQL 时使用的区域文化，与 <c>TaktCultureHeaderSeedData</c> 种子一致（4 种）。
     /// </summary>
     private static readonly string[] GenTranslationCultureCodes = { "en-US", "ja-JP", "zh-HK", "zh-CN" };
 
     private readonly ITaktDatabaseSchemaProvider _schemaProvider;
-    private readonly ITaktTenantRepository<TaktGenTable> _genTableRepository;
-    private readonly ITaktTenantRepository<TaktGenTableColumn> _genTableColumnRepository;
-    private readonly ITaktTenantRepository<TaktDictData> _dictDataRepository;
+    private readonly ITaktTenantRepository<TaktGenHeader> _genHeaderRepository;
+    private readonly ITaktTenantRepository<TaktGenLine> _genLineRepository;
+    private readonly ITaktTenantRepository<TaktDictLine> _dictLineRepository;
     private readonly ITaktGenEngine _codeEngine;
     private readonly ITaktUniqueValidator _uniqueValidator;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
@@ -52,27 +52,27 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     /// 构造函数
     /// </summary>
     /// <param name="schemaProvider">数据库元数据提供者（获取表、列、建表等）</param>
-    /// <param name="genTableRepository">代码生成表配置仓储</param>
-    /// <param name="genTableColumnRepository">代码生成字段配置仓储</param>
-    /// <param name="dictDataRepository">字典数据仓储</param>
+    /// <param name="genHeaderRepository">代码生成表配置仓储</param>
+    /// <param name="genLineRepository">代码生成字段配置仓储</param>
+    /// <param name="dictLineRepository">字典数据仓储</param>
     /// <param name="codeEngine">通用代码生成引擎（Scriban 渲染）</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="genEngineOptions">代码生成引擎配置（ContentRootPath 定位 wwwroot/Generator）</param>
     public TaktGenWorkflowService(
         ITaktDatabaseSchemaProvider schemaProvider,
-        ITaktTenantRepository<TaktGenTable> genTableRepository,
-        ITaktTenantRepository<TaktGenTableColumn> genTableColumnRepository,
-        ITaktTenantRepository<TaktDictData> dictDataRepository,
+        ITaktTenantRepository<TaktGenHeader> genHeaderRepository,
+        ITaktTenantRepository<TaktGenLine> genLineRepository,
+        ITaktTenantRepository<TaktDictLine> dictLineRepository,
         ITaktGenEngine codeEngine,
         ITaktUniqueValidator uniqueValidator,
         ITaktLineNumberGenerator lineNumberGenerator,
         IOptions<TaktGenEngineOptions> genEngineOptions)
     {
         _schemaProvider = schemaProvider ?? throw new ArgumentNullException(nameof(schemaProvider));
-        _genTableRepository = genTableRepository ?? throw new ArgumentNullException(nameof(genTableRepository));
-        _genTableColumnRepository = genTableColumnRepository ?? throw new ArgumentNullException(nameof(genTableColumnRepository));
-        _dictDataRepository = dictDataRepository ?? throw new ArgumentNullException(nameof(dictDataRepository));
+        _genHeaderRepository = genHeaderRepository ?? throw new ArgumentNullException(nameof(genHeaderRepository));
+        _genLineRepository = genLineRepository ?? throw new ArgumentNullException(nameof(genLineRepository));
+        _dictLineRepository = dictLineRepository ?? throw new ArgumentNullException(nameof(dictLineRepository));
         _codeEngine = codeEngine ?? throw new ArgumentNullException(nameof(codeEngine));
         _uniqueValidator = uniqueValidator ?? throw new ArgumentNullException(nameof(uniqueValidator));
         _lineNumberGenerator = lineNumberGenerator ?? throw new ArgumentNullException(nameof(lineNumberGenerator));
@@ -80,21 +80,21 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     }
 
     /// <summary>
-    /// 从数据库导入指定表：读取表及列元数据，写入 TaktGenTable、TaktGenTableColumn（用于“数据表存在”流程：导入）
+    /// 从数据库导入指定表：读取表及列元数据，写入 TaktGenHeader、TaktGenLine（用于“数据表存在”流程：导入）
     /// </summary>
-    /// <remarks>有表流程第 2 步：从数据库导入指定表及列元数据，写入 TaktGenTable、TaktGenTableColumn。生成代码时走通用引擎。</remarks>
+    /// <remarks>有表流程第 2 步：从数据库导入指定表及列元数据，写入 TaktGenHeader、TaktGenLine。生成代码时走通用引擎。</remarks>
     /// <param name="tenantCode">租户编码</param>
     /// <param name="tableName">要导入的数据表名</param>
     /// <param name="tableOverrides">表配置覆盖（可选，用于补充实体类名、业务名等）</param>
     /// <returns>导入后的表配置 DTO（含表 ID，可用于后续生成代码）</returns>
-    public async Task<TaktGenTableDto> ImportTableFromDatabaseAsync(string tenantCode, string tableName, TaktGenTableCreateDto? tableOverrides = null)
+    public async Task<TaktGenHeaderDto> ImportTableFromDatabaseAsync(string tenantCode, string tableName, TaktGenHeaderCreateDto? tableOverrides = null)
     {
         if (string.IsNullOrWhiteSpace(tableName))
             throw new ArgumentException("表名不能为空。", nameof(tableName));
 
         // 重复导入直接提示，避免唯一索引冲突
         TaktLogger.Debug("[CodeGenWorkflow] 开始从数据库导入表: TenantCode={TenantCode}, TableName={TableName}", tenantCode, tableName);
-        var isUnique = await _uniqueValidator.IsUniqueAsync(_genTableRepository, t => t.TableName, tableName, null);
+        var isUnique = await _uniqueValidator.IsUniqueAsync(_genHeaderRepository, t => t.TableName, tableName, null);
         if (!isUnique)
             throw new TaktBusinessException($"表 {tableName} 已导入，请勿重复导入");
 
@@ -111,7 +111,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
         var overridePermsPrefix = string.IsNullOrWhiteSpace(tableOverrides?.PermsPrefix)
             ? null
             : tableOverrides!.PermsPrefix!.Trim();
-        var resolvedPermsPrefix = TaktGenTableTemplateModel.ResolvePermsPrefixCanonical(
+        var resolvedPermsPrefix = TaktGenHeaderTemplateModel.ResolvePermsPrefixCanonical(
             overridePermsPrefix,
             resolvedGenModuleName,
             entityClassName);
@@ -128,13 +128,13 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
                 .Select(c => c.DatabaseColumnName)
                 .FirstOrDefault(name => !string.IsNullOrWhiteSpace(name))
             ?? "id";
-        var table = new TaktGenTable
+        var table = new TaktGenHeader
         {
             DataSource = dataSource,
             TableName = tableName,
             TableComment = tableComment ?? tableOverrides?.TableComment,
             InDatabase = 0,
-            GenTemplateCategory = tableOverrides?.GenTemplateCategory ?? "crud",
+            GenTemplateType = tableOverrides?.GenTemplateType ?? "crud",
             EntityClassName = entityClassName,
             GenBusinessName = tableOverrides?.GenBusinessName ?? ToPascalCase(genBusinessNameRaw),
             GenFunctionName = tableOverrides?.GenFunctionName,
@@ -183,10 +183,10 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
             if (tableOverrides.MenuButtonGroup != null) table.MenuButtonGroup = tableOverrides.MenuButtonGroup;
         }
 
-        table = await _genTableRepository.CreateAsync(table).ConfigureAwait(false);
+        table = await _genHeaderRepository.CreateAsync(table).ConfigureAwait(false);
         var tableId = table.Id;
 
-        var toCreate = new List<TaktGenTableColumn>();
+        var toCreate = new List<TaktGenLine>();
         foreach (var col in columns)
         {
             var dbColName = col.DatabaseColumnName?.Trim() ?? string.Empty;
@@ -194,16 +194,16 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
             {
                 continue;
             }
-            toCreate.Add(BuildGenTableColumnFromSchema(col, tableId, dbColName));
+            toCreate.Add(BuildGenLineFromSchema(col, tableId, dbColName));
         }
         if (toCreate.Count > 0)
         {
-            await AssignGenTableColumnLineNumbersAsync(toCreate, table, tableId, importBatch: true).ConfigureAwait(false);
-            await _genTableColumnRepository.CreateRangeAsync(toCreate).ConfigureAwait(false);
+            await AssignGenLineLineNumbersAsync(toCreate, table, tableId, importBatch: true).ConfigureAwait(false);
+            await _genLineRepository.CreateRangeAsync(toCreate).ConfigureAwait(false);
         }
 
         TaktLogger.Information("[CodeGenWorkflow] 导入表完成: TableName={TableName}, TableId={TableId}, 列数={ColumnCount}", tableName, tableId, toCreate.Count);
-        return await LoadGenTableDtoWithColumnsAsync(table).ConfigureAwait(false);
+        return await LoadGenHeaderDtoWithColumnsAsync(table).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -211,14 +211,14 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     /// </summary>
     /// <param name="tableId">代码生成表配置 ID</param>
     /// <returns>同步后的表配置 DTO（含列列表）</returns>
-    public async Task<TaktGenTableDto> SyncTableColumnsFromDatabaseAsync(long tableId)
+    public async Task<TaktGenHeaderDto> SyncTableColumnsFromDatabaseAsync(long tableId)
     {
         if (tableId <= 0)
         {
             throw new ArgumentException("表配置 ID 无效。", nameof(tableId));
         }
         TaktLogger.Debug("[CodeGenWorkflow] 开始从数据库同步列: TableId={TableId}", tableId);
-        var table = await _genTableRepository.GetByIdAsync(tableId).ConfigureAwait(false);
+        var table = await _genHeaderRepository.GetByIdAsync(tableId).ConfigureAwait(false);
         if (table == null)
         {
             throw new TaktBusinessException("代码生成数据表配置不存在");
@@ -237,10 +237,10 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
         {
             throw new InvalidOperationException($"未找到表 {table.TableName} 的列信息。");
         }
-        var existing = await _genTableColumnRepository.GetListAsync(x => x.GenTableId == tableId).ConfigureAwait(false);
+        var existing = await _genLineRepository.GetListAsync(x => x.GenHeaderId == tableId).ConfigureAwait(false);
         var existingByName = existing.ToDictionary(c => c.DatabaseColumnName, StringComparer.OrdinalIgnoreCase);
         var schemaNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var toCreate = new List<TaktGenTableColumn>();
+        var toCreate = new List<TaktGenLine>();
         foreach (var col in schemaColumns)
         {
             var dbColName = col.DatabaseColumnName?.Trim() ?? string.Empty;
@@ -251,22 +251,22 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
             schemaNames.Add(dbColName);
             if (existingByName.TryGetValue(dbColName, out var existingCol))
             {
-                ApplySchemaMetadataToGenTableColumn(existingCol, col, dbColName);
-                await _genTableColumnRepository.UpdateAsync(existingCol).ConfigureAwait(false);
+                ApplySchemaMetadataToGenLine(existingCol, col, dbColName);
+                await _genLineRepository.UpdateAsync(existingCol).ConfigureAwait(false);
             }
             else
             {
-                toCreate.Add(BuildGenTableColumnFromSchema(col, tableId, dbColName));
+                toCreate.Add(BuildGenLineFromSchema(col, tableId, dbColName));
             }
         }
         foreach (var removed in existing.Where(e => !schemaNames.Contains(e.DatabaseColumnName)))
         {
-            await _genTableColumnRepository.DeleteAsync(removed.Id).ConfigureAwait(false);
+            await _genLineRepository.DeleteAsync(removed.Id).ConfigureAwait(false);
         }
         if (toCreate.Count > 0)
         {
-            await AssignGenTableColumnLineNumbersAsync(toCreate, table, tableId).ConfigureAwait(false);
-            await _genTableColumnRepository.CreateRangeAsync(toCreate).ConfigureAwait(false);
+            await AssignGenLineLineNumbersAsync(toCreate, table, tableId).ConfigureAwait(false);
+            await _genLineRepository.CreateRangeAsync(toCreate).ConfigureAwait(false);
         }
         TaktLogger.Information(
             "[CodeGenWorkflow] 同步列完成: TableName={TableName}, TableId={TableId}, 新增={Added}, 更新={Updated}, 删除={Removed}",
@@ -275,7 +275,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
             toCreate.Count,
             schemaNames.Count - toCreate.Count,
             existing.Count(e => !schemaNames.Contains(e.DatabaseColumnName)));
-        return await LoadGenTableDtoWithColumnsAsync(table).ConfigureAwait(false);
+        return await LoadGenHeaderDtoWithColumnsAsync(table).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -283,7 +283,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     /// </summary>
     /// <remarks>无表流程：代码生成后，手动指定实体类型全名，在指定库中按实体初始化表（与 TaktTableInitializer 一致：CodeFirst.InitTables）。</remarks>
     /// <param name="tenantCode">租户编码</param>
-    /// <param name="entityTypeFullName">实体类型全名（如 Takt.Domain.Entities.Code.Generator.TaktGenTable，对应生成的实体文件中的类）</param>
+    /// <param name="entityTypeFullName">实体类型全名（如 Takt.Domain.Entities.Code.Generator.TaktGenHeader，对应生成的实体文件中的类）</param>
     /// <returns>任务</returns>
     public async Task InitializeTableFromEntityTypeAsync(string tenantCode, string entityTypeFullName)
     {
@@ -310,7 +310,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
         string? sqlCreateBy = null)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var table = await _genTableRepository.GetByIdAsync(tableId).ConfigureAwait(false);
+        var table = await _genHeaderRepository.GetByIdAsync(tableId).ConfigureAwait(false);
         if (table == null)
             throw new InvalidOperationException($"未找到表配置 TableId={tableId}。");
 
@@ -356,7 +356,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     public async Task<TaktCodeGenPreviewResultDto> GeneratePreviewFilesAsync(
         long tableId,
         IReadOnlyDictionary<string, string> templates,
-        Func<TaktGenTableDto, string, string?>? resolveTargetRelativePath = null,
+        Func<TaktGenHeaderDto, string, string?>? resolveTargetRelativePath = null,
         string? targetBasePath = null,
         string? sqlCreateBy = null,
         IReadOnlyDictionary<string, string>? pathMappings = null)
@@ -364,7 +364,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
         var result = new TaktCodeGenPreviewResultDto();
         ArgumentNullException.ThrowIfNull(templates);
 
-        var tableEntity = await _genTableRepository.GetByIdAsync(tableId).ConfigureAwait(false);
+        var tableEntity = await _genHeaderRepository.GetByIdAsync(tableId).ConfigureAwait(false);
         if (tableEntity == null)
             throw new InvalidOperationException($"未找到表配置 TableId={tableId}。");
         var effectiveTemplates = ResolveEffectiveTemplates(templates, tableEntity, _genEngineOptions.ContentRootPath);
@@ -379,9 +379,9 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
             return result;
         }
         TaktLogger.Debug("[CodeGenWorkflow] 预览模板已就绪: TableId={TableId}, 模板数={TemplateCount}", tableId, effectiveTemplates.Count);
-        var table = tableEntity.Adapt<TaktGenTableDto>();
+        var table = tableEntity.Adapt<TaktGenHeaderDto>();
 
-        var columns = await _genTableColumnRepository.GetListAsync(c => c.GenTableId == tableId).ConfigureAwait(false);
+        var columns = await _genLineRepository.GetListAsync(c => c.GenHeaderId == tableId).ConfigureAwait(false);
         if (columns == null || columns.Count == 0)
         {
             result.ValidationIssues.Add(new TaktCodeGenPreviewValidationIssueDto
@@ -401,7 +401,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
             context.Table.SqlMenuButtonRows = await BuildSqlMenuButtonRowsAsync(context).ConfigureAwait(false);
         }
         if (context.Table.IsGenTranslation == 1)
-            context.Table.SqlTranslationRows = BuildSqlTranslationRows(context);
+            context.Table.SqlCultureLineRows = BuildSqlCultureLineRows(context);
 
         var previewFiles = new List<TaktCodeGenPreviewFileDto>(effectiveTemplates.Count);
         foreach (var kv in effectiveTemplates)
@@ -467,19 +467,19 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
         IReadOnlyDictionary<string, string> templates,
         string? sqlCreateBy,
         string scene,
-        TaktGenTable? tableEntity = null)
+        TaktGenHeader? tableEntity = null)
     {
         if (templates == null || templates.Count == 0)
             return new List<TaktCodeGenResultDto>();
 
-        var table = tableEntity ?? await _genTableRepository.GetByIdAsync(tableId).ConfigureAwait(false);
+        var table = tableEntity ?? await _genHeaderRepository.GetByIdAsync(tableId).ConfigureAwait(false);
         if (table == null)
         {
             TaktLogger.Warning("[CodeGenWorkflow] 未找到表配置: TableId={TableId}", tableId);
             throw new InvalidOperationException($"未找到表配置 TableId={tableId}。");
         }
 
-        var columns = await _genTableColumnRepository.GetListAsync(c => c.GenTableId == tableId).ConfigureAwait(false);
+        var columns = await _genLineRepository.GetListAsync(c => c.GenHeaderId == tableId).ConfigureAwait(false);
         if (columns == null || columns.Count == 0)
         {
             TaktLogger.Warning("[CodeGenWorkflow] 字段配置为空，停止{Scene}: TableId={TableId}, TableName={TableName}", scene, tableId, table.TableName);
@@ -495,7 +495,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
             context.Table.SqlMenuButtonRows = await BuildSqlMenuButtonRowsAsync(context).ConfigureAwait(false);
         }
         if (context.Table.IsGenTranslation == 1)
-            context.Table.SqlTranslationRows = BuildSqlTranslationRows(context);
+            context.Table.SqlCultureLineRows = BuildSqlCultureLineRows(context);
 
         TaktLogger.Debug("[CodeGenWorkflow] 表配置已加载: TableName={TableName}, 列数={ColumnCount}, Scene={Scene}", table.TableName, columns.Count, scene);
 
@@ -519,26 +519,26 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     }
 
     /// <summary>
-    /// 请求体未传模板时，从 wwwroot/Generator 按表配置的 GenTemplateCategory 加载。
+    /// 请求体未传模板时，从 wwwroot/Generator 按表配置的 GenTemplateType 加载。
     /// </summary>
     private static IReadOnlyDictionary<string, string> ResolveEffectiveTemplates(
         IReadOnlyDictionary<string, string> templates,
-        TaktGenTable table,
+        TaktGenHeader table,
         string? contentRootPath)
     {
         if (templates.Count > 0)
             return templates;
-        return TaktGenTemplateLoader.LoadTemplates(table.GenTemplateCategory, contentRootPath);
+        return TaktGenTemplateLoader.LoadTemplates(table.GenTemplateType, contentRootPath);
     }
 
     /// <summary>
     /// 解析预览目标相对路径：PathMappings 优先，其次自定义解析器，最后内置规则。
     /// </summary>
     private static string? ResolvePreviewTargetPath(
-        TaktGenTable tableEntity,
-        TaktGenTableDto table,
+        TaktGenHeader tableEntity,
+        TaktGenHeaderDto table,
         string templateKey,
-        Func<TaktGenTableDto, string, string?>? resolveTargetRelativePath,
+        Func<TaktGenHeaderDto, string, string?>? resolveTargetRelativePath,
         IReadOnlyDictionary<string, string>? pathMappings)
     {
         if (pathMappings != null
@@ -554,7 +554,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     /// <summary>
     /// 解析预览/覆盖检测用的目标根路径：显式传入优先；GenMethod=2 解析仓库根；GenMethod=1 用表 GenPath。
     /// </summary>
-    private string? ResolvePreviewTargetBasePath(TaktGenTable tableEntity, string? targetBasePath)
+    private string? ResolvePreviewTargetBasePath(TaktGenHeader tableEntity, string? targetBasePath)
     {
         if (!string.IsNullOrWhiteSpace(targetBasePath))
         {
@@ -574,7 +574,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     /// <summary>
     /// 解析代码落盘根路径：GenMethod=2 仓库根；GenMethod=1 取请求或表 GenPath（字典 code_generator_path_type 的 DictValue）。
     /// </summary>
-    private string ResolveGenerationBasePath(TaktGenTable table, string? genPathOverride, int genMethod)
+    private string ResolveGenerationBasePath(TaktGenHeader table, string? genPathOverride, int genMethod)
     {
         var genPath = genPathOverride ?? table.GenPath;
         if (genMethod == 2)
@@ -672,9 +672,9 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     /// <summary>
     /// 按 menu_and_translation.sql 模板顺序构建翻译行（每行 Id 用 SnowFlakeSingle.Instance.NextId() 生成）。翻译键与种子一致：菜单标题用 menu.xxx（同 menu_l10n_key），字段用 xxx.entities.fieldname（全小写）；文化代码仅 GenTranslationCultureCodes 四种。
     /// </summary>
-    private static List<TaktSqlTranslationRowItem> BuildSqlTranslationRows(TaktGenTemplateContext context)
+    private static List<TaktSqlCultureLineRowItem> BuildSqlCultureLineRows(TaktGenTemplateContext context)
     {
-        var rows = new List<TaktSqlTranslationRowItem>();
+        var rows = new List<TaktSqlCultureLineRowItem>();
         var cultureCodes = GenTranslationCultureCodes;
         var t = context.Table;
         var moduleDot = (t.GenModuleName ?? "").ToLowerInvariant().Replace("_", ".");
@@ -686,12 +686,12 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
         foreach (var culture in cultureCodes)
         {
             var titleValue = culture is "zh-CN" or "zh-HK" ? comment + "管理" : comment;
-            rows.Add(new TaktSqlTranslationRowItem
+            rows.Add(new TaktSqlCultureLineRowItem
             {
                 Id = SnowFlakeSingle.Instance.NextId(),
-                Culture = culture,
+                CultureHeader = culture,
                 ResourceKey = menuL10nKey,
-                TranslationValue = titleValue,
+                CultureLineValue = titleValue,
                 ResourceGroup = "menu",
                 SortOrder = 0
             });
@@ -701,12 +701,12 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
             var colKey = pageKeyPrefix + ".entities." + (col.TsColumnName ?? "").ToLowerInvariant();
             foreach (var culture in cultureCodes)
             {
-                rows.Add(new TaktSqlTranslationRowItem
+                rows.Add(new TaktSqlCultureLineRowItem
                 {
                     Id = SnowFlakeSingle.Instance.NextId(),
-                    Culture = culture,
+                    CultureHeader = culture,
                     ResourceKey = colKey,
-                    TranslationValue = col.Comment ?? "",
+                    CultureLineValue = col.Comment ?? "",
                     ResourceGroup = "page",
                     SortOrder = col.LineNumber
                 });
@@ -717,12 +717,12 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
             var colKey = pageKeyPrefix + ".entities." + (col.TsColumnName ?? "").ToLowerInvariant();
             foreach (var culture in cultureCodes)
             {
-                rows.Add(new TaktSqlTranslationRowItem
+                rows.Add(new TaktSqlCultureLineRowItem
                 {
                     Id = SnowFlakeSingle.Instance.NextId(),
-                    Culture = culture,
+                    CultureHeader = culture,
                     ResourceKey = colKey,
-                    TranslationValue = col.Comment ?? "",
+                    CultureLineValue = col.Comment ?? "",
                     ResourceGroup = "page",
                     SortOrder = col.LineNumber
                 });
@@ -782,7 +782,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     /// </summary>
     /// <param name="table">表级模板模型</param>
     /// <returns>权限后缀列表（小写）</returns>
-    private static IReadOnlyList<string> ResolveMenuButtonSuffixes(TaktGenTableTemplateModel table)
+    private static IReadOnlyList<string> ResolveMenuButtonSuffixes(TaktGenHeaderTemplateModel table)
     {
         var fromGroup = TaktGenButtonGroupParser.ParseSelectionSuffixes(table.MenuButtonGroup);
         if (fromGroup.Count > 0)
@@ -858,8 +858,8 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     /// <returns>标签与排序映射</returns>
     private async Task<(Dictionary<string, string> Labels, Dictionary<string, int> SortOrders)> LoadGenButtonCategoryMapsAsync()
     {
-        var rows = await _dictDataRepository
-            .GetListAsync(d => d.DictTypeCode == GenButtonCategoryDictTypeCode && d.IsDeleted == 0)
+        var rows = await _dictLineRepository
+            .GetListAsync(d => d.DictHeaderCode == GenButtonCategoryDictHeaderCode && d.IsDeleted == 0)
             .ConfigureAwait(false);
         var ordered = rows
             .OrderBy(r => r.SortOrder)
@@ -982,22 +982,22 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
         .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// 根据库表列元数据构建代码生成字段配置实体（不含行号，由 AssignGenTableColumnLineNumbersAsync 分配）
+    /// 根据库表列元数据构建代码生成字段配置实体（不含行号，由 AssignGenLineLineNumbersAsync 分配）
     /// </summary>
     /// <param name="schemaColumn">库表列元数据</param>
     /// <param name="tableId">代码生成表 Id</param>
     /// <param name="dbColName">数据库列名（snake_case）</param>
     /// <returns>字段配置实体</returns>
-    private static TaktGenTableColumn BuildGenTableColumnFromSchema(
+    private static TaktGenLine BuildGenLineFromSchema(
         TaktDatabaseTableColumnInfo schemaColumn,
         long tableId,
         string dbColName)
     {
         var dbType = string.IsNullOrWhiteSpace(schemaColumn.DatabaseDataType) ? "nvarchar" : schemaColumn.DatabaseDataType;
-        return new TaktGenTableColumn
+        return new TaktGenLine
         {
             Id = 0,
-            GenTableId = tableId,
+            GenHeaderId = tableId,
             LineNumber = 0,
             DatabaseColumnName = dbColName,
             ColumnComment = schemaColumn.ColumnComment,
@@ -1027,8 +1027,8 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     /// <param name="target">已有字段配置</param>
     /// <param name="schemaColumn">库表列元数据</param>
     /// <param name="dbColName">数据库列名</param>
-    private static void ApplySchemaMetadataToGenTableColumn(
-        TaktGenTableColumn target,
+    private static void ApplySchemaMetadataToGenLine(
+        TaktGenLine target,
         TaktDatabaseTableColumnInfo schemaColumn,
         string dbColName)
     {
@@ -1053,9 +1053,9 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     /// <param name="tableId">主表 Id</param>
     /// <param name="importBatch">是否为库表首次导入批次；为 true 时整批从 10 起按步长 10 连续分配，不查库内最大行号</param>
     /// <returns>任务</returns>
-    private async Task AssignGenTableColumnLineNumbersAsync(
-        List<TaktGenTableColumn> columns,
-        TaktGenTable table,
+    private async Task AssignGenLineLineNumbersAsync(
+        List<TaktGenLine> columns,
+        TaktGenHeader table,
         long tableId,
         bool importBatch = false)
     {
@@ -1072,8 +1072,8 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
         }
         var maxLine = importBatch
             ? 0
-            : await _genTableColumnRepository.GetMaxIntAsync(
-                x => x.TenantCode == table.TenantCode && x.GenTableId == tableId,
+            : await _genLineRepository.GetMaxIntAsync(
+                x => x.TenantCode == table.TenantCode && x.GenHeaderId == tableId,
                 x => x.LineNumber).ConfigureAwait(false);
         var businessCode = tableId.ToString();
         var lineSeq = _lineNumberGenerator.GenerateSequence(businessCode, columnsNeedLine.Count, maxLine).ToList();
@@ -1100,14 +1100,14 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
     /// </summary>
     /// <param name="table">主表实体</param>
     /// <returns>表配置 DTO</returns>
-    private async Task<TaktGenTableDto> LoadGenTableDtoWithColumnsAsync(TaktGenTable table)
+    private async Task<TaktGenHeaderDto> LoadGenHeaderDtoWithColumnsAsync(TaktGenHeader table)
     {
-        var dto = table.Adapt<TaktGenTableDto>();
-        var columnEntities = await _genTableColumnRepository.GetListAsync(
-            x => x.GenTableId == table.Id,
+        var dto = table.Adapt<TaktGenHeaderDto>();
+        var columnEntities = await _genLineRepository.GetListAsync(
+            x => x.GenHeaderId == table.Id,
             x => x.LineNumber,
             false).ConfigureAwait(false);
-        dto.Columns = columnEntities.Adapt<List<TaktGenTableColumnDto>>();
+        dto.Columns = columnEntities.Adapt<List<TaktGenLineDto>>();
         return dto;
     }
 

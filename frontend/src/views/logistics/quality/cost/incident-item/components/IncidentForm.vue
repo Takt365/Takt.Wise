@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/incident-item/components -->
 <!-- 文件名称：IncidentForm.vue -->
-<!-- 功能描述：品质事故主表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：品质事故主表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -55,27 +55,27 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityincident.code')"
+                :label="t('entity.qualityincidentheader.code')"
                 name="qualityIncidentCode"
               >
                 <a-input
                   v-model:value="formState.qualityIncidentCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincident.code') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentheader.code') })"
                   show-count
                   :maxlength="30"
                   allow-clear
-                  :disabled="!!formData?.qualityIncidentId"
+                  :disabled="!!formData?.qualityIncidentHeaderId"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityincident.incidentdate')"
+                :label="t('entity.qualityincidentheader.incidentdate')"
                 name="incidentDate"
               >
                 <a-date-picker
                   v-model:value="formState.incidentDate"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.qualityincident.incidentdate') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.qualityincidentheader.incidentdate') })"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -83,24 +83,24 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityincident.indirectmanpowercostperminute')"
+                :label="t('entity.qualityincidentheader.indirectmanpowercostperminute')"
                 name="indirectManpowerCostPerMinute"
               >
                 <a-input-number
                   v-model:value="formState.indirectManpowerCostPerMinute"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincident.indirectmanpowercostperminute') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentheader.indirectmanpowercostperminute') })"
                   style="width: 100%"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityincident.model')"
+                :label="t('entity.qualityincidentheader.model')"
                 name="model"
               >
                 <a-input
                   v-model:value="formState.model"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincident.model') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentheader.model') })"
                   show-count
                   :maxlength="255"
                   allow-clear
@@ -109,12 +109,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityincident.incidentreason')"
+                :label="t('entity.qualityincidentheader.incidentreason')"
                 name="incidentReason"
               >
                 <a-input
                   v-model:value="formState.incidentReason"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincident.incidentreason') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentheader.incidentreason') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -123,12 +123,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityincident.totalscrapquantity')"
+                :label="t('entity.qualityincidentheader.totalscrapquantity')"
                 name="totalScrapQuantity"
               >
                 <a-input-number
                   v-model:value="formState.totalScrapQuantity"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincident.totalscrapquantity') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentheader.totalscrapquantity') })"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -145,24 +145,24 @@
           <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.qualityincident.totalscrapcost')"
+                :label="t('entity.qualityincidentheader.totalscrapcost')"
                 name="totalScrapCost"
               >
                 <a-input-number
                   v-model:value="formState.totalScrapCost"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincident.totalscrapcost') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentheader.totalscrapcost') })"
                   style="width: 100%"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.qualityincident.currencyCode')"
+                :label="t('entity.qualityincidentheader.currencyCode')"
                 name="currencyCode"
               >
                 <a-input
                   v-model:value="formState.currencyCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincident.currencyCode') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentheader.currencyCode') })"
                   show-count
                   :maxlength="3"
                   allow-clear
@@ -216,13 +216,13 @@
     </a-tabs>
     <!-- 下：子表 incidentItems -->
     <TaktEditableTable
-      ref="qualityIncidentItemTableRef"
-      v-model="childQualityIncidentItemRows"
-      :columns="qualityIncidentItemFormColumns"
-      :title="t('entity.qualityincidentitem._self')"
-      :add-button-entity="t('entity.qualityincidentitem._self')"
-      id-field="qualityIncidentItemId"
-      :default-row="createDefaultQualityIncidentItemRow"
+      ref="qualityIncidentLineTableRef"
+      v-model="childQualityIncidentLineRows"
+      :columns="qualityIncidentLineFormColumns"
+      :title="t('entity.qualityincidentline._self')"
+      :add-button-entity="t('entity.qualityincidentline._self')"
+      id-field="qualityIncidentLineId"
+      :default-row="createDefaultQualityIncidentLineRow"
       :disabled="loading"
       section-border
     />
@@ -231,12 +231,12 @@
 
 <script setup lang="ts">
 /**
- * 品质事故主表维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 品质事故主表维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/quality/cost/incident-item/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import type { QualityIncidentCreate } from '@/types/logistics/quality/cost/incident.types'
+import type { QualityIncidentHeaderCreate } from '@/types/logistics/quality/cost/incident.types'
 import { RiQuestionLine } from '@remixicon/vue'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -280,72 +280,72 @@ const formFields = ["tenantCode","companyCode","cultureCode","plantCode","qualit
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 
-const childQualityIncidentItemRows = ref<Record<string, unknown>[]>([])
-const qualityIncidentItemTableRef = ref<{
+const childQualityIncidentLineRows = ref<Record<string, unknown>[]>([])
+const qualityIncidentLineTableRef = ref<{
   getRows: () => Record<string, unknown>[]
   validate: () => Promise<unknown>
   resetRows: () => void
 } | null>(null)
 
-/** 子表 qualityIncidentItem 可编辑列 */
-const qualityIncidentItemFormColumns = computed<TaktEditableTableColumn[]>(() => [
+/** 子表 qualityIncidentLine 可编辑列 */
+const qualityIncidentLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
     key: 'lineNumber',
-    title: t('entity.qualityincidentitem.linenumber'),
+    title: t('entity.qualityincidentline.linenumber'),
     editor: 'inputNumber',
     width: 140, summary: 'sum',
   },
   {
     key: 'materialCode',
-    title: t('entity.qualityincidentitem.materialcode'),
+    title: t('entity.qualityincidentline.materialcode'),
     editor: 'input',
     width: 140,
   },
   {
     key: 'materialDescription',
-    title: t('entity.qualityincidentitem.materialdescription'),
+    title: t('entity.qualityincidentline.materialdescription'),
     editor: 'input',
     width: 140,
   },
   {
     key: 'scrapCost',
-    title: t('entity.qualityincidentitem.scrapcost'),
+    title: t('entity.qualityincidentline.scrapcost'),
     editor: 'inputNumber',
     width: 140,
   },
   {
     key: 'scrapSize',
-    title: t('entity.qualityincidentitem.scrapsize'),
+    title: t('entity.qualityincidentline.scrapsize'),
     editor: 'inputNumber',
     width: 140,
   },
   {
     key: 'partPrice',
-    title: t('entity.qualityincidentitem.partprice'),
+    title: t('entity.qualityincidentline.partprice'),
     editor: 'inputNumber',
     width: 140,
   },
   {
     key: 'scrapReasonCost',
-    title: t('entity.qualityincidentitem.scrapreasoncost'),
+    title: t('entity.qualityincidentline.scrapreasoncost'),
     editor: 'inputNumber',
     width: 140,
   },
   {
     key: 'freightCharges',
-    title: t('entity.qualityincidentitem.freightcharges'),
+    title: t('entity.qualityincidentline.freightcharges'),
     editor: 'inputNumber',
     width: 140,
   }])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<QualityIncidentCreate & { qualityIncidentId?: string }> | null | undefined) {
-  childQualityIncidentItemRows.value = ((val as any)?.incidentItems ?? []) as Record<string, unknown>[]
+function syncChildRowsFromFormData(val: Partial<QualityIncidentHeaderCreate & { qualityIncidentHeaderId?: string }> | null | undefined) {
+  childQualityIncidentLineRows.value = ((val as any)?.incidentItems ?? []) as Record<string, unknown>[]
 }
 
-function createDefaultQualityIncidentItemRow(): Record<string, unknown> {
+function createDefaultQualityIncidentLineRow(): Record<string, unknown> {
   return {
-    lineNumber: (childQualityIncidentItemRows.value.length + 1) * 10,
+    lineNumber: (childQualityIncidentLineRows.value.length + 1) * 10,
     materialCode: '',
     materialDescription: '',
     scrapCost: 0,
@@ -358,22 +358,22 @@ function createDefaultQualityIncidentItemRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.qualityIncidentId ?? ''
+  const masterId = props.formData?.qualityIncidentHeaderId ?? ''
   return {
     ...formState,
-    incidentItems: qualityIncidentItemTableRef.value?.getRows?.() ?? childQualityIncidentItemRows.value.map((rest) => ({
+    incidentItems: qualityIncidentLineTableRef.value?.getRows?.() ?? childQualityIncidentLineRows.value.map((rest) => ({
       ...rest,
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      qualityIncidentId: masterId,
+      qualityIncidentHeaderId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<QualityIncidentCreate & { qualityIncidentId?: string }> | null
+  formData?: Partial<QualityIncidentHeaderCreate & { qualityIncidentHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -392,11 +392,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 qualityIncidentId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 qualityIncidentHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.qualityIncidentId) {
+    if (val?.qualityIncidentHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).incidentItems
@@ -421,7 +421,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    const isCreate = !props.formData?.qualityIncidentId
+    const isCreate = !props.formData?.qualityIncidentHeaderId
     if (isCreate) {
       applyScopeDefaults(formState, true)
     }
@@ -440,25 +440,25 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   qualityIncidentCode: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.qualityincident.code') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.qualityincidentheader.code') }),
       trigger: 'blur'
     }
   ],
   incidentDate: [
     {
       required: true,
-      message: t('common.page.form.placeholder.select', { field: t('entity.qualityincident.incidentdate') }),
+      message: t('common.page.form.placeholder.select', { field: t('entity.qualityincidentheader.incidentdate') }),
       trigger: 'change'
     }
   ],
   indirectManpowerCostPerMinute: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityincident.indirectmanpowercostperminute') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityincidentheader.indirectmanpowercostperminute') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityincident.indirectmanpowercostperminute') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityincidentheader.indirectmanpowercostperminute') }))
       }
       return Promise.resolve()
     },
@@ -467,18 +467,18 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   model: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.qualityincident.model') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.qualityincidentheader.model') }),
       trigger: 'blur'
     }
   ],
   totalScrapQuantity: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityincident.totalscrapquantity') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityincidentheader.totalscrapquantity') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityincident.totalscrapquantity') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityincidentheader.totalscrapquantity') }))
       }
       return Promise.resolve()
     },
@@ -487,11 +487,11 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   totalScrapCost: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityincident.totalscrapcost') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityincidentheader.totalscrapcost') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityincident.totalscrapcost') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityincidentheader.totalscrapcost') }))
       }
       return Promise.resolve()
     },
@@ -500,7 +500,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   currencyCode: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.qualityincident.currencyCode') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.qualityincidentheader.currencyCode') }),
       trigger: 'blur'
     }
   ],
@@ -509,7 +509,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
 async function validate() {
   await formRef.value?.validate()
-  await qualityIncidentItemTableRef.value?.validate?.()
+  await qualityIncidentLineTableRef.value?.validate?.()
   return formState
 }
 
@@ -539,9 +539,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.qualityIncidentId)
-  childQualityIncidentItemRows.value = []
-  qualityIncidentItemTableRef.value?.resetRows?.()
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.qualityIncidentHeaderId)
+  childQualityIncidentLineRows.value = []
+  qualityIncidentLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

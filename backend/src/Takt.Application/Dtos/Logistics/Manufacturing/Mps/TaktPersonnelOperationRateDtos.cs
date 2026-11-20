@@ -167,12 +167,12 @@ public class TaktPersonnelOperationRateDto : TaktCompanyDtoBase
     public decimal OvertimeHours { get; set; }
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? TeamLeader { get; set; } = string.Empty;
 
     /// <summary>
-    /// 主管（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 主管（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? Supervisor { get; set; } = string.Empty;
 
@@ -204,7 +204,7 @@ public class TaktPersonnelOperationRateQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -354,12 +354,12 @@ public class TaktPersonnelOperationRateQueryDto : TaktPagedQuery
     public decimal? OvertimeHours { get; set; }
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? TeamLeader { get; set; } = string.Empty;
 
     /// <summary>
-    /// 主管（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 主管（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? Supervisor { get; set; } = string.Empty;
 
@@ -409,7 +409,7 @@ public class TaktPersonnelOperationRateCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -551,12 +551,12 @@ public class TaktPersonnelOperationRateCreateDto
     public decimal OvertimeHours { get; set; }
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? TeamLeader { get; set; } = string.Empty;
 
     /// <summary>
-    /// 主管（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 主管（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? Supervisor { get; set; } = string.Empty;
 
@@ -641,7 +641,7 @@ public class TaktPersonnelOperationRateTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -781,12 +781,12 @@ public class TaktPersonnelOperationRateTemplateDto
     public decimal? OvertimeHours { get; set; }
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? TeamLeader { get; set; } = string.Empty;
 
     /// <summary>
-    /// 主管（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 主管（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? Supervisor { get; set; } = string.Empty;
 
@@ -823,7 +823,7 @@ public class TaktPersonnelOperationRateImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -963,12 +963,12 @@ public class TaktPersonnelOperationRateImportDto
     public decimal? OvertimeHours { get; set; }
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? TeamLeader { get; set; } = string.Empty;
 
     /// <summary>
-    /// 主管（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 主管（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? Supervisor { get; set; } = string.Empty;
 
@@ -1146,12 +1146,12 @@ public class TaktPersonnelOperationRateExportDto
     public decimal OvertimeHours { get; set; }
 
     /// <summary>
-    /// 班组长（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 班组长（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? TeamLeader { get; set; } = string.Empty;
 
     /// <summary>
-    /// 主管（选项 TaktEmployees/options，存员工姓名或工号）
+    /// 主管（选项 TaktEmployeeHeaders/options，存员工姓名或工号）
     /// </summary>
     public string? Supervisor { get; set; } = string.Empty;
 

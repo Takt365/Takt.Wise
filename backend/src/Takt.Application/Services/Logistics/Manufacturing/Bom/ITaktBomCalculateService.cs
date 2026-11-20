@@ -45,7 +45,7 @@ public interface ITaktBomCalculateService
     /// <summary>
     /// 计算平均成本：先回填空机种/空物料类型，再按工厂+物料类型+机种+月份写机种月均（始终全部 MaterialType）
     /// </summary>
-    /// <param name="queryDto">工厂 + 核算期间；机种可选；MaterialType 忽略</param>
+    /// <param name="queryDto">工厂 + 会计期间；机种可选；MaterialType 忽略</param>
     /// <returns>平均结果</returns>
     Task<TaktBomCalculateAverageResultDto> CalculateBomCalculateAverageAsync(
         TaktBomCalculateAverageQueryDto queryDto);
@@ -55,7 +55,7 @@ public interface ITaktBomCalculateService
     /// </summary>
     /// <param name="queryDto">工厂/物料类型/机种可选；须单个核算月</param>
     /// <returns>回填统计</returns>
-    Task<TaktBomCalculatePurchaseConditionBackfillResultDto> BackfillBomCalculatePurchaseConditionAsync(
+    Task<TaktBomCalculatePurchaseConditionHeaderBackfillResultDto> BackfillBomCalculatePurchaseConditionHeaderAsync(
         TaktBomCalculateQueryDto queryDto);
 
     /// <summary>
@@ -67,11 +67,47 @@ public interface ITaktBomCalculateService
         TaktBomCalculateQueryDto queryDto);
 
     /// <summary>
+    /// 计算标准成本：与产品月计算同一快照口径，行金额=组件数量×(标准价格÷标准价格单位)，写入主表 StandardCost
+    /// </summary>
+    /// <param name="queryDto">工厂/物料类型/机种可选；须单个核算月</param>
+    /// <returns>合计统计</returns>
+    Task<TaktBomCalculateCostResultDto> SumBomCalculateStandardCostAsync(
+        TaktBomCalculateQueryDto queryDto);
+
+    /// <summary>
+    /// Quartz 采购价格合计：判定日所在自然月，只查当前公司对应工厂
+    /// </summary>
+    /// <param name="asOfDate">判定日；默认今天</param>
+    /// <returns>合计统计</returns>
+    Task<TaktBomCalculateCostResultDto?> RunScheduledBomCalculateLatestPurchaseCostAsync(DateTime? asOfDate = null);
+
+    /// <summary>
+    /// Quartz 标准成本：判定日所在自然月，只查当前公司对应工厂
+    /// </summary>
+    /// <param name="asOfDate">判定日；默认今天</param>
+    /// <returns>合计统计</returns>
+    Task<TaktBomCalculateCostResultDto?> RunScheduledBomCalculateStandardCostAsync(DateTime? asOfDate = null);
+
+    /// <summary>
     /// Quartz 计算成本：判定日所在自然月，只查当前公司对应工厂
     /// </summary>
     /// <param name="asOfDate">判定日；默认今天</param>
     /// <returns>合计统计</returns>
     Task<TaktBomCalculateCostResultDto?> RunScheduledBomCalculateSumAsync(DateTime? asOfDate = null);
+
+    /// <summary>
+    /// Quartz 采购价格重算：判定日所在自然月，只查当前公司对应工厂，强制重写最近采购成本
+    /// </summary>
+    /// <param name="asOfDate">判定日；默认今天</param>
+    /// <returns>重算统计</returns>
+    Task<TaktBomCalculateCostResultDto?> RunScheduledBomCalculateLatestPurchaseCostRecalculateAsync(DateTime? asOfDate = null);
+
+    /// <summary>
+    /// Quartz 标准成本重算：判定日所在自然月，只查当前公司对应工厂，强制重写标准成本
+    /// </summary>
+    /// <param name="asOfDate">判定日；默认今天</param>
+    /// <returns>重算统计</returns>
+    Task<TaktBomCalculateCostResultDto?> RunScheduledBomCalculateStandardCostRecalculateAsync(DateTime? asOfDate = null);
 
     /// <summary>
     /// Quartz 重算成本：判定日所在自然月，只查当前公司对应工厂

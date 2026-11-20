@@ -23,7 +23,7 @@ export default {
     exportEmpty: '暫無資料可匯出，請先查詢',
     columns: {
       plantCode: '工廠',
-      salesOrderCode: '銷售訂單',
+      __P_SalesOrderHeaderCodeCamel__: '銷售訂單',
       lineNumber: '行號',
       orderDate: '訂單日期',
       pricingDate: '價格日期',

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/exec/components -->
 <!-- 文件名称：ExecForm.vue -->
-<!-- 功能描述：SOP 工位执行追溯实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：SOP 工位执行追溯实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -102,19 +102,19 @@
                   v-model:value="formState.materialCode"
                   api-url="TaktMaterialPlants/options"
                   :placeholder="pi.ph('materialCode')"
-                  :disabled="!!formData?.sopExecId"
+                  :disabled="!!formData?.sopExecHeaderId"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('routingItemId')"
-                name="routingItemId"
+                :label="pi.label('routingLineId')"
+                name="routingLineId"
               >
                 <TaktSelect
-                  v-model:value="formState.routingItemId"
-                  api-url="TaktRoutingItems/options"
-                  :placeholder="pi.ph('routingItemId')"
+                  v-model:value="formState.routingLineId"
+                  api-url="TaktRoutingLines/options"
+                  :placeholder="pi.ph('routingLineId')"
                 />
               </a-form-item>
             </a-col>
@@ -144,13 +144,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('employeeId')"
-                name="employeeId"
+                :label="pi.label('employeeHeaderId')"
+                name="employeeHeaderId"
               >
                 <TaktSelect
-                  v-model:value="formState.employeeId"
-                  api-url="TaktEmployees/options"
-                  :placeholder="pi.ph('employeeId')"
+                  v-model:value="formState.employeeHeaderId"
+                  api-url="TaktEmployeeHeaders/options"
+                  :placeholder="pi.ph('employeeHeaderId')"
                 />
               </a-form-item>
             </a-col>
@@ -166,25 +166,25 @@
           <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('sopId')"
-                name="sopId"
+                :label="pi.label('sopDocHeaderId')"
+                name="sopDocHeaderId"
               >
                 <TaktSelect
-                  v-model:value="formState.sopId"
-                  api-url="TaktSopDocs/options"
-                  :placeholder="pi.ph('sopId')"
+                  v-model:value="formState.sopDocHeaderId"
+                  api-url="TaktSopDocHeaders/options"
+                  :placeholder="pi.ph('sopDocHeaderId')"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('revisionId')"
-                name="revisionId"
+                :label="pi.label('sopDocRevisionId')"
+                name="sopDocRevisionId"
               >
                 <TaktSelect
-                  v-model:value="formState.revisionId"
-                  api-url="TaktSopRevisions/options"
-                  :placeholder="pi.ph('revisionId')"
+                  v-model:value="formState.sopDocRevisionId"
+                  api-url="TaktSopDocRevisions/options"
+                  :placeholder="pi.ph('sopDocRevisionId')"
                 />
               </a-form-item>
             </a-col>
@@ -254,13 +254,13 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('currentStepId')"
-                name="currentStepId"
+                :label="pi.label('currentSopDocStepId')"
+                name="currentSopDocStepId"
               >
                 <TaktSelect
-                  v-model:value="formState.currentStepId"
-                  api-url="TaktSopSteps/options"
-                  :placeholder="pi.ph('currentStepId')"
+                  v-model:value="formState.currentSopDocStepId"
+                  api-url="TaktSopDocSteps/options"
+                  :placeholder="pi.ph('currentSopDocStepId')"
                 />
               </a-form-item>
             </a-col>
@@ -360,13 +360,13 @@
       section-border
       class="w-full min-w-0"
     >
-      <template #cell-stepId="{ record }">
+      <template #cell-sopDocStepId="{ record }">
         <TaktSelect
-          v-model:value="record.stepId"
-          api-url="TaktSopSteps/options"
+          v-model:value="record.sopDocStepId"
+          api-url="TaktSopDocSteps/options"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="sopExecStepPi.queryPh('stepId', 'select')"
+          :placeholder="sopExecStepPi.queryPh('sopDocStepId', 'select')"
           :disabled="loading"
           allow-clear
         />
@@ -385,7 +385,7 @@
       <template #cell-confirmedBy="{ record }">
         <TaktSelect
           v-model:value="record.confirmedBy"
-          api-url="TaktEmployees/options"
+          api-url="TaktEmployeeHeaders/options"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
           :placeholder="sopExecStepPi.queryPh('confirmedBy', 'select')"
@@ -410,7 +410,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 工位执行追溯实体维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * SOP 工位执行追溯实体维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/sop/exec/components
  */
 import { useI18n } from 'vue-i18n'
@@ -420,9 +420,9 @@ import { useSopExecI18n } from '../composables/useExecI18n'
 /** 实体字段 i18n */
 const pi = useSopExecI18n()
 
-import type { SopExecCreate } from '@/types/logistics/manufacturing/sop/exec.types'
+import type { SopExecCreate } from '@/types/logistics/manufacturing/sop/execHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -461,7 +461,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","productionOrderId","workOrderCode","serialNumber","materialCode","routingItemId","processSegmentType","workstationId","employeeId","sopId","revisionId","revision","startedAt","endedAt","selfCheckResult","execStatus","currentStepId","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","productionOrderId","workOrderCode","serialNumber","materialCode","routingLineId","processSegmentType","workstationId","employeeHeaderId","sopDocHeaderId","sopDocRevisionId","revision","startedAt","endedAt","selfCheckResult","execStatus","currentSopDocStepId","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { useSopExecStepI18n } from '../composables/useExecStepI18n'
@@ -483,8 +483,8 @@ const sopExecStepTableRef = ref<{
 /** 子表 sopExecStep 可编辑列 */
 const sopExecStepFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
-    key: 'stepId',
-    title: sopExecStepPi.label('stepId'),
+    key: 'sopDocStepId',
+    title: sopExecStepPi.label('sopDocStepId'),
     width: 140,
   },
   {
@@ -531,14 +531,14 @@ const sopExecStepFormColumns = computed<TaktEditableTableColumn[]>(() => [
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<SopExecCreate & { sopExecId?: string }> | null | undefined) {
+function syncChildRowsFromFormData(val: Partial<SopExecCreate & { sopExecHeaderId?: string }> | null | undefined) {
   const rows_sopExecStep = ((val as any)?.steps ?? []) as Record<string, unknown>[]
   childSopExecStepRows.value = rows_sopExecStep
 }
 
 function createDefaultSopExecStepRow(): Record<string, unknown> {
   return {
-    stepId: '',
+    sopDocStepId: '',
     stepNo: 0,
     startedAt: '',
     endedAt: '',
@@ -551,7 +551,7 @@ function createDefaultSopExecStepRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.sopExecId ?? ''
+  const masterId = props.formData?.sopExecHeaderId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
@@ -560,14 +560,14 @@ function buildSubmitPayload() {
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      execId: masterId,
+      sopExecHeaderId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SopExecCreate & { sopExecId?: string }> | null
+  formData?: Partial<SopExecCreate & { sopExecHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -581,7 +581,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   processSegmentType: 1,
   selfCheckResult: 1,
@@ -594,18 +594,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sopExecId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sopExecHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sopExecId) {
+    if (val?.sopExecHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).steps
@@ -630,7 +630,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.sopExecId) {
+    if (!props.formData?.sopExecHeaderId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -645,10 +645,10 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  routingItemId: [
+  routingLineId: [
     {
       required: true,
-      message: pi.ph('routingItemId'),
+      message: pi.ph('routingLineId'),
       trigger: 'change'
     }
   ],
@@ -672,24 +672,24 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  employeeId: [
+  employeeHeaderId: [
     {
       required: true,
-      message: pi.ph('employeeId'),
+      message: pi.ph('employeeHeaderId'),
       trigger: 'change'
     }
   ],
-  sopId: [
+  sopDocHeaderId: [
     {
       required: true,
-      message: pi.ph('sopId'),
+      message: pi.ph('sopDocHeaderId'),
       trigger: 'change'
     }
   ],
-  revisionId: [
+  sopDocRevisionId: [
     {
       required: true,
-      message: pi.ph('revisionId'),
+      message: pi.ph('sopDocRevisionId'),
       trigger: 'change'
     }
   ],
@@ -768,8 +768,8 @@ function getValues(): Record<string, any> {
     const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
     if (scopedPlant) payload.plantCode = scopedPlant
   }
-  if (props.formData?.sopExecId) {
-    payload.sopExecId = props.formData.sopExecId
+  if (props.formData?.sopExecHeaderId) {
+    payload.sopExecHeaderId = props.formData.sopExecHeaderId
   }
   return payload
 }
@@ -781,7 +781,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopExecId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopExecHeaderId)
   childSopExecStepRows.value = []
   sopExecStepTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

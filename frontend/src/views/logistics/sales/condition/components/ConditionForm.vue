@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/sales/condition/components -->
 <!-- 文件名称：ConditionForm.vue -->
-<!-- 功能描述：Takt销售价格实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：销售价格实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -21,15 +21,15 @@
 
       </a-row>
     </div>
-    <!-- 下：子表 items -->
+    <!-- 下：子表 lines -->
     <TaktEditableTable
-      ref="salesConditionItemTableRef"
-      v-model="childSalesConditionItemRows"
-      :columns="salesConditionItemFormColumns"
-      :title="salesConditionItemPi.self()"
-      :add-button-entity="salesConditionItemPi.self()"
-      id-field="salesConditionItemId"
-      :default-row="createDefaultSalesConditionItemRow"
+      ref="salesConditionLineTableRef"
+      v-model="childSalesConditionLineRows"
+      :columns="salesConditionLineFormColumns"
+      :title="salesConditionLinePi.self()"
+      :add-button-entity="salesConditionLinePi.self()"
+      id-field="salesConditionLineId"
+      :default-row="createDefaultSalesConditionLineRow"
       :disabled="loading"
       :enable-vertical-scroll="false"
       section-border
@@ -50,7 +50,7 @@ import { useSalesConditionI18n } from '../composables/useConditionI18n'
 /** 实体字段 i18n */
 const pi = useSalesConditionI18n()
 
-import type { SalesConditionCreate } from '@/types/logistics/sales/condition.types'
+import type { SalesConditionHeaderCreate } from '@/types/logistics/sales/conditionHeader.types'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -58,29 +58,29 @@ const { t } = useI18n()
 const formFields = []
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
-import { useSalesConditionItemI18n } from '../composables/useConditionItemI18n'
+import { useSalesConditionLineI18n } from '../composables/useConditionLineI18n'
 
-const salesConditionItemPi = useSalesConditionItemI18n()
+const salesConditionLinePi = useSalesConditionLineI18n()
 
-const childSalesConditionItemRows = ref<Record<string, unknown>[]>([])
-const salesConditionItemTableRef = ref<{
+const childSalesConditionLineRows = ref<Record<string, unknown>[]>([])
+const salesConditionLineTableRef = ref<{
   getRows: () => Record<string, unknown>[]
   validate: () => Promise<unknown>
   resetRows: () => void
 } | null>(null)
 
-/** 子表 salesConditionItem 可编辑列 */
-const salesConditionItemFormColumns = computed<TaktEditableTableColumn[]>(() => [
+/** 子表 salesConditionLine 可编辑列 */
+const salesConditionLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
 ,
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<SalesConditionCreate & { salesConditionId?: string }> | null | undefined) {
-  const rows_salesConditionItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
-  childSalesConditionItemRows.value = rows_salesConditionItem
+function syncChildRowsFromFormData(val: Partial<SalesConditionHeaderCreate & { salesConditionHeaderId?: string }> | null | undefined) {
+  const rows_salesConditionLine = ((val as any)?.lines ?? []) as Record<string, unknown>[]
+  childSalesConditionLineRows.value = rows_salesConditionLine
 }
 
-function createDefaultSalesConditionItemRow(): Record<string, unknown> {
+function createDefaultSalesConditionLineRow(): Record<string, unknown> {
   return {
 
   }
@@ -88,23 +88,23 @@ function createDefaultSalesConditionItemRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.salesConditionId ?? ''
+  const masterId = props.formData?.salesConditionHeaderId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
-    items: salesConditionItemTableRef.value?.getRows?.() ?? childSalesConditionItemRows.value.map((rest) => ({
+    lines: salesConditionLineTableRef.value?.getRows?.() ?? childSalesConditionLineRows.value.map((rest) => ({
       ...rest,
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      salesConditionId: masterId,
+      salesConditionHeaderId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SalesConditionCreate & { salesConditionId?: string }> | null
+  formData?: Partial<SalesConditionHeaderCreate & { salesConditionHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -123,14 +123,14 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 salesConditionId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 salesConditionHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.salesConditionId) {
+    if (val?.salesConditionHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).items
+    delete (next as any).lines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -156,7 +156,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
 async function validate() {
   await formRef.value?.validate()
-  await salesConditionItemTableRef.value?.validate?.()
+  await salesConditionLineTableRef.value?.validate?.()
   return formState
 }
 
@@ -165,8 +165,8 @@ function getValues(): Record<string, any> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('sortOrder' in payload) delete payload.sortOrder
 
-  if (props.formData?.salesConditionId) {
-    payload.salesConditionId = props.formData.salesConditionId
+  if (props.formData?.salesConditionHeaderId) {
+    payload.salesConditionHeaderId = props.formData.salesConditionHeaderId
   }
   return payload
 }
@@ -178,9 +178,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesConditionId)
-  childSalesConditionItemRows.value = []
-  salesConditionItemTableRef.value?.resetRows?.()
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesConditionHeaderId)
+  childSalesConditionLineRows.value = []
+  salesConditionLineTableRef.value?.resetRows?.()
   formRef.value?.clearValidate()
 }
 

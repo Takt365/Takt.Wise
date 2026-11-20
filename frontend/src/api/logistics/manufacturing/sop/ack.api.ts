@@ -16,16 +16,16 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SopAck,
+  SopDocAck,
   SopAckCreate,
   SopAckUpdate
 } from '@/types/logistics/manufacturing/sop/ack.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktSopAcks
+ * @description TaktSopDocAcks
  */
-const SOP_ACK_API_BASE = 'TaktSopAcks';
+const SOP_ACK_API_BASE = 'TaktSopDocAcks';
 
 // ========================================
 // 基础 CRUD
@@ -34,10 +34,10 @@ const SOP_ACK_API_BASE = 'TaktSopAcks';
 /**
  * 获取SOP确认列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<SopAck>>} 分页结果
+ * @returns {Promise<TaktPagedResult<SopDocAck>>} 分页结果
  */
-export function getSopAckList(queryDto: any): Promise<TaktPagedResult<SopAck>> {
-  return request<TaktPagedResult<SopAck>>({
+export function getSopAckList(queryDto: any): Promise<TaktPagedResult<SopDocAck>> {
+  return request<TaktPagedResult<SopDocAck>>({
     url: `${SOP_ACK_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -47,10 +47,10 @@ export function getSopAckList(queryDto: any): Promise<TaktPagedResult<SopAck>> {
 /**
  * 根据ID获取SOP确认
  * @param {string} id SOP确认ID
- * @returns {Promise<SopAck>} SOP确认DTO
+ * @returns {Promise<SopDocAck>} SOP确认DTO
  */
-export function getSopAckById(id: string): Promise<SopAck> {
-  return request<SopAck>({
+export function getSopAckById(id: string): Promise<SopDocAck> {
+  return request<SopDocAck>({
     url: `${SOP_ACK_API_BASE}/${id}`,
     method: 'get',
   });
@@ -59,10 +59,10 @@ export function getSopAckById(id: string): Promise<SopAck> {
 /**
  * 创建SOP确认
  * @param {SopAckCreate} dto 创建DTO
- * @returns {Promise<SopAck>} SOP确认DTO
+ * @returns {Promise<SopDocAck>} SOP确认DTO
  */
-export function createSopAck(dto: SopAckCreate): Promise<SopAck> {
-  return request<SopAck>({
+export function createSopDocAck(dto: SopAckCreate): Promise<SopDocAck> {
+  return request<SopDocAck>({
     url: `${SOP_ACK_API_BASE}`,
     method: 'post',
     data: dto,
@@ -73,10 +73,10 @@ export function createSopAck(dto: SopAckCreate): Promise<SopAck> {
  * 更新SOP确认
  * @param {string} id SOP确认ID
  * @param {SopAckUpdate} dto 更新DTO
- * @returns {Promise<SopAck>} SOP确认DTO
+ * @returns {Promise<SopDocAck>} SOP确认DTO
  */
-export function updateSopAck(id: string, dto: SopAckUpdate): Promise<SopAck> {
-  return request<SopAck>({
+export function updateSopDocAck(id: string, dto: SopAckUpdate): Promise<SopDocAck> {
+  return request<SopDocAck>({
     url: `${SOP_ACK_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -161,7 +161,7 @@ export function getSopAckTemplate(sheetName?: string, templateName?: string): Pr
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importSopAck(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importSopDocAck(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -185,7 +185,7 @@ export function importSopAck(file: globalThis.File, sheetName?: string): Promise
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportSopAck(
+export function exportSopDocAck(
   query?: any,
   sheetName?: string,
   exportName?: string

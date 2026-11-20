@@ -33,7 +33,7 @@ import { useI18n } from 'vue-i18n'
 import StatsMetricGrid from '../components/StatsMetricGrid.vue'
 import { enrichDashboardMetricItems } from '../utils/statsMetricDashboard'
 import { usePermissionStore } from '@/stores/identity/usePermissionStore'
-import type { CustomerComplaintStat } from '@/types/logistics/quality/complaint/customerComplaintStat.types'
+import type { CustomerComplaintHeaderStat } from '@/types/logistics/quality/complaint/customerComplaintHeaderStat.types'
 import {
   DASHBOARD_STATS_API,
   DASHBOARD_STATS_PERMISSION,
@@ -45,7 +45,7 @@ import {
 import { getDashboardInspectionMonthRange } from '../utils/statsDashboardPlant'
 
 /** 空统计 */
-const EMPTY_STAT: CustomerComplaintStat = {
+const EMPTY_STAT: CustomerComplaintHeaderStat = {
   statMonth: '',
   monthComplaintCount: 0,
   monthPendingCount: 0,
@@ -59,7 +59,7 @@ const permissionStore = usePermissionStore()
 /** 列表 loading */
 const loading = ref(false)
 /** 客诉件数统计 */
-const complaintStat = ref<CustomerComplaintStat>({ ...EMPTY_STAT })
+const complaintStat = ref<CustomerComplaintHeaderStat>({ ...EMPTY_STAT })
 
 /** dashboard KPI 指标 */
 const metricItems = computed(() =>
@@ -68,25 +68,25 @@ const metricItems = computed(() =>
       key: 'complaintCount',
       title: t('dashboard.data-board.page.qualitycomplaint.complaintcount'),
       value: Number(complaintStat.value.monthComplaintCount) || 0,
-      routePath: DASHBOARD_STATS_ROUTE.customerComplaint,
+      routePath: DASHBOARD_STATS_ROUTE.customerComplaintHeader,
     },
     {
       key: 'pendingCount',
       title: t('dashboard.data-board.page.qualitycomplaint.pendingcount'),
       value: Number(complaintStat.value.monthPendingCount) || 0,
-      routePath: DASHBOARD_STATS_ROUTE.customerComplaint,
+      routePath: DASHBOARD_STATS_ROUTE.customerComplaintHeader,
     },
     {
       key: 'inProgressCount',
       title: t('dashboard.data-board.page.qualitycomplaint.inprogresscount'),
       value: Number(complaintStat.value.monthInProgressCount) || 0,
-      routePath: DASHBOARD_STATS_ROUTE.customerComplaint,
+      routePath: DASHBOARD_STATS_ROUTE.customerComplaintHeader,
     },
     {
       key: 'completedCount',
       title: t('dashboard.data-board.page.qualitycomplaint.completedcount'),
       value: Number(complaintStat.value.monthCompletedCount) || 0,
-      routePath: DASHBOARD_STATS_ROUTE.customerComplaint,
+      routePath: DASHBOARD_STATS_ROUTE.customerComplaintHeader,
     },
   ]),
 )
@@ -96,16 +96,16 @@ const metricItems = computed(() =>
  * @returns {Promise<void>}
  */
 async function loadData(): Promise<void> {
-  const canList = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.customerComplaintList)
+  const canList = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.customerComplaintHeaderList)
   loading.value = true
   try {
     const range = getDashboardInspectionMonthRange(1)
     const stat = await fetchDashboardMetricIfPermitted(
       canList,
-      'customerComplaintStat',
+      'customerComplaintHeaderStat',
       async () => {
-        const res = await fetchDashboardGet<CustomerComplaintStat>(
-          DASHBOARD_STATS_API.customerComplaintStat,
+        const res = await fetchDashboardGet<CustomerComplaintHeaderStat>(
+          DASHBOARD_STATS_API.customerComplaintHeaderStat,
           {
             complaintDateStart: range.start,
             complaintDateEnd: range.end,

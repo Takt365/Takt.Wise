@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.HumanResource.Personnel
 // 文件名称：TaktEmployeeDelegationValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：EmployeeDelegation 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktEmployeeDelegation 生成，请按需审阅）
 // 
@@ -36,26 +36,26 @@ public class TaktEmployeeDelegationCreateValidator : AbstractValidator<TaktEmplo
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.ProxyEmployeeId <= 0)
+            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.OriginalEmployeeHeaderId <= 0)
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.ProxyEmployeeId <= 0)
+            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.OriginalEmployeeHeaderId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.ProxyEmployeeId)
+        RuleFor(x => x.ProxyEmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("代理人不能为负数");
         RuleFor(x => x.ProxyEmployeeCode)
-            .NotEmpty().WithMessage("代理人编码不能为空").When(x => x.ProxyEmployeeId <= 0)
+            .NotEmpty().WithMessage("代理人编码不能为空")
             .MaximumLength(6).WithMessage("代理人编码长度不能超过6个字符");
         RuleFor(x => x.ProxyEmployeeName)
-            .NotEmpty().WithMessage("代理人姓名不能为空").When(x => x.ProxyEmployeeId <= 0)
+            .NotEmpty().WithMessage("代理人姓名不能为空")
             .MaximumLength(80).WithMessage("代理人姓名长度不能超过80个字符");
-        RuleFor(x => x.OriginalEmployeeId)
+        RuleFor(x => x.OriginalEmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("被代理人不能为负数");
         RuleFor(x => x.OriginalEmployeeCode)
-            .NotEmpty().WithMessage("被代理人编码不能为空").When(x => x.OriginalEmployeeId <= 0)
+            .NotEmpty().WithMessage("被代理人编码不能为空")
             .MaximumLength(6).WithMessage("被代理人编码长度不能超过6个字符");
         RuleFor(x => x.OriginalEmployeeName)
-            .NotEmpty().WithMessage("被代理人姓名不能为空").When(x => x.OriginalEmployeeId <= 0)
+            .NotEmpty().WithMessage("被代理人姓名不能为空")
             .MaximumLength(80).WithMessage("被代理人姓名长度不能超过80个字符");
         RuleFor(x => x.ScopeId)
             .GreaterThanOrEqualTo(0).WithMessage("代理范围 ID不能为负数");
@@ -92,26 +92,26 @@ public class TaktEmployeeDelegationUpdateValidator : AbstractValidator<TaktEmplo
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.ProxyEmployeeId <= 0)
+            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.OriginalEmployeeHeaderId <= 0)
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.ProxyEmployeeId <= 0)
+            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.OriginalEmployeeHeaderId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.ProxyEmployeeId)
+        RuleFor(x => x.ProxyEmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("代理人不能为负数");
         RuleFor(x => x.ProxyEmployeeCode)
-            .NotEmpty().WithMessage("代理人编码不能为空").When(x => x.ProxyEmployeeId <= 0)
+            .NotEmpty().WithMessage("代理人编码不能为空")
             .MaximumLength(6).WithMessage("代理人编码长度不能超过6个字符");
         RuleFor(x => x.ProxyEmployeeName)
-            .NotEmpty().WithMessage("代理人姓名不能为空").When(x => x.ProxyEmployeeId <= 0)
+            .NotEmpty().WithMessage("代理人姓名不能为空")
             .MaximumLength(80).WithMessage("代理人姓名长度不能超过80个字符");
-        RuleFor(x => x.OriginalEmployeeId)
+        RuleFor(x => x.OriginalEmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("被代理人不能为负数");
         RuleFor(x => x.OriginalEmployeeCode)
-            .NotEmpty().WithMessage("被代理人编码不能为空").When(x => x.OriginalEmployeeId <= 0)
+            .NotEmpty().WithMessage("被代理人编码不能为空")
             .MaximumLength(6).WithMessage("被代理人编码长度不能超过6个字符");
         RuleFor(x => x.OriginalEmployeeName)
-            .NotEmpty().WithMessage("被代理人姓名不能为空").When(x => x.OriginalEmployeeId <= 0)
+            .NotEmpty().WithMessage("被代理人姓名不能为空")
             .MaximumLength(80).WithMessage("被代理人姓名长度不能超过80个字符");
         RuleFor(x => x.ScopeId)
             .GreaterThanOrEqualTo(0).WithMessage("代理范围 ID不能为负数");
@@ -147,7 +147,7 @@ public class TaktEmployeeDelegationImportValidator : AbstractValidator<TaktEmplo
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符").When(x => !string.IsNullOrWhiteSpace(x.CultureCode));
         RuleFor(x => x.PlantCode)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
-        RuleFor(x => x.ProxyEmployeeId)
+        RuleFor(x => x.ProxyEmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("代理人不能为负数");
         RuleFor(x => x.ProxyEmployeeCode)
             .NotEmpty().WithMessage("代理人编码不能为空")
@@ -155,7 +155,7 @@ public class TaktEmployeeDelegationImportValidator : AbstractValidator<TaktEmplo
         RuleFor(x => x.ProxyEmployeeName)
             .NotEmpty().WithMessage("代理人姓名不能为空")
             .MaximumLength(80).WithMessage("代理人姓名长度不能超过80个字符");
-        RuleFor(x => x.OriginalEmployeeId)
+        RuleFor(x => x.OriginalEmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("被代理人不能为负数");
         RuleFor(x => x.OriginalEmployeeCode)
             .NotEmpty().WithMessage("被代理人编码不能为空")

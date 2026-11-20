@@ -64,23 +64,12 @@
                   show-count
                   :maxlength="50"
                   allow-clear
-                  :disabled="!!formData?.customerServiceRequestId"
+                  :disabled="!!formData?.customerServiceContractRequestId"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
-              <a-form-item
-                :label="pi.label('clientId')"
-                name="clientId"
-              >
-                <a-input
-                  v-model:value="formState.clientId"
-                  :placeholder="pi.ph('clientId')"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
-                />
-              </a-form-item>
+
             </a-col>
             <a-col :span="12">
               <a-form-item
@@ -112,15 +101,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('serviceContractId')"
-                name="serviceContractId"
+                :label="pi.label('customerServiceContractHeaderId')"
+                name="customerServiceContractHeaderId"
               >
-                <a-input
-                  v-model:value="formState.serviceContractId"
-                  :placeholder="pi.ph('serviceContractId')"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
+                <TaktSelect
+                  v-model:value="formState.customerServiceContractHeaderId"
+                  api-url="TaktCustomerServiceContractHeaders/options"
+                  :placeholder="pi.ph('customerServiceContractHeaderId')"
                 />
               </a-form-item>
             </a-col>
@@ -179,10 +166,11 @@
                 :label="pi.label('requestType')"
                 name="requestType"
               >
-                <a-input-number
+                <TaktSelect
                   v-model:value="formState.requestType"
+                  dict-type="logistics_request_type"
+                  dict-group="CS"
                   :placeholder="pi.ph('requestType')"
-                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -191,10 +179,11 @@
                 :label="pi.label('sourceChannel')"
                 name="sourceChannel"
               >
-                <a-input-number
+                <TaktSelect
                   v-model:value="formState.sourceChannel"
+                  dict-type="logistics_source_channel"
+                  dict-group="CS"
                   :placeholder="pi.ph('sourceChannel')"
-                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -215,10 +204,11 @@
                 :label="pi.label('requestStatus')"
                 name="requestStatus"
               >
-                <a-input-number
+                <TaktSelect
                   v-model:value="formState.requestStatus"
+                  dict-type="logistics_request_status"
+                  dict-group="CS"
                   :placeholder="pi.ph('requestStatus')"
-                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -462,9 +452,9 @@ import { useCustomerServiceRequestI18n } from '../composables/useRequestI18n'
 
 /** 实体字段 i18n */
 const pi = useCustomerServiceRequestI18n()
-import type { CustomerServiceRequestCreate } from '@/types/logistics/customer-service/request.types'
+import type { CustomerServiceContractRequestCreate } from '@/types/logistics/customer-service/request.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -505,7 +495,7 @@ const activeTab = ref('tab-0')
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<CustomerServiceRequestCreate & { customerServiceRequestId?: string }> | null
+  formData?: Partial<CustomerServiceContractRequestCreate & { customerServiceContractRequestId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -519,7 +509,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   priority: 3
 }
@@ -530,18 +520,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 customerServiceRequestId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 customerServiceContractRequestId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.customerServiceRequestId) {
+    if (val?.customerServiceContractRequestId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -565,7 +555,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.customerServiceRequestId) {
+    if (!props.formData?.customerServiceContractRequestId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -580,11 +570,11 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'blur'
     }
   ],
-  clientId: [
+  customerServiceContractHeaderId: [
     {
       required: true,
-      message: pi.ph('clientId'),
-      trigger: 'blur'
+      message: pi.ph('customerServiceContractHeaderId'),
+      trigger: 'change'
     }
   ],
   requestDate: [
@@ -718,8 +708,8 @@ function getValues(): Record<string, any> {
     if (scopedPlant) payload.plantCode = scopedPlant
   }
 
-  if (props.formData?.customerServiceRequestId) {
-    payload.customerServiceRequestId = props.formData.customerServiceRequestId
+  if (props.formData?.customerServiceContractRequestId) {
+    payload.customerServiceContractRequestId = props.formData.customerServiceContractRequestId
     delete payload.numberingRuleCode
   }
   return payload
@@ -732,7 +722,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.customerServiceRequestId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.customerServiceContractRequestId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

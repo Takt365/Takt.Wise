@@ -4,7 +4,7 @@
 // 文件名称：TaktCustomer.cs
 // 创建时间：2026-05-12
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt客户信息实体，定义客户领域模型
+// 功能描述：客户信息实体，定义客户领域模型
 // 
 // 业务语义说明：
 // Customer 适用于核心交付物为产品、货物或可明确交易的标的的场景
@@ -34,7 +34,7 @@ namespace Takt.Domain.Entities.Logistics.Sales;
 public class TaktCustomer : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 客户编码（与租户、公司、销售组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 客户编码规则生成并展示，非手输；单据类型菜单：客户信息）
+    /// 客户编码（与租户、公司、销售组织共同唯一；前缀 GA + 5 位序号；创建时由规则 LG-CUS 生成，非手输）
     /// </summary>
     [SugarColumn(ColumnName = "customer_code", ColumnDescription = "客户编码", ColumnDataType = "nvarchar", Length = 10, IsNullable = false)]
     public string CustomerCode { get; set; } = string.Empty;
@@ -214,15 +214,15 @@ public class TaktCustomer : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "reconciliation_account", ColumnDescription = "统驭科目", ColumnDataType = "varchar", Length = 40, IsNullable = false, DefaultValue = "")]
     public string ReconciliationAccount { get; set; } = string.Empty;
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
     [SugarColumn(ColumnName = "payment_terms", ColumnDescription = "付款条件", ColumnDataType = "nvarchar", Length = 40, IsNullable = false, DefaultValue = "PREPAYSHIP")]
     public string PaymentTerms { get; set; } = "PREPAYSHIP";
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    [SugarColumn(ColumnName = "payment_method", ColumnDescription = "付款方式", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int PaymentMethod { get; set; } = 0;
+    [SugarColumn(ColumnName = "payment_method", ColumnDescription = "付款方式", ColumnDataType = "varchar", Length = 40, IsNullable = false, DefaultValue = "H")]
+    public string PaymentMethod { get; set; } = "H";
     /// <summary>
     /// 销售地区
     /// </summary>
@@ -294,12 +294,12 @@ public class TaktCustomer : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "customer_email", ColumnDescription = "客户联系邮件", ColumnDataType = "nvarchar", Length = 100, IsNullable = true)]
     public string? CustomerEmail { get; set; }
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     [SugarColumn(ColumnName = "credit_level", ColumnDescription = "信用等级", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int CreditLevel { get; set; } = 0;
     /// <summary>
-    /// 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     [SugarColumn(ColumnName = "customer_level", ColumnDescription = "客户等级", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int CustomerLevel { get; set; } = 0;

@@ -24,12 +24,12 @@ import type {
  */
 export interface PcbaAiLaborHour extends CompanyDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -49,32 +49,32 @@ export interface PcbaAiLaborHour extends CompanyDtoBase {
   shiftNo?: number;
 
   /**
-   * 标准产能（统计：TaktPcbaOutput.StdCapacity 合计）
+   * 标准产能（统计：TaktPcbaOutputHeader.StdCapacity 合计）
    */
   stdCapacity?: number;
 
   /**
-   * 实际生产数量（统计：TaktPcbaOutputDetail.DailyCompletedQty 合计）
+   * 实际生产数量（统计：TaktPcbaOutputLine.DailyCompletedQty 合计）
    */
   prodActualQty?: number;
 
   /**
-   * 投入工时(分钟)（统计：TaktPcbaOutputDetail.InputMinutes 合计）
+   * 投入工时(分钟)（统计：TaktPcbaOutputLine.InputMinutes 合计）
    */
   inputMinutes?: number;
 
   /**
-   * 停线损失工时(分钟)（统计：TaktPcbaOutputDetail.DowntimeMinutes 合计）
+   * 停线损失工时(分钟)（统计：TaktPcbaOutputLine.DowntimeMinutes 合计）
    */
   downtimeMinutes?: number;
 
   /**
-   * 报工工时(分钟)（统计：TaktPcbaOutputDetail.ConfirmMinutes 合计）
+   * 报工工时(分钟)（统计：TaktPcbaOutputLine.ConfirmMinutes 合计）
    */
   confirmMinutes?: number;
 
   /**
-   * 实际工时(分钟)（统计：TaktPcbaOutputDetail.ActualMinutes 合计）
+   * 实际工时(分钟)（统计：TaktPcbaOutputLine.ActualMinutes 合计）
    */
   actualMinutes?: number;
 
@@ -122,32 +122,32 @@ export interface PcbaAiLaborHourExport {
   shiftNo: number;
 
   /**
-   * 标准产能（统计：TaktPcbaOutput.StdCapacity 合计）
+   * 标准产能（统计：TaktPcbaOutputHeader.StdCapacity 合计）
    */
   stdCapacity: number;
 
   /**
-   * 实际生产数量（统计：TaktPcbaOutputDetail.DailyCompletedQty 合计）
+   * 实际生产数量（统计：TaktPcbaOutputLine.DailyCompletedQty 合计）
    */
   prodActualQty: number;
 
   /**
-   * 投入工时(分钟)（统计：TaktPcbaOutputDetail.InputMinutes 合计）
+   * 投入工时(分钟)（统计：TaktPcbaOutputLine.InputMinutes 合计）
    */
   inputMinutes: number;
 
   /**
-   * 停线损失工时(分钟)（统计：TaktPcbaOutputDetail.DowntimeMinutes 合计）
+   * 停线损失工时(分钟)（统计：TaktPcbaOutputLine.DowntimeMinutes 合计）
    */
   downtimeMinutes: number;
 
   /**
-   * 报工工时(分钟)（统计：TaktPcbaOutputDetail.ConfirmMinutes 合计）
+   * 报工工时(分钟)（统计：TaktPcbaOutputLine.ConfirmMinutes 合计）
    */
   confirmMinutes: number;
 
   /**
-   * 实际工时(分钟)（统计：TaktPcbaOutputDetail.ActualMinutes 合计）
+   * 实际工时(分钟)（统计：TaktPcbaOutputLine.ActualMinutes 合计）
    */
   actualMinutes: number;
 

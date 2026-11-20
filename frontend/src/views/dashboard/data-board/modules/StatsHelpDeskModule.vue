@@ -33,7 +33,7 @@ import { useI18n } from 'vue-i18n'
 import StatsMetricGrid from '../components/StatsMetricGrid.vue'
 import { enrichDashboardMetricItems } from '../utils/statsMetricDashboard'
 import { usePermissionStore } from '@/stores/identity/usePermissionStore'
-import type { HelpDeskTicketStat } from '@/types/routine/help-desk/ticketStat.types'
+import type { HelpDeskTicketStat } from '@/types/routine/help-desk/helpTicketStat.types'
 import {
   DASHBOARD_STATS_API,
   DASHBOARD_STATS_PERMISSION,
@@ -59,7 +59,7 @@ const permissionStore = usePermissionStore()
 /** 列表 loading */
 const loading = ref(false)
 /** 工单件数统计 */
-const ticketStat = ref<HelpDeskTicketStat>({ ...EMPTY_STAT })
+const helpTicketStat = ref<HelpDeskTicketStat>({ ...EMPTY_STAT })
 
 /** dashboard KPI 指标 */
 const metricItems = computed(() =>
@@ -67,25 +67,25 @@ const metricItems = computed(() =>
     {
       key: 'ticketCount',
       title: t('dashboard.data-board.page.helpdesk.ticketcount'),
-      value: Number(ticketStat.value.monthTicketCount) || 0,
+      value: Number(helpTicketStat.value.monthTicketCount) || 0,
       routePath: DASHBOARD_STATS_ROUTE.helpDeskTicket,
     },
     {
       key: 'pendingCount',
       title: t('dashboard.data-board.page.helpdesk.pendingcount'),
-      value: Number(ticketStat.value.monthPendingCount) || 0,
+      value: Number(helpTicketStat.value.monthPendingCount) || 0,
       routePath: DASHBOARD_STATS_ROUTE.helpDeskTicket,
     },
     {
       key: 'inProgressCount',
       title: t('dashboard.data-board.page.helpdesk.inprogresscount'),
-      value: Number(ticketStat.value.monthInProgressCount) || 0,
+      value: Number(helpTicketStat.value.monthInProgressCount) || 0,
       routePath: DASHBOARD_STATS_ROUTE.helpDeskTicket,
     },
     {
       key: 'processedCount',
       title: t('dashboard.data-board.page.helpdesk.processedcount'),
-      value: Number(ticketStat.value.monthProcessedCount) || 0,
+      value: Number(helpTicketStat.value.monthProcessedCount) || 0,
       routePath: DASHBOARD_STATS_ROUTE.helpDeskTicket,
     },
   ]),
@@ -112,7 +112,7 @@ async function loadData(): Promise<void> {
       },
       { ...EMPTY_STAT },
     )
-    ticketStat.value = stat
+    helpTicketStat.value = stat
   } finally {
     loading.value = false
   }

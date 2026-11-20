@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/manufacturing/output/composables
 // 文件名称：taktOutputProdDateEditLock.ts
-// 功能描述：制造产出模块生产日期编辑锁定与日历可选范围（与后端 TaktAssyOutputProdDateEditLockHelper 对齐）
+// 功能描述：制造产出模块生产日期编辑锁定与日历可选范围（与后端 TaktAssyOutputHeaderProdDateEditLockHelper 对齐）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

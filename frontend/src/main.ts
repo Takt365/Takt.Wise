@@ -44,9 +44,19 @@ initTaktThemeDom();
 initTaktGsap();
 
 /**
- * 注册 PWA Service Worker（仅当 VITE_PWA_ENABLED 且构建已启用 vite-plugin-pwa）
+ * 注册 PWA Service Worker。
+ * 开发态且未打开 VITE_PWA_DEV_ENABLED 时不注册，并卸掉该源上残留的 Service Worker
+ * （残留 SW 的 skipWaiting 会把开发页整页刷掉）。
  */
 async function registerPwaServiceWorker(): Promise<void> {
+  const pwaDevEnabled = parseEnvBoolean(import.meta.env.VITE_PWA_DEV_ENABLED, false);
+  if (import.meta.env.DEV && !pwaDevEnabled) {
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+    }
+    return;
+  }
   if (!parseEnvBoolean(import.meta.env.VITE_PWA_ENABLED, true)) {
     return;
   }

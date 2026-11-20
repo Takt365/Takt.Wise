@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/content -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：SOP 版本实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：SOP 版本实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -53,7 +53,7 @@
     />
 
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -63,7 +63,7 @@
       :master-loading="loading"
       :master-row-key="getSopRevisionId"
       :master-row-selection="rowSelection"
-      master-id-column-key="sopRevisionId"
+      master-id-column-key="sopDocRevisionId"
       :master-visible-column-keys="visibleColumnKeys"
       :master-total="total"
       master-entity-scope="company"
@@ -105,7 +105,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -118,7 +118,7 @@
       @cancel="handleFormCancel"
     >
       <SopRevisionForm
-        :key="formData?.sopRevisionId ?? 'create'"
+        :key="formData?.sopDocRevisionId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -135,11 +135,11 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('sopId')">
-      <a-form-item :label="t('entity.soprevision.sopid')">
+      <div v-show="isFieldVisible('sopDocHeaderId')">
+      <a-form-item :label="t('entity.sopdocrevision.sopid')">
         <a-input
-          v-model:value="advancedQueryForm.sopId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.soprevision.sopid') })"
+          v-model:value="advancedQueryForm.sopDocHeaderId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocrevision.sopid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -147,10 +147,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('revision')">
-      <a-form-item :label="t('entity.soprevision.revision')">
+      <a-form-item :label="t('entity.sopdocrevision.revision')">
         <a-input
           v-model:value="advancedQueryForm.revision"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.soprevision.revision') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocrevision.revision') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -158,10 +158,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('fileUrl')">
-      <a-form-item :label="t('entity.soprevision.fileurl')">
+      <a-form-item :label="t('entity.sopdocrevision.fileurl')">
         <a-input
           v-model:value="advancedQueryForm.fileUrl"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.soprevision.fileurl') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocrevision.fileurl') })"
           show-count
           :maxlength="500"
           allow-clear
@@ -169,10 +169,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('changeDesc')">
-      <a-form-item :label="t('entity.soprevision.changedesc')">
+      <a-form-item :label="t('entity.sopdocrevision.changedesc')">
         <a-input
           v-model:value="advancedQueryForm.changeDesc"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.soprevision.changedesc') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocrevision.changedesc') })"
           show-count
           :maxlength="1000"
           allow-clear
@@ -180,10 +180,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('ecnId')">
-      <a-form-item :label="t('entity.soprevision.ecnid')">
+      <a-form-item :label="t('entity.sopdocrevision.ecnid')">
         <a-input
           v-model:value="advancedQueryForm.ecnId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.soprevision.ecnid') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocrevision.ecnid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -191,41 +191,41 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('isLocked')">
-      <a-form-item :label="t('entity.soprevision.islocked')">
+      <a-form-item :label="t('entity.sopdocrevision.islocked')">
         <TaktSelect
           v-model:value="advancedQueryForm.isLocked"
           dict-type="sys_yes_no"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.soprevision.islocked') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.islocked') })"
           allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('forceLeaderAck')">
-      <a-form-item :label="t('entity.soprevision.forceleaderack')">
+      <a-form-item :label="t('entity.sopdocrevision.forceleaderack')">
         <TaktSelect
           v-model:value="advancedQueryForm.forceLeaderAck"
           dict-type="sys_yes_no"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.soprevision.forceleaderack') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.forceleaderack') })"
           allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('revisionStatus')">
-      <a-form-item :label="t('entity.soprevision.revisionstatus')">
+      <a-form-item :label="t('entity.sopdocrevision.revisionstatus')">
         <TaktSelect
           v-model:value="advancedQueryForm.revisionStatus"
           dict-type="sys_lifecycle_status"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.soprevision.revisionstatus') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.revisionstatus') })"
           allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('effectiveRule')">
-      <a-form-item :label="t('entity.soprevision.effectiverule')">
+      <a-form-item :label="t('entity.sopdocrevision.effectiverule')">
         <TaktSelect
           v-model:value="advancedQueryForm.effectiveRule"
           dict-type="logistics_sop_effective_rule"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.soprevision.effectiverule') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.effectiverule') })"
           allow-clear
         />
       </a-form-item>
@@ -298,14 +298,14 @@
     <!-- 导入对话框 -->
     <TaktModal
       v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: t('entity.soprevision._self') })"
+      :title="t('common.dialog.title.import', { entity: t('entity.sopdocrevision._self') })"
       :width="600"
       :footer="null"
       :cancel-text="t('common.page.button.close')"
       @cancel="handleImportCancel"
     >
       <TaktImportFile
-        entity-i18n-key="entity.soprevision._self"
+        entity-i18n-key="entity.sopdocrevision._self"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -321,7 +321,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'sopRevisionId'"
+      :id-column-key="'sopDocRevisionId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -333,7 +333,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 版本实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * SOP 版本实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/sop/content
  */
 import { message, Modal } from 'ant-design-vue'
@@ -345,9 +345,9 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import SopRevisionForm from './components/RevisionForm.vue'
 import SopContentPanel from './components/ContentPanel.vue'
 import { provideSopRevisionMasterContext } from './composables/useRevisionMasterContext'
-import { getSopRevisionList, getSopRevisionById, createSopRevision, updateSopRevision, deleteSopRevisionById, deleteSopRevisionBatch, getSopRevisionTemplate, importSopRevision, exportSopRevision, updateSopRevisionStatus } from '@/api/logistics/manufacturing/sop/revision.api'
-import type { SopRevision, SopRevisionQuery } from '@/types/logistics/manufacturing/sop/revision.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { getSopRevisionList, getSopRevisionById, createSopDocRevision, updateSopDocRevision, deleteSopRevisionById, deleteSopRevisionBatch, getSopRevisionTemplate, importSopDocRevision, exportSopDocRevision, updateSopRevisionStatus } from '@/api/logistics/manufacturing/sop/revision.api'
+import type { SopDocRevision, SopRevisionQuery } from '@/types/logistics/manufacturing/sop/revision.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -355,10 +355,10 @@ import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSopRevision')
+const excelNames = taktExcelEntityNames('TaktSopDocRevision')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.soprevision._self') })
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.sopdocrevision._self') })
 )
 
 /** 快捷查询关键字 */
@@ -366,7 +366,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<SopRevision[]>([])
+const dataSource = ref<SopDocRevision[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -374,9 +374,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<SopRevision | null>(null)
+const selecmedRow = ref<SopDocRevision | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<SopRevision[]>([])
+const selecmedRows = ref<SopDocRevision[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -385,7 +385,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<SopRevision> | null>(null)
+const formData = ref<Partial<SopDocRevision> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -397,7 +397,7 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  sopId: '',
+  sopDocHeaderId: '',
   revision: '',
   fileUrl: '',
   changeDesc: '',
@@ -413,15 +413,15 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'sopId', label: t('entity.soprevision.sopid') },
-  { key: 'revision', label: t('entity.soprevision.revision') },
-  { key: 'fileUrl', label: t('entity.soprevision.fileurl') },
-  { key: 'changeDesc', label: t('entity.soprevision.changedesc') },
-  { key: 'ecnId', label: t('entity.soprevision.ecnid') },
-  { key: 'isLocked', label: t('entity.soprevision.islocked') },
-  { key: 'forceLeaderAck', label: t('entity.soprevision.forceleaderack') },
-  { key: 'revisionStatus', label: t('entity.soprevision.revisionstatus') },
-  { key: 'effectiveRule', label: t('entity.soprevision.effectiverule') },
+  { key: 'sopDocHeaderId', label: t('entity.sopdocrevision.sopid') },
+  { key: 'revision', label: t('entity.sopdocrevision.revision') },
+  { key: 'fileUrl', label: t('entity.sopdocrevision.fileurl') },
+  { key: 'changeDesc', label: t('entity.sopdocrevision.changedesc') },
+  { key: 'ecnId', label: t('entity.sopdocrevision.ecnid') },
+  { key: 'isLocked', label: t('entity.sopdocrevision.islocked') },
+  { key: 'forceLeaderAck', label: t('entity.sopdocrevision.forceleaderack') },
+  { key: 'revisionStatus', label: t('entity.sopdocrevision.revisionstatus') },
+  { key: 'effectiveRule', label: t('entity.sopdocrevision.effectiverule') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -435,14 +435,14 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'sopRevisionId'
+const entityIdName = 'sopDocRevisionId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
 const { selecmedMasterRow } = provideSopRevisionMasterContext()
 const sopContentPanelRef = ref<InstanceType<typeof SopContentPanel> | null>(null)
@@ -469,7 +469,7 @@ function buildListQuery(overrides?: Partial<SopRevisionQuery>): SopRevisionQuery
       query[key] = v as never
     }
   }
-  assignTrimmed('sopId', form.sopId)
+  assignTrimmed('sopDocHeaderId', form.sopDocHeaderId)
   assignTrimmed('revision', form.revision)
   assignTrimmed('fileUrl', form.fileUrl)
   assignTrimmed('changeDesc', form.changeDesc)
@@ -495,7 +495,7 @@ function buildListQuery(overrides?: Partial<SopRevisionQuery>): SopRevisionQuery
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -503,7 +503,7 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: SopRevision | null) {
+function syncMasterSelection(record: SopDocRevision | null) {
   selecmedMasterRow.value = record
   selecmedMasterKey.value = record ? getSopRevisionId(record) : ''
 }
@@ -513,7 +513,7 @@ function syncMasterSelection(record: SopRevision | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as SopRevision
+  const row = record as unknown as SopDocRevision
   const key = getSopRevisionId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -531,7 +531,7 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadSopRevisionDetail(record: SopRevision): Promise<SopRevision | null> {
+async function loadSopRevisionDetail(record: SopDocRevision): Promise<SopDocRevision | null> {
   const id = getSopRevisionId(record)
   if (!id) {
     return null
@@ -540,7 +540,7 @@ async function loadSopRevisionDetail(record: SopRevision): Promise<SopRevision |
     const detail = await getSopRevisionById(id)
     const index = dataSource.value.findIndex((row) => getSopRevisionId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SopRevision
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SopDocRevision
     }
     return detail
   } catch (error: any) {
@@ -553,25 +553,25 @@ async function loadSopRevisionDetail(record: SopRevision): Promise<SopRevision |
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'sopRevisionId',
-    key: 'sopRevisionId',
+    dataIndex: 'sopDocRevisionId',
+    key: 'sopDocRevisionId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'sopRevisionId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'sopDocRevisionId') ?? ''
   },
   {
-    title: t('entity.soprevision.sopid'),
-    dataIndex: 'sopId',
-    key: 'sopId',
+    title: t('entity.sopdocrevision.sopid'),
+    dataIndex: 'sopDocHeaderId',
+    key: 'sopDocHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'sopId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'sopDocHeaderId') ?? ''
   },
   {
-    title: t('entity.soprevision.revision'),
+    title: t('entity.sopdocrevision.revision'),
     dataIndex: 'revision',
     key: 'revision',
     width: 120,
@@ -580,7 +580,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'revision') ?? ''
   },
   {
-    title: t('entity.soprevision.fileurl'),
+    title: t('entity.sopdocrevision.fileurl'),
     dataIndex: 'fileUrl',
     key: 'fileUrl',
     width: 120,
@@ -589,7 +589,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'fileUrl') ?? ''
   },
   {
-    title: t('entity.soprevision.changedesc'),
+    title: t('entity.sopdocrevision.changedesc'),
     dataIndex: 'changeDesc',
     key: 'changeDesc',
     width: 120,
@@ -598,7 +598,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'changeDesc') ?? ''
   },
   {
-    title: t('entity.soprevision.ecnid'),
+    title: t('entity.sopdocrevision.ecnid'),
     dataIndex: 'ecnId',
     key: 'ecnId',
     width: 120,
@@ -607,7 +607,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'ecnId') ?? ''
   },
   {
-    title: t('entity.soprevision.islocked'),
+    title: t('entity.sopdocrevision.islocked'),
     dataIndex: 'isLocked',
     key: 'isLocked',
     width: 120,
@@ -615,7 +615,7 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.soprevision.forceleaderack'),
+    title: t('entity.sopdocrevision.forceleaderack'),
     dataIndex: 'forceLeaderAck',
     key: 'forceLeaderAck',
     width: 120,
@@ -623,7 +623,7 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.soprevision.revisionstatus'),
+    title: t('entity.sopdocrevision.revisionstatus'),
     dataIndex: 'revisionStatus',
     key: 'revisionStatus',
     width: 120,
@@ -631,7 +631,7 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.soprevision.effectiverule'),
+    title: t('entity.sopdocrevision.effectiverule'),
     dataIndex: 'effectiveRule',
     key: 'effectiveRule',
     width: 120,
@@ -639,13 +639,13 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.soprevision.sopdoc'),
-    dataIndex: 'sopDoc',
-    key: 'sopDoc',
+    title: t('entity.sopdocrevision.sopdoc'),
+    dataIndex: 'sopDocHeader',
+    key: 'sopDocHeader',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'sopDoc') ?? ''
+    customRender: ({ record }: { record: any }) => getSopRevisionField(record, 'sopDocHeader') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -655,7 +655,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:sop:revision:update',
-        onClick: (record: SopRevision) => handleEdit(record)
+        onClick: (record: SopDocRevision) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -663,7 +663,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:sop:revision:delete',
-        onClick: (record: SopRevision) => handleDeleteOne(record)
+        onClick: (record: SopDocRevision) => handleDeleteOne(record)
       }
     ]
   })
@@ -681,7 +681,7 @@ const getSopRevisionField = (record: any, field: string): any => record?.[field]
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: SopRevision[]) => {
+  onChange: (keys: (string | number)[], rows: SopDocRevision[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -691,7 +691,7 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: SopRevision, selecmed: boolean) => {
+  onSelect: (record: SopDocRevision, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
@@ -700,7 +700,7 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: SopRevision[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: SopDocRevision[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -714,7 +714,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[SopRevision] 加载数据失败', { error })
+    logger.error('[SopDocRevision] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -736,7 +736,7 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  sopId: '',
+  sopDocHeaderId: '',
   revision: '',
   fileUrl: '',
   changeDesc: '',
@@ -756,14 +756,14 @@ function handleReset() {
 
 /** 打开新增弹窗 */
 function handleCreate() {
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.soprevision._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.sopdocrevision._self') })
   formData.value = null
   formVisible.value = true
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: SopRevision) {
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.soprevision._self') })
+async function handleEdit(record: SopDocRevision) {
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.sopdocrevision._self') })
   formLoading.value = true
   try {
     const detail = await loadSopRevisionDetail(record)
@@ -779,7 +779,7 @@ function handleUpdate() {
   if (selecmedRow.value) {
     void handleEdit(selecmedRow.value)
   } else {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.soprevision._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.sopdocrevision._self') }))
   }
 }
 /** 提交新增/编辑表单 */
@@ -796,11 +796,11 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateSopRevision(id, payload as any)
-      message.success(t('common.feedback.updated', { target: t('entity.soprevision._self') }))
+      await updateSopDocRevision(id, payload as any)
+      message.success(t('common.feedback.updated', { target: t('entity.sopdocrevision._self') }))
     } else {
-      await createSopRevision(payload as any)
-      message.success(t('common.feedback.created', { target: t('entity.soprevision._self') }))
+      await createSopDocRevision(payload as any)
+      message.success(t('common.feedback.created', { target: t('entity.sopdocrevision._self') }))
     }
     formVisible.value = false
     formData.value = null
@@ -833,7 +833,7 @@ async function handleDownloadTemplate(sheetName?: string, fileName?: string): Pr
 
 /** 上传并导入 Excel 文件 */
 async function handleImportFile(file: File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
-  return await importSopRevision(file, sheetName)
+  return await importSopDocRevision(file, sheetName)
 }
 
 /** 导入完成回调：刷新列表并可选关闭对话框 */
@@ -850,7 +850,7 @@ function handleImportCancel() {
 async function handleExport() {
   try {
     loading.value = true
-    const exportMeta = await exportSopRevision(
+    const exportMeta = await exportSopDocRevision(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -873,24 +873,24 @@ async function handleExport() {
     link.click()
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
-    message.success(t('common.feedback.export.success', { target: t('entity.soprevision._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.sopdocrevision._self') }))
   } catch (error: any) {
-    logger.error('[SopRevision] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.soprevision._self') }))
+    logger.error('[SopDocRevision] 导出失败', { error })
+    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.sopdocrevision._self') }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: SopRevision) {
+async function handleDeleteOne(record: SopDocRevision) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.entity', { entity: t('entity.soprevision._self'), name: t('common.tip.this.target', { target: t('entity.soprevision._self') }) }),
+    content: t('common.tip.confirm.delete.entity', { entity: t('entity.sopdocrevision._self'), name: t('common.tip.this.target', { target: t('entity.sopdocrevision._self') }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       await deleteSopRevisionById((record as any)[entityIdName])
-      message.success(t('common.feedback.deleted', { target: t('entity.soprevision._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.sopdocrevision._self') }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
       selecmedRow.value = null
@@ -902,18 +902,18 @@ async function handleDeleteOne(record: SopRevision) {
 /** 批量删除选中行 */
 async function handleDelete() {
   if (selecmedRows.value.length === 0) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.soprevision._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.sopdocrevision._self') }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.count', { entity: t('entity.soprevision._self'), count: selecmedRows.value.length }),
+    content: t('common.tip.confirm.delete.count', { entity: t('entity.sopdocrevision._self'), count: selecmedRows.value.length }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
       await deleteSopRevisionBatch(ids)
-      message.success(t('common.feedback.deleted', { target: t('entity.soprevision._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.sopdocrevision._self') }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
       selecmedRow.value = null
@@ -936,7 +936,7 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  sopId: '',
+  sopDocHeaderId: '',
   revision: '',
   fileUrl: '',
   changeDesc: '',

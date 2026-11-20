@@ -10,7 +10,7 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import type { GenTableCreate } from '@/types/code/generator/genTable.types';
+import type { GenHeaderCreate } from '@/types/code/generator/genHeader.types';
 
 /**
  * 代码生成结果：文件名（或相对路径）与生成内容
@@ -105,7 +105,7 @@ export interface ImportTableFromDatabaseRequest {
   /**
    * 表配置覆盖（可选，用于补充实体类名、业务名等）
    */
-  tableOverrides?: GenTableCreate;
+  tableOverrides?: GenHeaderCreate;
 }
 
 /**
@@ -117,7 +117,7 @@ export interface IsGenCode {
   /**
    * 代码生成表配置 ID（序列化为 string 以避免 Javascript 精度问题）
    */
-  genTableId: string;
+  genHeaderId: string;
   /**
    * 是否生成代码（0=否，1=是）
    */
@@ -135,7 +135,7 @@ export interface InitializeTableFromEntityRequest {
    */
   tenantCode: string;
   /**
-   * 实体类型全名（如 Takt.Domain.Entities.Code.Generator.TaktGenTable）
+   * 实体类型全名（如 Takt.Domain.Entities.Code.Generator.TaktGenHeader）
    */
   entityTypeFullName: string;
 }

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/materials/plant -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt工厂实体 代表租户下的独立工厂主档 与公司种子对称 组合 2：无关联工厂、有语言管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：工厂实体 代表租户下的独立工厂主档 与公司种子对称 组合 2：无关联工厂、有语言管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -573,11 +573,11 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('materialRequirementsPlanning')">
-      <a-form-item :label="pi.queryLabel('materialRequirementsPlanning')">
+      <div v-show="isFieldVisible('materialRequirementsPlanningHeader')">
+      <a-form-item :label="pi.queryLabel('materialRequirementsPlanningHeader')">
         <a-input
-          v-model:value="advancedQueryForm.materialRequirementsPlanning"
-          :placeholder="pi.queryPh('materialRequirementsPlanning', 'required')"
+          v-model:value="advancedQueryForm.materialRequirementsPlanningHeader"
+          :placeholder="pi.queryPh('materialRequirementsPlanningHeader', 'required')"
           show-count
           :maxlength="10"
           allow-clear
@@ -796,7 +796,7 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import PlantForm from './components/PlantForm.vue'
 import { getPlantList, getPlantById, createPlant, updatePlant, deletePlantById, deletePlantBatch, getPlantTemplate, importPlant, exportPlant, updatePlantStatus } from '@/api/logistics/materials/plant.api'
 import type { Plant, PlantQuery } from '@/types/logistics/materials/plant.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -921,7 +921,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
@@ -962,7 +962,7 @@ function buildListQuery(overrides?: Partial<PlantQuery>): PlantQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 

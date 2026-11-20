@@ -143,6 +143,7 @@ public static class TaktNamingHelper
         ["NewsCenter"] = "新闻中心",
         ["HelpDesk"] = "服务台",
         ["Visitor"] = "访客中心",
+        ["VisitorHeader"] = "访客中心",
         ["Accounting"] = "财务核算",
         ["Financial"] = "管理会计",
         ["Controlling"] = "控制会计",

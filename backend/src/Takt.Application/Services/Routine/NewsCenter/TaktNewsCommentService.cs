@@ -160,9 +160,9 @@ public class TaktNewsCommentService : TaktServiceBase, ITaktNewsCommentService
         if (entity.LineNumber <= 0)
         {
             var maxLine = await _newsCommentRepository.GetMaxIntAsync(
-                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.NewsId == entity.NewsId,
+                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.NewsHeaderId == entity.NewsHeaderId,
                 x => x.LineNumber);
-            var businessCode = entity.NewsId.ToString();
+            var businessCode = entity.NewsHeaderId.ToString();
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
         entity = await _newsCommentRepository.CreateAsync(entity);
@@ -311,9 +311,9 @@ public class TaktNewsCommentService : TaktServiceBase, ITaktNewsCommentService
                 if (entity.LineNumber <= 0)
                 {
                     var maxLine = await _newsCommentRepository.GetMaxIntAsync(
-                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.NewsId == entity.NewsId,
+                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.NewsHeaderId == entity.NewsHeaderId,
                         x => x.LineNumber);
-                    var businessCode = entity.NewsId.ToString();
+                    var businessCode = entity.NewsHeaderId.ToString();
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
                 await _newsCommentRepository.CreateAsync(entity);
@@ -410,10 +410,10 @@ public class TaktNewsCommentService : TaktServiceBase, ITaktNewsCommentService
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.NewsId.HasValue == true)
+        if (queryDto?.NewsHeaderId.HasValue == true)
         {
-            var newsId = queryDto.NewsId.Value;
-            exp = exp.And(x => x.NewsId == newsId);
+            var newsHeaderId = queryDto.NewsHeaderId.Value;
+            exp = exp.And(x => x.NewsHeaderId == newsHeaderId);
         }
 
         if (queryDto?.LineNumber.HasValue == true)
@@ -550,7 +550,7 @@ public class TaktNewsCommentService : TaktServiceBase, ITaktNewsCommentService
         {
             return true;
         }
-        if (queryDto.NewsId.HasValue)
+        if (queryDto.NewsHeaderId.HasValue)
         {
             return true;
         }

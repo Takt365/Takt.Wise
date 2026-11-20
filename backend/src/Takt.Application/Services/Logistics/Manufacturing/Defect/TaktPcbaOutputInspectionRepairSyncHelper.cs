@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Defect
-// 文件名称：TaktPcbaOutputInspectionRepairSyncHelper.cs
+// 文件名称：TaktPcbaOutputHeaderInspectionRepairSyncHelper.cs
 // 创建时间：2026-07-06
 // 创建人：Takt365(Cursor AI)
 // 功能描述：PCBA日报产出与工作中心含 SMT/修正 时自动 upsert 检查/改修日报及明细
@@ -19,7 +19,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Defect;
 /// <summary>
 /// PCBA 产出 → 检查日报（SMT 工作中心）/ 改修日报（修正工作中心）级联同步辅助
 /// </summary>
-internal static class TaktPcbaOutputInspectionRepairSyncHelper
+internal static class TaktPcbaOutputHeaderInspectionRepairSyncHelper
 {
     private const string SyncExtFieldPrefix = "takt-pcba-out:";
 
@@ -48,24 +48,24 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// <summary>
     /// PCBA 日报保存后同步检查/改修日报
     /// </summary>
-    /// <param name="pcbaOutputRepository">PCBA 日报仓储</param>
-    /// <param name="pcbaOutputDetailRepository">PCBA 日报明细仓储</param>
-    /// <param name="pcbaInspectionRepository">PCBA 检查日报仓储</param>
-    /// <param name="pcbaInspectionDetailRepository">PCBA 检查明细仓储</param>
-    /// <param name="pcbaRepairRepository">PCBA 改修日报仓储</param>
-    /// <param name="pcbaRepairDetailRepository">PCBA 改修明细仓储</param>
+    /// <param name="pcbaOutputHeaderRepository">PCBA 日报仓储</param>
+    /// <param name="pcbaOutputLineRepository">PCBA 日报明细仓储</param>
+    /// <param name="pcbaInspectionHeaderRepository">PCBA 检查日报仓储</param>
+    /// <param name="pcbaInspectionLineRepository">PCBA 检查明细仓储</param>
+    /// <param name="pcbaRepairHeaderRepository">PCBA 改修日报仓储</param>
+    /// <param name="pcbaRepairLineRepository">PCBA 改修明细仓储</param>
     /// <param name="output">PCBA 日报主表</param>
     /// <param name="tenantCode">租户编码</param>
     /// <param name="companyCode">公司编码</param>
     /// <returns>任务</returns>
-    public static async Task SyncFromPcbaOutputAsync(
-        ITaktCompanyRepository<TaktPcbaOutput> pcbaOutputRepository,
-        ITaktCompanyRepository<TaktPcbaOutputDetail> pcbaOutputDetailRepository,
-        ITaktCompanyRepository<TaktPcbaInspection> pcbaInspectionRepository,
-        ITaktCompanyRepository<TaktPcbaInspectionDetail> pcbaInspectionDetailRepository,
-        ITaktCompanyRepository<TaktPcbaRepair> pcbaRepairRepository,
-        ITaktCompanyRepository<TaktPcbaRepairDetail> pcbaRepairDetailRepository,
-        TaktPcbaOutput output,
+    public static async Task SyncFromPcbaOutputHeaderAsync(
+        ITaktCompanyRepository<TaktPcbaOutputHeader> pcbaOutputHeaderRepository,
+        ITaktCompanyRepository<TaktPcbaOutputLine> pcbaOutputLineRepository,
+        ITaktCompanyRepository<TaktPcbaInspectionHeader> pcbaInspectionHeaderRepository,
+        ITaktCompanyRepository<TaktPcbaInspectionLine> pcbaInspectionLineRepository,
+        ITaktCompanyRepository<TaktPcbaRepairHeader> pcbaRepairHeaderRepository,
+        ITaktCompanyRepository<TaktPcbaRepairLine> pcbaRepairLineRepository,
+        TaktPcbaOutputHeader output,
         string tenantCode,
         string companyCode)
     {
@@ -73,10 +73,10 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
         ArgumentException.ThrowIfNullOrWhiteSpace(tenantCode);
         ArgumentException.ThrowIfNullOrWhiteSpace(companyCode);
         await RefreshInspectionForKeyAsync(
-            pcbaOutputRepository,
-            pcbaOutputDetailRepository,
-            pcbaInspectionRepository,
-            pcbaInspectionDetailRepository,
+            pcbaOutputHeaderRepository,
+            pcbaOutputLineRepository,
+            pcbaInspectionHeaderRepository,
+            pcbaInspectionLineRepository,
             tenantCode,
             companyCode,
             output.PlantCode,
@@ -84,9 +84,9 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
             output.ProdDate,
             output.ProdOrderCode);
         await SyncRepairForOutputAsync(
-            pcbaOutputDetailRepository,
-            pcbaRepairRepository,
-            pcbaRepairDetailRepository,
+            pcbaOutputLineRepository,
+            pcbaRepairHeaderRepository,
+            pcbaRepairLineRepository,
             output,
             tenantCode,
             companyCode);
@@ -95,10 +95,10 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// <summary>
     /// 按检查日报自然键刷新（聚合同键全部产出的 SMT 明细）
     /// </summary>
-    /// <param name="pcbaOutputRepository">PCBA 日报仓储</param>
-    /// <param name="pcbaOutputDetailRepository">PCBA 日报明细仓储</param>
-    /// <param name="pcbaInspectionRepository">PCBA 检查日报仓储</param>
-    /// <param name="pcbaInspectionDetailRepository">PCBA 检查明细仓储</param>
+    /// <param name="pcbaOutputHeaderRepository">PCBA 日报仓储</param>
+    /// <param name="pcbaOutputLineRepository">PCBA 日报明细仓储</param>
+    /// <param name="pcbaInspectionHeaderRepository">PCBA 检查日报仓储</param>
+    /// <param name="pcbaInspectionLineRepository">PCBA 检查明细仓储</param>
     /// <param name="tenantCode">租户编码</param>
     /// <param name="companyCode">公司编码</param>
     /// <param name="plantCode">工厂代码</param>
@@ -108,10 +108,10 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// <param name="excludeOutputId">排除的产出 Id（删除产出时传入）</param>
     /// <returns>任务</returns>
     public static async Task RefreshInspectionForNaturalKeyAsync(
-        ITaktCompanyRepository<TaktPcbaOutput> pcbaOutputRepository,
-        ITaktCompanyRepository<TaktPcbaOutputDetail> pcbaOutputDetailRepository,
-        ITaktCompanyRepository<TaktPcbaInspection> pcbaInspectionRepository,
-        ITaktCompanyRepository<TaktPcbaInspectionDetail> pcbaInspectionDetailRepository,
+        ITaktCompanyRepository<TaktPcbaOutputHeader> pcbaOutputHeaderRepository,
+        ITaktCompanyRepository<TaktPcbaOutputLine> pcbaOutputLineRepository,
+        ITaktCompanyRepository<TaktPcbaInspectionHeader> pcbaInspectionHeaderRepository,
+        ITaktCompanyRepository<TaktPcbaInspectionLine> pcbaInspectionLineRepository,
         string tenantCode,
         string companyCode,
         string plantCode,
@@ -123,10 +123,10 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
         ArgumentException.ThrowIfNullOrWhiteSpace(tenantCode);
         ArgumentException.ThrowIfNullOrWhiteSpace(companyCode);
         await RefreshInspectionForKeyAsync(
-            pcbaOutputRepository,
-            pcbaOutputDetailRepository,
-            pcbaInspectionRepository,
-            pcbaInspectionDetailRepository,
+            pcbaOutputHeaderRepository,
+            pcbaOutputLineRepository,
+            pcbaInspectionHeaderRepository,
+            pcbaInspectionLineRepository,
             tenantCode,
             companyCode,
             plantCode,
@@ -139,8 +139,8 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// <summary>
     /// 删除与产出自然键对齐的改修日报
     /// </summary>
-    /// <param name="pcbaRepairRepository">PCBA 改修日报仓储</param>
-    /// <param name="pcbaRepairDetailRepository">PCBA 改修明细仓储</param>
+    /// <param name="pcbaRepairHeaderRepository">PCBA 改修日报仓储</param>
+    /// <param name="pcbaRepairLineRepository">PCBA 改修明细仓储</param>
     /// <param name="tenantCode">租户编码</param>
     /// <param name="companyCode">公司编码</param>
     /// <param name="plantCode">工厂代码</param>
@@ -151,8 +151,8 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// <param name="prodOrderCode">工单号</param>
     /// <returns>任务</returns>
     public static Task DeleteRepairForNaturalKeyAsync(
-        ITaktCompanyRepository<TaktPcbaRepair> pcbaRepairRepository,
-        ITaktCompanyRepository<TaktPcbaRepairDetail> pcbaRepairDetailRepository,
+        ITaktCompanyRepository<TaktPcbaRepairHeader> pcbaRepairHeaderRepository,
+        ITaktCompanyRepository<TaktPcbaRepairLine> pcbaRepairLineRepository,
         string tenantCode,
         string companyCode,
         string plantCode,
@@ -165,8 +165,8 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
         ArgumentException.ThrowIfNullOrWhiteSpace(tenantCode);
         ArgumentException.ThrowIfNullOrWhiteSpace(companyCode);
         return DeleteRepairForOutputKeyAsync(
-            pcbaRepairRepository,
-            pcbaRepairDetailRepository,
+            pcbaRepairHeaderRepository,
+            pcbaRepairLineRepository,
             tenantCode,
             companyCode,
             plantCode,
@@ -181,10 +181,10 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// 按检查日报自然键刷新（聚合同键全部产出的 SMT 明细）
     /// </summary>
     private static async Task RefreshInspectionForKeyAsync(
-        ITaktCompanyRepository<TaktPcbaOutput> pcbaOutputRepository,
-        ITaktCompanyRepository<TaktPcbaOutputDetail> pcbaOutputDetailRepository,
-        ITaktCompanyRepository<TaktPcbaInspection> pcbaInspectionRepository,
-        ITaktCompanyRepository<TaktPcbaInspectionDetail> pcbaInspectionDetailRepository,
+        ITaktCompanyRepository<TaktPcbaOutputHeader> pcbaOutputHeaderRepository,
+        ITaktCompanyRepository<TaktPcbaOutputLine> pcbaOutputLineRepository,
+        ITaktCompanyRepository<TaktPcbaInspectionHeader> pcbaInspectionHeaderRepository,
+        ITaktCompanyRepository<TaktPcbaInspectionLine> pcbaInspectionLineRepository,
         string tenantCode,
         string companyCode,
         string plantCode,
@@ -193,23 +193,23 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
         string prodOrderCode,
         long excludeOutputId = 0)
     {
-        var outputs = await pcbaOutputRepository.GetListAsync(x =>
+        var outputs = await pcbaOutputHeaderRepository.GetListAsync(x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.ProdDate == prodDate.Date
             && x.ProdOrderCode == prodOrderCode
             && (excludeOutputId <= 0 || x.Id != excludeOutputId));
-        var smtLines = new List<(TaktPcbaOutput Output, TaktPcbaOutputDetail Detail)>();
+        var smtLines = new List<(TaktPcbaOutputHeader Output, TaktPcbaOutputLine Detail)>();
         foreach (var output in outputs.OrderBy(x => x.Id))
         {
-            var details = await pcbaOutputDetailRepository.GetListAsync(x => x.PcbaOutputId == output.Id);
+            var details = await pcbaOutputLineRepository.GetListAsync(x => x.PcbaOutputHeaderId == output.Id);
             foreach (var detail in details.Where(d => IsSmtWorkCenter(d.TimePeriod)))
             {
                 smtLines.Add((output, detail));
             }
         }
         var inspection = await FindInspectionByOrderAsync(
-            pcbaInspectionRepository,
+            pcbaInspectionHeaderRepository,
             tenantCode,
             companyCode,
             prodOrderCode);
@@ -220,40 +220,40 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
                 return;
             }
             var outputIds = outputs.Select(o => o.Id).ToHashSet();
-            var existingDetails = await pcbaInspectionDetailRepository.GetListAsync(x => x.PcbaInspectionId == inspection.Id);
+            var existingDetails = await pcbaInspectionLineRepository.GetListAsync(x => x.PcbaInspectionHeaderId == inspection.Id);
             foreach (var detail in existingDetails)
             {
                 if (TryParseSyncExtField(detail.ExtField, out var outputId, out _)
                     && outputIds.Contains(outputId))
                 {
-                    await pcbaInspectionDetailRepository.DeleteAsync(detail.Id);
+                    await pcbaInspectionLineRepository.DeleteAsync(detail.Id);
                 }
             }
-            var remaining = await pcbaInspectionDetailRepository.GetListAsync(x => x.PcbaInspectionId == inspection.Id);
+            var remaining = await pcbaInspectionLineRepository.GetListAsync(x => x.PcbaInspectionHeaderId == inspection.Id);
             if (remaining.Count == 0)
             {
-                await pcbaInspectionRepository.DeleteAsync(inspection.Id);
+                await pcbaInspectionHeaderRepository.DeleteAsync(inspection.Id);
             }
             return;
         }
         var headerSource = outputs.OrderByDescending(x => x.Id).First();
         if (inspection == null)
         {
-            inspection = new TaktPcbaInspection
+            inspection = new TaktPcbaInspectionHeader
             {
                 TenantCode = tenantCode,
                 CompanyCode = companyCode,
             };
             CopyOutputHeaderToInspection(headerSource, inspection);
-            inspection = await pcbaInspectionRepository.CreateAsync(inspection);
+            inspection = await pcbaInspectionHeaderRepository.CreateAsync(inspection);
         }
         else
         {
             CopyOutputHeaderToInspection(headerSource, inspection);
-            await pcbaInspectionRepository.UpdateAsync(inspection);
+            await pcbaInspectionHeaderRepository.UpdateAsync(inspection);
         }
         await SyncInspectionDetailsAsync(
-            pcbaInspectionDetailRepository,
+            pcbaInspectionLineRepository,
             inspection,
             smtLines,
             tenantCode,
@@ -264,17 +264,17 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// 按产出自然键同步改修日报（仅本产出 修正 工作中心明细）
     /// </summary>
     private static async Task SyncRepairForOutputAsync(
-        ITaktCompanyRepository<TaktPcbaOutputDetail> pcbaOutputDetailRepository,
-        ITaktCompanyRepository<TaktPcbaRepair> pcbaRepairRepository,
-        ITaktCompanyRepository<TaktPcbaRepairDetail> pcbaRepairDetailRepository,
-        TaktPcbaOutput output,
+        ITaktCompanyRepository<TaktPcbaOutputLine> pcbaOutputLineRepository,
+        ITaktCompanyRepository<TaktPcbaRepairHeader> pcbaRepairHeaderRepository,
+        ITaktCompanyRepository<TaktPcbaRepairLine> pcbaRepairLineRepository,
+        TaktPcbaOutputHeader output,
         string tenantCode,
         string companyCode)
     {
-        var outputDetails = await pcbaOutputDetailRepository.GetListAsync(x => x.PcbaOutputId == output.Id);
+        var outputDetails = await pcbaOutputLineRepository.GetListAsync(x => x.PcbaOutputHeaderId == output.Id);
         var repairLines = outputDetails.Where(d => IsRepairWorkCenter(d.TimePeriod)).ToList();
         var repair = await FindRepairByDailyOrderAsync(
-            pcbaRepairRepository,
+            pcbaRepairHeaderRepository,
             tenantCode,
             companyCode,
             output.ProdDate,
@@ -283,28 +283,28 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
         {
             if (repair != null)
             {
-                await pcbaRepairDetailRepository.DeleteAsync(x => x.PcbaRepairId == repair.Id);
-                await pcbaRepairRepository.DeleteAsync(repair.Id);
+                await pcbaRepairLineRepository.DeleteAsync(x => x.PcbaRepairHeaderId == repair.Id);
+                await pcbaRepairHeaderRepository.DeleteAsync(repair.Id);
             }
             return;
         }
         if (repair == null)
         {
-            repair = new TaktPcbaRepair
+            repair = new TaktPcbaRepairHeader
             {
                 TenantCode = tenantCode,
                 CompanyCode = companyCode,
             };
             CopyOutputHeaderToRepair(output, repair, repairLines.FirstOrDefault());
-            repair = await pcbaRepairRepository.CreateAsync(repair);
+            repair = await pcbaRepairHeaderRepository.CreateAsync(repair);
         }
         else
         {
             CopyOutputHeaderToRepair(output, repair, repairLines.FirstOrDefault());
-            await pcbaRepairRepository.UpdateAsync(repair);
+            await pcbaRepairHeaderRepository.UpdateAsync(repair);
         }
         await SyncRepairDetailsAsync(
-            pcbaRepairDetailRepository,
+            pcbaRepairLineRepository,
             repair,
             output,
             repairLines,
@@ -316,8 +316,8 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// 删除与产出自然键对齐的改修日报
     /// </summary>
     private static async Task DeleteRepairForOutputKeyAsync(
-        ITaktCompanyRepository<TaktPcbaRepair> pcbaRepairRepository,
-        ITaktCompanyRepository<TaktPcbaRepairDetail> pcbaRepairDetailRepository,
+        ITaktCompanyRepository<TaktPcbaRepairHeader> pcbaRepairHeaderRepository,
+        ITaktCompanyRepository<TaktPcbaRepairLine> pcbaRepairLineRepository,
         string tenantCode,
         string companyCode,
         string plantCode,
@@ -328,7 +328,7 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
         string prodOrderCode)
     {
         var repair = await FindRepairByDailyOrderAsync(
-            pcbaRepairRepository,
+            pcbaRepairHeaderRepository,
             tenantCode,
             companyCode,
             prodDate,
@@ -337,21 +337,21 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
         {
             return;
         }
-        await pcbaRepairDetailRepository.DeleteAsync(x => x.PcbaRepairId == repair.Id);
-        await pcbaRepairRepository.DeleteAsync(repair.Id);
+        await pcbaRepairLineRepository.DeleteAsync(x => x.PcbaRepairHeaderId == repair.Id);
+        await pcbaRepairHeaderRepository.DeleteAsync(repair.Id);
     }
 
     /// <summary>
     /// 同步检查明细（ExtField 关联产出明细行）
     /// </summary>
     private static async Task SyncInspectionDetailsAsync(
-        ITaktCompanyRepository<TaktPcbaInspectionDetail> pcbaInspectionDetailRepository,
-        TaktPcbaInspection inspection,
-        IReadOnlyList<(TaktPcbaOutput Output, TaktPcbaOutputDetail Detail)> smtLines,
+        ITaktCompanyRepository<TaktPcbaInspectionLine> pcbaInspectionLineRepository,
+        TaktPcbaInspectionHeader inspection,
+        IReadOnlyList<(TaktPcbaOutputHeader Output, TaktPcbaOutputLine Detail)> smtLines,
         string tenantCode,
         string companyCode)
     {
-        var existingDetails = await pcbaInspectionDetailRepository.GetListAsync(x => x.PcbaInspectionId == inspection.Id);
+        var existingDetails = await pcbaInspectionLineRepository.GetListAsync(x => x.PcbaInspectionHeaderId == inspection.Id);
         var existingBySyncKey = existingDetails
             .Where(d => TryParseSyncExtField(d.ExtField, out _, out _))
             .ToDictionary(d => d.ExtField!, d => d, StringComparer.Ordinal);
@@ -362,11 +362,11 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
             var syncKey = BuildSyncExtField(output.Id, detail.LineNumber);
             if (!existingBySyncKey.TryGetValue(syncKey, out var inspectionDetail))
             {
-                inspectionDetail = new TaktPcbaInspectionDetail
+                inspectionDetail = new TaktPcbaInspectionLine
                 {
                     TenantCode = tenantCode,
                     CompanyCode = companyCode,
-                    PcbaInspectionId = inspection.Id,
+                    PcbaInspectionHeaderId = inspection.Id,
                     ProdOrderCode = inspection.ProdOrderCode,
                     LineNumber = nextLine,
                     ExtField = syncKey,
@@ -377,18 +377,18 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
             inspectionDetail.ExtField = syncKey;
             if (inspectionDetail.Id > 0)
             {
-                await pcbaInspectionDetailRepository.UpdateAsync(inspectionDetail);
+                await pcbaInspectionLineRepository.UpdateAsync(inspectionDetail);
             }
             else
             {
-                inspectionDetail = await pcbaInspectionDetailRepository.CreateAsync(inspectionDetail);
+                inspectionDetail = await pcbaInspectionLineRepository.CreateAsync(inspectionDetail);
                 existingBySyncKey[syncKey] = inspectionDetail;
             }
             matchedIds.Add(inspectionDetail.Id);
         }
         foreach (var orphan in existingDetails.Where(d => TryParseSyncExtField(d.ExtField, out _, out _) && !matchedIds.Contains(d.Id)))
         {
-            await pcbaInspectionDetailRepository.DeleteAsync(orphan.Id);
+            await pcbaInspectionLineRepository.DeleteAsync(orphan.Id);
         }
     }
 
@@ -396,14 +396,14 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// 同步改修明细（ExtField 关联产出明细行）
     /// </summary>
     private static async Task SyncRepairDetailsAsync(
-        ITaktCompanyRepository<TaktPcbaRepairDetail> pcbaRepairDetailRepository,
-        TaktPcbaRepair repair,
-        TaktPcbaOutput output,
-        IReadOnlyList<TaktPcbaOutputDetail> repairLines,
+        ITaktCompanyRepository<TaktPcbaRepairLine> pcbaRepairLineRepository,
+        TaktPcbaRepairHeader repair,
+        TaktPcbaOutputHeader output,
+        IReadOnlyList<TaktPcbaOutputLine> repairLines,
         string tenantCode,
         string companyCode)
     {
-        var existingDetails = await pcbaRepairDetailRepository.GetListAsync(x => x.PcbaRepairId == repair.Id);
+        var existingDetails = await pcbaRepairLineRepository.GetListAsync(x => x.PcbaRepairHeaderId == repair.Id);
         var existingBySyncKey = existingDetails
             .Where(d => TryParseSyncExtField(d.ExtField, out _, out _))
             .ToDictionary(d => d.ExtField!, d => d, StringComparer.Ordinal);
@@ -414,11 +414,11 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
             var syncKey = BuildSyncExtField(output.Id, detail.LineNumber);
             if (!existingBySyncKey.TryGetValue(syncKey, out var repairDetail))
             {
-                repairDetail = new TaktPcbaRepairDetail
+                repairDetail = new TaktPcbaRepairLine
                 {
                     TenantCode = tenantCode,
                     CompanyCode = companyCode,
-                    PcbaRepairId = repair.Id,
+                    PcbaRepairHeaderId = repair.Id,
                     ProdOrderCode = repair.ProdOrderCode,
                     LineNumber = nextLine,
                     ExtField = syncKey,
@@ -429,18 +429,18 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
             repairDetail.ExtField = syncKey;
             if (repairDetail.Id > 0)
             {
-                await pcbaRepairDetailRepository.UpdateAsync(repairDetail);
+                await pcbaRepairLineRepository.UpdateAsync(repairDetail);
             }
             else
             {
-                repairDetail = await pcbaRepairDetailRepository.CreateAsync(repairDetail);
+                repairDetail = await pcbaRepairLineRepository.CreateAsync(repairDetail);
                 existingBySyncKey[syncKey] = repairDetail;
             }
             matchedIds.Add(repairDetail.Id);
         }
         foreach (var orphan in existingDetails.Where(d => TryParseSyncExtField(d.ExtField, out _, out _) && !matchedIds.Contains(d.Id)))
         {
-            await pcbaRepairDetailRepository.DeleteAsync(orphan.Id);
+            await pcbaRepairLineRepository.DeleteAsync(orphan.Id);
         }
     }
 
@@ -448,9 +448,9 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// 将产出明细字段写入检查明细（保留用户已填检查/不良字段）
     /// </summary>
     private static void ApplyOutputDetailToInspectionDetail(
-        TaktPcbaOutput output,
-        TaktPcbaOutputDetail detail,
-        TaktPcbaInspectionDetail inspectionDetail)
+        TaktPcbaOutputHeader output,
+        TaktPcbaOutputLine detail,
+        TaktPcbaInspectionLine inspectionDetail)
     {
         inspectionDetail.ProdOrderCode = output.ProdOrderCode;
         inspectionDetail.PcbaBoardType = detail.PcbBoardType;
@@ -464,9 +464,9 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// 将产出明细字段写入改修明细（保留用户已填不良/责任字段）
     /// </summary>
     private static void ApplyOutputDetailToRepairDetail(
-        TaktPcbaOutput output,
-        TaktPcbaOutputDetail detail,
-        TaktPcbaRepairDetail repairDetail)
+        TaktPcbaOutputHeader output,
+        TaktPcbaOutputLine detail,
+        TaktPcbaRepairLine repairDetail)
     {
         repairDetail.ProdOrderCode = output.ProdOrderCode;
         repairDetail.PcbaBoardType = detail.PcbBoardType;
@@ -480,7 +480,7 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     private static void ApplyPanelSideAssemblyDates(
         DateTime prodDate,
         string panelSide,
-        TaktPcbaInspectionDetail inspectionDetail)
+        TaktPcbaInspectionLine inspectionDetail)
     {
         var side = panelSide?.Trim() ?? string.Empty;
         if (side.Equals("b", StringComparison.OrdinalIgnoreCase))
@@ -498,17 +498,17 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// <summary>
     /// 构建产出明细同步 ExtField
     /// </summary>
-    private static string BuildSyncExtField(long pcbaOutputId, int outputLineNumber)
+    private static string BuildSyncExtField(long pcbaOutputHeaderId, int outputLineNumber)
     {
-        return $"{SyncExtFieldPrefix}{pcbaOutputId}:{outputLineNumber}";
+        return $"{SyncExtFieldPrefix}{pcbaOutputHeaderId}:{outputLineNumber}";
     }
 
     /// <summary>
     /// 解析产出明细同步 ExtField
     /// </summary>
-    private static bool TryParseSyncExtField(string? extField, out long pcbaOutputId, out int outputLineNumber)
+    private static bool TryParseSyncExtField(string? extField, out long pcbaOutputHeaderId, out int outputLineNumber)
     {
-        pcbaOutputId = 0;
+        pcbaOutputHeaderId = 0;
         outputLineNumber = 0;
         if (string.IsNullOrWhiteSpace(extField) || !extField.StartsWith(SyncExtFieldPrefix, StringComparison.Ordinal))
         {
@@ -520,13 +520,13 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
         {
             return false;
         }
-        return long.TryParse(parts[0], out pcbaOutputId) && int.TryParse(parts[1], out outputLineNumber);
+        return long.TryParse(parts[0], out pcbaOutputHeaderId) && int.TryParse(parts[1], out outputLineNumber);
     }
 
     /// <summary>
     /// 复制产出主表头到检查日报
     /// </summary>
-    private static void CopyOutputHeaderToInspection(TaktPcbaOutput output, TaktPcbaInspection inspection)
+    private static void CopyOutputHeaderToInspection(TaktPcbaOutputHeader output, TaktPcbaInspectionHeader inspection)
     {
         inspection.PlantCode = output.PlantCode;
         inspection.ProdCategory = output.ProdCategory;
@@ -542,9 +542,9 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// 复制产出主表头到改修日报（班组/班次取自首条修正明细）
     /// </summary>
     private static void CopyOutputHeaderToRepair(
-        TaktPcbaOutput output,
-        TaktPcbaRepair repair,
-        TaktPcbaOutputDetail? headerDetail)
+        TaktPcbaOutputHeader output,
+        TaktPcbaRepairHeader repair,
+        TaktPcbaOutputLine? headerDetail)
     {
         repair.PlantCode = output.PlantCode;
         repair.ProdCategory = output.ProdCategory;
@@ -562,8 +562,8 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// <summary>
     /// 按工单号查找检查日报
     /// </summary>
-    private static Task<TaktPcbaInspection?> FindInspectionByOrderAsync(
-        ITaktCompanyRepository<TaktPcbaInspection> repository,
+    private static Task<TaktPcbaInspectionHeader?> FindInspectionByOrderAsync(
+        ITaktCompanyRepository<TaktPcbaInspectionHeader> repository,
         string tenantCode,
         string companyCode,
         string prodOrderCode)
@@ -577,8 +577,8 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// <summary>
     /// 按「生产日期 + 工单号」查找改修日报
     /// </summary>
-    private static Task<TaktPcbaRepair?> FindRepairByDailyOrderAsync(
-        ITaktCompanyRepository<TaktPcbaRepair> repository,
+    private static Task<TaktPcbaRepairHeader?> FindRepairByDailyOrderAsync(
+        ITaktCompanyRepository<TaktPcbaRepairHeader> repository,
         string tenantCode,
         string companyCode,
         DateTime prodDate,
@@ -595,7 +595,7 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// <summary>
     /// 判断检查日报自然键是否相同
     /// </summary>
-    public static bool IsSameInspectionKey(TaktPcbaOutput before, TaktPcbaOutput after)
+    public static bool IsSameInspectionKey(TaktPcbaOutputHeader before, TaktPcbaOutputHeader after)
     {
         return before.PlantCode == after.PlantCode
             && before.ProdCategory == after.ProdCategory
@@ -605,7 +605,7 @@ internal static class TaktPcbaOutputInspectionRepairSyncHelper
     /// <summary>
     /// 判断改修日报自然键是否相同（与产出主表唯一键一致）
     /// </summary>
-    public static bool IsSameRepairKey(TaktPcbaOutput before, TaktPcbaOutput after)
+    public static bool IsSameRepairKey(TaktPcbaOutputHeader before, TaktPcbaOutputHeader after)
     {
         return before.PlantCode == after.PlantCode
             && before.ProdCategory == after.ProdCategory

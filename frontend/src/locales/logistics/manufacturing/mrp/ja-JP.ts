@@ -36,12 +36,12 @@ export default {
       mds: '主需要計画 MDS',
       success: 'MPS を生成しました',
     },
-    apsSchedule: {
+    apsScheduleHeader: {
       pickOrders: 'APS オーダー選択',
       scheduleSuccess: 'APS スケジュール完了',
       releaseSuccess: '製造指図を発行しました',
     },
-    purchasePlan: {
+    purchasePlanHeader: {
       convertSuccess: '購買依頼へ変換しました',
     },
     plannedOrder: {

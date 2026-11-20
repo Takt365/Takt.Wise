@@ -101,19 +101,19 @@
         </a-form-item>
       </a-col>
       <a-col :span="24">
-        <a-form-item name="archiveKeyKind">
+        <a-form-item name="archiveKeyType">
           <template #label>
             <span class="takt-form-ext-field-label">
-              <a-tooltip :title="t('code.database.table-archive.page.tip.archivekeykind')" placement="top">
+              <a-tooltip :title="t('code.database.table-archive.page.tip.archivekeytype')" placement="top">
                 <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
               </a-tooltip>
-              <span>{{ t('entity.tablearchive.archivekeykind') }}</span>
+              <span>{{ t('entity.tablearchive.archivekeytype') }}</span>
             </span>
           </template>
           <TaktSelect
-            v-model:value="formState.archiveKeyKind"
+            v-model:value="formState.archiveKeyType"
             dict-type="sys_archive_key_kind"
-            :placeholder="pi.ph('archiveKeyKind')"
+            :placeholder="pi.ph('archiveKeyType')"
             class="w-full"
           />
         </a-form-item>
@@ -246,7 +246,7 @@ const FORM_FIELD_DEFAULTS: Record<string, string | number | undefined> = {
   targetDatabaseName: '',
   tableName: '',
   archiveKeyColumn: '',
-  archiveKeyKind: 3,
+  archiveKeyType: 3,
   retainHotYears: 1,
   archiveName: '',
   archiveStatus: 1,
@@ -269,7 +269,7 @@ const lockedTargetDatabaseName = computed(
  * 归档名称预览：{table}_{yyyyMMddHHmmss|yyyyMM|yyyy}
  */
 const archiveNamePreview = computed(() =>
-  buildArchiveNamePreview(String(formState.tableName || ''), Number(formState.archiveKeyKind) || 3),
+  buildArchiveNamePreview(String(formState.tableName || ''), Number(formState.archiveKeyType) || 3),
 )
 
 /**
@@ -288,7 +288,7 @@ function columnOptionLabel(col: DatabaseTableColumnInfo): string {
  * 根据列数据类型推断归档键类型
  * @param dataType 数据库类型
  */
-function inferArchiveKeyKind(dataType: string): number {
+function inferArchiveKeyType(dataType: string): number {
   const normalized = (dataType || '').toLowerCase()
   if (normalized.includes('date') || normalized.includes('time')) {
     return 1
@@ -316,15 +316,15 @@ function inferArchiveKeyKind(dataType: string): number {
 /**
  * 生成归档名称预览
  * @param tableName 物理表名
- * @param archiveKeyKind 归档键类型
+ * @param archiveKeyType 归档键类型
  */
-function buildArchiveNamePreview(tableName: string, archiveKeyKind: number): string {
+function buildArchiveNamePreview(tableName: string, archiveKeyType: number): string {
   const safeTable = (tableName || '').trim().toLowerCase()
   if (!safeTable) {
     return ''
   }
   const kindCode =
-    archiveKeyKind === 1 ? 'yyyyMMddHHmmss' : archiveKeyKind === 2 ? 'yyyyMM' : 'yyyy'
+    archiveKeyType === 1 ? 'yyyyMMddHHmmss' : archiveKeyType === 2 ? 'yyyyMM' : 'yyyy'
   const name = `${safeTable}_${kindCode}`
   return name.length <= 200 ? name : name.slice(0, 200)
 }
@@ -430,7 +430,7 @@ function handleArchiveKeyColumnChange(value: unknown) {
   }
   const col = columnOptions.value.find((item) => item.databaseColumnName === columnName)
   if (col?.databaseDataType) {
-    formState.archiveKeyKind = inferArchiveKeyKind(col.databaseDataType)
+    formState.archiveKeyType = inferArchiveKeyType(col.databaseDataType)
   }
 }
 
@@ -495,11 +495,11 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     message: t('common.page.form.placeholder.select', { field: t('entity.tablearchive.archivekeycolumn') }),
     trigger: 'change',
   }],
-  archiveKeyKind: [{
+  archiveKeyType: [{
     validator: async (_rule, value) => {
       const kind = Number(value)
       if (kind !== 1 && kind !== 2 && kind !== 3) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.tablearchive.archivekeykind') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.tablearchive.archivekeytype') }))
       }
       return Promise.resolve()
     },
@@ -538,11 +538,11 @@ function getValues(): TableArchiveCreate | TableArchiveUpdate {
       || '',
     tableName: String(formState.tableName ?? '').trim().toLowerCase(),
     archiveKeyColumn: String(formState.archiveKeyColumn ?? '').trim().toLowerCase(),
-    archiveKeyKind: Number(formState.archiveKeyKind) || 3,
+    archiveKeyType: Number(formState.archiveKeyType) || 3,
     retainHotYears: 1,
     archiveName: buildArchiveNamePreview(
       String(formState.tableName ?? ''),
-      Number(formState.archiveKeyKind) || 3,
+      Number(formState.archiveKeyType) || 3,
     ),
     archiveStatus: Number(formState.archiveStatus ?? 1),
     tenantCode: tenantStore.tenantCode,

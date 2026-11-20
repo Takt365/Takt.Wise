@@ -1,0 +1,107 @@
+// ========================================
+// 项目名称：节拍智控·TaktWise
+// 命名空间：Takt.Application.Services.Logistics.Manufacturing.EngineeringChange
+// 文件名称：ITaktSourceEcLineService.cs
+// 创建时间：2026-08-22
+// 创建人：Takt365(Cursor AI)
+// 功能描述：设变来源子应用服务接口
+// 
+// 版权信息：Copyright (c) 2026 Takt  All rights reserved.
+// 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+// ========================================
+
+using Takt.Application.Dtos.Logistics.Manufacturing.EngineeringChange;
+using Takt.Shared.Models;
+using Takt.Shared.Options;
+
+namespace Takt.Application.Services.Logistics.Manufacturing.EngineeringChange;
+
+/// <summary>
+/// 设变来源子应用服务接口
+/// </summary>
+public interface ITaktSourceEcLineService
+{
+    /// <summary>
+    /// 获取设变来源子列表（分页）
+    /// </summary>
+    /// <param name="queryDto">查询DTO</param>
+    /// <returns>分页结果</returns>
+    Task<TaktPagedResult<TaktSourceEcLineDto>> GetSourceEcLineListAsync(TaktSourceEcLineQueryDto queryDto);
+
+    /// <summary>
+    /// 根据ID获取设变来源子
+    /// </summary>
+    /// <param name="id">设变来源子ID</param>
+    /// <returns>DTO</returns>
+    Task<TaktSourceEcLineDto?> GetSourceEcLineByIdAsync(long id);
+
+    /// <summary>
+    /// 获取设变来源子选项列表
+    /// </summary>
+    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
+    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
+    /// <returns>下拉选项</returns>
+    Task<List<TaktSelectOption>> GetSourceEcLineOptionsAsync(string? plantCode = null, string? keyword = null);
+
+    /// <summary>
+    /// 创建设变来源子
+    /// </summary>
+    /// <param name="dto">创建DTO</param>
+    /// <returns>DTO</returns>
+    Task<TaktSourceEcLineDto> CreateSourceEcLineAsync(TaktSourceEcLineCreateDto dto);
+
+    /// <summary>
+    /// 更新设变来源子
+    /// </summary>
+    /// <param name="id">设变来源子ID</param>
+    /// <param name="dto">更新DTO</param>
+    /// <returns>DTO</returns>
+    Task<TaktSourceEcLineDto> UpdateSourceEcLineAsync(long id, TaktSourceEcLineUpdateDto dto);
+
+    /// <summary>
+    /// 删除设变来源子
+    /// </summary>
+    /// <param name="id">设变来源子ID</param>
+    /// <returns>任务</returns>
+    Task DeleteSourceEcLineByIdAsync(long id);
+
+    /// <summary>
+    /// 批量删除设变来源子
+    /// </summary>
+    /// <param name="ids">ID列表</param>
+    /// <returns>任务</returns>
+    Task DeleteSourceEcLineBatchAsync(IEnumerable<long> ids);
+
+    /// <summary>
+    /// 更新设变来源子作废状态
+    /// </summary>
+    /// <param name="dto">作废DTO</param>
+    /// <returns>DTO</returns>
+    Task<TaktSourceEcLineDto> UpdateSourceEcLineObsoleteAsync(TaktSourceEcLineObsoleteDto dto);
+
+    /// <summary>
+    /// 获取导入模板
+    /// </summary>
+    /// <param name="sheetName">工作表名称</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>Excel 文件</returns>
+    Task<(string fileName, byte[] content)> GetSourceEcLineTemplateAsync(string? sheetName = null, string? fileName = null);
+
+    /// <summary>
+    /// 导入设变来源子
+    /// </summary>
+    /// <param name="fileStream">Excel 文件流</param>
+    /// <param name="sheetName">工作表名称</param>
+    /// <returns>导入结果</returns>
+    Task<(int success, int fail, List<string> errors)> ImportSourceEcLineAsync(Stream fileStream, string? sheetName = null);
+
+    /// <summary>
+    /// 导出设变来源子
+    /// </summary>
+    /// <param name="query">查询条件</param>
+    /// <param name="sheetName">工作表名称</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>Excel 文件</returns>
+    Task<(string fileName, byte[] fileContent)> ExportSourceEcLineAsync(TaktSourceEcLineQueryDto? query = null, string? sheetName = null, string? fileName = null);
+
+}

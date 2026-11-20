@@ -29,17 +29,17 @@ export interface EmployeeReassignment extends ApprovalDtoBase {
   employeeReassignmentId: string;
 
   /**
-   * 员工（选项 TaktEmployees/options；DictValue=Id）
+   * 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   employeeCode: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   employeeName: string;
 
@@ -99,9 +99,9 @@ export interface EmployeeReassignment extends ApprovalDtoBase {
   reason?: string;
 
   /**
-   * 员工主档（多对一） （主表：TaktEmployee）
+   * 员工主档（多对一） （主表：TaktEmployeeHeader）
    */
-  employee?: Employee;
+  employee?: EmployeeHeader;
 
 }
 
@@ -124,7 +124,7 @@ export interface EmployeeReassignmentQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -134,17 +134,17 @@ export interface EmployeeReassignmentQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 员工（选项 TaktEmployees/options；DictValue=Id）
+   * 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   employeeCode?: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   employeeName?: string;
 
@@ -288,7 +288,7 @@ export interface EmployeeReassignmentCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -298,17 +298,17 @@ export interface EmployeeReassignmentCreate {
   plantCode: string;
 
   /**
-   * 员工（选项 TaktEmployees/options；DictValue=Id）
+   * 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   employeeCode: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   employeeName: string;
 
@@ -412,7 +412,7 @@ export interface EmployeeReassignmentTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -422,17 +422,17 @@ export interface EmployeeReassignmentTemplate {
   plantCode?: string;
 
   /**
-   * 员工（选项 TaktEmployees/options；DictValue=Id）
+   * 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   employeeCode?: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   employeeName?: string;
 
@@ -521,7 +521,7 @@ export interface EmployeeReassignmentImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -531,17 +531,17 @@ export interface EmployeeReassignmentImport {
   plantCode?: string;
 
   /**
-   * 员工（选项 TaktEmployees/options；DictValue=Id）
+   * 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   employeeCode?: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   employeeName?: string;
 
@@ -635,22 +635,22 @@ export interface EmployeeReassignmentExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
   /**
-   * 员工（选项 TaktEmployees/options；DictValue=Id）
+   * 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐）
    */
   employeeCode: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐）
    */
   employeeName: string;
 

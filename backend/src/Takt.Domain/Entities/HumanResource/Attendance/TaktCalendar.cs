@@ -34,37 +34,37 @@ public class TaktCalendar : TaktCompanyEntityBase
     /// 月内第几天（1～31；由 CalendarDate 派生）
     /// </summary>
     [SugarColumn(ColumnName = "day_of_month", ColumnDescription = "月内第几天", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
-    public int DayOfMonth { get; set; }
+    public int DayOfMonth { get; set; } = 1;
     /// <summary>
     /// 星期（1=周一 2=周二 3=周三 4=周四 5=周五 6=周六 7=周日；由 CalendarDate 派生）
     /// </summary>
     [SugarColumn(ColumnName = "weekday", ColumnDescription = "星期", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
-    public int Weekday { get; set; }
+    public int Weekday { get; set; } = 1;
     /// <summary>
     /// 年内第几周（ISO 8601；1～53；由 CalendarDate 派生）
     /// </summary>
     [SugarColumn(ColumnName = "week_of_year", ColumnDescription = "年内第几周", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
-    public int WeekOfYear { get; set; }
+    public int WeekOfYear { get; set; } = 1;
     /// <summary>
     /// 季度（1～4；自然年 Q1=1～3 月；由 CalendarDate 派生）
     /// </summary>
     [SugarColumn(ColumnName = "quarter", ColumnDescription = "季度", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
-    public int Quarter { get; set; }
+    public int Quarter { get; set; } = 1;
     /// <summary>
     /// 季内第几天（1～92；自然年季度；由 CalendarDate 派生）
     /// </summary>
     [SugarColumn(ColumnName = "day_of_quarter", ColumnDescription = "季内第几天", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
-    public int DayOfQuarter { get; set; }
+    public int DayOfQuarter { get; set; } = 1;
     /// <summary>
     /// 年内第几天（1～366；由 CalendarDate 派生）
     /// </summary>
     [SugarColumn(ColumnName = "day_of_year", ColumnDescription = "年内第几天", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
-    public int DayOfYear { get; set; }
+    public int DayOfYear { get; set; } = 1;
     /// <summary>
     /// 是否工作日（字典 humanresource_attendance_holiday_working_day_type；0=非工作日 1=工作日 2=半天等）
     /// </summary>
     [SugarColumn(ColumnName = "is_working_day", ColumnDescription = "是否工作日", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int IsWorkingDay { get; set; }
+    public int IsWorkingDay { get; set; } = 0;
     /// <summary>
     /// 关联假日（选项 TaktHolidays/options；DictValue=Id）
     /// </summary>

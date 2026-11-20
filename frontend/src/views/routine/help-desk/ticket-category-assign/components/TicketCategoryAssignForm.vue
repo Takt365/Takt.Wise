@@ -31,27 +31,27 @@
               </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.ticketcategoryassign.categorycode')"
+                :label="t('entity.helpticketcategoryassign.categorycode')"
                 name="categoryCode"
               >
                 <a-input
                   v-model:value="formState.categoryCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketcategoryassign.categorycode') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketcategoryassign.categorycode') })"
                   show-count
                   :maxlength="50"
                   allow-clear
-                  :disabled="!!formData?.ticketCategoryAssignId"
+                  :disabled="!!formData?.helpTicketCategoryAssignId"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.ticketcategoryassign.assigneeid')"
+                :label="t('entity.helpticketcategoryassign.assigneeid')"
                 name="assigneeId"
               >
                 <a-input
                   v-model:value="formState.assigneeId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketcategoryassign.assigneeid') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketcategoryassign.assigneeid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -60,12 +60,12 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.ticketcategoryassign.assigneename')"
+                :label="t('entity.helpticketcategoryassign.assigneename')"
                 name="assigneeName"
               >
                 <a-input
                   v-model:value="formState.assigneeName"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketcategoryassign.assigneename') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketcategoryassign.assigneename') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -124,7 +124,7 @@
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import type { TicketCategoryAssignCreate } from '@/types/routine/help-desk/ticketCategoryAssign.types'
+import type { TicketCategoryAssignCreate } from '@/types/routine/help-desk/helpTicketCategoryAssign.types'
 import { RiQuestionLine } from '@remixicon/vue'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -162,7 +162,7 @@ const formFields = ["tenantCode","companyCode","cultureCode","categoryCode","ass
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<TicketCategoryAssignCreate & { ticketCategoryAssignId?: string }> | null
+  formData?: Partial<TicketCategoryAssignCreate & { helpTicketCategoryAssignId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -181,11 +181,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 ticketCategoryAssignId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 helpTicketCategoryAssignId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.ticketCategoryAssignId) {
+    if (val?.helpTicketCategoryAssignId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -209,7 +209,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
   () => {
-    const isCreate = !props.formData?.ticketCategoryAssignId
+    const isCreate = !props.formData?.helpTicketCategoryAssignId
     if (isCreate) {
       applyScopeDefaults(formState, true)
     }
@@ -221,14 +221,14 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   categoryCode: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.ticketcategoryassign.categorycode') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.helpticketcategoryassign.categorycode') }),
       trigger: 'blur'
     }
   ],
   assigneeId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.ticketcategoryassign.assigneeid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.helpticketcategoryassign.assigneeid') }),
       trigger: 'blur'
     }
   ],
@@ -254,7 +254,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.ticketCategoryAssignId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.helpTicketCategoryAssignId)
 
   formRef.value?.clearValidate()
 }

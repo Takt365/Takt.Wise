@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/utils/taktDictDefault
 // 文件名称：taktDictDefault.ts
-// 功能描述：字典 IsDefault 默认项解析（与 TaktDictData.is_default / sys_yes_no 对齐）
+// 功能描述：字典 IsDefault 默认项解析（与 TaktDictLine.is_default / sys_yes_no 对齐）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -15,7 +15,7 @@ import type { TaktDictSelectFieldNames, TaktSelectOption } from '@/types/common.
  * @param option 字典选项
  * @returns 是否为默认项
  */
-export function resolveDictDataIsDefault(option: Pick<TaktSelectOption, 'isDefault'>): boolean {
+export function resolveDictLineIsDefault(option: Pick<TaktSelectOption, 'isDefault'>): boolean {
   return option.isDefault === 1;
 }
 
@@ -40,7 +40,7 @@ export function resolveDictDefaultOption(
     return undefined;
   }
 
-  const marked = options.filter(resolveDictDataIsDefault);
+  const marked = options.filter(resolveDictLineIsDefault);
   if (marked.length === 0) {
     return undefined;
   }
@@ -85,23 +85,23 @@ export function resolveDictDefaultValue(
 /**
  * 按字段→字典类型映射写入 IsDefault 默认值（仅空字段）
  * @param target 表单模型
- * @param fieldDictMap 表单字段名 → dictTypeCode
- * @param resolveDefault 按 dictTypeCode 解析默认值
+ * @param fieldDictMap 表单字段名 → dictHeaderCode
+ * @param resolveDefault 按 dictHeaderCode 解析默认值
  * @param valueFieldByField 可选：字段级 valueField 覆盖
  */
 export function applyDictFieldDefaults(
   target: Record<string, unknown>,
   fieldDictMap: Readonly<Record<string, string>>,
-  resolveDefault: (dictTypeCode: string, valueField?: TaktDictSelectFieldNames['valueField']) => string | number | undefined,
+  resolveDefault: (dictHeaderCode: string, valueField?: TaktDictSelectFieldNames['valueField']) => string | number | undefined,
   valueFieldByField?: Readonly<Partial<Record<string, TaktDictSelectFieldNames['valueField']>>>,
 ): void {
-  for (const [field, dictTypeCode] of Object.entries(fieldDictMap)) {
+  for (const [field, dictHeaderCode] of Object.entries(fieldDictMap)) {
     if (!isEmptyFormFieldValue(target[field])) {
       continue;
     }
 
     const valueField = valueFieldByField?.[field];
-    const defaultValue = resolveDefault(dictTypeCode, valueField);
+    const defaultValue = resolveDefault(dictHeaderCode, valueField);
     if (defaultValue !== undefined) {
       target[field] = defaultValue;
     }

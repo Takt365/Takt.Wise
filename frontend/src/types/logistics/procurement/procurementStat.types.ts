@@ -35,9 +35,9 @@ export interface ProcurementStatQuery {
 
 /**
  * 采购订单统计 DTO
- * @description 对应后端 TaktPurchaseOrderStatDto
+ * @description 对应后端 TaktPurchaseOrderHeaderStatDto
  */
-export interface PurchaseOrderStat {
+export interface PurchaseOrderHeaderStat {
   /** 统计月份（yyyy-MM） */
   statMonth: string;
   /** 月订单数量 */
@@ -52,9 +52,9 @@ export interface PurchaseOrderStat {
 
 /**
  * 采购发票统计 DTO（数据看板）
- * @description 对应后端 TaktPurchaseInvoiceStatDto
+ * @description 对应后端 TaktPurchaseInvoiceHeaderStatDto
  */
-export interface PurchaseInvoiceStat {
+export interface PurchaseInvoiceHeaderStat {
   /** 统计月份（yyyy-MM） */
   statMonth: string;
   /** 月发票数量（按过帐日期） */
@@ -65,9 +65,9 @@ export interface PurchaseInvoiceStat {
 
 /**
  * 采购申请统计 DTO（数据看板）
- * @description 对应后端 TaktPurchaseRequestStatDto
+ * @description 对应后端 TaktPurchaseRequestHeaderStatDto
  */
-export interface PurchaseRequestStat {
+export interface PurchaseRequestHeaderStat {
   /** 统计月份（yyyy-MM） */
   statMonth: string;
   /** 月申请数量（按申请日期） */

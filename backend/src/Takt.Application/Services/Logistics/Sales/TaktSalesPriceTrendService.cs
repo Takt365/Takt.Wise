@@ -26,7 +26,7 @@ namespace Takt.Application.Services.Logistics.Sales;
 /// </summary>
 public class TaktSalesPriceTrendService : TaktServiceBase, ITaktSalesPriceTrendService
 {
-    private readonly ITaktCompanyRepository<TaktSalesCondition> _salesConditionRepository;
+    private readonly ITaktCompanyRepository<TaktSalesConditionHeader> _salesConditionRepository;
     private readonly ITaktSalesPriceTrendMonthlyAnalysisBuilder _monthlyAnalysisBuilder;
 
     /// <summary>
@@ -37,7 +37,7 @@ public class TaktSalesPriceTrendService : TaktServiceBase, ITaktSalesPriceTrendS
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktSalesPriceTrendService(
-        ITaktCompanyRepository<TaktSalesCondition> salesConditionRepository,
+        ITaktCompanyRepository<TaktSalesConditionHeader> salesConditionRepository,
         ITaktSalesPriceTrendMonthlyAnalysisBuilder monthlyAnalysisBuilder,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)

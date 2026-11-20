@@ -31,7 +31,7 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
 {
     private readonly ITaktCompanyRepository<TaktMaintenanceHistory> _maintenanceHistoryRepository;
     private readonly ITaktCompanyRepository<TaktEquipment> _equipmentRepository;
-    private readonly ITaktApprovalRepository<TaktMaintenanceWorkOrder> _maintenanceWorkOrderRepository;
+    private readonly ITaktApprovalRepository<TaktMaintenanceTicketHeader> _maintenanceTicketHeaderRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
     /// <summary>
@@ -39,14 +39,14 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
     /// </summary>
     /// <param name="maintenanceHistoryRepository">设备维护履历仓储</param>
     /// <param name="equipmentRepository">工厂设备仓储</param>
-    /// <param name="maintenanceWorkOrderRepository">维护工单仓储</param>
+    /// <param name="maintenanceTicketHeaderRepository">维护工单仓储</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktMaintenanceHistoryService(
         ITaktCompanyRepository<TaktMaintenanceHistory> maintenanceHistoryRepository,
         ITaktCompanyRepository<TaktEquipment> equipmentRepository,
-        ITaktApprovalRepository<TaktMaintenanceWorkOrder> maintenanceWorkOrderRepository,
+        ITaktApprovalRepository<TaktMaintenanceTicketHeader> maintenanceTicketHeaderRepository,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
@@ -54,7 +54,7 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
     {
         _maintenanceHistoryRepository = maintenanceHistoryRepository;
         _equipmentRepository = equipmentRepository;
-        _maintenanceWorkOrderRepository = maintenanceWorkOrderRepository;
+        _maintenanceTicketHeaderRepository = maintenanceTicketHeaderRepository;
         _uniqueValidator = uniqueValidator;
     }
 
@@ -111,12 +111,12 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
         EnsureThreeLayerContext();
         var list = await _maintenanceHistoryRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.MaintenanceStatus == 1,
-            x => x.WorkOrderCode ?? string.Empty,
+            x => x.TicketCode ?? string.Empty,
             false);
         return list.Select(e => new TaktSelectOption
         {
-            DictValue = e.WorkOrderCode,
-            DictLabel = e.WorkOrderCode,
+            DictValue = e.TicketCode,
+            DictLabel = e.TicketCode,
         }).ToList();
     }
 
@@ -129,13 +129,13 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
     {
         var entity = dto.Adapt<TaktMaintenanceHistory>();
         await StampMaintenanceHistoryEquipmentAsync(entity, dto);
-        await StampMaintenanceHistoryMaintenanceWorkOrderAsync(entity, dto);
+        await StampMaintenanceHistoryMaintenanceTicketHeaderAsync(entity, dto);
         var isUnique_ix_takt_logistics_maintenance_history_work_order_unique = await _uniqueValidator.IsUniqueAsync(
             _maintenanceHistoryRepository,
-            x => x.MaintenanceWorkOrderId == entity.MaintenanceWorkOrderId);
+            x => x.MaintenanceTicketHeaderId == entity.MaintenanceTicketHeaderId);
         if (!isUnique_ix_takt_logistics_maintenance_history_work_order_unique)
         {
-            throw new TaktBusinessException("设备维护履历的MaintenanceWorkOrderId已存在");
+            throw new TaktBusinessException("设备维护履历的MaintenanceTicketHeaderId已存在");
         }
         entity = await _maintenanceHistoryRepository.CreateAsync(entity);
         return await GetMaintenanceHistoryByIdAsync(entity.Id) ?? entity.Adapt<TaktMaintenanceHistoryDto>();
@@ -156,14 +156,14 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
         }
         dto.Adapt(entity);
         await StampMaintenanceHistoryEquipmentAsync(entity, dto);
-        await StampMaintenanceHistoryMaintenanceWorkOrderAsync(entity, dto);
+        await StampMaintenanceHistoryMaintenanceTicketHeaderAsync(entity, dto);
         var isUnique_ix_takt_logistics_maintenance_history_work_order_unique = await _uniqueValidator.IsUniqueAsync(
             _maintenanceHistoryRepository,
-            x => x.MaintenanceWorkOrderId == entity.MaintenanceWorkOrderId,
+            x => x.MaintenanceTicketHeaderId == entity.MaintenanceTicketHeaderId,
             id);
         if (!isUnique_ix_takt_logistics_maintenance_history_work_order_unique)
         {
-            throw new TaktBusinessException("设备维护履历的MaintenanceWorkOrderId已存在");
+            throw new TaktBusinessException("设备维护履历的MaintenanceTicketHeaderId已存在");
         }
         await _maintenanceHistoryRepository.UpdateAsync(entity);
         return await GetMaintenanceHistoryByIdAsync(id) ?? throw new TaktBusinessException("设备维护履历不存在");
@@ -256,18 +256,18 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
                 var entity = rows[i].Adapt<TaktMaintenanceHistory>();
                 var importDto = rows[i].Adapt<TaktMaintenanceHistoryCreateDto>();
                 await StampMaintenanceHistoryEquipmentAsync(entity, importDto);
-                await StampMaintenanceHistoryMaintenanceWorkOrderAsync(entity, importDto);
-                var importKey = $"{entity.MaintenanceWorkOrderId}";
+                await StampMaintenanceHistoryMaintenanceTicketHeaderAsync(entity, importDto);
+                var importKey = $"{entity.MaintenanceTicketHeaderId}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（MaintenanceWorkOrderId）");
+                    throw new TaktBusinessException("与Excel中其他行重复（MaintenanceTicketHeaderId）");
                 }
                 var isUnique_ix_takt_logistics_maintenance_history_work_order_unique = await _uniqueValidator.IsUniqueAsync(
                     _maintenanceHistoryRepository,
-                    x => x.MaintenanceWorkOrderId == entity.MaintenanceWorkOrderId);
+                    x => x.MaintenanceTicketHeaderId == entity.MaintenanceTicketHeaderId);
                 if (!isUnique_ix_takt_logistics_maintenance_history_work_order_unique)
                 {
-                    throw new TaktBusinessException("设备维护履历的MaintenanceWorkOrderId已存在");
+                    throw new TaktBusinessException("设备维护履历的MaintenanceTicketHeaderId已存在");
                 }
                 await _maintenanceHistoryRepository.CreateAsync(entity);
                 success += 1;
@@ -394,18 +394,18 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
     /// <param name="entity">当前实体</param>
     /// <param name="dto">创建 DTO</param>
     /// <returns>任务</returns>
-    private async Task StampMaintenanceHistoryMaintenanceWorkOrderAsync(TaktMaintenanceHistory entity, TaktMaintenanceHistoryCreateDto dto)
+    private async Task StampMaintenanceHistoryMaintenanceTicketHeaderAsync(TaktMaintenanceHistory entity, TaktMaintenanceHistoryCreateDto dto)
     {
-        if (dto.MaintenanceWorkOrderId <= 0)
+        if (dto.MaintenanceTicketHeaderId <= 0)
         {
             return;
         }
-        var master = await _maintenanceWorkOrderRepository.GetByIdAsync(dto.MaintenanceWorkOrderId);
+        var master = await _maintenanceTicketHeaderRepository.GetByIdAsync(dto.MaintenanceTicketHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("维护工单不存在");
         }
-        entity.MaintenanceWorkOrderId = master.Id;
+        entity.MaintenanceTicketHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -422,9 +422,9 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
         {
             entity.PlantCode = master.PlantCode;
         }
-        if (string.IsNullOrEmpty(entity.WorkOrderCode))
+        if (string.IsNullOrEmpty(entity.TicketCode))
         {
-            entity.WorkOrderCode = master.WorkOrderCode;
+            entity.TicketCode = master.TicketCode;
         }
         if (string.IsNullOrEmpty(entity.EquipCode))
         {
@@ -482,7 +482,7 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
             exp = exp.And(x =>
                 (x.CultureCode != null && x.CultureCode.Contains(keywords))
                 || (x.PlantCode != null && x.PlantCode.Contains(keywords))
-                || (x.WorkOrderCode != null && x.WorkOrderCode.Contains(keywords))
+                || (x.TicketCode != null && x.TicketCode.Contains(keywords))
                 || (x.EquipCode != null && x.EquipCode.Contains(keywords))
                 || (x.MaintenanceCompany != null && x.MaintenanceCompany.Contains(keywords))
                 || (x.MaintenanceTechnician != null && x.MaintenanceTechnician.Contains(keywords))
@@ -511,16 +511,16 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.MaintenanceWorkOrderId.HasValue == true)
+        if (queryDto?.MaintenanceTicketHeaderId.HasValue == true)
         {
-            var maintenanceWorkOrderId = queryDto.MaintenanceWorkOrderId.Value;
-            exp = exp.And(x => x.MaintenanceWorkOrderId == maintenanceWorkOrderId);
+            var maintenanceTicketHeaderId = queryDto.MaintenanceTicketHeaderId.Value;
+            exp = exp.And(x => x.MaintenanceTicketHeaderId == maintenanceTicketHeaderId);
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto?.WorkOrderCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.TicketCode))
         {
-            var workOrderCode = queryDto.WorkOrderCode;
-            exp = exp.And(x => x.WorkOrderCode != null && x.WorkOrderCode.Contains(workOrderCode));
+            var ticketCode = queryDto.TicketCode;
+            exp = exp.And(x => x.TicketCode != null && x.TicketCode.Contains(ticketCode));
         }
 
         if (queryDto?.EquipmentId.HasValue == true)
@@ -753,11 +753,11 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
         {
             return true;
         }
-        if (queryDto.MaintenanceWorkOrderId.HasValue)
+        if (queryDto.MaintenanceTicketHeaderId.HasValue)
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.WorkOrderCode))
+        if (!string.IsNullOrWhiteSpace(queryDto.TicketCode))
         {
             return true;
         }

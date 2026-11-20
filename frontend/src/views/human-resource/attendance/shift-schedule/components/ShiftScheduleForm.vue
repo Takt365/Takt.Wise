@@ -68,10 +68,10 @@
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.shiftschedule.employeeid')"
-                name="employeeId"
+                name="employeeHeaderId"
               >
                 <a-input
-                  v-model:value="formState.employeeId"
+                  v-model:value="formState.employeeHeaderId"
                   :placeholder="t('common.page.form.placeholder.required', { field: t('entity.shiftschedule.employeeid') })"
                   show-count
                   :maxlength="20"
@@ -223,7 +223,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","scheduleType","deptId","employeeId","scheduleDate","shiftId","plantCode","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","scheduleType","deptId","employeeHeaderId","scheduleDate","shiftId","plantCode","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {

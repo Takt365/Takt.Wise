@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/content/components -->
 <!-- 文件名称：ContentForm.vue -->
-<!-- 功能描述：SOP 版本实体子表 sopContent 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：SOP 版本实体子表 sopDocContent 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -28,12 +28,12 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopcontent.revisionid')"
-                name="revisionId"
+                :label="t('entity.sopdoccontent.revisionid')"
+                name="sopDocRevisionId"
               >
                 <a-input
-                  v-model:value="formState.revisionId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopcontent.revisionid') })"
+                  v-model:value="formState.sopDocRevisionId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdoccontent.revisionid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -42,12 +42,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopcontent.sopid')"
-                name="sopId"
+                :label="t('entity.sopdoccontent.sopid')"
+                name="sopDocHeaderId"
               >
                 <a-input
-                  v-model:value="formState.sopId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopcontent.sopid') })"
+                  v-model:value="formState.sopDocHeaderId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdoccontent.sopid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -56,36 +56,36 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.sopcontent.culturecode')"
+                :label="t('entity.sopdoccontent.culturecode')"
                 name="cultureCode"
               >
                 <a-textarea
                   v-model:value="formState.cultureCode"
-                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopcontent.culturecode') })"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopdoccontent.culturecode') })"
                   :rows="2"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.sopcontent.contenttitle')"
+                :label="t('entity.sopdoccontent.contenttitle')"
                 name="contentTitle"
               >
                 <a-textarea
                   v-model:value="formState.contentTitle"
-                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopcontent.contenttitle') })"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopdoccontent.contenttitle') })"
                   :rows="2"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopcontent.steps')"
+                :label="t('entity.sopdoccontent.steps')"
                 name="steps"
               >
                 <a-input
                   v-model:value="formState.steps"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopcontent.steps') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdoccontent.steps') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -142,7 +142,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 版本实体子表 sopContent 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * SOP 版本实体子表 sopDocContent 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/sop/content/components
  */
 import { useI18n } from 'vue-i18n'
@@ -157,11 +157,11 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["revisionId","sopId","cultureCode","contentTitle","steps","extField","remark"]
+const formFields = ["sopDocRevisionId","sopDocHeaderId","cultureCode","contentTitle","steps","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SopContentCreate & { sopContentId?: string }> | null
+  formData?: Partial<SopContentCreate & { sopDocContentId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
   /** 主表选中行 Id（Create/Update 提交时写入外键） */
@@ -183,11 +183,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sopContentId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sopDocContentId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sopContentId) {
+    if (val?.sopDocContentId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -207,24 +207,24 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  revisionId: [
+  sopDocRevisionId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopcontent.revisionid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopdoccontent.revisionid') }),
       trigger: 'blur'
     }
   ],
-  sopId: [
+  sopDocHeaderId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopcontent.sopid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopdoccontent.sopid') }),
       trigger: 'blur'
     }
   ],
   cultureCode: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopcontent.culturecode') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopdoccontent.culturecode') }),
       trigger: 'blur'
     }
   ],
@@ -236,11 +236,11 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 sopRevisionId） */
+/** 映射为 Create/Update DTO（含主表外键 sopDocRevisionId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('sortOrder' in payload) delete payload.sortOrder
-  payload.sopRevisionId = props.masterId
+  payload.sopDocRevisionId = props.masterId
   return payload
 }
 

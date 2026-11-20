@@ -22,7 +22,7 @@ namespace Takt.Application.Dtos.Logistics.Maintenance;
 // ========================================
 
 /// <summary>
-/// 设备维护履历实体（TaktEquipment 子表；数据来源于 TaktMaintenanceWorkOrder 完工归档，只读展示）
+/// 设备维护履历实体（TaktEquipment 子表；数据来源于 TaktMaintenanceTicketHeader 完工归档，只读展示）
 /// 对应前端 TaktMaintenanceHistoryDto
 /// 继承 TaktCompanyDtoBase
 /// </summary>
@@ -39,17 +39,17 @@ public class TaktMaintenanceHistoryDto : TaktCompanyDtoBase
     /// 来源维护工单ID（一工单一条履历，序列化为string以避免Javascript精度问题）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MaintenanceWorkOrderId { get; set; }
+    public long MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 来源维护工单名称（填充字段）
     /// </summary>
-    public string? MaintenanceWorkOrderName { get; set; }
+    public string? MaintenanceTicketHeaderName { get; set; }
 
     /// <summary>
     /// 来源维护工单号（冗余）
     /// </summary>
-    public string WorkOrderCode { get; set; } = string.Empty;
+    public string TicketCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 设备ID（序列化为string以避免Javascript精度问题）
@@ -185,9 +185,9 @@ public class TaktMaintenanceHistoryDto : TaktCompanyDtoBase
 
     /// <summary>
     /// 来源维护工单
-    /// （主表：TaktMaintenanceWorkOrder）
+    /// （主表：TaktMaintenanceTicketHeader）
     /// </summary>
-    public TaktMaintenanceWorkOrderDto? MaintenanceWorkOrder { get; set; }
+    public TaktMaintenanceTicketHeaderDto? MaintenanceTicketHeader { get; set; }
 
 }
 
@@ -212,7 +212,7 @@ public class TaktMaintenanceHistoryQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -225,12 +225,12 @@ public class TaktMaintenanceHistoryQueryDto : TaktPagedQuery
     /// 来源维护工单ID（一工单一条履历，序列化为string以避免Javascript精度问题）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaintenanceWorkOrderId { get; set; }
+    public long? MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 来源维护工单号（冗余）
     /// </summary>
-    public string? WorkOrderCode { get; set; } = string.Empty;
+    public string? TicketCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 设备ID（序列化为string以避免Javascript精度问题）
@@ -424,7 +424,7 @@ public class TaktMaintenanceHistoryCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -437,13 +437,13 @@ public class TaktMaintenanceHistoryCreateDto
     /// 来源维护工单ID（一工单一条履历，序列化为string以避免Javascript精度问题）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MaintenanceWorkOrderId { get; set; }
+    public long MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 来源维护工单号（冗余）
     /// </summary>
     [Required(ErrorMessage = "来源维护工单号（冗余）不能为空")]
-    public string WorkOrderCode { get; set; } = string.Empty;
+    public string TicketCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 设备ID（序列化为string以避免Javascript精度问题）
@@ -643,7 +643,7 @@ public class TaktMaintenanceHistoryTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -656,12 +656,12 @@ public class TaktMaintenanceHistoryTemplateDto
     /// 来源维护工单ID（一工单一条履历，序列化为string以避免Javascript精度问题）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaintenanceWorkOrderId { get; set; }
+    public long? MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 来源维护工单号（冗余）
     /// </summary>
-    public string? WorkOrderCode { get; set; } = string.Empty;
+    public string? TicketCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 设备ID（序列化为string以避免Javascript精度问题）
@@ -812,7 +812,7 @@ public class TaktMaintenanceHistoryImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -825,12 +825,12 @@ public class TaktMaintenanceHistoryImportDto
     /// 来源维护工单ID（一工单一条履历，序列化为string以避免Javascript精度问题）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaintenanceWorkOrderId { get; set; }
+    public long? MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 来源维护工单号（冗余）
     /// </summary>
-    public string? WorkOrderCode { get; set; } = string.Empty;
+    public string? TicketCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 设备ID（序列化为string以避免Javascript精度问题）
@@ -992,7 +992,7 @@ public class TaktMaintenanceHistoryExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -1000,12 +1000,12 @@ public class TaktMaintenanceHistoryExportDto
     /// 来源维护工单ID（一工单一条履历，序列化为string以避免Javascript精度问题）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MaintenanceWorkOrderId { get; set; }
+    public long MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 来源维护工单号（冗余）
     /// </summary>
-    public string WorkOrderCode { get; set; } = string.Empty;
+    public string TicketCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 设备ID（序列化为string以避免Javascript精度问题）

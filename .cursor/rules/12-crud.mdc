@@ -13,7 +13,7 @@ alwaysApply: true
 | 表形态 | 代码生成模板 | 基线（本章） | 扩展规则 |
 |--------|--------------|--------------|----------|
 | **单表** | `crud` | ✅ 仅本章 | — |
-| **主子表** | `sub` | ✅ 主表 + 子表实体各一套 CRUD | `10-master-detail`（级联 Fill/Save、展开/抽屉 UI） |
+| **主子表** | `sub` | ✅ 主表 + 子表实体各一套 CRUD | `10-header-line`（命名：一对一 `*Header`/`*Line`；一对多 `*Header`/业务子表；级联 Fill/Save、展开/抽屉 UI） |
 | **树表** | `tree` | ✅ 节点实体完整 CRUD | `11-tree-table`（ParentId、`GetXxxTreeAsync`、左树右表 UI） |
 
 审批流业务单据另见 `09-workflow`（在 CRUD 之上集成流程）。
@@ -69,7 +69,7 @@ alwaysApply: true
 ## 四、后端清单
 
 **单表**：一套 Entity + Service + Controller。  
-**主子表**：主表、子表各一套（如 `TaktDictTypes` + `TaktDictDatas`），子表同样具备本章能力映射。  
+**主子表**：主表、子表各一套，子表同样具备本章能力映射。新建命名见 `10-header-line` §〇（一对一 `Takt{Biz}Header`/`Takt{Biz}Line`；一对多 `Takt{Biz}Header`/业务子表）。存量参照 `TaktDictHeaders` + `TaktDictLines`。  
 **树表**：节点实体仍须 `GetXxxListAsync` / `CreateXxxAsync` 等；另增 `GetXxxTreeAsync`（见 `11-tree-table`）。
 
 ```
@@ -94,7 +94,7 @@ Controller TaktXxxsController : TaktControllerBase；只注入 ITaktXxxService
 **视图/表单细则**见 `@.cursor/rules/13-vue-view.mdc`、`14-vue-form.mdc`；本节为 CRUD 基线摘要。
 
 **单表**：`TaktSingleTable` + 标准页面壳（`13-vue-view` §二）。  
-**主子表**：主表页壳 + `13-vue-view` §三 + `10-master-detail`。  
+**主子表**：主表页壳 + `13-vue-view` §三 + `10-header-line`。  
 **树表**：`13-vue-view` §四 + `11-tree-table` + `14-vue-form` §四。
 
 ```
@@ -139,7 +139,7 @@ loading    列表/提交 async + loading 态
 |------|------|
 | `generate-all.cjs` | 全栈流水线（以 `PIPELINE` 为准，10 步，见 `15-codegen` §一） |
 | `generate-from-backend.cjs` | 前端 `api/`、`types/` |
-| `generate-vue-all-from-api.cjs` | `index.vue` + `*Form.vue`（串联 CRUD / TREE / Master-Detail） |
+| `generate-vue-all-from-api.cjs` | `index.vue` + `*Form.vue`（串联 CRUD / TREE / Header-Line） |
 | `generate-services-from-dtos.cjs` | 服务 |
 | `generate-controllers-from-services.cjs` | 控制器 |
 
@@ -167,7 +167,7 @@ loading    列表/提交 async + loading 态
 
 - **任何**新建/审查列表模块：先对照本章能力映射与交付自检
 - 单表：本章 + `13-vue-view` + `14-vue-form`
-- 主子表：本章（主+子双实体 CRUD）+ `10-master-detail` + `13-vue-view` / `14-vue-form`
+- 主子表：本章（主+子双实体 CRUD）+ `10-header-line` + `13-vue-view` / `14-vue-form`
 - 树表：本章（节点 CRUD）+ `11-tree-table` + `13-vue-view` / `14-vue-form`
 - 代码生成：`15-codegen`（`generate-all`）；树表/排除实体 Vue 须手工
 - 实现清单：`.cursor/skills/12-crud/SKILL.md`

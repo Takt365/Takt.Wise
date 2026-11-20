@@ -4,7 +4,7 @@
 // 文件名称：TaktFileStorageConfigPayload.cs
 // 创建时间：2026-06-12
 // 创建人：Takt365(Cursor AI)
-// 功能描述：TaktFile.StorageConfig JSON 载荷（与前端 takt-file-storage-config 对齐）
+// 功能描述：File.StorageConfig JSON 载荷（与前端 takt-file-storage-config 对齐）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

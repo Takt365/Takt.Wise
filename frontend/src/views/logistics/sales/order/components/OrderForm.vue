@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/sales/order/components -->
 <!-- 文件名称：OrderForm.vue -->
-<!-- 功能描述：Takt销售订单实体维护弹窗内嵌表单（上主下从各占约 1/2 级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：销售订单实体维护弹窗内嵌表单（上主下从各占约 1/2 级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -57,26 +57,36 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('common.page.form.numberingRule')"
-                name="numberingRuleCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.numberingRuleCode"
-                  api-url="TaktNumberings/options"
-                  :api-params="{ documentType: '销售订单' }"
-                  :placeholder="t('common.page.form.placeholder.selectonly')"
-                  :disabled="!!formData?.salesOrderId || loading"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('salesOrderCode')"
                 name="salesOrderCode"
               >
                 <a-input
                   v-model:value="formState.salesOrderCode"
                   :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('salesQuotationHeaderId')"
+                name="salesQuotationHeaderId"
+              >
+                <a-input
+                  v-model:value="formState.salesQuotationHeaderId"
+                  :placeholder="pi.ph('salesQuotationHeaderId')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('salesQuotationCode')"
+                name="salesQuotationCode"
+              >
+                <a-input
+                  v-model:value="formState.salesQuotationCode"
+                  :placeholder="pi.ph('salesQuotationCode')"
                   disabled
                 />
               </a-form-item>
@@ -90,7 +100,7 @@
                   v-model:value="formState.customerCode"
                   api-url="TaktCustomers/options"
                   :placeholder="pi.ph('customerCode')"
-                  :disabled="!!formData?.salesOrderId"
+                  :disabled="!!formData?.salesOrderHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -149,6 +159,162 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
+                :label="pi.label('plannedDeliveryTime')"
+                name="plannedDeliveryTime"
+              >
+                <a-input-number
+                  v-model:value="formState.plannedDeliveryTime"
+                  :placeholder="pi.ph('plannedDeliveryTime')"
+                  :min="0"
+                  :precision="0"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+<a-col :span="12">
+              <a-form-item
+                :label="pi.label('plantCode')"
+                name="plantCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.plantCode"
+                  api-url="TaktPlants/options"
+                  :placeholder="pi.ph('plantCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('salesOrderCode')"
+                name="salesOrderCode"
+              >
+                <a-input
+                  v-model:value="formState.salesOrderCode"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('salesQuotationHeaderId')"
+                name="salesQuotationHeaderId"
+              >
+                <a-input
+                  v-model:value="formState.salesQuotationHeaderId"
+                  :placeholder="pi.ph('salesQuotationHeaderId')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('salesQuotationCode')"
+                name="salesQuotationCode"
+              >
+                <a-input
+                  v-model:value="formState.salesQuotationCode"
+                  :placeholder="pi.ph('salesQuotationCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('customerCode')"
+                name="customerCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.customerCode"
+                  api-url="TaktCustomers/options"
+                  :placeholder="pi.ph('customerCode')"
+                  :disabled="!!formData?.salesOrderHeaderId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('customerName1')"
+                name="customerName1"
+              >
+                <a-input
+                  v-model:value="formState.customerName1"
+                  :placeholder="pi.ph('customerName1')"
+                  show-count
+                  :maxlength="140"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('orderDate')"
+                name="orderDate"
+              >
+                <a-date-picker
+                  v-model:value="formState.orderDate"
+                  :placeholder="pi.ph('orderDate')"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('requiredDeliveryDate')"
+                name="requiredDeliveryDate"
+              >
+                <a-date-picker
+                  v-model:value="formState.requiredDeliveryDate"
+                  :placeholder="pi.ph('requiredDeliveryDate')"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('actualDeliveryDate')"
+                name="actualDeliveryDate"
+              >
+                <a-date-picker
+                  v-model:value="formState.actualDeliveryDate"
+                  :placeholder="pi.ph('actualDeliveryDate')"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('minOrderQuantity')"
+                name="minOrderQuantity"
+              >
+                <a-input-number
+                  v-model:value="formState.minOrderQuantity"
+                  :placeholder="pi.ph('minOrderQuantity')"
+                  :min="0"
+                  :precision="4"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
                 :label="pi.label('salesGroup')"
                 name="salesGroup"
               >
@@ -166,7 +332,8 @@
               >
                 <TaktSelect
                   v-model:value="formState.salesOrderType"
-                  dict-type="logistics_sales_order_type"
+                  dict-type="logistics_order_type"
+                  dict-group="0"
                   :placeholder="pi.ph('salesOrderType')"
                 />
               </a-form-item>
@@ -188,7 +355,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.orderReason"
-                  dict-type="logistics_sales_order_reason"
+                  dict-type="logistics_order_reason"
                   :placeholder="pi.ph('orderReason')"
                 />
               </a-form-item>
@@ -212,23 +379,9 @@
               >
                 <TaktSelect
                   v-model:value="formState.pricingProcedure"
-                  dict-type="logistics_sales_pricing_procedure"
+                  dict-type="logistics_pricing_procedure"
+                  dict-group="V"
                   :placeholder="pi.ph('pricingProcedure')"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('pricingConditionCode')"
-                name="pricingConditionCode"
-              >
-                <a-input
-                  v-model:value="formState.pricingConditionCode"
-                  :placeholder="pi.ph('pricingConditionCode')"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
-                  :disabled="!!formData?.salesOrderId"
                 />
               </a-form-item>
             </a-col>
@@ -239,7 +392,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.invoiceType"
-                  dict-type="logistics_sales_invoice_type"
+                  dict-type="logistics_sales_billing_type"
                   :placeholder="pi.ph('invoiceType')"
                 />
               </a-form-item>
@@ -255,7 +408,7 @@
                   show-count
                   :maxlength="20"
                   allow-clear
-                  :disabled="!!formData?.salesOrderId"
+                  :disabled="!!formData?.salesOrderHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -327,7 +480,7 @@
                   v-model:value="formState.currencyCode"
                   dict-type="accounting_financial_currency_code"
                   :placeholder="pi.ph('currencyCode')"
-                  :disabled="!!formData?.salesOrderId"
+                  :disabled="!!formData?.salesOrderHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -352,7 +505,7 @@
                   v-model:value="formState.taxCode"
                   api-url="TaktTaxCodes/options"
                   :placeholder="pi.ph('taxCode')"
-                  :disabled="!!formData?.salesOrderId"
+                  :disabled="!!formData?.salesOrderHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -457,7 +610,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.paymentMethod"
-                  dict-type="accounting_financial_payment_method"
+                  dict-type="accounting_payment_method"
                   :placeholder="pi.ph('paymentMethod')"
                 />
               </a-form-item>
@@ -587,13 +740,13 @@
       class="order-form__detail flex min-h-0 flex-1 flex-col overflow-hidden"
     >
     <TaktEditableTable
-      ref="salesOrderItemTableRef"
-      v-model="childSalesOrderItemRows"
-      :columns="salesOrderItemFormColumns"
-      :title="salesOrderItemPi.self()"
-      :add-button-entity="salesOrderItemPi.self()"
-      id-field="salesOrderItemId"
-      :default-row="createDefaultSalesOrderItemRow"
+      ref="salesOrderLineTableRef"
+      v-model="childSalesOrderLineRows"
+      :columns="salesOrderLineFormColumns"
+      :title="salesOrderLinePi.self()"
+      :add-button-entity="salesOrderLinePi.self()"
+      id-field="salesOrderLineId"
+      :default-row="createDefaultSalesOrderLineRow"
       :disabled="loading"
       :enable-vertical-scroll="true"
       :virtual="false"
@@ -607,7 +760,7 @@
           api-url="TaktMaterialPlants/options"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesOrderItemPi.queryPh('materialCode', 'select')"
+          :placeholder="salesOrderLinePi.queryPh('materialCode', 'select')"
           :disabled="loading"
           allow-clear
         />
@@ -618,7 +771,7 @@
           dict-type="logistics_materials_unit_of_measure_code"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesOrderItemPi.ph('salesUnit')"
+          :placeholder="salesOrderLinePi.ph('salesUnit')"
           :disabled="loading"
           allow-clear
         />
@@ -629,7 +782,7 @@
           dict-type="logistics_materials_price_unit_param"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesOrderItemPi.ph('salesPerUnit')"
+          :placeholder="salesOrderLinePi.ph('salesPerUnit')"
           :disabled="loading"
           allow-clear
         />
@@ -640,7 +793,7 @@
           dict-type="logistics_materials_unit_of_measure_code"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesOrderItemPi.ph('weightUnit')"
+          :placeholder="salesOrderLinePi.ph('weightUnit')"
           :disabled="loading"
           allow-clear
         />
@@ -651,7 +804,7 @@
           dict-type="logistics_materials_unit_of_measure_code"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesOrderItemPi.ph('volumeUnit')"
+          :placeholder="salesOrderLinePi.ph('volumeUnit')"
           :disabled="loading"
           allow-clear
         />
@@ -662,7 +815,7 @@
           api-url="TaktProfitCenters/options"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesOrderItemPi.queryPh('profitCenterCode', 'select')"
+          :placeholder="salesOrderLinePi.queryPh('profitCenterCode', 'select')"
           :disabled="loading"
           allow-clear
         />
@@ -673,7 +826,7 @@
           dict-type="logistics_sales_delivery_status"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesOrderItemPi.ph('deliveryStatus')"
+          :placeholder="salesOrderLinePi.ph('deliveryStatus')"
           :disabled="loading"
           allow-clear
         />
@@ -684,7 +837,7 @@
           dict-type="sys_yes_no"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesOrderItemPi.ph('isObsolete')"
+          :placeholder="salesOrderLinePi.ph('isObsolete')"
           :disabled="loading"
           allow-clear
         />
@@ -707,9 +860,9 @@ import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 /** 实体字段 i18n */
 const pi = useSalesOrderI18n()
 
-import type { SalesOrderCreate } from '@/types/logistics/sales/order.types'
+import type { SalesOrderHeaderCreate } from '@/types/logistics/sales/orderHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -748,29 +901,29 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","salesOrderCode","customerCode","customerName1","orderDate","requiredDeliveryDate","actualDeliveryDate","salesGroup","salesOrderType","orderReason","salesOrganization","pricingProcedure","pricingConditionCode","invoiceType","purchaseOrderCode","purchaseOrderDate","totalQuantity","totalAmount","discountAmount","currencyCode","exchangeRate","taxCode","taxRate","taxAmount","actualAmount","shippedQuantity","shippedAmount","receivedAmount","deliveryMethod","paymentMethod","deliveryAddress","orderStatus","deliveryStatus","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","salesOrderCode","salesQuotationHeaderId","salesQuotationCode","customerCode","customerName1","orderDate","requiredDeliveryDate","actualDeliveryDate","plannedDeliveryTime","minOrderQuantity","salesGroup","salesOrderType","orderReason","salesOrganization","pricingProcedure","invoiceType","purchaseOrderCode","purchaseOrderDate","totalQuantity","totalAmount","discountAmount","currencyCode","exchangeRate","taxCode","taxRate","taxAmount","actualAmount","shippedQuantity","shippedAmount","receivedAmount","deliveryMethod","paymentMethod","deliveryAddress","orderStatus","deliveryStatus","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveNextDetailLineNumber } from '@/utils/taktSequence'
-import { useSalesOrderItemI18n } from '../composables/useOrderItemI18n'
+import { useSalesOrderLineI18n } from '../composables/useOrderLineI18n'
 
-const salesOrderItemPi = useSalesOrderItemI18n()
+const salesOrderLinePi = useSalesOrderLineI18n()
 
 /** 弹窗/表格内 TaktSelect 下拉挂载容器（避免 overflow 裁剪与表头列错位） */
 function getSelectPopupContainer(triggerNode?: HTMLElement): HTMLElement {
   return triggerNode?.ownerDocument?.body ?? document.body
 }
 
-const childSalesOrderItemRows = ref<Record<string, unknown>[]>([])
-const salesOrderItemTableRef = ref<{
+const childSalesOrderLineRows = ref<Record<string, unknown>[]>([])
+const salesOrderLineTableRef = ref<{
   getRows: () => Record<string, unknown>[]
   validate: () => Promise<unknown>
   resetRows: () => void
 } | null>(null)
 
 /** 是否已持久化的子表行 */
-function isPersistedSalesOrderItemRow(row: Record<string, unknown>): boolean {
-  const id = row.salesOrderItemId
+function isPersistedSalesOrderLineRow(row: Record<string, unknown>): boolean {
+  const id = row.salesOrderLineId
   if (id == null || id === '') {
     return false
   }
@@ -778,134 +931,134 @@ function isPersistedSalesOrderItemRow(row: Record<string, unknown>): boolean {
 }
 
 /** 分配下一可用子表行号（含作废行，仅据当前表格行递增） */
-function allocateNextSalesOrderItemLineNumber(): number {
-  const rows = salesOrderItemTableRef.value?.getRows?.() ?? childSalesOrderItemRows.value
+function allocateNextSalesOrderLineNumber(): number {
+  const rows = salesOrderLineTableRef.value?.getRows?.() ?? childSalesOrderLineRows.value
   return resolveNextDetailLineNumber(0, rows)
 }
 
-/** 子表 salesOrderItem 可编辑列 */
-const salesOrderItemFormColumns = computed<TaktEditableTableColumn[]>(() => [
+/** 子表 salesOrderLine 可编辑列 */
+const salesOrderLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
     key: 'lineNumber',
-    title: salesOrderItemPi.label('lineNumber'),
+    title: salesOrderLinePi.label('lineNumber'),
     width: 140,
   },
   {
     key: 'materialCode',
-    title: salesOrderItemPi.label('materialCode'),
+    title: salesOrderLinePi.label('materialCode'),
     width: 140,
   },
   {
     key: 'salesUnit',
-    title: salesOrderItemPi.label('salesUnit'),
+    title: salesOrderLinePi.label('salesUnit'),
     width: 140,
   },
   {
     key: 'orderQuantity',
-    title: salesOrderItemPi.label('orderQuantity'),
+    title: salesOrderLinePi.label('orderQuantity'),
     width: 140,
   },
   {
     key: 'targetQuantity',
-    title: salesOrderItemPi.label('targetQuantity'),
+    title: salesOrderLinePi.label('targetQuantity'),
     width: 140,
   },
   {
     key: 'shippedQuantity',
-    title: salesOrderItemPi.label('shippedQuantity'),
+    title: salesOrderLinePi.label('shippedQuantity'),
     width: 140,
   },
   {
     key: 'salesPerUnit',
-    title: salesOrderItemPi.label('salesPerUnit'),
+    title: salesOrderLinePi.label('salesPerUnit'),
     width: 140,
   },
   {
     key: 'salesUnitPrice',
-    title: salesOrderItemPi.label('salesUnitPrice'),
+    title: salesOrderLinePi.label('salesUnitPrice'),
     width: 140,
   },
   {
     key: 'discountRate',
-    title: salesOrderItemPi.label('discountRate'),
+    title: salesOrderLinePi.label('discountRate'),
     width: 140,
   },
   {
     key: 'discountAmount',
-    title: salesOrderItemPi.label('discountAmount'),
+    title: salesOrderLinePi.label('discountAmount'),
     width: 140,
   },
   {
     key: 'taxIncludedAmount',
-    title: salesOrderItemPi.label('taxIncludedAmount'),
+    title: salesOrderLinePi.label('taxIncludedAmount'),
     width: 140,
   },
   {
     key: 'untaxedAmount',
-    title: salesOrderItemPi.label('untaxedAmount'),
+    title: salesOrderLinePi.label('untaxedAmount'),
     width: 140,
   },
   {
     key: 'taxAmount',
-    title: salesOrderItemPi.label('taxAmount'),
+    title: salesOrderLinePi.label('taxAmount'),
     width: 140,
   },
   {
     key: 'salesAmount',
-    title: salesOrderItemPi.label('salesAmount'),
+    title: salesOrderLinePi.label('salesAmount'),
     width: 140,
   },
   {
     key: 'grossWeight',
-    title: salesOrderItemPi.label('grossWeight'),
+    title: salesOrderLinePi.label('grossWeight'),
     width: 140,
   },
   {
     key: 'netWeight',
-    title: salesOrderItemPi.label('netWeight'),
+    title: salesOrderLinePi.label('netWeight'),
     width: 140,
   },
   {
     key: 'weightUnit',
-    title: salesOrderItemPi.label('weightUnit'),
+    title: salesOrderLinePi.label('weightUnit'),
     width: 140,
   },
   {
     key: 'volume',
-    title: salesOrderItemPi.label('volume'),
+    title: salesOrderLinePi.label('volume'),
     width: 140,
   },
   {
     key: 'volumeUnit',
-    title: salesOrderItemPi.label('volumeUnit'),
+    title: salesOrderLinePi.label('volumeUnit'),
     width: 140,
   },
   {
     key: 'profitCenterCode',
-    title: salesOrderItemPi.label('profitCenterCode'),
+    title: salesOrderLinePi.label('profitCenterCode'),
     width: 140,
   },
   {
     key: 'deliveryStatus',
-    title: salesOrderItemPi.label('deliveryStatus'),
+    title: salesOrderLinePi.label('deliveryStatus'),
     width: 140,
   },
   {
     key: 'isObsolete',
-    title: salesOrderItemPi.label('isObsolete'),
+    title: salesOrderLinePi.label('isObsolete'),
     width: 140,
   },
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<SalesOrderCreate & { salesOrderId?: string }> | null | undefined) {
+function syncChildRowsFromFormData(val: Partial<SalesOrderHeaderCreate & { salesOrderHeaderId?: string }> | null | undefined) {
   const rows_salesOrderItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
-  childSalesOrderItemRows.value = rows_salesOrderItem
+  childSalesOrderLineRows.value = rows_salesOrderItem
 }
 
-function createDefaultSalesOrderItemRow(): Record<string, unknown> {
+function createDefaultSalesOrderLineRow(): Record<string, unknown> {
   return {
-    lineNumber: allocateNextSalesOrderItemLineNumber(),
+    lineNumber: allocateNextSalesOrderLineNumber(),
     materialCode: '',
     salesUnit: '',
     orderQuantity: 0,
@@ -932,11 +1085,11 @@ function createDefaultSalesOrderItemRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.salesOrderId ?? ''
+  const masterId = props.formData?.salesOrderHeaderId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
-    items: salesOrderItemTableRef.value?.getRows?.() ?? childSalesOrderItemRows.value.map((row) => {
+    items: salesOrderLineTableRef.value?.getRows?.() ?? childSalesOrderLineRows.value.map((row) => {
       const normalized = {
         ...row,
         tenantCode: tenantStore.tenantCode,
@@ -944,12 +1097,12 @@ function buildSubmitPayload() {
         cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
         plantCode: String(formState.plantCode ?? '').trim() || tenantStore.currentCompanyRelatedPlant || userStore.userInfo?.relatedPlant || '',
         // 新增态外键须为 0；空串会导致 long 绑定 ModelState 400
-        salesOrderId: isUpdate ? masterId : 0,
+        salesOrderHeaderId: isUpdate ? masterId : 0,
       }
-      if (isUpdate && isPersistedSalesOrderItemRow(row)) {
-        normalized.salesOrderItemId = row.salesOrderItemId
+      if (isUpdate && isPersistedSalesOrderLineRow(row)) {
+        normalized.salesOrderLineId = row.salesOrderLineId
       } else {
-        delete normalized.salesOrderItemId
+        delete normalized.salesOrderLineId
       }
       return normalized
     }),
@@ -958,7 +1111,7 @@ function buildSubmitPayload() {
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SalesOrderCreate & { salesOrderId?: string }> | null
+  formData?: Partial<SalesOrderHeaderCreate & { salesOrderHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -1044,17 +1197,19 @@ onBeforeUnmount(() => {
   }
 })
 
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
-  salesOrderType: "ZOR",
+  salesOrderType: "Z800",
   pricingProcedure: "ZVAA99",
   invoiceType: "F2",
   currencyCode: "CNY",
   taxCode: "J2",
   deliveryMethod: 0,
-  paymentMethod: 0,
+  paymentMethod: 'H',
   orderStatus: 1,
-  deliveryStatus: 0
+  deliveryStatus: 0,
+  plannedDeliveryTime: 30,
+  minOrderQuantity: 0,
 }
 
 /** 写入表单默认值（新增 / resetFields / 弹窗再次打开时） */
@@ -1063,18 +1218,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 salesOrderId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 salesOrderHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.salesOrderId) {
+    if (val?.salesOrderHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).items
@@ -1109,14 +1264,32 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.salesOrderId) {
+    if (!props.formData?.salesOrderHeaderId) {
       applyScopeDefaults(formState, true)
     }
   },
 )
 
 /** 是否编辑态 */
-const isEditMode = computed(() => !!props.formData?.salesOrderId)
+const isEditMode = computed(() => !!props.formData?.salesOrderHeaderId)
+/** 销售订单类型对应的编码规则。Z800/Z801/Z850/Z851 共用 195 序号 */
+const SALES_ORDER_TYPE_RULE: Record<string, string> = {
+  Z800: 'LG-SLS-ORD',
+  Z801: 'LG-SLS-ORD',
+  Z850: 'LG-SLS-ORD',
+  Z851: 'LG-SLS-ORD',
+  ZCR: 'LG-SLS-ORD-60',
+  ZDR: 'LG-SLS-ORD-70',
+}
+watch(
+  () => formState.salesOrderType,
+  (salesOrderType) => {
+    if (isEditMode.value) {
+      return
+    }
+    formState.numberingRuleCode = SALES_ORDER_TYPE_RULE[String(salesOrderType ?? '').trim()] ?? ''
+  },
+)
 
 useTaktFormNumbering({
   formState,
@@ -1358,13 +1531,19 @@ const rules = computed<Record<string, Rule[]>>(() => ({
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
 async function validate() {
   await formRef.value?.validate()
-  await salesOrderItemTableRef.value?.validate?.()
+  await salesOrderLineTableRef.value?.validate?.()
   return formState
 }
 
 /** 映射为 Create/Update DTO */
 function getValues(): Record<string, any> {
   const payload = buildSubmitPayload() as Record<string, unknown>
+  if (payload.salesQuotationHeaderId === '' || payload.salesQuotationHeaderId == null) {
+    delete payload.salesQuotationHeaderId
+  }
+  if (payload.salesQuotationCode === '' || payload.salesQuotationCode == null) {
+    delete payload.salesQuotationCode
+  }
   if ('totalQuantity' in payload) {
     const rawtotalQuantity = payload.totalQuantity
     if (rawtotalQuantity === undefined || rawtotalQuantity === null || rawtotalQuantity === '') {
@@ -1512,8 +1691,8 @@ function getValues(): Record<string, any> {
     if (scopedPlant) payload.plantCode = scopedPlant
   }
 
-  if (props.formData?.salesOrderId) {
-    payload.salesOrderId = props.formData.salesOrderId
+  if (props.formData?.salesOrderHeaderId) {
+    payload.salesOrderHeaderId = props.formData.salesOrderHeaderId
     delete payload.numberingRuleCode
   }
   return payload
@@ -1526,9 +1705,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesOrderId)
-  childSalesOrderItemRows.value = []
-  salesOrderItemTableRef.value?.resetRows?.()
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesOrderHeaderId)
+  childSalesOrderLineRows.value = []
+  salesOrderLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

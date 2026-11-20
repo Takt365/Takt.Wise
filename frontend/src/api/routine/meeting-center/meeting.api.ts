@@ -16,7 +16,7 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  Meeting,
+  MeetingHeader,
   MeetingCreate,
   MeetingStatus,
   MeetingUpdate
@@ -24,9 +24,9 @@ import type {
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktMeetings
+ * @description TaktMeetingHeaders
  */
-const MEETING_API_BASE = 'TaktMeetings';
+const MEETING_API_BASE = 'TaktMeetingHeaders';
 
 // ========================================
 // 基础 CRUD
@@ -35,10 +35,10 @@ const MEETING_API_BASE = 'TaktMeetings';
 /**
  * 获取会议中心列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<Meeting>>} 分页结果
+ * @returns {Promise<TaktPagedResult<MeetingHeader>>} 分页结果
  */
-export function getMeetingList(queryDto: any): Promise<TaktPagedResult<Meeting>> {
-  return request<TaktPagedResult<Meeting>>({
+export function getMeetingHeaderList(queryDto: any): Promise<TaktPagedResult<MeetingHeader>> {
+  return request<TaktPagedResult<MeetingHeader>>({
     url: `${MEETING_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -48,10 +48,10 @@ export function getMeetingList(queryDto: any): Promise<TaktPagedResult<Meeting>>
 /**
  * 根据ID获取会议中心
  * @param {string} id 会议中心ID
- * @returns {Promise<Meeting>} 会议中心DTO
+ * @returns {Promise<MeetingHeader>} 会议中心DTO
  */
-export function getMeetingById(id: string): Promise<Meeting> {
-  return request<Meeting>({
+export function getMeetingHeaderById(id: string): Promise<MeetingHeader> {
+  return request<MeetingHeader>({
     url: `${MEETING_API_BASE}/${id}`,
     method: 'get',
   });
@@ -60,10 +60,10 @@ export function getMeetingById(id: string): Promise<Meeting> {
 /**
  * 创建会议中心
  * @param {MeetingCreate} dto 创建DTO
- * @returns {Promise<Meeting>} 会议中心DTO
+ * @returns {Promise<MeetingHeader>} 会议中心DTO
  */
-export function createMeeting(dto: MeetingCreate): Promise<Meeting> {
-  return request<Meeting>({
+export function createMeetingHeader(dto: MeetingCreate): Promise<MeetingHeader> {
+  return request<MeetingHeader>({
     url: `${MEETING_API_BASE}`,
     method: 'post',
     data: dto,
@@ -74,10 +74,10 @@ export function createMeeting(dto: MeetingCreate): Promise<Meeting> {
  * 更新会议中心
  * @param {string} id 会议中心ID
  * @param {MeetingUpdate} dto 更新DTO
- * @returns {Promise<Meeting>} 会议中心DTO
+ * @returns {Promise<MeetingHeader>} 会议中心DTO
  */
-export function updateMeeting(id: string, dto: MeetingUpdate): Promise<Meeting> {
-  return request<Meeting>({
+export function updateMeetingHeader(id: string, dto: MeetingUpdate): Promise<MeetingHeader> {
+  return request<MeetingHeader>({
     url: `${MEETING_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -89,7 +89,7 @@ export function updateMeeting(id: string, dto: MeetingUpdate): Promise<Meeting> 
  * @param {string} id 会议中心ID
  * @returns {Promise<void>} 操作结果
  */
-export function deleteMeetingById(id: string): Promise<void> {
+export function deleteMeetingHeaderById(id: string): Promise<void> {
   return request({
     url: `${MEETING_API_BASE}/${id}`,
     method: 'delete',
@@ -101,7 +101,7 @@ export function deleteMeetingById(id: string): Promise<void> {
  * @param {string[]} ids ID列表
  * @returns {Promise<void>} 操作结果
  */
-export function deleteMeetingBatch(ids: string[]): Promise<void> {
+export function deleteMeetingHeaderBatch(ids: string[]): Promise<void> {
   return request({
     url: `${MEETING_API_BASE}/batch`,
     method: 'delete',
@@ -112,10 +112,10 @@ export function deleteMeetingBatch(ids: string[]): Promise<void> {
 /**
  * 更新会议中心状态
  * @param {MeetingStatus} dto 状态 DTO
- * @returns {Promise<Meeting>} 会议中心DTO
+ * @returns {Promise<MeetingHeader>} 会议中心DTO
  */
-export function updateMeetingStatus(dto: MeetingStatus): Promise<Meeting> {
-  return request<Meeting>({
+export function updateMeetingStatus(dto: MeetingStatus): Promise<MeetingHeader> {
+  return request<MeetingHeader>({
     url: `${MEETING_API_BASE}/status`,
     method: 'put',
     data: dto,
@@ -130,7 +130,7 @@ export function updateMeetingStatus(dto: MeetingStatus): Promise<Meeting> {
  * 获取会议中心主选项列表
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getMeetingOptions(
+export function getMeetingHeaderOptions(
   plantCode?: string,
   keyword?: string
 ): Promise<TaktSelectOption[]> {
@@ -175,7 +175,7 @@ export function getMeetingTemplate(sheetName?: string, templateName?: string): P
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importMeeting(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importMeetingHeader(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -199,7 +199,7 @@ export function importMeeting(file: globalThis.File, sheetName?: string): Promis
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportMeeting(
+export function exportMeetingHeader(
   query?: any,
   sheetName?: string,
   exportName?: string

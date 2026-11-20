@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/aps/aps-schedule/components -->
 <!-- 文件名称：ScheduleItemPanel.vue -->
-<!-- 功能描述：APS排程主表主表实体右侧明细 apsScheduleItem 独立 CRUD（按主表选中 apsScheduleId 分页） -->
+<!-- 功能描述：APS排程主表主表实体右侧明细 apsScheduleLine 独立 CRUD（按主表选中 apsScheduleHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -63,16 +63,16 @@
         :loading="loading"
         :stripe="true"
         :virtual="true"
-        :row-key="getApsScheduleItemId"
+        :row-key="getApsScheduleLineId"
         :row-selection="rowSelection"
         :custom-row="onClickRow"
         :visible-column-keys="visibleColumnKeys"
-        id-column-key="apsScheduleItemId"
+        id-column-key="apsScheduleLineId"
         :show-pagination="true"
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -104,10 +104,10 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <ApsScheduleItemForm
+      <ApsScheduleLineForm
         ref="formRef"
         :form-data="formData"
-        :master-id="masterApsScheduleId"
+        :master-id="masterApsScheduleHeaderId"
         :master-row="selecmedMasterRow"
         :loading="formLoading"
       />
@@ -139,7 +139,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      id-column-key="apsScheduleItemId"
+      id-column-key="apsScheduleLineId"
       action-column-key="action"
       entity-scope="company"
       table-mode="masterDetailDetail"
@@ -151,14 +151,14 @@
 
 <script setup lang="ts">
 /**
- * APS排程主表子表 apsScheduleItem 右栏面板
+ * APS排程主表子表 apsScheduleLine 右栏面板
  * @module views/logistics/manufacturing/aps/aps-schedule/components
  */
 import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -173,23 +173,23 @@ import {
 import { formatSummaryValue } from '@/components/business/TaktEditableTable/editableTableUtils'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
-import ApsScheduleItemForm from './ScheduleItemForm.vue'
-import { useApsScheduleMasterContext } from '../composables/useScheduleMasterContext'
+import ApsScheduleLineForm from './ScheduleItemForm.vue'
+import { useApsScheduleHeaderMasterContext } from '../composables/useScheduleMasterContext'
 import {
-  getApsScheduleItemList,
-  getApsScheduleItemById,
-  createApsScheduleItem,
-  updateApsScheduleItem,
-  deleteApsScheduleItemById,
-  deleteApsScheduleItemBatch,
-  getApsScheduleItemTemplate,
-  importApsScheduleItem,
-  exportApsScheduleItem,
+  getApsScheduleLineList,
+  getApsScheduleLineById,
+  createApsScheduleLine,
+  updateApsScheduleLine,
+  deleteApsScheduleLineById,
+  deleteApsScheduleLineBatch,
+  getApsScheduleLineTemplate,
+  importApsScheduleLine,
+  exportApsScheduleLine,
 } from '@/api/logistics/manufacturing/aps/scheduleItem.api'
-import type { ApsScheduleItem, ApsScheduleItemQuery } from '@/types/logistics/manufacturing/aps/scheduleItem.types'
+import type { ApsScheduleLine, ApsScheduleLineQuery } from '@/types/logistics/manufacturing/aps/scheduleItem.types'
 
 import {
-  useApsScheduleItemI18n,
+  useApsScheduleLineI18n,
   APSSCHEDULEITEM_DEFAULT_VISIBLE_COLUMN_KEYS,
   APSSCHEDULEITEM_SUMMARY_SUM_FIELDS,
   APSSCHEDULEITEM_QUERY_STRING_FIELDS,
@@ -198,13 +198,13 @@ import {
 } from '../composables/useScheduleItemI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useApsScheduleItemI18n()
+const pi = useApsScheduleLineI18n()
 
 const { t } = useI18n()
-const { selecmedMasterRow } = useApsScheduleMasterContext()
+const { selecmedMasterRow } = useApsScheduleHeaderMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktApsScheduleItem')
+const excelNames = taktExcelEntityNames('TaktApsScheduleLine')
 /** 快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() }),
@@ -224,7 +224,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -246,17 +246,17 @@ function stopDetailTableScrollObserve(): void {
   detailTableScrollResizeObserver?.disconnect()
   detailTableScrollResizeObserver = null
 }
-const dataSource = ref<ApsScheduleItem[]>([])
+const dataSource = ref<ApsScheduleLine[]>([])
 const currentPage = ref(getTaktDefaultPageIndex())
 const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
 const queryKeyword = ref('')
-const selecmedRow = ref<ApsScheduleItem | null>(null)
-const selecmedRows = ref<ApsScheduleItem[]>([])
+const selecmedRow = ref<ApsScheduleLine | null>(null)
+const selecmedRows = ref<ApsScheduleLine[]>([])
 const selecmedRowKeys = ref<(string | number)[]>([])
 const formVisible = ref(false)
 const formTitle = ref('')
-const formData = ref<Partial<ApsScheduleItem>>({})
+const formData = ref<Partial<ApsScheduleLine>>({})
 const formLoading = ref(false)
 const formRef = ref()
 /** 表单弹窗宽度：（视口 − 左侧菜单）× 80% */
@@ -279,34 +279,34 @@ function handleColumnSettingReset() {
 }
 const importVisible = ref(false)
 
-const entityIdName = 'apsScheduleItemId'
-const masterApsScheduleId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['apsScheduleId']
+const entityIdName = 'apsScheduleLineId'
+const masterApsScheduleHeaderId = computed((): string => {
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['apsScheduleHeaderId']
   return id != null ? String(id) : ''
 })
-const hasMasterSelection = computed(() => masterApsScheduleId.value !== '')
+const hasMasterSelection = computed(() => masterApsScheduleHeaderId.value !== '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
-function getApsScheduleItemId(record: ApsScheduleItem | Record<string, unknown>): string {
-  return String((record as ApsScheduleItem)?.[entityIdName] ?? '')
+function getApsScheduleLineId(record: ApsScheduleLine | Record<string, unknown>): string {
+  return String((record as ApsScheduleLine)?.[entityIdName] ?? '')
 }
 
-function getApsScheduleItemField(record: ApsScheduleItem | Record<string, unknown>, field: string): unknown {
-  return (record as ApsScheduleItem)?.[field as keyof ApsScheduleItem]
+function getApsScheduleLineField(record: ApsScheduleLine | Record<string, unknown>, field: string): unknown {
+  return (record as ApsScheduleLine)?.[field as keyof ApsScheduleLine]
 }
 
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'apsScheduleItemId',
-    key: 'apsScheduleItemId',
+    dataIndex: 'apsScheduleLineId',
+    key: 'apsScheduleLineId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'apsScheduleItemId') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'apsScheduleLineId') ?? ''),
   },
   {
     title: pi.label('apsScheduleCode'),
@@ -315,8 +315,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'apsScheduleCode') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'apsScheduleCode') ?? ''),
   },
   {
     title: pi.label('apsOrderId'),
@@ -325,8 +325,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'apsOrderId') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'apsOrderId') ?? ''),
   },
   {
     title: pi.label('apsOperationId'),
@@ -335,18 +335,18 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'apsOperationId') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'apsOperationId') ?? ''),
   },
   {
-    title: pi.label('routingItemId'),
-    dataIndex: 'routingItemId',
-    key: 'routingItemId',
+    title: pi.label('routingLineId'),
+    dataIndex: 'routingLineId',
+    key: 'routingLineId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'routingItemId') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'routingLineId') ?? ''),
   },
   {
     title: pi.label('lineNumber'),
@@ -355,8 +355,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'lineNumber') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'lineNumber') ?? ''),
   },
   {
     title: pi.label('workOrderCode'),
@@ -365,8 +365,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'workOrderCode') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'workOrderCode') ?? ''),
   },
   {
     title: pi.label('productCode'),
@@ -375,8 +375,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'productCode') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'productCode') ?? ''),
   },
   {
     title: pi.label('productName'),
@@ -385,8 +385,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'productName') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'productName') ?? ''),
   },
   {
     title: pi.label('workCenterCode'),
@@ -395,8 +395,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'workCenterCode') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'workCenterCode') ?? ''),
   },
   {
     title: pi.label('workCenterDescription'),
@@ -405,8 +405,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'workCenterDescription') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'workCenterDescription') ?? ''),
   },
   {
     title: pi.label('processCode'),
@@ -415,8 +415,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'processCode') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'processCode') ?? ''),
   },
   {
     title: pi.label('processName'),
@@ -425,8 +425,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'processName') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'processName') ?? ''),
   },
   {
     title: pi.label('processSequence'),
@@ -435,8 +435,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'processSequence') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'processSequence') ?? ''),
   },
   {
     title: pi.label('processStandardST'),
@@ -445,8 +445,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'processStandardST') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'processStandardST') ?? ''),
   },
   {
     title: pi.label('processStandardSTUnit'),
@@ -455,8 +455,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'processStandardSTUnit') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'processStandardSTUnit') ?? ''),
   },
   {
     title: pi.label('extraMinutes'),
@@ -465,8 +465,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'extraMinutes') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'extraMinutes') ?? ''),
   },
   {
     title: pi.label('planQuantity'),
@@ -475,8 +475,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'planQuantity') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'planQuantity') ?? ''),
   },
   {
     title: pi.label('planStartTime'),
@@ -485,8 +485,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'planStartTime') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'planStartTime') ?? ''),
   },
   {
     title: pi.label('planEndTime'),
@@ -495,8 +495,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'planEndTime') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'planEndTime') ?? ''),
   },
   {
     title: pi.label('actualStartTime'),
@@ -505,8 +505,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'actualStartTime') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'actualStartTime') ?? ''),
   },
   {
     title: pi.label('actualEndTime'),
@@ -515,8 +515,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'actualEndTime') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'actualEndTime') ?? ''),
   },
   {
     title: pi.label('processStatus'),
@@ -525,8 +525,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'processStatus') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'processStatus') ?? ''),
   },
   {
     title: pi.label('priority'),
@@ -535,8 +535,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'priority') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'priority') ?? ''),
   },
   {
     title: pi.label('isObsolete'),
@@ -545,8 +545,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'isObsolete') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'isObsolete') ?? ''),
   },
   {
     title: pi.label('remark'),
@@ -555,8 +555,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: ApsScheduleItem }) =>
-      String(getApsScheduleItemField(record, 'remark') ?? ''),
+    customRender: ({ record }: { record: ApsScheduleLine }) =>
+      String(getApsScheduleLineField(record, 'remark') ?? ''),
   },
   CreateActionColumn({
     actions: [
@@ -566,7 +566,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:aps:schedule:update',
-        onClick: (record: ApsScheduleItem) => void handleEdit(record),
+        onClick: (record: ApsScheduleLine) => void handleEdit(record),
       },
       {
         key: 'delete',
@@ -574,7 +574,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:aps:schedule:delete',
-        onClick: (record: ApsScheduleItem) => void handleDeleteOne(record),
+        onClick: (record: ApsScheduleLine) => void handleDeleteOne(record),
       },
     ],
   }),
@@ -589,7 +589,7 @@ const resolvedSummaryColumns = computed(() => {
     return filterTableColumnsByVisibleKeys(merged, keys, merged)
   }
   return filterMergedColumnsByDefaultVisible(merged, userCols, {
-    idColumnKey: 'apsScheduleItemId',
+    idColumnKey: 'apsScheduleLineId',
     actionColumnKey: 'action',
     tableMode: 'masterDetailDetail',
     entityScope: 'company',
@@ -633,7 +633,7 @@ const summaryFieldTotals = computed(() => {
   ) as Record<(typeof APSSCHEDULEITEM_SUMMARY_SUM_FIELDS)[number], number>
   for (const row of dataSource.value) {
     for (const field of APSSCHEDULEITEM_SUMMARY_SUM_FIELDS) {
-      const num = Number(getApsScheduleItemField(row, field))
+      const num = Number(getApsScheduleLineField(row, field))
       if (Number.isFinite(num)) {
         totals[field] += num
       }
@@ -651,19 +651,19 @@ function formatSummaryFieldTotal(field: string): string {
 }
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: ApsScheduleItem[]) => {
+  onChange: (keys: (string | number)[], rows: ApsScheduleLine[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: ApsScheduleItem, selecmed: boolean) => {
+  onSelect: (record: ApsScheduleLine, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
-    } else if (selecmedRow.value && getApsScheduleItemId(selecmedRow.value) === getApsScheduleItemId(record)) {
+    } else if (selecmedRow.value && getApsScheduleLineId(selecmedRow.value) === getApsScheduleLineId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: ApsScheduleItem[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: ApsScheduleLine[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   },
 }))
@@ -672,8 +672,8 @@ const rowSelection = computed(() => ({
  * 行点击选中（与左主表 masterCustomRow 一致，联动 rowSelection）
  * @param record 行数据
  */
-function onClickRow(record: ApsScheduleItem) {
-  const key = getApsScheduleItemId(record)
+function onClickRow(record: ApsScheduleLine) {
+  const key = getApsScheduleLineId(record)
   return {
     onClick: () => {
       selecmedRowKeys.value = [key]
@@ -681,7 +681,7 @@ function onClickRow(record: ApsScheduleItem) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -689,21 +689,21 @@ function onClickRow(record: ApsScheduleItem) {
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {ApsScheduleItemQuery} 查询 DTO
+ * @returns {ApsScheduleLineQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<ApsScheduleItemQuery>): ApsScheduleItemQuery {
+function buildListQuery(overrides?: Partial<ApsScheduleLineQuery>): ApsScheduleLineQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: ApsScheduleItemQuery = {
+  const query: ApsScheduleLineQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    apsScheduleId: masterApsScheduleId.value,
+    apsScheduleHeaderId: masterApsScheduleHeaderId.value,
     ...overrides,
   }
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof ApsScheduleItemQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof ApsScheduleLineQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -726,7 +726,7 @@ async function loadData() {
   }
   loading.value = true
   try {
-    const res = await getApsScheduleItemList(buildListQuery())
+    const res = await getApsScheduleLineList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: unknown) {
@@ -745,9 +745,9 @@ function reload() {
 }
 
 /** 主表选中变更时自动加载子表 */
-watch(masterApsScheduleId, () => {
+watch(masterApsScheduleHeaderId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)
@@ -803,11 +803,11 @@ function handleCreate() {
   formVisible.value = true
 }
 
-async function handleEdit(record: ApsScheduleItem) {
+async function handleEdit(record: ApsScheduleLine) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await getApsScheduleItemById(getApsScheduleItemId(record))
+    const detail = await getApsScheduleLineById(getApsScheduleLineId(record))
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -837,12 +837,12 @@ async function handleFormSubmit() {
   formLoading.value = true
   try {
     const payload = refInst.getValues?.()
-    const id = formData.value?.apsScheduleItemId
+    const id = formData.value?.apsScheduleLineId
     if (id) {
-      await updateApsScheduleItem(id, payload)
+      await updateApsScheduleLine(id, payload)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createApsScheduleItem(payload)
+      await createApsScheduleLine(payload)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -856,7 +856,7 @@ function handleFormCancel() {
   formVisible.value = false
 }
 
-async function handleDeleteOne(record: ApsScheduleItem) {
+async function handleDeleteOne(record: ApsScheduleLine) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', {
@@ -866,7 +866,7 @@ async function handleDeleteOne(record: ApsScheduleItem) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteApsScheduleItemById(getApsScheduleItemId(record))
+      await deleteApsScheduleLineById(getApsScheduleLineId(record))
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       await loadData()
     },
@@ -890,8 +890,8 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r) => getApsScheduleItemId(r)).filter(Boolean)
-      await deleteApsScheduleItemBatch(ids)
+      const ids = selecmedRows.value.map((r) => getApsScheduleLineId(r)).filter(Boolean)
+      await deleteApsScheduleLineBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       await loadData()
     },
@@ -913,13 +913,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getApsScheduleItemTemplate(sheetName, fileName)
+  const res = await getApsScheduleLineTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importApsScheduleItem(file, sheetName)
+  const raw = await importApsScheduleLine(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -945,7 +945,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportApsScheduleItem(
+    const exportMeta = await exportApsScheduleLine(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase

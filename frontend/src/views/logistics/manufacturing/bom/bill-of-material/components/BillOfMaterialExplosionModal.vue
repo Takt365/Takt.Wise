@@ -1,7 +1,7 @@
 <!-- ======================================== -->
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/bom/bill-of-material/components -->
-<!-- 文件名称：BillOfMaterialExplosionModal.vue -->
+<!-- 文件名称：BillOfMaterialHeaderExplosionModal.vue -->
 <!-- 功能描述：BOM 多层递归展开清单弹窗（运行时计算，客户端分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
@@ -76,9 +76,9 @@
 import { message } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
-import { getBillOfMaterialExplosion } from '@/api/logistics/manufacturing/bom/billOfMaterialExplosion.api'
-import type { BillOfMaterial } from '@/types/logistics/manufacturing/bom/billOfMaterial.types'
-import type { BillOfMaterialExplosionLine } from '@/types/logistics/manufacturing/bom/billOfMaterialExplosion.types'
+import { getBillOfMaterialHeaderExplosion } from '@/api/logistics/manufacturing/bom/billOfMaterialHeaderExplosion.api'
+import type { BillOfMaterialHeader } from '@/types/logistics/manufacturing/bom/billOfMaterialHeader.types'
+import type { BillOfMaterialHeaderExplosionLine } from '@/types/logistics/manufacturing/bom/billOfMaterialHeaderExplosion.types'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import TaktDictTag from '@/components/common/TaktDictTag/index.vue'
 
@@ -86,7 +86,7 @@ const props = defineProps<{
   /** 是否打开弹窗 */
   open: boolean
   /** 展开根 BOM 主表行 */
-  record?: BillOfMaterial | null
+  record?: BillOfMaterialHeader | null
 }>()
 
 const emit = defineEmits<{
@@ -113,7 +113,7 @@ const queryForm = ref({
 })
 
 /** 展开结果行（全量，客户端分页） */
-const explosionLines = ref<(BillOfMaterialExplosionLine & { rowKey: string })[]>([])
+const explosionLines = ref<(BillOfMaterialHeaderExplosionLine & { rowKey: string })[]>([])
 
 /** 展开摘要 */
 const summary = ref<{ bomCode: string; parentMaterialCode: string; parentMaterialDescription: string; quantity: number } | null>(null)
@@ -141,18 +141,18 @@ const columns = computed<TableColumnsType>(() => [
     key: 'hierarchyLevel',
     width: 72,
     fixed: 'left',
-    customRender: ({ record }: { record: BillOfMaterialExplosionLine }) =>
+    customRender: ({ record }: { record: BillOfMaterialHeaderExplosionLine }) =>
       `${record.levelPrefix || ''}${record.hierarchyLevel}`,
   },
   {
-    title: t('entity.billofmaterialitem.materialcode'),
+    title: t('entity.billofmaterialline.materialcode'),
     dataIndex: 'materialCode',
     key: 'materialCode',
     width: 140,
     ellipsis: true,
   },
   {
-    title: t('entity.billofmaterial.parentmaterialdescription'),
+    title: t('entity.billofmaterialheader.parentmaterialdescription'),
     dataIndex: 'materialDescription',
     key: 'materialDescription',
     width: 160,
@@ -166,7 +166,7 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.billofmaterialitem.usagequantity'),
+    title: t('entity.billofmaterialline.usagequantity'),
     dataIndex: 'usageQuantity',
     key: 'usageQuantity',
     width: 100,
@@ -178,63 +178,63 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
   },
   {
-    title: t('entity.billofmaterialitem.materialunit'),
+    title: t('entity.billofmaterialline.materialunit'),
     dataIndex: 'materialUnit',
     key: 'materialUnit',
     width: 80,
-    customRender: ({ record }: { record: BillOfMaterialExplosionLine }) =>
-      h(TaktDictTag, { dictType: 'logistics_materials_unit_of_measure_code', value: record.materialUnit }),
+    customRender: ({ record }: { record: BillOfMaterialHeaderExplosionLine }) =>
+      h(TaktDictTag, { dictHeader: 'logistics_materials_unit_of_measure_code', value: record.materialUnit }),
   },
   {
-    title: t('entity.billofmaterialitem.scraprate'),
+    title: t('entity.billofmaterialline.scraprate'),
     dataIndex: 'scrapRate',
     key: 'scrapRate',
     width: 80,
   },
   {
-    title: t('entity.billofmaterialitem.operationseq'),
+    title: t('entity.billofmaterialline.operationseq'),
     dataIndex: 'operationSeq',
     key: 'operationSeq',
     width: 80,
   },
   {
-    title: t('entity.billofmaterialitem.isphantom'),
+    title: t('entity.billofmaterialline.isphantom'),
     dataIndex: 'isPhantom',
     key: 'isPhantom',
     width: 80,
-    customRender: ({ record }: { record: BillOfMaterialExplosionLine }) =>
-      h(TaktDictTag, { dictType: 'sys_yes_no', value: record.isPhantom }),
+    customRender: ({ record }: { record: BillOfMaterialHeaderExplosionLine }) =>
+      h(TaktDictTag, { dictHeader: 'sys_yes_no', value: record.isPhantom }),
   },
   {
     title: t('logistics.manufacturing.bom.bill-of-material.page.explosion.column.hasChildBom'),
     dataIndex: 'hasChildBom',
     key: 'hasChildBom',
     width: 90,
-    customRender: ({ record }: { record: BillOfMaterialExplosionLine }) =>
-      h(TaktDictTag, { dictType: 'sys_yes_no', value: record.hasChildBom }),
+    customRender: ({ record }: { record: BillOfMaterialHeaderExplosionLine }) =>
+      h(TaktDictTag, { dictHeader: 'sys_yes_no', value: record.hasChildBom }),
   },
   {
     title: t('logistics.manufacturing.bom.bill-of-material.page.explosion.column.isCircular'),
     dataIndex: 'isCircular',
     key: 'isCircular',
     width: 90,
-    customRender: ({ record }: { record: BillOfMaterialExplosionLine }) =>
-      h(TaktDictTag, { dictType: 'sys_yes_no', value: record.isCircular }),
+    customRender: ({ record }: { record: BillOfMaterialHeaderExplosionLine }) =>
+      h(TaktDictTag, { dictHeader: 'sys_yes_no', value: record.isCircular }),
   }])
 
 /**
  * 加载 BOM 展开清单
  */
 async function loadExplosion() {
-  const id = props.record?.billOfMaterialId
+  const id = props.record?.billOfMaterialHeaderId
   if (!id) {
     message.warning(t('logistics.manufacturing.bom.bill-of-material.page.select.master.first'))
     return
   }
   loading.value = true
   try {
-    const result = await getBillOfMaterialExplosion({
-      billOfMaterialId: id,
+    const result = await getBillOfMaterialHeaderExplosion({
+      billOfMaterialHeaderId: id,
       quantity: queryForm.value.quantity,
       maxLevel: queryForm.value.maxLevel,
       includeLevelZero: queryForm.value.includeLevelZero,

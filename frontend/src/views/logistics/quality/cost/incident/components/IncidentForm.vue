@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/incident/components -->
 <!-- 文件名称：IncidentForm.vue -->
-<!-- 功能描述：品质事故主表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：品质事故主表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -23,13 +23,13 @@
     </div>
     <!-- 下：子表 incidentItems -->
     <TaktEditableTable
-      ref="qualityIncidentItemTableRef"
-      v-model="childQualityIncidentItemRows"
-      :columns="qualityIncidentItemFormColumns"
-      :title="qualityIncidentItemPi.self()"
-      :add-button-entity="qualityIncidentItemPi.self()"
-      id-field="qualityIncidentItemId"
-      :default-row="createDefaultQualityIncidentItemRow"
+      ref="qualityIncidentLineTableRef"
+      v-model="childQualityIncidentLineRows"
+      :columns="qualityIncidentLineFormColumns"
+      :title="qualityIncidentLinePi.self()"
+      :add-button-entity="qualityIncidentLinePi.self()"
+      id-field="qualityIncidentLineId"
+      :default-row="createDefaultQualityIncidentLineRow"
       :disabled="loading"
       :enable-vertical-scroll="false"
       section-border
@@ -41,7 +41,7 @@
           api-url="TaktGeneralMaterials/options"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="qualityIncidentItemPi.queryPh('materialCode', 'select')"
+          :placeholder="qualityIncidentLinePi.queryPh('materialCode', 'select')"
           :disabled="loading"
           allow-clear
         />
@@ -52,7 +52,7 @@
           dict-type="sys_yes_no"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="qualityIncidentItemPi.ph('isObsolete')"
+          :placeholder="qualityIncidentLinePi.ph('isObsolete')"
           :disabled="loading"
           allow-clear
         />
@@ -63,17 +63,17 @@
 
 <script setup lang="ts">
 /**
- * 品质事故主表维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 品质事故主表维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/quality/cost/incident/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useQualityIncidentI18n } from '../composables/useIncidentI18n'
+import { useQualityIncidentHeaderI18n } from '../composables/useIncidentI18n'
 
 /** 实体字段 i18n */
-const pi = useQualityIncidentI18n()
+const pi = useQualityIncidentHeaderI18n()
 
-import type { QualityIncidentCreate } from '@/types/logistics/quality/cost/incident.types'
+import type { QualityIncidentHeaderCreate } from '@/types/logistics/quality/cost/incident.types'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -106,25 +106,25 @@ const formFields = []
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveNextDetailLineNumber } from '@/utils/taktSequence'
-import { useQualityIncidentItemI18n } from '../composables/useIncidentItemI18n'
+import { useQualityIncidentLineI18n } from '../composables/useIncidentItemI18n'
 
-const qualityIncidentItemPi = useQualityIncidentItemI18n()
+const qualityIncidentLinePi = useQualityIncidentLineI18n()
 
 /** 弹窗/表格内 TaktSelect 下拉挂载容器（避免 overflow 裁剪与表头列错位） */
 function getSelectPopupContainer(triggerNode?: HTMLElement): HTMLElement {
   return triggerNode?.ownerDocument?.body ?? document.body
 }
 
-const childQualityIncidentItemRows = ref<Record<string, unknown>[]>([])
-const qualityIncidentItemTableRef = ref<{
+const childQualityIncidentLineRows = ref<Record<string, unknown>[]>([])
+const qualityIncidentLineTableRef = ref<{
   getRows: () => Record<string, unknown>[]
   validate: () => Promise<unknown>
   resetRows: () => void
 } | null>(null)
 
 /** 是否已持久化的子表行 */
-function isPersistedQualityIncidentItemRow(row: Record<string, unknown>): boolean {
-  const id = row.qualityIncidentItemId
+function isPersistedQualityIncidentLineRow(row: Record<string, unknown>): boolean {
+  const id = row.qualityIncidentLineId
   if (id == null || id === '') {
     return false
   }
@@ -132,100 +132,100 @@ function isPersistedQualityIncidentItemRow(row: Record<string, unknown>): boolea
 }
 
 /** 分配下一可用子表行号（含作废行，仅据当前表格行递增） */
-function allocateNextQualityIncidentItemLineNumber(): number {
-  const rows = qualityIncidentItemTableRef.value?.getRows?.() ?? childQualityIncidentItemRows.value
+function allocateNextQualityIncidentLineNumber(): number {
+  const rows = qualityIncidentLineTableRef.value?.getRows?.() ?? childQualityIncidentLineRows.value
   return resolveNextDetailLineNumber(0, rows)
 }
 
-/** 子表 qualityIncidentItem 可编辑列 */
-const qualityIncidentItemFormColumns = computed<TaktEditableTableColumn[]>(() => [
+/** 子表 qualityIncidentLine 可编辑列 */
+const qualityIncidentLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
     key: 'lineNumber',
-    title: qualityIncidentItemPi.label('lineNumber'),
+    title: qualityIncidentLinePi.label('lineNumber'),
     width: 140,
   },
   {
     key: 'materialCode',
-    title: qualityIncidentItemPi.label('materialCode'),
+    title: qualityIncidentLinePi.label('materialCode'),
     width: 140,
   },
   {
     key: 'materialDescription',
-    title: qualityIncidentItemPi.label('materialDescription'),
+    title: qualityIncidentLinePi.label('materialDescription'),
     editor: 'textarea',
     rows: 1,
-    placeholder: qualityIncidentItemPi.ph('materialDescription'),
+    placeholder: qualityIncidentLinePi.ph('materialDescription'),
     width: 180,
   },
   {
     key: 'scrapCost',
-    title: qualityIncidentItemPi.label('scrapCost'),
+    title: qualityIncidentLinePi.label('scrapCost'),
     width: 140,
   },
   {
     key: 'scrapSize',
-    title: qualityIncidentItemPi.label('scrapSize'),
+    title: qualityIncidentLinePi.label('scrapSize'),
     width: 140,
   },
   {
     key: 'partPrice',
-    title: qualityIncidentItemPi.label('partPrice'),
+    title: qualityIncidentLinePi.label('partPrice'),
     width: 140,
   },
   {
     key: 'scrapReasonCost',
-    title: qualityIncidentItemPi.label('scrapReasonCost'),
+    title: qualityIncidentLinePi.label('scrapReasonCost'),
     width: 140,
   },
   {
     key: 'freightCharges',
-    title: qualityIncidentItemPi.label('freightCharges'),
+    title: qualityIncidentLinePi.label('freightCharges'),
     width: 140,
   },
   {
     key: 'otherExpenses',
-    title: qualityIncidentItemPi.label('otherExpenses'),
+    title: qualityIncidentLinePi.label('otherExpenses'),
     width: 140,
   },
   {
     key: 'reasonWorkTimeMinutes',
-    title: qualityIncidentItemPi.label('reasonWorkTimeMinutes'),
+    title: qualityIncidentLinePi.label('reasonWorkTimeMinutes'),
     width: 140,
   },
   {
     key: 'tax',
-    title: qualityIncidentItemPi.label('tax'),
+    title: qualityIncidentLinePi.label('tax'),
     width: 140,
   },
   {
     key: 'reasonOtherExpenses',
-    title: qualityIncidentItemPi.label('reasonOtherExpenses'),
+    title: qualityIncidentLinePi.label('reasonOtherExpenses'),
     width: 140,
   },
   {
     key: 'scrapNote',
-    title: qualityIncidentItemPi.label('scrapNote'),
+    title: qualityIncidentLinePi.label('scrapNote'),
     editor: 'textarea',
     rows: 1,
-    placeholder: qualityIncidentItemPi.ph('scrapNote'),
+    placeholder: qualityIncidentLinePi.ph('scrapNote'),
     width: 180,
   },
   {
     key: 'isObsolete',
-    title: qualityIncidentItemPi.label('isObsolete'),
+    title: qualityIncidentLinePi.label('isObsolete'),
     width: 140,
   },
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<QualityIncidentCreate & { qualityIncidentId?: string }> | null | undefined) {
-  const rows_qualityIncidentItem = ((val as any)?.incidentItems ?? []) as Record<string, unknown>[]
-  childQualityIncidentItemRows.value = rows_qualityIncidentItem
+function syncChildRowsFromFormData(val: Partial<QualityIncidentHeaderCreate & { qualityIncidentHeaderId?: string }> | null | undefined) {
+  const rows_qualityIncidentHeaderItem = ((val as any)?.incidentItems ?? []) as Record<string, unknown>[]
+  childQualityIncidentLineRows.value = rows_qualityIncidentHeaderItem
 }
 
-function createDefaultQualityIncidentItemRow(): Record<string, unknown> {
+function createDefaultQualityIncidentLineRow(): Record<string, unknown> {
   return {
-    lineNumber: allocateNextQualityIncidentItemLineNumber(),
+    lineNumber: allocateNextQualityIncidentLineNumber(),
     materialCode: '',
     materialDescription: '',
     scrapCost: 0,
@@ -244,22 +244,22 @@ function createDefaultQualityIncidentItemRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.qualityIncidentId ?? ''
+  const masterId = props.formData?.qualityIncidentHeaderId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
-    incidentItems: qualityIncidentItemTableRef.value?.getRows?.() ?? childQualityIncidentItemRows.value.map((row) => {
+    incidentItems: qualityIncidentLineTableRef.value?.getRows?.() ?? childQualityIncidentLineRows.value.map((row) => {
       const normalized = {
         ...row,
         tenantCode: tenantStore.tenantCode,
         companyCode: tenantStore.companyCode,
         cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-        qualityIncidentId: masterId,
+        qualityIncidentHeaderId: masterId,
       }
-      if (isUpdate && isPersistedQualityIncidentItemRow(row)) {
-        normalized.qualityIncidentItemId = row.qualityIncidentItemId
+      if (isUpdate && isPersistedQualityIncidentLineRow(row)) {
+        normalized.qualityIncidentLineId = row.qualityIncidentLineId
       } else {
-        delete normalized.qualityIncidentItemId
+        delete normalized.qualityIncidentLineId
       }
       return normalized
     }),
@@ -268,7 +268,7 @@ function buildSubmitPayload() {
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<QualityIncidentCreate & { qualityIncidentId?: string }> | null
+  formData?: Partial<QualityIncidentHeaderCreate & { qualityIncidentHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -287,11 +287,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 qualityIncidentId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 qualityIncidentHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.qualityIncidentId) {
+    if (val?.qualityIncidentHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).incidentItems
@@ -316,7 +316,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
   () => {
-    if (!props.formData?.qualityIncidentId) {
+    if (!props.formData?.qualityIncidentHeaderId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -330,7 +330,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
 async function validate() {
   await formRef.value?.validate()
-  await qualityIncidentItemTableRef.value?.validate?.()
+  await qualityIncidentLineTableRef.value?.validate?.()
   return formState
 }
 
@@ -339,8 +339,8 @@ function getValues(): Record<string, any> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('sortOrder' in payload) delete payload.sortOrder
 
-  if (props.formData?.qualityIncidentId) {
-    payload.qualityIncidentId = props.formData.qualityIncidentId
+  if (props.formData?.qualityIncidentHeaderId) {
+    payload.qualityIncidentHeaderId = props.formData.qualityIncidentHeaderId
   }
   return payload
 }
@@ -352,9 +352,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.qualityIncidentId)
-  childQualityIncidentItemRows.value = []
-  qualityIncidentItemTableRef.value?.resetRows?.()
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.qualityIncidentHeaderId)
+  childQualityIncidentLineRows.value = []
+  qualityIncidentLineTableRef.value?.resetRows?.()
   formRef.value?.clearValidate()
 }
 

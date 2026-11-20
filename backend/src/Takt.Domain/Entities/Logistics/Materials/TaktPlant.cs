@@ -4,7 +4,7 @@
 // 文件名称：TaktPlant.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt工厂实体，定义工厂领域模型（字段与公司种子对称，供 TaktPlantSeedData 写入）
+// 功能描述：工厂实体，定义工厂领域模型（字段与公司种子对称，供 TaktPlantSeedData 写入）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -227,7 +227,7 @@ public class TaktPlant : TaktTenantCultureEntityBase
     /// 物料需求计划（MRP 范围/控制；对齐）
     /// </summary>
     [SugarColumn(ColumnName = "material_requirements_planning", ColumnDescription = "物料需求计划", ColumnDataType = "varchar", Length = 10, IsNullable = false, DefaultValue = "")]
-    public string MaterialRequirementsPlanning { get; set; } = string.Empty;
+    public string MaterialRequirementsPlanningHeader { get; set; } = string.Empty;
     /// <summary>
     /// 分销渠道
     /// </summary>

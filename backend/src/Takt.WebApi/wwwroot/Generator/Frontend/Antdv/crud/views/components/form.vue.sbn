@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控·TaktWise (TDF) -->
 <!-- 命名空间：@/views/{{ table.frontend_module_path }}/{{ table.entity_name_kebab }}/components -->
 <!-- 文件名称：{{ table.entity_name_kebab }}-form.vue -->
-<!-- 功能描述：{{ table.comment }}维护弹窗内嵌表单。由同目录上级 index.vue 引用；defineExpose 提供 validate、getValues、resetFields、setServerValidationErrors。a-form 内 a-tabs：每标签最多 10 个 IsCreate 字段；布局由表配置 front_form_layout 决定——与实体 TaktGenTable.FrontFormLayout 及字典 gen_frontend_form_layout 一致：12=一行一列（普通字段与 textarea 均为 a-col span 24），24=一行两列（普通字段 span 12，textarea span 24）。与 identity/user/components/user-form.vue 的表单骨架风格一致。 -->
+<!-- 功能描述：{{ table.comment }}维护弹窗内嵌表单。由同目录上级 index.vue 引用；defineExpose 提供 validate、getValues、resetFields、setServerValidationErrors。a-form 内 a-tabs：每标签最多 10 个 IsCreate 字段；布局由表配置 front_form_layout 决定——与实体 TaktGenHeader.FrontFormLayout 及字典 gen_frontend_form_layout 一致：12=一行一列（普通字段与 textarea 均为 a-col span 24），24=一行两列（普通字段 span 12，textarea span 24）。与 identity/user/components/user-form.vue 的表单骨架风格一致。 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -114,7 +114,7 @@
 /**
  * {{ table.comment }}维护表单脚本：与上级 `index.vue` 中表单 ref 配合；
  * 父组件通过 `validate`、`getValues`、`resetFields`、`setServerValidationErrors` 完成弹窗提交流程（与 identity/user/components/user-form.vue 暴露能力一致）。
- * 布局：每标签最多 10 个 IsCreate 字段；`front_form_layout===12` 为一行一列（栅格 24），`front_form_layout===24` 为一行两列（普通 12、textarea 24），与 `TaktGenTable.FrontFormLayout` / `gen_frontend_form_layout` 一致。
+ * 布局：每标签最多 10 个 IsCreate 字段；`front_form_layout===12` 为一行一列（栅格 24），`front_form_layout===24` 为一行两列（普通 12、textarea 24），与 `TaktGenHeader.FrontFormLayout` / `gen_frontend_form_layout` 一致。
  * @module views/{{ table.frontend_module_path }}/{{ table.entity_name_kebab }}/components
  */
 import { reactive, watch, computed, ref } from 'vue'

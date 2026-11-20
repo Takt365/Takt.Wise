@@ -31,7 +31,7 @@ namespace Takt.Application.Services.Routine.MeetingCenter;
 public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeService
 {
     private readonly ITaktCompanyRepository<TaktMeetingAttendee> _meetingAttendeeRepository;
-    private readonly ITaktApprovalRepository<TaktMeeting> _meetingRepository;
+    private readonly ITaktApprovalRepository<TaktMeetingHeader> _meetingRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
     private readonly ITaktMeetingNotificationDispatchService _meetingNotificationDispatchService;
 
@@ -46,7 +46,7 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
     /// <param name="localizationService">本地化服务</param>
     public TaktMeetingAttendeeService(
         ITaktCompanyRepository<TaktMeetingAttendee> meetingAttendeeRepository,
-        ITaktApprovalRepository<TaktMeeting> meetingRepository,
+        ITaktApprovalRepository<TaktMeetingHeader> meetingRepository,
         ITaktUniqueValidator uniqueValidator,
         ITaktMeetingNotificationDispatchService meetingNotificationDispatchService,
         ITaktUserContext? userContext = null,
@@ -132,14 +132,14 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
         await StampMeetingAttendeeMeetingAsync(entity, dto);
         var isUnique_ix_meeting_attendee_unique = await _uniqueValidator.IsUniqueAsync(
             _meetingAttendeeRepository,
-            x => x.MeetingId == entity.MeetingId
+            x => x.MeetingHeaderId == entity.MeetingHeaderId
                 && x.UserId == entity.UserId);
         if (!isUnique_ix_meeting_attendee_unique)
         {
-            throw new TaktBusinessException("参会人员的MeetingId、UserId已存在");
+            throw new TaktBusinessException("参会人员的MeetingHeaderId、UserId已存在");
         }
         entity = await _meetingAttendeeRepository.CreateAsync(entity);
-        await TryNotifyParentMeetingAttendeesAsync(entity.MeetingId);
+        await TryNotifyParentMeetingAttendeesAsync(entity.MeetingHeaderId);
         return await GetMeetingAttendeeByIdAsync(entity.Id) ?? entity.Adapt<TaktMeetingAttendeeDto>();
     }
 
@@ -160,15 +160,15 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
         await StampMeetingAttendeeMeetingAsync(entity, dto);
         var isUnique_ix_meeting_attendee_unique = await _uniqueValidator.IsUniqueAsync(
             _meetingAttendeeRepository,
-            x => x.MeetingId == entity.MeetingId
+            x => x.MeetingHeaderId == entity.MeetingHeaderId
                 && x.UserId == entity.UserId,
             id);
         if (!isUnique_ix_meeting_attendee_unique)
         {
-            throw new TaktBusinessException("参会人员的MeetingId、UserId已存在");
+            throw new TaktBusinessException("参会人员的MeetingHeaderId、UserId已存在");
         }
         await _meetingAttendeeRepository.UpdateAsync(entity);
-        await TryNotifyParentMeetingAttendeesAsync(entity.MeetingId);
+        await TryNotifyParentMeetingAttendeesAsync(entity.MeetingHeaderId);
         return await GetMeetingAttendeeByIdAsync(id) ?? throw new TaktBusinessException("参会人员不存在");
     }
 
@@ -259,18 +259,18 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
                 var entity = rows[i].Adapt<TaktMeetingAttendee>();
                 var importDto = rows[i].Adapt<TaktMeetingAttendeeCreateDto>();
                 await StampMeetingAttendeeMeetingAsync(entity, importDto);
-                var importKey = $"{entity.MeetingId}|{entity.UserId}";
+                var importKey = $"{entity.MeetingHeaderId}|{entity.UserId}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（MeetingId、UserId）");
+                    throw new TaktBusinessException("与Excel中其他行重复（MeetingHeaderId、UserId）");
                 }
                 var isUnique_ix_meeting_attendee_unique = await _uniqueValidator.IsUniqueAsync(
                     _meetingAttendeeRepository,
-                    x => x.MeetingId == entity.MeetingId
+                    x => x.MeetingHeaderId == entity.MeetingHeaderId
                         && x.UserId == entity.UserId);
                 if (!isUnique_ix_meeting_attendee_unique)
                 {
-                    throw new TaktBusinessException("参会人员的MeetingId、UserId已存在");
+                    throw new TaktBusinessException("参会人员的MeetingHeaderId、UserId已存在");
                 }
                 await _meetingAttendeeRepository.CreateAsync(entity);
                 success += 1;
@@ -329,16 +329,16 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
     /// <returns>任务</returns>
     private async Task StampMeetingAttendeeMeetingAsync(TaktMeetingAttendee entity, TaktMeetingAttendeeCreateDto dto)
     {
-        if (dto.MeetingId <= 0)
+        if (dto.MeetingHeaderId <= 0)
         {
             return;
         }
-        var master = await _meetingRepository.GetByIdAsync(dto.MeetingId);
+        var master = await _meetingRepository.GetByIdAsync(dto.MeetingHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("会议中心不存在");
         }
-        entity.MeetingId = master.Id;
+        entity.MeetingHeaderId = master.Id;
         entity.MeetingTitle = master.MeetingTitle;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
@@ -361,17 +361,17 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
     /// <summary>
     /// 参会人变更后通知主会议参会人（仅已排期/进行中会议）
     /// </summary>
-    /// <param name="meetingId">会议 ID</param>
+    /// <param name="meetingHeaderId">会议 ID</param>
     /// <returns>任务</returns>
-    private async Task TryNotifyParentMeetingAttendeesAsync(long meetingId)
+    private async Task TryNotifyParentMeetingAttendeesAsync(long meetingHeaderId)
     {
-        if (meetingId <= 0)
+        if (meetingHeaderId <= 0)
         {
             return;
         }
         try
         {
-            var meeting = await _meetingRepository.GetByIdAsync(meetingId);
+            var meeting = await _meetingRepository.GetByIdAsync(meetingHeaderId);
             if (meeting == null)
             {
                 return;
@@ -382,12 +382,12 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
                 return;
             }
             await _meetingNotificationDispatchService.NotifyMeetingAttendeesAsync(
-                meetingId,
+                meetingHeaderId,
                 TaktMeetingNotificationKind.Update);
         }
         catch (Exception ex)
         {
-            LogWarning($"参会人变更后会议通知失败: MeetingId={meetingId}, Error={ex.Message}");
+            LogWarning($"参会人变更后会议通知失败: MeetingHeaderId={meetingHeaderId}, Error={ex.Message}");
         }
     }
 
@@ -428,10 +428,10 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.MeetingId.HasValue == true)
+        if (queryDto?.MeetingHeaderId.HasValue == true)
         {
-            var meetingId = queryDto.MeetingId.Value;
-            exp = exp.And(x => x.MeetingId == meetingId);
+            var meetingHeaderId = queryDto.MeetingHeaderId.Value;
+            exp = exp.And(x => x.MeetingHeaderId == meetingHeaderId);
         }
 
         if (queryDto?.UserId.HasValue == true)
@@ -538,7 +538,7 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
         {
             return true;
         }
-        if (queryDto.MeetingId.HasValue)
+        if (queryDto.MeetingHeaderId.HasValue)
         {
             return true;
         }

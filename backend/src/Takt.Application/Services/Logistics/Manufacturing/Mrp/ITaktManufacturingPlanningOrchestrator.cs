@@ -24,7 +24,7 @@ public interface ITaktManufacturingPlanningOrchestrator
     /// </summary>
     /// <param name="dto">销售预测主键列表</param>
     /// <returns>编排结果</returns>
-    Task<TaktManufacturingPlanningFlowResultDto> RunMdsFromSalesForecastAsync(TaktMdsRunFromSalesForecastDto dto);
+    Task<TaktManufacturingPlanningFlowResultDto> RunMdsFromSalesForecastHeaderAsync(TaktMdsRunFromSalesForecastHeaderDto dto);
 
     /// <summary>
     /// 从 MDS 生成或刷新 MPS 明细
@@ -43,9 +43,9 @@ public interface ITaktManufacturingPlanningOrchestrator
     /// <summary>
     /// 发布 MRP 运算结果（自制→计划订单+生产计划，外购→采购计划）
     /// </summary>
-    /// <param name="materialRequirementsPlanningId">MRP 头表 ID</param>
+    /// <param name="materialRequirementsPlanningHeaderId">MRP 头表 ID</param>
     /// <returns>编排结果</returns>
-    Task<TaktManufacturingPlanningFlowResultDto> PublishMrpAsync(long materialRequirementsPlanningId);
+    Task<TaktManufacturingPlanningFlowResultDto> PublishMrpAsync(long materialRequirementsPlanningHeaderId);
 
     /// <summary>
     /// 计划订单释放到 APS 订单
@@ -59,7 +59,7 @@ public interface ITaktManufacturingPlanningOrchestrator
     /// </summary>
     /// <param name="dto">APS 排程参数</param>
     /// <returns>编排结果</returns>
-    Task<TaktManufacturingPlanningFlowResultDto> RunApsSchedulingAsync(TaktApsScheduleRunDto dto);
+    Task<TaktManufacturingPlanningFlowResultDto> RunApsSchedulingAsync(TaktApsScheduleHeaderRunDto dto);
 
     /// <summary>
     /// APS 订单释放为生产工单
@@ -71,8 +71,8 @@ public interface ITaktManufacturingPlanningOrchestrator
     /// <summary>
     /// 采购计划转采购申请
     /// </summary>
-    /// <param name="purchasePlanId">采购计划 ID</param>
+    /// <param name="purchasePlanHeaderId">采购计划 ID</param>
     /// <param name="dto">转 PR 选项</param>
     /// <returns>编排结果</returns>
-    Task<TaktManufacturingPlanningFlowResultDto> ConvertPurchasePlanToPurchaseRequestAsync(long purchasePlanId, TaktConvertPurchasePlanToPrDto? dto = null);
+    Task<TaktManufacturingPlanningFlowResultDto> ConvertPurchasePlanHeaderToPurchaseRequestHeaderAsync(long purchasePlanHeaderId, TaktConvertPurchasePlanHeaderToPrDto? dto = null);
 }

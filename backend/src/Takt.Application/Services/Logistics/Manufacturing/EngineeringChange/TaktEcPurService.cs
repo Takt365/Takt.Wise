@@ -339,7 +339,7 @@ public class TaktEcPurService : TaktServiceBase, ITaktEcPurService
                     var maxLine = await _ecPurRepository.GetMaxIntAsync(
                         x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.EcCode == entity.EcCode && SqlFunc.ToString(x.EcGrainKey) == entity.EcGrainKey,
                         x => x.LineNumber);
-                    var businessCode = entity.EcCode;
+                    var businessCode = entity.EcCode ?? string.Empty;
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
                 await _ecPurRepository.CreateAsync(entity);

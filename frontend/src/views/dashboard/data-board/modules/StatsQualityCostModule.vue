@@ -75,7 +75,7 @@ const metricItems = computed(() =>
       value: Number(assuranceStat.value.monthTotalAmount) || 0,
       prefix: '¥',
       precision: 2,
-      routePath: DASHBOARD_STATS_ROUTE.qualityAssurance,
+      routePath: DASHBOARD_STATS_ROUTE.qualityAssuranceHeader,
     },
     {
       key: 'incident',
@@ -83,7 +83,7 @@ const metricItems = computed(() =>
       value: Number(incidentStat.value.monthTotalAmount) || 0,
       prefix: '¥',
       precision: 2,
-      routePath: DASHBOARD_STATS_ROUTE.qualityIncident,
+      routePath: DASHBOARD_STATS_ROUTE.qualityIncidentHeader,
     },
     {
       key: 'issue',
@@ -91,7 +91,7 @@ const metricItems = computed(() =>
       value: Number(issueStat.value.monthTotalAmount) || 0,
       prefix: '¥',
       precision: 2,
-      routePath: DASHBOARD_STATS_ROUTE.qualityIssue,
+      routePath: DASHBOARD_STATS_ROUTE.qualityIssueHeader,
     },
   ]),
 )
@@ -128,7 +128,7 @@ async function loadDateRangeCostStat(apiPath: string): Promise<QualityCostStat> 
  */
 async function loadData(): Promise<void> {
   const canAssurance = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.qualityAssuranceList)
-  const canIncident = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.qualityIncidentList)
+  const canIncident = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.qualityIncidentHeaderList)
   const canIssue = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.qualityIssueList)
   loading.value = true
   try {
@@ -141,8 +141,8 @@ async function loadData(): Promise<void> {
       ),
       fetchDashboardMetricIfPermitted(
         canIncident,
-        'qualityIncidentCostStat',
-        () => loadDateRangeCostStat(DASHBOARD_STATS_API.qualityIncidentCostStat),
+        'qualityIncidentHeaderCostStat',
+        () => loadDateRangeCostStat(DASHBOARD_STATS_API.qualityIncidentHeaderCostStat),
         { ...EMPTY_STAT },
       ),
       fetchDashboardMetricIfPermitted(

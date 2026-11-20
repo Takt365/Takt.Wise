@@ -4,11 +4,11 @@
 // 文件名称：TaktSellerMaterial.cs
 // 创建时间：2026-08-04
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt销售商物料实体（组合4仅租户；无工厂/无语言）；以客户/客户端业务编码关联，无外键 Id、无导航
+// 功能描述：销售商物料实体（组合4仅租户；无工厂/无语言）；以客户/客户端业务编码关联，无外键 Id、无导航
 //
 // 业务语义说明：
 // 记录销售商侧物料编码与本厂物料的对应关系，不涉及商务价格；
-// 价格和交易信息应在 TaktSalesCondition/TaktSalesConditionItem 中管理
+// 价格和交易信息应在 TaktSalesConditionHeader/TaktSalesConditionLine 中管理
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

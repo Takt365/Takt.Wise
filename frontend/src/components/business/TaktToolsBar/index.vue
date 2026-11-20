@@ -116,6 +116,8 @@
             </template>
             {{ t('common.page.button.deleterow') }}
           </a-button>
+          <!-- 导入前业务按钮（如重算/提交/确认/转单）；须使用 takt-button-* -->
+          <slot name="before-import" />
           <a-button
             v-if="canImport"
             class="takt-button-import"
@@ -171,38 +173,43 @@
               </a-menu>
             </template>
           </a-dropdown>
-          <!-- 自定义左侧按钮 -->
-          <a-button
+          <!-- 自定义左侧按钮；有 tooltip 时悬停显示 -->
+          <a-tooltip
             v-for="action in filteredLeftActions"
             :key="action.key"
-            :class="[
-              action.buttonClass || `takt-button-${action.key}`,
-              action.shape === 'plain' ? 'takt-button-plain' : undefined,
-              action.shape === 'plain' && !action.label ? 'takt-button-plain-icon-only' : undefined,
-              action.shape === 'circle' ? 'takt-button-circle' : undefined
-            ]"
-            :disabled="action.disabled ?? false"
-            :loading="action.loading ?? false"
-            @click="handleAction(action)"
+            :title="action.tooltip"
+            v-bind="action.tooltip ? {} : { open: false }"
           >
-            <template
-              v-if="action.icon"
-              #icon
+            <a-button
+              :class="[
+                action.buttonClass || `takt-button-${action.key}`,
+                action.shape === 'plain' ? 'takt-button-plain' : undefined,
+                action.shape === 'plain' && !action.label ? 'takt-button-plain-icon-only' : undefined,
+                action.shape === 'circle' ? 'takt-button-circle' : undefined
+              ]"
+              :disabled="action.disabled ?? false"
+              :loading="action.loading ?? false"
+              @click="handleAction(action)"
             >
-              <i
-                v-if="typeof action.icon === 'string'"
-                :class="action.icon"
-              />
-              <component
-                :is="action.icon"
-                v-else
-                class="takt-remix-icon"
-              />
-            </template>
-            <template v-if="action.shape !== 'circle' && action.label">
-              {{ action.label }}
-            </template>
-          </a-button>
+              <template
+                v-if="action.icon"
+                #icon
+              >
+                <i
+                  v-if="typeof action.icon === 'string'"
+                  :class="action.icon"
+                />
+                <component
+                  :is="action.icon"
+                  v-else
+                  class="takt-remix-icon"
+                />
+              </template>
+              <template v-if="action.shape !== 'circle' && action.label">
+                {{ action.label }}
+              </template>
+            </a-button>
+          </a-tooltip>
         </a-space>
       </slot>
     </div>
@@ -399,7 +406,7 @@ const { t } = useI18n()
 export interface ToolBarAction {
   key: string
   label?: string
-  /** 悬停提示文案（右侧自定义按钮必填语义，仅图标展示时用此文案） */
+  /** 悬停提示；左侧有文案按钮与右侧仅图标按钮均可使用 */
   tooltip?: string
   /** 按钮形状：standard（标准，图标+文本）、plain（透明背景，图标或图标+文本）、circle（圆形，只显示图标）；右侧 rightActions 固定为仅图标 plain */
   shape?: 'standard' | 'plain' | 'circle'

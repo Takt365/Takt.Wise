@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/exec-step -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：SOP 工位执行追溯实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：SOP 工位执行追溯实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -53,7 +53,7 @@
     />
 
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -63,7 +63,7 @@
       :master-loading="loading"
       :master-row-key="getSopExecId"
       :master-row-selection="rowSelection"
-      master-id-column-key="sopExecId"
+      master-id-column-key="sopExecHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       :master-total="total"
       master-entity-scope="company"
@@ -99,7 +99,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -112,7 +112,7 @@
       @cancel="handleFormCancel"
     >
       <SopExecForm
-        :key="formData?.sopExecId ?? 'create'"
+        :key="formData?.sopExecHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -130,10 +130,10 @@
     >
       <template #default="{ isFieldVisible }">
       <div v-show="isFieldVisible('productionOrderId')">
-      <a-form-item :label="t('entity.sopexec.productionorderid')">
+      <a-form-item :label="t('entity.sopexecheader.productionorderid')">
         <a-input
           v-model:value="advancedQueryForm.productionOrderId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.productionorderid') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.productionorderid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -141,10 +141,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('workOrderCode')">
-      <a-form-item :label="t('entity.sopexec.workorderCode')">
+      <a-form-item :label="t('entity.sopexecheader.workorderCode')">
         <a-input
           v-model:value="advancedQueryForm.workOrderCode"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.workorderCode') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.workorderCode') })"
           show-count
           :maxlength="50"
           allow-clear
@@ -152,10 +152,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('serialNumber')">
-      <a-form-item :label="t('entity.sopexec.serialnumber')">
+      <a-form-item :label="t('entity.sopexecheader.serialnumber')">
         <a-input
           v-model:value="advancedQueryForm.serialNumber"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.serialnumber') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.serialnumber') })"
           show-count
           :maxlength="100"
           allow-clear
@@ -163,21 +163,21 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('materialCode')">
-      <a-form-item :label="t('entity.sopexec.materialcode')">
+      <a-form-item :label="t('entity.sopexecheader.materialcode')">
         <a-input
           v-model:value="advancedQueryForm.materialCode"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.materialcode') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.materialcode') })"
           show-count
           :maxlength="50"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('routingItemId')">
-      <a-form-item :label="t('entity.sopexec.routingitemid')">
+      <div v-show="isFieldVisible('routingLineId')">
+      <a-form-item :label="t('entity.sopexecheader.routingitemid')">
         <a-input
-          v-model:value="advancedQueryForm.routingItemId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.routingitemid') })"
+          v-model:value="advancedQueryForm.routingLineId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.routingitemid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -185,53 +185,53 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('processSegmentType')">
-      <a-form-item :label="t('entity.sopexec.processsegmenttype')">
+      <a-form-item :label="t('entity.sopexecheader.processsegmenttype')">
         <TaktSelect
           v-model:value="advancedQueryForm.processSegmentType"
           dict-type="logistics_manufacturing_process_segment_type"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexec.processsegmenttype') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexecheader.processsegmenttype') })"
           allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('workstationId')">
-      <a-form-item :label="t('entity.sopexec.workstationid')">
+      <a-form-item :label="t('entity.sopexecheader.workstationid')">
         <a-input
           v-model:value="advancedQueryForm.workstationId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.workstationid') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.workstationid') })"
           show-count
           :maxlength="20"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('employeeId')">
-      <a-form-item :label="t('entity.sopexec.employeeid')">
+      <div v-show="isFieldVisible('employeeHeaderId')">
+      <a-form-item :label="t('entity.sopexecheader.employeeid')">
         <a-input
-          v-model:value="advancedQueryForm.employeeId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.employeeid') })"
+          v-model:value="advancedQueryForm.employeeHeaderId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.employeeid') })"
           show-count
           :maxlength="20"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('sopId')">
-      <a-form-item :label="t('entity.sopexec.sopid')">
+      <div v-show="isFieldVisible('sopDocHeaderId')">
+      <a-form-item :label="t('entity.sopexecheader.sopid')">
         <a-input
-          v-model:value="advancedQueryForm.sopId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.sopid') })"
+          v-model:value="advancedQueryForm.sopDocHeaderId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.sopid') })"
           show-count
           :maxlength="20"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('revisionId')">
-      <a-form-item :label="t('entity.sopexec.revisionid')">
+      <div v-show="isFieldVisible('sopDocRevisionId')">
+      <a-form-item :label="t('entity.sopexecheader.revisionid')">
         <a-input
-          v-model:value="advancedQueryForm.revisionId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.revisionid') })"
+          v-model:value="advancedQueryForm.sopDocRevisionId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.revisionid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -239,10 +239,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('revision')">
-      <a-form-item :label="t('entity.sopexec.revision')">
+      <a-form-item :label="t('entity.sopexecheader.revision')">
         <a-input
           v-model:value="advancedQueryForm.revision"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.revision') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.revision') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -250,20 +250,20 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="t('entity.sopexec.culturecode')">
+      <a-form-item :label="t('entity.sopexecheader.culturecode')">
         <a-textarea
           v-model:value="advancedQueryForm.cultureCode"
-          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopexec.culturecode') })"
+          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopexecheader.culturecode') })"
           :rows="2"
           allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('startedAtStart')">
-      <a-form-item :label="t('entity.sopexec.startedatstart')">
+      <a-form-item :label="t('entity.sopexecheader.startedatstart')">
         <a-input
           v-model:value="advancedQueryForm.startedAtStart"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.startedatstart') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.startedatstart') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -271,20 +271,20 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('startedAtEnd')">
-      <a-form-item :label="t('entity.sopexec.startedatend')">
+      <a-form-item :label="t('entity.sopexecheader.startedatend')">
         <a-date-picker
           v-model:value="advancedQueryForm.startedAtEnd"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexec.startedatend') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexecheader.startedatend') })"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('endedAtStart')">
-      <a-form-item :label="t('entity.sopexec.endedatstart')">
+      <a-form-item :label="t('entity.sopexecheader.endedatstart')">
         <a-input
           v-model:value="advancedQueryForm.endedAtStart"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.endedatstart') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.endedatstart') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -292,40 +292,40 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('endedAtEnd')">
-      <a-form-item :label="t('entity.sopexec.endedatend')">
+      <a-form-item :label="t('entity.sopexecheader.endedatend')">
         <a-date-picker
           v-model:value="advancedQueryForm.endedAtEnd"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexec.endedatend') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexecheader.endedatend') })"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('selfCheckResult')">
-      <a-form-item :label="t('entity.sopexec.selfcheckresult')">
+      <a-form-item :label="t('entity.sopexecheader.selfcheckresult')">
         <TaktSelect
           v-model:value="advancedQueryForm.selfCheckResult"
           dict-type="logistics_manufacturing_sop_check_result"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexec.selfcheckresult') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexecheader.selfcheckresult') })"
           allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('execStatus')">
-      <a-form-item :label="t('entity.sopexec.execstatus')">
+      <a-form-item :label="t('entity.sopexecheader.execstatus')">
         <TaktSelect
           v-model:value="advancedQueryForm.execStatus"
           dict-type="logistics_manufacturing_sop_exec_status"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexec.execstatus') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexecheader.execstatus') })"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('currentStepId')">
-      <a-form-item :label="t('entity.sopexec.currentstepid')">
+      <div v-show="isFieldVisible('currentSopDocStepId')">
+      <a-form-item :label="t('entity.sopexecheader.currentstepid')">
         <a-input
-          v-model:value="advancedQueryForm.currentStepId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.currentstepid') })"
+          v-model:value="advancedQueryForm.currentSopDocStepId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.currentstepid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -400,14 +400,14 @@
     <!-- 导入对话框 -->
     <TaktModal
       v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: t('entity.sopexec._self') })"
+      :title="t('common.dialog.title.import', { entity: t('entity.sopexecheader._self') })"
       :width="600"
       :footer="null"
       :cancel-text="t('common.page.button.close')"
       @cancel="handleImportCancel"
     >
       <TaktImportFile
-        entity-i18n-key="entity.sopexec._self"
+        entity-i18n-key="entity.sopexecheader._self"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -423,7 +423,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'sopExecId'"
+      :id-column-key="'sopExecHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -435,7 +435,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 工位执行追溯实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * SOP 工位执行追溯实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/sop/exec-step
  */
 import { message, Modal } from 'ant-design-vue'
@@ -447,9 +447,9 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import SopExecForm from './components/ExecForm.vue'
 import SopExecStepPanel from './components/ExecStepPanel.vue'
 import { provideSopExecMasterContext } from './composables/useExecMasterContext'
-import { getSopExecList, getSopExecById, createSopExec, updateSopExec, deleteSopExecById, deleteSopExecBatch, getSopExecTemplate, importSopExec, exportSopExec, updateSopExecStatus } from '@/api/logistics/manufacturing/sop/exec.api'
-import type { SopExec, SopExecQuery } from '@/types/logistics/manufacturing/sop/exec.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { getSopExecList, getSopExecById, createSopExecHeader, updateSopExecHeader, deleteSopExecById, deleteSopExecBatch, getSopExecTemplate, importSopExecHeader, exportSopExecHeader, updateSopExecStatus } from '@/api/logistics/manufacturing/sop/execHeader.api'
+import type { SopExecHeader, SopExecQuery } from '@/types/logistics/manufacturing/sop/execHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -457,10 +457,10 @@ import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSopExec')
+const excelNames = taktExcelEntityNames('TaktSopExecHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.sopexec._self') })
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.sopexecheader._self') })
 )
 
 /** 快捷查询关键字 */
@@ -468,7 +468,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<SopExec[]>([])
+const dataSource = ref<SopExecHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -476,9 +476,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<SopExec | null>(null)
+const selecmedRow = ref<SopExecHeader | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<SopExec[]>([])
+const selecmedRows = ref<SopExecHeader[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -487,7 +487,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<SopExec> | null>(null)
+const formData = ref<Partial<SopExecHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -503,12 +503,12 @@ const advancedQueryForm = ref({
   workOrderCode: '',
   serialNumber: '',
   materialCode: '',
-  routingItemId: '',
+  routingLineId: '',
   processSegmentType: undefined as number | undefined,
   workstationId: '',
-  employeeId: '',
-  sopId: '',
-  revisionId: '',
+  employeeHeaderId: '',
+  sopDocHeaderId: '',
+  sopDocRevisionId: '',
   revision: '',
   cultureCode: '',
   startedAtStart: '',
@@ -517,7 +517,7 @@ const advancedQueryForm = ref({
   endedAtEnd: '',
   selfCheckResult: undefined as number | undefined,
   execStatus: undefined as number | undefined,
-  currentStepId: '',
+  currentSopDocStepId: '',
   createdAtStart: '',
   createdAtEnd: '',
   extField: '',
@@ -525,25 +525,25 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'productionOrderId', label: t('entity.sopexec.productionorderid') },
-  { key: 'workOrderCode', label: t('entity.sopexec.workorderCode') },
-  { key: 'serialNumber', label: t('entity.sopexec.serialnumber') },
-  { key: 'materialCode', label: t('entity.sopexec.materialcode') },
-  { key: 'routingItemId', label: t('entity.sopexec.routingitemid') },
-  { key: 'processSegmentType', label: t('entity.sopexec.processsegmenttype') },
-  { key: 'workstationId', label: t('entity.sopexec.workstationid') },
-  { key: 'employeeId', label: t('entity.sopexec.employeeid') },
-  { key: 'sopId', label: t('entity.sopexec.sopid') },
-  { key: 'revisionId', label: t('entity.sopexec.revisionid') },
-  { key: 'revision', label: t('entity.sopexec.revision') },
-  { key: 'cultureCode', label: t('entity.sopexec.culturecode') },
-  { key: 'startedAtStart', label: t('entity.sopexec.startedatstart') },
-  { key: 'startedAtEnd', label: t('entity.sopexec.startedatend') },
-  { key: 'endedAtStart', label: t('entity.sopexec.endedatstart') },
-  { key: 'endedAtEnd', label: t('entity.sopexec.endedatend') },
-  { key: 'selfCheckResult', label: t('entity.sopexec.selfcheckresult') },
-  { key: 'execStatus', label: t('entity.sopexec.execstatus') },
-  { key: 'currentStepId', label: t('entity.sopexec.currentstepid') },
+  { key: 'productionOrderId', label: t('entity.sopexecheader.productionorderid') },
+  { key: 'workOrderCode', label: t('entity.sopexecheader.workorderCode') },
+  { key: 'serialNumber', label: t('entity.sopexecheader.serialnumber') },
+  { key: 'materialCode', label: t('entity.sopexecheader.materialcode') },
+  { key: 'routingLineId', label: t('entity.sopexecheader.routingitemid') },
+  { key: 'processSegmentType', label: t('entity.sopexecheader.processsegmenttype') },
+  { key: 'workstationId', label: t('entity.sopexecheader.workstationid') },
+  { key: 'employeeHeaderId', label: t('entity.sopexecheader.employeeid') },
+  { key: 'sopDocHeaderId', label: t('entity.sopexecheader.sopid') },
+  { key: 'sopDocRevisionId', label: t('entity.sopexecheader.revisionid') },
+  { key: 'revision', label: t('entity.sopexecheader.revision') },
+  { key: 'cultureCode', label: t('entity.sopexecheader.culturecode') },
+  { key: 'startedAtStart', label: t('entity.sopexecheader.startedatstart') },
+  { key: 'startedAtEnd', label: t('entity.sopexecheader.startedatend') },
+  { key: 'endedAtStart', label: t('entity.sopexecheader.endedatstart') },
+  { key: 'endedAtEnd', label: t('entity.sopexecheader.endedatend') },
+  { key: 'selfCheckResult', label: t('entity.sopexecheader.selfcheckresult') },
+  { key: 'execStatus', label: t('entity.sopexecheader.execstatus') },
+  { key: 'currentSopDocStepId', label: t('entity.sopexecheader.currentstepid') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -557,14 +557,14 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'sopExecId'
+const entityIdName = 'sopExecHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
 const { selecmedMasterRow } = provideSopExecMasterContext()
 const sopExecStepPanelRef = ref<InstanceType<typeof SopExecStepPanel> | null>(null)
@@ -595,14 +595,14 @@ function buildListQuery(overrides?: Partial<SopExecQuery>): SopExecQuery {
   assignTrimmed('workOrderCode', form.workOrderCode)
   assignTrimmed('serialNumber', form.serialNumber)
   assignTrimmed('materialCode', form.materialCode)
-  assignTrimmed('routingItemId', form.routingItemId)
+  assignTrimmed('routingLineId', form.routingLineId)
   if (form.processSegmentType !== undefined && form.processSegmentType !== null) {
     query.processSegmentType = form.processSegmentType
   }
   assignTrimmed('workstationId', form.workstationId)
-  assignTrimmed('employeeId', form.employeeId)
-  assignTrimmed('sopId', form.sopId)
-  assignTrimmed('revisionId', form.revisionId)
+  assignTrimmed('employeeHeaderId', form.employeeHeaderId)
+  assignTrimmed('sopDocHeaderId', form.sopDocHeaderId)
+  assignTrimmed('sopDocRevisionId', form.sopDocRevisionId)
   assignTrimmed('revision', form.revision)
   assignTrimmed('cultureCode', form.cultureCode)
   assignTrimmed('startedAtStart', form.startedAtStart)
@@ -615,7 +615,7 @@ function buildListQuery(overrides?: Partial<SopExecQuery>): SopExecQuery {
   if (form.execStatus !== undefined && form.execStatus !== null) {
     query.execStatus = form.execStatus
   }
-  assignTrimmed('currentStepId', form.currentStepId)
+  assignTrimmed('currentSopDocStepId', form.currentSopDocStepId)
   assignTrimmed('createdAtStart', form.createdAtStart)
   assignTrimmed('createdAtEnd', form.createdAtEnd)
   assignTrimmed('extField', form.extField)
@@ -625,7 +625,7 @@ function buildListQuery(overrides?: Partial<SopExecQuery>): SopExecQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -633,7 +633,7 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: SopExec | null) {
+function syncMasterSelection(record: SopExecHeader | null) {
   selecmedMasterRow.value = record
   selecmedMasterKey.value = record ? getSopExecId(record) : ''
 }
@@ -643,7 +643,7 @@ function syncMasterSelection(record: SopExec | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as SopExec
+  const row = record as unknown as SopExecHeader
   const key = getSopExecId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -661,7 +661,7 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadSopExecDetail(record: SopExec): Promise<SopExec | null> {
+async function loadSopExecDetail(record: SopExecHeader): Promise<SopExecHeader | null> {
   const id = getSopExecId(record)
   if (!id) {
     return null
@@ -670,7 +670,7 @@ async function loadSopExecDetail(record: SopExec): Promise<SopExec | null> {
     const detail = await getSopExecById(id)
     const index = dataSource.value.findIndex((row) => getSopExecId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SopExec
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SopExecHeader
     }
     return detail
   } catch (error: any) {
@@ -683,16 +683,16 @@ async function loadSopExecDetail(record: SopExec): Promise<SopExec | null> {
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'sopExecId',
-    key: 'sopExecId',
+    dataIndex: 'sopExecHeaderId',
+    key: 'sopExecHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSopExecField(record, 'sopExecId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopExecField(record, 'sopExecHeaderId') ?? ''
   },
   {
-    title: t('entity.sopexec.productionorderid'),
+    title: t('entity.sopexecheader.productionorderid'),
     dataIndex: 'productionOrderId',
     key: 'productionOrderId',
     width: 120,
@@ -701,7 +701,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopExecField(record, 'productionOrderId') ?? ''
   },
   {
-    title: t('entity.sopexec.workorderCode'),
+    title: t('entity.sopexecheader.workorderCode'),
     dataIndex: 'workOrderCode',
     key: 'workOrderCode',
     width: 120,
@@ -710,7 +710,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopExecField(record, 'workOrderCode') ?? ''
   },
   {
-    title: t('entity.sopexec.serialnumber'),
+    title: t('entity.sopexecheader.serialnumber'),
     dataIndex: 'serialNumber',
     key: 'serialNumber',
     width: 120,
@@ -719,7 +719,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopExecField(record, 'serialNumber') ?? ''
   },
   {
-    title: t('entity.sopexec.materialcode'),
+    title: t('entity.sopexecheader.materialcode'),
     dataIndex: 'materialCode',
     key: 'materialCode',
     width: 120,
@@ -728,16 +728,16 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopExecField(record, 'materialCode') ?? ''
   },
   {
-    title: t('entity.sopexec.routingitemid'),
-    dataIndex: 'routingItemId',
-    key: 'routingItemId',
+    title: t('entity.sopexecheader.routingitemid'),
+    dataIndex: 'routingLineId',
+    key: 'routingLineId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopExecField(record, 'routingItemId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopExecField(record, 'routingLineId') ?? ''
   },
   {
-    title: t('entity.sopexec.processsegmenttype'),
+    title: t('entity.sopexecheader.processsegmenttype'),
     dataIndex: 'processSegmentType',
     key: 'processSegmentType',
     width: 120,
@@ -745,7 +745,7 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.sopexec.workstationid'),
+    title: t('entity.sopexecheader.workstationid'),
     dataIndex: 'workstationId',
     key: 'workstationId',
     width: 120,
@@ -754,34 +754,34 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopExecField(record, 'workstationId') ?? ''
   },
   {
-    title: t('entity.sopexec.employeeid'),
-    dataIndex: 'employeeId',
-    key: 'employeeId',
+    title: t('entity.sopexecheader.employeeid'),
+    dataIndex: 'employeeHeaderId',
+    key: 'employeeHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopExecField(record, 'employeeId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopExecField(record, 'employeeHeaderId') ?? ''
   },
   {
-    title: t('entity.sopexec.sopid'),
-    dataIndex: 'sopId',
-    key: 'sopId',
+    title: t('entity.sopexecheader.sopid'),
+    dataIndex: 'sopDocHeaderId',
+    key: 'sopDocHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopExecField(record, 'sopId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopExecField(record, 'sopDocHeaderId') ?? ''
   },
   {
-    title: t('entity.sopexec.revisionid'),
-    dataIndex: 'revisionId',
-    key: 'revisionId',
+    title: t('entity.sopexecheader.revisionid'),
+    dataIndex: 'sopDocRevisionId',
+    key: 'sopDocRevisionId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopExecField(record, 'revisionId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopExecField(record, 'sopDocRevisionId') ?? ''
   },
   {
-    title: t('entity.sopexec.revision'),
+    title: t('entity.sopexecheader.revision'),
     dataIndex: 'revision',
     key: 'revision',
     width: 120,
@@ -790,7 +790,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopExecField(record, 'revision') ?? ''
   },
   {
-    title: t('entity.sopexec.culturecode'),
+    title: t('entity.sopexecheader.culturecode'),
     dataIndex: 'cultureCode',
     key: 'cultureCode',
     width: 120,
@@ -799,7 +799,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopExecField(record, 'cultureCode') ?? ''
   },
   {
-    title: t('entity.sopexec.startedat'),
+    title: t('entity.sopexecheader.startedat'),
     dataIndex: 'startedAt',
     key: 'startedAt',
     width: 120,
@@ -808,7 +808,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopExecField(record, 'startedAt') ?? ''
   },
   {
-    title: t('entity.sopexec.endedat'),
+    title: t('entity.sopexecheader.endedat'),
     dataIndex: 'endedAt',
     key: 'endedAt',
     width: 120,
@@ -817,7 +817,7 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: any }) => getSopExecField(record, 'endedAt') ?? ''
   },
   {
-    title: t('entity.sopexec.selfcheckresult'),
+    title: t('entity.sopexecheader.selfcheckresult'),
     dataIndex: 'selfCheckResult',
     key: 'selfCheckResult',
     width: 120,
@@ -825,7 +825,7 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.sopexec.execstatus'),
+    title: t('entity.sopexecheader.execstatus'),
     dataIndex: 'execStatus',
     key: 'execStatus',
     width: 120,
@@ -833,16 +833,16 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.sopexec.currentstepid'),
-    dataIndex: 'currentStepId',
-    key: 'currentStepId',
+    title: t('entity.sopexecheader.currentstepid'),
+    dataIndex: 'currentSopDocStepId',
+    key: 'currentSopDocStepId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopExecField(record, 'currentStepId') ?? ''
+    customRender: ({ record }: { record: any }) => getSopExecField(record, 'currentSopDocStepId') ?? ''
   },
   {
-    title: t('entity.sopexec.workstation'),
+    title: t('entity.sopexecheader.workstation'),
     dataIndex: 'workstation',
     key: 'workstation',
     width: 120,
@@ -858,7 +858,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:sop:exec:update',
-        onClick: (record: SopExec) => handleEdit(record)
+        onClick: (record: SopExecHeader) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -866,7 +866,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:sop:exec:delete',
-        onClick: (record: SopExec) => handleDeleteOne(record)
+        onClick: (record: SopExecHeader) => handleDeleteOne(record)
       }
     ]
   })
@@ -884,7 +884,7 @@ const getSopExecField = (record: any, field: string): any => record?.[field]
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: SopExec[]) => {
+  onChange: (keys: (string | number)[], rows: SopExecHeader[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -894,7 +894,7 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: SopExec, selecmed: boolean) => {
+  onSelect: (record: SopExecHeader, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
@@ -903,7 +903,7 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: SopExec[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: SopExecHeader[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -917,7 +917,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[SopExec] 加载数据失败', { error })
+    logger.error('[SopExecHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -943,12 +943,12 @@ function handleReset() {
   workOrderCode: '',
   serialNumber: '',
   materialCode: '',
-  routingItemId: '',
+  routingLineId: '',
   processSegmentType: undefined as number | undefined,
   workstationId: '',
-  employeeId: '',
-  sopId: '',
-  revisionId: '',
+  employeeHeaderId: '',
+  sopDocHeaderId: '',
+  sopDocRevisionId: '',
   revision: '',
   cultureCode: '',
   startedAtStart: '',
@@ -957,7 +957,7 @@ function handleReset() {
   endedAtEnd: '',
   selfCheckResult: undefined as number | undefined,
   execStatus: undefined as number | undefined,
-  currentStepId: '',
+  currentSopDocStepId: '',
   createdAtStart: '',
   createdAtEnd: '',
   extField: '',
@@ -969,14 +969,14 @@ function handleReset() {
 
 /** 打开新增弹窗 */
 function handleCreate() {
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.sopexec._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.sopexecheader._self') })
   formData.value = null
   formVisible.value = true
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: SopExec) {
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.sopexec._self') })
+async function handleEdit(record: SopExecHeader) {
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.sopexecheader._self') })
   formLoading.value = true
   try {
     const detail = await loadSopExecDetail(record)
@@ -992,7 +992,7 @@ function handleUpdate() {
   if (selecmedRow.value) {
     void handleEdit(selecmedRow.value)
   } else {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.sopexec._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.sopexecheader._self') }))
   }
 }
 /** 提交新增/编辑表单 */
@@ -1009,11 +1009,11 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateSopExec(id, payload as any)
-      message.success(t('common.feedback.updated', { target: t('entity.sopexec._self') }))
+      await updateSopExecHeader(id, payload as any)
+      message.success(t('common.feedback.updated', { target: t('entity.sopexecheader._self') }))
     } else {
-      await createSopExec(payload as any)
-      message.success(t('common.feedback.created', { target: t('entity.sopexec._self') }))
+      await createSopExecHeader(payload as any)
+      message.success(t('common.feedback.created', { target: t('entity.sopexecheader._self') }))
     }
     formVisible.value = false
     formData.value = null
@@ -1046,7 +1046,7 @@ async function handleDownloadTemplate(sheetName?: string, fileName?: string): Pr
 
 /** 上传并导入 Excel 文件 */
 async function handleImportFile(file: File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
-  return await importSopExec(file, sheetName)
+  return await importSopExecHeader(file, sheetName)
 }
 
 /** 导入完成回调：刷新列表并可选关闭对话框 */
@@ -1063,7 +1063,7 @@ function handleImportCancel() {
 async function handleExport() {
   try {
     loading.value = true
-    const exportMeta = await exportSopExec(
+    const exportMeta = await exportSopExecHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1086,24 +1086,24 @@ async function handleExport() {
     link.click()
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
-    message.success(t('common.feedback.export.success', { target: t('entity.sopexec._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.sopexecheader._self') }))
   } catch (error: any) {
-    logger.error('[SopExec] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.sopexec._self') }))
+    logger.error('[SopExecHeader] 导出失败', { error })
+    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.sopexecheader._self') }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: SopExec) {
+async function handleDeleteOne(record: SopExecHeader) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.entity', { entity: t('entity.sopexec._self'), name: t('common.tip.this.target', { target: t('entity.sopexec._self') }) }),
+    content: t('common.tip.confirm.delete.entity', { entity: t('entity.sopexecheader._self'), name: t('common.tip.this.target', { target: t('entity.sopexecheader._self') }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       await deleteSopExecById((record as any)[entityIdName])
-      message.success(t('common.feedback.deleted', { target: t('entity.sopexec._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.sopexecheader._self') }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
       selecmedRow.value = null
@@ -1115,18 +1115,18 @@ async function handleDeleteOne(record: SopExec) {
 /** 批量删除选中行 */
 async function handleDelete() {
   if (selecmedRows.value.length === 0) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.sopexec._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.sopexecheader._self') }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.count', { entity: t('entity.sopexec._self'), count: selecmedRows.value.length }),
+    content: t('common.tip.confirm.delete.count', { entity: t('entity.sopexecheader._self'), count: selecmedRows.value.length }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
       await deleteSopExecBatch(ids)
-      message.success(t('common.feedback.deleted', { target: t('entity.sopexec._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.sopexecheader._self') }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
       selecmedRow.value = null
@@ -1153,12 +1153,12 @@ function handleAdvancedQueryReset() {
   workOrderCode: '',
   serialNumber: '',
   materialCode: '',
-  routingItemId: '',
+  routingLineId: '',
   processSegmentType: undefined as number | undefined,
   workstationId: '',
-  employeeId: '',
-  sopId: '',
-  revisionId: '',
+  employeeHeaderId: '',
+  sopDocHeaderId: '',
+  sopDocRevisionId: '',
   revision: '',
   cultureCode: '',
   startedAtStart: '',
@@ -1167,7 +1167,7 @@ function handleAdvancedQueryReset() {
   endedAtEnd: '',
   selfCheckResult: undefined as number | undefined,
   execStatus: undefined as number | undefined,
-  currentStepId: '',
+  currentSopDocStepId: '',
   createdAtStart: '',
   createdAtEnd: '',
   extField: '',

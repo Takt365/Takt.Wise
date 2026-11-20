@@ -54,7 +54,7 @@ public sealed class TaktBomModelAvgCostJobHandler : ITaktQuartzJobHandler
         var result = await _bomCalculateService.RunScheduledBomCalculateAverageAsync(asOfDate: asOfDate);
         if (result == null)
         {
-            context.ExecuteMessage = $"机种平均成本无结果（目标库 {target}，目标月无主表行或上下文无效）";
+            context.ExecuteMessage = $"计算机种平均成本无结果（目标库 {target}，目标月无主表行或上下文无效）";
             TaktLogger.Warning(
                 "[BomModelAvgCost] Quartz 无结果 Target={Target} Plant={Plant} TaskCode={TaskCode} Tenant={Tenant} Company={Company}",
                 target,
@@ -66,12 +66,12 @@ public sealed class TaktBomModelAvgCostJobHandler : ITaktQuartzJobHandler
         }
         var plants = result.ProcessedPlants ?? string.Empty;
         context.ExecuteMessage =
-            $"机种平均成本完成（目标库 {target}，工厂 {plants}，期间 {result.CostingPeriod}）：扫描 {result.ScannedRowCount}（产品月成本>0共 {result.PositiveProductCostRowCount}），机种更新 {result.ModelCodeUpdatedCount}，物料类型更新 {result.MaterialTypeUpdatedCount}，月均更新 {result.AverageUpdatedCount}，有成本组 {result.GroupsWithProductCostCount}/{result.ModelGroupCount}，无成本组 {result.GroupsWithoutProductCostCount}";
+            $"计算机种平均成本完成（目标库 {target}，工厂 {plants}，期间 {result.PeriodCode}）：扫描 {result.ScannedRowCount}（产品月成本>0共 {result.PositiveProductCostRowCount}），机种更新 {result.ModelCodeUpdatedCount}，物料类型更新 {result.MaterialTypeUpdatedCount}，月均更新 {result.AverageUpdatedCount}，有成本组 {result.GroupsWithProductCostCount}/{result.ModelGroupCount}，无成本组 {result.GroupsWithoutProductCostCount}";
         TaktLogger.Information(
             "[BomModelAvgCost] Quartz 完成 Target={Target} Plant={Plant} Period={Period} Scanned={Scanned} PositivePc={PositivePc} ModelUpdated={ModelUpdated} TypeUpdated={TypeUpdated} AvgUpdated={AvgUpdated} GroupsWithCost={GroupsWithCost}/{Groups} NoCost={NoCost} Tenant={Tenant} Company={Company}",
             target,
             plants,
-            result.CostingPeriod,
+            result.PeriodCode,
             result.ScannedRowCount,
             result.PositiveProductCostRowCount,
             result.ModelCodeUpdatedCount,

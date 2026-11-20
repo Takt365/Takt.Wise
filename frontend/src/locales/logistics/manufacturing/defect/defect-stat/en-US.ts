@@ -29,7 +29,7 @@ export default {
       assyOrder: 'Assembly by order',
       assyBatch: 'Assembly by batch',
       smtInspection: 'SMT inspection',
-      pcbaRepair: 'PCBA repair',
+      pcbaRepairHeader: 'PCBA repair',
     },
     smt: {
       inspectionDate: 'Inspection date',

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控·TaktWise -->
 <!-- 命名空间：frontend/src/components/common/TaktDictTag -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：字典值标签（按 dictTypeCode / dictValue 解析样式与文案） -->
+<!-- 功能描述：字典值标签（按 dictHeaderCode / dictValue 解析样式与文案） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -17,7 +17,7 @@
 /**
  * 字典标签
  */
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore';
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore';
 import { createLogger } from '@/utils/logger';
 import { translateLocaleMessage } from '@/utils/taktI18nMessage';
 import type { TaktSelectOption } from '@/types/common.types';
@@ -31,8 +31,10 @@ interface Props {
   value?: string | number;
   /** 显式标签 */
   label?: string;
-  /** 字典类型编码 */
+  /** 字典类型编码（模板属性 dict-type，对齐 DictHeaderCode） */
   dictType?: string;
+  /** 字典组（与 TaktDictLine.DictGroup 一致；同类型内部分类过滤） */
+  dictGroup?: string;
   /** 样式类索引（0-69，覆盖 option 内 cssClass / listClass） */
   color?: string;
   /** 标签尺寸 */
@@ -44,11 +46,12 @@ const props = withDefaults(defineProps<Props>(), {
   value: undefined,
   label: undefined,
   dictType: undefined,
+  dictGroup: undefined,
   color: undefined,
   size: 'middle',
 });
 
-const dictDataStore = useDictDataStore();
+const dictLineStore = useDictLineStore();
 
 /**
  * 当前匹配的字典项
@@ -59,7 +62,7 @@ const currentOption = computed<TaktSelectOption | undefined>(() => {
   }
 
   if (props.dictType && props.value !== undefined && props.value !== null) {
-    return dictDataStore.getDictOption(props.value, props.dictType, false);
+    return dictLineStore.getDictOption(props.value, props.dictType, false, props.dictGroup);
   }
 
   return undefined;
@@ -134,12 +137,12 @@ async function ensureDictLoaded(): Promise<void> {
     return;
   }
 
-  if (dictDataStore.isCacheFresh || dictDataStore.loading) {
+  if (dictLineStore.isCacheFresh || dictLineStore.loading) {
     return;
   }
 
   try {
-    await dictDataStore.loadAllDictDataAsync();
+    await dictLineStore.loadAllDictLineAsync();
     dictLogger.debug('兜底加载字典数据成功');
   } catch (error) {
     dictLogger.warn('兜底加载字典数据失败', { action: 'ensureDictLoaded' }, error);

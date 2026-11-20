@@ -4,7 +4,7 @@
 // 文件名称：TaktMaterialGroup.cs
 // 创建时间：2026-06-15
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt物料组主数据实体（material_group），定义物料组层级与组织归属（与 TaktGeneralMaterial.MaterialGroup 对齐）
+// 功能描述：物料组主数据实体（material_group），定义物料组层级与组织归属（与 TaktGeneralMaterial.MaterialGroup 对齐）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -38,14 +38,20 @@ public class TaktMaterialGroup : TaktTenantCoreEntityBase
     public string MaterialGroupName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 排序号（回填）（sort；越小越靠前）
-    /// </summary>
-    [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; } = 0;
-
-    /// <summary>
     /// 物料组描述（description）
     /// </summary>
     [SugarColumn(ColumnName = "material_group_description", ColumnDescription = "物料组描述", ColumnDataType = "nvarchar", Length = 2000, IsNullable = true)]
     public string? MaterialGroupDescription { get; set; }
+
+    /// <summary>
+    /// 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+    /// </summary>
+    [SugarColumn(ColumnName = "material_group_category", ColumnDescription = "物料组类别", ColumnDataType = "int", IsNullable = false, DefaultValue = "1000")]
+    public int MaterialGroupCategory { get; set; } = 1000;
+
+    /// <summary>
+    /// 排序号（回填）（sort；越小越靠前）
+    /// </summary>
+    [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int SortOrder { get; set; } = 0;
 }

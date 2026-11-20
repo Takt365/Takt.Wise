@@ -28,29 +28,29 @@ public class TaktQualityCostTrendService : TaktServiceBase, ITaktQualityCostTren
   private const string CategoryIssue = "issue";
   private const string CategoryIncident = "incident";
 
-  private readonly ITaktCompanyRepository<TaktQualityAssurance> _qualityAssuranceRepository;
-  private readonly ITaktCompanyRepository<TaktQualityIssue> _qualityIssueRepository;
-  private readonly ITaktCompanyRepository<TaktQualityIncident> _qualityIncidentRepository;
+  private readonly ITaktCompanyRepository<TaktQualityAssuranceHeader> _qualityAssuranceRepository;
+  private readonly ITaktCompanyRepository<TaktQualityIssueHeader> _qualityIssueRepository;
+  private readonly ITaktCompanyRepository<TaktQualityIncidentHeader> _qualityIncidentHeaderRepository;
 
   /// <summary>
   /// 构造函数
   /// </summary>
   /// <param name="qualityAssuranceRepository">品质保证仓储</param>
   /// <param name="qualityIssueRepository">品质问题仓储</param>
-  /// <param name="qualityIncidentRepository">品质事故仓储</param>
+  /// <param name="qualityIncidentHeaderRepository">品质事故仓储</param>
   /// <param name="userContext">用户上下文</param>
   /// <param name="localizationService">本地化服务</param>
   public TaktQualityCostTrendService(
-      ITaktCompanyRepository<TaktQualityAssurance> qualityAssuranceRepository,
-      ITaktCompanyRepository<TaktQualityIssue> qualityIssueRepository,
-      ITaktCompanyRepository<TaktQualityIncident> qualityIncidentRepository,
+      ITaktCompanyRepository<TaktQualityAssuranceHeader> qualityAssuranceRepository,
+      ITaktCompanyRepository<TaktQualityIssueHeader> qualityIssueRepository,
+      ITaktCompanyRepository<TaktQualityIncidentHeader> qualityIncidentHeaderRepository,
       ITaktUserContext? userContext = null,
       ITaktLocalizationService? localizationService = null)
       : base(userContext, localizationService)
   {
     _qualityAssuranceRepository = qualityAssuranceRepository;
     _qualityIssueRepository = qualityIssueRepository;
-    _qualityIncidentRepository = qualityIncidentRepository;
+    _qualityIncidentHeaderRepository = qualityIncidentHeaderRepository;
   }
 
   /// <summary>
@@ -227,7 +227,7 @@ public class TaktQualityCostTrendService : TaktServiceBase, ITaktQualityCostTren
     }
     if (ShouldIncludeCategory(categoryFilter, CategoryIncident))
     {
-      var incidentRows = await _qualityIncidentRepository.GetListAsync(
+      var incidentRows = await _qualityIncidentHeaderRepository.GetListAsync(
           BuildIncidentExpression(plantCode, currencyFilter, rangeStart, rangeEnd));
       rows.AddRange(incidentRows.Select(MapIncidentSourceRow));
     }
@@ -272,7 +272,7 @@ public class TaktQualityCostTrendService : TaktServiceBase, ITaktQualityCostTren
   /// <param name="rangeStart">期间起</param>
   /// <param name="rangeEnd">期间止</param>
   /// <returns>表达式</returns>
-  private Expression<Func<TaktQualityAssurance, bool>> BuildAssuranceExpression(
+  private Expression<Func<TaktQualityAssuranceHeader, bool>> BuildAssuranceExpression(
       string plantCode,
       string? currencyFilter,
       DateTime rangeStart,
@@ -280,7 +280,7 @@ public class TaktQualityCostTrendService : TaktServiceBase, ITaktQualityCostTren
   {
     var startKey = rangeStart.ToString("yyyy-MM");
     var endKey = rangeEnd.ToString("yyyy-MM");
-    var exp = Expressionable.Create<TaktQualityAssurance>();
+    var exp = Expressionable.Create<TaktQualityAssuranceHeader>();
     exp = exp.And(x =>
         x.TenantCode == CurrentTenantCode
         && x.CompanyCode == CurrentCompanyCode
@@ -303,14 +303,14 @@ public class TaktQualityCostTrendService : TaktServiceBase, ITaktQualityCostTren
   /// <param name="rangeStart">期间起</param>
   /// <param name="rangeEnd">期间止</param>
   /// <returns>表达式</returns>
-  private Expression<Func<TaktQualityIssue, bool>> BuildIssueExpression(
+  private Expression<Func<TaktQualityIssueHeader, bool>> BuildIssueExpression(
       string plantCode,
       string? currencyFilter,
       DateTime rangeStart,
       DateTime rangeEnd)
   {
     var rangeEndExclusive = rangeEnd.AddMonths(1);
-    var exp = Expressionable.Create<TaktQualityIssue>();
+    var exp = Expressionable.Create<TaktQualityIssueHeader>();
     exp = exp.And(x =>
         x.TenantCode == CurrentTenantCode
         && x.CompanyCode == CurrentCompanyCode
@@ -332,14 +332,14 @@ public class TaktQualityCostTrendService : TaktServiceBase, ITaktQualityCostTren
   /// <param name="rangeStart">期间起</param>
   /// <param name="rangeEnd">期间止</param>
   /// <returns>表达式</returns>
-  private Expression<Func<TaktQualityIncident, bool>> BuildIncidentExpression(
+  private Expression<Func<TaktQualityIncidentHeader, bool>> BuildIncidentExpression(
       string plantCode,
       string? currencyFilter,
       DateTime rangeStart,
       DateTime rangeEnd)
   {
     var rangeEndExclusive = rangeEnd.AddMonths(1);
-    var exp = Expressionable.Create<TaktQualityIncident>();
+    var exp = Expressionable.Create<TaktQualityIncidentHeader>();
     exp = exp.And(x =>
         x.TenantCode == CurrentTenantCode
         && x.CompanyCode == CurrentCompanyCode
@@ -358,7 +358,7 @@ public class TaktQualityCostTrendService : TaktServiceBase, ITaktQualityCostTren
   /// </summary>
   /// <param name="entity">实体</param>
   /// <returns>源行</returns>
-  private static QualityCostTrendSourceRow MapAssuranceSourceRow(TaktQualityAssurance entity) =>
+  private static QualityCostTrendSourceRow MapAssuranceSourceRow(TaktQualityAssuranceHeader entity) =>
       new()
       {
         PlantCode = entity.PlantCode.Trim(),
@@ -373,7 +373,7 @@ public class TaktQualityCostTrendService : TaktServiceBase, ITaktQualityCostTren
   /// </summary>
   /// <param name="entity">实体</param>
   /// <returns>源行</returns>
-  private static QualityCostTrendSourceRow MapIssueSourceRow(TaktQualityIssue entity) =>
+  private static QualityCostTrendSourceRow MapIssueSourceRow(TaktQualityIssueHeader entity) =>
       new()
       {
         PlantCode = entity.PlantCode.Trim(),
@@ -388,7 +388,7 @@ public class TaktQualityCostTrendService : TaktServiceBase, ITaktQualityCostTren
   /// </summary>
   /// <param name="entity">实体</param>
   /// <returns>源行</returns>
-  private static QualityCostTrendSourceRow MapIncidentSourceRow(TaktQualityIncident entity) =>
+  private static QualityCostTrendSourceRow MapIncidentSourceRow(TaktQualityIncidentHeader entity) =>
       new()
       {
         PlantCode = entity.PlantCode.Trim(),

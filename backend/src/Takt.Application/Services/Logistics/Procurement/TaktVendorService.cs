@@ -32,6 +32,7 @@ public class TaktVendorService : TaktServiceBase, ITaktVendorService
     private readonly ITaktCompanyRepository<TaktVendor> _vendorRepository;
     private readonly ITaktSortOrderGenerator _sortOrderGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
+    private readonly ITaktNumberingGenerator _numberingGenerator;
 
     /// <summary>
     /// 构造函数
@@ -39,12 +40,14 @@ public class TaktVendorService : TaktServiceBase, ITaktVendorService
     /// <param name="vendorRepository">经销商信息仓储</param>
     /// <param name="sortOrderGenerator">排序号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="numberingGenerator">业务编码生成器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktVendorService(
         ITaktCompanyRepository<TaktVendor> vendorRepository,
         ITaktSortOrderGenerator sortOrderGenerator,
         ITaktUniqueValidator uniqueValidator,
+        ITaktNumberingGenerator numberingGenerator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -52,6 +55,7 @@ public class TaktVendorService : TaktServiceBase, ITaktVendorService
         _vendorRepository = vendorRepository;
         _sortOrderGenerator = sortOrderGenerator;
         _uniqueValidator = uniqueValidator;
+        _numberingGenerator = numberingGenerator;
     }
 
     /// <summary>
@@ -124,6 +128,17 @@ public class TaktVendorService : TaktServiceBase, ITaktVendorService
     public async Task<TaktVendorDto> CreateVendorAsync(TaktVendorCreateDto dto)
     {
         var entity = dto.Adapt<TaktVendor>();
+        var ruleCode = ResolveVendorNumberingRuleCode(entity.AccountGroup);
+        var existingRows = await _vendorRepository.GetListAsync(
+            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode);
+        var generated = await _numberingGenerator.GenerateNextAsync(
+            ruleCode,
+            existingRows.Select(x => (string?)x.VendorCode).ToList());
+        if (string.IsNullOrWhiteSpace(generated.BusinessCode))
+        {
+            throw new TaktBusinessException("经销商编码生成失败");
+        }
+        entity.VendorCode = generated.BusinessCode;
         var isUnique_ix_takt_logistics_procurement_vendor_vendor_code_unique = await _uniqueValidator.IsUniqueAsync(
             _vendorRepository,
             x => x.PurchasingOrganization == entity.PurchasingOrganization
@@ -633,9 +648,9 @@ public class TaktVendorService : TaktServiceBase, ITaktVendorService
             exp = exp.And(x => x.DoubleInvoiceCheck == doubleInvoiceCheck);
         }
 
-        if (queryDto?.PaymentMethod.HasValue == true)
+        if (!string.IsNullOrWhiteSpace(queryDto?.PaymentMethod))
         {
-            var paymentMethod = queryDto.PaymentMethod.Value;
+            var paymentMethod = queryDto.PaymentMethod;
             exp = exp.And(x => x.PaymentMethod == paymentMethod);
         }
 
@@ -997,7 +1012,7 @@ public class TaktVendorService : TaktServiceBase, ITaktVendorService
         {
             return true;
         }
-        if (queryDto.PaymentMethod.HasValue)
+        if (!string.IsNullOrWhiteSpace(queryDto.PaymentMethod))
         {
             return true;
         }
@@ -1126,5 +1141,24 @@ public class TaktVendorService : TaktServiceBase, ITaktVendorService
             return true;
         }
         return false;
+    }
+
+    /// <summary>
+    /// 按账户组解析经销商编码规则。
+    /// </summary>
+    /// <param name="accountGroup">账户组</param>
+    /// <returns>编码规则码</returns>
+    private static string ResolveVendorNumberingRuleCode(string? accountGroup)
+    {
+        return accountGroup?.Trim() switch
+        {
+            "V10" => "LG-VND-V10",
+            "V20" => "LG-VND-V20",
+            "V30" => "LG-VND-V30",
+            "V40" => "LG-VND-V40",
+            "V50" => "LG-VND-V50",
+            "V60" => "LG-VND-V60",
+            _ => throw new TaktBusinessException("账户组无法生成经销商编码"),
+        };
     }
 }

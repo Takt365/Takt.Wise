@@ -22,17 +22,17 @@ public static class TaktDictValueHelper
     /// </summary>
     /// <param name="raw">原始值（DictValue 或 DictLabel）</param>
     /// <param name="snapshot">字典快照</param>
-    /// <param name="dictTypeCode">字典类型编码</param>
+    /// <param name="dictHeaderCode">字典类型编码</param>
     /// <param name="storeAsLabel">true 存 DictLabel；false 存 DictValue</param>
     /// <returns>规范化后的值；空输入返回 null</returns>
     public static string? NormalizeSingleDictStorage(
         string? raw,
         TaktDictSnapshot snapshot,
-        string dictTypeCode,
+        string dictHeaderCode,
         bool storeAsLabel)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        ArgumentException.ThrowIfNullOrWhiteSpace(dictTypeCode);
+        ArgumentException.ThrowIfNullOrWhiteSpace(dictHeaderCode);
         if (string.IsNullOrWhiteSpace(raw))
         {
             return null;
@@ -42,16 +42,16 @@ public static class TaktDictValueHelper
             var normalized = TaktDictMultiValueHelper.NormalizeCommaSeparatedDictStorage(
                 raw,
                 snapshot,
-                dictTypeCode,
+                dictHeaderCode,
                 storeAsLabel);
             return string.IsNullOrWhiteSpace(normalized) ? null : normalized;
         }
         if (storeAsLabel)
         {
-            var label = snapshot.ResolvePartToDictLabel(dictTypeCode, raw);
+            var label = snapshot.ResolvePartToDictLabel(dictHeaderCode, raw);
             return string.IsNullOrWhiteSpace(label) ? null : label;
         }
-        var value = snapshot.ResolvePartToDictValue(dictTypeCode, raw);
+        var value = snapshot.ResolvePartToDictValue(dictHeaderCode, raw);
         return string.IsNullOrWhiteSpace(value) ? null : value;
     }
 
@@ -60,14 +60,14 @@ public static class TaktDictValueHelper
     /// </summary>
     /// <param name="raw">原始值</param>
     /// <param name="snapshot">字典快照</param>
-    /// <param name="dictTypeCode">字典类型编码</param>
+    /// <param name="dictHeaderCode">字典类型编码</param>
     /// <returns>DictLabel；空输入返回 null</returns>
     public static string? ConvertToLabel(
         string? raw,
         TaktDictSnapshot snapshot,
-        string dictTypeCode)
+        string dictHeaderCode)
     {
-        return NormalizeSingleDictStorage(raw, snapshot, dictTypeCode, storeAsLabel: true);
+        return NormalizeSingleDictStorage(raw, snapshot, dictHeaderCode, storeAsLabel: true);
     }
 
     /// <summary>
@@ -75,13 +75,13 @@ public static class TaktDictValueHelper
     /// </summary>
     /// <param name="raw">原始值</param>
     /// <param name="snapshot">字典快照</param>
-    /// <param name="dictTypeCode">字典类型编码</param>
+    /// <param name="dictHeaderCode">字典类型编码</param>
     /// <returns>DictValue；空输入返回 null</returns>
     public static string? ConvertToValue(
         string? raw,
         TaktDictSnapshot snapshot,
-        string dictTypeCode)
+        string dictHeaderCode)
     {
-        return NormalizeSingleDictStorage(raw, snapshot, dictTypeCode, storeAsLabel: false);
+        return NormalizeSingleDictStorage(raw, snapshot, dictHeaderCode, storeAsLabel: false);
     }
 }

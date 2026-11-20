@@ -1,8 +1,8 @@
 <!-- ======================================== -->
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mds/sales-forecast/components -->
-<!-- 文件名称：SalesForecastItemPanel.vue -->
-<!-- 功能描述：Takt销售预测实体主表实体右侧明细 salesForecastItem 独立 CRUD（按主表选中 salesForecastId 分页） -->
+<!-- 文件名称：SalesForecastLinePanel.vue -->
+<!-- 功能描述：销售预测实体主表实体右侧明细 salesForecastLine 独立 CRUD（按主表选中 salesForecastHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -77,16 +77,16 @@
         :loading="loading"
         :stripe="true"
         :virtual="true"
-        :row-key="getSalesForecastItemId"
+        :row-key="getSalesForecastLineId"
         :row-selection="rowSelection"
         :custom-row="onClickRow"
         :visible-column-keys="visibleColumnKeys"
-        id-column-key="salesForecastItemId"
+        id-column-key="salesForecastLineId"
         :show-pagination="true"
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -118,10 +118,10 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <SalesForecastItemForm
+      <SalesForecastLineForm
         ref="formRef"
         :form-data="formData"
-        :master-id="masterSalesForecastId"
+        :master-id="masterSalesForecastHeaderId"
         :master-row="selecmedMasterRow"
         :loading="formLoading"
       />
@@ -340,7 +340,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      id-column-key="salesForecastItemId"
+      id-column-key="salesForecastLineId"
       action-column-key="action"
       entity-scope="approval"
       table-mode="masterDetailDetail"
@@ -352,14 +352,14 @@
 
 <script setup lang="ts">
 /**
- * Takt销售预测实体子表 salesForecastItem 右栏面板
+ * Takt销售预测实体子表 salesForecastLine 右栏面板
  * @module views/logistics/manufacturing/mds/sales-forecast/components
  */
 import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
@@ -375,38 +375,38 @@ import {
 import { formatSummaryValue } from '@/components/business/TaktEditableTable/editableTableUtils'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
-import SalesForecastItemForm from './SalesForecastItemForm.vue'
-import { useSalesForecastMasterContext } from '../composables/useSalesForecastMasterContext'
+import SalesForecastLineForm from './SalesForecastLineForm.vue'
+import { useSalesForecastHeaderMasterContext } from '../composables/useSalesForecastHeaderMasterContext'
 import {
-  getSalesForecastItemList,
-  getSalesForecastItemById,
-  createSalesForecastItem,
-  updateSalesForecastItem,
-  deleteSalesForecastItemById,
-  deleteSalesForecastItemBatch,
-  getSalesForecastItemTemplate,
-  importSalesForecastItem,
-  exportSalesForecastItem,
-} from '@/api/logistics/manufacturing/mds/salesForecastItem.api'
-import type { SalesForecastItem, SalesForecastItemQuery } from '@/types/logistics/manufacturing/mds/salesForecastItem.types'
+  getSalesForecastLineList,
+  getSalesForecastLineById,
+  createSalesForecastLine,
+  updateSalesForecastLine,
+  deleteSalesForecastLineById,
+  deleteSalesForecastLineBatch,
+  getSalesForecastLineTemplate,
+  importSalesForecastLine,
+  exportSalesForecastLine,
+} from '@/api/logistics/manufacturing/mds/salesForecastLine.api'
+import type { SalesForecastLine, SalesForecastLineQuery } from '@/types/logistics/manufacturing/mds/salesForecastLine.types'
 
 import {
-  useSalesForecastItemI18n,
+  useSalesForecastLineI18n,
   SALESFORECASTITEM_DEFAULT_VISIBLE_COLUMN_KEYS,
   SALESFORECASTITEM_SUMMARY_SUM_FIELDS,
   SALESFORECASTITEM_QUERY_STRING_FIELDS,
   SALESFORECASTITEM_QUERY_FIELDS,
   SALESFORECASTITEM_SELF_I18N_KEY,
-} from '../composables/useSalesForecastItemI18n'
+} from '../composables/useSalesForecastLineI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useSalesForecastItemI18n()
+const pi = useSalesForecastLineI18n()
 
 const { t } = useI18n()
-const { selecmedMasterRow } = useSalesForecastMasterContext()
+const { selecmedMasterRow } = useSalesForecastHeaderMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSalesForecastItem')
+const excelNames = taktExcelEntityNames('TaktSalesForecastLine')
 /** 快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() }),
@@ -426,7 +426,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -448,7 +448,7 @@ function stopDetailTableScrollObserve(): void {
   detailTableScrollResizeObserver?.disconnect()
   detailTableScrollResizeObserver = null
 }
-const dataSource = ref<SalesForecastItem[]>([])
+const dataSource = ref<SalesForecastLine[]>([])
 const currentPage = ref(getTaktDefaultPageIndex())
 const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
@@ -468,12 +468,12 @@ function applyListPeriod(query: object): void {
   applyListPeriodDate(query, 'createdAtStart', 'createdAtEnd')
 }
 
-const selecmedRow = ref<SalesForecastItem | null>(null)
-const selecmedRows = ref<SalesForecastItem[]>([])
+const selecmedRow = ref<SalesForecastLine | null>(null)
+const selecmedRows = ref<SalesForecastLine[]>([])
 const selecmedRowKeys = ref<(string | number)[]>([])
 const formVisible = ref(false)
 const formTitle = ref('')
-const formData = ref<Partial<SalesForecastItem>>({})
+const formData = ref<Partial<SalesForecastLine>>({})
 const formLoading = ref(false)
 const formRef = ref()
 /** 表单弹窗宽度：（视口 − 左侧菜单）× 80% */
@@ -588,44 +588,44 @@ function handleColumnSettingReset() {
 }
 const importVisible = ref(false)
 
-const entityIdName = 'salesForecastItemId'
-const masterSalesForecastId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['salesForecastId']
+const entityIdName = 'salesForecastLineId'
+const masterSalesForecastHeaderId = computed((): string => {
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['salesForecastHeaderId']
   return id != null ? String(id) : ''
 })
-const hasMasterSelection = computed(() => masterSalesForecastId.value !== '')
+const hasMasterSelection = computed(() => masterSalesForecastHeaderId.value !== '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
-function getSalesForecastItemId(record: SalesForecastItem | Record<string, unknown>): string {
-  return String((record as SalesForecastItem)?.[entityIdName] ?? '')
+function getSalesForecastLineId(record: SalesForecastLine | Record<string, unknown>): string {
+  return String((record as SalesForecastLine)?.[entityIdName] ?? '')
 }
 
-function getSalesForecastItemField(record: SalesForecastItem | Record<string, unknown>, field: string): unknown {
-  return (record as SalesForecastItem)?.[field as keyof SalesForecastItem]
+function getSalesForecastLineField(record: SalesForecastLine | Record<string, unknown>, field: string): unknown {
+  return (record as SalesForecastLine)?.[field as keyof SalesForecastLine]
 }
 
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'salesForecastItemId',
-    key: 'salesForecastItemId',
+    dataIndex: 'salesForecastLineId',
+    key: 'salesForecastLineId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'salesForecastItemId') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'salesForecastLineId') ?? ''),
   },
   {
-    title: pi.label('salesForecastId'),
-    dataIndex: 'salesForecastId',
-    key: 'salesForecastId',
+    title: pi.label('salesForecastHeaderId'),
+    dataIndex: 'salesForecastHeaderId',
+    key: 'salesForecastHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'salesForecastId') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'salesForecastHeaderId') ?? ''),
   },
   {
     title: pi.label('salesForecastCode'),
@@ -634,8 +634,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'salesForecastCode') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'salesForecastCode') ?? ''),
   },
   {
     title: pi.label('lineNumber'),
@@ -644,8 +644,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'lineNumber') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'lineNumber') ?? ''),
   },
   {
     title: pi.label('fiscalYear'),
@@ -654,8 +654,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'fiscalYear') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'fiscalYear') ?? ''),
   },
   {
     title: pi.label('planMonth'),
@@ -664,8 +664,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'planMonth') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'planMonth') ?? ''),
   },
   {
     title: pi.label('versionNo'),
@@ -674,8 +674,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'versionNo') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'versionNo') ?? ''),
   },
   {
     title: pi.label('planQuantity'),
@@ -684,8 +684,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'planQuantity') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'planQuantity') ?? ''),
   },
   {
     title: pi.label('planQuantityDelta'),
@@ -694,8 +694,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'planQuantityDelta') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'planQuantityDelta') ?? ''),
   },
   {
     title: pi.label('convertedQuantity'),
@@ -704,8 +704,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'convertedQuantity') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'convertedQuantity') ?? ''),
   },
   {
     title: pi.label('estimatedUnitPrice'),
@@ -714,8 +714,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'estimatedUnitPrice') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'estimatedUnitPrice') ?? ''),
   },
   {
     title: pi.label('estimatedAmount'),
@@ -724,8 +724,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'estimatedAmount') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'estimatedAmount') ?? ''),
   },
   {
     title: pi.label('isObsolete'),
@@ -734,8 +734,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastItem }) =>
-      String(getSalesForecastItemField(record, 'isObsolete') ?? ''),
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'isObsolete') ?? ''),
   },
   CreateActionColumn({
     actions: [
@@ -745,7 +745,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:mds:sales:forecast:update',
-        onClick: (record: SalesForecastItem) => void handleEdit(record),
+        onClick: (record: SalesForecastLine) => void handleEdit(record),
       },
       {
         key: 'delete',
@@ -753,7 +753,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:mds:sales:forecast:delete',
-        onClick: (record: SalesForecastItem) => void handleDeleteOne(record),
+        onClick: (record: SalesForecastLine) => void handleDeleteOne(record),
       },
     ],
   }),
@@ -768,7 +768,7 @@ const resolvedSummaryColumns = computed(() => {
     return filterTableColumnsByVisibleKeys(merged, keys, merged)
   }
   return filterMergedColumnsByDefaultVisible(merged, userCols, {
-    idColumnKey: 'salesForecastItemId',
+    idColumnKey: 'salesForecastLineId',
     actionColumnKey: 'action',
     tableMode: 'masterDetailDetail',
     entityScope: 'approval',
@@ -812,7 +812,7 @@ const summaryFieldTotals = computed(() => {
   ) as Record<(typeof SALESFORECASTITEM_SUMMARY_SUM_FIELDS)[number], number>
   for (const row of dataSource.value) {
     for (const field of SALESFORECASTITEM_SUMMARY_SUM_FIELDS) {
-      const num = Number(getSalesForecastItemField(row, field))
+      const num = Number(getSalesForecastLineField(row, field))
       if (Number.isFinite(num)) {
         totals[field] += num
       }
@@ -830,19 +830,19 @@ function formatSummaryFieldTotal(field: string): string {
 }
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: SalesForecastItem[]) => {
+  onChange: (keys: (string | number)[], rows: SalesForecastLine[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: SalesForecastItem, selecmed: boolean) => {
+  onSelect: (record: SalesForecastLine, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
-    } else if (selecmedRow.value && getSalesForecastItemId(selecmedRow.value) === getSalesForecastItemId(record)) {
+    } else if (selecmedRow.value && getSalesForecastLineId(selecmedRow.value) === getSalesForecastLineId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: SalesForecastItem[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: SalesForecastLine[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   },
 }))
@@ -851,8 +851,8 @@ const rowSelection = computed(() => ({
  * 行点击选中（与左主表 masterCustomRow 一致，联动 rowSelection）
  * @param record 行数据
  */
-function onClickRow(record: SalesForecastItem) {
-  const key = getSalesForecastItemId(record)
+function onClickRow(record: SalesForecastLine) {
+  const key = getSalesForecastLineId(record)
   return {
     onClick: () => {
       selecmedRowKeys.value = [key]
@@ -860,7 +860,7 @@ function onClickRow(record: SalesForecastItem) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -868,21 +868,21 @@ function onClickRow(record: SalesForecastItem) {
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {SalesForecastItemQuery} 查询 DTO
+ * @returns {SalesForecastLineQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<SalesForecastItemQuery>): SalesForecastItemQuery {
+function buildListQuery(overrides?: Partial<SalesForecastLineQuery>): SalesForecastLineQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: SalesForecastItemQuery = {
+  const query: SalesForecastLineQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    salesForecastId: masterSalesForecastId.value,
+    salesForecastHeaderId: masterSalesForecastHeaderId.value,
     ...overrides,
   }
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof SalesForecastItemQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof SalesForecastLineQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -933,7 +933,7 @@ async function loadData() {
   }
   loading.value = true
   try {
-    const res = await getSalesForecastItemList(buildListQuery())
+    const res = await getSalesForecastLineList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: unknown) {
@@ -952,9 +952,9 @@ function reload() {
 }
 
 /** 主表选中变更时自动加载子表 */
-watch(masterSalesForecastId, () => {
+watch(masterSalesForecastHeaderId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)
@@ -1011,11 +1011,11 @@ function handleCreate() {
   formVisible.value = true
 }
 
-async function handleEdit(record: SalesForecastItem) {
+async function handleEdit(record: SalesForecastLine) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await getSalesForecastItemById(getSalesForecastItemId(record))
+    const detail = await getSalesForecastLineById(getSalesForecastLineId(record))
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -1045,12 +1045,12 @@ async function handleFormSubmit() {
   formLoading.value = true
   try {
     const payload = refInst.getValues?.()
-    const id = formData.value?.salesForecastItemId
+    const id = formData.value?.salesForecastLineId
     if (id) {
-      await updateSalesForecastItem(id, payload)
+      await updateSalesForecastLine(id, payload)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createSalesForecastItem(payload)
+      await createSalesForecastLine(payload)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1064,7 +1064,7 @@ function handleFormCancel() {
   formVisible.value = false
 }
 
-async function handleDeleteOne(record: SalesForecastItem) {
+async function handleDeleteOne(record: SalesForecastLine) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', {
@@ -1074,7 +1074,7 @@ async function handleDeleteOne(record: SalesForecastItem) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteSalesForecastItemById(getSalesForecastItemId(record))
+      await deleteSalesForecastLineById(getSalesForecastLineId(record))
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       await loadData()
     },
@@ -1098,8 +1098,8 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r) => getSalesForecastItemId(r)).filter(Boolean)
-      await deleteSalesForecastItemBatch(ids)
+      const ids = selecmedRows.value.map((r) => getSalesForecastLineId(r)).filter(Boolean)
+      await deleteSalesForecastLineBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       await loadData()
     },
@@ -1121,13 +1121,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getSalesForecastItemTemplate(sheetName, fileName)
+  const res = await getSalesForecastLineTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importSalesForecastItem(file, sheetName)
+  const raw = await importSalesForecastLine(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1153,7 +1153,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportSalesForecastItem(
+    const exportMeta = await exportSalesForecastLine(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase

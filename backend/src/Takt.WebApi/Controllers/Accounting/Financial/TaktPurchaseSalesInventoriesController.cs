@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Accounting.Financial
 // 文件名称：TaktPurchaseSalesInventoriesController.cs
-// 创建时间：2026-07-18
+// 创建时间：2026-11-10
 // 创建人：Takt365(Cursor AI)
 // 功能描述：进销存控制器
 // 
@@ -62,7 +62,7 @@ public class TaktPurchaseSalesInventoriesController : TaktControllerBase
     /// <param name="id">进销存ID</param>
     /// <returns>进销存DTO</returns>
     [TaktPermission("accounting:financial:purchase:sales:inventory:query", "进销存详情")]
-    [HttpGet("{id}")]
+    [HttpGet("{id:long}")]
     public async Task<IActionResult> GetPurchaseSalesInventoryByIdAsync(long id)
     {
         try
@@ -83,6 +83,8 @@ public class TaktPurchaseSalesInventoriesController : TaktControllerBase
     /// <summary>
     /// 获取进销存选项列表
     /// </summary>
+    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
+    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
     /// <returns>下拉选项</returns>
     [TaktPermission("accounting:financial:purchase:sales:inventory:query", "进销存选项")]
     [HttpGet("options")]

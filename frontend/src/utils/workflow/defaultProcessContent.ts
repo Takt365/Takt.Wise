@@ -10,7 +10,7 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import { createStartNode } from '@/components/business/TaktFlowAntDesigner/config/taktFlowTree'
+import { createStartNode } from '@/components/business/TaktFlowDesigner/config/taktFlowTree'
 
 /**
  * 生成可保存的默认流程设计 JSON（含 flowTree 包装，引擎 ParseRoot 可解析）

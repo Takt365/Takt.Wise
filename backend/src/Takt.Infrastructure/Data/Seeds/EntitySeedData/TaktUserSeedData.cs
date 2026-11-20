@@ -52,7 +52,7 @@ public class TaktUserSeedData : ITaktSeedDataCoordinator
         }
 
         var userRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktUser>>();
-        var employeeRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktEmployee>>();
+        var employeeRepository = serviceProvider.GetRequiredService<ITaktCompanySeedRepository<TaktEmployeeHeader>>();
 
         int insertCount = 0;
         int updateCount = 0;
@@ -100,7 +100,7 @@ public class TaktUserSeedData : ITaktSeedDataCoordinator
     /// </summary>
     private static async Task<(TaktUser User, int InsertCount, int UpdateCount)> CreateOrUpdateUserAsync(
         ITaktTenantSeedRepository<TaktUser> userRepository,
-        ITaktCompanySeedRepository<TaktEmployee> employeeRepository,
+        ITaktCompanySeedRepository<TaktEmployeeHeader> employeeRepository,
         string tenantCode,
         string UserName,
         string NickName,
@@ -126,7 +126,7 @@ public class TaktUserSeedData : ITaktSeedDataCoordinator
                 NickName = NickName,
                 UserType = UserName == "admin" ? 2 : 0,
                 PasswordHash = passwordHash,
-                EmployeeId = employee.Id,
+                EmployeeHeaderId = employee.Id,
                 IsBuiltIn = 1,
                 UserStatus = 1,
                 PasswordExpireDays = UserName == "admin" ? 90 : 30,
@@ -142,7 +142,7 @@ public class TaktUserSeedData : ITaktSeedDataCoordinator
             // 存在:更新记录
             user.NickName = NickName;
             user.UserType = UserName == "admin" ? 2 : 0;
-            user.EmployeeId = employee.Id;
+            user.EmployeeHeaderId = employee.Id;
             user.IsBuiltIn = 1;
             user.UserStatus = 1;
             user.PasswordExpireDays = UserName == "admin" ? 90 : 30;

@@ -7,35 +7,35 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { QualityIncident } from '@/types/logistics/quality/cost/incident.types'
+import type { QualityIncidentHeader } from '@/types/logistics/quality/cost/incident.types'
 
 /** 主表选中行上下文 */
-export interface QualityIncidentMasterContext {
+export interface QualityIncidentHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
-  selecmedMasterRow: Ref<QualityIncident | null>
+  selecmedMasterRow: Ref<QualityIncidentHeader | null>
 }
 
-const qualityIncidentMasterContextKey: InjectionKey<QualityIncidentMasterContext> = Symbol('incidentMasterContext')
+const qualityIncidentHeaderMasterContextKey: InjectionKey<QualityIncidentHeaderMasterContext> = Symbol('incidentMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
- * @returns {QualityIncidentMasterContext} 主表上下文
+ * @returns {QualityIncidentHeaderMasterContext} 主表上下文
  */
-export function provideQualityIncidentMasterContext(): QualityIncidentMasterContext {
-  const selecmedMasterRow = ref<QualityIncident | null>(null)
-  const ctx: QualityIncidentMasterContext = { selecmedMasterRow }
-  provide(qualityIncidentMasterContextKey, ctx)
+export function provideQualityIncidentHeaderMasterContext(): QualityIncidentHeaderMasterContext {
+  const selecmedMasterRow = ref<QualityIncidentHeader | null>(null)
+  const ctx: QualityIncidentHeaderMasterContext = { selecmedMasterRow }
+  provide(qualityIncidentHeaderMasterContextKey, ctx)
   return ctx
 }
 
 /**
  * 在明细面板 inject 主表选中行
- * @returns {QualityIncidentMasterContext} 主表上下文
+ * @returns {QualityIncidentHeaderMasterContext} 主表上下文
  */
-export function useQualityIncidentMasterContext(): QualityIncidentMasterContext {
-  const ctx = inject(qualityIncidentMasterContextKey)
+export function useQualityIncidentHeaderMasterContext(): QualityIncidentHeaderMasterContext {
+  const ctx = inject(qualityIncidentHeaderMasterContextKey)
   if (!ctx) {
-    throw new Error('useQualityIncidentMasterContext must be used within incident index')
+    throw new Error('useQualityIncidentHeaderMasterContext must be used within incident index')
   }
   return ctx
 }

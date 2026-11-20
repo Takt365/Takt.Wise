@@ -57,10 +57,10 @@
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.customercomplainthandling.complaintid')"
-                name="complaintId"
+                name="customerComplaintHeaderId"
               >
                 <a-input
-                  v-model:value="formState.complaintId"
+                  v-model:value="formState.customerComplaintHeaderId"
                   :placeholder="t('common.page.form.placeholder.required', { field: t('entity.customercomplainthandling.complaintid') })"
                   show-count
                   :maxlength="20"
@@ -470,7 +470,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","complaintHandlingCode","complaintId","complaintCode","complaintItemId","handlingStage","handlingMethod","handlingDescription","causeAnalysis","correctiveAction","preventiveAction","responsibleDept","responsibleBy","handlerBy","handlingAt","plannedCompletionDate","actualCompletionDate","handlingStatus","handlingCost","customerFeedback","customerSatisfaction","fileName","accessUrl","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","complaintHandlingCode","customerComplaintHeaderId","complaintCode","complaintItemId","handlingStage","handlingMethod","handlingDescription","causeAnalysis","correctiveAction","preventiveAction","responsibleDept","responsibleBy","handlerBy","handlingAt","plannedCompletionDate","actualCompletionDate","handlingStatus","handlingCost","customerFeedback","customerSatisfaction","fileName","accessUrl","extField","remark"]
 
 /** 文件上传中 */
 const fileUploading = ref(false)
@@ -624,7 +624,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'blur'
     }
   ],
-  complaintId: [
+  customerComplaintHeaderId: [
     {
       required: true,
       message: t('common.page.form.placeholder.required', { field: t('entity.customercomplainthandling.complaintid') }),

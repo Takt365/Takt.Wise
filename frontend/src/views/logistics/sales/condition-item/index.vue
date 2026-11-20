@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/sales/condition-item -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt销售条件行实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：销售条件行实体管理页面，含查询、增删改（主子表 TaktHeaderLineTableLr） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getSalesConditionItemId"
+      :master-row-key="getSalesConditionLineId"
       :master-row-selection="rowSelection"
-      master-id-column-key="salesConditionItemId"
+      master-id-column-key="salesConditionLineId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -76,61 +76,61 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'priceType'">
           <TaktDictTag
-            :value="getSalesConditionItemDictValue(record, 'priceType')"
+            :value="getSalesConditionLineDictValue(record, 'priceType')"
             dict-type="logistics_procurement_price_type"
           />
         </template>
         <template v-else-if="column.key === 'scaleType'">
           <TaktDictTag
-            :value="getSalesConditionItemDictValue(record, 'scaleType')"
+            :value="getSalesConditionLineDictValue(record, 'scaleType')"
             dict-type="logistics_procurement_scale"
           />
         </template>
         <template v-else-if="column.key === 'scaleBasis'">
           <TaktDictTag
-            :value="getSalesConditionItemDictValue(record, 'scaleBasis')"
+            :value="getSalesConditionLineDictValue(record, 'scaleBasis')"
             dict-type="logistics_procurement_scale_basis"
           />
         </template>
         <template v-else-if="column.key === 'scaleUnit'">
           <TaktDictTag
-            :value="getSalesConditionItemDictValue(record, 'scaleUnit')"
+            :value="getSalesConditionLineDictValue(record, 'scaleUnit')"
             dict-type="logistics_materials_unit_of_measure_code"
           />
         </template>
         <template v-else-if="column.key === 'scaleCurrencyCode'">
           <TaktDictTag
-            :value="getSalesConditionItemDictValue(record, 'scaleCurrencyCode')"
+            :value="getSalesConditionLineDictValue(record, 'scaleCurrencyCode')"
             dict-type="accounting_financial_currency_code"
           />
         </template>
         <template v-else-if="column.key === 'calculationType'">
           <TaktDictTag
-            :value="getSalesConditionItemDictValue(record, 'calculationType')"
+            :value="getSalesConditionLineDictValue(record, 'calculationType')"
             dict-type="logistics_procurement_calculation_type"
           />
         </template>
         <template v-else-if="column.key === 'conditionCurrencyCode'">
           <TaktDictTag
-            :value="getSalesConditionItemDictValue(record, 'conditionCurrencyCode')"
+            :value="getSalesConditionLineDictValue(record, 'conditionCurrencyCode')"
             dict-type="accounting_financial_currency_code"
           />
         </template>
         <template v-else-if="column.key === 'priceUnit'">
           <TaktDictTag
-            :value="getSalesConditionItemDictValue(record, 'priceUnit')"
+            :value="getSalesConditionLineDictValue(record, 'priceUnit')"
             dict-type="logistics_materials_price_unit_param"
           />
         </template>
         <template v-else-if="column.key === 'unitOfMeasure'">
           <TaktDictTag
-            :value="getSalesConditionItemDictValue(record, 'unitOfMeasure')"
+            :value="getSalesConditionLineDictValue(record, 'unitOfMeasure')"
             dict-type="logistics_materials_unit_of_measure_code"
           />
         </template>
         <template v-else-if="column.key === 'isObsolete'">
           <TaktDictTag
-            :value="getSalesConditionItemDictValue(record, 'isObsolete')"
+            :value="getSalesConditionLineDictValue(record, 'isObsolete')"
             dict-type="sys_yes_no"
           />
         </template>
@@ -141,7 +141,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -153,8 +153,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <SalesConditionItemForm
-        :key="formData?.salesConditionItemId ?? 'create'"
+      <SalesConditionLineForm
+        :key="formData?.salesConditionLineId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -202,7 +202,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'salesConditionItemId'"
+      :id-column-key="'salesConditionLineId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -223,32 +223,32 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import SalesConditionItemForm from './components/ConditionItemForm.vue'
+import SalesConditionLineForm from './components/ConditionItemForm.vue'
 import SalesConditionScaleQuantityPanel from './components/ConditionScaleQuantityPanel.vue'
-import { provideSalesConditionItemMasterContext, type SalesConditionItemRowRecord } from './composables/useConditionItemMasterContext'
-import { getSalesConditionItemList, getSalesConditionItemById, createSalesConditionItem, updateSalesConditionItem, deleteSalesConditionItemById, deleteSalesConditionItemBatch, getSalesConditionItemTemplate, importSalesConditionItem, exportSalesConditionItem } from '@/api/logistics/sales/conditionItem.api'
-import type { SalesConditionItem, SalesConditionItemQuery } from '@/types/logistics/sales/conditionItem.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { provideSalesConditionLineMasterContext, type SalesConditionLineRowRecord } from './composables/useConditionItemMasterContext'
+import { getSalesConditionLineList, getSalesConditionLineById, createSalesConditionLine, updateSalesConditionLine, deleteSalesConditionLineById, deleteSalesConditionLineBatch, getSalesConditionLineTemplate, importSalesConditionLine, exportSalesConditionLine } from '@/api/logistics/sales/conditionLine.api'
+import type { SalesConditionLine, SalesConditionLineQuery } from '@/types/logistics/sales/conditionLine.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 
 import {
-  useSalesConditionItemI18n,
+  useSalesConditionLineI18n,
   SALESPRICEITEM_LIST_FIELDS,
   SALESPRICEITEM_QUERY_STRING_FIELDS,
   SALESPRICEITEM_QUERY_FIELDS,
   SALESPRICEITEM_SELF_I18N_KEY,
-} from './composables/useConditionItemI18n'
+} from './composables/useConditionLineI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useSalesConditionItemI18n()
+const pi = useSalesConditionLineI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSalesConditionItem')
+const excelNames = taktExcelEntityNames('TaktSalesConditionLine')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -259,7 +259,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<SalesConditionItem[]>([])
+const dataSource = ref<SalesConditionLine[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -267,9 +267,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<SalesConditionItemRowRecord | null>(null)
+const selecmedRow = ref<SalesConditionLineRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<SalesConditionItemRowRecord[]>([])
+const selecmedRows = ref<SalesConditionLineRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -278,7 +278,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<SalesConditionItem> | null>(null)
+const formData = ref<Partial<SalesConditionLine> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -335,27 +335,27 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'salesConditionItemId'
+const entityIdName = 'salesConditionLineId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideSalesConditionItemMasterContext()
+const { selecmedMasterRow } = provideSalesConditionLineMasterContext()
 const salesConditionScaleQuantityPanelRef = ref<InstanceType<typeof SalesConditionScaleQuantityPanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {SalesConditionItemQuery} 查询 DTO
+ * @returns {SalesConditionLineQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<SalesConditionItemQuery>): SalesConditionItemQuery {
+function buildListQuery(overrides?: Partial<SalesConditionLineQuery>): SalesConditionLineQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: SalesConditionItemQuery = {
+  const query: SalesConditionLineQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -363,7 +363,7 @@ function buildListQuery(overrides?: Partial<SalesConditionItemQuery>): SalesCond
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof SalesConditionItemQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof SalesConditionLineQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -377,7 +377,7 @@ function buildListQuery(overrides?: Partial<SalesConditionItemQuery>): SalesCond
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -385,9 +385,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: SalesConditionItemRowRecord | null) {
+function syncMasterSelection(record: SalesConditionLineRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getSalesConditionItemId(record) : ''
+  selecmedMasterKey.value = record ? getSalesConditionLineId(record) : ''
 }
 
 /**
@@ -395,8 +395,8 @@ function syncMasterSelection(record: SalesConditionItemRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as SalesConditionItemRowRecord
-  const key = getSalesConditionItemId(row)
+  const row = record as unknown as SalesConditionLineRowRecord
+  const key = getSalesConditionLineId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -413,16 +413,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadSalesConditionItemDetail(record: SalesConditionItemRowRecord): Promise<SalesConditionItem | null> {
-  const id = getSalesConditionItemId(record)
+async function loadSalesConditionLineDetail(record: SalesConditionLineRowRecord): Promise<SalesConditionLine | null> {
+  const id = getSalesConditionLineId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getSalesConditionItemById(id)
-    const index = dataSource.value.findIndex((row) => getSalesConditionItemId(row) === id)
+    const detail = await getSalesConditionLineById(id)
+    const index = dataSource.value.findIndex((row) => getSalesConditionLineId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SalesConditionItem
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SalesConditionLine
     }
     return detail
   } catch (error: any) {
@@ -435,13 +435,13 @@ async function loadSalesConditionItemDetail(record: SalesConditionItemRowRecord)
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'salesConditionItemId',
-    key: 'salesConditionItemId',
+    dataIndex: 'salesConditionLineId',
+    key: 'salesConditionLineId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'salesConditionItemId') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'salesConditionLineId') ?? ''
   },
   {
     title: pi.label('salesConditionCode'),
@@ -450,7 +450,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'salesConditionCode') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'salesConditionCode') ?? ''
   },
   {
     title: pi.label('salesConditionSeq'),
@@ -459,7 +459,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'salesConditionSeq') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'salesConditionSeq') ?? ''
   },
   {
     title: pi.label('priceType'),
@@ -492,7 +492,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'scaleQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'scaleQuantity') ?? ''
   },
   {
     title: pi.label('scaleUnit'),
@@ -509,7 +509,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'scaleValue') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'scaleValue') ?? ''
   },
   {
     title: pi.label('scaleCurrencyCode'),
@@ -534,7 +534,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'price') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'price') ?? ''
   },
   {
     title: pi.label('untaxedPrice'),
@@ -543,7 +543,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'untaxedPrice') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'untaxedPrice') ?? ''
   },
   {
     title: pi.label('taxIncludedPrice'),
@@ -552,7 +552,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'taxIncludedPrice') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'taxIncludedPrice') ?? ''
   },
   {
     title: pi.label('taxAmount'),
@@ -561,7 +561,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'taxAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'taxAmount') ?? ''
   },
   {
     title: pi.label('conditionCurrencyCode'),
@@ -594,7 +594,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'minOrderQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'minOrderQuantity') ?? ''
   },
   {
     title: pi.label('roundingValue'),
@@ -603,7 +603,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'roundingValue') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'roundingValue') ?? ''
   },
   {
     title: pi.label('plannedDeliveryTimeDays'),
@@ -612,7 +612,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'plannedDeliveryTimeDays') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'plannedDeliveryTimeDays') ?? ''
   },
   {
     title: pi.label('isObsolete'),
@@ -629,7 +629,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionItemField(record, 'remark') ?? ''
+    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'remark') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -639,7 +639,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:sales:condition:update',
-        onClick: (record: SalesConditionItemRowRecord) => handleEdit(record)
+        onClick: (record: SalesConditionLineRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -647,14 +647,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:sales:condition:delete',
-        onClick: (record: SalesConditionItemRowRecord) => handleDeleteOne(record)
+        onClick: (record: SalesConditionLineRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getSalesConditionItemId = (record: SalesConditionItemRowRecord): string => {
+const getSalesConditionLineId = (record: SalesConditionLineRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -663,14 +663,14 @@ const getSalesConditionItemId = (record: SalesConditionItemRowRecord): string =>
  * @param record 行数据
  * @param field 字段名
  */
-const getSalesConditionItemField = (record: any, field: string): any => record?.[field]
+const getSalesConditionLineField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getSalesConditionItemDictValue = (
-  record: SalesConditionItemRowRecord,
+const getSalesConditionLineDictValue = (
+  record: SalesConditionLineRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -682,7 +682,7 @@ const getSalesConditionItemDictValue = (
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: SalesConditionItemRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: SalesConditionLineRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -692,16 +692,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: SalesConditionItemRowRecord, selecmed: boolean) => {
+  onSelect: (record: SalesConditionLineRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getSalesConditionItemId(selecmedRow.value) === getSalesConditionItemId(record)) {
+    } else if (selecmedRow.value && getSalesConditionLineId(selecmedRow.value) === getSalesConditionLineId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: SalesConditionItemRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: SalesConditionLineRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -716,11 +716,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getSalesConditionItemList(buildListQuery())
+    const res = await getSalesConditionLineList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[SalesConditionItem] 加载数据失败', { error })
+    logger.error('[SalesConditionLine] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -756,11 +756,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: SalesConditionItemRowRecord) {
+async function handleEdit(record: SalesConditionLineRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadSalesConditionItemDetail(record)
+    const detail = await loadSalesConditionLineDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -790,10 +790,10 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateSalesConditionItem(id, payload as any)
+      await updateSalesConditionLine(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createSalesConditionItem(payload as any)
+      await createSalesConditionLine(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -821,13 +821,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getSalesConditionItemTemplate(sheetName, fileName)
+  const res = await getSalesConditionLineTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importSalesConditionItem(file, sheetName)
+  const raw = await importSalesConditionLine(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -854,7 +854,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportSalesConditionItem(
+    const exportMeta = await exportSalesConditionLine(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -879,21 +879,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[SalesConditionItem] 导出失败', { error })
+    logger.error('[SalesConditionLine] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: SalesConditionItemRowRecord) {
+async function handleDeleteOne(record: SalesConditionLineRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteSalesConditionItemById((record as any)[entityIdName])
+      await deleteSalesConditionLineById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -916,7 +916,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteSalesConditionItemBatch(ids)
+      await deleteSalesConditionLineBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []

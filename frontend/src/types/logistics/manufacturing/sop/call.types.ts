@@ -44,9 +44,9 @@ export interface SopCall extends CompanyDtoBase {
   workstationName?: string;
 
   /**
-   * 执行追溯 ID（关联 TaktSopExec.Id，选项 TaktSopExecs/options）
+   * 执行追溯 ID（关联 TaktSopExecHeader.Id，选项 TaktSopExecHeaders/options）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 执行追溯 名称（填充字段）
@@ -59,7 +59,7 @@ export interface SopCall extends CompanyDtoBase {
   callType: number;
 
   /**
-   * 呼叫人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 呼叫人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   callerId: string;
 
@@ -74,7 +74,7 @@ export interface SopCall extends CompanyDtoBase {
   calledAt: string;
 
   /**
-   * 响应人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 响应人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   respondedBy?: string;
 
@@ -129,9 +129,9 @@ export interface SopCallQuery extends TaktPagedQuery {
   workstationId?: string;
 
   /**
-   * 执行追溯 ID（关联 TaktSopExec.Id，选项 TaktSopExecs/options）
+   * 执行追溯 ID（关联 TaktSopExecHeader.Id，选项 TaktSopExecHeaders/options）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质）
@@ -139,7 +139,7 @@ export interface SopCallQuery extends TaktPagedQuery {
   callType?: number;
 
   /**
-   * 呼叫人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 呼叫人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   callerId?: string;
 
@@ -154,7 +154,7 @@ export interface SopCallQuery extends TaktPagedQuery {
   calledAtEnd?: string;
 
   /**
-   * 响应人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 响应人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   respondedBy?: string;
 
@@ -221,7 +221,7 @@ export interface SopCallCreate {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
@@ -236,9 +236,9 @@ export interface SopCallCreate {
   workstationId: string;
 
   /**
-   * 执行追溯 ID（关联 TaktSopExec.Id，选项 TaktSopExecs/options）
+   * 执行追溯 ID（关联 TaktSopExecHeader.Id，选项 TaktSopExecHeaders/options）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质）
@@ -246,7 +246,7 @@ export interface SopCallCreate {
   callType: number;
 
   /**
-   * 呼叫人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 呼叫人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   callerId: string;
 
@@ -256,7 +256,7 @@ export interface SopCallCreate {
   calledAt: string;
 
   /**
-   * 响应人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 响应人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   respondedBy?: string;
 
@@ -349,9 +349,9 @@ export interface SopCallTemplate {
   workstationId?: string;
 
   /**
-   * 执行追溯 ID（关联 TaktSopExec.Id，选项 TaktSopExecs/options）
+   * 执行追溯 ID（关联 TaktSopExecHeader.Id，选项 TaktSopExecHeaders/options）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质）
@@ -359,7 +359,7 @@ export interface SopCallTemplate {
   callType?: number;
 
   /**
-   * 呼叫人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 呼叫人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   callerId?: string;
 
@@ -369,7 +369,7 @@ export interface SopCallTemplate {
   calledAt?: string;
 
   /**
-   * 响应人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 响应人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   respondedBy?: string;
 
@@ -421,7 +421,7 @@ export interface SopCallImport {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -436,9 +436,9 @@ export interface SopCallImport {
   workstationId?: string;
 
   /**
-   * 执行追溯 ID（关联 TaktSopExec.Id，选项 TaktSopExecs/options）
+   * 执行追溯 ID（关联 TaktSopExecHeader.Id，选项 TaktSopExecHeaders/options）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质）
@@ -446,7 +446,7 @@ export interface SopCallImport {
   callType?: number;
 
   /**
-   * 呼叫人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 呼叫人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   callerId?: string;
 
@@ -456,7 +456,7 @@ export interface SopCallImport {
   calledAt?: string;
 
   /**
-   * 响应人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 响应人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   respondedBy?: string;
 
@@ -515,9 +515,9 @@ export interface SopCallExport {
   workstationId: string;
 
   /**
-   * 执行追溯 ID（关联 TaktSopExec.Id，选项 TaktSopExecs/options）
+   * 执行追溯 ID（关联 TaktSopExecHeader.Id，选项 TaktSopExecHeaders/options）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质）
@@ -525,7 +525,7 @@ export interface SopCallExport {
   callType: number;
 
   /**
-   * 呼叫人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 呼叫人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   callerId: string;
 
@@ -535,7 +535,7 @@ export interface SopCallExport {
   calledAt: string;
 
   /**
-   * 响应人 ID（关联 TaktEmployee.Id，选项 TaktEmployees/options）
+   * 响应人 ID（关联 TaktEmployeeHeader.Id，选项 TaktEmployeeHeaders/options）
    */
   respondedBy?: string;
 

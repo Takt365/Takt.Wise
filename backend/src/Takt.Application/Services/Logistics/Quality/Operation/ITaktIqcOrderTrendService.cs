@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Quality.Operation
-// 文件名称：ITaktIqcOrderTrendService.cs
+// 文件名称：ITaktIqcOrderHeaderTrendService.cs
 // 创建时间：2026-07-23
 // 创建人：Takt365(Cursor AI)
 // 功能描述：IQC 进货检验月推移转置分析服务接口
@@ -17,15 +17,15 @@ namespace Takt.Application.Services.Logistics.Quality.Operation;
 /// <summary>
 /// IQC 进货检验月推移转置分析服务
 /// </summary>
-public interface ITaktIqcOrderTrendService
+public interface ITaktIqcOrderHeaderTrendService
 {
     /// <summary>
     /// IQC 进货检验月推移转置分析
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
     /// <returns>分析结果</returns>
-    Task<TaktQualityInspectionMonthlyTrendResultDto<TaktIqcOrderMonthlyTrendDto>> GetIqcOrderMonthlyTrendAnalysisAsync(
-        TaktIqcOrderMonthlyTrendQueryDto queryDto);
+    Task<TaktQualityInspectionMonthlyTrendResultDto<TaktIqcOrderHeaderMonthlyTrendDto>> GetIqcOrderHeaderMonthlyTrendAnalysisAsync(
+        TaktIqcOrderHeaderMonthlyTrendQueryDto queryDto);
 
     /// <summary>
     /// 导出 IQC 进货检验月推移
@@ -34,8 +34,8 @@ public interface ITaktIqcOrderTrendService
     /// <param name="sheetName">工作表名称</param>
     /// <param name="fileName">文件名</param>
     /// <returns>Excel 文件</returns>
-    Task<(string fileName, byte[] fileContent)> ExportIqcOrderMonthlyTrendAnalysisAsync(
-        TaktIqcOrderMonthlyTrendQueryDto query,
+    Task<(string fileName, byte[] fileContent)> ExportIqcOrderHeaderMonthlyTrendAnalysisAsync(
+        TaktIqcOrderHeaderMonthlyTrendQueryDto query,
         string? sheetName = null,
         string? fileName = null);
 }

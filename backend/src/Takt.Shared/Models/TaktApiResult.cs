@@ -4,7 +4,7 @@
 // 文件名称：TaktApiResult.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt API统一返回结果，提供标准化的API响应格式
+// 功能描述： API统一返回结果，提供标准化的API响应格式
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

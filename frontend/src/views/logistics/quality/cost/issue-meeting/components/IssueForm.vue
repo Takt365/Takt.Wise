@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/issue-meeting/components -->
 <!-- 文件名称：IssueForm.vue -->
-<!-- 功能描述：品质问题应对主表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：品质问题应对主表维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -55,27 +55,27 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityissue.code')"
+                :label="t('entity.qualityissueheader.code')"
                 name="qualityIssueCode"
               >
                 <a-input
                   v-model:value="formState.qualityIssueCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissue.code') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.code') })"
                   show-count
                   :maxlength="30"
                   allow-clear
-                  :disabled="!!formData?.qualityIssueId"
+                  :disabled="!!formData?.qualityIssueHeaderId"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityissue.issuedate')"
+                :label="t('entity.qualityissueheader.issuedate')"
                 name="issueDate"
               >
                 <a-date-picker
                   v-model:value="formState.issueDate"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.qualityissue.issuedate') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.qualityissueheader.issuedate') })"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -83,12 +83,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityissue.model')"
+                :label="t('entity.qualityissueheader.model')"
                 name="model"
               >
                 <a-input
                   v-model:value="formState.model"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissue.model') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.model') })"
                   show-count
                   :maxlength="255"
                   allow-clear
@@ -97,12 +97,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityissue.lot')"
+                :label="t('entity.qualityissueheader.lot')"
                 name="lot"
               >
                 <a-input
                   v-model:value="formState.lot"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissue.lot') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.lot') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -111,12 +111,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityissue.qualityproblemsresponse')"
+                :label="t('entity.qualityissueheader.qualityproblemsresponse')"
                 name="qualityProblemsResponse"
               >
                 <a-input
                   v-model:value="formState.qualityProblemsResponse"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissue.qualityproblemsresponse') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.qualityproblemsresponse') })"
                   show-count
                   :maxlength="255"
                   allow-clear
@@ -125,12 +125,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.qualityissue.reworkduetodefects')"
+                :label="t('entity.qualityissueheader.reworkduetodefects')"
                 name="reworkDueToDefects"
               >
                 <a-input
                   v-model:value="formState.reworkDueToDefects"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissue.reworkduetodefects') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.reworkduetodefects') })"
                   show-count
                   :maxlength="255"
                   allow-clear
@@ -149,12 +149,12 @@
           <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.qualityissue.needrework')"
+                :label="t('entity.qualityissueheader.needrework')"
                 name="needRework"
               >
                 <a-input
                   v-model:value="formState.needRework"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissue.needrework') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.needrework') })"
                   show-count
                   :maxlength="1"
                   allow-clear
@@ -163,36 +163,36 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.qualityissue.totaltimeminutes')"
+                :label="t('entity.qualityissueheader.totaltimeminutes')"
                 name="totalTimeMinutes"
               >
                 <a-input-number
                   v-model:value="formState.totalTimeMinutes"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissue.totaltimeminutes') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.totaltimeminutes') })"
                   style="width: 100%"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.qualityissue.totalcost')"
+                :label="t('entity.qualityissueheader.totalcost')"
                 name="totalCost"
               >
                 <a-input-number
                   v-model:value="formState.totalCost"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissue.totalcost') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.totalcost') })"
                   style="width: 100%"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.qualityissue.currencyCode')"
+                :label="t('entity.qualityissueheader.currencyCode')"
                 name="currencyCode"
               >
                 <a-input
                   v-model:value="formState.currencyCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissue.currencyCode') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.currencyCode') })"
                   show-count
                   :maxlength="3"
                   allow-clear
@@ -261,12 +261,12 @@
 
 <script setup lang="ts">
 /**
- * 品质问题应对主表维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 品质问题应对主表维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/quality/cost/issue-meeting/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import type { QualityIssueCreate } from '@/types/logistics/quality/cost/issue.types'
+import type { QualityIssueHeaderCreate } from '@/types/logistics/quality/cost/issueHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -371,7 +371,7 @@ const qualityIssueMeetingFormColumns = computed<TaktEditableTableColumn[]>(() =>
   }])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<QualityIssueCreate & { qualityIssueId?: string }> | null | undefined) {
+function syncChildRowsFromFormData(val: Partial<QualityIssueHeaderCreate & { qualityIssueHeaderId?: string }> | null | undefined) {
   childQualityIssueMeetingRows.value = ((val as any)?.meetingItems ?? []) as Record<string, unknown>[]
 }
 
@@ -390,7 +390,7 @@ function createDefaultQualityIssueMeetingRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.qualityIssueId ?? ''
+  const masterId = props.formData?.qualityIssueHeaderId ?? ''
   return {
     ...formState,
     meetingItems: qualityIssueMeetingTableRef.value?.getRows?.() ?? childQualityIssueMeetingRows.value.map((rest) => ({
@@ -398,14 +398,14 @@ function buildSubmitPayload() {
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      qualityIssueId: masterId,
+      qualityIssueHeaderId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<QualityIssueCreate & { qualityIssueId?: string }> | null
+  formData?: Partial<QualityIssueHeaderCreate & { qualityIssueHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -424,11 +424,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 qualityIssueId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 qualityIssueHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.qualityIssueId) {
+    if (val?.qualityIssueHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).meetingItems
@@ -453,7 +453,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    const isCreate = !props.formData?.qualityIssueId
+    const isCreate = !props.formData?.qualityIssueHeaderId
     if (isCreate) {
       applyScopeDefaults(formState, true)
     }
@@ -472,39 +472,39 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   qualityIssueCode: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.qualityissue.code') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.code') }),
       trigger: 'blur'
     }
   ],
   issueDate: [
     {
       required: true,
-      message: t('common.page.form.placeholder.select', { field: t('entity.qualityissue.issuedate') }),
+      message: t('common.page.form.placeholder.select', { field: t('entity.qualityissueheader.issuedate') }),
       trigger: 'change'
     }
   ],
   model: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.qualityissue.model') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.model') }),
       trigger: 'blur'
     }
   ],
   lot: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.qualityissue.lot') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.lot') }),
       trigger: 'blur'
     }
   ],
   totalTimeMinutes: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityissue.totaltimeminutes') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityissueheader.totaltimeminutes') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityissue.totaltimeminutes') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityissueheader.totaltimeminutes') }))
       }
       return Promise.resolve()
     },
@@ -513,11 +513,11 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   totalCost: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityissue.totalcost') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityissueheader.totalcost') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityissue.totalcost') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.qualityissueheader.totalcost') }))
       }
       return Promise.resolve()
     },
@@ -526,7 +526,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   currencyCode: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.qualityissue.currencyCode') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.qualityissueheader.currencyCode') }),
       trigger: 'blur'
     }
   ],
@@ -561,7 +561,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.qualityIssueId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.qualityIssueHeaderId)
   childQualityIssueMeetingRows.value = []
   qualityIssueMeetingTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

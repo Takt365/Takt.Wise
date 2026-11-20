@@ -63,7 +63,7 @@
                   api-url="TaktNumberings/options"
                   :api-params="{ documentType: '新闻中心' }"
                   :placeholder="t('common.page.form.placeholder.selectonly')"
-                  :disabled="!!formData?.newsId || loading"
+                  :disabled="!!formData?.newsHeaderId || loading"
                 />
               </a-form-item>
             </a-col>
@@ -509,13 +509,13 @@
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useNewsI18n } from '../composables/useNewsI18n'
+import { useNewsHeaderI18n } from '../composables/useNewsHeaderI18n'
 
 /** 实体字段 i18n */
-const pi = useNewsI18n()
-import type { NewsCreate } from '@/types/routine/news-center/news.types'
+const pi = useNewsHeaderI18n()
+import type { NewsCreate } from '@/types/routine/news-center/newsHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
@@ -557,7 +557,7 @@ const activeTab = ref('tab-0')
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<NewsCreate & { newsId?: string }> | null
+  formData?: Partial<NewsCreate & { newsHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -571,7 +571,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   newsStatus: 0,
   targetScope: 0,
@@ -583,18 +583,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 newsId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 newsHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.newsId) {
+    if (val?.newsHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -618,14 +618,14 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.newsId) {
+    if (!props.formData?.newsHeaderId) {
       applyScopeDefaults(formState, true)
     }
   },
 )
 
 /** 是否编辑态 */
-const isEditMode = computed(() => !!props.formData?.newsId)
+const isEditMode = computed(() => !!props.formData?.newsHeaderId)
 
 useTaktFormNumbering({
   formState,
@@ -944,8 +944,8 @@ function getValues(): Record<string, any> {
     const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
     if (scopedPlant) payload.plantCode = scopedPlant
   }
-  if (props.formData?.newsId) {
-    payload.newsId = props.formData.newsId
+  if (props.formData?.newsHeaderId) {
+    payload.newsHeaderId = props.formData.newsHeaderId
     delete payload.numberingRuleCode
   }
   return payload
@@ -958,7 +958,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.newsId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.newsHeaderId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

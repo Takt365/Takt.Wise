@@ -27,7 +27,7 @@ DECLARE @item_updated INT = 0;
 -- =============================================================================
 -- QT_SYNC_PPH_BK：按工厂物料回填空物料描述（❌ 仅空字段，禁止覆盖已有值）
 -- 写入：
---   takt_logistics_procurement_purchase_order_item.material_description
+--   takt_logistics_procurement_purchase_order_line.material_description
 -- 来源只读：takt_logistics_materials_material_plant（TaktMaterialPlant；按租户+公司+工厂+物料）
 -- ❌ 不改写：material_code、数量金额及其它业务列（仅顺带写 updated_by/updated_at）
 -- 规则：仅当目标 material_description 为空时写入；已有描述一律保留
@@ -78,15 +78,15 @@ SET @dml_n = 1;
 WHILE @dml_n > 0
 BEGIN
   UPDATE TOP (@apply_chunk) I
-  SET I.[purchase_order_id] = U.[id], I.[updated_by] = @sync_user_id, I.[updated_at] = @now
-  FROM [dbo].[takt_logistics_procurement_purchase_order_item] AS I
+  SET I.[purchase_order_header_id] = U.[id], I.[updated_by] = @sync_user_id, I.[updated_at] = @now
+  FROM [dbo].[takt_logistics_procurement_purchase_order_line] AS I
   INNER JOIN (
     SELECT
       H.[tenant_code], H.[company_code],
       LTRIM(RTRIM(H.[plant_code])) AS [plant_code],
       LTRIM(RTRIM(H.[purchase_order_code])) AS [purchase_order_code],
       MIN(H.[id]) AS [id]
-    FROM [dbo].[takt_logistics_procurement_purchase_order] AS H
+    FROM [dbo].[takt_logistics_procurement_purchase_order_header] AS H
     WHERE H.[tenant_code] = @tenant_code
       AND H.[company_code] = @company_code
       AND H.[is_deleted] = 0
@@ -100,7 +100,7 @@ BEGIN
   WHERE I.[tenant_code] = @tenant_code
     AND I.[company_code] = @company_code
     AND I.[is_deleted] = 0
-    AND (I.[purchase_order_id] IS NULL OR I.[purchase_order_id] <> U.[id]);
+    AND (I.[purchase_order_header_id] IS NULL OR I.[purchase_order_header_id] <> U.[id]);
   SET @dml_n = @@ROWCOUNT;
 END
 
@@ -114,7 +114,7 @@ SET
   t.[ext_field] = LEFT(x.[new_ext], 4000),
   t.[updated_by] = @sync_user_id,
   t.[updated_at] = @now
-FROM [dbo].[takt_logistics_procurement_purchase_order_item] AS t
+FROM [dbo].[takt_logistics_procurement_purchase_order_line] AS t
 INNER JOIN #mat_plant_desc AS m
   ON m.[plant_code] = LEFT(LTRIM(RTRIM(ISNULL(t.[plant_code], N''))), 4)
  AND m.[mat_key] = CASE

@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Output
-// 文件名称：TaktPcbaOutputDetailDerivedFieldsHelper.cs
+// 文件名称：TaktPcbaOutputLineDerivedFieldsHelper.cs
 // 创建时间：2026-07-06
 // 创建人：Takt365(Cursor AI)
 // 功能描述：PCBA日报明细派生字段计算与累计完成数桶刷新（按工单号+班次+PCB板别+面板别）
@@ -19,13 +19,13 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Output;
 /// <summary>
 /// PCBA日报明细派生字段计算辅助（服务层编排，含仓储查询）
 /// </summary>
-internal static class TaktPcbaOutputDetailDerivedFieldsHelper
+internal static class TaktPcbaOutputLineDerivedFieldsHelper
 {
     /// <summary>
     /// 写入明细投入工数、实际工时与达成率（基于明细人员标准产能）
     /// </summary>
     /// <param name="detail">PCBA日报明细</param>
-    public static void ApplyLaborDerivedFields(TaktPcbaOutputDetail detail)
+    public static void ApplyLaborDerivedFields(TaktPcbaOutputLine detail)
     {
         ArgumentNullException.ThrowIfNull(detail);
         detail.InputMinutes = detail.DirectLabor > 0 ? detail.DirectLabor * 60m : 0m;
@@ -47,7 +47,7 @@ internal static class TaktPcbaOutputDetailDerivedFieldsHelper
     /// </summary>
     /// <param name="detail">PCBA日报明细</param>
     /// <param name="bucketTotalCompletedQty">桶内累计完成数</param>
-    public static void ApplyTotalCompletedFields(TaktPcbaOutputDetail detail, decimal bucketTotalCompletedQty)
+    public static void ApplyTotalCompletedFields(TaktPcbaOutputLine detail, decimal bucketTotalCompletedQty)
     {
         ArgumentNullException.ThrowIfNull(detail);
         detail.TotalCompletedQty = bucketTotalCompletedQty;
@@ -68,7 +68,7 @@ internal static class TaktPcbaOutputDetailDerivedFieldsHelper
     /// <param name="panelSide">面板别</param>
     /// <returns>任务</returns>
     public static async Task RefreshTotalCompletedBucketAsync(
-        ITaktCompanyRepository<TaktPcbaOutputDetail> detailRepository,
+        ITaktCompanyRepository<TaktPcbaOutputLine> detailRepository,
         string tenantCode,
         string companyCode,
         string prodOrderCode,
@@ -116,10 +116,10 @@ internal static class TaktPcbaOutputDetailDerivedFieldsHelper
     /// <param name="details">明细集合</param>
     /// <returns>任务</returns>
     public static async Task RefreshTotalCompletedBucketsForDetailsAsync(
-        ITaktCompanyRepository<TaktPcbaOutputDetail> detailRepository,
+        ITaktCompanyRepository<TaktPcbaOutputLine> detailRepository,
         string tenantCode,
         string companyCode,
-        IEnumerable<TaktPcbaOutputDetail> details)
+        IEnumerable<TaktPcbaOutputLine> details)
     {
         ArgumentNullException.ThrowIfNull(details);
         var seenBuckets = new HashSet<string>(StringComparer.Ordinal);
@@ -152,7 +152,7 @@ internal static class TaktPcbaOutputDetailDerivedFieldsHelper
     /// </summary>
     /// <param name="detail">PCBA日报明细</param>
     /// <returns>桶键；工单号或板别为空时返回 null</returns>
-    public static PcbaCompletionBucketKey? TryGetCompletionBucketKey(TaktPcbaOutputDetail detail)
+    public static PcbaCompletionBucketKey? TryGetCompletionBucketKey(TaktPcbaOutputLine detail)
     {
         ArgumentNullException.ThrowIfNull(detail);
         if (string.IsNullOrWhiteSpace(detail.ProdOrderCode)

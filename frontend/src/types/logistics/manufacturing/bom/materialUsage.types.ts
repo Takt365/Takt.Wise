@@ -34,7 +34,7 @@ export interface BomMaterialUsageQuery extends TaktPagedQuery {
   /**
    * 核算年月 yyyy-MM
    */
-  costingPeriod?: string
+  periodCode?: string
 }
 
 /**
@@ -54,7 +54,7 @@ export interface BomMaterialUsageRow {
   /**
    * 对比月 yyyy-MM
    */
-  costingPeriod: string
+  periodCode: string
 
   /**
    * 机种编码

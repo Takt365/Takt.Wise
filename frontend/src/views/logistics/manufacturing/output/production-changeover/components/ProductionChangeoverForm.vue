@@ -351,7 +351,7 @@ import type { Rule } from 'ant-design-vue/es/form'
 import { useProductionChangeoverI18n } from '../composables/useProductionChangeoverI18n'
 import type { ProductionChangeoverCreate } from '@/types/logistics/manufacturing/output/productionChangeover.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 import { getProductionOrderByCode } from '@/api/logistics/manufacturing/aps/productionOrder.api'
@@ -439,11 +439,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 productionChangeoverId 才视为编辑） */

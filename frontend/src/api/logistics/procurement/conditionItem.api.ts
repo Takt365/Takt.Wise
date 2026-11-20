@@ -16,17 +16,17 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  PurchaseConditionItem,
-  PurchaseConditionItemCreate,
-  PurchaseConditionItemObsolete,
-  PurchaseConditionItemUpdate
+  PurchaseConditionLine,
+  PurchaseConditionLineCreate,
+  PurchaseConditionLineObsolete,
+  PurchaseConditionLineUpdate
 } from '@/types/logistics/procurement/conditionItem.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktPurchaseConditionItems
+ * @description TaktPurchaseConditionLines
  */
-const PURCHASE_CONDITION_ITEM_API_BASE = 'TaktPurchaseConditionItems';
+const PURCHASE_CONDITION_ITEM_API_BASE = 'TaktPurchaseConditionLines';
 
 // ========================================
 // 基础 CRUD
@@ -35,10 +35,10 @@ const PURCHASE_CONDITION_ITEM_API_BASE = 'TaktPurchaseConditionItems';
 /**
  * 获取采购条件行列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<PurchaseConditionItem>>} 分页结果
+ * @returns {Promise<TaktPagedResult<PurchaseConditionLine>>} 分页结果
  */
-export function getPurchaseConditionItemList(queryDto: any): Promise<TaktPagedResult<PurchaseConditionItem>> {
-  return request<TaktPagedResult<PurchaseConditionItem>>({
+export function getPurchaseConditionLineList(queryDto: any): Promise<TaktPagedResult<PurchaseConditionLine>> {
+  return request<TaktPagedResult<PurchaseConditionLine>>({
     url: `${PURCHASE_CONDITION_ITEM_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -48,10 +48,10 @@ export function getPurchaseConditionItemList(queryDto: any): Promise<TaktPagedRe
 /**
  * 根据ID获取采购条件行
  * @param {string} id 采购条件行ID
- * @returns {Promise<PurchaseConditionItem>} 采购条件行DTO
+ * @returns {Promise<PurchaseConditionLine>} 采购条件行DTO
  */
-export function getPurchaseConditionItemById(id: string): Promise<PurchaseConditionItem> {
-  return request<PurchaseConditionItem>({
+export function getPurchaseConditionLineById(id: string): Promise<PurchaseConditionLine> {
+  return request<PurchaseConditionLine>({
     url: `${PURCHASE_CONDITION_ITEM_API_BASE}/{id:long}`,
     method: 'get',
     params: {
@@ -62,11 +62,11 @@ export function getPurchaseConditionItemById(id: string): Promise<PurchaseCondit
 
 /**
  * 创建采购条件行
- * @param {PurchaseConditionItemCreate} dto 创建DTO
- * @returns {Promise<PurchaseConditionItem>} 采购条件行DTO
+ * @param {PurchaseConditionLineCreate} dto 创建DTO
+ * @returns {Promise<PurchaseConditionLine>} 采购条件行DTO
  */
-export function createPurchaseConditionItem(dto: PurchaseConditionItemCreate): Promise<PurchaseConditionItem> {
-  return request<PurchaseConditionItem>({
+export function createPurchaseConditionLine(dto: PurchaseConditionLineCreate): Promise<PurchaseConditionLine> {
+  return request<PurchaseConditionLine>({
     url: `${PURCHASE_CONDITION_ITEM_API_BASE}`,
     method: 'post',
     data: dto,
@@ -76,11 +76,11 @@ export function createPurchaseConditionItem(dto: PurchaseConditionItemCreate): P
 /**
  * 更新采购条件行
  * @param {string} id 采购条件行ID
- * @param {PurchaseConditionItemUpdate} dto 更新DTO
- * @returns {Promise<PurchaseConditionItem>} 采购条件行DTO
+ * @param {PurchaseConditionLineUpdate} dto 更新DTO
+ * @returns {Promise<PurchaseConditionLine>} 采购条件行DTO
  */
-export function updatePurchaseConditionItem(id: string, dto: PurchaseConditionItemUpdate): Promise<PurchaseConditionItem> {
-  return request<PurchaseConditionItem>({
+export function updatePurchaseConditionLine(id: string, dto: PurchaseConditionLineUpdate): Promise<PurchaseConditionLine> {
+  return request<PurchaseConditionLine>({
     url: `${PURCHASE_CONDITION_ITEM_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -92,7 +92,7 @@ export function updatePurchaseConditionItem(id: string, dto: PurchaseConditionIt
  * @param {string} id 采购条件行ID
  * @returns {Promise<void>} 操作结果
  */
-export function deletePurchaseConditionItemById(id: string): Promise<void> {
+export function deletePurchaseConditionLineById(id: string): Promise<void> {
   return request({
     url: `${PURCHASE_CONDITION_ITEM_API_BASE}/${id}`,
     method: 'delete',
@@ -104,7 +104,7 @@ export function deletePurchaseConditionItemById(id: string): Promise<void> {
  * @param {string[]} ids ID列表
  * @returns {Promise<void>} 操作结果
  */
-export function deletePurchaseConditionItemBatch(ids: string[]): Promise<void> {
+export function deletePurchaseConditionLineBatch(ids: string[]): Promise<void> {
   return request({
     url: `${PURCHASE_CONDITION_ITEM_API_BASE}/batch`,
     method: 'delete',
@@ -114,11 +114,11 @@ export function deletePurchaseConditionItemBatch(ids: string[]): Promise<void> {
 
 /**
  * 更新采购条件行作废状态
- * @param {PurchaseConditionItemObsolete} dto 作废 DTO
- * @returns {Promise<PurchaseConditionItem>} 采购条件行DTO
+ * @param {PurchaseConditionLineObsolete} dto 作废 DTO
+ * @returns {Promise<PurchaseConditionLine>} 采购条件行DTO
  */
-export function updatePurchaseConditionItemObsolete(dto: PurchaseConditionItemObsolete): Promise<PurchaseConditionItem> {
-  return request<PurchaseConditionItem>({
+export function updatePurchaseConditionLineObsolete(dto: PurchaseConditionLineObsolete): Promise<PurchaseConditionLine> {
+  return request<PurchaseConditionLine>({
     url: `${PURCHASE_CONDITION_ITEM_API_BASE}/obsolete`,
     method: 'put',
     data: dto,
@@ -135,7 +135,7 @@ export function updatePurchaseConditionItemObsolete(dto: PurchaseConditionItemOb
  * @param {string} keyword 搜索关键字（可选，模糊匹配）
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getPurchaseConditionItemOptions(plantCode?: string, keyword?: string): Promise<TaktSelectOption[]> {
+export function getPurchaseConditionLineOptions(plantCode?: string, keyword?: string): Promise<TaktSelectOption[]> {
   return request<TaktSelectOption[]>({
     url: `${PURCHASE_CONDITION_ITEM_API_BASE}/options`,
     method: 'get',
@@ -156,7 +156,7 @@ export function getPurchaseConditionItemOptions(plantCode?: string, keyword?: st
  * @param {string} templateName templateName
  * @returns {Promise<Blob>} Excel文件
  */
-export function getPurchaseConditionItemTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
+export function getPurchaseConditionLineTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
   return request<Blob>({
     url: `${PURCHASE_CONDITION_ITEM_API_BASE}/template`,
     method: 'get',
@@ -174,7 +174,7 @@ export function getPurchaseConditionItemTemplate(sheetName?: string, templateNam
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importPurchaseConditionItem(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importPurchaseConditionLine(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -198,7 +198,7 @@ export function importPurchaseConditionItem(file: globalThis.File, sheetName?: s
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportPurchaseConditionItem(
+export function exportPurchaseConditionLine(
   query?: any,
   sheetName?: string,
   exportName?: string

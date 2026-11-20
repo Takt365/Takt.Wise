@@ -116,17 +116,17 @@ public class TaktMaintenanceNotificationDto : TaktApprovalDtoBase
     /// 关联维护工单ID（转工单后回填，序列化为string以避免Javascript精度问题）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaintenanceWorkOrderId { get; set; }
+    public long? MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 关联维护工单名称（填充字段）
     /// </summary>
-    public string? MaintenanceWorkOrderName { get; set; }
+    public string? MaintenanceTicketHeaderName { get; set; }
 
     /// <summary>
     /// 关联维护工单号（冗余）
     /// </summary>
-    public string? MaintenanceWorkOrderCode { get; set; } = string.Empty;
+    public string? MaintenanceTicketHeaderCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 通知图片（JSON格式，存储图片URL列表）
@@ -141,9 +141,9 @@ public class TaktMaintenanceNotificationDto : TaktApprovalDtoBase
 
     /// <summary>
     /// 关联维护工单
-    /// （主表：TaktMaintenanceWorkOrder）
+    /// （主表：TaktMaintenanceTicketHeader）
     /// </summary>
-    public TaktMaintenanceWorkOrderDto? MaintenanceWorkOrder { get; set; }
+    public TaktMaintenanceTicketHeaderDto? MaintenanceTicketHeader { get; set; }
 
 }
 
@@ -168,7 +168,7 @@ public class TaktMaintenanceNotificationQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -268,12 +268,12 @@ public class TaktMaintenanceNotificationQueryDto : TaktPagedQuery
     /// 关联维护工单ID（转工单后回填，序列化为string以避免Javascript精度问题）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaintenanceWorkOrderId { get; set; }
+    public long? MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 关联维护工单号（冗余）
     /// </summary>
-    public string? MaintenanceWorkOrderCode { get; set; } = string.Empty;
+    public string? MaintenanceTicketHeaderCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 通知图片（JSON格式，存储图片URL列表）
@@ -364,7 +364,7 @@ public class TaktMaintenanceNotificationCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -452,12 +452,12 @@ public class TaktMaintenanceNotificationCreateDto
     /// 关联维护工单ID（转工单后回填，序列化为string以避免Javascript精度问题）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaintenanceWorkOrderId { get; set; }
+    public long? MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 关联维护工单号（冗余）
     /// </summary>
-    public string? MaintenanceWorkOrderCode { get; set; } = string.Empty;
+    public string? MaintenanceTicketHeaderCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 通知图片（JSON格式，存储图片URL列表）
@@ -540,7 +540,7 @@ public class TaktMaintenanceNotificationTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -625,12 +625,12 @@ public class TaktMaintenanceNotificationTemplateDto
     /// 关联维护工单ID（转工单后回填，序列化为string以避免Javascript精度问题）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaintenanceWorkOrderId { get; set; }
+    public long? MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 关联维护工单号（冗余）
     /// </summary>
-    public string? MaintenanceWorkOrderCode { get; set; } = string.Empty;
+    public string? MaintenanceTicketHeaderCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 通知图片（JSON格式，存储图片URL列表）
@@ -665,7 +665,7 @@ public class TaktMaintenanceNotificationImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -750,12 +750,12 @@ public class TaktMaintenanceNotificationImportDto
     /// 关联维护工单ID（转工单后回填，序列化为string以避免Javascript精度问题）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaintenanceWorkOrderId { get; set; }
+    public long? MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 关联维护工单号（冗余）
     /// </summary>
-    public string? MaintenanceWorkOrderCode { get; set; } = string.Empty;
+    public string? MaintenanceTicketHeaderCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 通知图片（JSON格式，存储图片URL列表）
@@ -801,7 +801,7 @@ public class TaktMaintenanceNotificationExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -881,12 +881,12 @@ public class TaktMaintenanceNotificationExportDto
     /// 关联维护工单ID（转工单后回填，序列化为string以避免Javascript精度问题）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaintenanceWorkOrderId { get; set; }
+    public long? MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 关联维护工单号（冗余）
     /// </summary>
-    public string? MaintenanceWorkOrderCode { get; set; } = string.Empty;
+    public string? MaintenanceTicketHeaderCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 通知图片（JSON格式，存储图片URL列表）

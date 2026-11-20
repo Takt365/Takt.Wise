@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/revision/components -->
 <!-- 文件名称：RevisionForm.vue -->
-<!-- 功能描述：SOP 版本实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：SOP 版本实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -55,13 +55,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('sopId')"
-                name="sopId"
+                :label="pi.label('sopDocHeaderId')"
+                name="sopDocHeaderId"
               >
                 <TaktSelect
-                  v-model:value="formState.sopId"
-                  api-url="TaktSopDocs/options"
-                  :placeholder="pi.ph('sopId')"
+                  v-model:value="formState.sopDocHeaderId"
+                  api-url="TaktSopDocHeaders/options"
+                  :placeholder="pi.ph('sopDocHeaderId')"
                 />
               </a-form-item>
             </a-col>
@@ -266,20 +266,20 @@
       :columns="sopContentFormColumns"
       :title="sopContentPi.self()"
       :add-button-entity="sopContentPi.self()"
-      id-field="sopContentId"
+      id-field="sopDocContentId"
       :default-row="createDefaultSopContentRow"
       :disabled="loading"
       :enable-vertical-scroll="false"
       section-border
       class="w-full min-w-0"
     >
-      <template #cell-sopId="{ record }">
+      <template #cell-sopDocHeaderId="{ record }">
         <TaktSelect
-          v-model:value="record.sopId"
-          api-url="TaktSopDocs/options"
+          v-model:value="record.sopDocHeaderId"
+          api-url="TaktSopDocHeaders/options"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="sopContentPi.queryPh('sopId', 'select')"
+          :placeholder="sopContentPi.queryPh('sopDocHeaderId', 'select')"
           :disabled="loading"
           allow-clear
         />
@@ -290,7 +290,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 版本实体维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * SOP 版本实体维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/sop/revision/components
  */
 import { useI18n } from 'vue-i18n'
@@ -302,7 +302,7 @@ const pi = useSopRevisionI18n()
 
 import type { SopRevisionCreate } from '@/types/logistics/manufacturing/sop/revision.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -341,7 +341,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","sopId","revision","fileUrl","changeDesc","ecnId","isLocked","forceLeaderAck","revisionStatus","effectiveRule","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","sopDocHeaderId","revision","fileUrl","changeDesc","ecnId","isLocked","forceLeaderAck","revisionStatus","effectiveRule","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { useSopContentI18n } from '../composables/useContentI18n'
@@ -360,11 +360,11 @@ const sopContentTableRef = ref<{
   resetRows: () => void
 } | null>(null)
 
-/** 子表 sopContent 可编辑列 */
+/** 子表 sopDocContent 可编辑列 */
 const sopContentFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
-    key: 'sopId',
-    title: sopContentPi.label('sopId'),
+    key: 'sopDocHeaderId',
+    title: sopContentPi.label('sopDocHeaderId'),
     width: 140,
   },
   {
@@ -384,14 +384,14 @@ const sopContentFormColumns = computed<TaktEditableTableColumn[]>(() => [
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<SopRevisionCreate & { sopRevisionId?: string }> | null | undefined) {
+function syncChildRowsFromFormData(val: Partial<SopRevisionCreate & { sopDocRevisionId?: string }> | null | undefined) {
   const rows_sopContent = ((val as any)?.contents ?? []) as Record<string, unknown>[]
   childSopContentRows.value = rows_sopContent
 }
 
 function createDefaultSopContentRow(): Record<string, unknown> {
   return {
-    sopId: '',
+    sopDocHeaderId: '',
     contentTitle: '',
     steps: '',
   }
@@ -399,7 +399,7 @@ function createDefaultSopContentRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.sopRevisionId ?? ''
+  const masterId = props.formData?.sopDocRevisionId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
@@ -408,14 +408,14 @@ function buildSubmitPayload() {
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      revisionId: masterId,
+      sopDocRevisionId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SopRevisionCreate & { sopRevisionId?: string }> | null
+  formData?: Partial<SopRevisionCreate & { sopDocRevisionId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -429,7 +429,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   revisionStatus: 1
 }
@@ -440,18 +440,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sopRevisionId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sopDocRevisionId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sopRevisionId) {
+    if (val?.sopDocRevisionId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).contents
@@ -476,7 +476,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.sopRevisionId) {
+    if (!props.formData?.sopDocRevisionId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -484,10 +484,10 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  sopId: [
+  sopDocHeaderId: [
     {
       required: true,
-      message: pi.ph('sopId'),
+      message: pi.ph('sopDocHeaderId'),
       trigger: 'change'
     }
   ],
@@ -608,8 +608,8 @@ function getValues(): Record<string, any> {
     const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
     if (scopedPlant) payload.plantCode = scopedPlant
   }
-  if (props.formData?.sopRevisionId) {
-    payload.sopRevisionId = props.formData.sopRevisionId
+  if (props.formData?.sopDocRevisionId) {
+    payload.sopDocRevisionId = props.formData.sopDocRevisionId
   }
   return payload
 }
@@ -621,7 +621,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopRevisionId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopDocRevisionId)
   childSopContentRows.value = []
   sopContentTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

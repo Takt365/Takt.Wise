@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Manufacturing.Sop
 // 文件名称：TaktSopExecScanValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：SopExecScan 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktSopExecScan 生成，请按需审阅）
 // 
@@ -36,16 +36,16 @@ public class TaktSopExecScanCreateValidator : AbstractValidator<TaktSopExecScanC
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.ExecId <= 0)
+            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.SopExecHeaderId <= 0)
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.ExecId <= 0)
+            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.SopExecHeaderId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.ExecId)
+        RuleFor(x => x.SopExecHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("执行追溯 ID不能为负数");
         RuleFor(x => x.ExecStepId)
             .GreaterThanOrEqualTo(0).WithMessage("工步执行明细 ID不能为负数");
-        RuleFor(x => x.StepId)
+        RuleFor(x => x.SopDocStepId)
             .GreaterThanOrEqualTo(0).WithMessage("工步 ID不能为负数");
         RuleFor(x => x.ScannedBarcode)
             .NotEmpty().WithMessage("扫描条码不能为空")
@@ -80,16 +80,16 @@ public class TaktSopExecScanUpdateValidator : AbstractValidator<TaktSopExecScanU
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.ExecId <= 0)
+            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.SopExecHeaderId <= 0)
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.ExecId <= 0)
+            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.SopExecHeaderId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.ExecId)
+        RuleFor(x => x.SopExecHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("执行追溯 ID不能为负数");
         RuleFor(x => x.ExecStepId)
             .GreaterThanOrEqualTo(0).WithMessage("工步执行明细 ID不能为负数");
-        RuleFor(x => x.StepId)
+        RuleFor(x => x.SopDocStepId)
             .GreaterThanOrEqualTo(0).WithMessage("工步 ID不能为负数");
         RuleFor(x => x.ScannedBarcode)
             .NotEmpty().WithMessage("扫描条码不能为空")
@@ -123,11 +123,11 @@ public class TaktSopExecScanImportValidator : AbstractValidator<TaktSopExecScanI
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符").When(x => !string.IsNullOrWhiteSpace(x.CultureCode));
         RuleFor(x => x.PlantCode)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
-        RuleFor(x => x.ExecId)
+        RuleFor(x => x.SopExecHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("执行追溯 ID不能为负数");
         RuleFor(x => x.ExecStepId)
             .GreaterThanOrEqualTo(0).WithMessage("工步执行明细 ID不能为负数");
-        RuleFor(x => x.StepId)
+        RuleFor(x => x.SopDocStepId)
             .GreaterThanOrEqualTo(0).WithMessage("工步 ID不能为负数");
         RuleFor(x => x.ScannedBarcode)
             .NotEmpty().WithMessage("扫描条码不能为空")

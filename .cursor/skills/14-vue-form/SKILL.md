@@ -15,7 +15,7 @@ description: >-
 | 形态 | 参照 form.vue |
 |------|---------------|
 | 单表 | `views/identity/user/components/UserForm.vue` |
-| 主子表 | `views/foundation/dict/components/DictTypeForm.vue` |
+| 主子表 | `views/foundation/dict/components/DictHeaderForm.vue` |
 | 树表 | `views/human-resource/organization/dept/components/DeptForm.vue` |
 
 列表页集成 → [13-vue-view](../13-vue-view/SKILL.md)
@@ -47,10 +47,10 @@ description: >-
 
 ```
 - [ ] Tab 主表：mainFormRef / mainFormState / mainFormRules
-- [ ] Tab 子表：dictDataList/items 行内编辑或子组件
+- [ ] Tab 子表：lines/items 行内编辑或子组件
 - [ ] 临时行 row-key client-${uuid}；持久化行 Id string
 - [ ] validate：主表 + 子表规则；getValues 含 items 数组
-- [ ] 与后端 CreateDto 级联字段名一致（10-master-detail）
+- [ ] 与后端 CreateDto 级联字段名一致（10-header-line）
 ```
 
 ## 树表增量
@@ -77,13 +77,13 @@ const dto = formRef.value?.getValues()
 | 形态 | 脚本 |
 |------|------|
 | 单表 | `generate-vue-crud-from-api.cjs` |
-| 主子表 | `generate-vue-master-detail-from-api.cjs` |
+| 主子表 | `generate-vue-header-line-from-api.cjs` |
 | 树表 | `generate-vue-tree-from-api.cjs` |
 
 ## 交叉规则
 
 - 视图壳：`13-vue-view`
 - 代码生成：`15-codegen`
-- 主子表后端：`10-master-detail`
+- 主子表后端：`10-header-line`
 - 树表后端/API：`11-tree-table`
 - UI/i18n：`02-frontend`

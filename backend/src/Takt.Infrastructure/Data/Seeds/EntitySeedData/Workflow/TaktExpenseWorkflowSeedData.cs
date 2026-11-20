@@ -4,7 +4,7 @@
 // 文件名称：TaktExpenseWorkflowSeedData.cs
 // 创建时间：2026-06-23
 // 创建人：Takt365(Cursor AI)
-// 功能描述：费用单工作流种子（expense_form 表单、Expense 流程方案，关联 takt_accounting_financial_expense）
+// 功能描述：费用单工作流种子（expense_form 表单、Expense 流程方案，关联 takt_accounting_financial_expense_header）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -141,7 +141,7 @@ public class TaktExpenseWorkflowSeedData : ITaktSeedDataCoordinator
         {
             new { field = "expenseCode", title = "费用单编码", type = "input" },
             new { field = "expenseTitle", title = "费用标题", type = "input" },
-            new { field = "expenseType", title = "费用类型", type = "select", props = new { dictType = "accounting_financial_expense_type" } },
+            new { field = "expenseType", title = "费用类型", type = "select", props = new { dictHeader = "accounting_financial_expense_type" } },
             new { field = "expenseAmount", title = "费用金额", type = "inputNumber" },
             new { field = "expenseDate", title = "费用发生日期", type = "date" },
             new { field = "applicationReason", title = "申请原因", type = "textarea", props = new { rows = 4 } }
@@ -157,7 +157,7 @@ public class TaktExpenseWorkflowSeedData : ITaktSeedDataCoordinator
             {
                 new { dbColumnName = "expense_code", csharpColumnName = "expenseCode", columnDescription = "费用单编码", dataType = "varchar", displayType = "input" },
                 new { dbColumnName = "expense_title", csharpColumnName = "expenseTitle", columnDescription = "费用标题", dataType = "nvarchar", displayType = "input" },
-                new { dbColumnName = "expense_type", csharpColumnName = "expenseType", columnDescription = "费用类型", dataType = "int", displayType = "select", dictTypeCode = "accounting_financial_expense_type" },
+                new { dbColumnName = "expense_type", csharpColumnName = "expenseType", columnDescription = "费用类型", dataType = "int", displayType = "select", dictHeaderCode = "accounting_financial_expense_type" },
                 new { dbColumnName = "expense_amount", csharpColumnName = "expenseAmount", columnDescription = "费用金额", dataType = "decimal", displayType = "inputNumber" },
                 new { dbColumnName = "expense_date", csharpColumnName = "expenseDate", columnDescription = "费用发生日期", dataType = "datetime", displayType = "date" },
                 new { dbColumnName = "application_reason", csharpColumnName = "applicationReason", columnDescription = "申请原因", dataType = "nvarchar", displayType = "textarea" }
@@ -200,7 +200,7 @@ public class TaktExpenseWorkflowSeedData : ITaktSeedDataCoordinator
                 FormVersion = "v1.0.0",
                 IsDatasource = 1,
                 RelatedDataBaseName = tenantCode,
-                RelatedTableName = "takt_accounting_financial_expense",
+                RelatedTableName = "takt_accounting_financial_expense_header",
                 RelatedFormField = relatedField,
                 SortOrder = 13,
                 FormStatus = 1,
@@ -213,7 +213,7 @@ public class TaktExpenseWorkflowSeedData : ITaktSeedDataCoordinator
         form.FormName = "费用审批表";
         form.FormConfig = formConfig;
         form.RelatedDataBaseName = tenantCode;
-        form.RelatedTableName = "takt_accounting_financial_expense";
+        form.RelatedTableName = "takt_accounting_financial_expense_header";
         form.RelatedFormField = relatedField;
         form.IsDatasource = 1;
         form.FormStatus = 1;

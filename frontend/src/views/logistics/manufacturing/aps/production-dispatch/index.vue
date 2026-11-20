@@ -164,7 +164,7 @@
       <a-form-item :label="pi.queryLabel('workCenterCode')">
         <TaktSelect
           v-model:value="advancedQueryForm.workCenterCode"
-          api-url="TaktWorkCenters/options"
+          api-url="TaktWorkCenterHeaders/options"
           :placeholder="pi.queryPh('workCenterCode', 'select')"
           allow-clear
         />
@@ -356,7 +356,7 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import ProductionDispatchForm from './components/ProductionDispatchForm.vue'
 import { getProductionDispatchList, getProductionDispatchById, createProductionDispatch, updateProductionDispatch, deleteProductionDispatchById, deleteProductionDispatchBatch, getProductionDispatchTemplate, importProductionDispatch, exportProductionDispatch, updateProductionDispatchStatus } from '@/api/logistics/manufacturing/aps/productionDispatch.api'
 import type { ProductionDispatch, ProductionDispatchQuery } from '@/types/logistics/manufacturing/aps/productionDispatch.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -454,7 +454,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
@@ -492,7 +492,7 @@ function buildListQuery(overrides?: Partial<ProductionDispatchQuery>): Productio
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 

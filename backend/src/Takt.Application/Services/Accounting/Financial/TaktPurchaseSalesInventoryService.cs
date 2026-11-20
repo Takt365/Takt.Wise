@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Accounting.Financial
 // 文件名称：TaktPurchaseSalesInventoryService.cs
-// 创建时间：2026-07-18
+// 创建时间：2026-11-10
 // 创建人：Takt365(Cursor AI)
 // 功能描述：进销存应用服务实现
 // 
@@ -55,12 +55,20 @@ public class TaktPurchaseSalesInventoryService : TaktServiceBase, ITaktPurchaseS
     }
 
     /// <summary>
-    /// 获取进销存列表（分页）
+    /// 获取进销存列表（分页；无业务查询条件时返回空结果）
     /// </summary>
     /// <param name="queryDto">查询DTO</param>
     /// <returns>分页结果</returns>
     public async Task<TaktPagedResult<TaktPurchaseSalesInventoryDto>> GetPurchaseSalesInventoryListAsync(TaktPurchaseSalesInventoryQueryDto queryDto)
     {
+        if (!HasAnyListQueryFilter(queryDto))
+        {
+            return TaktPagedResult<TaktPurchaseSalesInventoryDto>.Create(
+                new List<TaktPurchaseSalesInventoryDto>(),
+                0,
+                queryDto.PageIndex,
+                queryDto.PageSize);
+        }
         var predicate = QueryExpression(queryDto);
         var (data, total) = await _purchaseSalesInventoryRepository.GetPagedAsync(
             queryDto.PageIndex,
@@ -97,14 +105,22 @@ public class TaktPurchaseSalesInventoryService : TaktServiceBase, ITaktPurchaseS
     public async Task<List<TaktSelectOption>> GetPurchaseSalesInventoryOptionsAsync(string? plantCode = null, string? keyword = null)
     {
         EnsureThreeLayerContext();
+        var normalizedPlantCode = plantCode?.Trim();
+        var normalizedKeyword = keyword?.Trim();
+        var predicate = Expressionable.Create<TaktPurchaseSalesInventory>()
+            .And(x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.PsiStatus == 1)
+            .AndIF(!string.IsNullOrEmpty(normalizedPlantCode), x => x.PlantCode == normalizedPlantCode)
+            .AndIF(!string.IsNullOrEmpty(normalizedKeyword), x =>
+                (x.PeriodCode != null && x.PeriodCode.Contains(normalizedKeyword!)))
+            .ToExpression();
         var list = await _purchaseSalesInventoryRepository.GetListAsync(
-            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.PsiStatus == 1,
-            x => x.MaterialDescription ?? string.Empty,
+            predicate,
+            x => x.PeriodCode ?? string.Empty,
             false);
         return list.Select(e => new TaktSelectOption
         {
-            DictValue = e.Id,
-            DictLabel = e.MaterialDescription ?? e.Id.ToString(),
+            DictValue = e.PeriodCode,
+            DictLabel = e.PeriodCode,
         }).ToList();
     }
 
@@ -121,10 +137,11 @@ public class TaktPurchaseSalesInventoryService : TaktServiceBase, ITaktPurchaseS
             x => x.PlantCode == entity.PlantCode
                 && x.PeriodCode == entity.PeriodCode
                 && x.MaterialCode == entity.MaterialCode
-                && x.Valuation == entity.Valuation);
+                && x.Valuation == entity.Valuation
+                && x.WarehouseCode == entity.WarehouseCode);
         if (!isUnique_ix_takt_accounting_financial_psi_unique)
         {
-            throw new TaktBusinessException("进销存的PlantCode、PeriodCode、MaterialCode、Valuation已存在");
+            throw new TaktBusinessException("进销存的PlantCode、PeriodCode、MaterialCode、Valuation、WarehouseCode已存在");
         }
         if (entity.SortOrder <= 0)
         {
@@ -133,7 +150,6 @@ public class TaktPurchaseSalesInventoryService : TaktServiceBase, ITaktPurchaseS
                 x => x.SortOrder);
             entity.SortOrder = _sortOrderGenerator.GenerateNext(maxSort);
         }
-        ApplyPurchaseSalesInventoryCasMeasurement(entity);
         entity = await _purchaseSalesInventoryRepository.CreateAsync(entity);
         return await GetPurchaseSalesInventoryByIdAsync(entity.Id) ?? entity.Adapt<TaktPurchaseSalesInventoryDto>();
     }
@@ -157,13 +173,13 @@ public class TaktPurchaseSalesInventoryService : TaktServiceBase, ITaktPurchaseS
             x => x.PlantCode == entity.PlantCode
                 && x.PeriodCode == entity.PeriodCode
                 && x.MaterialCode == entity.MaterialCode
-                && x.Valuation == entity.Valuation,
+                && x.Valuation == entity.Valuation
+                && x.WarehouseCode == entity.WarehouseCode,
             id);
         if (!isUnique_ix_takt_accounting_financial_psi_unique)
         {
-            throw new TaktBusinessException("进销存的PlantCode、PeriodCode、MaterialCode、Valuation已存在");
+            throw new TaktBusinessException("进销存的PlantCode、PeriodCode、MaterialCode、Valuation、WarehouseCode已存在");
         }
-        ApplyPurchaseSalesInventoryCasMeasurement(entity);
         await _purchaseSalesInventoryRepository.UpdateAsync(entity);
         return await GetPurchaseSalesInventoryByIdAsync(id) ?? throw new TaktBusinessException("进销存不存在");
     }
@@ -273,27 +289,27 @@ public class TaktPurchaseSalesInventoryService : TaktServiceBase, ITaktPurchaseS
             try
             {
                 var entity = rows[i].Adapt<TaktPurchaseSalesInventory>();
-                var importKey = $"{entity.PlantCode}|{entity.PeriodCode}|{entity.MaterialCode}|{entity.Valuation}";
+                var importKey = $"{entity.PlantCode}|{entity.PeriodCode}|{entity.MaterialCode}|{entity.Valuation}|{entity.WarehouseCode}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（PlantCode、PeriodCode、MaterialCode、Valuation）");
+                    throw new TaktBusinessException("与Excel中其他行重复（PlantCode、PeriodCode、MaterialCode、Valuation、WarehouseCode）");
                 }
                 var isUnique_ix_takt_accounting_financial_psi_unique = await _uniqueValidator.IsUniqueAsync(
                     _purchaseSalesInventoryRepository,
                     x => x.PlantCode == entity.PlantCode
                         && x.PeriodCode == entity.PeriodCode
                         && x.MaterialCode == entity.MaterialCode
-                        && x.Valuation == entity.Valuation);
+                        && x.Valuation == entity.Valuation
+                        && x.WarehouseCode == entity.WarehouseCode);
                 if (!isUnique_ix_takt_accounting_financial_psi_unique)
                 {
-                    throw new TaktBusinessException("进销存的PlantCode、PeriodCode、MaterialCode、Valuation已存在");
+                    throw new TaktBusinessException("进销存的PlantCode、PeriodCode、MaterialCode、Valuation、WarehouseCode已存在");
                 }
                 if (entity.SortOrder <= 0)
                 {
                     entity.SortOrder = _sortOrderGenerator.GenerateNext(importSortMax);
                     importSortMax = entity.SortOrder;
                 }
-                ApplyPurchaseSalesInventoryCasMeasurement(entity);
                 await _purchaseSalesInventoryRepository.CreateAsync(entity);
                 success += 1;
             }
@@ -315,7 +331,15 @@ public class TaktPurchaseSalesInventoryService : TaktServiceBase, ITaktPurchaseS
     /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportPurchaseSalesInventoryAsync(TaktPurchaseSalesInventoryQueryDto? query = null, string? sheetName = null, string? fileName = null)
     {
-        var predicate = QueryExpression(query ?? new TaktPurchaseSalesInventoryQueryDto());
+        var queryDto = query ?? new TaktPurchaseSalesInventoryQueryDto();
+        if (!HasAnyListQueryFilter(queryDto))
+        {
+            return await TaktExcelHelper.ExportAsync(
+                new List<TaktPurchaseSalesInventoryExportDto>(),
+                sheetName ?? "进销存数据",
+                fileName ?? "进销存导出.xlsx");
+        }
+        var predicate = QueryExpression(queryDto);
         var list = await _purchaseSalesInventoryRepository.GetListAsync(predicate);
         if (list == null || list.Count == 0)
         {
@@ -344,204 +368,732 @@ public class TaktPurchaseSalesInventoryService : TaktServiceBase, ITaktPurchaseS
     {
         var exp = Expressionable.Create<TaktPurchaseSalesInventory>();
 
-        if (!string.IsNullOrEmpty(queryDto?.KeyWords))
+        if (!string.IsNullOrWhiteSpace(queryDto?.KeyWords))
         {
-            var keywords = queryDto.KeyWords;
+            var keywords = queryDto.KeyWords!.Trim();
             exp = exp.And(x =>
-                (x.PlantCode != null && x.PlantCode.Contains(keywords))
+                (x.CultureCode != null && x.CultureCode.Contains(keywords))
+                || (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.PeriodCode != null && x.PeriodCode.Contains(keywords))
                 || (x.MaterialCode != null && x.MaterialCode.Contains(keywords))
                 || (x.MaterialDescription != null && x.MaterialDescription.Contains(keywords))
-                || (x.Valuation != null && x.Valuation.Contains(keywords))
                 || (x.UnitCode != null && x.UnitCode.Contains(keywords))
-                || SqlFunc.ToString(x.OpeningQty).Contains(keywords)
-                || SqlFunc.ToString(x.OpeningAmount).Contains(keywords)
-                || SqlFunc.ToString(x.PurchaseQty).Contains(keywords)
-                || SqlFunc.ToString(x.PurchaseAmount).Contains(keywords)
-                || SqlFunc.ToString(x.ProductionQty).Contains(keywords)
-                || SqlFunc.ToString(x.ProductionAmount).Contains(keywords)
-                || SqlFunc.ToString(x.IssueQty).Contains(keywords)
-                || SqlFunc.ToString(x.IssueCostAmount).Contains(keywords)
-                || SqlFunc.ToString(x.SalesRevenueAmount).Contains(keywords)
-                || SqlFunc.ToString(x.AdjustQty).Contains(keywords)
-                || SqlFunc.ToString(x.AdjustAmount).Contains(keywords)
-                || SqlFunc.ToString(x.ClosingQty).Contains(keywords)
-                || SqlFunc.ToString(x.ClosingAmount).Contains(keywords)
-                || SqlFunc.ToString(x.ClosingUnitCost).Contains(keywords)
+                || (x.WarehouseCode != null && x.WarehouseCode.Contains(keywords))
+                || (x.WarehouseDescription != null && x.WarehouseDescription.Contains(keywords))
+                || (x.BinLocation != null && x.BinLocation.Contains(keywords))
+                || (x.ProfitCenter != null && x.ProfitCenter.Contains(keywords))
+                || (x.Valuation != null && x.Valuation.Contains(keywords))
+                || (x.ValuationDescription != null && x.ValuationDescription.Contains(keywords))
                 || (x.CurrencyCode != null && x.CurrencyCode.Contains(keywords))
-                || SqlFunc.ToString(x.SortOrder).Contains(keywords)
-                || SqlFunc.ToString(x.PsiStatus).Contains(keywords)
-                || (x.CultureCode != null && x.CultureCode.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
-                || SqlFunc.ToString(x.CreatedAt).Contains(keywords)
             );
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PlantCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.CultureCode))
         {
-            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(queryDto.PlantCode));
+            var cultureCode = queryDto.CultureCode;
+            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(cultureCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PeriodCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlantCode))
         {
-            exp = exp.And(x => x.PeriodCode != null && x.PeriodCode.Contains(queryDto.PeriodCode));
+            var plantCode = queryDto.PlantCode;
+            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MaterialCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.PeriodCode))
         {
-            exp = exp.And(x => x.MaterialCode != null && x.MaterialCode.Contains(queryDto.MaterialCode));
+            var periodCode = queryDto.PeriodCode;
+            exp = exp.And(x => x.PeriodCode != null && x.PeriodCode.Contains(periodCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.MaterialDescription))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialCode))
         {
-            exp = exp.And(x => x.MaterialDescription != null && x.MaterialDescription.Contains(queryDto.MaterialDescription));
+            var materialCode = queryDto.MaterialCode;
+            exp = exp.And(x => x.MaterialCode != null && x.MaterialCode.Contains(materialCode));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.Valuation))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialDescription))
         {
-            exp = exp.And(x => x.Valuation != null && x.Valuation.Contains(queryDto.Valuation));
+            var materialDescription = queryDto.MaterialDescription;
+            exp = exp.And(x => x.MaterialDescription != null && x.MaterialDescription.Contains(materialDescription));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.UnitCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.UnitCode))
         {
-            exp = exp.And(x => x.UnitCode != null && x.UnitCode.Contains(queryDto.UnitCode));
+            var unitCode = queryDto.UnitCode;
+            exp = exp.And(x => x.UnitCode != null && x.UnitCode.Contains(unitCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.WarehouseCode))
+        {
+            var warehouseCode = queryDto.WarehouseCode;
+            exp = exp.And(x => x.WarehouseCode != null && x.WarehouseCode.Contains(warehouseCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.WarehouseDescription))
+        {
+            var warehouseDescription = queryDto.WarehouseDescription;
+            exp = exp.And(x => x.WarehouseDescription != null && x.WarehouseDescription.Contains(warehouseDescription));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.BinLocation))
+        {
+            var binLocation = queryDto.BinLocation;
+            exp = exp.And(x => x.BinLocation != null && x.BinLocation.Contains(binLocation));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.ProfitCenter))
+        {
+            var profitCenter = queryDto.ProfitCenter;
+            exp = exp.And(x => x.ProfitCenter != null && x.ProfitCenter.Contains(profitCenter));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.Valuation))
+        {
+            var valuation = queryDto.Valuation;
+            exp = exp.And(x => x.Valuation != null && x.Valuation.Contains(valuation));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.ValuationDescription))
+        {
+            var valuationDescription = queryDto.ValuationDescription;
+            exp = exp.And(x => x.ValuationDescription != null && x.ValuationDescription.Contains(valuationDescription));
         }
 
         if (queryDto?.OpeningQty.HasValue == true)
         {
-            exp = exp.And(x => x.OpeningQty == queryDto.OpeningQty);
+            var openingQty = queryDto.OpeningQty.Value;
+            exp = exp.And(x => x.OpeningQty == openingQty);
         }
 
         if (queryDto?.OpeningAmount.HasValue == true)
         {
-            exp = exp.And(x => x.OpeningAmount == queryDto.OpeningAmount);
+            var openingAmount = queryDto.OpeningAmount.Value;
+            exp = exp.And(x => x.OpeningAmount == openingAmount);
         }
 
-        if (queryDto?.PurchaseQty.HasValue == true)
+        if (queryDto?.InboundQty.HasValue == true)
         {
-            exp = exp.And(x => x.PurchaseQty == queryDto.PurchaseQty);
+            var inboundQty = queryDto.InboundQty.Value;
+            exp = exp.And(x => x.InboundQty == inboundQty);
         }
 
-        if (queryDto?.PurchaseAmount.HasValue == true)
+        if (queryDto?.InboundAmount.HasValue == true)
         {
-            exp = exp.And(x => x.PurchaseAmount == queryDto.PurchaseAmount);
+            var inboundAmount = queryDto.InboundAmount.Value;
+            exp = exp.And(x => x.InboundAmount == inboundAmount);
         }
 
-        if (queryDto?.ProductionQty.HasValue == true)
+        if (queryDto?.OutboundQty.HasValue == true)
         {
-            exp = exp.And(x => x.ProductionQty == queryDto.ProductionQty);
+            var outboundQty = queryDto.OutboundQty.Value;
+            exp = exp.And(x => x.OutboundQty == outboundQty);
         }
 
-        if (queryDto?.ProductionAmount.HasValue == true)
+        if (queryDto?.OutboundAmount.HasValue == true)
         {
-            exp = exp.And(x => x.ProductionAmount == queryDto.ProductionAmount);
+            var outboundAmount = queryDto.OutboundAmount.Value;
+            exp = exp.And(x => x.OutboundAmount == outboundAmount);
+        }
+
+        if (queryDto?.SalesQty.HasValue == true)
+        {
+            var salesQty = queryDto.SalesQty.Value;
+            exp = exp.And(x => x.SalesQty == salesQty);
+        }
+
+        if (queryDto?.SalesAmount.HasValue == true)
+        {
+            var salesAmount = queryDto.SalesAmount.Value;
+            exp = exp.And(x => x.SalesAmount == salesAmount);
+        }
+
+        if (queryDto?.SalesReturnQty.HasValue == true)
+        {
+            var salesReturnQty = queryDto.SalesReturnQty.Value;
+            exp = exp.And(x => x.SalesReturnQty == salesReturnQty);
+        }
+
+        if (queryDto?.SalesReturnAmount.HasValue == true)
+        {
+            var salesReturnAmount = queryDto.SalesReturnAmount.Value;
+            exp = exp.And(x => x.SalesReturnAmount == salesReturnAmount);
         }
 
         if (queryDto?.IssueQty.HasValue == true)
         {
-            exp = exp.And(x => x.IssueQty == queryDto.IssueQty);
+            var issueQty = queryDto.IssueQty.Value;
+            exp = exp.And(x => x.IssueQty == issueQty);
         }
 
-        if (queryDto?.IssueCostAmount.HasValue == true)
+        if (queryDto?.IssueAmount.HasValue == true)
         {
-            exp = exp.And(x => x.IssueCostAmount == queryDto.IssueCostAmount);
+            var issueAmount = queryDto.IssueAmount.Value;
+            exp = exp.And(x => x.IssueAmount == issueAmount);
         }
 
-        if (queryDto?.SalesRevenueAmount.HasValue == true)
+        if (queryDto?.IssueReturnQty.HasValue == true)
         {
-            exp = exp.And(x => x.SalesRevenueAmount == queryDto.SalesRevenueAmount);
+            var issueReturnQty = queryDto.IssueReturnQty.Value;
+            exp = exp.And(x => x.IssueReturnQty == issueReturnQty);
         }
 
-        if (queryDto?.AdjustQty.HasValue == true)
+        if (queryDto?.IssueReturnAmount.HasValue == true)
         {
-            exp = exp.And(x => x.AdjustQty == queryDto.AdjustQty);
+            var issueReturnAmount = queryDto.IssueReturnAmount.Value;
+            exp = exp.And(x => x.IssueReturnAmount == issueReturnAmount);
         }
 
-        if (queryDto?.AdjustAmount.HasValue == true)
+        if (queryDto?.TransferInQty.HasValue == true)
         {
-            exp = exp.And(x => x.AdjustAmount == queryDto.AdjustAmount);
+            var transferInQty = queryDto.TransferInQty.Value;
+            exp = exp.And(x => x.TransferInQty == transferInQty);
+        }
+
+        if (queryDto?.TransferInAmount.HasValue == true)
+        {
+            var transferInAmount = queryDto.TransferInAmount.Value;
+            exp = exp.And(x => x.TransferInAmount == transferInAmount);
+        }
+
+        if (queryDto?.TransferOutQty.HasValue == true)
+        {
+            var transferOutQty = queryDto.TransferOutQty.Value;
+            exp = exp.And(x => x.TransferOutQty == transferOutQty);
+        }
+
+        if (queryDto?.TransferOutAmount.HasValue == true)
+        {
+            var transferOutAmount = queryDto.TransferOutAmount.Value;
+            exp = exp.And(x => x.TransferOutAmount == transferOutAmount);
+        }
+
+        if (queryDto?.AdjustInQty.HasValue == true)
+        {
+            var adjustInQty = queryDto.AdjustInQty.Value;
+            exp = exp.And(x => x.AdjustInQty == adjustInQty);
+        }
+
+        if (queryDto?.AdjustInAmount.HasValue == true)
+        {
+            var adjustInAmount = queryDto.AdjustInAmount.Value;
+            exp = exp.And(x => x.AdjustInAmount == adjustInAmount);
+        }
+
+        if (queryDto?.AdjustOutQty.HasValue == true)
+        {
+            var adjustOutQty = queryDto.AdjustOutQty.Value;
+            exp = exp.And(x => x.AdjustOutQty == adjustOutQty);
+        }
+
+        if (queryDto?.AdjustOutAmount.HasValue == true)
+        {
+            var adjustOutAmount = queryDto.AdjustOutAmount.Value;
+            exp = exp.And(x => x.AdjustOutAmount == adjustOutAmount);
         }
 
         if (queryDto?.ClosingQty.HasValue == true)
         {
-            exp = exp.And(x => x.ClosingQty == queryDto.ClosingQty);
+            var closingQty = queryDto.ClosingQty.Value;
+            exp = exp.And(x => x.ClosingQty == closingQty);
         }
 
         if (queryDto?.ClosingAmount.HasValue == true)
         {
-            exp = exp.And(x => x.ClosingAmount == queryDto.ClosingAmount);
+            var closingAmount = queryDto.ClosingAmount.Value;
+            exp = exp.And(x => x.ClosingAmount == closingAmount);
         }
 
-        if (queryDto?.ClosingUnitCost.HasValue == true)
+        if (queryDto?.NetInboundQty.HasValue == true)
         {
-            exp = exp.And(x => x.ClosingUnitCost == queryDto.ClosingUnitCost);
+            var netInboundQty = queryDto.NetInboundQty.Value;
+            exp = exp.And(x => x.NetInboundQty == netInboundQty);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.CurrencyCode))
+        if (queryDto?.NetInboundAmount.HasValue == true)
         {
-            exp = exp.And(x => x.CurrencyCode != null && x.CurrencyCode.Contains(queryDto.CurrencyCode));
+            var netInboundAmount = queryDto.NetInboundAmount.Value;
+            exp = exp.And(x => x.NetInboundAmount == netInboundAmount);
+        }
+
+        if (queryDto?.NetSalesQty.HasValue == true)
+        {
+            var netSalesQty = queryDto.NetSalesQty.Value;
+            exp = exp.And(x => x.NetSalesQty == netSalesQty);
+        }
+
+        if (queryDto?.NetSalesAmount.HasValue == true)
+        {
+            var netSalesAmount = queryDto.NetSalesAmount.Value;
+            exp = exp.And(x => x.NetSalesAmount == netSalesAmount);
+        }
+
+        if (queryDto?.NetIssueQty.HasValue == true)
+        {
+            var netIssueQty = queryDto.NetIssueQty.Value;
+            exp = exp.And(x => x.NetIssueQty == netIssueQty);
+        }
+
+        if (queryDto?.NetIssueAmount.HasValue == true)
+        {
+            var netIssueAmount = queryDto.NetIssueAmount.Value;
+            exp = exp.And(x => x.NetIssueAmount == netIssueAmount);
+        }
+
+        if (queryDto?.NetTransferQty.HasValue == true)
+        {
+            var netTransferQty = queryDto.NetTransferQty.Value;
+            exp = exp.And(x => x.NetTransferQty == netTransferQty);
+        }
+
+        if (queryDto?.NetTransferAmount.HasValue == true)
+        {
+            var netTransferAmount = queryDto.NetTransferAmount.Value;
+            exp = exp.And(x => x.NetTransferAmount == netTransferAmount);
+        }
+
+        if (queryDto?.NetAdjustQty.HasValue == true)
+        {
+            var netAdjustQty = queryDto.NetAdjustQty.Value;
+            exp = exp.And(x => x.NetAdjustQty == netAdjustQty);
+        }
+
+        if (queryDto?.NetAdjustAmount.HasValue == true)
+        {
+            var netAdjustAmount = queryDto.NetAdjustAmount.Value;
+            exp = exp.And(x => x.NetAdjustAmount == netAdjustAmount);
+        }
+
+        if (queryDto?.NetInventoryQty.HasValue == true)
+        {
+            var netInventoryQty = queryDto.NetInventoryQty.Value;
+            exp = exp.And(x => x.NetInventoryQty == netInventoryQty);
+        }
+
+        if (queryDto?.NetInventoryAmount.HasValue == true)
+        {
+            var netInventoryAmount = queryDto.NetInventoryAmount.Value;
+            exp = exp.And(x => x.NetInventoryAmount == netInventoryAmount);
+        }
+
+        if (queryDto?.NetPurchaseQty.HasValue == true)
+        {
+            var netPurchaseQty = queryDto.NetPurchaseQty.Value;
+            exp = exp.And(x => x.NetPurchaseQty == netPurchaseQty);
+        }
+
+        if (queryDto?.NetPurchaseAmount.HasValue == true)
+        {
+            var netPurchaseAmount = queryDto.NetPurchaseAmount.Value;
+            exp = exp.And(x => x.NetPurchaseAmount == netPurchaseAmount);
+        }
+
+        if (queryDto?.PurchaseInboundQty.HasValue == true)
+        {
+            var purchaseInboundQty = queryDto.PurchaseInboundQty.Value;
+            exp = exp.And(x => x.PurchaseInboundQty == purchaseInboundQty);
+        }
+
+        if (queryDto?.PurchaseInboundAmount.HasValue == true)
+        {
+            var purchaseInboundAmount = queryDto.PurchaseInboundAmount.Value;
+            exp = exp.And(x => x.PurchaseInboundAmount == purchaseInboundAmount);
+        }
+
+        if (queryDto?.ProductionInboundQty.HasValue == true)
+        {
+            var productionInboundQty = queryDto.ProductionInboundQty.Value;
+            exp = exp.And(x => x.ProductionInboundQty == productionInboundQty);
+        }
+
+        if (queryDto?.ProductionInboundAmount.HasValue == true)
+        {
+            var productionInboundAmount = queryDto.ProductionInboundAmount.Value;
+            exp = exp.And(x => x.ProductionInboundAmount == productionInboundAmount);
+        }
+
+        if (queryDto?.StockIssueQty.HasValue == true)
+        {
+            var stockIssueQty = queryDto.StockIssueQty.Value;
+            exp = exp.And(x => x.StockIssueQty == stockIssueQty);
+        }
+
+        if (queryDto?.StockIssueAmount.HasValue == true)
+        {
+            var stockIssueAmount = queryDto.StockIssueAmount.Value;
+            exp = exp.And(x => x.StockIssueAmount == stockIssueAmount);
+        }
+
+        if (queryDto?.ProductionIssueQty.HasValue == true)
+        {
+            var productionIssueQty = queryDto.ProductionIssueQty.Value;
+            exp = exp.And(x => x.ProductionIssueQty == productionIssueQty);
+        }
+
+        if (queryDto?.ProductionIssueAmount.HasValue == true)
+        {
+            var productionIssueAmount = queryDto.ProductionIssueAmount.Value;
+            exp = exp.And(x => x.ProductionIssueAmount == productionIssueAmount);
+        }
+
+        if (queryDto?.PurchaseVariance.HasValue == true)
+        {
+            var purchaseVariance = queryDto.PurchaseVariance.Value;
+            exp = exp.And(x => x.PurchaseVariance == purchaseVariance);
+        }
+
+        if (queryDto?.ProductionVariance.HasValue == true)
+        {
+            var productionVariance = queryDto.ProductionVariance.Value;
+            exp = exp.And(x => x.ProductionVariance == productionVariance);
+        }
+
+        if (queryDto?.SalesVariance.HasValue == true)
+        {
+            var salesVariance = queryDto.SalesVariance.Value;
+            exp = exp.And(x => x.SalesVariance == salesVariance);
+        }
+
+        if (queryDto?.OtherVariance.HasValue == true)
+        {
+            var otherVariance = queryDto.OtherVariance.Value;
+            exp = exp.And(x => x.OtherVariance == otherVariance);
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.CurrencyCode))
+        {
+            var currencyCode = queryDto.CurrencyCode;
+            exp = exp.And(x => x.CurrencyCode != null && x.CurrencyCode.Contains(currencyCode));
         }
 
         if (queryDto?.SortOrder.HasValue == true)
         {
-            exp = exp.And(x => x.SortOrder == queryDto.SortOrder);
+            var sortOrder = queryDto.SortOrder.Value;
+            exp = exp.And(x => x.SortOrder == sortOrder);
         }
 
         if (queryDto?.PsiStatus.HasValue == true)
         {
-            exp = exp.And(x => x.PsiStatus == queryDto.PsiStatus);
+            var psiStatus = queryDto.PsiStatus.Value;
+            exp = exp.And(x => x.PsiStatus == psiStatus);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.CultureCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ExtField))
         {
-            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(queryDto.CultureCode));
+            var extField = queryDto.ExtField;
+            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(extField));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.ExtField))
+        if (!string.IsNullOrWhiteSpace(queryDto?.Remark))
         {
-            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(queryDto.ExtField));
-        }
-
-        if (!string.IsNullOrEmpty(queryDto?.Remark))
-        {
-            exp = exp.And(x => x.Remark != null && x.Remark.Contains(queryDto.Remark));
+            var remark = queryDto.Remark;
+            exp = exp.And(x => x.Remark != null && x.Remark.Contains(remark));
         }
 
         if (queryDto?.CreatedAtStart.HasValue == true)
         {
-            exp = exp.And(x => x.CreatedAt >= queryDto.CreatedAtStart);
+            var createdAtStart = queryDto.CreatedAtStart.Value;
+            exp = exp.And(x => x.CreatedAt >= createdAtStart);
         }
 
         if (queryDto?.CreatedAtEnd.HasValue == true)
         {
-            exp = exp.And(x => x.CreatedAt <= queryDto.CreatedAtEnd);
+            var createdAtEnd = queryDto.CreatedAtEnd.Value;
+            exp = exp.And(x => x.CreatedAt <= createdAtEnd);
         }
 
         return exp.ToExpression();
     }
 
     /// <summary>
-    /// 按 CAS《存货》/ IAS 2 成本流转勾稽：
-    /// 期末数量 = 期初 + 采购 + 生产 + 调整 − 出库；
-    /// 期末成本 = 期初 + 采购 + 生产 + 调整 − 出库结转成本；销售收入不参与等式。
+    /// 是否存在任一业务查询条件（KeyWords / 字段 / 日期范围）；无参时列表与导出返回空，避免全表扫描
     /// </summary>
-    /// <param name="entity">进销存行</param>
-    private static void ApplyPurchaseSalesInventoryCasMeasurement(TaktPurchaseSalesInventory entity)
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>有条件为 true</returns>
+    private static bool HasAnyListQueryFilter(TaktPurchaseSalesInventoryQueryDto? queryDto)
     {
-        ArgumentNullException.ThrowIfNull(entity);
-        var computedQty = Math.Round(
-            entity.OpeningQty + entity.PurchaseQty + entity.ProductionQty + entity.AdjustQty - entity.IssueQty,
-            4,
-            MidpointRounding.AwayFromZero);
-        var computedAmount = Math.Round(
-            entity.OpeningAmount + entity.PurchaseAmount + entity.ProductionAmount + entity.AdjustAmount - entity.IssueCostAmount,
-            2,
-            MidpointRounding.AwayFromZero);
-        entity.ClosingQty = computedQty;
-        entity.ClosingAmount = computedAmount;
-        entity.ClosingUnitCost = computedQty != 0
-            ? Math.Round(computedAmount / computedQty, 5, MidpointRounding.AwayFromZero)
-            : 0;
+        if (queryDto == null)
+        {
+            return false;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.CultureCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PlantCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PeriodCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.MaterialCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.MaterialDescription))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.UnitCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.WarehouseCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.WarehouseDescription))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.BinLocation))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ProfitCenter))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.Valuation))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ValuationDescription))
+        {
+            return true;
+        }
+        if (queryDto.OpeningQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.OpeningAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.InboundQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.InboundAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.OutboundQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.OutboundAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.SalesQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.SalesAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.SalesReturnQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.SalesReturnAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.IssueQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.IssueAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.IssueReturnQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.IssueReturnAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.TransferInQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.TransferInAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.TransferOutQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.TransferOutAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.AdjustInQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.AdjustInAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.AdjustOutQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.AdjustOutAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ClosingQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ClosingAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetInboundQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetInboundAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetSalesQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetSalesAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetIssueQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetIssueAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetTransferQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetTransferAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetAdjustQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetAdjustAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetInventoryQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetInventoryAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetPurchaseQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.NetPurchaseAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.PurchaseInboundQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.PurchaseInboundAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ProductionInboundQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ProductionInboundAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.StockIssueQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.StockIssueAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ProductionIssueQty.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ProductionIssueAmount.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.PurchaseVariance.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ProductionVariance.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.SalesVariance.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.OtherVariance.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.CurrencyCode))
+        {
+            return true;
+        }
+        if (queryDto.SortOrder.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.PsiStatus.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ExtField))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.Remark))
+        {
+            return true;
+        }
+        if (queryDto.CreatedAtStart.HasValue || queryDto.CreatedAtEnd.HasValue)
+        {
+            return true;
+        }
+        return false;
     }
 }

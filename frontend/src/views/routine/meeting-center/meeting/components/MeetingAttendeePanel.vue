@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/routine/meeting-center/meeting/components -->
 <!-- 文件名称：MeetingAttendeePanel.vue -->
-<!-- 功能描述：会议中心主实体 支持内部/外部/视频/混合会议排期、议程及参与人管理主表实体右侧明细 meetingAttendee 独立 CRUD（按主表选中 meetingId 分页） -->
+<!-- 功能描述：会议中心主实体 支持内部/外部/视频/混合会议排期、议程及参与人管理主表实体右侧明细 meetingAttendee 独立 CRUD（按主表选中 meetingHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -72,7 +72,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -158,7 +158,7 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -174,7 +174,7 @@ import { formatSummaryValue } from '@/components/business/TaktEditableTable/edit
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 import MeetingAttendeeForm from './MeetingAttendeeForm.vue'
-import { useMeetingMasterContext } from '../composables/useMeetingMasterContext'
+import { useMeetingHeaderMasterContext } from '../composables/useMeetingHeaderMasterContext'
 import {
   getMeetingAttendeeList,
   getMeetingAttendeeById,
@@ -201,7 +201,7 @@ import {
 const pi = useMeetingAttendeeI18n()
 
 const { t } = useI18n()
-const { selecmedMasterRow } = useMeetingMasterContext()
+const { selecmedMasterRow } = useMeetingHeaderMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktMeetingAttendee')
@@ -224,7 +224,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -289,7 +289,7 @@ const advancedQueryForm = ref(
 
 const entityIdName = 'meetingAttendeeId'
 const masterMeetingId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['meetingId']
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['meetingHeaderId']
   return id != null ? String(id) : ''
 })
 const hasMasterSelection = computed(() => masterMeetingId.value !== '')
@@ -297,7 +297,7 @@ const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
 /**
- * 是否存在可导出的查询条件（主表已选中即视为有 meetingId 过滤）
+ * 是否存在可导出的查询条件（主表已选中即视为有 meetingHeaderId 过滤）
  * @returns {boolean}
  */
 function hasAnyListQueryFilter(): boolean {
@@ -540,7 +540,7 @@ function onClickRow(record: MeetingAttendee) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -556,7 +556,7 @@ function buildListQuery(overrides?: Partial<MeetingAttendeeQuery>): MeetingAtten
   const query: MeetingAttendeeQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    meetingId: masterMeetingId.value,
+    meetingHeaderId: masterMeetingId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -606,7 +606,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterMeetingId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

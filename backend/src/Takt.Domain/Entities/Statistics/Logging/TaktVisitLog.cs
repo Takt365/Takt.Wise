@@ -52,5 +52,5 @@ public class TaktVisitLog : TaktCompanyEntityBase
     /// 当日访问次数（成功登录/进入系统次数）
     /// </summary>
     [SugarColumn(ColumnName = "visit_count", ColumnDescription = "当日访问次数", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int VisitCount { get; set; }
+    public int VisitCount { get; set; } = 0;
 }

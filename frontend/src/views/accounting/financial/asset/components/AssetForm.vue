@@ -60,11 +60,8 @@
               >
                 <a-input
                   v-model:value="formState.assetCode"
-                  :placeholder="pi.ph('assetCode')"
-                  show-count
-                  :maxlength="50"
-                  allow-clear
-                  :disabled="!!formData?.assetId"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -232,12 +229,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('assetLocation')"
-                name="assetLocation"
+                :label="pi.label('placementLocation')"
+                name="placementLocation"
               >
                 <a-input
-                  v-model:value="formState.assetLocation"
-                  :placeholder="pi.ph('assetLocation')"
+                  v-model:value="formState.placementLocation"
+                  :placeholder="pi.ph('placementLocation')"
                   show-count
                   :maxlength="200"
                   allow-clear
@@ -452,9 +449,10 @@ import { useAssetI18n } from '../composables/useAssetI18n'
 const pi = useAssetI18n()
 import type { AssetCreate } from '@/types/accounting/financial/asset.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
+import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -507,7 +505,33 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 资产分类对应的固定编码规则 */
+const ASSET_CATEGORY_NUMBERING_RULE: Record<string, string> = {
+  D1200: 'AC-ASSET-12',
+  D1300: 'AC-ASSET-13',
+  D1400: 'AC-ASSET-14',
+  D1500: 'AC-ASSET-15',
+  D1700: 'AC-ASSET-16',
+  D1770: 'AC-ASSET-17',
+  D3000: 'AC-ASSET-30',
+}
+/** 是否编辑已有资产 */
+const isEdit = computed(() => !!props.formData?.assetId)
+watch(
+  () => formState.assetCategory,
+  (category) => {
+    if (isEdit.value) {
+      return
+    }
+    formState.numberingRuleCode = ASSET_CATEGORY_NUMBERING_RULE[String(category ?? '').trim()] ?? ''
+  },
+)
+useTaktFormNumbering({
+  formState,
+  isEdit,
+  businessCodeField: 'assetCode',
+})
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   assetType: "NORM",
   assetStatus: 1
@@ -519,11 +543,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 assetId 才视为编辑） */
@@ -769,9 +793,9 @@ function getValues(): Record<string, any> {
     if (scopedPlant) payload.plantCode = scopedPlant
   }
 
+  delete payload.numberingRuleCode
   if (props.formData?.assetId) {
     payload.assetId = props.formData.assetId
-    delete payload.numberingRuleCode
   }
   return payload
 }

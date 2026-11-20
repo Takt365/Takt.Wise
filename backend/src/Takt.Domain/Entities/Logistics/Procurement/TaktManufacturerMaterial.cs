@@ -4,11 +4,11 @@
 // 文件名称：TaktManufacturerMaterial.cs
 // 创建时间：2026-05-13
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt制造商物料实体（组合4仅租户；无工厂/无语言）；以经销商/供货商业务编码关联，无外键 Id、无导航
+// 功能描述：制造商物料实体（组合4仅租户；无工厂/无语言）；以经销商/供货商业务编码关联，无外键 Id、无导航
 //
 // 业务语义说明：
 // 记录制造商物料编码与本厂物料的对应关系，不涉及商务价格；
-// 价格和交易信息应在 TaktPurchaseCondition/TaktPurchaseConditionItem 中管理
+// 价格和交易信息应在 TaktPurchaseConditionHeader/TaktPurchaseConditionLine 中管理
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

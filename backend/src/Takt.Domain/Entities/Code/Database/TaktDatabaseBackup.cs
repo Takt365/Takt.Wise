@@ -84,8 +84,8 @@ public class TaktDatabaseBackup : TaktCompanyEntityBase
     /// <summary>
     /// FTP 端口（默认 21；非 FTP 可空）
     /// </summary>
-    [SugarColumn(ColumnName = "backup_port", ColumnDescription = "备份端口", ColumnDataType = "int", IsNullable = true)]
-    public int? BackupPort { get; set; }
+    [SugarColumn(ColumnName = "backup_port", ColumnDescription = "备份端口", ColumnDataType = "int", IsNullable = true, DefaultValue = "0")]
+    public int? BackupPort { get; set; } = 0;
 
     /// <summary>
     /// 网络/FTP 用户名
@@ -127,5 +127,5 @@ public class TaktDatabaseBackup : TaktCompanyEntityBase
     /// 备份状态（0=待执行 1=执行中 2=成功 3=失败 4=已调度；最近一次摘要）
     /// </summary>
     [SugarColumn(ColumnName = "backup_status", ColumnDescription = "备份状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int BackupStatus { get; set; }
+    public int BackupStatus { get; set; } = 0;
 }

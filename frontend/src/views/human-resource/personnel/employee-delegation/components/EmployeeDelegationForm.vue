@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/human-resource/personnel/employee-delegation/components -->
 <!-- 文件名称：EmployeeDelegationForm.vue -->
-<!-- 功能描述：员工实体子表 employeeDelegation 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：员工实体子表 employeeDelegation 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -54,13 +54,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('proxyEmployeeId')"
-                name="proxyEmployeeId"
+                :label="pi.label('proxyEmployeeHeaderId')"
+                name="proxyEmployeeHeaderId"
               >
                 <TaktSelect
-                  v-model:value="formState.proxyEmployeeId"
-                  api-url="TaktEmployees/options"
-                  :placeholder="pi.ph('proxyEmployeeId')"
+                  v-model:value="formState.proxyEmployeeHeaderId"
+                  api-url="TaktEmployeeHeaders/options"
+                  :placeholder="pi.ph('proxyEmployeeHeaderId')"
                 />
               </a-form-item>
             </a-col>
@@ -186,7 +186,7 @@
 
 <script setup lang="ts">
 /**
- * 员工实体子表 employeeDelegation 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 员工实体子表 employeeDelegation 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/human-resource/personnel/employee-delegation/components
  */
 import { useI18n } from 'vue-i18n'
@@ -197,7 +197,7 @@ import { useEmployeeDelegationI18n } from '../composables/useEmployeeDelegationI
 const pi = useEmployeeDelegationI18n()
 
 import type { EmployeeDelegationCreate } from '@/types/human-resource/personnel/employeeDelegation.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -236,7 +236,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","proxyEmployeeId","delegationType","scopeType","scopeId","reason","startDate","endDate"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","proxyEmployeeHeaderId","delegationType","scopeType","scopeId","reason","startDate","endDate"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -266,11 +266,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 employeeDelegationId 才视为编辑） */
@@ -309,10 +309,10 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  proxyEmployeeId: [
+  proxyEmployeeHeaderId: [
     {
       required: true,
-      message: pi.ph('proxyEmployeeId'),
+      message: pi.ph('proxyEmployeeHeaderId'),
       trigger: 'change'
     }
   ],
@@ -364,7 +364,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 originalEmployeeId） */
+/** 映射为 Create/Update DTO（含主表外键 originalEmployeeHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('delegationType' in payload) {
@@ -396,7 +396,7 @@ function getValues(): Record<string, any> {
   if (props.formData?.employeeDelegationId) {
     payload.employeeDelegationId = props.formData.employeeDelegationId
   }
-  payload.originalEmployeeId = props.masterId
+  payload.originalEmployeeHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {

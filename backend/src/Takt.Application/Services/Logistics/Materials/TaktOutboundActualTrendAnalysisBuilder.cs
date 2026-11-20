@@ -41,8 +41,8 @@ public class TaktOutboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktOutb
         "651",
     };
 
-    private readonly ITaktCompanyRepository<TaktMaterialDocument> _documentRepository;
-    private readonly ITaktCompanyRepository<TaktMaterialDocumentItem> _itemRepository;
+    private readonly ITaktCompanyRepository<TaktMaterialDocumentHeader> _documentRepository;
+    private readonly ITaktCompanyRepository<TaktMaterialDocumentLine> _itemRepository;
     private readonly ITaktCompanyRepository<TaktMaterialPlant> _materialPlantRepository;
     private readonly ITaktCompanyRepository<TaktCustomer> _customerRepository;
 
@@ -56,8 +56,8 @@ public class TaktOutboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktOutb
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktOutboundActualTrendAnalysisBuilder(
-        ITaktCompanyRepository<TaktMaterialDocument> documentRepository,
-        ITaktCompanyRepository<TaktMaterialDocumentItem> itemRepository,
+        ITaktCompanyRepository<TaktMaterialDocumentHeader> documentRepository,
+        ITaktCompanyRepository<TaktMaterialDocumentLine> itemRepository,
         ITaktCompanyRepository<TaktMaterialPlant> materialPlantRepository,
         ITaktCompanyRepository<TaktCustomer> customerRepository,
         ITaktUserContext? userContext = null,
@@ -103,7 +103,7 @@ public class TaktOutboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktOutb
             return TaktPurchasePriceTrendAnalysisBuilt.Empty();
         }
         var facts = items
-            .Where(i => postingByDocumentId.ContainsKey(i.MaterialDocumentId))
+            .Where(i => postingByDocumentId.ContainsKey(i.MaterialDocumentHeaderId))
             .Select(i =>
             {
                 var signed = ApplyMovementSign(i);
@@ -111,7 +111,7 @@ public class TaktOutboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktOutb
                     i.PlantCode.Trim(),
                     i.MaterialCode.Trim(),
                     i.CustomerCode?.Trim() ?? string.Empty,
-                    postingByDocumentId[i.MaterialDocumentId],
+                    postingByDocumentId[i.MaterialDocumentHeaderId],
                     signed.Quantity,
                     signed.Amount,
                     i.BaseUnit?.Trim() ?? string.Empty,
@@ -159,11 +159,11 @@ public class TaktOutboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktOutb
     /// <param name="postingDateStart">过账日期区间起（含）</param>
     /// <param name="postingDateEndExclusive">过账日期区间止（不含）</param>
     /// <returns>表达式</returns>
-    private Expression<Func<TaktMaterialDocument, bool>> BuildDocumentExpression(
+    private Expression<Func<TaktMaterialDocumentHeader, bool>> BuildDocumentExpression(
         DateTime postingDateStart,
         DateTime postingDateEndExclusive)
     {
-        var exp = Expressionable.Create<TaktMaterialDocument>();
+        var exp = Expressionable.Create<TaktMaterialDocumentHeader>();
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
@@ -180,13 +180,13 @@ public class TaktOutboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktOutb
     /// <param name="customerFilter">客户编码</param>
     /// <param name="materialFilter">物料编码</param>
     /// <returns>行项目</returns>
-    private async Task<List<TaktMaterialDocumentItem>> LoadIssueItemsAsync(
+    private async Task<List<TaktMaterialDocumentLine>> LoadIssueItemsAsync(
         IReadOnlyList<long> documentIds,
         string plantCode,
         string? customerFilter,
         string? materialFilter)
     {
-        var result = new List<TaktMaterialDocumentItem>();
+        var result = new List<TaktMaterialDocumentLine>();
         if (documentIds.Count == 0)
         {
             return result;
@@ -194,13 +194,13 @@ public class TaktOutboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktOutb
         for (var offset = 0; offset < documentIds.Count; offset = checked(offset + MaterialNameLookupBatchSize))
         {
             var batch = documentIds.Skip(offset).Take(MaterialNameLookupBatchSize).ToList();
-            var exp = Expressionable.Create<TaktMaterialDocumentItem>();
+            var exp = Expressionable.Create<TaktMaterialDocumentLine>();
             exp = exp.And(x =>
                 x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode == plantCode
                 && x.IsObsolete == 0
-                && batch.Contains(x.MaterialDocumentId)
+                && batch.Contains(x.MaterialDocumentHeaderId)
                 && x.CustomerCode != null
                 && x.CustomerCode != string.Empty);
             if (!string.IsNullOrWhiteSpace(customerFilter))
@@ -227,7 +227,7 @@ public class TaktOutboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktOutb
     /// </summary>
     /// <param name="item">凭证行</param>
     /// <returns>带符号数量与金额</returns>
-    private static (decimal Quantity, decimal Amount) ApplyMovementSign(TaktMaterialDocumentItem item)
+    private static (decimal Quantity, decimal Amount) ApplyMovementSign(TaktMaterialDocumentLine item)
     {
         var movement = item.MovementType?.Trim() ?? string.Empty;
         if (NegativeMovementTypes.Contains(movement))

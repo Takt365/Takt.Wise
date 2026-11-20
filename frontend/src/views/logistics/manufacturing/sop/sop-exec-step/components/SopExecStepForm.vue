@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/sop-exec-step/components -->
 <!-- 文件名称：SopExecStepForm.vue -->
-<!-- 功能描述：SOP 工位执行追溯实体子表 sopExecStep 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：SOP 工位执行追溯实体子表 sopExecStep 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -29,10 +29,10 @@
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.sopexecstep.execid')"
-                name="execId"
+                name="sopExecHeaderId"
               >
                 <a-input
-                  v-model:value="formState.execId"
+                  v-model:value="formState.sopExecHeaderId"
                   :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecstep.execid') })"
                   show-count
                   :maxlength="20"
@@ -43,10 +43,10 @@
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.sopexecstep.stepid')"
-                name="stepId"
+                name="sopDocStepId"
               >
                 <a-input
-                  v-model:value="formState.stepId"
+                  v-model:value="formState.sopDocStepId"
                   :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecstep.stepid') })"
                   show-count
                   :maxlength="20"
@@ -143,13 +143,13 @@
 
 <script setup lang="ts">
 /**
- * SOP 工位执行追溯实体子表 sopExecStep 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * SOP 工位执行追溯实体子表 sopExecStep 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/sop/sop-exec-step/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { SopExecStepCreate } from '@/types/logistics/manufacturing/sop/sopExecStep.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -158,7 +158,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["execId","stepId","stepNo","startedAt","endedAt","stepResult","confirmedBy","confirmedAt"]
+const formFields = ["sopExecHeaderId","sopDocStepId","stepNo","startedAt","endedAt","stepResult","confirmedBy","confirmedAt"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -179,7 +179,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   stepResult: 1
 }
@@ -190,11 +190,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 sopExecStepId 才视为编辑） */
@@ -221,14 +221,14 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  execId: [
+  sopExecHeaderId: [
     {
       required: true,
       message: t('common.page.form.placeholder.required', { field: t('entity.sopexecstep.execid') }),
       trigger: 'blur'
     }
   ],
-  stepId: [
+  sopDocStepId: [
     {
       required: true,
       message: t('common.page.form.placeholder.required', { field: t('entity.sopexecstep.stepid') }),
@@ -263,7 +263,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 sopExecId） */
+/** 映射为 Create/Update DTO（含主表外键 sopExecHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('stepNo' in payload) {
@@ -275,7 +275,7 @@ function getValues(): Record<string, any> {
     payload.stepResult = typeof rawstepResult === 'number' ? rawstepResult : Number(rawstepResult)
   }
   if ('sortOrder' in payload) delete payload.sortOrder
-  payload.sopExecId = props.masterId
+  payload.sopExecHeaderId = props.masterId
   return payload
 }
 

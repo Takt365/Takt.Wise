@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/procurement/purchase-order -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt采购订单实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：采购订单实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getPurchaseOrderId"
+      :master-row-key="getPurchaseOrderHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="purchaseOrderId"
+      master-id-column-key="purchaseOrderHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -38,7 +38,20 @@
           :loading="loading"
           @search="handleSearch"
           @reset="handleReset"
-        />
+        >
+          <template #leading>
+            <a-range-picker
+              v-model:value="listPeriodRange"
+              picker="month"
+              format="YYYY-MM"
+              value-format="YYYY-MM"
+              :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+              :disabled-date="listPeriodLimit.disabledDate"
+              @calendar-change="listPeriodLimit.onCalendarChange"
+              @open-change="listPeriodLimit.onOpenChange"
+            />
+          </template>
+        </TaktQueryBar>
         <TaktToolsBar
       create-permission="logistics:procurement:purchase:order:create"
       update-permission="logistics:procurement:purchase:order:update"
@@ -76,67 +89,63 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'orderStatus'">
           <a-switch
-            :checked="getPurchaseOrderDictValue(record, 'orderStatus') === 1"
+            :checked="getPurchaseOrderHeaderDictValue(record, 'orderStatus') === 1"
             :checked-children="t('common.page.button.enable')" :un-checked-children="t('common.page.button.disable')"
             @change="(checked: unknown) => handleOrderStatusChange(record, Boolean(checked))"
           />
         </template>
         <template v-else-if="column.key === 'purchaseOrderType'">
           <TaktDictTag
-            :value="getPurchaseOrderDictValue(record, 'purchaseOrderType')"
-            dict-type="logistics_procurement_purchase_order_type"
+            :value="getPurchaseOrderHeaderDictValue(record, 'purchaseOrderType')"
+            dict-type="logistics_order_type"
+            dict-group="P"
           />
         </template>
         <template v-else-if="column.key === 'paymentTerms'">
           <TaktDictTag
-            :value="getPurchaseOrderDictValue(record, 'paymentTerms')"
-            dict-type="accounting_financial_payment_terms_param"
+            :value="getPurchaseOrderHeaderDictValue(record, 'paymentTerms')"
+            dict-type="accounting_payment_terms"
           />
         </template>
         <template v-else-if="column.key === 'pricingProcedure'">
           <TaktDictTag
-            :value="getPurchaseOrderDictValue(record, 'pricingProcedure')"
-            dict-type="logistics_procurement_pricing_procedure"
+            :value="getPurchaseOrderHeaderDictValue(record, 'pricingProcedure')"
+            dict-type="logistics_pricing_procedure"
+            dict-group="M"
           />
         </template>
         <template v-else-if="column.key === 'currencyCode'">
           <TaktDictTag
-            :value="getPurchaseOrderDictValue(record, 'currencyCode')"
+            :value="getPurchaseOrderHeaderDictValue(record, 'currencyCode')"
             dict-type="accounting_financial_currency_code"
           />
         </template>
-        <template v-else-if="column.key === 'taxCode'">
-          {{ record.taxCode }}
-        </template>
-        <template v-else-if="column.key === 'taxRate'">
-          {{ record.taxRate }}
-        </template>
         <template v-else-if="column.key === 'paymentMethod'">
           <TaktDictTag
-            :value="getPurchaseOrderDictValue(record, 'paymentMethod')"
-            dict-type="accounting_financial_payment_method"
+            :value="getPurchaseOrderHeaderDictValue(record, 'paymentMethod')"
+            dict-type="accounting_payment_method"
           />
         </template>
         <template v-else-if="column.key === 'deliveryMethod'">
           <TaktDictTag
-            :value="getPurchaseOrderDictValue(record, 'deliveryMethod')"
+            :value="getPurchaseOrderHeaderDictValue(record, 'deliveryMethod')"
             dict-type="logistics_sales_delivery_method"
           />
         </template>
         <template v-else-if="column.key === 'deliveryStatus'">
           <TaktDictTag
-            :value="getPurchaseOrderDictValue(record, 'deliveryStatus')"
+            :value="getPurchaseOrderHeaderDictValue(record, 'deliveryStatus')"
             dict-type="logistics_sales_delivery_status"
           />
         </template>
       </template>
       <template #detail>
-        <PurchaseOrderItemPanel
-          ref="purchaseOrderItemPanelRef"
+        <PurchaseOrderLinePanel
+          ref="purchaseOrderLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -148,8 +157,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <PurchaseOrderForm
-        :key="formData?.purchaseOrderId ?? 'create'"
+      <PurchaseOrderHeaderForm
+        :key="formData?.purchaseOrderHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -181,27 +190,6 @@
         <a-input
           v-model:value="advancedQueryForm.purchaseOrderCode"
           :placeholder="pi.queryPh('purchaseOrderCode', 'required')"
-          show-count
-          :maxlength="20"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('purchaseRequestId')">
-      <a-form-item :label="pi.queryLabel('purchaseRequestId')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.purchaseRequestId"
-          api-url="TaktPurchaseRequests/options"
-          :placeholder="pi.queryPh('purchaseRequestId', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('purchaseRequestCode')">
-      <a-form-item :label="pi.queryLabel('purchaseRequestCode')">
-        <a-input
-          v-model:value="advancedQueryForm.purchaseRequestCode"
-          :placeholder="pi.queryPh('purchaseRequestCode', 'required')"
           show-count
           :maxlength="20"
           allow-clear
@@ -249,46 +237,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('requiredArrivalDateStart')">
-      <a-form-item :label="pi.queryLabel('requiredArrivalDateStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.requiredArrivalDateStart"
-          :placeholder="pi.queryPh('requiredArrivalDateStart', 'select')"
-          value-format="YYYY-MM-DD"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('requiredArrivalDateEnd')">
-      <a-form-item :label="pi.queryLabel('requiredArrivalDateEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.requiredArrivalDateEnd"
-          :placeholder="pi.queryPh('requiredArrivalDateEnd', 'select')"
-          value-format="YYYY-MM-DD"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('actualArrivalDateStart')">
-      <a-form-item :label="pi.queryLabel('actualArrivalDateStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.actualArrivalDateStart"
-          :placeholder="pi.queryPh('actualArrivalDateStart', 'select')"
-          value-format="YYYY-MM-DD"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('actualArrivalDateEnd')">
-      <a-form-item :label="pi.queryLabel('actualArrivalDateEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.actualArrivalDateEnd"
-          :placeholder="pi.queryPh('actualArrivalDateEnd', 'select')"
-          value-format="YYYY-MM-DD"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('purchaseGroup')">
       <a-form-item :label="pi.queryLabel('purchaseGroup')">
         <TaktSelect
@@ -303,7 +251,8 @@
       <a-form-item :label="pi.queryLabel('purchaseOrderType')">
         <TaktSelect
           v-model:value="advancedQueryForm.purchaseOrderType"
-          dict-type="logistics_procurement_purchase_order_type"
+          dict-type="logistics_order_type"
+          dict-group="P"
           :placeholder="pi.queryPh('purchaseOrderType', 'select')"
           allow-clear
         />
@@ -313,8 +262,8 @@
       <a-form-item :label="pi.queryLabel('paymentTerms')">
         <TaktSelect
           v-model:value="advancedQueryForm.paymentTerms"
-          dict-type="accounting_financial_payment_terms_param"
-          :placeholder="pi.queryPh('paymentTerms', 'select')"
+          dict-type="accounting_payment_terms"
+                  :placeholder="pi.queryPh('paymentTerms', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -323,19 +272,9 @@
       <a-form-item :label="pi.queryLabel('pricingProcedure')">
         <TaktSelect
           v-model:value="advancedQueryForm.pricingProcedure"
-          dict-type="logistics_procurement_pricing_procedure"
+          dict-type="logistics_pricing_procedure"
+          dict-group="M"
           :placeholder="pi.queryPh('pricingProcedure', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('pricingConditionCode')">
-      <a-form-item :label="pi.queryLabel('pricingConditionCode')">
-        <a-input
-          v-model:value="advancedQueryForm.pricingConditionCode"
-          :placeholder="pi.queryPh('pricingConditionCode', 'required')"
-          show-count
-          :maxlength="20"
           allow-clear
         />
       </a-form-item>
@@ -423,39 +362,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('receivedQuantity')">
-      <a-form-item :label="pi.queryLabel('receivedQuantity')">
-        <a-input-number
-          v-model:value="advancedQueryForm.receivedQuantity"
-          :placeholder="pi.queryPh('receivedQuantity', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('receivedAmount')">
-      <a-form-item :label="pi.queryLabel('receivedAmount')">
-        <a-input-number
-          v-model:value="advancedQueryForm.receivedAmount"
-          :placeholder="pi.queryPh('receivedAmount', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('paidAmount')">
-      <a-form-item :label="pi.queryLabel('paidAmount')">
-        <a-input-number
-          v-model:value="advancedQueryForm.paidAmount"
-          :placeholder="pi.queryPh('paidAmount', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('paymentMethod')">
       <a-form-item :label="pi.queryLabel('paymentMethod')">
         <TaktSelect
           v-model:value="advancedQueryForm.paymentMethod"
-          dict-type="accounting_financial_payment_method"
-          :placeholder="pi.queryPh('paymentMethod', 'select')"
+          dict-type="accounting_payment_method"
+                  :placeholder="pi.queryPh('paymentMethod', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -576,7 +488,7 @@
     >
       <TaktImportFile
         v-if="importVisible"
-        :entity-i18n-key="PURCHASEORDER_SELF_I18N_KEY"
+        :entity-i18n-key="PURCHASEORDERHEADER_SELF_I18N_KEY"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -592,7 +504,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'purchaseOrderId'"
+      :id-column-key="'purchaseOrderHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -604,41 +516,42 @@
 
 <script setup lang="ts">
 /**
- * Takt采购订单实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * Takt采购订单实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/procurement/purchase-order
  */
 import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
+import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import PurchaseOrderForm from './components/PurchaseOrderForm.vue'
-import PurchaseOrderItemPanel from './components/PurchaseOrderItemPanel.vue'
-import { providePurchaseOrderMasterContext, type PurchaseOrderRowRecord } from './composables/usePurchaseOrderMasterContext'
-import { getPurchaseOrderList, getPurchaseOrderById, createPurchaseOrder, updatePurchaseOrder, deletePurchaseOrderById, deletePurchaseOrderBatch, getPurchaseOrderTemplate, importPurchaseOrder, exportPurchaseOrder, updatePurchaseOrderStatus } from '@/api/logistics/procurement/purchaseOrder.api'
-import type { PurchaseOrder, PurchaseOrderQuery } from '@/types/logistics/procurement/purchaseOrder.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import PurchaseOrderHeaderForm from './components/PurchaseOrderHeaderForm.vue'
+import PurchaseOrderLinePanel from './components/PurchaseOrderLinePanel.vue'
+import { providePurchaseOrderHeaderMasterContext, type PurchaseOrderHeaderRowRecord } from './composables/usePurchaseOrderHeaderMasterContext'
+import { getPurchaseOrderHeaderList, getPurchaseOrderHeaderById, createPurchaseOrderHeader, updatePurchaseOrderHeader, deletePurchaseOrderHeaderById, deletePurchaseOrderHeaderBatch, getPurchaseOrderHeaderTemplate, importPurchaseOrderHeader, exportPurchaseOrderHeader, updatePurchaseOrderHeaderStatus } from '@/api/logistics/procurement/purchaseOrderHeader.api'
+import type { PurchaseOrderHeader, PurchaseOrderHeaderQuery } from '@/types/logistics/procurement/purchaseOrderHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  usePurchaseOrderI18n,
-  PURCHASEORDER_LIST_FIELDS,
-  PURCHASEORDER_QUERY_STRING_FIELDS,
-  PURCHASEORDER_QUERY_FIELDS,
-  PURCHASEORDER_SELF_I18N_KEY,
+  usePurchaseOrderHeaderI18n,
+  PURCHASEORDERHEADER_LIST_FIELDS,
+  PURCHASEORDERHEADER_QUERY_STRING_FIELDS,
+  PURCHASEORDERHEADER_QUERY_FIELDS,
+  PURCHASEORDERHEADER_SELF_I18N_KEY,
 } from './composables/usePurchaseOrderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = usePurchaseOrderI18n()
+const pi = usePurchaseOrderHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktPurchaseOrder')
+const excelNames = taktExcelEntityNames('TaktPurchaseOrderHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -649,7 +562,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<PurchaseOrder[]>([])
+const dataSource = ref<PurchaseOrderHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -657,9 +570,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<PurchaseOrderRowRecord | null>(null)
+const selecmedRow = ref<PurchaseOrderHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<PurchaseOrderRowRecord[]>([])
+const selecmedRows = ref<PurchaseOrderHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -668,7 +581,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<PurchaseOrder> | null>(null)
+const formData = ref<Partial<PurchaseOrderHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -687,8 +600,11 @@ function hasAnyListQueryFilter(): boolean {
   if (kw.length > 0) {
     return true
   }
+  if (hasListPeriod()) {
+    return true
+  }
   const form = advancedQueryForm.value
-  for (const key of PURCHASEORDER_QUERY_STRING_FIELDS) {
+  for (const key of PURCHASEORDERHEADER_QUERY_STRING_FIELDS) {
     if (String(form[key] ?? '').trim().length > 0) {
       return true
     }
@@ -714,15 +630,6 @@ function hasAnyListQueryFilter(): boolean {
   if (form.actualAmount !== undefined && form.actualAmount !== null) {
     return true
   }
-  if (form.receivedQuantity !== undefined && form.receivedQuantity !== null) {
-    return true
-  }
-  if (form.receivedAmount !== undefined && form.receivedAmount !== null) {
-    return true
-  }
-  if (form.paidAmount !== undefined && form.paidAmount !== null) {
-    return true
-  }
   if (form.paymentMethod !== undefined && form.paymentMethod !== null) {
     return true
   }
@@ -743,8 +650,8 @@ function hasAnyListQueryFilter(): boolean {
  * @returns {Record<string, unknown>} 高级查询初始模型
  */
 function createEmptyAdvancedQueryForm() {
-  const form = Object.fromEntries(PURCHASEORDER_QUERY_STRING_FIELDS.map((key) => [key, ''])) as Record<
-    (typeof PURCHASEORDER_QUERY_STRING_FIELDS)[number],
+  const form = Object.fromEntries(PURCHASEORDERHEADER_QUERY_STRING_FIELDS.map((key) => [key, ''])) as Record<
+    (typeof PURCHASEORDERHEADER_QUERY_STRING_FIELDS)[number],
     string
   >
   return {
@@ -756,10 +663,7 @@ function createEmptyAdvancedQueryForm() {
     taxRate: undefined as number | undefined,
     taxAmount: undefined as number | undefined,
     actualAmount: undefined as number | undefined,
-    receivedQuantity: undefined as number | undefined,
-    receivedAmount: undefined as number | undefined,
-    paidAmount: undefined as number | undefined,
-    paymentMethod: undefined as number | undefined,
+    paymentMethod: undefined as string | undefined,
     deliveryMethod: undefined as number | undefined,
     orderStatus: undefined as number | undefined,
     deliveryStatus: undefined as number | undefined,  }
@@ -768,7 +672,7 @@ function createEmptyAdvancedQueryForm() {
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() =>
-  PURCHASEORDER_QUERY_FIELDS.map((key) => ({ key, label: pi.queryLabel(key) })),
+  PURCHASEORDERHEADER_QUERY_FIELDS.map((key) => ({ key, label: pi.queryLabel(key) })),
 )
 /** 高级查询当前可见字段 key */
 const visibleQueryFieldKeys = ref<string[]>([])
@@ -779,27 +683,41 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'purchaseOrderId'
+const entityIdName = 'purchaseOrderHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
+/** 查询栏期间（默认当前月；orderDate） */
+const {
+  range: listPeriodRange,
+  limit: listPeriodLimit,
+  reset: resetListPeriod,
+  hasPeriod: hasListPeriod,
+  applyDateRange: applyListPeriodDate,
+} = useListPeriodQuery()
+
+/** 将查询栏期间写入 orderDateStart / orderDateEnd */
+function applyListPeriod(query: object): void {
+  applyListPeriodDate(query, 'orderDateStart', 'orderDateEnd')
+}
+
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = providePurchaseOrderMasterContext()
-const purchaseOrderItemPanelRef = ref<InstanceType<typeof PurchaseOrderItemPanel> | null>(null)
+const { selecmedMasterRow } = providePurchaseOrderHeaderMasterContext()
+const purchaseOrderLinePanelRef = ref<InstanceType<typeof PurchaseOrderLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {PurchaseOrderQuery} 查询 DTO
+ * @returns {PurchaseOrderHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<PurchaseOrderQuery>): PurchaseOrderQuery {
+function buildListQuery(overrides?: Partial<PurchaseOrderHeaderQuery>): PurchaseOrderHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: PurchaseOrderQuery = {
+  const query: PurchaseOrderHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -807,13 +725,13 @@ function buildListQuery(overrides?: Partial<PurchaseOrderQuery>): PurchaseOrderQ
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof PurchaseOrderQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof PurchaseOrderHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
     }
   }
-  for (const key of PURCHASEORDER_QUERY_STRING_FIELDS) {
+  for (const key of PURCHASEORDERHEADER_QUERY_STRING_FIELDS) {
     assignTrimmed(key, form[key])
   }
   if (form.totalQuantity !== undefined && form.totalQuantity !== null) {
@@ -837,15 +755,6 @@ function buildListQuery(overrides?: Partial<PurchaseOrderQuery>): PurchaseOrderQ
   if (form.actualAmount !== undefined && form.actualAmount !== null) {
     query.actualAmount = form.actualAmount
   }
-  if (form.receivedQuantity !== undefined && form.receivedQuantity !== null) {
-    query.receivedQuantity = form.receivedQuantity
-  }
-  if (form.receivedAmount !== undefined && form.receivedAmount !== null) {
-    query.receivedAmount = form.receivedAmount
-  }
-  if (form.paidAmount !== undefined && form.paidAmount !== null) {
-    query.paidAmount = form.paidAmount
-  }
   if (form.paymentMethod !== undefined && form.paymentMethod !== null) {
     query.paymentMethod = form.paymentMethod
   }
@@ -858,22 +767,24 @@ function buildListQuery(overrides?: Partial<PurchaseOrderQuery>): PurchaseOrderQ
   if (form.deliveryStatus !== undefined && form.deliveryStatus !== null) {
     query.deliveryStatus = form.deliveryStatus
   }
+  applyListPeriod(query)
   return query
 }
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
+
 
 /** 主表行点击选中 key（左右主子表高亮） */
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: PurchaseOrderRowRecord | null) {
+function syncMasterSelection(record: PurchaseOrderHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getPurchaseOrderId(record) : ''
+  selecmedMasterKey.value = record ? getPurchaseOrderHeaderId(record) : ''
 }
 
 /**
@@ -881,8 +792,8 @@ function syncMasterSelection(record: PurchaseOrderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as PurchaseOrderRowRecord
-  const key = getPurchaseOrderId(row)
+  const row = record as unknown as PurchaseOrderHeaderRowRecord
+  const key = getPurchaseOrderHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -899,16 +810,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadPurchaseOrderDetail(record: PurchaseOrderRowRecord): Promise<PurchaseOrder | null> {
-  const id = getPurchaseOrderId(record)
+async function loadPurchaseOrderHeaderDetail(record: PurchaseOrderHeaderRowRecord): Promise<PurchaseOrderHeader | null> {
+  const id = getPurchaseOrderHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getPurchaseOrderById(id)
-    const index = dataSource.value.findIndex((row) => getPurchaseOrderId(row) === id)
+    const detail = await getPurchaseOrderHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getPurchaseOrderHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as PurchaseOrder
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as PurchaseOrderHeader
     }
     return detail
   } catch (error: any) {
@@ -921,13 +832,13 @@ async function loadPurchaseOrderDetail(record: PurchaseOrderRowRecord): Promise<
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'purchaseOrderId',
-    key: 'purchaseOrderId',
+    dataIndex: 'purchaseOrderHeaderId',
+    key: 'purchaseOrderHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'purchaseOrderId') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'purchaseOrderHeaderId') ?? ''
   },
   {
     title: pi.label('purchaseOrderCode'),
@@ -936,25 +847,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'purchaseOrderCode') ?? ''
-  },
-  {
-    title: pi.label('purchaseRequestId'),
-    dataIndex: 'purchaseRequestId',
-    key: 'purchaseRequestId',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'purchaseRequestId') ?? ''
-  },
-  {
-    title: pi.label('purchaseRequestCode'),
-    dataIndex: 'purchaseRequestCode',
-    key: 'purchaseRequestCode',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'purchaseRequestCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'purchaseOrderCode') ?? ''
   },
   {
     title: pi.label('supplierCode'),
@@ -963,7 +856,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'supplierCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'supplierCode') ?? ''
   },
   {
     title: pi.label('supplierName1'),
@@ -972,7 +865,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'supplierName1') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'supplierName1') ?? ''
   },
   {
     title: pi.label('orderDate'),
@@ -981,25 +874,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'orderDate') ?? ''
-  },
-  {
-    title: pi.label('requiredArrivalDate'),
-    dataIndex: 'requiredArrivalDate',
-    key: 'requiredArrivalDate',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'requiredArrivalDate') ?? ''
-  },
-  {
-    title: pi.label('actualArrivalDate'),
-    dataIndex: 'actualArrivalDate',
-    key: 'actualArrivalDate',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'actualArrivalDate') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'orderDate') ?? ''
   },
   {
     title: pi.label('purchaseGroup'),
@@ -1008,7 +883,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'purchaseGroup') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'purchaseGroup') ?? ''
   },
   {
     title: pi.label('purchaseOrderType'),
@@ -1035,22 +910,13 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: pi.label('pricingConditionCode'),
-    dataIndex: 'pricingConditionCode',
-    key: 'pricingConditionCode',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'pricingConditionCode') ?? ''
-  },
-  {
     title: pi.label('totalQuantity'),
     dataIndex: 'totalQuantity',
     key: 'totalQuantity',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'totalQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'totalQuantity') ?? ''
   },
   {
     title: pi.label('totalAmount'),
@@ -1059,7 +925,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'totalAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'totalAmount') ?? ''
   },
   {
     title: pi.label('discountAmount'),
@@ -1068,7 +934,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'discountAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'discountAmount') ?? ''
   },
   {
     title: pi.label('currencyCode'),
@@ -1085,7 +951,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'exchangeRate') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'exchangeRate') ?? ''
   },
   {
     title: pi.label('taxCode'),
@@ -1094,6 +960,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'taxCode') ?? ''
   },
   {
     title: pi.label('taxRate'),
@@ -1102,6 +969,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'taxRate') ?? ''
   },
   {
     title: pi.label('taxAmount'),
@@ -1110,7 +978,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'taxAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'taxAmount') ?? ''
   },
   {
     title: pi.label('actualAmount'),
@@ -1119,34 +987,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'actualAmount') ?? ''
-  },
-  {
-    title: pi.label('receivedQuantity'),
-    dataIndex: 'receivedQuantity',
-    key: 'receivedQuantity',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'receivedQuantity') ?? ''
-  },
-  {
-    title: pi.label('receivedAmount'),
-    dataIndex: 'receivedAmount',
-    key: 'receivedAmount',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'receivedAmount') ?? ''
-  },
-  {
-    title: pi.label('paidAmount'),
-    dataIndex: 'paidAmount',
-    key: 'paidAmount',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'paidAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'actualAmount') ?? ''
   },
   {
     title: pi.label('paymentMethod'),
@@ -1171,7 +1012,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseOrderField(record, 'deliveryAddress') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseOrderHeaderField(record, 'deliveryAddress') ?? ''
   },
   {
     title: pi.label('orderStatus'),
@@ -1197,7 +1038,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:procurement:purchase:order:update',
-        onClick: (record: PurchaseOrderRowRecord) => handleEdit(record)
+        onClick: (record: PurchaseOrderHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -1205,14 +1046,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:procurement:purchase:order:delete',
-        onClick: (record: PurchaseOrderRowRecord) => handleDeleteOne(record)
+        onClick: (record: PurchaseOrderHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getPurchaseOrderId = (record: PurchaseOrderRowRecord): string => {
+const getPurchaseOrderHeaderId = (record: PurchaseOrderHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -1221,14 +1062,14 @@ const getPurchaseOrderId = (record: PurchaseOrderRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getPurchaseOrderField = (record: any, field: string): any => record?.[field]
+const getPurchaseOrderHeaderField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getPurchaseOrderDictValue = (
-  record: PurchaseOrderRowRecord,
+const getPurchaseOrderHeaderDictValue = (
+  record: PurchaseOrderHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -1238,16 +1079,18 @@ const getPurchaseOrderDictValue = (
 }
 
 /** 将行字段/字典值转为有限 number */
-const toPurchaseOrderNumber = (value: string | number | undefined | null): number => {
+const toPurchaseOrderHeaderNumber = (value: string | number | undefined | null): number => {
   if (typeof value === 'number' && Number.isFinite(value)) return value
   const num = Number(value ?? 0)
   return Number.isFinite(num) ? num : 0
 }
 
+
+
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: PurchaseOrderRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: PurchaseOrderHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -1257,16 +1100,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: PurchaseOrderRowRecord, selecmed: boolean) => {
+  onSelect: (record: PurchaseOrderHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getPurchaseOrderId(selecmedRow.value) === getPurchaseOrderId(record)) {
+    } else if (selecmedRow.value && getPurchaseOrderHeaderId(selecmedRow.value) === getPurchaseOrderHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: PurchaseOrderRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: PurchaseOrderHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -1281,11 +1124,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getPurchaseOrderList(buildListQuery())
+    const res = await getPurchaseOrderHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[PurchaseOrder] 加载数据失败', { error })
+    logger.error('[PurchaseOrderHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -1306,25 +1149,18 @@ function handleSearch() {
 /** 重置查询条件并刷新列表 */
 function handleReset() {
   queryKeyword.value = ''
+  resetListPeriod()
   advancedQueryForm.value = {
   cultureCode: '',
-  plantCode: '',
   purchaseOrderCode: '',
-  purchaseRequestId: '',
-  purchaseRequestCode: '',
   supplierCode: '',
   supplierName1: '',
   orderDateStart: '',
   orderDateEnd: '',
-  requiredArrivalDateStart: '',
-  requiredArrivalDateEnd: '',
-  actualArrivalDateStart: '',
-  actualArrivalDateEnd: '',
   purchaseGroup: '',
   purchaseOrderType: '',
   paymentTerms: '',
   pricingProcedure: '',
-  pricingConditionCode: '',
   totalQuantity: undefined as number | undefined,
   totalAmount: undefined as number | undefined,
   discountAmount: undefined as number | undefined,
@@ -1334,10 +1170,7 @@ function handleReset() {
   taxRate: undefined as number | undefined,
   taxAmount: undefined as number | undefined,
   actualAmount: undefined as number | undefined,
-  receivedQuantity: undefined as number | undefined,
-  receivedAmount: undefined as number | undefined,
-  paidAmount: undefined as number | undefined,
-  paymentMethod: undefined as number | undefined,
+  paymentMethod: undefined as string | undefined,
   deliveryMethod: undefined as number | undefined,
   deliveryAddress: '',
   orderStatus: undefined as number | undefined,
@@ -1359,11 +1192,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: PurchaseOrderRowRecord) {
+async function handleEdit(record: PurchaseOrderHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadPurchaseOrderDetail(record)
+    const detail = await loadPurchaseOrderHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -1393,17 +1226,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updatePurchaseOrder(id, payload as any)
+      await updatePurchaseOrderHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createPurchaseOrder(payload as any)
+      await createPurchaseOrderHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  purchaseOrderItemPanelRef.value?.reload?.()
+  purchaseOrderLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -1424,13 +1257,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getPurchaseOrderTemplate(sheetName, fileName)
+  const res = await getPurchaseOrderHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importPurchaseOrder(file, sheetName)
+  const raw = await importPurchaseOrderHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1439,7 +1272,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    purchaseOrderItemPanelRef.value?.reload?.()
+    purchaseOrderLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -1457,7 +1290,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportPurchaseOrder(
+    const exportMeta = await exportPurchaseOrderHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1482,21 +1315,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[PurchaseOrder] 导出失败', { error })
+    logger.error('[PurchaseOrderHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: PurchaseOrderRowRecord) {
+async function handleDeleteOne(record: PurchaseOrderHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deletePurchaseOrderById((record as any)[entityIdName])
+      await deletePurchaseOrderHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1519,7 +1352,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deletePurchaseOrderBatch(ids)
+      await deletePurchaseOrderHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1534,16 +1367,16 @@ async function handleDelete() {
  * @param record 当前行
  * @param checked 是否启用
  */
-async function handleOrderStatusChange(record: PurchaseOrderRowRecord, checked: boolean) {
+async function handleOrderStatusChange(record: PurchaseOrderHeaderRowRecord, checked: boolean) {
   const newVal = checked ? 1 : 0
-  const oldVal = toPurchaseOrderNumber(getPurchaseOrderDictValue(record, 'orderStatus'))
-  const id = getPurchaseOrderId(record)
-  const row = dataSource.value.find((item) => getPurchaseOrderId(item) === id)
+  const oldVal = toPurchaseOrderHeaderNumber(getPurchaseOrderHeaderDictValue(record, 'orderStatus'))
+  const id = getPurchaseOrderHeaderId(record)
+  const row = dataSource.value.find((item) => getPurchaseOrderHeaderId(item) === id)
   if (row) {
     row.orderStatus = newVal
   }
   try {
-    await updatePurchaseOrderStatus({ purchaseOrderId: id, orderStatus: newVal })
+    await updatePurchaseOrderHeaderStatus({ purchaseOrderHeaderId: id, orderStatus: newVal })
     message.success(t('common.feedback.updated'))
     
   } catch (error: unknown) {
@@ -1568,23 +1401,15 @@ function handleAdvancedQuerySubmit() {
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
   cultureCode: '',
-  plantCode: '',
   purchaseOrderCode: '',
-  purchaseRequestId: '',
-  purchaseRequestCode: '',
   supplierCode: '',
   supplierName1: '',
   orderDateStart: '',
   orderDateEnd: '',
-  requiredArrivalDateStart: '',
-  requiredArrivalDateEnd: '',
-  actualArrivalDateStart: '',
-  actualArrivalDateEnd: '',
   purchaseGroup: '',
   purchaseOrderType: '',
   paymentTerms: '',
   pricingProcedure: '',
-  pricingConditionCode: '',
   totalQuantity: undefined as number | undefined,
   totalAmount: undefined as number | undefined,
   discountAmount: undefined as number | undefined,
@@ -1594,10 +1419,7 @@ function handleAdvancedQueryReset() {
   taxRate: undefined as number | undefined,
   taxAmount: undefined as number | undefined,
   actualAmount: undefined as number | undefined,
-  receivedQuantity: undefined as number | undefined,
-  receivedAmount: undefined as number | undefined,
-  paidAmount: undefined as number | undefined,
-  paymentMethod: undefined as number | undefined,
+  paymentMethod: undefined as string | undefined,
   deliveryMethod: undefined as number | undefined,
   deliveryAddress: '',
   orderStatus: undefined as number | undefined,

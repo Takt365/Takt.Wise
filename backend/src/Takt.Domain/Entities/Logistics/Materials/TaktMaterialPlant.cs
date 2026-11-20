@@ -4,7 +4,7 @@
 // 文件名称：TaktMaterialPlant.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt工厂物料实体，定义物料领域模型（PlantCode 标识工厂维度）
+// 功能描述：工厂物料实体，定义物料领域模型（PlantCode 标识工厂维度）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -159,20 +159,20 @@ public class TaktMaterialPlant : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "current_stock", ColumnDescription = "当前库存", ColumnDataType = "decimal", Length = 18, DecimalDigits = 4, IsNullable = false, DefaultValue = "0")]
     public decimal CurrentStock { get; set; } = 0;
     /// <summary>
-    /// 生产仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 生产仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    [SugarColumn(ColumnName = "production_location", ColumnDescription = "生产仓储", ColumnDataType = "nvarchar", Length = 4, IsNullable = false)]
-    public string ProductionLocation { get; set; } = string.Empty;
+    [SugarColumn(ColumnName = "production_warehouse_code", ColumnDescription = "生产仓库编码", ColumnDataType = "nvarchar", Length = 4, IsNullable = false)]
+    public string ProductionWarehouseCode { get; set; } = string.Empty;
     /// <summary>
-    /// 采购仓储（选项 TaktWarehouses/options；DictValue=WarehouseCode）
+    /// 采购仓库编码（选项 TaktWarehouseHeaders/options；DictValue=WarehouseCode）
     /// </summary>
-    [SugarColumn(ColumnName = "purchasing_location", ColumnDescription = "采购仓储", ColumnDataType = "nvarchar", Length = 4, IsNullable = false)]
-    public string PurchasingLocation { get; set; } = string.Empty;
+    [SugarColumn(ColumnName = "purchasing_warehouse_code", ColumnDescription = "采购仓库编码", ColumnDataType = "nvarchar", Length = 4, IsNullable = false)]
+    public string PurchasingWarehouseCode { get; set; } = string.Empty;
     /// <summary>
-    /// 库位（选项 TaktStorageLocations/options；DictValue=LocationCode）
+    /// 库位（Bin Location；选项 TaktWarehouseBinLocations/options；DictValue=LocationCode）
     /// </summary>
-    [SugarColumn(ColumnName = "storage_location", ColumnDescription = "库位", ColumnDataType = "nvarchar", Length = 40, IsNullable = false)]
-    public string StorageLocation { get; set; } = string.Empty;
+    [SugarColumn(ColumnName = "bin_location", ColumnDescription = "库位", ColumnDataType = "nvarchar", Length = 40, IsNullable = false)]
+    public string BinLocation { get; set; } = string.Empty;
     /// <summary>
     /// 是否需检验（字典 sys_yes_no；0=否，1=是）
     /// </summary>
@@ -184,7 +184,7 @@ public class TaktMaterialPlant : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "is_batch", ColumnDescription = "批次标识", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int IsBatch { get; set; } = 0;
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=01/Z0 等；默认 Z0=计划物料）
     /// </summary>
     [SugarColumn(ColumnName = "discontinued_status", ColumnDescription = "停产状态", ColumnDataType = "nvarchar", Length = 4, IsNullable = false, DefaultValue = "Z0")]
     public string DiscontinuedStatus { get; set; } = "Z0";

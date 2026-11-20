@@ -22,9 +22,9 @@ export const PLANNEDORDER_SELF_I18N_KEY = buildEntitySelfI18nKey(PLANNEDORDER_EN
 export const PLANNEDORDER_LIST_FIELDS = [
   'plantCode',
   'plannedOrderCode',
-  'materialRequirementsPlanningId',
+  'materialRequirementsPlanningHeaderId',
   'materialRequirementsPlanningCode',
-  'materialRequirementsPlanningItemId',
+  'materialRequirementsPlanningLineId',
   'materialCode',
   'plannedBatch',
   'plannedQuantity',
@@ -32,6 +32,8 @@ export const PLANNEDORDER_LIST_FIELDS = [
   'plannedStartTime',
   'plannedEndTime',
   'routingCode',
+  'plannedProductionTime',
+  'minOrderQuantity',
   'orderStatus',
 ] as const
 
@@ -42,9 +44,9 @@ export const PLANNEDORDER_PLACEHOLDER = {
   companyDefaultCulture: 'optional',
   plantCode: 'select',
   plannedOrderCode: 'required',
-  materialRequirementsPlanningId: 'optional',
+  materialRequirementsPlanningHeaderId: 'optional',
   materialRequirementsPlanningCode: 'optional',
-  materialRequirementsPlanningItemId: 'optional',
+  materialRequirementsPlanningLineId: 'optional',
   materialCode: 'select',
   plannedBatch: 'optional',
   plannedQuantity: 'select',
@@ -52,6 +54,8 @@ export const PLANNEDORDER_PLACEHOLDER = {
   plannedStartTime: 'optional',
   plannedEndTime: 'optional',
   routingCode: 'optional',
+  plannedProductionTime: 'optional',
+  minOrderQuantity: 'optional',
   orderStatus: 'select',
   extField: 'optional',
   remark: 'optional',
@@ -63,9 +67,9 @@ export type PlannedOrderField = keyof typeof PLANNEDORDER_PLACEHOLDER
 /** 高级查询可 trim 的字符串字段 */
 export const PLANNEDORDER_QUERY_STRING_FIELDS = [
   'plannedOrderCode',
-  'materialRequirementsPlanningId',
+  'materialRequirementsPlanningHeaderId',
   'materialRequirementsPlanningCode',
-  'materialRequirementsPlanningItemId',
+  'materialRequirementsPlanningLineId',
   'materialCode',
   'plannedBatch',
   'unitOfMeasure',
@@ -82,12 +86,14 @@ export const PLANNEDORDER_QUERY_STRING_FIELDS = [
 
 export type PlannedOrderQueryField =
   | (typeof PLANNEDORDER_QUERY_STRING_FIELDS)[number]
-  | 'plannedQuantity' | 'orderStatus'
+  | 'plannedQuantity' | 'plannedProductionTime' | 'minOrderQuantity' | 'orderStatus'
 
 /** 高级查询抽屉全部字段（含数值） */
 export const PLANNEDORDER_QUERY_FIELDS: readonly PlannedOrderQueryField[] = [
   ...PLANNEDORDER_QUERY_STRING_FIELDS,
   'plannedQuantity',
+  'plannedProductionTime',
+  'minOrderQuantity',
   'orderStatus',
 ]
 

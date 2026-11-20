@@ -23,7 +23,7 @@ export default {
     exportEmpty: 'No data to export; query first',
     columns: {
       plantCode: 'Plant',
-      salesOrderCode: 'SO',
+      __P_SalesOrderHeaderCodeCamel__: 'SO',
       lineNumber: 'Line',
       orderDate: 'Order date',
       pricingDate: 'Pricing date',

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/procurement/purchase-invoice -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：Takt采购发票主表实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：采购发票主表实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getPurchaseInvoiceId"
+      :master-row-key="getPurchaseInvoiceHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="purchaseInvoiceId"
+      master-id-column-key="purchaseInvoiceHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -38,7 +38,20 @@
           :loading="loading"
           @search="handleSearch"
           @reset="handleReset"
-        />
+        >
+          <template #leading>
+            <a-range-picker
+              v-model:value="listPeriodRange"
+              picker="month"
+              format="YYYY-MM"
+              value-format="YYYY-MM"
+              :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+              :disabled-date="listPeriodLimit.disabledDate"
+              @calendar-change="listPeriodLimit.onCalendarChange"
+              @open-change="listPeriodLimit.onOpenChange"
+            />
+          </template>
+        </TaktQueryBar>
         <TaktToolsBar
       create-permission="logistics:procurement:purchase:invoice:create"
       update-permission="logistics:procurement:purchase:invoice:update"
@@ -76,36 +89,36 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'documentType'">
           <TaktDictTag
-            :value="getPurchaseInvoiceDictValue(record, 'documentType')"
+            :value="getPurchaseInvoiceHeaderDictValue(record, 'documentType')"
             dict-type="logistics_purchase_invoice_document_type"
           />
         </template>
         <template v-else-if="column.key === 'transactionEventType'">
           <TaktDictTag
-            :value="getPurchaseInvoiceDictValue(record, 'transactionEventType')"
+            :value="getPurchaseInvoiceHeaderDictValue(record, 'transactionEventType')"
             dict-type="logistics_purchase_invoice_transaction_event_type"
           />
         </template>
         <template v-else-if="column.key === 'currencyCode'">
           <TaktDictTag
-            :value="getPurchaseInvoiceDictValue(record, 'currencyCode')"
+            :value="getPurchaseInvoiceHeaderDictValue(record, 'currencyCode')"
             dict-type="accounting_financial_currency_code"
           />
         </template>
         <template v-else-if="column.key === 'supplyingCountry'">
           <TaktDictTag
-            :value="getPurchaseInvoiceDictValue(record, 'supplyingCountry')"
+            :value="getPurchaseInvoiceHeaderDictValue(record, 'supplyingCountry')"
             dict-type="sys_country_code"
           />
         </template>
       </template>
       <template #detail>
-        <PurchaseInvoiceItemPanel
-          ref="purchaseInvoiceItemPanelRef"
+        <PurchaseInvoiceLinePanel
+          ref="purchaseInvoiceLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -117,8 +130,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <PurchaseInvoiceForm
-        :key="formData?.purchaseInvoiceId ?? 'create'"
+      <PurchaseInvoiceHeaderForm
+        :key="formData?.purchaseInvoiceHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -516,7 +529,7 @@
     >
       <TaktImportFile
         v-if="importVisible"
-        :entity-i18n-key="PURCHASEINVOICE_SELF_I18N_KEY"
+        :entity-i18n-key="PURCHASEINVOICEHEADER_SELF_I18N_KEY"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -532,7 +545,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'purchaseInvoiceId'"
+      :id-column-key="'purchaseInvoiceHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -544,41 +557,42 @@
 
 <script setup lang="ts">
 /**
- * Takt采购发票主表实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * Takt采购发票主表实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/procurement/purchase-invoice
  */
 import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
+import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import PurchaseInvoiceForm from './components/PurchaseInvoiceForm.vue'
-import PurchaseInvoiceItemPanel from './components/PurchaseInvoiceItemPanel.vue'
-import { providePurchaseInvoiceMasterContext, type PurchaseInvoiceRowRecord } from './composables/usePurchaseInvoiceMasterContext'
-import { getPurchaseInvoiceList, getPurchaseInvoiceById, createPurchaseInvoice, updatePurchaseInvoice, deletePurchaseInvoiceById, deletePurchaseInvoiceBatch, getPurchaseInvoiceTemplate, importPurchaseInvoice, exportPurchaseInvoice } from '@/api/logistics/procurement/purchaseInvoice.api'
-import type { PurchaseInvoice, PurchaseInvoiceQuery } from '@/types/logistics/procurement/purchaseInvoice.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import PurchaseInvoiceHeaderForm from './components/PurchaseInvoiceHeaderForm.vue'
+import PurchaseInvoiceLinePanel from './components/PurchaseInvoiceLinePanel.vue'
+import { providePurchaseInvoiceHeaderMasterContext, type PurchaseInvoiceHeaderRowRecord } from './composables/usePurchaseInvoiceHeaderMasterContext'
+import { getPurchaseInvoiceHeaderList, getPurchaseInvoiceHeaderById, createPurchaseInvoiceHeader, updatePurchaseInvoiceHeader, deletePurchaseInvoiceHeaderById, deletePurchaseInvoiceHeaderBatch, getPurchaseInvoiceHeaderTemplate, importPurchaseInvoiceHeader, exportPurchaseInvoiceHeader } from '@/api/logistics/procurement/purchaseInvoiceHeader.api'
+import type { PurchaseInvoiceHeader, PurchaseInvoiceHeaderQuery } from '@/types/logistics/procurement/purchaseInvoiceHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  usePurchaseInvoiceI18n,
-  PURCHASEINVOICE_LIST_FIELDS,
-  PURCHASEINVOICE_QUERY_STRING_FIELDS,
-  PURCHASEINVOICE_QUERY_FIELDS,
-  PURCHASEINVOICE_SELF_I18N_KEY,
+  usePurchaseInvoiceHeaderI18n,
+  PURCHASEINVOICEHEADER_LIST_FIELDS,
+  PURCHASEINVOICEHEADER_QUERY_STRING_FIELDS,
+  PURCHASEINVOICEHEADER_QUERY_FIELDS,
+  PURCHASEINVOICEHEADER_SELF_I18N_KEY,
 } from './composables/usePurchaseInvoiceI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = usePurchaseInvoiceI18n()
+const pi = usePurchaseInvoiceHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktPurchaseInvoice')
+const excelNames = taktExcelEntityNames('TaktPurchaseInvoiceHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -589,7 +603,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<PurchaseInvoice[]>([])
+const dataSource = ref<PurchaseInvoiceHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -597,9 +611,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<PurchaseInvoiceRowRecord | null>(null)
+const selecmedRow = ref<PurchaseInvoiceHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<PurchaseInvoiceRowRecord[]>([])
+const selecmedRows = ref<PurchaseInvoiceHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -608,7 +622,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<PurchaseInvoice> | null>(null)
+const formData = ref<Partial<PurchaseInvoiceHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -627,8 +641,11 @@ function hasAnyListQueryFilter(): boolean {
   if (kw.length > 0) {
     return true
   }
+  if (hasListPeriod()) {
+    return true
+  }
   const form = advancedQueryForm.value
-  for (const key of PURCHASEINVOICE_QUERY_STRING_FIELDS) {
+  for (const key of PURCHASEINVOICEHEADER_QUERY_STRING_FIELDS) {
     if (String(form[key] ?? '').trim().length > 0) {
       return true
     }
@@ -656,8 +673,8 @@ function hasAnyListQueryFilter(): boolean {
  * @returns {Record<string, unknown>} 高级查询初始模型
  */
 function createEmptyAdvancedQueryForm() {
-  const form = Object.fromEntries(PURCHASEINVOICE_QUERY_STRING_FIELDS.map((key) => [key, ''])) as Record<
-    (typeof PURCHASEINVOICE_QUERY_STRING_FIELDS)[number],
+  const form = Object.fromEntries(PURCHASEINVOICEHEADER_QUERY_STRING_FIELDS.map((key) => [key, ''])) as Record<
+    (typeof PURCHASEINVOICEHEADER_QUERY_STRING_FIELDS)[number],
     string
   >
   return {
@@ -672,7 +689,7 @@ function createEmptyAdvancedQueryForm() {
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() =>
-  PURCHASEINVOICE_QUERY_FIELDS.map((key) => ({ key, label: pi.queryLabel(key) })),
+  PURCHASEINVOICEHEADER_QUERY_FIELDS.map((key) => ({ key, label: pi.queryLabel(key) })),
 )
 /** 高级查询当前可见字段 key */
 const visibleQueryFieldKeys = ref<string[]>([])
@@ -683,27 +700,41 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'purchaseInvoiceId'
+const entityIdName = 'purchaseInvoiceHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
+/** 查询栏期间（默认当前月；baselineDate） */
+const {
+  range: listPeriodRange,
+  limit: listPeriodLimit,
+  reset: resetListPeriod,
+  hasPeriod: hasListPeriod,
+  applyDateRange: applyListPeriodDate,
+} = useListPeriodQuery()
+
+/** 将查询栏期间写入 baselineDateStart / baselineDateEnd */
+function applyListPeriod(query: object): void {
+  applyListPeriodDate(query, 'baselineDateStart', 'baselineDateEnd')
+}
+
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = providePurchaseInvoiceMasterContext()
-const purchaseInvoiceItemPanelRef = ref<InstanceType<typeof PurchaseInvoiceItemPanel> | null>(null)
+const { selecmedMasterRow } = providePurchaseInvoiceHeaderMasterContext()
+const purchaseInvoiceLinePanelRef = ref<InstanceType<typeof PurchaseInvoiceLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {PurchaseInvoiceQuery} 查询 DTO
+ * @returns {PurchaseInvoiceHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<PurchaseInvoiceQuery>): PurchaseInvoiceQuery {
+function buildListQuery(overrides?: Partial<PurchaseInvoiceHeaderQuery>): PurchaseInvoiceHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: PurchaseInvoiceQuery = {
+  const query: PurchaseInvoiceHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -711,13 +742,13 @@ function buildListQuery(overrides?: Partial<PurchaseInvoiceQuery>): PurchaseInvo
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof PurchaseInvoiceQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof PurchaseInvoiceHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
     }
   }
-  for (const key of PURCHASEINVOICE_QUERY_STRING_FIELDS) {
+  for (const key of PURCHASEINVOICEHEADER_QUERY_STRING_FIELDS) {
     assignTrimmed(key, form[key])
   }
   if (form.exchangeRate !== undefined && form.exchangeRate !== null) {
@@ -735,22 +766,24 @@ function buildListQuery(overrides?: Partial<PurchaseInvoiceQuery>): PurchaseInvo
   if (form.taxExchangeRate !== undefined && form.taxExchangeRate !== null) {
     query.taxExchangeRate = form.taxExchangeRate
   }
+  applyListPeriod(query)
   return query
 }
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
+
 
 /** 主表行点击选中 key（左右主子表高亮） */
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: PurchaseInvoiceRowRecord | null) {
+function syncMasterSelection(record: PurchaseInvoiceHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getPurchaseInvoiceId(record) : ''
+  selecmedMasterKey.value = record ? getPurchaseInvoiceHeaderId(record) : ''
 }
 
 /**
@@ -758,8 +791,8 @@ function syncMasterSelection(record: PurchaseInvoiceRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as PurchaseInvoiceRowRecord
-  const key = getPurchaseInvoiceId(row)
+  const row = record as unknown as PurchaseInvoiceHeaderRowRecord
+  const key = getPurchaseInvoiceHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -776,16 +809,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadPurchaseInvoiceDetail(record: PurchaseInvoiceRowRecord): Promise<PurchaseInvoice | null> {
-  const id = getPurchaseInvoiceId(record)
+async function loadPurchaseInvoiceHeaderDetail(record: PurchaseInvoiceHeaderRowRecord): Promise<PurchaseInvoiceHeader | null> {
+  const id = getPurchaseInvoiceHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getPurchaseInvoiceById(id)
-    const index = dataSource.value.findIndex((row) => getPurchaseInvoiceId(row) === id)
+    const detail = await getPurchaseInvoiceHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getPurchaseInvoiceHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as PurchaseInvoice
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as PurchaseInvoiceHeader
     }
     return detail
   } catch (error: any) {
@@ -798,13 +831,13 @@ async function loadPurchaseInvoiceDetail(record: PurchaseInvoiceRowRecord): Prom
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'purchaseInvoiceId',
-    key: 'purchaseInvoiceId',
+    dataIndex: 'purchaseInvoiceHeaderId',
+    key: 'purchaseInvoiceHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'purchaseInvoiceId') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'purchaseInvoiceHeaderId') ?? ''
   },
   {
     title: pi.label('purchaseInvoiceCode'),
@@ -813,7 +846,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'purchaseInvoiceCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'purchaseInvoiceCode') ?? ''
   },
   {
     title: pi.label('fiscalYear'),
@@ -822,7 +855,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'fiscalYear') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'fiscalYear') ?? ''
   },
   {
     title: pi.label('documentType'),
@@ -839,7 +872,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'documentDate') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'documentDate') ?? ''
   },
   {
     title: pi.label('postingDate'),
@@ -848,7 +881,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'postingDate') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'postingDate') ?? ''
   },
   {
     title: pi.label('transactionEventType'),
@@ -865,7 +898,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'referenceCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'referenceCode') ?? ''
   },
   {
     title: pi.label('supplierCode'),
@@ -874,7 +907,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'supplierCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'supplierCode') ?? ''
   },
   {
     title: pi.label('currencyCode'),
@@ -891,7 +924,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'exchangeRate') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'exchangeRate') ?? ''
   },
   {
     title: pi.label('grossAmount'),
@@ -900,7 +933,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'grossAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'grossAmount') ?? ''
   },
   {
     title: pi.label('vatAmount'),
@@ -909,7 +942,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'vatAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'vatAmount') ?? ''
   },
   {
     title: pi.label('taxJurisdictionCode'),
@@ -918,7 +951,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'taxJurisdictionCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'taxJurisdictionCode') ?? ''
   },
   {
     title: pi.label('cashDiscountDays1'),
@@ -927,7 +960,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'cashDiscountDays1') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'cashDiscountDays1') ?? ''
   },
   {
     title: pi.label('invoiceFlag'),
@@ -936,7 +969,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'invoiceFlag') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'invoiceFlag') ?? ''
   },
   {
     title: pi.label('headerText'),
@@ -945,7 +978,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'headerText') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'headerText') ?? ''
   },
   {
     title: pi.label('reversalDocumentCode'),
@@ -954,7 +987,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'reversalDocumentCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'reversalDocumentCode') ?? ''
   },
   {
     title: pi.label('reversalFiscalYear'),
@@ -963,7 +996,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'reversalFiscalYear') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'reversalFiscalYear') ?? ''
   },
   {
     title: pi.label('taxCode'),
@@ -972,7 +1005,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'taxCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'taxCode') ?? ''
   },
   {
     title: pi.label('supplyingCountry'),
@@ -989,7 +1022,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'taxExchangeRate') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'taxExchangeRate') ?? ''
   },
   {
     title: pi.label('baselineDate'),
@@ -998,7 +1031,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'baselineDate') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'baselineDate') ?? ''
   },
   {
     title: pi.label('exchangeRateDate'),
@@ -1007,7 +1040,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'exchangeRateDate') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'exchangeRateDate') ?? ''
   },
   {
     title: pi.label('transactionCode'),
@@ -1016,7 +1049,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'transactionCode') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'transactionCode') ?? ''
   },
   {
     title: pi.label('postedBy'),
@@ -1025,7 +1058,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceField(record, 'postedBy') ?? ''
+    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'postedBy') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -1035,7 +1068,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:procurement:purchase:invoice:update',
-        onClick: (record: PurchaseInvoiceRowRecord) => handleEdit(record)
+        onClick: (record: PurchaseInvoiceHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -1043,14 +1076,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:procurement:purchase:invoice:delete',
-        onClick: (record: PurchaseInvoiceRowRecord) => handleDeleteOne(record)
+        onClick: (record: PurchaseInvoiceHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getPurchaseInvoiceId = (record: PurchaseInvoiceRowRecord): string => {
+const getPurchaseInvoiceHeaderId = (record: PurchaseInvoiceHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -1059,14 +1092,14 @@ const getPurchaseInvoiceId = (record: PurchaseInvoiceRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getPurchaseInvoiceField = (record: any, field: string): any => record?.[field]
+const getPurchaseInvoiceHeaderField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getPurchaseInvoiceDictValue = (
-  record: PurchaseInvoiceRowRecord,
+const getPurchaseInvoiceHeaderDictValue = (
+  record: PurchaseInvoiceHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -1075,10 +1108,12 @@ const getPurchaseInvoiceDictValue = (
   return String(value)
 }
 
+
+
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: PurchaseInvoiceRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: PurchaseInvoiceHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -1088,16 +1123,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: PurchaseInvoiceRowRecord, selecmed: boolean) => {
+  onSelect: (record: PurchaseInvoiceHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getPurchaseInvoiceId(selecmedRow.value) === getPurchaseInvoiceId(record)) {
+    } else if (selecmedRow.value && getPurchaseInvoiceHeaderId(selecmedRow.value) === getPurchaseInvoiceHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: PurchaseInvoiceRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: PurchaseInvoiceHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -1112,11 +1147,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getPurchaseInvoiceList(buildListQuery())
+    const res = await getPurchaseInvoiceHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[PurchaseInvoice] 加载数据失败', { error })
+    logger.error('[PurchaseInvoiceHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -1137,9 +1172,9 @@ function handleSearch() {
 /** 重置查询条件并刷新列表 */
 function handleReset() {
   queryKeyword.value = ''
+  resetListPeriod()
   advancedQueryForm.value = {
   cultureCode: '',
-  plantCode: '',
   purchaseInvoiceCode: '',
   fiscalYear: '',
   documentType: '',
@@ -1186,11 +1221,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: PurchaseInvoiceRowRecord) {
+async function handleEdit(record: PurchaseInvoiceHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadPurchaseInvoiceDetail(record)
+    const detail = await loadPurchaseInvoiceHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -1220,17 +1255,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updatePurchaseInvoice(id, payload as any)
+      await updatePurchaseInvoiceHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createPurchaseInvoice(payload as any)
+      await createPurchaseInvoiceHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  purchaseInvoiceItemPanelRef.value?.reload?.()
+  purchaseInvoiceLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -1251,13 +1286,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getPurchaseInvoiceTemplate(sheetName, fileName)
+  const res = await getPurchaseInvoiceHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importPurchaseInvoice(file, sheetName)
+  const raw = await importPurchaseInvoiceHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1266,7 +1301,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    purchaseInvoiceItemPanelRef.value?.reload?.()
+    purchaseInvoiceLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -1284,7 +1319,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportPurchaseInvoice(
+    const exportMeta = await exportPurchaseInvoiceHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1309,21 +1344,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[PurchaseInvoice] 导出失败', { error })
+    logger.error('[PurchaseInvoiceHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: PurchaseInvoiceRowRecord) {
+async function handleDeleteOne(record: PurchaseInvoiceHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deletePurchaseInvoiceById((record as any)[entityIdName])
+      await deletePurchaseInvoiceHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1346,7 +1381,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deletePurchaseInvoiceBatch(ids)
+      await deletePurchaseInvoiceHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1371,7 +1406,6 @@ function handleAdvancedQuerySubmit() {
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
   cultureCode: '',
-  plantCode: '',
   purchaseInvoiceCode: '',
   fiscalYear: '',
   documentType: '',

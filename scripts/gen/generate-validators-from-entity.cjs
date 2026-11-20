@@ -443,7 +443,7 @@ function resolveRedundantFieldFkGuard(propName, dtoPropNames, entityPropMap) {
   return null;
 }
 
-/** 角色前缀外键：Plant/Culture Stamp 守卫优先选用无此前缀的主表 FK */
+/** 角色前缀外键：Plant/CultureHeader Stamp 守卫优先选用无此前缀的主表 FK */
 const STAMP_FK_ROLE_PREFIX = /^(Original|Proxy|Source|Target|Related|From|To)/;
 
 /**
@@ -485,7 +485,7 @@ function resolvePrimaryMasterFkForStamp(dtoPropNames, entityShort, entityPropMap
   }
   if (entityShort) {
     try {
-      const { listAssociationsForChild } = require('./generate-master-detail-associations.cjs');
+      const { listAssociationsForChild } = require('./generate-header-line-associations.cjs');
       const assocs = listAssociationsForChild(entityShort);
       for (const assoc of assocs) {
         const fk = assoc.fkFieldOnChild;
@@ -638,7 +638,7 @@ function emitTenantCompanyScopeRules(entity, entityBase, mode, dtoPropNames) {
     (!dtoPropNames || dtoPropNames.has('CultureCode'))
   ) {
     const stampFk = resolvePrimaryMasterFkForStamp(dtoPropNames, entityShort, entityPropMap);
-    const cultureWhen =
+    const cultureHeaderWhen =
       mode === 'import' ? '.When(x => !string.IsNullOrWhiteSpace(x.CultureCode))' : '';
     lines.push('        RuleFor(x => x.CultureCode)');
     if (mode === 'create') {
@@ -650,14 +650,14 @@ function emitTenantCompanyScopeRules(entity, entityBase, mode, dtoPropNames) {
         lines.push('            .NotEmpty().WithMessage("区域文化编码不能为空")');
       }
     }
-    lines.push(`            .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符")${cultureWhen};`);
+    lines.push(`            .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符")${cultureHeaderWhen};`);
   } else if (
     isTenantEntityBase(entityBase) &&
     entityBaseHasCultureCode(entityBase) &&
     (!dtoPropNames || dtoPropNames.has('CultureCode'))
   ) {
     const stampFk = resolvePrimaryMasterFkForStamp(dtoPropNames, entityShort, entityPropMap);
-    const cultureWhen =
+    const cultureHeaderWhen =
       mode === 'import' ? '.When(x => !string.IsNullOrWhiteSpace(x.CultureCode))' : '';
     lines.push('        RuleFor(x => x.CultureCode)');
     if (mode === 'create') {
@@ -669,7 +669,7 @@ function emitTenantCompanyScopeRules(entity, entityBase, mode, dtoPropNames) {
         lines.push('            .NotEmpty().WithMessage("区域文化编码不能为空")');
       }
     }
-    lines.push(`            .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符")${cultureWhen};`);
+    lines.push(`            .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符")${cultureHeaderWhen};`);
   }
   if (
     isCompanyOrApprovalEntityBase(entityBase) &&

@@ -4,7 +4,7 @@
 // 文件名称：TaktSalesActualTrendService.cs
 // 创建时间：2026-09-19
 // 创建人：Takt365(Cursor AI)
-// 功能描述：销售实绩推移分析服务实现（销售发票）
+// 功能描述：销售实绩推移分析服务实现（销售开票）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -25,7 +25,7 @@ using Takt.Shared.Validation;
 namespace Takt.Application.Services.Logistics.Sales;
 
 /// <summary>
-/// 销售实绩推移分析服务（读销售发票行；与销售发票 CRUD 分离）
+/// 销售实绩推移分析服务（读销售开票行；与销售开票 CRUD 分离）
 /// </summary>
 public class TaktSalesActualTrendService : TaktServiceBase, ITaktSalesActualTrendService
 {
@@ -34,8 +34,8 @@ public class TaktSalesActualTrendService : TaktServiceBase, ITaktSalesActualTren
     /// </summary>
     private const int MaterialNameLookupBatchSize = 500;
 
-    private readonly ITaktCompanyRepository<TaktSalesInvoice> _invoiceRepository;
-    private readonly ITaktCompanyRepository<TaktSalesInvoiceItem> _itemRepository;
+    private readonly ITaktCompanyRepository<TaktSalesBillingHeader> _invoiceRepository;
+    private readonly ITaktCompanyRepository<TaktSalesBillingLine> _itemRepository;
     private readonly ITaktCompanyRepository<TaktCustomer> _customerRepository;
     private readonly ITaktTenantRepository<TaktCompany> _companyRepository;
     private readonly ITaktSalesActualTrendAnalysisBuilder _analysisBuilder;
@@ -43,16 +43,16 @@ public class TaktSalesActualTrendService : TaktServiceBase, ITaktSalesActualTren
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="invoiceRepository">销售发票主表仓储</param>
-    /// <param name="itemRepository">销售发票行仓储</param>
+    /// <param name="invoiceRepository">销售开票主表仓储</param>
+    /// <param name="itemRepository">销售开票行仓储</param>
     /// <param name="customerRepository">客户仓储</param>
     /// <param name="companyRepository">公司仓储</param>
     /// <param name="analysisBuilder">推移分析构建器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktSalesActualTrendService(
-        ITaktCompanyRepository<TaktSalesInvoice> invoiceRepository,
-        ITaktCompanyRepository<TaktSalesInvoiceItem> itemRepository,
+        ITaktCompanyRepository<TaktSalesBillingHeader> invoiceRepository,
+        ITaktCompanyRepository<TaktSalesBillingLine> itemRepository,
         ITaktCompanyRepository<TaktCustomer> customerRepository,
         ITaktTenantRepository<TaktCompany> companyRepository,
         ITaktSalesActualTrendAnalysisBuilder analysisBuilder,
@@ -117,7 +117,7 @@ public class TaktSalesActualTrendService : TaktServiceBase, ITaktSalesActualTren
         {
             return new List<TaktSelectOption>();
         }
-        var invoiceIds = items.Select(i => i.SalesInvoiceId).Distinct().ToList();
+        var invoiceIds = items.Select(i => i.SalesBillingHeaderId).Distinct().ToList();
         var codes = await LoadCustomerCodesFromInvoicesAsync(invoiceIds);
         if (codes.Count == 0)
         {
@@ -159,9 +159,9 @@ public class TaktSalesActualTrendService : TaktServiceBase, ITaktSalesActualTren
         var items = await LoadPlantInvoiceItemsAsync(plant);
         if (!string.IsNullOrEmpty(supplier))
         {
-            var invoiceIds = items.Select(i => i.SalesInvoiceId).Distinct().ToList();
+            var invoiceIds = items.Select(i => i.SalesBillingHeaderId).Distinct().ToList();
             var customerInvoiceIds = await FilterInvoiceIdsByCustomerAsync(invoiceIds, supplier);
-            items = items.Where(i => customerInvoiceIds.Contains(i.SalesInvoiceId)).ToList();
+            items = items.Where(i => customerInvoiceIds.Contains(i.SalesBillingHeaderId)).ToList();
         }
         return items
             .Where(e => !string.IsNullOrWhiteSpace(e.MaterialCode))
@@ -273,7 +273,7 @@ public class TaktSalesActualTrendService : TaktServiceBase, ITaktSalesActualTren
     }
 
     /// <inheritdoc />
-    public async Task<TaktSalesInvoiceStatDto> GetSalesActualTrendInvoiceStatAsync(TaktSalesInvoiceStatQueryDto queryDto)
+    public async Task<TaktSalesBillingStatDto> GetSalesActualTrendBillingStatAsync(TaktSalesBillingStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
         EnsureThreeLayerContext();
@@ -285,7 +285,7 @@ public class TaktSalesActualTrendService : TaktServiceBase, ITaktSalesActualTren
             : start.ToString("yyyyMM");
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
-        Expression<Func<TaktSalesInvoice, bool>> predicate = x =>
+        Expression<Func<TaktSalesBillingHeader, bool>> predicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.BillingDate >= start
@@ -303,14 +303,14 @@ public class TaktSalesActualTrendService : TaktServiceBase, ITaktSalesActualTren
             compareStart = new DateTime(compareYear, compareMonth, 1);
             compareEnd = compareStart.AddMonths(1).AddTicks(-1);
         }
-        Expression<Func<TaktSalesInvoice, bool>> comparePredicate = x =>
+        Expression<Func<TaktSalesBillingHeader, bool>> comparePredicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.BillingDate >= compareStart
             && x.BillingDate <= compareEnd;
         var compareInvoiceCount = await _invoiceRepository.CountAsync(comparePredicate);
         var compareSalesAmount = await _invoiceRepository.SumAsync(x => x.NetAmount, comparePredicate);
-        return new TaktSalesInvoiceStatDto
+        return new TaktSalesBillingStatDto
         {
             StatMonth = statMonth,
             YearMonth = yearMonth,
@@ -324,11 +324,11 @@ public class TaktSalesActualTrendService : TaktServiceBase, ITaktSalesActualTren
     }
 
     /// <summary>
-    /// 加载本厂销售发票行（PlantCode）
+    /// 加载本厂销售开票行（PlantCode）
     /// </summary>
     /// <param name="plant">工厂</param>
     /// <returns>行列表</returns>
-    private async Task<List<TaktSalesInvoiceItem>> LoadPlantInvoiceItemsAsync(string plant)
+    private async Task<List<TaktSalesBillingLine>> LoadPlantInvoiceItemsAsync(string plant)
     {
         var list = await _itemRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode

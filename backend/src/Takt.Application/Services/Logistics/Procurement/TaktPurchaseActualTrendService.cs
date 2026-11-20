@@ -33,8 +33,8 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
     /// </summary>
     private const int MaterialNameLookupBatchSize = 500;
 
-    private readonly ITaktCompanyRepository<TaktPurchaseInvoice> _invoiceRepository;
-    private readonly ITaktCompanyRepository<TaktPurchaseInvoiceItem> _itemRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseInvoiceHeader> _invoiceRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseInvoiceLine> _itemRepository;
     private readonly ITaktCompanyRepository<TaktSupplier> _supplierRepository;
     private readonly ITaktTenantRepository<TaktCompany> _companyRepository;
     private readonly ITaktPurchaseActualTrendAnalysisBuilder _analysisBuilder;
@@ -50,8 +50,8 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktPurchaseActualTrendService(
-        ITaktCompanyRepository<TaktPurchaseInvoice> invoiceRepository,
-        ITaktCompanyRepository<TaktPurchaseInvoiceItem> itemRepository,
+        ITaktCompanyRepository<TaktPurchaseInvoiceHeader> invoiceRepository,
+        ITaktCompanyRepository<TaktPurchaseInvoiceLine> itemRepository,
         ITaktCompanyRepository<TaktSupplier> supplierRepository,
         ITaktTenantRepository<TaktCompany> companyRepository,
         ITaktPurchaseActualTrendAnalysisBuilder analysisBuilder,
@@ -127,7 +127,7 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
         {
             return new List<TaktSelectOption>();
         }
-        var invoiceIds = items.Select(i => i.PurchaseInvoiceId).Distinct().ToList();
+        var invoiceIds = items.Select(i => i.PurchaseInvoiceHeaderId).Distinct().ToList();
         var codes = await LoadSupplierCodesFromInvoicesAsync(invoiceIds);
         if (codes.Count == 0)
         {
@@ -169,9 +169,9 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
         var items = await LoadPlantInvoiceItemsAsync(plant);
         if (!string.IsNullOrEmpty(supplier))
         {
-            var invoiceIds = items.Select(i => i.PurchaseInvoiceId).Distinct().ToList();
+            var invoiceIds = items.Select(i => i.PurchaseInvoiceHeaderId).Distinct().ToList();
             var supplierInvoiceIds = await FilterInvoiceIdsBySupplierAsync(invoiceIds, supplier);
-            items = items.Where(i => supplierInvoiceIds.Contains(i.PurchaseInvoiceId)).ToList();
+            items = items.Where(i => supplierInvoiceIds.Contains(i.PurchaseInvoiceHeaderId)).ToList();
         }
         return items
             .Where(e => !string.IsNullOrWhiteSpace(e.MaterialCode))
@@ -283,7 +283,7 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
     }
 
     /// <inheritdoc />
-    public async Task<TaktPurchaseInvoiceStatDto> GetPurchaseActualTrendInvoiceStatAsync(TaktProcurementStatQueryDto queryDto)
+    public async Task<TaktPurchaseInvoiceHeaderStatDto> GetPurchaseActualTrendInvoiceStatAsync(TaktProcurementStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
         EnsureThreeLayerContext();
@@ -292,19 +292,19 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
             queryDto.PostingDateEnd ?? queryDto.OrderDateEnd);
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
-        Expression<Func<TaktPurchaseInvoice, bool>> invoicePredicate = x =>
+        Expression<Func<TaktPurchaseInvoiceHeader, bool>> invoicePredicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.PostingDate >= start
             && x.PostingDate <= end;
         var monthInvoiceCount = await _invoiceRepository.CountAsync(invoicePredicate);
-        Expression<Func<TaktPurchaseInvoiceItem, bool>> itemPredicate = x =>
+        Expression<Func<TaktPurchaseInvoiceLine, bool>> itemPredicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.IsObsolete == 0
-            && SqlFunc.Subqueryable<TaktPurchaseInvoice>()
+            && SqlFunc.Subqueryable<TaktPurchaseInvoiceHeader>()
                 .Where(h =>
-                    h.Id == x.PurchaseInvoiceId
+                    h.Id == x.PurchaseInvoiceHeaderId
                     && h.TenantCode == tenantCode
                     && h.CompanyCode == companyCode
                     && h.PostingDate >= start
@@ -316,7 +316,7 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
         {
             monthTotalAmount = await _invoiceRepository.SumAsync(x => x.GrossAmount, invoicePredicate);
         }
-        return new TaktPurchaseInvoiceStatDto
+        return new TaktPurchaseInvoiceHeaderStatDto
         {
             StatMonth = statMonth,
             MonthInvoiceCount = monthInvoiceCount,
@@ -329,7 +329,7 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
     /// </summary>
     /// <param name="plant">工厂</param>
     /// <returns>行列表</returns>
-    private async Task<List<TaktPurchaseInvoiceItem>> LoadPlantInvoiceItemsAsync(string plant)
+    private async Task<List<TaktPurchaseInvoiceLine>> LoadPlantInvoiceItemsAsync(string plant)
     {
         var list = await _itemRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode

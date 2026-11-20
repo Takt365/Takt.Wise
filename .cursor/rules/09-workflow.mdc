@@ -76,7 +76,7 @@ alwaysApply: true
 
 ## 四、流程节点（设计器 ↔ 引擎）
 
-**标准参照**：`frontend/.../TaktFlowAntDesigner/config/taktFlowTree.ts` ↔ `TaktFlowProcessModels.cs`
+**标准参照**：`frontend/.../TaktFlowDesigner/config/taktFlowTree.ts` ↔ `TaktFlowProcessModels.cs`
 
 | nodeType | 含义 | 运行时 |
 |----------|------|--------|
@@ -142,8 +142,7 @@ alwaysApply: true
 
 | 路径 | 职责 |
 |------|------|
-| `components/business/TaktFlowAntDesigner/` | **主设计器**（方案编辑） |
-| `components/business/TaktFlowLogicDesigner/` | LogicFlow 实验视图，**非**主路径 |
+| `components/business/TaktFlowDesigner/` | **唯一**流程设计器入口（AntFlow 风格树；方案编辑 / 只读预览） |
 | `views/workflow/` | todo / my / processed / instance / scheme / form |
 | `api/workflow/` | `instance.ts`（引擎 + 实例）、`flow-scheme.ts` 等 |
 | `types/workflow/` | 与 DTO 对齐；主键 **`string`** |
@@ -228,7 +227,7 @@ alwaysApply: true
 - 前后端 `nodeType`/`setType`/`signType` 与 `taktFlowTree.ts`、`TaktFlowEnums` **必须一致**
 - 权限：`TaktFlowEngineController`、`v-permission`、菜单种子三者对齐
 - i18n：`entity.flow*`、`menu.workflow.*` 与种子一致；静态文案 `workflow.*.page.*`（`locales/workflow/`）
-- 设计器：仅用 `TaktFlowAntDesigner` 作方案编辑；样式仅 `workflow.css`
+- 设计器：仅用 `TaktFlowDesigner` 作方案编辑；样式仅 `workflow.css`
 - 溢出：设计器递归/分支上限；待办/实例列表 **分页**（`07-overflow-vue`、`08-overflow-fullstack`）
 - 未完成能力（§十）不得写进用户可见文案或种子按钮
 - 本域实现清单：`.cursor/skills/09-workflow/SKILL.md`

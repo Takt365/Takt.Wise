@@ -23,10 +23,10 @@ public static class TaktDictTypeAttributeHelper
     /// </summary>
     /// <typeparam name="TType">类型</typeparam>
     /// <param name="propertyName">属性名</param>
-    /// <returns>dict_type_code；未标注时 null</returns>
-    public static string? TryGetDictTypeCode<TType>(string propertyName)
+    /// <returns>dict_header_code；未标注时 null</returns>
+    public static string? TryGetDictHeaderCode<TType>(string propertyName)
     {
-        return TryGetDictTypeCode(typeof(TType), propertyName);
+        return TryGetDictHeaderCode(typeof(TType), propertyName);
     }
 
     /// <summary>
@@ -34,10 +34,10 @@ public static class TaktDictTypeAttributeHelper
     /// </summary>
     /// <param name="targetType">类型</param>
     /// <param name="propertyName">属性名</param>
-    /// <returns>dict_type_code；未标注时 null</returns>
-    public static string? TryGetDictTypeCode(Type targetType, string propertyName)
+    /// <returns>dict_header_code；未标注时 null</returns>
+    public static string? TryGetDictHeaderCode(Type targetType, string propertyName)
     {
-        return GetProperty(targetType, propertyName)?.GetCustomAttribute<TaktDictTypeAttribute>()?.DictTypeCode;
+        return GetProperty(targetType, propertyName)?.GetCustomAttribute<TaktDictTypeAttribute>()?.DictHeaderCode;
     }
 
     /// <summary>

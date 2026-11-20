@@ -7,7 +7,7 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { ApsOrder } from '@/types/logistics/manufacturing/aps/order.types'
+import type { ApsOrder } from '@/types/logistics/manufacturing/aps/orderHeader.types'
 
 /** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
 export type ApsOrderRowRecord = ApsOrder | Record<string, unknown>

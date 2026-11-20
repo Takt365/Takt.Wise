@@ -58,8 +58,8 @@ public class TaktArchiveLog : TaktCompanyEntityBase
     /// <summary>
     /// 归档年份（按年归档时填写；其它场景可空）
     /// </summary>
-    [SugarColumn(ColumnName = "archive_year", ColumnDescription = "归档年份", ColumnDataType = "int", IsNullable = true)]
-    public int? ArchiveYear { get; set; }
+    [SugarColumn(ColumnName = "archive_year", ColumnDescription = "归档年份", ColumnDataType = "int", IsNullable = true, DefaultValue = "0")]
+    public int? ArchiveYear { get; set; } = 0;
 
     /// <summary>
     /// 归档前匹配数量（行/文件/对象）

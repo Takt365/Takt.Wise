@@ -16,7 +16,7 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SopRevision,
+  SopDocRevision,
   SopRevisionCreate,
   SopRevisionStatus,
   SopRevisionUpdate
@@ -24,9 +24,9 @@ import type {
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktSopRevisions
+ * @description TaktSopDocRevisions
  */
-const SOP_REVISION_API_BASE = 'TaktSopRevisions';
+const SOP_REVISION_API_BASE = 'TaktSopDocRevisions';
 
 // ========================================
 // 基础 CRUD
@@ -35,10 +35,10 @@ const SOP_REVISION_API_BASE = 'TaktSopRevisions';
 /**
  * 获取SOP版本列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<SopRevision>>} 分页结果
+ * @returns {Promise<TaktPagedResult<SopDocRevision>>} 分页结果
  */
-export function getSopRevisionList(queryDto: any): Promise<TaktPagedResult<SopRevision>> {
-  return request<TaktPagedResult<SopRevision>>({
+export function getSopRevisionList(queryDto: any): Promise<TaktPagedResult<SopDocRevision>> {
+  return request<TaktPagedResult<SopDocRevision>>({
     url: `${SOP_REVISION_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -48,10 +48,10 @@ export function getSopRevisionList(queryDto: any): Promise<TaktPagedResult<SopRe
 /**
  * 根据ID获取SOP版本
  * @param {string} id SOP版本ID
- * @returns {Promise<SopRevision>} SOP版本DTO
+ * @returns {Promise<SopDocRevision>} SOP版本DTO
  */
-export function getSopRevisionById(id: string): Promise<SopRevision> {
-  return request<SopRevision>({
+export function getSopRevisionById(id: string): Promise<SopDocRevision> {
+  return request<SopDocRevision>({
     url: `${SOP_REVISION_API_BASE}/${id}`,
     method: 'get',
   });
@@ -60,10 +60,10 @@ export function getSopRevisionById(id: string): Promise<SopRevision> {
 /**
  * 创建SOP版本
  * @param {SopRevisionCreate} dto 创建DTO
- * @returns {Promise<SopRevision>} SOP版本DTO
+ * @returns {Promise<SopDocRevision>} SOP版本DTO
  */
-export function createSopRevision(dto: SopRevisionCreate): Promise<SopRevision> {
-  return request<SopRevision>({
+export function createSopDocRevision(dto: SopRevisionCreate): Promise<SopDocRevision> {
+  return request<SopDocRevision>({
     url: `${SOP_REVISION_API_BASE}`,
     method: 'post',
     data: dto,
@@ -74,10 +74,10 @@ export function createSopRevision(dto: SopRevisionCreate): Promise<SopRevision> 
  * 更新SOP版本
  * @param {string} id SOP版本ID
  * @param {SopRevisionUpdate} dto 更新DTO
- * @returns {Promise<SopRevision>} SOP版本DTO
+ * @returns {Promise<SopDocRevision>} SOP版本DTO
  */
-export function updateSopRevision(id: string, dto: SopRevisionUpdate): Promise<SopRevision> {
-  return request<SopRevision>({
+export function updateSopDocRevision(id: string, dto: SopRevisionUpdate): Promise<SopDocRevision> {
+  return request<SopDocRevision>({
     url: `${SOP_REVISION_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -112,10 +112,10 @@ export function deleteSopRevisionBatch(ids: string[]): Promise<void> {
 /**
  * 更新SOP版本状态
  * @param {SopRevisionStatus} dto 状态 DTO
- * @returns {Promise<SopRevision>} SOP版本DTO
+ * @returns {Promise<SopDocRevision>} SOP版本DTO
  */
-export function updateSopRevisionStatus(dto: SopRevisionStatus): Promise<SopRevision> {
-  return request<SopRevision>({
+export function updateSopRevisionStatus(dto: SopRevisionStatus): Promise<SopDocRevision> {
+  return request<SopDocRevision>({
     url: `${SOP_REVISION_API_BASE}/status`,
     method: 'put',
     data: dto,
@@ -175,7 +175,7 @@ export function getSopRevisionTemplate(sheetName?: string, templateName?: string
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importSopRevision(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importSopDocRevision(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -199,7 +199,7 @@ export function importSopRevision(file: globalThis.File, sheetName?: string): Pr
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportSopRevision(
+export function exportSopDocRevision(
   query?: any,
   sheetName?: string,
   exportName?: string

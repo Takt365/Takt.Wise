@@ -208,7 +208,7 @@ public class TaktLoginSessionService : ITaktLoginSessionService
         try
         {
             using var seedContext = CreateSeedContext(tenantCode);
-            var list = await seedContext.Query<TaktCulture>()
+            var list = await seedContext.Query<TaktCultureHeader>()
                 .Where(c =>
                     c.TenantCode == tenantCode
                     && c.IsDeleted == 0)

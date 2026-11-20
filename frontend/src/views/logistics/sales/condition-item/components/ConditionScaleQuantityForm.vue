@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/sales/condition-item/components -->
 <!-- 文件名称：ConditionScaleQuantityForm.vue -->
-<!-- 功能描述：Takt销售条件行实体子表 salesConditionScaleQuantity 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：销售条件行实体子表 salesConditionScaleQuantity 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -117,7 +117,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 salesConditionItemId） */
+/** 映射为 Create/Update DTO（含主表外键 salesConditionLineId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('sortOrder' in payload) delete payload.sortOrder
@@ -125,17 +125,17 @@ function getValues(): Record<string, any> {
   if (props.formData?.salesConditionScaleQuantityId) {
     payload.salesConditionScaleQuantityId = props.formData.salesConditionScaleQuantityId
   }
-  payload.salesConditionItemId = props.masterId
+  payload.salesConditionLineId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {
-    const masterCode = masterRow.salesConditionItemCode ?? masterRow.SalesConditionItemCode
-    const masterName = masterRow.salesConditionItemName ?? masterRow.SalesConditionItemName
-    if (masterCode != null && masterCode !== '' && !payload.salesConditionItemCode) {
-      payload.salesConditionItemCode = masterCode
+    const masterCode = masterRow.salesConditionLineCode ?? masterRow.SalesConditionLineCode
+    const masterName = masterRow.salesConditionLineName ?? masterRow.SalesConditionLineName
+    if (masterCode != null && masterCode !== '' && !payload.salesConditionLineCode) {
+      payload.salesConditionLineCode = masterCode
     }
-    if (masterName != null && masterName !== '' && !payload.salesConditionItemName) {
-      payload.salesConditionItemName = masterName
+    if (masterName != null && masterName !== '' && !payload.salesConditionLineName) {
+      payload.salesConditionLineName = masterName
     }
     const masterPlant = masterRow.plantCode ?? masterRow.PlantCode
     if (masterPlant != null && masterPlant !== '' && !payload.plantCode) {

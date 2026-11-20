@@ -1,10 +1,10 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Defect
-// 文件名称：TaktAssyDefectStatService.cs
+// 文件名称：TaktAssyDefectHeaderStatService.cs
 // 创建时间：2026-08-31
 // 创建人：Takt365(Cursor AI)
-// 功能描述：组立不良看板统计服务（与 TaktAssyDefect CRUD 分离）
+// 功能描述：组立不良看板统计服务（与 TaktAssyDefectHeader CRUD 分离）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -22,31 +22,31 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Defect;
 /// <summary>
 /// 组立不良看板统计服务（读不良主从表；与 CRUD 分离）
 /// </summary>
-public class TaktAssyDefectStatService : TaktServiceBase, ITaktAssyDefectStatService
+public class TaktAssyDefectHeaderStatService : TaktServiceBase, ITaktAssyDefectHeaderStatService
 {
-    private readonly ITaktCompanyRepository<TaktAssyDefect> _assyDefectRepository;
-    private readonly ITaktCompanyRepository<TaktAssyDefectDetail> _assyDefectDetailRepository;
+    private readonly ITaktCompanyRepository<TaktAssyDefectHeader> _assyDefectHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktAssyDefectLine> _assyDefectLineRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="assyDefectRepository">组立不良主表仓储</param>
-    /// <param name="assyDefectDetailRepository">组立不良明细仓储</param>
+    /// <param name="assyDefectHeaderRepository">组立不良主表仓储</param>
+    /// <param name="assyDefectLineRepository">组立不良明细仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
-    public TaktAssyDefectStatService(
-        ITaktCompanyRepository<TaktAssyDefect> assyDefectRepository,
-        ITaktCompanyRepository<TaktAssyDefectDetail> assyDefectDetailRepository,
+    public TaktAssyDefectHeaderStatService(
+        ITaktCompanyRepository<TaktAssyDefectHeader> assyDefectHeaderRepository,
+        ITaktCompanyRepository<TaktAssyDefectLine> assyDefectLineRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _assyDefectRepository = assyDefectRepository;
-        _assyDefectDetailRepository = assyDefectDetailRepository;
+        _assyDefectHeaderRepository = assyDefectHeaderRepository;
+        _assyDefectLineRepository = assyDefectLineRepository;
     }
 
     /// <inheritdoc />
-    public async Task<TaktAssyDefectStatDto> GetAssyDefectStatAsync(TaktDefectStatQueryDto queryDto)
+    public async Task<TaktAssyDefectHeaderStatDto> GetAssyDefectHeaderStatAsync(TaktDefectStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
         EnsureThreeLayerContext();
@@ -55,22 +55,22 @@ public class TaktAssyDefectStatService : TaktServiceBase, ITaktAssyDefectStatSer
             queryDto.ProdDateEnd);
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
-        Expression<Func<TaktAssyDefect, bool>> headerPredicate = x =>
+        Expression<Func<TaktAssyDefectHeader, bool>> headerPredicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.ProdDate >= start
             && x.ProdDate <= end;
-        var headers = await _assyDefectRepository.GetListAsync(headerPredicate);
+        var headers = await _assyDefectHeaderRepository.GetListAsync(headerPredicate);
         var defectIds = headers.Select(h => h.Id).ToList();
         var details = defectIds.Count == 0
-            ? new List<TaktAssyDefectDetail>()
-            : await _assyDefectDetailRepository.GetListAsync(x =>
+            ? new List<TaktAssyDefectLine>()
+            : await _assyDefectLineRepository.GetListAsync(x =>
                 x.TenantCode == tenantCode
                 && x.CompanyCode == companyCode
                 && x.IsObsolete == 0
-                && defectIds.Contains(x.AssyDefectId));
+                && defectIds.Contains(x.AssyDefectHeaderId));
         var defectQtyByHeaderId = details
-            .GroupBy(d => d.AssyDefectId)
+            .GroupBy(d => d.AssyDefectHeaderId)
             .ToDictionary(g => g.Key, g => g.Sum(d => d.DefectQty));
         var teams = headers
             .GroupBy(h => h.TeamCode ?? string.Empty, StringComparer.Ordinal)
@@ -94,7 +94,7 @@ public class TaktAssyDefectStatService : TaktServiceBase, ITaktAssyDefectStatSer
         var monthBaseQty = teams.Sum(t => t.BaseQty);
         var monthGoodQty = teams.Sum(t => t.GoodQty);
         var monthDefectQty = teams.Sum(t => t.DefectQty);
-        return new TaktAssyDefectStatDto
+        return new TaktAssyDefectHeaderStatDto
         {
             StatMonth = statMonth,
             MonthBaseQty = monthBaseQty,

@@ -14,11 +14,11 @@
   <div class="foundation-i18n">
     <!-- 查询栏 -->
     <TaktQueryBar
-      v-model="translationQueryKeyword"
-      :placeholder="t('common.page.form.placeholder.search', { keyword: [t('entity.translation.i18nkey'), t('entity.translation.culturecode'), t('entity.translation.text')].join(t('common.tip.or')) })"
-      :loading="translationLoading"
-      @search="handleTranslationSearch"
-      @reset="handleTranslationReset"
+      v-model="cultureLineQueryKeyword"
+      :placeholder="t('common.page.form.placeholder.search', { keyword: [t('entity.cultureLine.i18nkey'), t('entity.cultureLine.culturecode'), t('entity.cultureLine.text')].join(t('common.tip.or')) })"
+      :loading="cultureLineLoading"
+      @search="handleCultureLineSearch"
+      @reset="handleCultureLineReset"
     />
     <!-- 工具栏 -->
     <TaktToolsBar
@@ -26,7 +26,7 @@
       update-permission="foundation:i18n:update"
       delete-permission="foundation:i18n:delete"
       export-permission="foundation:i18n:export"
-      :left-actions="translationToolbarLeftActions"
+      :left-actions="cultureLineToolbarLeftActions"
       :show-create="true"
       :show-update="true"
       :show-delete="true"
@@ -36,36 +36,36 @@
       :show-transpose="true"
       :show-refresh="true"
       :create-disabled="false"
-      :update-disabled="!translationSelecmedRow"
-      :delete-disabled="translationSelecmedRows.length === 0"
-      :create-loading="translationLoading"
-      :update-loading="translationLoading"
-      :delete-loading="translationLoading"
-      :export-loading="translationLoading"
-      :refresh-loading="translationLoading"
-      @create="handleTranslationCreate"
-      @update="handleTranslationUpdate"
-      @delete="handleTranslationDelete"
-      @export="handleTranslationExport"
-      @advanced-query="handleTranslationAdvancedQuery"
-      @column-setting="handleTranslationColumnSetting"
-      @transpose="handleTranslationTranspose"
-      @refresh="handleTranslationRefresh"
+      :update-disabled="!cultureLineSelecmedRow"
+      :delete-disabled="cultureLineSelecmedRows.length === 0"
+      :create-loading="cultureLineLoading"
+      :update-loading="cultureLineLoading"
+      :delete-loading="cultureLineLoading"
+      :export-loading="cultureLineLoading"
+      :refresh-loading="cultureLineLoading"
+      @create="handleCultureLineCreate"
+      @update="handleCultureLineUpdate"
+      @delete="handleCultureLineDelete"
+      @export="handleCultureLineExport"
+      @advanced-query="handleCultureLineAdvancedQuery"
+      @column-setting="handleCultureLineColumnSetting"
+      @transpose="handleCultureLineTranspose"
+      @refresh="handleCultureLineRefresh"
     />
     <!-- 列表模式 -->
     <div
-      v-if="translationViewMode === 'list'"
-      class="foundation-i18n-translation-table-wrap"
+      v-if="cultureLineViewMode === 'list'"
+      class="foundation-i18n-cultureLine-table-wrap"
     >
       <TaktSingleTable
         :scroll="tableScroll"
         entity-scope="tenant-core"
-        :columns="translationDisplayColumns"
-        :data-source="translationDataSource"
-        :loading="translationLoading"
+        :columns="cultureLineDisplayColumns"
+        :data-source="cultureLineDataSource"
+        :loading="cultureLineLoading"
         :stripe="true"
-        :row-key="getTranslationListRowKey"
-        :row-selection="translationRowSelection"
+        :row-key="getCultureLineListRowKey"
+        :row-selection="cultureLineRowSelection"
         :pagination="false"
         @change="() => {}"
       >
@@ -73,7 +73,7 @@
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'resourceType'">
             <TaktDictTag
-              :value="getTranslationField(record, 'resourceType')"
+              :value="getCultureLineField(record, 'resourceType')"
               dict-type="sys_resource_type"
             />
           </template>
@@ -89,7 +89,7 @@
         :columns="transposedColumns"
         :data-source="transposedTableRows"
         :row-key="getTransposedTableRowKey"
-        :loading="translationLoading"
+        :loading="cultureLineLoading"
         :pagination="false"
         size="small"
         bordered
@@ -99,7 +99,7 @@
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'resourceType'">
             <TaktDictTag
-              :value="getTranslationField(record, 'resourceType')"
+              :value="getCultureLineField(record, 'resourceType')"
               dict-type="sys_resource_type"
             />
           </template>
@@ -108,78 +108,78 @@
     </div>
     <!-- 分页 -->
     <TaktPagination
-      v-model:current="translationPage"
-      v-model:page-size="translationPageSize"
-      :total="translationTotal"
-      @change="handleTranslationPaginationChange"
-      @show-size-change="handleTranslationPageSizeChange"
+      v-model:current="cultureLinePage"
+      v-model:page-size="cultureLinePageSize"
+      :total="cultureLineTotal"
+      @change="handleCultureLinePaginationChange"
+      @show-size-change="handleCultureLinePageSizeChange"
     />
     <!-- 翻译表单（多语言转置） -->
     <TaktModal
-      v-model:open="translationTransposedFormVisible"
-      :title="translationTransposedFormTitle"
+      v-model:open="cultureLineTransposedFormVisible"
+      :title="cultureLineTransposedFormTitle"
       :width="720"
-      :confirm-loading="translationTransposedFormLoading"
-      @ok="handleTranslationTransposedFormSubmit"
-      @cancel="handleTranslationTransposedFormCancel"
+      :confirm-loading="cultureLineTransposedFormLoading"
+      @ok="handleCultureLineTransposedFormSubmit"
+      @cancel="handleCultureLineTransposedFormCancel"
     >
-      <TranslationTransposedForm
-        ref="translationTransposedFormRef"
-        :form-data="translationTransposedFormData"
-        :loading="translationTransposedFormLoading"
+      <CultureLineTransposedForm
+        ref="cultureLineTransposedFormRef"
+        :form-data="cultureLineTransposedFormData"
+        :loading="cultureLineTransposedFormLoading"
       />
     </TaktModal>
     <!-- 高级查询 -->
     <TaktQueryDrawer
-      v-model:open="translationAdvancedVisible"
-      :form-model="translationAdvancedForm"
-      @submit="handleTranslationAdvancedSubmit"
-      @reset="handleTranslationAdvancedReset"
+      v-model:open="cultureLineAdvancedVisible"
+      :form-model="cultureLineAdvancedForm"
+      @submit="handleCultureLineAdvancedSubmit"
+      @reset="handleCultureLineAdvancedReset"
     >
-      <a-form-item :label="t('entity.translation.i18nkey')">
+      <a-form-item :label="t('entity.cultureLine.i18nkey')">
         <a-input
-          v-model:value="translationAdvancedForm.i18nKey"
-          :placeholder="t('common.page.form.placeholder.input', { field: t('entity.translation.i18nkey') })"
+          v-model:value="cultureLineAdvancedForm.i18nKey"
+          :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureLine.i18nkey') })"
           :maxlength="140"
         />
       </a-form-item>
-      <a-form-item :label="t('entity.translation.culturecode')">
+      <a-form-item :label="t('entity.cultureLine.culturecode')">
         <a-input
-          v-model:value="translationAdvancedForm.cultureCode"
-          :placeholder="t('common.page.form.placeholder.input', { field: t('entity.translation.culturecode') })"
+          v-model:value="cultureLineAdvancedForm.cultureCode"
+          :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureLine.culturecode') })"
         />
       </a-form-item>
-      <a-form-item :label="t('entity.translation.resourcetype')">
+      <a-form-item :label="t('entity.cultureLine.resourcetype')">
         <TaktSelect
-          v-model:value="translationAdvancedForm.resourceType"
+          v-model:value="cultureLineAdvancedForm.resourceType"
           dict-type="sys_resource_type"
           allow-clear
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.translation.resourcetype') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.cultureLine.resourcetype') })"
         />
       </a-form-item>
-      <a-form-item :label="t('entity.translation.resourcegroup')">
+      <a-form-item :label="t('entity.cultureLine.resourcegroup')">
         <TaktTreeSelect
-          v-model:value="translationAdvancedForm.resourceGroup"
+          v-model:value="cultureLineAdvancedForm.resourceGroup"
           api-url="TaktMenus/tree-options"
           allow-clear
           :field-names="{ label: 'dictLabel', value: 'dictValue' }"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.translation.resourcegroup') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.cultureLine.resourcegroup') })"
         />
       </a-form-item>
     </TaktQueryDrawer>
     <!-- 列设置 -->
     <TaktColumnDrawer
       entity-scope="tenant-core"
-      v-model:open="translationColumnDrawerVisible"
-      :columns="translationListColumns"
-      :checked-keys="translationVisibleColumnKeys"
-      :id-column-key="'translationId'"
+      v-model:open="cultureLineColumnDrawerVisible"
+      :columns="cultureLineListColumns"
+      :checked-keys="cultureLineVisibleColumnKeys"
+      :id-column-key="'cultureLineId'"
       :action-column-key="'action'"
-      @update:checked-keys="handleTranslationColumnKeysChange"
-      @reset="handleTranslationColumnSettingReset"
+      @update:checked-keys="handleCultureLineColumnKeysChange"
+      @reset="handleCultureLineColumnSettingReset"
     />
     <!-- 区域代码列表弹窗 -->
-    <CultureTable v-model:open="cultureTableVisible" />
+    <CultureTable v-model:open="cultureHeaderTableVisible" />
   </div>
 </template>
 
@@ -187,36 +187,36 @@
 import { message } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize, ensureTaktPaginationConfigAsync } from '@/utils/taktPaged'
-import TranslationTransposedForm from './components/TranslationTransposedForm.vue'
+import CultureLineTransposedForm from './components/CultureLineTransposedForm.vue'
 import CultureTable from './components/CultureTable.vue'
 import type { ToolBarAction } from '@/components/business/TaktToolsBar/index.vue'
 import {
-  getTranslationList,
-  getTranslationTransposedList,
-  createTranslation,
-  updateTranslation,
-  deleteTranslationById,
-  exportTranslation
-} from '@/api/foundation/translation.api'
+  getCultureLineList,
+  getCultureLineTransposedList,
+  createCultureLine,
+  updateCultureLine,
+  deleteCultureLineById,
+  exportCultureLine
+} from '@/api/foundation/cultureLine.api'
 import type {
-  Translation,
-  TranslationQuery,
-  TranslationTransposed,
-  TranslationTransposedQuery,
-  TranslationTransposedResult,
-  TranslationCreate,
-  TranslationUpdate
-} from '@/types/foundation/translation.types'
+  CultureLine,
+  CultureLineQuery,
+  CultureLineTransposed,
+  CultureLineTransposedQuery,
+  CultureLineTransposedResult,
+  CultureLineCreate,
+  CultureLineUpdate
+} from '@/types/foundation/cultureLine.types'
 import { CreateActionColumn, type ActionRecord } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine, RiGlobalLine } from '@remixicon/vue'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 
 const { t } = useI18n()
 /** 当前租户编码（翻译 Create/Update DTO 必填，与请求头 X-Tenant-Code 一致） */
 const tenantStore = useTenantStore()
 /** 字典缓存（高级查询 sys_resource_type 等） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 转置弹窗标题（多语言后缀）
@@ -224,20 +224,20 @@ const dictDataStore = useDictDataStore()
  * @returns {string} 标题
  */
 function buildTransposedFormTitle(mode: 'create' | 'edit'): string {
-  const entity = t('entity.translation._self') + t('foundation.i18n.page.translation.multilang.suffix')
+  const entity = t('entity.cultureLine._self') + t('foundation.i18n.page.cultureLine.multilang.suffix')
   return mode === 'create'
     ? t('common.dialog.title.create', { entity })
     : t('common.dialog.title.edit', { entity })
 }
 
-const getTranslationListRowKey = (record: unknown): string => {
+const getCultureLineListRowKey = (record: unknown): string => {
   if (record == null || typeof record !== 'object') return ''
-  const id = (record as Record<string, unknown>)['translationId']
+  const id = (record as Record<string, unknown>)['cultureLineId']
   return id != null && String(id) !== '' ? String(id) : ''
 }
 
 /** 供表格单元格（如 TaktDictTag）安全取行字段，安全取行字段 */
-const getTranslationField = (record: any, field: string): any => record?.[field]
+const getCultureLineField = (record: any, field: string): any => record?.[field]
 
 const getTransposedTableRowKey = (record: unknown): string => {
   if (record == null || typeof record !== 'object') return ''
@@ -264,7 +264,7 @@ function getErrorMessage(error: unknown): string | undefined {
  * @param value 表单值
  * @returns {string | undefined} 资源类别
  */
-function parseTranslationResourceType(value: string | undefined): string | undefined {
+function parseCultureLineResourceType(value: string | undefined): string | undefined {
   const trimmed = value?.trim()
   return trimmed ? trimmed : undefined
 }
@@ -274,13 +274,13 @@ function parseTranslationResourceType(value: string | undefined): string | undef
  * @param value 表单值
  * @returns {string | undefined} 资源分组
  */
-function parseTranslationResourceGroup(value: string | undefined): string | undefined {
+function parseCultureLineResourceGroup(value: string | undefined): string | undefined {
   const trimmed = value?.trim()
   return trimmed ? trimmed : undefined
 }
 
 /** 翻译高级查询抽屉表单状态 */
-type TranslationAdvancedQueryFormState = {
+type CultureLineAdvancedQueryFormState = {
   KeyWords: string
   i18nKey: string
   cultureCode: string
@@ -294,39 +294,39 @@ const tableScroll = { y: 'calc(100vh - 300px)' } as const
 const transposedTableScroll = { x: 'max-content', y: 'calc(100vh - 300px)' } as const
 
 /** 列表 / 转置视图 */
-const translationViewMode = ref<'list' | 'transposed'>('list')
+const cultureLineViewMode = ref<'list' | 'transposed'>('list')
 /** 列表 loading */
-const translationLoading = ref(false)
+const cultureLineLoading = ref(false)
 /** 查询关键字 */
-const translationQueryKeyword = ref('')
+const cultureLineQueryKeyword = ref('')
 /** 当前页码 */
-const translationPage = ref(getTaktDefaultPageIndex())
+const cultureLinePage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
-const translationPageSize = ref(getTaktDefaultPageSize())
+const cultureLinePageSize = ref(getTaktDefaultPageSize())
 /** 总条数 */
-const translationTotal = ref(0)
+const cultureLineTotal = ref(0)
 /** 列表数据源 */
-const translationDataSource = ref<Translation[]>([])
+const cultureLineDataSource = ref<CultureLine[]>([])
 /** 选中行 keys */
-const translationSelecmedRowKeys = ref<(string | number)[]>([])
+const cultureLineSelecmedRowKeys = ref<(string | number)[]>([])
 /** 选中行 */
-const translationSelecmedRows = ref<Translation[]>([])
+const cultureLineSelecmedRows = ref<CultureLine[]>([])
 /** 单选行（编辑） */
-const translationSelecmedRow = ref<Translation | null>(null)
+const cultureLineSelecmedRow = ref<CultureLine | null>(null)
 /** 转置表单可见 */
-const translationTransposedFormVisible = ref(false)
+const cultureLineTransposedFormVisible = ref(false)
 /** 转置表单标题 */
-const translationTransposedFormTitle = ref(buildTransposedFormTitle('create'))
+const cultureLineTransposedFormTitle = ref(buildTransposedFormTitle('create'))
 /** 转置表单提交 loading */
-const translationTransposedFormLoading = ref(false)
+const cultureLineTransposedFormLoading = ref(false)
 /** 转置表单数据 */
-const translationTransposedFormData = ref<Translation[] | null>(null)
+const cultureLineTransposedFormData = ref<CultureLine[] | null>(null)
 /** 转置表单 ref */
-const translationTransposedFormRef = ref<InstanceType<typeof TranslationTransposedForm> | null>(null)
+const cultureLineTransposedFormRef = ref<InstanceType<typeof CultureLineTransposedForm> | null>(null)
 /** 高级查询抽屉 */
-const translationAdvancedVisible = ref(false)
+const cultureLineAdvancedVisible = ref(false)
 /** 高级查询表单 */
-const translationAdvancedForm = reactive<TranslationAdvancedQueryFormState>({
+const cultureLineAdvancedForm = reactive<CultureLineAdvancedQueryFormState>({
   KeyWords: '',
   i18nKey: '',
   cultureCode: '',
@@ -334,23 +334,23 @@ const translationAdvancedForm = reactive<TranslationAdvancedQueryFormState>({
   resourceGroup: ''
 })
 /** 列设置抽屉 */
-const translationColumnDrawerVisible = ref(false)
+const cultureLineColumnDrawerVisible = ref(false)
 /** 可见列 keys */
-const translationVisibleColumnKeys = ref<string[]>([])
+const cultureLineVisibleColumnKeys = ref<string[]>([])
 /** 转置查询结果 */
-const transposedResult = ref<TranslationTransposedResult | null>(null)
+const transposedResult = ref<CultureLineTransposedResult | null>(null)
 /** 区域代码列表弹窗 */
-const cultureTableVisible = ref(false)
+const cultureHeaderTableVisible = ref(false)
 
 /** 工具栏自定义按钮：区域代码（key=tables → takt-button-tables） */
-const translationToolbarLeftActions = computed<ToolBarAction[]>(() => [
+const cultureLineToolbarLeftActions = computed<ToolBarAction[]>(() => [
   {
     key: 'tables',
     label: t('foundation.i18n.page.culture.button'),
     icon: RiGlobalLine,
     permission: 'foundation:i18n:list',
     onClick: () => {
-      cultureTableVisible.value = true
+      cultureHeaderTableVisible.value = true
     }
   }
 ])
@@ -358,20 +358,20 @@ const translationToolbarLeftActions = computed<ToolBarAction[]>(() => [
 type TransposedRow = { i18nKey: string; resourceType: string; resourceGroup: string }
 
 /**
- * 由高级查询表单构建 Translation 列表查询参数
+ * 由高级查询表单构建 CultureLine 列表查询参数
  * @param form 高级查询表单
  * @param pageIndex 页码
  * @param pageSize 每页条数
  * @param keyWords 关键字
- * @returns {TranslationQuery} 查询参数
+ * @returns {CultureLineQuery} 查询参数
  */
-function buildTranslationQuery(
-  form: TranslationAdvancedQueryFormState,
+function buildCultureLineQuery(
+  form: CultureLineAdvancedQueryFormState,
   pageIndex: number,
   pageSize: number,
   keyWords?: string
-): TranslationQuery {
-  const query: TranslationQuery = {
+): CultureLineQuery {
+  const query: CultureLineQuery = {
     pageIndex,
     pageSize,
   }
@@ -385,11 +385,11 @@ function buildTranslationQuery(
   if (form.cultureCode?.trim()) {
     query.cultureCode = form.cultureCode.trim()
   }
-  const resourceType = parseTranslationResourceType(form.resourceType)
+  const resourceType = parseCultureLineResourceType(form.resourceType)
   if (resourceType !== undefined) {
     query.resourceType = resourceType
   }
-  const resourceGroup = parseTranslationResourceGroup(form.resourceGroup)
+  const resourceGroup = parseCultureLineResourceGroup(form.resourceGroup)
   if (resourceGroup !== undefined) {
     query.resourceGroup = resourceGroup
   }
@@ -397,20 +397,20 @@ function buildTranslationQuery(
 }
 
 /**
- * 由高级查询表单构建 Translation 转置查询参数
+ * 由高级查询表单构建 CultureLine 转置查询参数
  * @param form 高级查询表单
  * @param pageIndex 页码
  * @param pageSize 每页条数
  * @param keyWords 关键字
- * @returns {TranslationTransposedQuery} 转置查询参数
+ * @returns {CultureLineTransposedQuery} 转置查询参数
  */
-function buildTranslationTransposedQuery(
-  form: TranslationAdvancedQueryFormState,
+function buildCultureLineTransposedQuery(
+  form: CultureLineAdvancedQueryFormState,
   pageIndex: number,
   pageSize: number,
   keyWords?: string
-): TranslationTransposedQuery {
-  const query: TranslationTransposedQuery = {
+): CultureLineTransposedQuery {
+  const query: CultureLineTransposedQuery = {
     pageIndex,
     pageSize,
   }
@@ -424,11 +424,11 @@ function buildTranslationTransposedQuery(
   if (form.cultureCode?.trim()) {
     query.cultureCode = form.cultureCode.trim()
   }
-  const resourceType = parseTranslationResourceType(form.resourceType)
+  const resourceType = parseCultureLineResourceType(form.resourceType)
   if (resourceType !== undefined) {
     query.resourceType = resourceType
   }
-  const resourceGroup = parseTranslationResourceGroup(form.resourceGroup)
+  const resourceGroup = parseCultureLineResourceGroup(form.resourceGroup)
   if (resourceGroup !== undefined) {
     query.resourceGroup = resourceGroup
   }
@@ -436,15 +436,15 @@ function buildTranslationTransposedQuery(
 }
 
 /** 翻译列表列 */
-const translationListColumns = computed(() => [
-  { title: t('common.page.entity.id'), dataIndex: 'translationId', key: 'translationId', width: 120 },
-  { title: t('entity.translation.i18nkey'), dataIndex: 'i18nKey', key: 'i18nKey', width: 200 },
-  { title: t('entity.translation.cultureid'), dataIndex: 'cultureId', key: 'cultureId', width: 120 },
-  { title: t('entity.translation.culturecode'), dataIndex: 'cultureCode', key: 'cultureCode', width: 120 },
-  { title: t('entity.translation.text'), dataIndex: 'translationText', key: 'translationText', width: 240, ellipsis: true },
-  { title: t('entity.translation.resourcetype'), dataIndex: 'resourceType', key: 'resourceType', width: 100 },
-  { title: t('entity.translation.resourcegroup'), dataIndex: 'resourceGroup', key: 'resourceGroup', width: 120, ellipsis: true },
-  CreateActionColumn<Translation>({
+const cultureLineListColumns = computed(() => [
+  { title: t('common.page.entity.id'), dataIndex: 'cultureLineId', key: 'cultureLineId', width: 120 },
+  { title: t('entity.cultureLine.i18nkey'), dataIndex: 'i18nKey', key: 'i18nKey', width: 200 },
+  { title: t('entity.cultureLine.cultureid'), dataIndex: 'cultureHeaderId', key: 'cultureHeaderId', width: 120 },
+  { title: t('entity.cultureLine.culturecode'), dataIndex: 'cultureCode', key: 'cultureCode', width: 120 },
+  { title: t('entity.cultureLine.text'), dataIndex: 'cultureLineText', key: 'cultureLineText', width: 240, ellipsis: true },
+  { title: t('entity.cultureLine.resourcetype'), dataIndex: 'resourceType', key: 'resourceType', width: 100 },
+  { title: t('entity.cultureLine.resourcegroup'), dataIndex: 'resourceGroup', key: 'resourceGroup', width: 120, ellipsis: true },
+  CreateActionColumn<CultureLine>({
     actions: [
       {
         key: 'update',
@@ -452,7 +452,7 @@ const translationListColumns = computed(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'foundation:i18n:update',
-        onClick: (record: Translation) => handleTranslationEditOne(record)
+        onClick: (record: CultureLine) => handleCultureLineEditOne(record)
       },
       {
         key: 'delete',
@@ -460,7 +460,7 @@ const translationListColumns = computed(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'foundation:i18n:delete',
-        onClick: (record: Translation) => handleTranslationDeleteOne(record)
+        onClick: (record: CultureLine) => handleCultureLineDeleteOne(record)
       }
     ]
   })
@@ -470,9 +470,9 @@ const translationListColumns = computed(() => [
 const transposedColumns = computed(() => {
   const order = transposedResult.value?.cultureCodeOrder ?? []
   const base: any[] = [
-    { title: t('entity.translation.i18nkey'), dataIndex: 'i18nKey', key: 'i18nKey', width: 180, fixed: 'left' as const },
-    { title: t('entity.translation.resourcetype'), dataIndex: 'resourceType', key: 'resourceType', width: 90, fixed: 'left' as const },
-    { title: t('entity.translation.resourcegroup'), dataIndex: 'resourceGroup', key: 'resourceGroup', width: 100, fixed: 'left' as const }
+    { title: t('entity.cultureLine.i18nkey'), dataIndex: 'i18nKey', key: 'i18nKey', width: 180, fixed: 'left' as const },
+    { title: t('entity.cultureLine.resourcetype'), dataIndex: 'resourceType', key: 'resourceType', width: 90, fixed: 'left' as const },
+    { title: t('entity.cultureLine.resourcegroup'), dataIndex: 'resourceGroup', key: 'resourceGroup', width: 100, fixed: 'left' as const }
   ]
   order.forEach((c) => {
     base.push({ title: c, dataIndex: `translations.${c}`, key: `lang_${c}`, width: 120, ellipsis: true })
@@ -507,7 +507,7 @@ const transposedTableRows = computed(() => {
   const list = transposedResult.value?.paged?.data ?? []
   const order = transposedResult.value?.cultureCodeOrder ?? []
   const rows: Record<string, unknown>[] = []
-  list.forEach((item: TranslationTransposed) => {
+  list.forEach((item: CultureLineTransposed) => {
     const translations = item.translations
     const row: Record<string, unknown> = {
       i18nKey: item.i18nKey,
@@ -523,19 +523,19 @@ const transposedTableRows = computed(() => {
 })
 
 /** 行选择 */
-const translationRowSelection = computed(() => ({
-  selecmedRowKeys: translationSelecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: Translation[]) => {
-    translationSelecmedRowKeys.value = keys
-    translationSelecmedRows.value = rows
-    translationSelecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
+const cultureLineRowSelection = computed(() => ({
+  selecmedRowKeys: cultureLineSelecmedRowKeys.value,
+  onChange: (keys: (string | number)[], rows: CultureLine[]) => {
+    cultureLineSelecmedRowKeys.value = keys
+    cultureLineSelecmedRows.value = rows
+    cultureLineSelecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   }
 }))
 
 /** 列设置过滤后的可见列 */
-const translationDisplayColumns = computed((): any[] => {
-  const keys = translationVisibleColumnKeys.value || []
-  const cols: any[] = translationListColumns.value
+const cultureLineDisplayColumns = computed((): any[] => {
+  const keys = cultureLineVisibleColumnKeys.value || []
+  const cols: any[] = cultureLineListColumns.value
   if (keys.length === 0) return cols
   const getColumnKey = (col: any): string => {
     const k = col.key || col.dataIndex || col.title
@@ -552,8 +552,8 @@ const translationDisplayColumns = computed((): any[] => {
  * 按当前视图模式加载列表
  */
 function refreshPageData() {
-  if (translationViewMode.value === 'list') loadTranslationList()
-  else loadTranslationTransposed()
+  if (cultureLineViewMode.value === 'list') loadCultureLineList()
+  else loadCultureLineTransposed()
 }
 
 /** 租户/公司切换时重载列表 */
@@ -562,63 +562,63 @@ useTableRefresh(refreshPageData)
 /**
  * 加载翻译分页列表
  */
-const loadTranslationList = async () => {
+const loadCultureLineList = async () => {
   try {
-    translationLoading.value = true
-    const query = buildTranslationQuery(translationAdvancedForm, translationPage.value, translationPageSize.value, translationQueryKeyword.value || undefined)
-    const result = await getTranslationList(query)
-    translationDataSource.value = result?.data ?? []
-    translationTotal.value = result?.total ?? 0
+    cultureLineLoading.value = true
+    const query = buildCultureLineQuery(cultureLineAdvancedForm, cultureLinePage.value, cultureLinePageSize.value, cultureLineQueryKeyword.value || undefined)
+    const result = await getCultureLineList(query)
+    cultureLineDataSource.value = result?.data ?? []
+    cultureLineTotal.value = result?.total ?? 0
   } catch (e) {
-    logger.error('[Translation] 加载列表失败', undefined, e)
-    message.error(getErrorMessage(e) || t('common.feedback.load.failed', { target: t('entity.translation._self') }))
+    logger.error('[CultureLine] 加载列表失败', undefined, e)
+    message.error(getErrorMessage(e) || t('common.feedback.load.failed', { target: t('entity.cultureLine._self') }))
   } finally {
-    translationLoading.value = false
+    cultureLineLoading.value = false
   }
 }
 
 /**
  * 加载转置列表
  */
-const loadTranslationTransposed = async () => {
+const loadCultureLineTransposed = async () => {
   try {
-    translationLoading.value = true
-    const query = buildTranslationTransposedQuery(
-      translationAdvancedForm,
-      translationPage.value,
-      translationPageSize.value,
-      translationQueryKeyword.value || undefined
+    cultureLineLoading.value = true
+    const query = buildCultureLineTransposedQuery(
+      cultureLineAdvancedForm,
+      cultureLinePage.value,
+      cultureLinePageSize.value,
+      cultureLineQueryKeyword.value || undefined
     )
-    const result = await getTranslationTransposedList(query)
+    const result = await getCultureLineTransposedList(query)
     transposedResult.value = result
-    translationTotal.value = result.paged?.total ?? 0
+    cultureLineTotal.value = result.paged?.total ?? 0
   } catch (e) {
-    logger.error('[Translation] 加载转置失败', undefined, e)
-    message.error(t('common.feedback.load.failed', { target: t('entity.translation._self') }))
+    logger.error('[CultureLine] 加载转置失败', undefined, e)
+    message.error(t('common.feedback.load.failed', { target: t('entity.cultureLine._self') }))
   } finally {
-    translationLoading.value = false
+    cultureLineLoading.value = false
   }
 }
 
-const handleTranslationViewModeChange = () => {
-  translationPage.value = getTaktDefaultPageIndex()
+const handleCultureLineViewModeChange = () => {
+  cultureLinePage.value = getTaktDefaultPageIndex()
   refreshPageData()
 }
 
-const handleTranslationTranspose = (isTransposed: boolean) => {
-  translationViewMode.value = isTransposed ? 'transposed' : 'list'
-  handleTranslationViewModeChange()
+const handleCultureLineTranspose = (isTransposed: boolean) => {
+  cultureLineViewMode.value = isTransposed ? 'transposed' : 'list'
+  handleCultureLineViewModeChange()
 }
 
-const handleTranslationSearch = () => {
-  translationPage.value = getTaktDefaultPageIndex()
+const handleCultureLineSearch = () => {
+  cultureLinePage.value = getTaktDefaultPageIndex()
   refreshPageData()
 }
 
-const handleTranslationReset = () => {
-  translationQueryKeyword.value = ''
-  translationPage.value = getTaktDefaultPageIndex()
-  Object.assign(translationAdvancedForm, {
+const handleCultureLineReset = () => {
+  cultureLineQueryKeyword.value = ''
+  cultureLinePage.value = getTaktDefaultPageIndex()
+  Object.assign(cultureLineAdvancedForm, {
     KeyWords: '',
     i18nKey: '',
     cultureCode: '',
@@ -628,23 +628,23 @@ const handleTranslationReset = () => {
   refreshPageData()
 }
 
-const handleTranslationRefresh = () => {
+const handleCultureLineRefresh = () => {
   refreshPageData()
 }
 
-const handleTranslationAdvancedQuery = () => { translationAdvancedVisible.value = true }
-const handleTranslationColumnSetting = () => { translationColumnDrawerVisible.value = true }
-const handleTranslationColumnKeysChange = (keys: (string | number)[]) => {
-  translationVisibleColumnKeys.value = keys.map((k) => String(k))
+const handleCultureLineAdvancedQuery = () => { cultureLineAdvancedVisible.value = true }
+const handleCultureLineColumnSetting = () => { cultureLineColumnDrawerVisible.value = true }
+const handleCultureLineColumnKeysChange = (keys: (string | number)[]) => {
+  cultureLineVisibleColumnKeys.value = keys.map((k) => String(k))
 }
-const handleTranslationColumnSettingReset = () => { translationVisibleColumnKeys.value = [] }
-const handleTranslationAdvancedSubmit = () => {
-  translationAdvancedVisible.value = false
-  translationPage.value = getTaktDefaultPageIndex()
+const handleCultureLineColumnSettingReset = () => { cultureLineVisibleColumnKeys.value = [] }
+const handleCultureLineAdvancedSubmit = () => {
+  cultureLineAdvancedVisible.value = false
+  cultureLinePage.value = getTaktDefaultPageIndex()
   refreshPageData()
 }
-const handleTranslationAdvancedReset = () => {
-  Object.assign(translationAdvancedForm, {
+const handleCultureLineAdvancedReset = () => {
+  Object.assign(cultureLineAdvancedForm, {
     i18nKey: '',
     cultureCode: '',
     resourceType: undefined,
@@ -652,85 +652,85 @@ const handleTranslationAdvancedReset = () => {
   })
 }
 
-const handleTranslationPaginationChange = (page: number, size: number) => {
-  translationPage.value = page
-  translationPageSize.value = size
+const handleCultureLinePaginationChange = (page: number, size: number) => {
+  cultureLinePage.value = page
+  cultureLinePageSize.value = size
   refreshPageData()
 }
-const handleTranslationPageSizeChange = (_current: number, size: number) => {
-  translationPage.value = getTaktDefaultPageIndex()
-  translationPageSize.value = size
+const handleCultureLinePageSizeChange = (_current: number, size: number) => {
+  cultureLinePage.value = getTaktDefaultPageIndex()
+  cultureLinePageSize.value = size
   refreshPageData()
 }
 
-const handleTranslationCreate = () => {
-  translationTransposedFormTitle.value = buildTransposedFormTitle('create')
-  translationTransposedFormData.value = null
-  translationTransposedFormVisible.value = true
+const handleCultureLineCreate = () => {
+  cultureLineTransposedFormTitle.value = buildTransposedFormTitle('create')
+  cultureLineTransposedFormData.value = null
+  cultureLineTransposedFormVisible.value = true
 }
 
-const handleTranslationUpdate = async () => {
-  if (!translationSelecmedRow.value) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.translation._self') }))
+const handleCultureLineUpdate = async () => {
+  if (!cultureLineSelecmedRow.value) {
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.cultureLine._self') }))
     return
   }
-  await openTransposedEditFromRecord(translationSelecmedRow.value)
+  await openTransposedEditFromRecord(cultureLineSelecmedRow.value)
 }
 
-const handleTranslationEditOne = (record: Translation) => {
+const handleCultureLineEditOne = (record: CultureLine) => {
   openTransposedEditFromRecord(record)
 }
 
-const handleTranslationDeleteOne = async (record: Translation) => {
-  if (!record?.translationId) {
+const handleCultureLineDeleteOne = async (record: CultureLine) => {
+  if (!record?.cultureLineId) {
     message.warning(t('common.validation.invalid', { field: t('common.page.entity.id') }))
     return
   }
   try {
-    translationLoading.value = true
-    await deleteTranslationById(record.translationId)
+    cultureLineLoading.value = true
+    await deleteCultureLineById(record.cultureLineId)
     message.success(t('common.feedback.deleted'))
     refreshPageData()
-    const k = record.translationId
-    translationSelecmedRowKeys.value = translationSelecmedRowKeys.value.filter((x) => x !== k)
-    translationSelecmedRows.value = translationSelecmedRows.value.filter((r) => r.translationId !== k)
-    if (translationSelecmedRow.value?.translationId === k) translationSelecmedRow.value = null
+    const k = record.cultureLineId
+    cultureLineSelecmedRowKeys.value = cultureLineSelecmedRowKeys.value.filter((x) => x !== k)
+    cultureLineSelecmedRows.value = cultureLineSelecmedRows.value.filter((r) => r.cultureLineId !== k)
+    if (cultureLineSelecmedRow.value?.cultureLineId === k) cultureLineSelecmedRow.value = null
   } catch (e) {
-    logger.error('[Translation] 删除失败', undefined, e)
+    logger.error('[CultureLine] 删除失败', undefined, e)
     message.error(t('common.feedback.delete.failed'))
   } finally {
-    translationLoading.value = false
+    cultureLineLoading.value = false
   }
 }
 
-const handleTranslationDelete = async () => {
-  if (translationSelecmedRows.value.length === 0) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.translation._self') }))
+const handleCultureLineDelete = async () => {
+  if (cultureLineSelecmedRows.value.length === 0) {
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.cultureLine._self') }))
     return
   }
-  const ids = translationSelecmedRows.value.map((r) => r.translationId).filter(Boolean) as string[]
+  const ids = cultureLineSelecmedRows.value.map((r) => r.cultureLineId).filter(Boolean) as string[]
   try {
-    translationLoading.value = true
-    for (const id of ids) await deleteTranslationById(id)
+    cultureLineLoading.value = true
+    for (const id of ids) await deleteCultureLineById(id)
     message.success(t('common.feedback.deleted'))
     refreshPageData()
-    translationSelecmedRowKeys.value = []
-    translationSelecmedRows.value = []
-    translationSelecmedRow.value = null
+    cultureLineSelecmedRowKeys.value = []
+    cultureLineSelecmedRows.value = []
+    cultureLineSelecmedRow.value = null
   } catch (e) {
-    logger.error('[Translation] 删除失败', undefined, e)
+    logger.error('[CultureLine] 删除失败', undefined, e)
     message.error(t('common.feedback.delete.failed'))
   } finally {
-    translationLoading.value = false
+    cultureLineLoading.value = false
   }
 }
 
-const handleTranslationExport = async () => {
+const handleCultureLineExport = async () => {
   try {
-    translationLoading.value = true
-    const query = buildTranslationQuery(translationAdvancedForm, 1, 100000, translationQueryKeyword.value || undefined)
-    const exportLabel = t('entity.translation._self')
-    const blob = await exportTranslation(query, undefined, exportLabel)
+    cultureLineLoading.value = true
+    const query = buildCultureLineQuery(cultureLineAdvancedForm, 1, 100000, cultureLineQueryKeyword.value || undefined)
+    const exportLabel = t('entity.cultureLine._self')
+    const blob = await exportCultureLine(query, undefined, exportLabel)
     const ts = new Date()
     const padNum = (n: number, w = 2) => String(n).padStart(w, '0')
     const fileName = `${exportLabel}_${ts.getFullYear()}${padNum(ts.getMonth() + 1)}${padNum(ts.getDate())}${padNum(ts.getHours())}${padNum(ts.getMinutes())}${padNum(ts.getSeconds())}.xlsx`
@@ -742,12 +742,12 @@ const handleTranslationExport = async () => {
     a.click()
     document.body.removeChild(a)
     window.URL.revokeObjectURL(url)
-    message.success(t('common.feedback.export.success', { target: t('entity.translation._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.cultureLine._self') }))
   } catch (e) {
-    logger.error('[Translation] 导出失败', undefined, e)
-    message.error(t('common.feedback.export.failed', { target: t('entity.translation._self') }))
+    logger.error('[CultureLine] 导出失败', undefined, e)
+    message.error(t('common.feedback.export.failed', { target: t('entity.cultureLine._self') }))
   } finally {
-    translationLoading.value = false
+    cultureLineLoading.value = false
   }
 }
 
@@ -758,27 +758,27 @@ const handleTranslationExport = async () => {
 async function openTransposedEditFromKey(row: TransposedRow) {
   if (!row?.i18nKey) return
   try {
-    translationLoading.value = true
-    const q: TranslationQuery = {
+    cultureLineLoading.value = true
+    const q: CultureLineQuery = {
       pageIndex: 1,
       pageSize: 10000,
       i18nKey: row.i18nKey,
       resourceType: row.resourceType,
       resourceGroup: row.resourceGroup,
     }
-    const { data } = await getTranslationList(q)
+    const { data } = await getCultureLineList(q)
     if (!data || data.length === 0) {
-      message.warning(t('common.validation.not.found', { field: t('entity.translation.i18nkey') }))
+      message.warning(t('common.validation.not.found', { field: t('entity.cultureLine.i18nkey') }))
       return
     }
-    translationTransposedFormTitle.value = buildTransposedFormTitle('edit')
-    translationTransposedFormData.value = data
-    translationTransposedFormVisible.value = true
+    cultureLineTransposedFormTitle.value = buildTransposedFormTitle('edit')
+    cultureLineTransposedFormData.value = data
+    cultureLineTransposedFormVisible.value = true
   } catch (e) {
-    logger.error('[Translation] 获取翻译失败', undefined, e)
+    logger.error('[CultureLine] 获取翻译失败', undefined, e)
     message.error(t('common.feedback.load.data.failed'))
   } finally {
-    translationLoading.value = false
+    cultureLineLoading.value = false
   }
 }
 
@@ -786,7 +786,7 @@ async function openTransposedEditFromKey(row: TransposedRow) {
  * 从列表单条记录打开转置编辑表单
  * @param record 翻译记录
  */
-async function openTransposedEditFromRecord(record: Translation) {
+async function openTransposedEditFromRecord(record: CultureLine) {
   if (!record?.i18nKey) return
   await openTransposedEditFromKey({
     i18nKey: record.i18nKey,
@@ -795,33 +795,33 @@ async function openTransposedEditFromRecord(record: Translation) {
   })
 }
 
-const handleTranslationTransposedFormSubmit = async () => {
-  if (!translationTransposedFormRef.value) return
+const handleCultureLineTransposedFormSubmit = async () => {
+  if (!cultureLineTransposedFormRef.value) return
   try {
-    await translationTransposedFormRef.value.validate()
-    translationTransposedFormLoading.value = true
-    const formData = translationTransposedFormRef.value.getFormData()
-    const { i18nKey, resourceType, resourceGroup, remark, translations, translationIds, cultureIds } = formData
+    await cultureLineTransposedFormRef.value.validate()
+    cultureLineTransposedFormLoading.value = true
+    const formData = cultureLineTransposedFormRef.value.getFormData()
+    const { i18nKey, resourceType, resourceGroup, remark, translations, cultureLineIds, cultureHeaderIds } = formData
     const results: { success: number; fail: number } = { success: 0, fail: 0 }
-    for (const [cultureCode, translationText] of Object.entries(translations)) {
-      if (!translationText) continue
-      const existingId = translationIds[cultureCode]
-      const cultureIdStr = String(cultureIds[cultureCode] ?? '')
-      const payload: TranslationCreate = {
+    for (const [cultureCode, cultureLineText] of Object.entries(translations)) {
+      if (!cultureLineText) continue
+      const existingId = cultureLineIds[cultureCode]
+      const cultureHeaderIdStr = String(cultureHeaderIds[cultureCode] ?? '')
+      const payload: CultureLineCreate = {
         tenantCode: tenantStore.tenantCode?.trim() || '',
         i18nKey,
         cultureCode,
-        translationText,
+        cultureLineText,
         resourceType,
-        cultureId: cultureIdStr,
+        cultureHeaderId: cultureHeaderIdStr,
         resourceGroup,
         remark: remark?.trim() || undefined,
       }
       try {
         if (existingId) {
-          await updateTranslation(existingId, { ...payload, translationId: existingId } as TranslationUpdate)
+          await updateCultureLine(existingId, { ...payload, cultureLineId: existingId } as CultureLineUpdate)
         } else {
-          await createTranslation(payload)
+          await createCultureLine(payload)
         }
         results.success++
       } catch {
@@ -838,23 +838,23 @@ const handleTranslationTransposedFormSubmit = async () => {
     } else {
       message.success(t('common.feedback.saved'))
     }
-    translationTransposedFormVisible.value = false
-    translationTransposedFormData.value = null
+    cultureLineTransposedFormVisible.value = false
+    cultureLineTransposedFormData.value = null
     refreshPageData()
   } catch (err: any) {
     if (err?.errorFields) message.warning(t('common.feedback.failed'))
     else {
-      logger.error('[Translation] 保存失败', undefined, err)
+      logger.error('[CultureLine] 保存失败', undefined, err)
       message.error(t('common.feedback.failed'))
     }
   } finally {
-    translationTransposedFormLoading.value = false
+    cultureLineTransposedFormLoading.value = false
   }
 }
 
-const handleTranslationTransposedFormCancel = () => {
-  translationTransposedFormVisible.value = false
-  translationTransposedFormData.value = null
+const handleCultureLineTransposedFormCancel = () => {
+  cultureLineTransposedFormVisible.value = false
+  cultureLineTransposedFormData.value = null
 }
 
 const handleTransposedEdit = (row: TransposedRow) => {
@@ -864,37 +864,37 @@ const handleTransposedEdit = (row: TransposedRow) => {
 const handleTransposedDelete = async (row: TransposedRow) => {
   if (!row?.i18nKey) return
   try {
-    translationLoading.value = true
-    const q: TranslationQuery = {
+    cultureLineLoading.value = true
+    const q: CultureLineQuery = {
       pageIndex: 1,
       pageSize: 10000,
       i18nKey: row.i18nKey,
       resourceType: row.resourceType,
       resourceGroup: row.resourceGroup,
     }
-    const { data } = await getTranslationList(q)
-    const ids = (data ?? []).map((r: Translation) => r.translationId).filter(Boolean) as string[]
+    const { data } = await getCultureLineList(q)
+    const ids = (data ?? []).map((r: CultureLine) => r.cultureLineId).filter(Boolean) as string[]
     if (ids.length === 0) {
-      message.warning(t('common.validation.not.found', { field: t('entity.translation.i18nkey') }))
+      message.warning(t('common.validation.not.found', { field: t('entity.cultureLine.i18nkey') }))
       return
     }
-    for (const id of ids) await deleteTranslationById(id)
+    for (const id of ids) await deleteCultureLineById(id)
     message.success(t('common.feedback.deleted'))
-    loadTranslationTransposed()
+    loadCultureLineTransposed()
   } catch (e) {
-    logger.error('[Translation] 删除失败', undefined, e)
+    logger.error('[CultureLine] 删除失败', undefined, e)
     message.error(t('common.feedback.delete.failed'))
   } finally {
-    translationLoading.value = false
+    cultureLineLoading.value = false
   }
 }
 
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
-  translationPage.value = getTaktDefaultPageIndex()
-  translationPageSize.value = getTaktDefaultPageSize()
-  loadTranslationList()
+  void dictLineStore.loadAllDictLineAsync()
+  cultureLinePage.value = getTaktDefaultPageIndex()
+  cultureLinePageSize.value = getTaktDefaultPageSize()
+  loadCultureLineList()
 })
 </script>
 
@@ -905,7 +905,7 @@ onMounted(async () => {
   min-height: 0;
   height: 100%;
 }
-.foundation-i18n-translation-table-wrap,
+.foundation-i18n-cultureLine-table-wrap,
 .foundation-i18n-transposed-table-wrap {
   flex: 1;
   min-height: 0;

@@ -745,7 +745,7 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
     customRender: ({ record }: { record: any }) => h(TaktDictTag, {
       value: getStandardOperationTimeField(record, 'pointsToMinutesRate'),
-      dictType: 'logistics_manufacturing_points_to_minutes_rate',
+      dictHeader: 'logistics_manufacturing_points_to_minutes_rate',
     }),
   },
   {

@@ -21,16 +21,16 @@ namespace Takt.Domain.Entities.Logistics.Manufacturing.Mps;
 [SugarTable("takt_logistics_manufacturing_mps_master_production_schedule_line", "主生产计划MPS行表")]
 [SugarIndex("ix_mps_line_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_mps_line_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_manufacturing_mps_master_production_schedule_line_bucket_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MasterProductionScheduleId), OrderByType.Asc, nameof(MaterialCode), OrderByType.Asc, nameof(BucketStart), OrderByType.Asc, true)]
-[SugarIndex("ix_takt_logistics_manufacturing_mps_master_production_schedule_line_line_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MasterProductionScheduleId), OrderByType.Asc, nameof(LineNumber), OrderByType.Asc, nameof(MaterialCode), OrderByType.Asc, true)]
+[SugarIndex("ix_takt_logistics_manufacturing_mps_master_production_schedule_line_bucket_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MasterProductionScheduleHeaderId), OrderByType.Asc, nameof(MaterialCode), OrderByType.Asc, nameof(BucketStart), OrderByType.Asc, true)]
+[SugarIndex("ix_takt_logistics_manufacturing_mps_master_production_schedule_line_line_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MasterProductionScheduleHeaderId), OrderByType.Asc, nameof(LineNumber), OrderByType.Asc, nameof(MaterialCode), OrderByType.Asc, true)]
 public class TaktMasterProductionScheduleLine : TaktCompanyEntityBase
 {
     /// <summary>
     /// MPS 头表 ID（主子表关系）
     /// </summary>
-    [SugarColumn(ColumnName = "master_production_schedule_id", ColumnDescription = "MPS头表ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "master_production_schedule_header_id", ColumnDescription = "MPS头表ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MasterProductionScheduleId { get; set; }
+    public long MasterProductionScheduleHeaderId { get; set; }
 
     /// <summary>
     /// MPS 编码（冗余）

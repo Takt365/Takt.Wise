@@ -4,7 +4,7 @@
 // 文件名称：TaktPurchaseConditionScaleQuantity.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt采购阶梯数量实体
+// 功能描述：采购阶梯数量实体
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -16,26 +16,26 @@ using Takt.Domain.Entities;
 namespace Takt.Domain.Entities.Logistics.Procurement;
 
 /// <summary>
-/// Takt采购阶梯数量实体（主子表：TaktPurchaseConditionItem → ScaleQuantities；与价值等级仅差 ScaleQuantity↔ScaleValue）
+/// Takt采购阶梯数量实体（主子表：TaktPurchaseConditionLine → ScaleQuantities；与价值等级仅差 ScaleQuantity↔ScaleValue）
 /// </summary>
 [SugarTable("takt_logistics_procurement_purchase_condition_scale_quantity", "采购阶梯数量表")]
 [SugarIndex("ix_purchase_condition_scale_quantity_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_purchase_condition_scale_quantity_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_procurement_purchase_condition_scale_quantity_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PurchaseConditionItemId), OrderByType.Asc, nameof(PurchaseConditionCode), OrderByType.Asc, nameof(PurchaseConditionSeq), OrderByType.Asc, nameof(PurchaseScaleSeq), OrderByType.Asc, nameof(ScaleQuantity), OrderByType.Asc, true)]
+[SugarIndex("ix_takt_logistics_procurement_purchase_condition_scale_quantity_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PurchaseConditionLineId), OrderByType.Asc, nameof(PurchaseConditionCode), OrderByType.Asc, nameof(PurchaseConditionSeq), OrderByType.Asc, nameof(PurchaseScaleSeq), OrderByType.Asc, nameof(ScaleQuantity), OrderByType.Asc, true)]
 [SugarIndex("ix_takt_logistics_procurement_purchase_condition_scale_quantity_code_seq", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PurchaseConditionCode), OrderByType.Asc, nameof(PurchaseConditionSeq), OrderByType.Asc, false)]
 public class TaktPurchaseConditionScaleQuantity : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "purchase_condition_item_id", ColumnDescription = "采购条件行ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "purchase_condition_line_id", ColumnDescription = "采购条件行ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long PurchaseConditionItemId { get; set; }
+    public long PurchaseConditionLineId { get; set; }
 
     /// <summary>
-    /// 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+    /// 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
     /// </summary>
-    [SugarColumn(ColumnName = "purchase_condition_code", ColumnDescription = "定价记录号", ColumnDataType = "nvarchar", Length = 20, IsNullable = false)]
+    [SugarColumn(ColumnName = "purchase_condition_code", ColumnDescription = "定价条件编码", ColumnDataType = "nvarchar", Length = 20, IsNullable = false)]
     public string PurchaseConditionCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -84,4 +84,10 @@ public class TaktPurchaseConditionScaleQuantity : TaktCompanyEntityBase
     /// </summary>
     [SugarColumn(ColumnName = "is_obsolete", ColumnDescription = "是否作废", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int IsObsolete { get; set; } = 0;
+
+    /// <summary>
+    /// 所属采购条件行（多对一）
+    /// </summary>
+    [Navigate(NavigateType.ManyToOne, nameof(PurchaseConditionLineId))]
+    public TaktPurchaseConditionLine? PurchaseConditionLine { get; set; }
 }

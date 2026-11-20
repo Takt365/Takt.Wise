@@ -112,8 +112,8 @@ public class TaktEcMfg1 : TaktCompanyEntityBase, ITaktEcDeptControlledEntity
     /// <summary>
     /// 实施范围（冗余：来自 TaktEcDetail.EcImplScope）
     /// </summary>
-    [SugarColumn(ColumnName = "ec_impl_scope", ColumnDescription = "实施范围", ColumnDataType = "int", IsNullable = false)]
-    public int EcImplScope { get; set; }
+    [SugarColumn(ColumnName = "ec_impl_scope", ColumnDescription = "实施范围", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int EcImplScope { get; set; } = 0;
     /// <summary>
     /// 控制范围（字典 logistics_manufacturing_ec_control_scope_category；1=按成品，2=按机种，3=按设变，4=不管理），只记录生管/制二/制一/品管；全仕向时生管与此相同。采购/受检/部管/电子物料/制技固定设变+机种（DictValue=2）
     /// </summary>
@@ -121,7 +121,7 @@ public class TaktEcMfg1 : TaktCompanyEntityBase, ITaktEcDeptControlledEntity
     public int EcControlScope { get; set; } = 2;
 
     /// <summary>
-    /// 执行行去重键（设变单号、机种或根物料或新物料、分道；同一键的明细共用本行。ntext）
+    /// 执行行去重键（设变单号、机种或根物料或新物料、分道；同一键的明细共用本行。ntext；禁止进索引）
     /// </summary>
     [SugarColumn(ColumnName = "ec_grain_key", ColumnDescription = "执行去重键", ColumnDataType = "ntext", IsNullable = false)]
     public string EcGrainKey { get; set; } = string.Empty;

@@ -4,7 +4,7 @@
 // 文件名称：TaktMenuLevel4SeedData.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt 四级菜单种子数据。
+// 功能描述： 四级菜单种子数据。
 //           在三级菜单已存在的前提下，主要扩展生产制造（BOM/排程/工程设变/产出/OPH工数/生产不良）等更细页面。
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.

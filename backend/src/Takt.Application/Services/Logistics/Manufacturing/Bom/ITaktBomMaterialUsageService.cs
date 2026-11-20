@@ -17,7 +17,7 @@ using Takt.Shared.Options;
 namespace Takt.Application.Services.Logistics.Manufacturing.Bom;
 
 /// <summary>
-/// BOM 通用物料与专用物料：主表 TaktBomMaterialCost 与子表 TaktBomMaterialCostItem 按产品编码联合查询。只在一个机种出现为专用，出现在两个及以上机种为通用。
+/// BOM 通用物料与专用物料：主表 TaktBomMaterialCostHeader 与子表 TaktBomMaterialCostLine 按产品编码联合查询。只在一个机种出现为专用，出现在两个及以上机种为通用。
 /// </summary>
 public interface ITaktBomMaterialUsageService
 {
@@ -50,7 +50,7 @@ public interface ITaktBomMaterialUsageService
         string? fileName = null);
 
     /// <summary>
-    /// 物料下拉：TaktBomMaterialCostItem.ComponentCode 去重（工厂 + 核算年月；采购类型 F、生产相关 X、批量标识为空、PCB SECT 标识为空、特殊采购类为空）
+    /// 物料下拉：TaktBomMaterialCostLine.ComponentCode 去重（工厂 + 核算年月；采购类型 F、生产相关 X、批量标识为空、PCB SECT 标识为空、特殊采购类为空）
     /// </summary>
     /// <param name="plantCode">工厂</param>
     /// <param name="costingPeriod">核算年月 yyyy-MM</param>

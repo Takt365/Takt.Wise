@@ -4,7 +4,7 @@
 // 文件名称：TaktCurrentEmployeeCodeService.cs
 // 创建时间：2026-08-31
 // 创建人：Takt365(Cursor AI)
-// 功能描述：按当前登录用户解析 TaktUser.EmployeeId 对应 TaktEmployee.EmployeeCode
+// 功能描述：按当前登录用户解析 TaktUser.EmployeeHeaderId 对应 TaktEmployeeHeader.EmployeeCode
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -24,7 +24,7 @@ public class TaktCurrentEmployeeCodeService : ITaktCurrentEmployeeCodeService
 {
     private readonly ITaktUserContext _userContext;
     private readonly ITaktTenantRepository<TaktUser> _userRepository;
-    private readonly ITaktCompanyRepository<TaktEmployee> _employeeRepository;
+    private readonly ITaktCompanyRepository<TaktEmployeeHeader> _employeeRepository;
 
     /// <summary>
     /// 构造函数
@@ -35,7 +35,7 @@ public class TaktCurrentEmployeeCodeService : ITaktCurrentEmployeeCodeService
     public TaktCurrentEmployeeCodeService(
         ITaktUserContext userContext,
         ITaktTenantRepository<TaktUser> userRepository,
-        ITaktCompanyRepository<TaktEmployee> employeeRepository)
+        ITaktCompanyRepository<TaktEmployeeHeader> employeeRepository)
     {
         _userContext = userContext;
         _userRepository = userRepository;
@@ -61,12 +61,12 @@ public class TaktCurrentEmployeeCodeService : ITaktCurrentEmployeeCodeService
         }
 
         var user = await _userRepository.GetByIdAsync(userId.Value);
-        if (user == null || !string.Equals(user.TenantCode, tenantCode, StringComparison.Ordinal) || user.EmployeeId <= 0)
+        if (user == null || !string.Equals(user.TenantCode, tenantCode, StringComparison.Ordinal) || user.EmployeeHeaderId <= 0)
         {
             return null;
         }
 
-        var employee = await _employeeRepository.GetByIdAsync(user.EmployeeId);
+        var employee = await _employeeRepository.GetByIdAsync(user.EmployeeHeaderId);
         if (employee == null || !string.Equals(employee.TenantCode, tenantCode, StringComparison.Ordinal))
         {
             return null;

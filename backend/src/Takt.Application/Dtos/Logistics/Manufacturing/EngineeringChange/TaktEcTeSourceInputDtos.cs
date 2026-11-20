@@ -35,13 +35,13 @@ public class TaktEcTeSourcePlantCodeDto
 /// <summary>
 /// 未导入来源设变列表项
 /// </summary>
-public class TaktEcTeSourceEcInputItemDto
+public class TaktEcTeSourceEcHeaderInputItemDto
 {
     /// <summary>
     /// 设变来源主表 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long SourceEcId { get; set; }
+    public long SourceEcHeaderId { get; set; }
 
     /// <summary>
     /// 设变号码
@@ -82,7 +82,7 @@ public class TaktEcTeSourceEcInputItemDto
 /// <summary>
 /// 未导入来源设变分页查询 DTO
 /// </summary>
-public class TaktEcTeSourceEcInputQueryDto : TaktPagedQuery
+public class TaktEcTeSourceEcHeaderInputQueryDto : TaktPagedQuery
 {
     /// <summary>
     /// 目标工厂代码（可选；为空时按 Database:CompanyCodes/PlantCodes 同序映射解析）
@@ -128,7 +128,7 @@ public class TaktEcTeImportFromSourceDto
     /// <summary>
     /// 待导入来源设变 ID 列表（前端 string，逐项解析为 long）
     /// </summary>
-    public List<string> SourceEcIds { get; set; } = [];
+    public List<string> SourceEcHeaderIds { get; set; } = [];
 
     /// <summary>
     /// 区域文化编码（业务字段；字典 sys_culture_code）
@@ -150,7 +150,7 @@ public class TaktEcTeDraftFromSourceDto
     /// 来源设变主表 ID（前端 string）
     /// </summary>
     [Required(ErrorMessage = "来源设变不能为空")]
-    public string SourceEcId { get; set; } = string.Empty;
+    public string SourceEcHeaderId { get; set; } = string.Empty;
 
     /// <summary>
     /// 公司默认文化（兼容旧入参；写入实体列为 CultureCode，优先使用 CultureCode）
@@ -158,7 +158,7 @@ public class TaktEcTeDraftFromSourceDto
     public string? CompanyDefaultCulture { get; set; }
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; }
 }

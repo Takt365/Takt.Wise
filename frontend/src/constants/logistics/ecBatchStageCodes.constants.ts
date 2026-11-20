@@ -14,7 +14,7 @@
  * 设变批次转置阶段编码
  */
 export const TaktEcBatchStageCodes = {
-  PurchaseOrder: 'PurchaseOrder',
+  PurchaseOrderHeader: 'PurchaseOrderHeader',
   Scheduled: 'Scheduled',
   IncomingInspection: 'IncomingInspection',
   Outbound: 'Outbound',
@@ -28,7 +28,7 @@ export const TaktEcBatchStageCodes = {
 /** 转置表列顺序（与后端 TaktEcBatchStageCodes.TransposedOrder 一致） */
 export const TaktEcBatchStageTransposedOrder: readonly string[] = [
   TaktEcBatchStageCodes.Scheduled,
-  TaktEcBatchStageCodes.PurchaseOrder,
+  TaktEcBatchStageCodes.PurchaseOrderHeader,
   TaktEcBatchStageCodes.IncomingInspection,
   TaktEcBatchStageCodes.Outbound,
   TaktEcBatchStageCodes.ElectronicOutbound,

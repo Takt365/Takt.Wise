@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/materials/material-group/components -->
 <!-- 文件名称：MaterialGroupForm.vue -->
-<!-- 功能描述：Takt物料组主数据实体维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：物料组主数据实体维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -16,7 +16,7 @@
     layout="horizontal"
     label-align="right"
   >
-    <a-tabs
+    <TaktFormTabs
       v-model:active-key="activeTab"
       class="material-group-form-tabs"
     >
@@ -29,16 +29,27 @@
           <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
+                :label="t('common.page.form.numberingRule')"
+                name="numberingRuleCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.numberingRuleCode"
+                  api-url="TaktNumberings/options"
+                  :api-params="{ documentType: '物料组' }"
+                  :placeholder="t('common.page.form.placeholder.selectonly')"
+                  :disabled="!!formData?.materialGroupId || loading"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
                 :label="pi.label('materialGroupCode')"
                 name="materialGroupCode"
               >
                 <a-input
                   v-model:value="formState.materialGroupCode"
-                  :placeholder="pi.ph('materialGroupCode')"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
-                  :disabled="!!formData?.materialGroupId"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -51,7 +62,7 @@
                   v-model:value="formState.materialGroupName"
                   :placeholder="pi.ph('materialGroupName')"
                   show-count
-                  :maxlength="100"
+                  :maxlength="80"
                   allow-clear
                 />
               </a-form-item>
@@ -65,6 +76,18 @@
                   v-model:value="formState.materialGroupDescription"
                   :placeholder="pi.ph('materialGroupDescription')"
                   :rows="2"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('materialGroupCategory')"
+                name="materialGroupCategory"
+              >
+                <TaktSelect
+                  v-model:value="formState.materialGroupCategory"
+                  dict-type="logistics_materials_material_group_category"
+                  :placeholder="pi.ph('materialGroupCategory')"
                 />
               </a-form-item>
             </a-col>
@@ -136,7 +159,7 @@
           </a-row>
         </div>
       </a-tab-pane>
-    </a-tabs>
+    </TaktFormTabs>
   </a-form>
 </template>
 
@@ -145,6 +168,7 @@
  * Takt物料组主数据实体维护表单 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
  * @module views/logistics/materials/material-group/components
  */
+
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useMaterialGroupI18n } from '../composables/useMaterialGroupI18n'
@@ -153,6 +177,8 @@ import { useMaterialGroupI18n } from '../composables/useMaterialGroupI18n'
 const pi = useMaterialGroupI18n()
 import type { MaterialGroupCreate } from '@/types/logistics/materials/materialGroup.types'
 import { RiQuestionLine } from '@remixicon/vue'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
+import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 
 /** i18n 翻译函数 */
@@ -176,6 +202,7 @@ const formContentClass = 'takt-form-content-rows-10'
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 
+
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
   formData?: Partial<MaterialGroupCreate & { materialGroupId?: string }> | null
@@ -192,10 +219,33 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（无字典默认项） */
-function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
+const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
+  materialGroupCategory: 1000
 }
+
+/** 写入表单默认值（新增 / resetFields / 弹窗再次打开时） */
+function applyFormDefaults(target: Record<string, unknown>) {
+  Object.assign(target, FORM_FIELD_DEFAULTS)
+}
+
+/** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
+const dictLineStore = useDictLineStore()
+
+/** 表单挂载时预加载全量字典 */
+onMounted(() => {
+  void dictLineStore.loadAllDictLineAsync()
+})
+
+
+/** 是否编辑态（编码规则取号仅新增） */
+const isEditMode = computed(() => !!props.formData?.materialGroupId)
+
+useTaktFormNumbering({
+  formState,
+  isEdit: isEditMode,
+  businessCodeField: 'materialGroupCode',
+})
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 materialGroupId 才视为编辑） */
 watch(
@@ -233,13 +283,30 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  materialGroupCode: [
-    {
-      required: true,
-      message: pi.ph('materialGroupCode'),
-      trigger: 'blur'
-    }
-  ],
+  numberingRuleCode: [{
+    validator: async (_rule, value) => {
+      if (isEditMode.value) {
+        return Promise.resolve()
+      }
+      if (!String(value ?? '').trim()) {
+        return Promise.reject(t('common.page.form.numberingRuleRequired'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change',
+  }],
+  materialGroupCode: [{
+    validator: async (_rule, value) => {
+      if (isEditMode.value) {
+        return Promise.resolve()
+      }
+      if (!String(value ?? '').trim()) {
+        return Promise.reject(t('common.page.form.numberingCodePreview'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change',
+  }],
   materialGroupName: [
     {
       required: true,
@@ -247,6 +314,19 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'blur'
     }
   ],
+  materialGroupCategory: [{
+    validator: async (_rule, value) => {
+      if (value === undefined || value === null || value === '') {
+        return Promise.reject(pi.ph('materialGroupCategory'))
+      }
+      const num = typeof value === 'number' ? value : Number(value)
+      if (!Number.isFinite(num)) {
+        return Promise.reject(pi.ph('materialGroupCategory'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change'
+  }],
 }))
 
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
@@ -258,7 +338,23 @@ async function validate() {
 /** 映射为 Create/Update DTO */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
+  if ('materialGroupCategory' in payload) {
+    const rawmaterialGroupCategory = payload.materialGroupCategory
+    if (rawmaterialGroupCategory === undefined || rawmaterialGroupCategory === null || rawmaterialGroupCategory === '') {
+      delete payload.materialGroupCategory
+    } else {
+      const nummaterialGroupCategory = typeof rawmaterialGroupCategory === 'number' ? rawmaterialGroupCategory : Number(rawmaterialGroupCategory)
+      if (Number.isFinite(nummaterialGroupCategory)) payload.materialGroupCategory = nummaterialGroupCategory
+      else delete payload.materialGroupCategory
+    }
+  }
   if ('sortOrder' in payload) delete payload.sortOrder
+
+
+  if (props.formData?.materialGroupId) {
+    payload.materialGroupId = props.formData.materialGroupId
+    delete payload.numberingRuleCode
+  }
   return payload
 }
 

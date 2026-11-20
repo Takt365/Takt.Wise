@@ -75,7 +75,7 @@ public sealed class TaktNumberingModel
     /// <summary>
     /// 本次取号/预览发出的流水号（非持久化字段；仅 GenerateNext/Preview 结果使用）
     /// </summary>
-    public int IssuedSequence { get; set; }
+    public long IssuedSequence { get; set; }
 
     /// <summary>
     /// 分隔符

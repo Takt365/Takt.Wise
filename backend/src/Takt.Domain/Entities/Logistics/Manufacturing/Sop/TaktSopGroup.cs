@@ -18,12 +18,12 @@ namespace Takt.Domain.Entities.Logistics.Manufacturing.Sop;
 /// <summary>
 /// SOP组主数据实体（公司级；按 SOP 业务类别区分的组织分组）
 /// </summary>
-[SugarTable("takt_logistics_manufacturing_sop_sop_group", "SOP组主数据表")]
+[SugarTable("takt_logistics_manufacturing_sop_group", "SOP组主数据表")]
 [SugarIndex("ix_sop_group_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_sop_group_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_manufacturing_sop_sop_group_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, nameof(SopGroupCategory), OrderByType.Asc, nameof(SopGroupCode), OrderByType.Asc, true)]
-[SugarIndex("ix_takt_logistics_manufacturing_sop_sop_group_plant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_manufacturing_sop_sop_group_category", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(SopGroupCategory), OrderByType.Asc, false)]
+[SugarIndex("ix_takt_logistics_manufacturing_sop_group_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, nameof(SopGroupCategory), OrderByType.Asc, nameof(SopGroupCode), OrderByType.Asc, true)]
+[SugarIndex("ix_takt_logistics_manufacturing_sop_group_plant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, false)]
+[SugarIndex("ix_takt_logistics_manufacturing_sop_group_category", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(SopGroupCategory), OrderByType.Asc, false)]
 public class TaktSopGroup : TaktCompanyEntityBase
 {
     /// <summary>

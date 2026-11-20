@@ -112,8 +112,8 @@ public sealed class TaktEcTePersistBackgroundService : ITaktEcTePersistBackgroun
             ? dto.DeferredDetailCount
             : (dto.EcDetails?.Count ?? 0);
         if (detailCount == 0
-            && !string.IsNullOrWhiteSpace(dto.SourceEcId)
-            && long.TryParse(dto.SourceEcId.Trim(), out _))
+            && !string.IsNullOrWhiteSpace(dto.SourceEcHeaderId)
+            && long.TryParse(dto.SourceEcHeaderId.Trim(), out _))
         {
             // 入队时尚不物化明细；回执用 DeferredDetailCount / 0，真实条数在后台物化后日志可见
             detailCount = dto.DeferredDetailCount;

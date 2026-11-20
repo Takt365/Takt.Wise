@@ -30,7 +30,7 @@ namespace Takt.Application.Services.Routine.NewsCenter;
 public class TaktNewsShareService : TaktServiceBase, ITaktNewsShareService
 {
     private readonly ITaktCompanyRepository<TaktNewsShare> _newsShareRepository;
-    private readonly ITaktApprovalRepository<TaktNews> _newsRepository;
+    private readonly ITaktApprovalRepository<TaktNewsHeader> _newsRepository;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -45,7 +45,7 @@ public class TaktNewsShareService : TaktServiceBase, ITaktNewsShareService
     /// <param name="localizationService">本地化服务</param>
     public TaktNewsShareService(
         ITaktCompanyRepository<TaktNewsShare> newsShareRepository,
-        ITaktApprovalRepository<TaktNews> newsRepository,
+        ITaktApprovalRepository<TaktNewsHeader> newsRepository,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
@@ -133,9 +133,9 @@ public class TaktNewsShareService : TaktServiceBase, ITaktNewsShareService
         if (entity.LineNumber <= 0)
         {
             var maxLine = await _newsShareRepository.GetMaxIntAsync(
-                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.NewsId == entity.NewsId,
+                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.NewsHeaderId == entity.NewsHeaderId,
                 x => x.LineNumber);
-            var businessCode = entity.NewsId.ToString();
+            var businessCode = entity.NewsHeaderId.ToString();
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
         entity = await _newsShareRepository.CreateAsync(entity);
@@ -264,9 +264,9 @@ public class TaktNewsShareService : TaktServiceBase, ITaktNewsShareService
                 if (entity.LineNumber <= 0)
                 {
                     var maxLine = await _newsShareRepository.GetMaxIntAsync(
-                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.NewsId == entity.NewsId,
+                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.NewsHeaderId == entity.NewsHeaderId,
                         x => x.LineNumber);
-                    var businessCode = entity.NewsId.ToString();
+                    var businessCode = entity.NewsHeaderId.ToString();
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
                 await _newsShareRepository.CreateAsync(entity);
@@ -326,16 +326,16 @@ public class TaktNewsShareService : TaktServiceBase, ITaktNewsShareService
     /// <returns>任务</returns>
     private async Task StampNewsShareNewsAsync(TaktNewsShare entity, TaktNewsShareCreateDto dto)
     {
-        if (dto.NewsId <= 0)
+        if (dto.NewsHeaderId <= 0)
         {
             return;
         }
-        var master = await _newsRepository.GetByIdAsync(dto.NewsId);
+        var master = await _newsRepository.GetByIdAsync(dto.NewsHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("新闻中心不存在");
         }
-        entity.NewsId = master.Id;
+        entity.NewsHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -400,10 +400,10 @@ public class TaktNewsShareService : TaktServiceBase, ITaktNewsShareService
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.NewsId.HasValue == true)
+        if (queryDto?.NewsHeaderId.HasValue == true)
         {
-            var newsId = queryDto.NewsId.Value;
-            exp = exp.And(x => x.NewsId == newsId);
+            var newsHeaderId = queryDto.NewsHeaderId.Value;
+            exp = exp.And(x => x.NewsHeaderId == newsHeaderId);
         }
 
         if (queryDto?.LineNumber.HasValue == true)
@@ -492,7 +492,7 @@ public class TaktNewsShareService : TaktServiceBase, ITaktNewsShareService
         {
             return true;
         }
-        if (queryDto.NewsId.HasValue)
+        if (queryDto.NewsHeaderId.HasValue)
         {
             return true;
         }

@@ -22,9 +22,9 @@ export const MASTERDEMANDSCHEDULELINE_SELF_I18N_KEY = buildEntitySelfI18nKey(MAS
 export const MASTERDEMANDSCHEDULELINE_LIST_FIELDS = [
   'mdsCode',
   'demandSourceType',
-  'salesOrderId',
+  'salesOrderHeaderId',
   'salesOrderLineNumber',
-  'salesForecastId',
+  'salesForecastHeaderId',
   'salesForecastLineNumber',
   'salesForecastVersionNo',
   'materialCode',
@@ -40,9 +40,9 @@ export const MASTERDEMANDSCHEDULELINE_LIST_FIELDS = [
 export const MASTERDEMANDSCHEDULELINE_DEFAULT_VISIBLE_COLUMN_KEYS = [
   'mdsCode',
   'demandSourceType',
-  'salesOrderId',
+  'salesOrderHeaderId',
   'salesOrderLineNumber',
-  'salesForecastId',
+  'salesForecastHeaderId',
   'salesForecastLineNumber',
   'salesForecastVersionNo',
   'materialCode',

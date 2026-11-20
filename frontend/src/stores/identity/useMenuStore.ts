@@ -17,7 +17,7 @@ import i18n from '@/locales';
 import type { MenuTree } from '@/types/identity/menu.types';
 import { useUserStore } from '@/stores/identity/useUserStore';
 import { usePermissionStore } from '@/stores/identity/usePermissionStore';
-import { useTranslationStore } from '@/stores/foundation/useTranslationStore';
+import { useCultureLineStore } from '@/stores/foundation/useCultureLineStore';
 import { EventBus } from '@/utils/eventBus';
 import { translateLocaleMessage } from '@/utils/taktI18nMessage';
 import {
@@ -126,7 +126,7 @@ function buildMenuItemIcon(menu: MenuTree): (() => ReturnType<typeof h>) | undef
  * 菜单状态管理
  */
 export const useMenuStore = defineStore('menu', () => {
-  const translationStore = useTranslationStore();
+  const cultureLineStore = useCultureLineStore();
   const menuList = ref<MenuTree[]>([]);
   const loading = ref(false);
   const loaded = ref(false);
@@ -181,7 +181,7 @@ export const useMenuStore = defineStore('menu', () => {
   const menuItems = computed(() => {
     void i18n.global.locale.value;
     void remixIconRevision.value;
-    void translationStore.dynamicRevision;
+    void cultureLineStore.dynamicRevision;
     return formatMenuItems(menuList.value);
   });
 
@@ -191,7 +191,7 @@ export const useMenuStore = defineStore('menu', () => {
   const leafMenus = computed((): LeafMenuItem[] => {
     void i18n.global.locale.value;
     void remixIconRevision.value;
-    void translationStore.dynamicRevision;
+    void cultureLineStore.dynamicRevision;
 
     const result: LeafMenuItem[] = [];
 

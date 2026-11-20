@@ -1,8 +1,8 @@
 <!-- ======================================== -->
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mds/sales-forecast/components -->
-<!-- 文件名称：SalesForecastItemForm.vue -->
-<!-- 功能描述：Takt销售预测实体子表 salesForecastItem 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *Form 一致 -->
+<!-- 文件名称：SalesForecastLineForm.vue -->
+<!-- 功能描述：销售预测实体子表 salesForecastLine 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *Form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -228,19 +228,19 @@
 
 <script setup lang="ts">
 /**
- * Takt销售预测实体子表 salesForecastItem 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * Takt销售预测实体子表 salesForecastLine 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/mds/sales-forecast/components
  */
 
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useSalesForecastItemI18n } from '../composables/useSalesForecastItemI18n'
+import { useSalesForecastLineI18n } from '../composables/useSalesForecastLineI18n'
 
 /** 实体字段 i18n */
-const pi = useSalesForecastItemI18n()
+const pi = useSalesForecastLineI18n()
 
-import type { SalesForecastItemCreate } from '@/types/logistics/manufacturing/mds/salesForecastItem.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import type { SalesForecastLineCreate } from '@/types/logistics/manufacturing/mds/salesForecastLine.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -285,7 +285,7 @@ const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNu
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SalesForecastItemCreate & { salesForecastItemId?: string }> | null
+  formData?: Partial<SalesForecastLineCreate & { salesForecastLineId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
   /** 主表选中行 Id（Create/Update 提交时写入外键） */
@@ -311,20 +311,20 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 salesForecastItemId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 salesForecastLineId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.salesForecastItemId) {
+    if (val?.salesForecastLineId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -348,7 +348,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.salesForecastItemId) {
+    if (!props.formData?.salesForecastLineId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -488,7 +488,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 salesForecastId） */
+/** 映射为 Create/Update DTO（含主表外键 salesForecastHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
@@ -588,21 +588,21 @@ function getValues(): Record<string, any> {
     if (scopedPlant) payload.plantCode = scopedPlant
   }
 
-  if (props.formData?.salesForecastItemId) {
-    payload.salesForecastItemId = props.formData.salesForecastItemId
+  if (props.formData?.salesForecastLineId) {
+    payload.salesForecastLineId = props.formData.salesForecastLineId
     delete payload.numberingRuleCode
   }
-  payload.salesForecastId = props.masterId
+  payload.salesForecastHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {
     const masterCode = masterRow.salesForecastCode ?? masterRow.SalesForecastCode
-    const masterName = masterRow.salesForecastName ?? masterRow.SalesForecastName
+    const masterName = masterRow.salesForecastHeaderName ?? masterRow.SalesForecastHeaderName
     if (masterCode != null && masterCode !== '' && !payload.salesForecastCode) {
       payload.salesForecastCode = masterCode
     }
-    if (masterName != null && masterName !== '' && !payload.salesForecastName) {
-      payload.salesForecastName = masterName
+    if (masterName != null && masterName !== '' && !payload.salesForecastHeaderName) {
+      payload.salesForecastHeaderName = masterName
     }
     const masterPlant = masterRow.plantCode ?? masterRow.PlantCode
     if (masterPlant != null && masterPlant !== '' && !payload.plantCode) {
@@ -623,7 +623,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesForecastItemId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesForecastLineId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

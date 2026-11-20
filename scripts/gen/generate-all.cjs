@@ -24,7 +24,7 @@ const {
   collectOneToManyCascadeEntityOrder,
   formatOneToManyCascadeTreeLines,
   listOneToManyChildrenForMaster,
-} = require('./generate-master-detail-associations.cjs');
+} = require('./generate-header-line-associations.cjs');
 const { assertNotManualDtoEntityCli } = require('./generate-entity-exclusions.cjs');
 
 const EXISTING_MANUAL_SERVICE_ENTITIES = ['TaktAuth', 'TaktRbac', 'TaktFlowEngine'];

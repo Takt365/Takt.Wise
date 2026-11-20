@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * 从 annexare + zh_CN 国家列表生成完整 sys_country_code 种子行并写入 TaktDictDataSeedData.cs
+ * 从 annexare + zh_CN 国家列表生成完整 sys_country_code 种子行并写入 TaktDictLineSeedData.cs
  * 约定：
  * - DictLabel = 本国语言官方名称（native；nvarchar Length=40，超长用 ISO 短名）
  * - DictValue = ISO 3166-1 alpha-2（varchar Length=40）
@@ -24,10 +24,10 @@ const {
 
 const seedFile = path.join(
   __dirname,
-  '../../backend/src/Takt.Infrastructure/Data/Seeds/EntitySeedData/TaktDictDataSeedData.cs',
+  '../../backend/src/Takt.Infrastructure/Data/Seeds/EntitySeedData/TaktDictLineSeedData.cs',
 );
 
-/** 与 TaktDictData.DictLabel SugarColumn Length=40 对齐 */
+/** 与 TaktDictLine.DictLabel SugarColumn Length=40 对齐 */
 const DICT_LABEL_MAX = 40;
 /**
  * annexare native 超过 40 时的 ISO 3166-1 官方短名（法属南部领地）
@@ -94,7 +94,7 @@ if (marked.test(text)) {
   const re2 =
     /(\s*)\("sys_country_code",[\s\S]*?(?=\s*\("sys_culture_code"|\/\/ === sys_culture_code)/;
   if (!re2.test(text)) {
-    throw new Error('Cannot locate sys_country_code block in TaktDictDataSeedData.cs');
+    throw new Error('Cannot locate sys_country_code block in TaktDictLineSeedData.cs');
   }
   text = text.replace(
     re2,
@@ -103,4 +103,4 @@ if (marked.test(text)) {
 }
 
 fs.writeFileSync(seedFile, text);
-console.log(`Generated ${codes.length} sys_country_code rows -> TaktDictDataSeedData.cs`);
+console.log(`Generated ${codes.length} sys_country_code rows -> TaktDictLineSeedData.cs`);

@@ -109,10 +109,10 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('employeeId')">
+      <div v-show="isFieldVisible('employeeHeaderId')">
       <a-form-item :label="t('entity.perfobjective.employeeid')">
         <a-input
-          v-model:value="advancedQueryForm.employeeId"
+          v-model:value="advancedQueryForm.employeeHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.perfobjective.employeeid') })"
           show-count
           :maxlength="20"
@@ -131,10 +131,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('schemeMetricId')">
+      <div v-show="isFieldVisible('perfPlanId')">
       <a-form-item :label="t('entity.perfobjective.schememetricid')">
         <a-input
-          v-model:value="advancedQueryForm.schemeMetricId"
+          v-model:value="advancedQueryForm.perfPlanId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.perfobjective.schememetricid') })"
           show-count
           :maxlength="20"
@@ -507,9 +507,9 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
-  schemeMetricId: '',
+  perfPlanId: '',
   objectivePeriod: '',
   objectiveDescription: '',
   targetValue: undefined as number | undefined,
@@ -538,9 +538,9 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'employeeId', label: t('entity.perfobjective.employeeid') },
+  { key: 'employeeHeaderId', label: t('entity.perfobjective.employeeid') },
   { key: 'employeeName', label: t('entity.perfobjective.employeename') },
-  { key: 'schemeMetricId', label: t('entity.perfobjective.schememetricid') },
+  { key: 'perfPlanId', label: t('entity.perfobjective.schememetricid') },
   { key: 'objectivePeriod', label: t('entity.perfobjective.objectiveperiod') },
   { key: 'objectiveDescription', label: t('entity.perfobjective.objectivedescription') },
   { key: 'targetValue', label: t('entity.perfobjective.targetvalue') },
@@ -602,9 +602,9 @@ function buildListQuery(overrides?: Partial<PerfObjectiveQuery>): PerfObjectiveQ
       query[key] = v as never
     }
   }
-  assignTrimmed('employeeId', form.employeeId)
+  assignTrimmed('employeeHeaderId', form.employeeHeaderId)
   assignTrimmed('employeeName', form.employeeName)
-  assignTrimmed('schemeMetricId', form.schemeMetricId)
+  assignTrimmed('perfPlanId', form.perfPlanId)
   assignTrimmed('objectivePeriod', form.objectivePeriod)
   assignTrimmed('objectiveDescription', form.objectiveDescription)
   if (form.targetValue !== undefined && form.targetValue !== null) {
@@ -664,12 +664,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.perfobjective.employeeid'),
-    dataIndex: 'employeeId',
-    key: 'employeeId',
+    dataIndex: 'employeeHeaderId',
+    key: 'employeeHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfObjectiveField(record, 'employeeId') ?? ''
+    customRender: ({ record }: { record: any }) => getPerfObjectiveField(record, 'employeeHeaderId') ?? ''
   },
   {
     title: t('entity.perfobjective.employeename'),
@@ -682,12 +682,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.perfobjective.schememetricid'),
-    dataIndex: 'schemeMetricId',
-    key: 'schemeMetricId',
+    dataIndex: 'perfPlanId',
+    key: 'perfPlanId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfObjectiveField(record, 'schemeMetricId') ?? ''
+    customRender: ({ record }: { record: any }) => getPerfObjectiveField(record, 'perfPlanId') ?? ''
   },
   {
     title: t('entity.perfobjective.objectiveperiod'),
@@ -887,9 +887,9 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
-  schemeMetricId: '',
+  perfPlanId: '',
   objectivePeriod: '',
   objectiveDescription: '',
   targetValue: undefined as number | undefined,
@@ -1085,9 +1085,9 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
-  schemeMetricId: '',
+  perfPlanId: '',
   objectivePeriod: '',
   objectiveDescription: '',
   targetValue: undefined as number | undefined,

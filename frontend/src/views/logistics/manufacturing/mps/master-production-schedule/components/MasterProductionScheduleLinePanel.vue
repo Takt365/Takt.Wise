@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mps/master-production-schedule/components -->
 <!-- 文件名称：MasterProductionScheduleLinePanel.vue -->
-<!-- 功能描述：主生产计划 MPS 头表主表实体右侧明细 masterProductionScheduleLine 独立 CRUD（按主表选中 masterProductionScheduleId 分页） -->
+<!-- 功能描述：主生产计划 MPS 头表主表实体右侧明细 masterProductionScheduleLine 独立 CRUD（按主表选中 masterProductionScheduleHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -72,7 +72,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -107,7 +107,7 @@
       <MasterProductionScheduleLineForm
         ref="formRef"
         :form-data="formData"
-        :master-id="masterMasterProductionScheduleId"
+        :master-id="masterMasterProductionScheduleHeaderId"
         :master-row="selecmedMasterRow"
         :loading="formLoading"
       />
@@ -158,7 +158,7 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -174,7 +174,7 @@ import { formatSummaryValue } from '@/components/business/TaktEditableTable/edit
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 import MasterProductionScheduleLineForm from './MasterProductionScheduleLineForm.vue'
-import { useMasterProductionScheduleMasterContext } from '../composables/useMasterProductionScheduleMasterContext'
+import { useMasterProductionScheduleHeaderMasterContext } from '../composables/useMasterProductionScheduleHeaderMasterContext'
 import {
   getMasterProductionScheduleLineList,
   getMasterProductionScheduleLineById,
@@ -201,7 +201,7 @@ import {
 const pi = useMasterProductionScheduleLineI18n()
 
 const { t } = useI18n()
-const { selecmedMasterRow } = useMasterProductionScheduleMasterContext()
+const { selecmedMasterRow } = useMasterProductionScheduleHeaderMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktMasterProductionScheduleLine')
@@ -224,7 +224,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -280,11 +280,11 @@ function handleColumnSettingReset() {
 const importVisible = ref(false)
 
 const entityIdName = 'masterProductionScheduleLineId'
-const masterMasterProductionScheduleId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['masterProductionScheduleId']
+const masterMasterProductionScheduleHeaderId = computed((): string => {
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['masterProductionScheduleHeaderId']
   return id != null ? String(id) : ''
 })
-const hasMasterSelection = computed(() => masterMasterProductionScheduleId.value !== '')
+const hasMasterSelection = computed(() => masterMasterProductionScheduleHeaderId.value !== '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
@@ -571,7 +571,7 @@ function onClickRow(record: MasterProductionScheduleLine) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -587,7 +587,7 @@ function buildListQuery(overrides?: Partial<MasterProductionScheduleLineQuery>):
   const query: MasterProductionScheduleLineQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    masterProductionScheduleId: masterMasterProductionScheduleId.value,
+    masterProductionScheduleHeaderId: masterMasterProductionScheduleHeaderId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -635,9 +635,9 @@ function reload() {
 }
 
 /** 主表选中变更时自动加载子表 */
-watch(masterMasterProductionScheduleId, () => {
+watch(masterMasterProductionScheduleHeaderId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

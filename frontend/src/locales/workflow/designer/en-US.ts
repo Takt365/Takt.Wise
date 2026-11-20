@@ -105,7 +105,7 @@ export default {
     nodetypecopy: 'Copy',
     nodetypesystemtask: 'System',
     nodetypegateway: 'Gateway',
-    nodetypecountersign: 'Countersign',
+    nodetypecountersign: 'CountersignHeader',
     nodetypeend: 'End',
     propfrom: 'From',
     propto: 'To',

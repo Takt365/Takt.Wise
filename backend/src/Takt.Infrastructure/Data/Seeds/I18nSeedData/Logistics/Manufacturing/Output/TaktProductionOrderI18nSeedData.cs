@@ -4,7 +4,7 @@
 // 文件名称：TaktProductionOrderI18nSeedData.cs
 // 创建时间：2026-07-06
 // 创建人：Takt365(Auto Generated)
-// 功能描述：TaktProductionOrder 实体字段国际化种子（无对应 frontend locales；TranslationText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：ProductionOrder 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -43,9 +43,9 @@ public class TaktProductionOrderI18nSeedData : ITaktSeedDataCoordinator
             return (0, 0);
         }
 
-        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktTranslation>>();
-        var cultureRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCulture>>();
-        var cultureIdByCode = (await cultureRepository.GetListAsync(c => c.TenantCode == tenantCode))
+        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureLine>>();
+        var cultureHeaderRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureHeader>>();
+        var cultureHeaderIdByCode = (await cultureHeaderRepository.GetListAsync(c => c.TenantCode == tenantCode))
             .ToDictionary(c => c.CultureCode, c => c.Id);
         int insertCount = 0;
         int updateCount = 0;
@@ -54,16 +54,16 @@ public class TaktProductionOrderI18nSeedData : ITaktSeedDataCoordinator
 
         foreach (var item in GetProductionOrderTranslations())
         {
-            if (!cultureIdByCode.TryGetValue(item.CultureCode, out var cultureId))
+            if (!cultureHeaderIdByCode.TryGetValue(item.CultureCode, out var cultureHeaderId))
             {
                 TaktLogger.Warning("未找到区域文化 {CultureCode}，跳过翻译 {I18nKey}", item.CultureCode, item.I18nKey);
                 continue;
             }
 
-            var (translation, i, u) = await CreateOrUpdateTranslationAsync(
+            var (cultureLine, i, u) = await CreateOrUpdateCultureLineAsync(
                 repository,
                 tenantCode,
-                cultureId,
+                cultureHeaderId,
                 item);
             insertCount += i;
             updateCount += u;
@@ -77,246 +77,262 @@ public class TaktProductionOrderI18nSeedData : ITaktSeedDataCoordinator
     /// TaktProductionOrder 实体翻译列表（en-US / ja-JP / zh-CN / zh-HK）
     /// I18nKey：entity.productionorder._self / entity.productionorder.{{field}}；ResourceGroup=Output；ResourceType=frontend
     /// </summary>
-    private static List<TranslationSeedItem> GetProductionOrderTranslations()
+    private static List<CultureLineSeedItem> GetProductionOrderTranslations()
     {
-        return new List<TranslationSeedItem>
+        return new List<CultureLineSeedItem>
         {
             // entity.productionorder._self
-            new TranslationSeedItem("entity.productionorder._self", "en-US", "Production Order Information_us", "实体名称"),
+            new CultureLineSeedItem("entity.productionorder._self", "en-US", "Production Order Information_us", "实体名称"),
             // entity.productionorder._self
-            new TranslationSeedItem("entity.productionorder._self", "ja-JP", "生产工单信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.productionorder._self", "ja-JP", "生产工单信息_jp", "实体名称"),
             // entity.productionorder._self
-            new TranslationSeedItem("entity.productionorder._self", "zh-CN", "生产工单信息", "实体名称"),
+            new CultureLineSeedItem("entity.productionorder._self", "zh-CN", "生产工单信息", "实体名称"),
             // entity.productionorder._self
-            new TranslationSeedItem("entity.productionorder._self", "zh-HK", "生产工单信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.productionorder._self", "zh-HK", "生产工单信息_hk", "实体名称"),
 
             // entity.productionorder.plantcode
-            new TranslationSeedItem("entity.productionorder.plantcode", "en-US", "工厂代码_us", "工厂代码（关联 TaktPlant.PlantCode，选项 TaktPlants/options）"),
+            new CultureLineSeedItem("entity.productionorder.plantcode", "en-US", "工厂代码_us", "工厂代码（关联 TaktPlant.PlantCode，选项 TaktPlants/options）"),
             // entity.productionorder.plantcode
-            new TranslationSeedItem("entity.productionorder.plantcode", "ja-JP", "工厂代码_jp", "工厂代码（关联 TaktPlant.PlantCode，选项 TaktPlants/options）"),
+            new CultureLineSeedItem("entity.productionorder.plantcode", "ja-JP", "工厂代码_jp", "工厂代码（关联 TaktPlant.PlantCode，选项 TaktPlants/options）"),
             // entity.productionorder.plantcode
-            new TranslationSeedItem("entity.productionorder.plantcode", "zh-CN", "工厂代码", "工厂代码（关联 TaktPlant.PlantCode，选项 TaktPlants/options）"),
+            new CultureLineSeedItem("entity.productionorder.plantcode", "zh-CN", "工厂代码", "工厂代码（关联 TaktPlant.PlantCode，选项 TaktPlants/options）"),
             // entity.productionorder.plantcode
-            new TranslationSeedItem("entity.productionorder.plantcode", "zh-HK", "工厂代码_hk", "工厂代码（关联 TaktPlant.PlantCode，选项 TaktPlants/options）"),
+            new CultureLineSeedItem("entity.productionorder.plantcode", "zh-HK", "工厂代码_hk", "工厂代码（关联 TaktPlant.PlantCode，选项 TaktPlants/options）"),
 
             // entity.productionorder.prodordertype
-            new TranslationSeedItem("entity.productionorder.prodordertype", "en-US", "工单类别_us", "工单类别（字典 logistics_manufacturing_prod_order_type，存 DictValue，如 ZDTA/ZDTB/ZDTC/ZDTD/ZDTE/ZDTF）"),
+            new CultureLineSeedItem("entity.productionorder.prodordertype", "en-US", "工单类别_us", "工单类别（字典 logistics_manufacturing_prod_order_type，存 DictValue，如 ZDTA/ZDTB/ZDTC/ZDTD/ZDTE/ZDTF）"),
             // entity.productionorder.prodordertype
-            new TranslationSeedItem("entity.productionorder.prodordertype", "ja-JP", "工单类别_jp", "工单类别（字典 logistics_manufacturing_prod_order_type，存 DictValue，如 ZDTA/ZDTB/ZDTC/ZDTD/ZDTE/ZDTF）"),
+            new CultureLineSeedItem("entity.productionorder.prodordertype", "ja-JP", "工单类别_jp", "工单类别（字典 logistics_manufacturing_prod_order_type，存 DictValue，如 ZDTA/ZDTB/ZDTC/ZDTD/ZDTE/ZDTF）"),
             // entity.productionorder.prodordertype
-            new TranslationSeedItem("entity.productionorder.prodordertype", "zh-CN", "工单类别", "工单类别（字典 logistics_manufacturing_prod_order_type，存 DictValue，如 ZDTA/ZDTB/ZDTC/ZDTD/ZDTE/ZDTF）"),
+            new CultureLineSeedItem("entity.productionorder.prodordertype", "zh-CN", "工单类别", "工单类别（字典 logistics_manufacturing_prod_order_type，存 DictValue，如 ZDTA/ZDTB/ZDTC/ZDTD/ZDTE/ZDTF）"),
             // entity.productionorder.prodordertype
-            new TranslationSeedItem("entity.productionorder.prodordertype", "zh-HK", "工单类别_hk", "工单类别（字典 logistics_manufacturing_prod_order_type，存 DictValue，如 ZDTA/ZDTB/ZDTC/ZDTD/ZDTE/ZDTF）"),
+            new CultureLineSeedItem("entity.productionorder.prodordertype", "zh-HK", "工单类别_hk", "工单类别（字典 logistics_manufacturing_prod_order_type，存 DictValue，如 ZDTA/ZDTB/ZDTC/ZDTD/ZDTE/ZDTF）"),
 
             // entity.productionorder.prodordercode
-            new TranslationSeedItem("entity.productionorder.prodordercode", "en-US", "工单号_us", "工单号"),
+            new CultureLineSeedItem("entity.productionorder.prodordercode", "en-US", "工单号_us", "工单号"),
             // entity.productionorder.prodordercode
-            new TranslationSeedItem("entity.productionorder.prodordercode", "ja-JP", "工单号_jp", "工单号"),
+            new CultureLineSeedItem("entity.productionorder.prodordercode", "ja-JP", "工单号_jp", "工单号"),
             // entity.productionorder.prodordercode
-            new TranslationSeedItem("entity.productionorder.prodordercode", "zh-CN", "工单号", "工单号"),
+            new CultureLineSeedItem("entity.productionorder.prodordercode", "zh-CN", "工单号", "工单号"),
             // entity.productionorder.prodordercode
-            new TranslationSeedItem("entity.productionorder.prodordercode", "zh-HK", "工单号_hk", "工单号"),
+            new CultureLineSeedItem("entity.productionorder.prodordercode", "zh-HK", "工单号_hk", "工单号"),
 
             // entity.productionorder.materialcode
-            new TranslationSeedItem("entity.productionorder.materialcode", "en-US", "物料编码_us", "物料编码（关联 TaktGeneralMaterial.MaterialCode，选项 TaktGeneralMaterials/options）"),
+            new CultureLineSeedItem("entity.productionorder.materialcode", "en-US", "物料编码_us", "物料编码（关联 TaktGeneralMaterial.MaterialCode，选项 TaktGeneralMaterials/options）"),
             // entity.productionorder.materialcode
-            new TranslationSeedItem("entity.productionorder.materialcode", "ja-JP", "物料编码_jp", "物料编码（关联 TaktGeneralMaterial.MaterialCode，选项 TaktGeneralMaterials/options）"),
+            new CultureLineSeedItem("entity.productionorder.materialcode", "ja-JP", "物料编码_jp", "物料编码（关联 TaktGeneralMaterial.MaterialCode，选项 TaktGeneralMaterials/options）"),
             // entity.productionorder.materialcode
-            new TranslationSeedItem("entity.productionorder.materialcode", "zh-CN", "物料编码", "物料编码（关联 TaktGeneralMaterial.MaterialCode，选项 TaktGeneralMaterials/options）"),
+            new CultureLineSeedItem("entity.productionorder.materialcode", "zh-CN", "物料编码", "物料编码（关联 TaktGeneralMaterial.MaterialCode，选项 TaktGeneralMaterials/options）"),
             // entity.productionorder.materialcode
-            new TranslationSeedItem("entity.productionorder.materialcode", "zh-HK", "物料编码_hk", "物料编码（关联 TaktGeneralMaterial.MaterialCode，选项 TaktGeneralMaterials/options）"),
+            new CultureLineSeedItem("entity.productionorder.materialcode", "zh-HK", "物料编码_hk", "物料编码（关联 TaktGeneralMaterial.MaterialCode，选项 TaktGeneralMaterials/options）"),
 
             // entity.productionorder.prodorderqty
-            new TranslationSeedItem("entity.productionorder.prodorderqty", "en-US", "工单数量_us", "工单数量"),
+            new CultureLineSeedItem("entity.productionorder.prodorderqty", "en-US", "工单数量_us", "工单数量"),
             // entity.productionorder.prodorderqty
-            new TranslationSeedItem("entity.productionorder.prodorderqty", "ja-JP", "工单数量_jp", "工单数量"),
+            new CultureLineSeedItem("entity.productionorder.prodorderqty", "ja-JP", "工单数量_jp", "工单数量"),
             // entity.productionorder.prodorderqty
-            new TranslationSeedItem("entity.productionorder.prodorderqty", "zh-CN", "工单数量", "工单数量"),
+            new CultureLineSeedItem("entity.productionorder.prodorderqty", "zh-CN", "工单数量", "工单数量"),
             // entity.productionorder.prodorderqty
-            new TranslationSeedItem("entity.productionorder.prodorderqty", "zh-HK", "工单数量_hk", "工单数量"),
+            new CultureLineSeedItem("entity.productionorder.prodorderqty", "zh-HK", "工单数量_hk", "工单数量"),
 
             // entity.productionorder.producedqty
-            new TranslationSeedItem("entity.productionorder.producedqty", "en-US", "已生产数量_us", "已生产数量"),
+            new CultureLineSeedItem("entity.productionorder.producedqty", "en-US", "已生产数量_us", "已生产数量"),
             // entity.productionorder.producedqty
-            new TranslationSeedItem("entity.productionorder.producedqty", "ja-JP", "已生产数量_jp", "已生产数量"),
+            new CultureLineSeedItem("entity.productionorder.producedqty", "ja-JP", "已生产数量_jp", "已生产数量"),
             // entity.productionorder.producedqty
-            new TranslationSeedItem("entity.productionorder.producedqty", "zh-CN", "已生产数量", "已生产数量"),
+            new CultureLineSeedItem("entity.productionorder.producedqty", "zh-CN", "已生产数量", "已生产数量"),
             // entity.productionorder.producedqty
-            new TranslationSeedItem("entity.productionorder.producedqty", "zh-HK", "已生产数量_hk", "已生产数量"),
+            new CultureLineSeedItem("entity.productionorder.producedqty", "zh-HK", "已生产数量_hk", "已生产数量"),
 
             // entity.productionorder.unitofmeasure
-            new TranslationSeedItem("entity.productionorder.unitofmeasure", "en-US", "计量单位_us", "计量单位（字典 logistics_materials_unit_of_measure_code，存 DictValue）"),
+            new CultureLineSeedItem("entity.productionorder.unitofmeasure", "en-US", "计量单位_us", "计量单位（字典 logistics_materials_unit_of_measure_code，存 DictValue）"),
             // entity.productionorder.unitofmeasure
-            new TranslationSeedItem("entity.productionorder.unitofmeasure", "ja-JP", "计量单位_jp", "计量单位（字典 logistics_materials_unit_of_measure_code，存 DictValue）"),
+            new CultureLineSeedItem("entity.productionorder.unitofmeasure", "ja-JP", "计量单位_jp", "计量单位（字典 logistics_materials_unit_of_measure_code，存 DictValue）"),
             // entity.productionorder.unitofmeasure
-            new TranslationSeedItem("entity.productionorder.unitofmeasure", "zh-CN", "计量单位", "计量单位（字典 logistics_materials_unit_of_measure_code，存 DictValue）"),
+            new CultureLineSeedItem("entity.productionorder.unitofmeasure", "zh-CN", "计量单位", "计量单位（字典 logistics_materials_unit_of_measure_code，存 DictValue）"),
             // entity.productionorder.unitofmeasure
-            new TranslationSeedItem("entity.productionorder.unitofmeasure", "zh-HK", "计量单位_hk", "计量单位（字典 logistics_materials_unit_of_measure_code，存 DictValue）"),
+            new CultureLineSeedItem("entity.productionorder.unitofmeasure", "zh-HK", "计量单位_hk", "计量单位（字典 logistics_materials_unit_of_measure_code，存 DictValue）"),
 
             // entity.productionorder.actualstartdate
-            new TranslationSeedItem("entity.productionorder.actualstartdate", "en-US", "实际开始日期_us", "实际开始日期"),
+            new CultureLineSeedItem("entity.productionorder.actualstartdate", "en-US", "实际开始日期_us", "实际开始日期"),
             // entity.productionorder.actualstartdate
-            new TranslationSeedItem("entity.productionorder.actualstartdate", "ja-JP", "实际开始日期_jp", "实际开始日期"),
+            new CultureLineSeedItem("entity.productionorder.actualstartdate", "ja-JP", "实际开始日期_jp", "实际开始日期"),
             // entity.productionorder.actualstartdate
-            new TranslationSeedItem("entity.productionorder.actualstartdate", "zh-CN", "实际开始日期", "实际开始日期"),
+            new CultureLineSeedItem("entity.productionorder.actualstartdate", "zh-CN", "实际开始日期", "实际开始日期"),
             // entity.productionorder.actualstartdate
-            new TranslationSeedItem("entity.productionorder.actualstartdate", "zh-HK", "实际开始日期_hk", "实际开始日期"),
+            new CultureLineSeedItem("entity.productionorder.actualstartdate", "zh-HK", "实际开始日期_hk", "实际开始日期"),
 
             // entity.productionorder.actualenddate
-            new TranslationSeedItem("entity.productionorder.actualenddate", "en-US", "实际完成日期_us", "实际完成日期"),
+            new CultureLineSeedItem("entity.productionorder.actualenddate", "en-US", "实际完成日期_us", "实际完成日期"),
             // entity.productionorder.actualenddate
-            new TranslationSeedItem("entity.productionorder.actualenddate", "ja-JP", "实际完成日期_jp", "实际完成日期"),
+            new CultureLineSeedItem("entity.productionorder.actualenddate", "ja-JP", "实际完成日期_jp", "实际完成日期"),
             // entity.productionorder.actualenddate
-            new TranslationSeedItem("entity.productionorder.actualenddate", "zh-CN", "实际完成日期", "实际完成日期"),
+            new CultureLineSeedItem("entity.productionorder.actualenddate", "zh-CN", "实际完成日期", "实际完成日期"),
             // entity.productionorder.actualenddate
-            new TranslationSeedItem("entity.productionorder.actualenddate", "zh-HK", "实际完成日期_hk", "实际完成日期"),
+            new CultureLineSeedItem("entity.productionorder.actualenddate", "zh-HK", "实际完成日期_hk", "实际完成日期"),
 
             // entity.productionorder.priority
-            new TranslationSeedItem("entity.productionorder.priority", "en-US", "优先级_us", "优先级（字典 sys_priority_level；1=最高 2=高 3=普通 4=低）"),
+            new CultureLineSeedItem("entity.productionorder.priority", "en-US", "优先级_us", "优先级（字典 sys_priority_level；1=最高 2=高 3=普通 4=低）"),
             // entity.productionorder.priority
-            new TranslationSeedItem("entity.productionorder.priority", "ja-JP", "优先级_jp", "优先级（字典 sys_priority_level；1=最高 2=高 3=普通 4=低）"),
+            new CultureLineSeedItem("entity.productionorder.priority", "ja-JP", "优先级_jp", "优先级（字典 sys_priority_level；1=最高 2=高 3=普通 4=低）"),
             // entity.productionorder.priority
-            new TranslationSeedItem("entity.productionorder.priority", "zh-CN", "优先级", "优先级（字典 sys_priority_level；1=最高 2=高 3=普通 4=低）"),
+            new CultureLineSeedItem("entity.productionorder.priority", "zh-CN", "优先级", "优先级（字典 sys_priority_level；1=最高 2=高 3=普通 4=低）"),
             // entity.productionorder.priority
-            new TranslationSeedItem("entity.productionorder.priority", "zh-HK", "优先级_hk", "优先级（字典 sys_priority_level；1=最高 2=高 3=普通 4=低）"),
+            new CultureLineSeedItem("entity.productionorder.priority", "zh-HK", "优先级_hk", "优先级（字典 sys_priority_level；1=最高 2=高 3=普通 4=低）"),
 
             // entity.productionorder.workcenter
-            new TranslationSeedItem("entity.productionorder.workcenter", "en-US", "工作中心_us", "工作中心（选项 TaktWorkCenters/options，存 WorkCenterCode，ExtValue=PlantCode 过滤）"),
+            new CultureLineSeedItem("entity.productionorder.workcenter", "en-US", "工作中心_us", "工作中心（选项 TaktWorkCenterHeaders/options，存 WorkCenterCode，ExtValue=PlantCode 过滤）"),
             // entity.productionorder.workcenter
-            new TranslationSeedItem("entity.productionorder.workcenter", "ja-JP", "工作中心_jp", "工作中心（选项 TaktWorkCenters/options，存 WorkCenterCode，ExtValue=PlantCode 过滤）"),
+            new CultureLineSeedItem("entity.productionorder.workcenter", "ja-JP", "工作中心_jp", "工作中心（选项 TaktWorkCenterHeaders/options，存 WorkCenterCode，ExtValue=PlantCode 过滤）"),
             // entity.productionorder.workcenter
-            new TranslationSeedItem("entity.productionorder.workcenter", "zh-CN", "工作中心", "工作中心（选项 TaktWorkCenters/options，存 WorkCenterCode，ExtValue=PlantCode 过滤）"),
+            new CultureLineSeedItem("entity.productionorder.workcenter", "zh-CN", "工作中心", "工作中心（选项 TaktWorkCenterHeaders/options，存 WorkCenterCode，ExtValue=PlantCode 过滤）"),
             // entity.productionorder.workcenter
-            new TranslationSeedItem("entity.productionorder.workcenter", "zh-HK", "工作中心_hk", "工作中心（选项 TaktWorkCenters/options，存 WorkCenterCode，ExtValue=PlantCode 过滤）"),
+            new CultureLineSeedItem("entity.productionorder.workcenter", "zh-HK", "工作中心_hk", "工作中心（选项 TaktWorkCenterHeaders/options，存 WorkCenterCode，ExtValue=PlantCode 过滤）"),
 
             // entity.productionorder.prodbatch
-            new TranslationSeedItem("entity.productionorder.prodbatch", "en-US", "生产批次_us", "生产批次"),
+            new CultureLineSeedItem("entity.productionorder.prodbatch", "en-US", "生产批次_us", "生产批次"),
             // entity.productionorder.prodbatch
-            new TranslationSeedItem("entity.productionorder.prodbatch", "ja-JP", "生产批次_jp", "生产批次"),
+            new CultureLineSeedItem("entity.productionorder.prodbatch", "ja-JP", "生产批次_jp", "生产批次"),
             // entity.productionorder.prodbatch
-            new TranslationSeedItem("entity.productionorder.prodbatch", "zh-CN", "生产批次", "生产批次"),
+            new CultureLineSeedItem("entity.productionorder.prodbatch", "zh-CN", "生产批次", "生产批次"),
             // entity.productionorder.prodbatch
-            new TranslationSeedItem("entity.productionorder.prodbatch", "zh-HK", "生产批次_hk", "生产批次"),
+            new CultureLineSeedItem("entity.productionorder.prodbatch", "zh-HK", "生产批次_hk", "生产批次"),
 
             // entity.productionorder.serialCode
-            new TranslationSeedItem("entity.productionorder.serialCode", "en-US", "序列号_us", "序列号"),
+            new CultureLineSeedItem("entity.productionorder.serialCode", "en-US", "序列号_us", "序列号"),
             // entity.productionorder.serialCode
-            new TranslationSeedItem("entity.productionorder.serialCode", "ja-JP", "序列号_jp", "序列号"),
+            new CultureLineSeedItem("entity.productionorder.serialCode", "ja-JP", "序列号_jp", "序列号"),
             // entity.productionorder.serialCode
-            new TranslationSeedItem("entity.productionorder.serialCode", "zh-CN", "序列号", "序列号"),
+            new CultureLineSeedItem("entity.productionorder.serialCode", "zh-CN", "序列号", "序列号"),
             // entity.productionorder.serialCode
-            new TranslationSeedItem("entity.productionorder.serialCode", "zh-HK", "序列号_hk", "序列号"),
+            new CultureLineSeedItem("entity.productionorder.serialCode", "zh-HK", "序列号_hk", "序列号"),
 
             // entity.productionorder.routingcode
-            new TranslationSeedItem("entity.productionorder.routingcode", "en-US", "工艺路线编码_us", "工艺路线编码"),
+            new CultureLineSeedItem("entity.productionorder.routingcode", "en-US", "工艺路线编码_us", "工艺路线编码"),
             // entity.productionorder.routingcode
-            new TranslationSeedItem("entity.productionorder.routingcode", "ja-JP", "工艺路线编码_jp", "工艺路线编码"),
+            new CultureLineSeedItem("entity.productionorder.routingcode", "ja-JP", "工艺路线编码_jp", "工艺路线编码"),
             // entity.productionorder.routingcode
-            new TranslationSeedItem("entity.productionorder.routingcode", "zh-CN", "工艺路线编码", "工艺路线编码"),
+            new CultureLineSeedItem("entity.productionorder.routingcode", "zh-CN", "工艺路线编码", "工艺路线编码"),
             // entity.productionorder.routingcode
-            new TranslationSeedItem("entity.productionorder.routingcode", "zh-HK", "工艺路线编码_hk", "工艺路线编码"),
+            new CultureLineSeedItem("entity.productionorder.routingcode", "zh-HK", "工艺路线编码_hk", "工艺路线编码"),
 
             // entity.productionorder.plannedorderid
-            new TranslationSeedItem("entity.productionorder.plannedorderid", "en-US", "来源计划订单ID_us", "来源计划订单 ID（关联 TaktPlannedOrder.Id，选项 TaktPlannedOrders/options，ExtValue=PlantCode 过滤）"),
+            new CultureLineSeedItem("entity.productionorder.plannedorderid", "en-US", "来源计划订单ID_us", "来源计划订单 ID（关联 TaktPlannedOrder.Id，选项 TaktPlannedOrders/options，ExtValue=PlantCode 过滤）"),
             // entity.productionorder.plannedorderid
-            new TranslationSeedItem("entity.productionorder.plannedorderid", "ja-JP", "来源计划订单ID_jp", "来源计划订单 ID（关联 TaktPlannedOrder.Id，选项 TaktPlannedOrders/options，ExtValue=PlantCode 过滤）"),
+            new CultureLineSeedItem("entity.productionorder.plannedorderid", "ja-JP", "来源计划订单ID_jp", "来源计划订单 ID（关联 TaktPlannedOrder.Id，选项 TaktPlannedOrders/options，ExtValue=PlantCode 过滤）"),
             // entity.productionorder.plannedorderid
-            new TranslationSeedItem("entity.productionorder.plannedorderid", "zh-CN", "来源计划订单ID", "来源计划订单 ID（关联 TaktPlannedOrder.Id，选项 TaktPlannedOrders/options，ExtValue=PlantCode 过滤）"),
+            new CultureLineSeedItem("entity.productionorder.plannedorderid", "zh-CN", "来源计划订单ID", "来源计划订单 ID（关联 TaktPlannedOrder.Id，选项 TaktPlannedOrders/options，ExtValue=PlantCode 过滤）"),
             // entity.productionorder.plannedorderid
-            new TranslationSeedItem("entity.productionorder.plannedorderid", "zh-HK", "来源计划订单ID_hk", "来源计划订单 ID（关联 TaktPlannedOrder.Id，选项 TaktPlannedOrders/options，ExtValue=PlantCode 过滤）"),
+            new CultureLineSeedItem("entity.productionorder.plannedorderid", "zh-HK", "来源计划订单ID_hk", "来源计划订单 ID（关联 TaktPlannedOrder.Id，选项 TaktPlannedOrders/options，ExtValue=PlantCode 过滤）"),
 
             // entity.productionorder.apsorderid
-            new TranslationSeedItem("entity.productionorder.apsorderid", "en-US", "来源APS订单ID_us", "来源 APS 订单 ID（关联 TaktApsOrder.Id，选项 TaktApsOrders/options，ExtValue=PlantCode 过滤）"),
+            new CultureLineSeedItem("entity.productionorder.apsorderid", "en-US", "来源APS订单ID_us", "来源 APS 订单 ID（关联 TaktApsOrder.Id，选项 TaktApsOrders/options，ExtValue=PlantCode 过滤）"),
             // entity.productionorder.apsorderid
-            new TranslationSeedItem("entity.productionorder.apsorderid", "ja-JP", "来源APS订单ID_jp", "来源 APS 订单 ID（关联 TaktApsOrder.Id，选项 TaktApsOrders/options，ExtValue=PlantCode 过滤）"),
+            new CultureLineSeedItem("entity.productionorder.apsorderid", "ja-JP", "来源APS订单ID_jp", "来源 APS 订单 ID（关联 TaktApsOrder.Id，选项 TaktApsOrders/options，ExtValue=PlantCode 过滤）"),
             // entity.productionorder.apsorderid
-            new TranslationSeedItem("entity.productionorder.apsorderid", "zh-CN", "来源APS订单ID", "来源 APS 订单 ID（关联 TaktApsOrder.Id，选项 TaktApsOrders/options，ExtValue=PlantCode 过滤）"),
+            new CultureLineSeedItem("entity.productionorder.apsorderid", "zh-CN", "来源APS订单ID", "来源 APS 订单 ID（关联 TaktApsOrder.Id，选项 TaktApsOrders/options，ExtValue=PlantCode 过滤）"),
             // entity.productionorder.apsorderid
-            new TranslationSeedItem("entity.productionorder.apsorderid", "zh-HK", "来源APS订单ID_hk", "来源 APS 订单 ID（关联 TaktApsOrder.Id，选项 TaktApsOrders/options，ExtValue=PlantCode 过滤）"),
+            new CultureLineSeedItem("entity.productionorder.apsorderid", "zh-HK", "来源APS订单ID_hk", "来源 APS 订单 ID（关联 TaktApsOrder.Id，选项 TaktApsOrders/options，ExtValue=PlantCode 过滤）"),
 
             // entity.productionorder.plannedstarttime
-            new TranslationSeedItem("entity.productionorder.plannedstarttime", "en-US", "计划开工时间_us", "计划开工时间"),
+            new CultureLineSeedItem("entity.productionorder.plannedstarttime", "en-US", "计划开工时间_us", "计划开工时间"),
             // entity.productionorder.plannedstarttime
-            new TranslationSeedItem("entity.productionorder.plannedstarttime", "ja-JP", "计划开工时间_jp", "计划开工时间"),
+            new CultureLineSeedItem("entity.productionorder.plannedstarttime", "ja-JP", "计划开工时间_jp", "计划开工时间"),
             // entity.productionorder.plannedstarttime
-            new TranslationSeedItem("entity.productionorder.plannedstarttime", "zh-CN", "计划开工时间", "计划开工时间"),
+            new CultureLineSeedItem("entity.productionorder.plannedstarttime", "zh-CN", "计划开工时间", "计划开工时间"),
             // entity.productionorder.plannedstarttime
-            new TranslationSeedItem("entity.productionorder.plannedstarttime", "zh-HK", "计划开工时间_hk", "计划开工时间"),
+            new CultureLineSeedItem("entity.productionorder.plannedstarttime", "zh-HK", "计划开工时间_hk", "计划开工时间"),
 
             // entity.productionorder.plannedendtime
-            new TranslationSeedItem("entity.productionorder.plannedendtime", "en-US", "计划完工时间_us", "计划完工时间"),
+            new CultureLineSeedItem("entity.productionorder.plannedendtime", "en-US", "计划完工时间_us", "计划完工时间"),
             // entity.productionorder.plannedendtime
-            new TranslationSeedItem("entity.productionorder.plannedendtime", "ja-JP", "计划完工时间_jp", "计划完工时间"),
+            new CultureLineSeedItem("entity.productionorder.plannedendtime", "ja-JP", "计划完工时间_jp", "计划完工时间"),
             // entity.productionorder.plannedendtime
-            new TranslationSeedItem("entity.productionorder.plannedendtime", "zh-CN", "计划完工时间", "计划完工时间"),
+            new CultureLineSeedItem("entity.productionorder.plannedendtime", "zh-CN", "计划完工时间", "计划完工时间"),
             // entity.productionorder.plannedendtime
-            new TranslationSeedItem("entity.productionorder.plannedendtime", "zh-HK", "计划完工时间_hk", "计划完工时间"),
+            new CultureLineSeedItem("entity.productionorder.plannedendtime", "zh-HK", "计划完工时间_hk", "计划完工时间"),
 
+                        // entity.productionorder.plannedproductiontime
+            new CultureLineSeedItem("entity.productionorder.plannedproductiontime", "en-US", "计划生产时间_us", "计划生产时间（天数，整数）"),
+            // entity.productionorder.plannedproductiontime
+            new CultureLineSeedItem("entity.productionorder.plannedproductiontime", "ja-JP", "计划生产时间_jp", "计划生产时间（天数，整数）"),
+            // entity.productionorder.plannedproductiontime
+            new CultureLineSeedItem("entity.productionorder.plannedproductiontime", "zh-CN", "计划生产时间", "计划生产时间（天数，整数）"),
+            // entity.productionorder.plannedproductiontime
+            new CultureLineSeedItem("entity.productionorder.plannedproductiontime", "zh-HK", "计划生产时间_hk", "计划生产时间（天数，整数）"),
+            // entity.productionorder.minorderquantity
+            new CultureLineSeedItem("entity.productionorder.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量）"),
+            // entity.productionorder.minorderquantity
+            new CultureLineSeedItem("entity.productionorder.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量）"),
+            // entity.productionorder.minorderquantity
+            new CultureLineSeedItem("entity.productionorder.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量）"),
+            // entity.productionorder.minorderquantity
+            new CultureLineSeedItem("entity.productionorder.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量）"),
+// entity.productionorder.orderstatus
+            new CultureLineSeedItem("entity.productionorder.orderstatus", "en-US", "状态_us", "状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）"),
             // entity.productionorder.orderstatus
-            new TranslationSeedItem("entity.productionorder.orderstatus", "en-US", "状态_us", "状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）"),
+            new CultureLineSeedItem("entity.productionorder.orderstatus", "ja-JP", "状态_jp", "状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）"),
             // entity.productionorder.orderstatus
-            new TranslationSeedItem("entity.productionorder.orderstatus", "ja-JP", "状态_jp", "状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）"),
+            new CultureLineSeedItem("entity.productionorder.orderstatus", "zh-CN", "状态", "状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）"),
             // entity.productionorder.orderstatus
-            new TranslationSeedItem("entity.productionorder.orderstatus", "zh-CN", "状态", "状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）"),
-            // entity.productionorder.orderstatus
-            new TranslationSeedItem("entity.productionorder.orderstatus", "zh-HK", "状态_hk", "状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）"),
+            new CultureLineSeedItem("entity.productionorder.orderstatus", "zh-HK", "状态_hk", "状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）"),
         };
     }
 
     /// <summary>
-    /// 填充 TaktTranslation 全部业务字段（含租户基类字段）
+    /// 填充 TaktCultureLine 全部业务字段（含租户基类字段）
     /// </summary>
-    private static void ApplyTranslationFields(
-        TaktTranslation translation,
+    private static void ApplyCultureLineFields(
+        TaktCultureLine cultureLine,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        translation.TenantCode = tenantCode;
-        translation.CultureId = cultureId;
-        translation.CultureCode = item.CultureCode;
-        translation.I18nKey = item.I18nKey;
-        translation.TranslationText = item.TranslationText;
-        translation.ResourceGroup = "Output";
-        translation.ResourceType = "frontend";
-        translation.ContextNote = item.ContextNote;
-        translation.ExtField = null;
-        translation.Remark = null;
-        translation.IsDeleted = 0;
-        translation.DeletedBy = null;
-        translation.DeletedAt = null;
+        cultureLine.TenantCode = tenantCode;
+        cultureLine.CultureHeaderId = cultureHeaderId;
+        cultureLine.CultureCode = item.CultureCode;
+        cultureLine.I18nKey = item.I18nKey;
+        cultureLine.CultureLineText = item.CultureLineText;
+        cultureLine.ResourceGroup = "Output";
+        cultureLine.ResourceType = "frontend";
+        cultureLine.ContextNote = item.ContextNote;
+        cultureLine.ExtField = null;
+        cultureLine.Remark = null;
+        cultureLine.IsDeleted = 0;
+        cultureLine.DeletedBy = null;
+        cultureLine.DeletedAt = null;
     }
 
-    private static async Task<(TaktTranslation Translation, int InsertCount, int UpdateCount)> CreateOrUpdateTranslationAsync(
-        ITaktTenantSeedRepository<TaktTranslation> repository,
+    private static async Task<(TaktCultureLine CultureLine, int InsertCount, int UpdateCount)> CreateOrUpdateCultureLineAsync(
+        ITaktTenantSeedRepository<TaktCultureLine> repository,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        var translation = await repository.FirstAsync(t =>
+        var cultureLine = await repository.FirstAsync(t =>
             t.TenantCode == tenantCode &&
             t.I18nKey == item.I18nKey &&
             t.CultureCode == item.CultureCode);
 
-        if (translation == null)
+        if (cultureLine == null)
         {
-            translation = new TaktTranslation();
-            ApplyTranslationFields(translation, tenantCode, cultureId, item);
-            translation = await repository.CreateAsync(translation);
-            return (translation, 1, 0);
+            cultureLine = new TaktCultureLine();
+            ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+            cultureLine = await repository.CreateAsync(cultureLine);
+            return (cultureLine, 1, 0);
         }
 
-        ApplyTranslationFields(translation, tenantCode, cultureId, item);
-        await repository.UpdateAsync(translation);
-        return (translation, 0, 1);
+        ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+        await repository.UpdateAsync(cultureLine);
+        return (cultureLine, 0, 1);
     }
 
     /// <summary>
-    /// 翻译种子项（对应 TaktTranslation 全部可写字段，CultureId 由 SeedAsync 解析）
+    /// 翻译种子项（对应 TaktCultureLine 全部可写字段，CultureHeaderId 由 SeedAsync 解析）
     /// </summary>
-    private sealed record TranslationSeedItem(
+    private sealed record CultureLineSeedItem(
         string I18nKey,
         string CultureCode,
-        string TranslationText,
+        string CultureLineText,
         string? ContextNote);
 }

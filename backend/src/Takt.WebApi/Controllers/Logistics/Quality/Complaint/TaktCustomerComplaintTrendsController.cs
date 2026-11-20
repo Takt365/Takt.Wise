@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Logistics.Quality.Complaint
-// 文件名称：TaktCustomerComplaintTrendsController.cs
+// 文件名称：TaktCustomerComplaintHeaderTrendsController.cs
 // 创建时间：2026-08-28
 // 创建人：Takt365(Cursor AI)
 // 功能描述：顾客投诉月度推移转置分析控制器（与客诉 CRUD 分离）
@@ -19,21 +19,21 @@ using Takt.Shared.Helpers;
 namespace Takt.WebApi.Controllers.Logistics.Quality.Complaint;
 
 /// <summary>
-/// 顾客投诉月度推移转置分析控制器（与 TaktCustomerComplaintsController 分离）
+/// 顾客投诉月度推移转置分析控制器（与 TaktCustomerComplaintHeadersController 分离）
 /// </summary>
 [ApiModule(4, "后勤管理")]
 [Route("api/[controller]", Name = "顾客投诉推移")]
-public class TaktCustomerComplaintTrendsController : TaktControllerBase
+public class TaktCustomerComplaintHeaderTrendsController : TaktControllerBase
 {
-    private readonly ITaktCustomerComplaintTrendService _customerComplaintTrendService;
+    private readonly ITaktCustomerComplaintHeaderTrendService _customerComplaintHeaderTrendService;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="customerComplaintTrendService">顾客投诉推移服务</param>
-    public TaktCustomerComplaintTrendsController(ITaktCustomerComplaintTrendService customerComplaintTrendService)
+    /// <param name="customerComplaintHeaderTrendService">顾客投诉推移服务</param>
+    public TaktCustomerComplaintHeaderTrendsController(ITaktCustomerComplaintHeaderTrendService customerComplaintHeaderTrendService)
     {
-        _customerComplaintTrendService = customerComplaintTrendService;
+        _customerComplaintHeaderTrendService = customerComplaintHeaderTrendService;
     }
 
     /// <summary>
@@ -43,12 +43,12 @@ public class TaktCustomerComplaintTrendsController : TaktControllerBase
     /// <returns>分析结果</returns>
     [TaktPermission("logistics:quality:complaint:customer:trend:list", "顾客投诉推移列表")]
     [HttpGet("monthly-trend-analysis")]
-    public async Task<IActionResult> GetCustomerComplaintMonthlyTrendAnalysisAsync(
-        [FromQuery] TaktCustomerComplaintMonthlyTrendQueryDto queryDto)
+    public async Task<IActionResult> GetCustomerComplaintHeaderMonthlyTrendAnalysisAsync(
+        [FromQuery] TaktCustomerComplaintHeaderMonthlyTrendQueryDto queryDto)
     {
         try
         {
-            var result = await _customerComplaintTrendService.GetCustomerComplaintMonthlyTrendAnalysisAsync(queryDto);
+            var result = await _customerComplaintHeaderTrendService.GetCustomerComplaintHeaderMonthlyTrendAnalysisAsync(queryDto);
             return Success(result, "查询成功");
         }
         catch (Exception ex)
@@ -66,14 +66,14 @@ public class TaktCustomerComplaintTrendsController : TaktControllerBase
     /// <returns>Excel 文件</returns>
     [TaktPermission("logistics:quality:complaint:customer:trend:export", "导出顾客投诉推移")]
     [HttpGet("monthly-trend-analysis/export")]
-    public async Task<IActionResult> ExportCustomerComplaintMonthlyTrendAnalysisAsync(
-        [FromQuery] TaktCustomerComplaintMonthlyTrendQueryDto query,
+    public async Task<IActionResult> ExportCustomerComplaintHeaderMonthlyTrendAnalysisAsync(
+        [FromQuery] TaktCustomerComplaintHeaderMonthlyTrendQueryDto query,
         [FromQuery] string? sheetName = null,
         [FromQuery] string? exportName = null)
     {
         try
         {
-            var (resultFileName, fileContent) = await _customerComplaintTrendService.ExportCustomerComplaintMonthlyTrendAnalysisAsync(
+            var (resultFileName, fileContent) = await _customerComplaintHeaderTrendService.ExportCustomerComplaintHeaderMonthlyTrendAnalysisAsync(
                 query, sheetName, exportName);
             return File(fileContent, TaktExcelHelper.ExcelContentType, resultFileName);
         }

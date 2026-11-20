@@ -32,7 +32,7 @@ export interface PlannedOrder extends CompanyDtoBase {
   /**
    * 来源 MRP 头表 ID
    */
-  materialRequirementsPlanningId?: string;
+  materialRequirementsPlanningHeaderId?: string;
 
   /**
    * 来源 MRP 编码（冗余）
@@ -42,7 +42,7 @@ export interface PlannedOrder extends CompanyDtoBase {
   /**
    * 来源 MRP 明细行 ID
    */
-  materialRequirementsPlanningItemId?: string;
+  materialRequirementsPlanningLineId?: string;
 
   /**
    * 物料编码（关联 TaktGeneralMaterial.MaterialCode，选项 TaktGeneralMaterials/options）
@@ -74,13 +74,15 @@ export interface PlannedOrder extends CompanyDtoBase {
   plannedEndTime?: string;
 
   /**
-   * 工艺路线编码（关联 TaktRouting.RoutingCode，选项 TaktRoutings/options，DictValue=RoutingCode）
+   * 工艺路线编码（关联 TaktRoutingHeader.RoutingCode，选项 TaktRoutingHeaders/options，DictValue=RoutingCode）
    */
   routingCode?: string;
 
   /**
    * 计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）
    */
+  plannedProductionTime?: number;
+  minOrderQuantity?: number;
   orderStatus?: number;
 
   /**
@@ -124,7 +126,7 @@ export interface PlannedOrderExport {
   /**
    * 来源 MRP 头表 ID
    */
-  materialRequirementsPlanningId?: string;
+  materialRequirementsPlanningHeaderId?: string;
 
   /**
    * 来源 MRP 编码（冗余）
@@ -134,7 +136,7 @@ export interface PlannedOrderExport {
   /**
    * 来源 MRP 明细行 ID
    */
-  materialRequirementsPlanningItemId?: string;
+  materialRequirementsPlanningLineId?: string;
 
   /**
    * 物料编码（关联 TaktGeneralMaterial.MaterialCode，选项 TaktGeneralMaterials/options）
@@ -166,7 +168,7 @@ export interface PlannedOrderExport {
   plannedEndTime?: string;
 
   /**
-   * 工艺路线编码（关联 TaktRouting.RoutingCode，选项 TaktRoutings/options，DictValue=RoutingCode）
+   * 工艺路线编码（关联 TaktRoutingHeader.RoutingCode，选项 TaktRoutingHeaders/options，DictValue=RoutingCode）
    */
   routingCode?: string;
 

@@ -30,27 +30,27 @@ namespace Takt.Application.Services.Logistics.Quality.Complaint;
 public class TaktCustomerComplaintHandlingService : TaktServiceBase, ITaktCustomerComplaintHandlingService
 {
     private readonly ITaktCompanyRepository<TaktCustomerComplaintHandling> _customerComplaintHandlingRepository;
-    private readonly ITaktCompanyRepository<TaktCustomerComplaint> _customerComplaintRepository;
+    private readonly ITaktCompanyRepository<TaktCustomerComplaintHeader> _customerComplaintHeaderRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
     /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="customerComplaintHandlingRepository">客诉处理记录仓储</param>
-    /// <param name="customerComplaintRepository">客诉主仓储</param>
+    /// <param name="customerComplaintHeaderRepository">客诉主仓储</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktCustomerComplaintHandlingService(
         ITaktCompanyRepository<TaktCustomerComplaintHandling> customerComplaintHandlingRepository,
-        ITaktCompanyRepository<TaktCustomerComplaint> customerComplaintRepository,
+        ITaktCompanyRepository<TaktCustomerComplaintHeader> customerComplaintHeaderRepository,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
         _customerComplaintHandlingRepository = customerComplaintHandlingRepository;
-        _customerComplaintRepository = customerComplaintRepository;
+        _customerComplaintHeaderRepository = customerComplaintHeaderRepository;
         _uniqueValidator = uniqueValidator;
     }
 
@@ -116,7 +116,7 @@ public class TaktCustomerComplaintHandlingService : TaktServiceBase, ITaktCustom
     public async Task<TaktCustomerComplaintHandlingDto> CreateCustomerComplaintHandlingAsync(TaktCustomerComplaintHandlingCreateDto dto)
     {
         var entity = dto.Adapt<TaktCustomerComplaintHandling>();
-        await StampCustomerComplaintHandlingCustomerComplaintAsync(entity, dto);
+        await StampCustomerComplaintHandlingCustomerComplaintHeaderAsync(entity, dto);
         var isUnique_ix_takt_logistics_quality_customer_complaint_handling_code_unique = await _uniqueValidator.IsUniqueAsync(
             _customerComplaintHandlingRepository,
             x => x.ComplaintHandlingCode == entity.ComplaintHandlingCode);
@@ -142,7 +142,7 @@ public class TaktCustomerComplaintHandlingService : TaktServiceBase, ITaktCustom
             throw new TaktBusinessException("客诉处理记录不存在");
         }
         dto.Adapt(entity);
-        await StampCustomerComplaintHandlingCustomerComplaintAsync(entity, dto);
+        await StampCustomerComplaintHandlingCustomerComplaintHeaderAsync(entity, dto);
         var isUnique_ix_takt_logistics_quality_customer_complaint_handling_code_unique = await _uniqueValidator.IsUniqueAsync(
             _customerComplaintHandlingRepository,
             x => x.ComplaintHandlingCode == entity.ComplaintHandlingCode,
@@ -241,7 +241,7 @@ public class TaktCustomerComplaintHandlingService : TaktServiceBase, ITaktCustom
             {
                 var entity = rows[i].Adapt<TaktCustomerComplaintHandling>();
                 var importDto = rows[i].Adapt<TaktCustomerComplaintHandlingCreateDto>();
-                await StampCustomerComplaintHandlingCustomerComplaintAsync(entity, importDto);
+                await StampCustomerComplaintHandlingCustomerComplaintHeaderAsync(entity, importDto);
                 var importKey = $"{entity.ComplaintHandlingCode}";
                 if (!importSeenKeys.Add(importKey))
                 {
@@ -301,18 +301,18 @@ public class TaktCustomerComplaintHandlingService : TaktServiceBase, ITaktCustom
     /// <param name="entity">当前实体</param>
     /// <param name="dto">创建 DTO</param>
     /// <returns>任务</returns>
-    private async Task StampCustomerComplaintHandlingCustomerComplaintAsync(TaktCustomerComplaintHandling entity, TaktCustomerComplaintHandlingCreateDto dto)
+    private async Task StampCustomerComplaintHandlingCustomerComplaintHeaderAsync(TaktCustomerComplaintHandling entity, TaktCustomerComplaintHandlingCreateDto dto)
     {
-        if (dto.ComplaintId <= 0)
+        if (dto.CustomerComplaintHeaderId <= 0)
         {
             return;
         }
-        var master = await _customerComplaintRepository.GetByIdAsync(dto.ComplaintId);
+        var master = await _customerComplaintHeaderRepository.GetByIdAsync(dto.CustomerComplaintHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("客诉主不存在");
         }
-        entity.ComplaintId = master.Id;
+        entity.CustomerComplaintHeaderId = master.Id;
     }
     // ========================================
     // 查询表达式
@@ -333,7 +333,7 @@ public class TaktCustomerComplaintHandlingService : TaktServiceBase, ITaktCustom
             exp = exp.And(x =>
                 (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.ComplaintHandlingCode != null && x.ComplaintHandlingCode.Contains(keywords))
-                || SqlFunc.ToString(x.ComplaintId).Contains(keywords)
+                || SqlFunc.ToString(x.CustomerComplaintHeaderId).Contains(keywords)
                 || (x.ComplaintCode != null && x.ComplaintCode.Contains(keywords))
                 || SqlFunc.ToString(x.ComplaintItemId).Contains(keywords)
                 || SqlFunc.ToString(x.HandlingStage).Contains(keywords)
@@ -371,9 +371,9 @@ public class TaktCustomerComplaintHandlingService : TaktServiceBase, ITaktCustom
             exp = exp.And(x => x.ComplaintHandlingCode != null && x.ComplaintHandlingCode.Contains(queryDto.ComplaintHandlingCode));
         }
 
-        if (queryDto?.ComplaintId.HasValue == true)
+        if (queryDto?.CustomerComplaintHeaderId.HasValue == true)
         {
-            exp = exp.And(x => x.ComplaintId == queryDto.ComplaintId);
+            exp = exp.And(x => x.CustomerComplaintHeaderId == queryDto.CustomerComplaintHeaderId);
         }
 
         if (!string.IsNullOrEmpty(queryDto?.ComplaintCode))

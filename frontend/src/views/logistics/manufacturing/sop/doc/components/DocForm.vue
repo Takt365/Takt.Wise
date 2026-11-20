@@ -64,7 +64,7 @@
                   show-count
                   :maxlength="50"
                   allow-clear
-                  :disabled="!!formData?.sopDocId"
+                  :disabled="!!formData?.sopDocHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -91,19 +91,19 @@
                   v-model:value="formState.materialCode"
                   api-url="TaktMaterialPlants/options"
                   :placeholder="pi.ph('materialCode')"
-                  :disabled="!!formData?.sopDocId"
+                  :disabled="!!formData?.sopDocHeaderId"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('routingItemId')"
-                name="routingItemId"
+                :label="pi.label('routingLineId')"
+                name="routingLineId"
               >
                 <TaktSelect
-                  v-model:value="formState.routingItemId"
-                  api-url="TaktRoutingItems/options"
-                  :placeholder="pi.ph('routingItemId')"
+                  v-model:value="formState.routingLineId"
+                  api-url="TaktRoutingLines/options"
+                  :placeholder="pi.ph('routingLineId')"
                 />
               </a-form-item>
             </a-col>
@@ -121,13 +121,13 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('currentRevisionId')"
-                name="currentRevisionId"
+                :label="pi.label('currentSopDocRevisionId')"
+                name="currentSopDocRevisionId"
               >
                 <TaktSelect
-                  v-model:value="formState.currentRevisionId"
-                  api-url="TaktSopRevisions/options"
-                  :placeholder="pi.ph('currentRevisionId')"
+                  v-model:value="formState.currentSopDocRevisionId"
+                  api-url="TaktSopDocRevisions/options"
+                  :placeholder="pi.ph('currentSopDocRevisionId')"
                 />
               </a-form-item>
             </a-col>
@@ -239,9 +239,9 @@ import { useSopDocI18n } from '../composables/useDocI18n'
 
 /** 实体字段 i18n */
 const pi = useSopDocI18n()
-import type { SopDocCreate } from '@/types/logistics/manufacturing/sop/doc.types'
+import type { SopDocCreate } from '@/types/logistics/manufacturing/sop/docHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -282,7 +282,7 @@ const activeTab = ref('tab-0')
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SopDocCreate & { sopDocId?: string }> | null
+  formData?: Partial<SopDocCreate & { sopDocHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -296,7 +296,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   sopStatus: 1
 }
@@ -307,18 +307,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sopDocId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sopDocHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sopDocId) {
+    if (val?.sopDocHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -342,7 +342,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.sopDocId) {
+    if (!props.formData?.sopDocHeaderId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -371,10 +371,10 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  routingItemId: [
+  routingLineId: [
     {
       required: true,
-      message: pi.ph('routingItemId'),
+      message: pi.ph('routingLineId'),
       trigger: 'change'
     }
   ],
@@ -418,8 +418,8 @@ function getValues(): Record<string, any> {
     const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
     if (scopedPlant) payload.plantCode = scopedPlant
   }
-  if (props.formData?.sopDocId) {
-    payload.sopDocId = props.formData.sopDocId
+  if (props.formData?.sopDocHeaderId) {
+    payload.sopDocHeaderId = props.formData.sopDocHeaderId
   }
   return payload
 }
@@ -431,7 +431,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopDocId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopDocHeaderId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

@@ -61,7 +61,7 @@ public class TaktProcurementStatQueryDto
 /// <summary>
 /// 采购订单统计 DTO
 /// </summary>
-public class TaktPurchaseOrderStatDto
+public class TaktPurchaseOrderHeaderStatDto
 {
     /// <summary>
     /// 统计月份（yyyy-MM）
@@ -92,7 +92,7 @@ public class TaktPurchaseOrderStatDto
 /// <summary>
 /// 采购发票统计 DTO（数据看板采购发票金额）
 /// </summary>
-public class TaktPurchaseInvoiceStatDto
+public class TaktPurchaseInvoiceHeaderStatDto
 {
     /// <summary>
     /// 统计月份（yyyy-MM）
@@ -113,7 +113,7 @@ public class TaktPurchaseInvoiceStatDto
 /// <summary>
 /// 采购申请统计 DTO（数据看板采购申请金额）
 /// </summary>
-public class TaktPurchaseRequestStatDto
+public class TaktPurchaseRequestHeaderStatDto
 {
     /// <summary>
     /// 统计月份（yyyy-MM）

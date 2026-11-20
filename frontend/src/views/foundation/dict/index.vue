@@ -18,9 +18,9 @@
       :placeholder="
         t('common.page.form.placeholder.search', {
           keyword:
-            t('entity.dicttype.code') +
+            t('entity.dictheader.code') +
             t('common.tip.or') +
-            t('entity.dicttype.name')
+            t('entity.dictheader.name')
         })
       "
       :loading="loading"
@@ -69,7 +69,7 @@
         :data-source="dataSource"
         :loading="loading"
         :stripe="true"
-        :row-key="getDictTypeId"
+        :row-key="getDictHeaderId"
       :row-selection="rowSelection"
       :custom-row="onClickRow"
       :pagination="false"
@@ -82,12 +82,12 @@
     >
       <!-- 自定义列渲染 -->
       <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'dictTypeCode'">
+        <template v-if="column.key === 'dictHeaderCode'">
           <a
             style="color: #1890ff; cursor: pointer"
-            @click.stop="handleOpenDictDataWindow(record)"
+            @click.stop="handleOpenDictLineWindow(record)"
           >
-            {{ record.dictTypeCode }}
+            {{ record.dictHeaderCode }}
           </a>
         </template>
         <template v-else-if="column.key === 'dictStatus'">
@@ -100,16 +100,16 @@
         </template>
         <template v-else-if="column.key === 'dataSource'">
           <TaktDictTag
-            :value="getDictTypeField(record, 'dataSource')"
+            :value="getDictHeaderField(record, 'dataSource')"
             dict-type="sys_data_source"
           />
         </template>
         <template v-else-if="column.key === 'isBuiltIn'">
           <a-switch
-            :checked="getDictTypeField(record, 'isBuiltIn') === 1"
+            :checked="getDictHeaderField(record, 'isBuiltIn') === 1"
             :checked-children="t('common.status.yes')"
             :un-checked-children="t('common.status.no')"
-            @change="(checked: unknown) => handleDictTypeBuiltInChange(record, Boolean(checked))"
+            @change="(checked: unknown) => handleDictHeaderBuiltInChange(record, Boolean(checked))"
           />
         </template>
       </template>
@@ -117,10 +117,10 @@
       <template #expandedRowRender="{ record }">
         <div style="padding: 16px">
           <a-table
-            v-if="hasExpandedDictDataList(record.dictTypeId)"
-            :columns="dictDataColumns"
-            :data-source="getExpandedDictDataList(record.dictTypeId)"
-            :row-key="(r: DictData) => r.dictDataId || ''"
+            v-if="hasExpandedDictLineList(record.dictHeaderId)"
+            :columns="dictLineColumns"
+            :data-source="getExpandedDictLineList(record.dictHeaderId)"
+            :row-key="(r: DictLine) => r.dictLineId || ''"
             :pagination="false"
             size="small"
             bordered
@@ -150,7 +150,7 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <DictTypeForm
+      <DictHeaderForm
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -164,17 +164,17 @@
       @submit="handleAdvancedQuerySubmit"
       @reset="handleAdvancedQueryReset"
     >
-      <a-form-item :label="t('entity.dicttype.code')">
-        <a-input v-model:value="advancedQueryForm.dictTypeCode" />
+      <a-form-item :label="t('entity.dictheader.code')">
+        <a-input v-model:value="advancedQueryForm.dictHeaderCode" />
       </a-form-item>
-      <a-form-item :label="t('entity.dicttype.name')">
-        <a-input v-model:value="advancedQueryForm.dictTypeName" />
+      <a-form-item :label="t('entity.dictheader.name')">
+        <a-input v-model:value="advancedQueryForm.dictHeaderName" />
       </a-form-item>
-      <a-form-item :label="t('entity.dicttype.dictstatus')">
+      <a-form-item :label="t('entity.dictheader.dictstatus')">
         <TaktSelect
           v-model:value="advancedQueryForm.dictStatus"
           dict-type="sys_normal_disable"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.dicttype.dictstatus') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.dictheader.dictstatus') })"
           allow-clear
         />
       </a-form-item>
@@ -195,8 +195,8 @@
     />
 
     <!-- 字典数据子表窗口 -->
-    <DictDataWindow
-      v-model:visible="dictDataWindowVisible"
+    <DictLineWindow
+      v-model:visible="dictLineWindowVisible"
       :dict-type="currentDictType"
     />
   </div>
@@ -208,12 +208,12 @@ import type { TableColumnsType } from 'ant-design-vue'
 import type { FilterValue } from 'ant-design-vue/es/table/interface'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import DictTypeForm from './components/DictTypeForm.vue'
-import DictDataWindow from './components/DictDataWindow.vue'
-import * as dictTypeApi from '@/api/foundation/dictType.api'
-import * as dictDataApi from '@/api/foundation/dictData.api'
-import type { DictType, DictTypeQuery, DictTypeCreate, DictTypeUpdate } from '@/types/foundation/dictType.types'
-import type { DictData } from '@/types/foundation/dictData.types'
+import DictHeaderForm from './components/DictHeaderForm.vue'
+import DictLineWindow from './components/DictLineWindow.vue'
+import * as dictHeaderApi from '@/api/foundation/dictHeader.api'
+import * as dictLineApi from '@/api/foundation/dictLine.api'
+import type { DictHeader, DictHeaderQuery, DictHeaderCreate, DictHeaderUpdate } from '@/types/foundation/dictHeader.types'
+import type { DictLine } from '@/types/foundation/dictLine.types'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -223,11 +223,11 @@ import { getTaktDefaultPageIndex, getTaktDefaultPageSize, ensureTaktPaginationCo
 const { t } = useI18n()
 
 /** 与 `identity/user/index.vue` 的 `getUserField` 一致：供表格单元格（如 TaktDictTag）安全取行字段 */
-const getDictTypeField = (record: unknown, field: string): any =>
+const getDictHeaderField = (record: unknown, field: string): any =>
   (record as Record<string, unknown> | null | undefined)?.[field]
 
-const getDictTypeId = (record: unknown): string =>
-  String(getDictTypeField(record, 'dictTypeId') ?? '')
+const getDictHeaderId = (record: unknown): string =>
+  String(getDictHeaderField(record, 'dictHeaderId') ?? '')
 
 /** 与 `TaktSingleTable` 的 `@change` 签名一致（见 `takt-single-table/index.vue`） */
 type TaktTableChangeSorter = {
@@ -249,35 +249,35 @@ const queryKeyword = ref('')
 const currentPage = ref(getTaktDefaultPageIndex())
 const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
-const dataSource = ref<DictType[]>([])
+const dataSource = ref<DictHeader[]>([])
 
 /** 表格 scroll.y（服务端分页固定视口高度） */
 const tableScroll = { y: 'calc(100vh - 300px)' } as const
 
 /**
  * 按字典类型 id 取展开行嵌套子表数据
- * @param dictTypeId 字典类型主键
- * @returns {DictData[]} 字典数据行
+ * @param dictHeaderId 字典类型主键
+ * @returns {DictLine[]} 字典数据行
  */
-function getExpandedDictDataList(dictTypeId: string | undefined): DictData[] {
-  if (!dictTypeId) return []
-  const row = dataSource.value.find((item: DictType) => item.dictTypeId === dictTypeId)
-  return row?.dictDataList ?? []
+function getExpandedDictLineList(dictHeaderId: string | undefined): DictLine[] {
+  if (!dictHeaderId) return []
+  const row = dataSource.value.find((item: DictHeader) => item.dictHeaderId === dictHeaderId)
+  return row?.lines ?? []
 }
 
 /**
  * 展开行嵌套子表是否有数据
- * @param dictTypeId 字典类型主键
+ * @param dictHeaderId 字典类型主键
  * @returns {boolean} 是否有字典数据
  */
-function hasExpandedDictDataList(dictTypeId: string | undefined): boolean {
-  return getExpandedDictDataList(dictTypeId).length > 0
+function hasExpandedDictLineList(dictHeaderId: string | undefined): boolean {
+  return getExpandedDictLineList(dictHeaderId).length > 0
 }
 
 // 行选择
 const selecmedRowKeys = ref<(string | number)[]>([])
-const selecmedRows = ref<DictType[]>([])
-const selecmedRow = ref<DictType | null>(null)
+const selecmedRows = ref<DictHeader[]>([])
+const selecmedRow = ref<DictHeader | null>(null)
 
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
@@ -288,18 +288,18 @@ const formVisible = ref(false)
 const formModalWidthPx = useTaktContentModalWidth()
 const formTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<DictType | null>(null)
-const formRef = ref<InstanceType<typeof DictTypeForm> | null>(null)
+const formData = ref<DictHeader | null>(null)
+const formRef = ref<InstanceType<typeof DictHeaderForm> | null>(null)
 
-// 高级查询（字段与列表查询一致；`loadData` / `handleExport` 合并为 `DictTypeQuery`）
+// 高级查询（字段与列表查询一致；`loadData` / `handleExport` 合并为 `DictHeaderQuery`）
 const advancedQueryVisible = ref(false)
 const advancedQueryForm = ref<{
-  dictTypeCode: string
-  dictTypeName: string
+  dictHeaderCode: string
+  dictHeaderName: string
   dictStatus?: number
 }>({
-  dictTypeCode: '',
-  dictTypeName: ''
+  dictHeaderCode: '',
+  dictHeaderName: ''
 })
 
 // 列设置
@@ -310,82 +310,82 @@ const columnSettingVisible = ref(false)
 const expandedRowKeys = ref<(string | number)[]>([])
 
 // 字典数据子表窗口
-const dictDataWindowVisible = ref(false)
-const currentDictType = ref<DictType | null>(null)
+const dictLineWindowVisible = ref(false)
+const currentDictType = ref<DictHeader | null>(null)
 
-// 字典数据子表列定义（用于展开行显示，与 DictData 接口字段顺序一致）
-const dictDataColumns = computed<TableColumnsType<DictData>>(() => [
+// 字典数据子表列定义（用于展开行显示，与 DictLine 接口字段顺序一致）
+const dictLineColumns = computed<TableColumnsType<DictLine>>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'dictDataId',
-    key: 'dictDataId',
+    dataIndex: 'dictLineId',
+    key: 'dictLineId',
     width: 120
   },
   {
-    title: t('entity.dictdata.dicttypeid'),
-    dataIndex: 'dictTypeId',
-    key: 'dictTypeId',
+    title: t('entity.dictline.dicttypeid'),
+    dataIndex: 'dictHeaderId',
+    key: 'dictHeaderId',
     width: 120
   },
   {
-    title: t('entity.dictdata.dicttypecode'),
-    dataIndex: 'dictTypeCode',
-    key: 'dictTypeCode',
+    title: t('entity.dictline.dicttypecode'),
+    dataIndex: 'dictHeaderCode',
+    key: 'dictHeaderCode',
     width: 150
   },
   {
-    title: t('entity.dictdata.culturecode'),
+    title: t('entity.dictline.culturecode'),
     dataIndex: 'cultureCode',
     key: 'cultureCode',
     width: 120
   },
   {
-    title: t('entity.dictdata.dictlabel'),
+    title: t('entity.dictline.dictlabel'),
     dataIndex: 'dictLabel',
     key: 'dictLabel',
     width: 150
   },
   {
-    title: t('entity.dictdata.i18nkey'),
+    title: t('entity.dictline.i18nkey'),
     dataIndex: 'i18nKey',
     key: 'i18nKey',
     width: 200,
     ellipsis: true
   },
   {
-    title: t('entity.dictdata.dictvalue'),
+    title: t('entity.dictline.dictvalue'),
     dataIndex: 'dictValue',
     key: 'dictValue',
     width: 150
   },
   {
-    title: t('entity.dictdata.cssclass'),
+    title: t('entity.dictline.cssclass'),
     dataIndex: 'cssClass',
     key: 'cssClass',
     width: 100
   },
   {
-    title: t('entity.dictdata.listclass'),
+    title: t('entity.dictline.listclass'),
     dataIndex: 'listClass',
     key: 'listClass',
     width: 100
   },
   {
-    title: t('entity.dictdata.extlabel'),
+    title: t('entity.dictline.extlabel'),
     dataIndex: 'extLabel',
     key: 'extLabel',
     width: 150,
     ellipsis: true
   },
   {
-    title: t('entity.dictdata.extvalue'),
+    title: t('entity.dictline.extvalue'),
     dataIndex: 'extValue',
     key: 'extValue',
     width: 150,
     ellipsis: true
   },
   {
-    title: t('entity.dictdata.sortorder'),
+    title: t('entity.dictline.sortorder'),
     dataIndex: 'sortOrder',
     key: 'sortOrder',
     width: 100
@@ -396,63 +396,63 @@ const dictDataColumns = computed<TableColumnsType<DictData>>(() => [
 // 列定义
 // ========================================
 
-const columns = computed<TableColumnsType<DictType>>(() => [
+const columns = computed<TableColumnsType<DictHeader>>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'dictTypeId',
+    dataIndex: 'dictHeaderId',
     key: 'id',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: DictType }) =>
-      String(getDictTypeField(record, 'dictTypeId') ?? '')
+    customRender: ({ record }: { record: DictHeader }) =>
+      String(getDictHeaderField(record, 'dictHeaderId') ?? '')
   },
   {
-    title: t('entity.dicttype.code'),
-    dataIndex: 'dictTypeCode',
-    key: 'dictTypeCode',
+    title: t('entity.dictheader.code'),
+    dataIndex: 'dictHeaderCode',
+    key: 'dictHeaderCode',
     width: 150,
     fixed: 'left'
   },
   {
-    title: t('entity.dicttype.name'),
-    dataIndex: 'dictTypeName',
-    key: 'dictTypeName',
+    title: t('entity.dictheader.name'),
+    dataIndex: 'dictHeaderName',
+    key: 'dictHeaderName',
     width: 200
   },
   {
-    title: t('entity.dicttype.datasource'),
+    title: t('entity.dictheader.datasource'),
     dataIndex: 'dataSource',
     key: 'dataSource',
     width: 100
   },
   {
-    title: t('entity.dicttype.dictscript'),
+    title: t('entity.dictheader.dictscript'),
     dataIndex: 'dictScript',
     key: 'dictScript',
     width: 200,
     ellipsis: true
   },
   {
-    title: t('entity.dicttype.isbuiltin'),
+    title: t('entity.dictheader.isbuiltin'),
     dataIndex: 'isBuiltIn',
     key: 'isBuiltIn',
     width: 100
   },
   {
-    title: t('entity.dicttype.sortorder'),
+    title: t('entity.dictheader.sortorder'),
     dataIndex: 'sortOrder',
     key: 'sortOrder',
     width: 100
   },
   {
-    title: t('entity.dicttype.dictstatus'),
+    title: t('entity.dictheader.dictstatus'),
     dataIndex: 'dictStatus',
     key: 'dictStatus',
     width: 100
   },
-  CreateActionColumn<DictType>({
+  CreateActionColumn<DictHeader>({
     actions: [
       {
         key: 'update',
@@ -460,7 +460,7 @@ const columns = computed<TableColumnsType<DictType>>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'foundation:dict:update',
-        onClick: (record: DictType) => handleEditOne(record)
+        onClick: (record: DictHeader) => handleEditOne(record)
       },
       {
         key: 'delete',
@@ -468,7 +468,7 @@ const columns = computed<TableColumnsType<DictType>>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'foundation:dict:delete',
-        onClick: (record: DictType) => handleDeleteOne(record)
+        onClick: (record: DictHeader) => handleDeleteOne(record)
       }
     ]
   })
@@ -485,17 +485,17 @@ const loadData = async () => {
   }
   try {
     loading.value = true
-    const query: DictTypeQuery = {
+    const query: DictHeaderQuery = {
       pageIndex: currentPage.value,
       pageSize: pageSize.value
     }
     if (queryKeyword.value) query.keyWords = queryKeyword.value
     const adv = advancedQueryForm.value
-    if (adv.dictTypeCode) query.dictTypeCode = adv.dictTypeCode
-    if (adv.dictTypeName) query.dictTypeName = adv.dictTypeName
+    if (adv.dictHeaderCode) query.dictHeaderCode = adv.dictHeaderCode
+    if (adv.dictHeaderName) query.dictHeaderName = adv.dictHeaderName
     if (adv.dictStatus !== undefined && adv.dictStatus !== null) query.dictStatus = adv.dictStatus
 
-    const result = await dictTypeApi.getDictTypeList(query)
+    const result = await dictHeaderApi.getDictHeaderList(query)
     dataSource.value = result.data || []
     total.value = result.total || 0
     
@@ -504,8 +504,8 @@ const loadData = async () => {
     if (isLogoutInProgress() || !useUserStore().isLoggedIn) {
       return
     }
-    logger.error('[DictType] 加载数据失败', { action: 'loadData' }, error)
-    message.error(t('common.feedback.load.failed', { target: t('entity.dicttype._self') }))
+    logger.error('[DictHeader] 加载数据失败', { action: 'loadData' }, error)
+    message.error(t('common.feedback.load.failed', { target: t('entity.dictheader._self') }))
   } finally {
     loading.value = false
   }
@@ -523,14 +523,14 @@ function handleSearch() {
 // 重置
 const handleReset = () => {
   queryKeyword.value = ''
-  advancedQueryForm.value = { dictTypeCode: '', dictTypeName: '' }
+  advancedQueryForm.value = { dictHeaderCode: '', dictHeaderName: '' }
   currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
 // 新增
 const handleCreate = () => {
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.dicttype._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.dictheader._self') })
   formData.value = null
   formVisible.value = true
 }
@@ -539,20 +539,20 @@ const handleCreate = () => {
 const handleUpdate = () => {
   if (!selecmedRow.value) {
     message.warning(
-      t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.dicttype._self') })
+      t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.dictheader._self') })
     )
     return
   }
   
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.dicttype._self') })
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.dictheader._self') })
   formData.value = { ...selecmedRow.value }
   formVisible.value = true
 }
 
 // 编辑单条记录（操作列使用）
-const handleEditOne = (record: DictType) => {
+const handleEditOne = (record: DictHeader) => {
   selecmedRow.value = record
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.dicttype._self') })
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.dictheader._self') })
   formData.value = { ...record }
   formVisible.value = true
 }
@@ -561,12 +561,12 @@ const handleEditOne = (record: DictType) => {
 const handleDelete = () => {
   if (selecmedRows.value.length === 0) {
     message.warning(
-      t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.dicttype._self') })
+      t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.dictheader._self') })
     )
     return
   }
   
-  const ids = selecmedRows.value.map((row: DictType) => row.dictTypeId).filter(Boolean)
+  const ids = selecmedRows.value.map((row: DictHeader) => row.dictHeaderId).filter(Boolean)
   if (ids.length === 0) {
     message.warning(t('common.validation.required', { field: t('common.page.entity.id') }))
     return
@@ -575,7 +575,7 @@ const handleDelete = () => {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.count', {
-      entity: t('entity.dicttype._self'),
+      entity: t('entity.dictheader._self'),
       count: selecmedRows.value.length
     }),
     okText: t('common.page.button.delete'),
@@ -584,9 +584,9 @@ const handleDelete = () => {
       try {
         loading.value = true
         if (ids.length === 1) {
-          await dictTypeApi.deleteDictTypeById(ids[0]!)
+          await dictHeaderApi.deleteDictHeaderById(ids[0]!)
         } else {
-          await dictTypeApi.deleteDictTypeBatch(ids as string[])
+          await dictHeaderApi.deleteDictHeaderBatch(ids as string[])
         }
         message.success(t('common.feedback.deleted'))
         await loadData()
@@ -594,7 +594,7 @@ const handleDelete = () => {
         selecmedRows.value = []
         selecmedRow.value = null
       } catch (error) {
-        logger.error('[DictType] 删除失败', { action: 'deleteBatch' }, error)
+        logger.error('[DictHeader] 删除失败', { action: 'deleteBatch' }, error)
         message.error(t('common.feedback.delete.failed'))
       } finally {
         loading.value = false
@@ -604,31 +604,31 @@ const handleDelete = () => {
 }
 
 // 删除单条记录（操作列使用）
-const handleDeleteOne = (record: DictType) => {
-  if (!record.dictTypeId) {
+const handleDeleteOne = (record: DictHeader) => {
+  if (!record.dictHeaderId) {
     message.warning(t('common.validation.required', { field: t('common.page.entity.id') }))
     return
   }
 
-  const name = record.dictTypeCode || t('common.tip.this.target', { target: t('entity.dicttype._self') })
+  const name = record.dictHeaderCode || t('common.tip.this.target', { target: t('entity.dictheader._self') })
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.entity', { entity: t('entity.dicttype._self'), name }),
+    content: t('common.tip.confirm.delete.entity', { entity: t('entity.dictheader._self'), name }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       try {
         loading.value = true
-        await dictTypeApi.deleteDictTypeById(record.dictTypeId)
+        await dictHeaderApi.deleteDictHeaderById(record.dictHeaderId)
         message.success(t('common.feedback.deleted'))
         await loadData()
-        if (selecmedRow.value?.dictTypeId === record.dictTypeId) {
+        if (selecmedRow.value?.dictHeaderId === record.dictHeaderId) {
           selecmedRow.value = null
         }
-        selecmedRowKeys.value = selecmedRowKeys.value.filter(k => k !== record.dictTypeId)
-        selecmedRows.value = selecmedRows.value.filter((r: DictType) => r.dictTypeId !== record.dictTypeId)
+        selecmedRowKeys.value = selecmedRowKeys.value.filter(k => k !== record.dictHeaderId)
+        selecmedRows.value = selecmedRows.value.filter((r: DictHeader) => r.dictHeaderId !== record.dictHeaderId)
       } catch (error) {
-        logger.error('[DictType] 删除失败', { action: 'deleteOne' }, error)
+        logger.error('[DictHeader] 删除失败', { action: 'deleteOne' }, error)
         message.error(t('common.feedback.delete.failed'))
       } finally {
         loading.value = false
@@ -641,20 +641,20 @@ const handleDeleteOne = (record: DictType) => {
 const handleExport = async () => {
   try {
     loading.value = true
-    const query: DictTypeQuery = {
+    const query: DictHeaderQuery = {
       pageIndex: 1,
       pageSize: 10000
     }
     if (queryKeyword.value) query.keyWords = queryKeyword.value
     const adv = advancedQueryForm.value
-    if (adv.dictTypeCode) query.dictTypeCode = adv.dictTypeCode
-    if (adv.dictTypeName) query.dictTypeName = adv.dictTypeName
+    if (adv.dictHeaderCode) query.dictHeaderCode = adv.dictHeaderCode
+    if (adv.dictHeaderName) query.dictHeaderName = adv.dictHeaderName
     if (adv.dictStatus !== undefined && adv.dictStatus !== null) query.dictStatus = adv.dictStatus
 
-    const blob = await dictTypeApi.exportDictType(query, undefined, t('entity.dicttype._self'))
+    const blob = await dictHeaderApi.exportDictHeader(query, undefined, t('entity.dictheader._self'))
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fileName = `${t('entity.dicttype._self')}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}.xlsx`
+    const fileName = `${t('entity.dictheader._self')}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}.xlsx`
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -663,26 +663,26 @@ const handleExport = async () => {
     link.click()
     document.body.removeChild(link)
     window.URL.revokeObjectURL(url)
-    message.success(t('common.feedback.export.success', { target: t('entity.dicttype._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.dictheader._self') }))
   } catch (error) {
-    logger.error('[DictType] 导出失败', { action: 'export' }, error)
-    message.error(t('common.feedback.export.failed', { target: t('entity.dicttype._self') }))
+    logger.error('[DictHeader] 导出失败', { action: 'export' }, error)
+    message.error(t('common.feedback.export.failed', { target: t('entity.dictheader._self') }))
   } finally {
     loading.value = false
   }
 }
 
 // 状态切换
-const handleStatusChange = async (record: DictType, checked: boolean) => {
+const handleStatusChange = async (record: DictHeader, checked: boolean) => {
   try {
-    await dictTypeApi.updateDictTypeStatus({
-      dictTypeId: record.dictTypeId,
+    await dictHeaderApi.updateDictHeaderStatus({
+      dictHeaderId: record.dictHeaderId,
       dictStatus: checked ? 1 : 0
     })
-    message.success(t('common.feedback.updated', { target: t('entity.dicttype._self') }))
+    message.success(t('common.feedback.updated', { target: t('entity.dictheader._self') }))
     await loadData()
   } catch (error) {
-    logger.error('[DictType] 状态更新失败', { action: 'updateStatus' }, error)
+    logger.error('[DictHeader] 状态更新失败', { action: 'updateStatus' }, error)
     message.error(t('common.feedback.failed'))
   }
 }
@@ -692,26 +692,26 @@ const handleStatusChange = async (record: DictType, checked: boolean) => {
  * @param record 当前行
  * @param checked 开关是否选中（内置）
  */
-async function handleDictTypeBuiltInChange(record: DictType, checked: boolean) {
-  const id = getDictTypeId(record)
+async function handleDictHeaderBuiltInChange(record: DictHeader, checked: boolean) {
+  const id = getDictHeaderId(record)
   if (!id) {
     return
   }
   const newBuiltIn = checked ? 1 : 0
-  const oldBuiltIn = getDictTypeField(record, 'isBuiltIn')
-  const row = dataSource.value.find((item) => getDictTypeId(item) === id)
+  const oldBuiltIn = getDictHeaderField(record, 'isBuiltIn')
+  const row = dataSource.value.find((item) => getDictHeaderId(item) === id)
   if (row) {
     row.isBuiltIn = newBuiltIn
   }
   try {
-    await dictTypeApi.updateDictTypeBuiltIn({ dictTypeId: id, isBuiltIn: newBuiltIn })
-    message.success(t('common.feedback.updated', { target: t('entity.dicttype._self') }))
+    await dictHeaderApi.updateDictHeaderBuiltIn({ dictHeaderId: id, isBuiltIn: newBuiltIn })
+    message.success(t('common.feedback.updated', { target: t('entity.dictheader._self') }))
   } catch (error: unknown) {
     if (row) {
       row.isBuiltIn = oldBuiltIn as number
     }
     const err = error as { message?: string }
-    logger.error('[DictType] 内置标识更新失败', { action: 'updateBuiltIn' }, error)
+    logger.error('[DictHeader] 内置标识更新失败', { action: 'updateBuiltIn' }, error)
     message.error(err?.message || t('common.feedback.failed'))
   }
 }
@@ -728,7 +728,7 @@ const handleAdvancedQuerySubmit = () => {
 }
 
 const handleAdvancedQueryReset = () => {
-  advancedQueryForm.value = { dictTypeCode: '', dictTypeName: '' }
+  advancedQueryForm.value = { dictHeaderCode: '', dictHeaderName: '' }
 }
 
 // 列设置
@@ -762,14 +762,14 @@ const handleFormSubmit = async () => {
     formLoading.value = true
     
     const formData = formRef.value.getFormData()
-    if ('dictTypeId' in formData && formData.dictTypeId) {
+    if ('dictHeaderId' in formData && formData.dictHeaderId) {
       // 更新
-      await dictTypeApi.updateDictType(formData.dictTypeId, formData as DictTypeUpdate)
-      message.success(t('common.feedback.updated', { target: t('entity.dicttype._self') }))
+      await dictHeaderApi.updateDictHeader(formData.dictHeaderId, formData as DictHeaderUpdate)
+      message.success(t('common.feedback.updated', { target: t('entity.dictheader._self') }))
     } else {
       // 新增
-      await dictTypeApi.createDictType(formData as DictTypeCreate)
-      message.success(t('common.feedback.created', { target: t('entity.dicttype._self') }))
+      await dictHeaderApi.createDictHeader(formData as DictHeaderCreate)
+      message.success(t('common.feedback.created', { target: t('entity.dictheader._self') }))
     }
     
     formVisible.value = false
@@ -778,7 +778,7 @@ const handleFormSubmit = async () => {
     if (error?.errorFields) {
       message.warning(t('common.feedback.failed'))
     } else {
-      logger.error('[DictType] 保存失败', { action: 'save' }, error)
+      logger.error('[DictHeader] 保存失败', { action: 'save' }, error)
       message.error(t('common.feedback.failed'))
     }
   } finally {
@@ -799,7 +799,7 @@ const handleTableChange = (
   sorter: TaktTableChangeSorter | TaktTableChangeSorter[]
 ) => {
   const one = Array.isArray(sorter) ? sorter[0] : sorter
-  if (one?.order) logger.debug('[DictType] 排序', { field: one.field, order: one.order })
+  if (one?.order) logger.debug('[DictHeader] 排序', { field: one.field, order: one.order })
 }
 
 // 列宽拖拽（与 `TaktSingleTable` 的 `resize-column` 及 `identity/user` 页一致：`col`/`c` 用 `any` 避免列 `key: Key` 与窄对象在 EOPT 下不兼容）
@@ -816,19 +816,19 @@ const handleResizeColumn = (w: number, col: TaktResizeColumn) => {
 // 行选择配置
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: DictType[]) => {
+  onChange: (keys: (string | number)[], rows: DictHeader[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: DictType, selecmed: boolean) => {
+  onSelect: (record: DictHeader, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
-    } else if (selecmedRow.value?.dictTypeId === record?.dictTypeId) {
+    } else if (selecmedRow.value?.dictHeaderId === record?.dictHeaderId) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: DictType[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: DictHeader[]) => {
     if (selecmed) {
       selecmedRow.value = selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     } else {
@@ -838,7 +838,7 @@ const rowSelection = computed(() => ({
 }))
 
 // 行点击处理 - 切换展开状态（手风琴模式：只允许一个展开，保留行选择功能）
-const onClickRow = (record: DictType) => {
+const onClickRow = (record: DictHeader) => {
   return {
     onClick: (event: MouseEvent) => {
       // 如果点击的是复选框或操作列，不处理展开
@@ -847,7 +847,7 @@ const onClickRow = (record: DictType) => {
         return
       }
       
-      const key = record.dictTypeId || ''
+      const key = record.dictHeaderId || ''
       // 手风琴模式：切换展开状态
       if (expandedRowKeys.value.includes(key)) {
         // 如果当前行已展开，则收起
@@ -857,8 +857,8 @@ const onClickRow = (record: DictType) => {
         expandedRowKeys.value = []
         
         // 确保字典数据已加载，等待加载完成后再展开
-        const item = dataSource.value.find((row: DictType) => row.dictTypeId === record.dictTypeId)
-        if (item && (!item.dictDataList || item.dictDataList.length === 0)) {
+        const item = dataSource.value.find((row: DictHeader) => row.dictHeaderId === record.dictHeaderId)
+        if (item && (!item.lines || item.lines.length === 0)) {
           // 先加载数据，等待完成后再展开
           loadDictData(record).then(() => {
             expandedRowKeys.value = [key]
@@ -877,17 +877,17 @@ const onClickRow = (record: DictType) => {
  * @param record TaktSingleTable 行数据（TableRecord）
  */
 const handleExpand = async (expanded: boolean, record: Record<string, unknown>) => {
-  const row = record as unknown as DictType
-  if (expanded && row.dictTypeId) {
+  const row = record as unknown as DictHeader
+  if (expanded && row.dictHeaderId) {
     // 手风琴模式：先关闭其他已展开的行
-    const currentKey = row.dictTypeId || ''
+    const currentKey = row.dictHeaderId || ''
     if (expandedRowKeys.value.length > 0 && expandedRowKeys.value[0] !== currentKey) {
       expandedRowKeys.value = []
     }
 
     // 检查 dataSource 中是否有数据，如果没有则加载
-    const item = dataSource.value.find((r: DictType) => r.dictTypeId === row.dictTypeId)
-    if (item && (!item.dictDataList || item.dictDataList.length === 0)) {
+    const item = dataSource.value.find((r: DictHeader) => r.dictHeaderId === row.dictHeaderId)
+    if (item && (!item.lines || item.lines.length === 0)) {
       await loadDictData(row)
     }
 
@@ -899,45 +899,45 @@ const handleExpand = async (expanded: boolean, record: Record<string, unknown>) 
   }
 }
 
-// 加载字典数据 - 根据 dictTypeId 动态获取
-const loadDictData = async (record: DictType) => {
-  if (!record.dictTypeId) return
+// 加载字典数据 - 根据 dictHeaderId 动态获取
+const loadDictData = async (record: DictHeader) => {
+  if (!record.dictHeaderId) return
   
   try {
-    // 使用 dictDataApi.getList 根据 dictTypeId 查询字典数据（dictTypeId 是唯一标识）
-    const result = await dictDataApi.getDictDataList({
+    // 使用 dictLineApi.getList 根据 dictHeaderId 查询字典数据（dictHeaderId 是唯一标识）
+    const result = await dictLineApi.getDictLineList({
       pageIndex: 1,
       pageSize: 10000, // 获取所有数据
-      dictTypeId: record.dictTypeId
+      dictHeaderId: record.dictHeaderId
     })
     
     if (result && result.data) {
       // 更新 dataSource 中对应的记录，确保响应式更新
-      const index = dataSource.value.findIndex((row: DictType) => row.dictTypeId === record.dictTypeId)
+      const index = dataSource.value.findIndex((row: DictHeader) => row.dictHeaderId === record.dictHeaderId)
       if (index !== -1) {
         const row = dataSource.value[index]
-        // 仅替换 dictDataList；展开推断在 EOPT 下会变「部分字段可选」，与 DictType 必选冲突，故断言为 DictType
-        dataSource.value[index] = { ...row, dictDataList: result.data } as DictType
+        // 仅替换 lines；展开推断在 EOPT 下会变「部分字段可选」，与 DictHeader 必选冲突，故断言为 DictHeader
+        dataSource.value[index] = { ...row, lines: result.data } as DictHeader
       }
       return result.data
     }
     return []
   } catch (error) {
-    logger.error('[DictType] 加载字典数据失败', { action: 'loadDictData' }, error)
+    logger.error('[DictHeader] 加载字典数据失败', { action: 'loadDictData' }, error)
     message.error(t('common.feedback.load.data.failed'))
     return []
   }
 }
 
 // 打开字典数据子表窗口
-const handleOpenDictDataWindow = async (record: DictType) => {
-  if (!record.dictTypeId) {
+const handleOpenDictLineWindow = async (record: DictHeader) => {
+  if (!record.dictHeaderId) {
     message.warning(t('common.validation.required', { field: t('common.page.entity.id') }))
     return
   }
   
   currentDictType.value = record
-  dictDataWindowVisible.value = true
+  dictLineWindowVisible.value = true
 }
 
 

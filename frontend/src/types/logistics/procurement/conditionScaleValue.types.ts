@@ -16,7 +16,7 @@ import type {
 } from '@/types/common.types';
 
 /**
- * Takt采购阶梯价格实体（主子表：TaktPurchaseConditionItem → ScaleValues；与数量等级仅差 ScaleValue↔ScaleQuantity）
+ * Takt采购阶梯价格实体（主子表：TaktPurchaseConditionLine → ScaleValues；与数量等级仅差 ScaleValue↔ScaleQuantity）
  * 对应前端 TaktPurchaseConditionScaleValueDto
  * 继承 TaktCompanyDtoBase
  * 对应前端 PurchaseConditionScaleValue
@@ -29,17 +29,17 @@ export interface PurchaseConditionScaleValue extends CompanyDtoBase {
   purchaseConditionScaleValueId: string;
 
   /**
-   * 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+   * 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
    */
-  purchaseConditionItemId: string;
+  purchaseConditionLineId: string;
 
   /**
    * 采购条件行 名称（填充字段）
    */
-  purchaseConditionItemName?: string;
+  purchaseConditionLineName?: string;
 
   /**
-   * 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+   * 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
    */
   purchaseConditionCode: string;
 
@@ -104,7 +104,7 @@ export interface PurchaseConditionScaleValueQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -114,12 +114,12 @@ export interface PurchaseConditionScaleValueQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+   * 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
    */
-  purchaseConditionItemId?: string;
+  purchaseConditionLineId?: string;
 
   /**
-   * 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+   * 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
    */
   purchaseConditionCode?: string;
 
@@ -203,7 +203,7 @@ export interface PurchaseConditionScaleValueCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -213,12 +213,12 @@ export interface PurchaseConditionScaleValueCreate {
   plantCode: string;
 
   /**
-   * 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+   * 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
    */
-  purchaseConditionItemId: string;
+  purchaseConditionLineId: string;
 
   /**
-   * 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+   * 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
    */
   purchaseConditionCode: string;
 
@@ -326,7 +326,7 @@ export interface PurchaseConditionScaleValueTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -336,12 +336,12 @@ export interface PurchaseConditionScaleValueTemplate {
   plantCode?: string;
 
   /**
-   * 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+   * 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
    */
-  purchaseConditionItemId?: string;
+  purchaseConditionLineId?: string;
 
   /**
-   * 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+   * 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
    */
   purchaseConditionCode?: string;
 
@@ -415,7 +415,7 @@ export interface PurchaseConditionScaleValueImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -425,12 +425,12 @@ export interface PurchaseConditionScaleValueImport {
   plantCode?: string;
 
   /**
-   * 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+   * 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
    */
-  purchaseConditionItemId?: string;
+  purchaseConditionLineId?: string;
 
   /**
-   * 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+   * 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
    */
   purchaseConditionCode?: string;
 
@@ -509,17 +509,17 @@ export interface PurchaseConditionScaleValueExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
   /**
-   * 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+   * 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
    */
-  purchaseConditionItemId: string;
+  purchaseConditionLineId: string;
 
   /**
-   * 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+   * 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
    */
   purchaseConditionCode: string;
 

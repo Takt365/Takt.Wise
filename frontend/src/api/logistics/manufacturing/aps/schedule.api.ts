@@ -16,17 +16,17 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  ApsSchedule,
-  ApsScheduleCreate,
-  ApsScheduleStatus,
-  ApsScheduleUpdate
+  ApsScheduleHeader,
+  ApsScheduleHeaderCreate,
+  ApsScheduleHeaderStatus,
+  ApsScheduleHeaderUpdate
 } from '@/types/logistics/manufacturing/aps/schedule.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktApsSchedules
+ * @description TaktApsScheduleHeaders
  */
-const APS_SCHEDULE_API_BASE = 'TaktApsSchedules';
+const APS_SCHEDULE_API_BASE = 'TaktApsScheduleHeaders';
 
 // ========================================
 // 基础 CRUD
@@ -35,10 +35,10 @@ const APS_SCHEDULE_API_BASE = 'TaktApsSchedules';
 /**
  * 获取APS排程主列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<ApsSchedule>>} 分页结果
+ * @returns {Promise<TaktPagedResult<ApsScheduleHeader>>} 分页结果
  */
-export function getApsScheduleList(queryDto: any): Promise<TaktPagedResult<ApsSchedule>> {
-  return request<TaktPagedResult<ApsSchedule>>({
+export function getApsScheduleHeaderList(queryDto: any): Promise<TaktPagedResult<ApsScheduleHeader>> {
+  return request<TaktPagedResult<ApsScheduleHeader>>({
     url: `${APS_SCHEDULE_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -48,10 +48,10 @@ export function getApsScheduleList(queryDto: any): Promise<TaktPagedResult<ApsSc
 /**
  * 根据ID获取APS排程主
  * @param {string} id APS排程主ID
- * @returns {Promise<ApsSchedule>} APS排程主DTO
+ * @returns {Promise<ApsScheduleHeader>} APS排程主DTO
  */
-export function getApsScheduleById(id: string): Promise<ApsSchedule> {
-  return request<ApsSchedule>({
+export function getApsScheduleHeaderById(id: string): Promise<ApsScheduleHeader> {
+  return request<ApsScheduleHeader>({
     url: `${APS_SCHEDULE_API_BASE}/${id}`,
     method: 'get',
   });
@@ -59,11 +59,11 @@ export function getApsScheduleById(id: string): Promise<ApsSchedule> {
 
 /**
  * 创建APS排程主
- * @param {ApsScheduleCreate} dto 创建DTO
- * @returns {Promise<ApsSchedule>} APS排程主DTO
+ * @param {ApsScheduleHeaderCreate} dto 创建DTO
+ * @returns {Promise<ApsScheduleHeader>} APS排程主DTO
  */
-export function createApsSchedule(dto: ApsScheduleCreate): Promise<ApsSchedule> {
-  return request<ApsSchedule>({
+export function createApsScheduleHeader(dto: ApsScheduleHeaderCreate): Promise<ApsScheduleHeader> {
+  return request<ApsScheduleHeader>({
     url: `${APS_SCHEDULE_API_BASE}`,
     method: 'post',
     data: dto,
@@ -73,11 +73,11 @@ export function createApsSchedule(dto: ApsScheduleCreate): Promise<ApsSchedule> 
 /**
  * 更新APS排程主
  * @param {string} id APS排程主ID
- * @param {ApsScheduleUpdate} dto 更新DTO
- * @returns {Promise<ApsSchedule>} APS排程主DTO
+ * @param {ApsScheduleHeaderUpdate} dto 更新DTO
+ * @returns {Promise<ApsScheduleHeader>} APS排程主DTO
  */
-export function updateApsSchedule(id: string, dto: ApsScheduleUpdate): Promise<ApsSchedule> {
-  return request<ApsSchedule>({
+export function updateApsScheduleHeader(id: string, dto: ApsScheduleHeaderUpdate): Promise<ApsScheduleHeader> {
+  return request<ApsScheduleHeader>({
     url: `${APS_SCHEDULE_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -89,7 +89,7 @@ export function updateApsSchedule(id: string, dto: ApsScheduleUpdate): Promise<A
  * @param {string} id APS排程主ID
  * @returns {Promise<void>} 操作结果
  */
-export function deleteApsScheduleById(id: string): Promise<void> {
+export function deleteApsScheduleHeaderById(id: string): Promise<void> {
   return request({
     url: `${APS_SCHEDULE_API_BASE}/${id}`,
     method: 'delete',
@@ -101,7 +101,7 @@ export function deleteApsScheduleById(id: string): Promise<void> {
  * @param {string[]} ids ID列表
  * @returns {Promise<void>} 操作结果
  */
-export function deleteApsScheduleBatch(ids: string[]): Promise<void> {
+export function deleteApsScheduleHeaderBatch(ids: string[]): Promise<void> {
   return request({
     url: `${APS_SCHEDULE_API_BASE}/batch`,
     method: 'delete',
@@ -111,11 +111,11 @@ export function deleteApsScheduleBatch(ids: string[]): Promise<void> {
 
 /**
  * 更新APS排程主状态
- * @param {ApsScheduleStatus} dto 状态 DTO
- * @returns {Promise<ApsSchedule>} APS排程主DTO
+ * @param {ApsScheduleHeaderStatus} dto 状态 DTO
+ * @returns {Promise<ApsScheduleHeader>} APS排程主DTO
  */
-export function updateApsScheduleStatus(dto: ApsScheduleStatus): Promise<ApsSchedule> {
-  return request<ApsSchedule>({
+export function updateApsScheduleHeaderStatus(dto: ApsScheduleHeaderStatus): Promise<ApsScheduleHeader> {
+  return request<ApsScheduleHeader>({
     url: `${APS_SCHEDULE_API_BASE}/status`,
     method: 'put',
     data: dto,
@@ -130,7 +130,7 @@ export function updateApsScheduleStatus(dto: ApsScheduleStatus): Promise<ApsSche
  * 获取APS排程主选项列表
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getApsScheduleOptions(
+export function getApsScheduleHeaderOptions(
   plantCode?: string,
   keyword?: string
 ): Promise<TaktSelectOption[]> {
@@ -157,7 +157,7 @@ export function getApsScheduleOptions(
  * @param {string} templateName templateName
  * @returns {Promise<Blob>} Excel文件
  */
-export function getApsScheduleTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
+export function getApsScheduleHeaderTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
   return request<Blob>({
     url: `${APS_SCHEDULE_API_BASE}/template`,
     method: 'get',
@@ -175,7 +175,7 @@ export function getApsScheduleTemplate(sheetName?: string, templateName?: string
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importApsSchedule(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importApsScheduleHeader(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -199,7 +199,7 @@ export function importApsSchedule(file: globalThis.File, sheetName?: string): Pr
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportApsSchedule(
+export function exportApsScheduleHeader(
   query?: any,
   sheetName?: string,
   exportName?: string

@@ -45,7 +45,7 @@ public class TaktGenEngine : ITaktGenEngine
         if (model is TaktGenTemplateContext genContext)
         {
             var global = new ScriptObject();
-            var tableModel = genContext.Table ?? new TaktGenTableTemplateModel();
+            var tableModel = genContext.Table ?? new TaktGenHeaderTemplateModel();
             var cols = genContext.Columns ?? [];
             var baseProfile = TaktGenEntityBaseProfile.Resolve(tableModel.OtherGenOptions);
 
@@ -87,19 +87,19 @@ public class TaktGenEngine : ITaktGenEngine
             tableScript["parent_menu_id"] = tableModel.ParentMenuId;
             tableScript["sql_create_by"] = tableModel.SqlCreateBy ?? "admin";
             tableScript["sql_menu_id"] = tableModel.SqlMenuId;
-            var translationRowsArray = new ScriptArray();
-            foreach (var row in tableModel.SqlTranslationRows ?? [])
+            var cultureLineRowsArray = new ScriptArray();
+            foreach (var row in tableModel.SqlCultureLineRows ?? [])
             {
                 var rowScript = new ScriptObject();
                 rowScript["id"] = row.Id;
-                rowScript["culture"] = row.Culture ?? string.Empty;
+                rowScript["culture"] = row.CultureHeader ?? string.Empty;
                 rowScript["resource_key"] = row.ResourceKey ?? string.Empty;
-                rowScript["translation_value"] = row.TranslationValue ?? string.Empty;
+                rowScript["cultureLine_value"] = row.CultureLineValue ?? string.Empty;
                 rowScript["resource_group"] = row.ResourceGroup ?? "page";
                 rowScript["sort_order"] = row.SortOrder;
-                translationRowsArray.Add(rowScript);
+                cultureLineRowsArray.Add(rowScript);
             }
-            tableScript["sql_translation_rows"] = translationRowsArray;
+            tableScript["sql_cultureLine_rows"] = cultureLineRowsArray;
 
             var menuButtonRowsArray = new ScriptArray();
             foreach (var row in tableModel.SqlMenuButtonRows ?? [])

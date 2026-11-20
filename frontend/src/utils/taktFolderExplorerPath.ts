@@ -4,7 +4,7 @@
 // 文件名称：taktFolderExplorerPath.ts
 // 创建时间：2026-07-19
 // 创建人：Takt365(Cursor AI)
-// 功能描述：TaktFolderExplorer 面包屑路径拆分（纯函数，与 UI 无关）
+// 功能描述：FolderExplorer 面包屑路径拆分（纯函数，与 UI 无关）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

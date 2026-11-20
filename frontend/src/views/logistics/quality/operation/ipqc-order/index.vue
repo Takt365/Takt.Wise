@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/operation/ipqc-order -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：IPQC制程检验单实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：IPQC制程检验单实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getIpqcOrderId"
+      :master-row-key="getIpqcOrderHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="ipqcOrderId"
+      master-id-column-key="ipqcOrderHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -73,12 +73,12 @@
         />
       </template>
       <template #detail>
-        <IpqcOrderItemPanel
-          ref="ipqcOrderItemPanelRef"
+        <IpqcOrderLinePanel
+          ref="ipqcOrderLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -90,8 +90,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <IpqcOrderForm
-        :key="formData?.ipqcOrderId ?? 'create'"
+      <IpqcOrderHeaderForm
+        :key="formData?.ipqcOrderHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -139,7 +139,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'ipqcOrderId'"
+      :id-column-key="'ipqcOrderHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -151,7 +151,7 @@
 
 <script setup lang="ts">
 /**
- * IPQC制程检验单实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * IPQC制程检验单实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/quality/operation/ipqc-order
  */
 import { message, Modal } from 'ant-design-vue'
@@ -160,31 +160,31 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import IpqcOrderForm from './components/IpqcOrderForm.vue'
-import IpqcOrderItemPanel from './components/IpqcOrderItemPanel.vue'
-import { provideIpqcOrderMasterContext, type IpqcOrderRowRecord } from './composables/useIpqcOrderMasterContext'
-import { getIpqcOrderList, getIpqcOrderById, createIpqcOrder, updateIpqcOrder, deleteIpqcOrderById, deleteIpqcOrderBatch, getIpqcOrderTemplate, importIpqcOrder, exportIpqcOrder, updateIpqcOrderStatus } from '@/api/logistics/quality/operation/ipqcOrder.api'
-import type { IpqcOrder, IpqcOrderQuery } from '@/types/logistics/quality/operation/ipqcOrder.types'
+import IpqcOrderHeaderForm from './components/IpqcOrderHeaderForm.vue'
+import IpqcOrderLinePanel from './components/IpqcOrderLinePanel.vue'
+import { provideIpqcOrderHeaderMasterContext, type IpqcOrderHeaderRowRecord } from './composables/useIpqcOrderHeaderMasterContext'
+import { getIpqcOrderHeaderList, getIpqcOrderHeaderById, createIpqcOrderHeader, updateIpqcOrderHeader, deleteIpqcOrderHeaderById, deleteIpqcOrderHeaderBatch, getIpqcOrderHeaderTemplate, importIpqcOrderHeader, exportIpqcOrderHeader, updateIpqcOrderHeaderStatus } from '@/api/logistics/quality/operation/ipqcOrderHeader.api'
+import type { IpqcOrderHeader, IpqcOrderHeaderQuery } from '@/types/logistics/quality/operation/ipqcOrderHeader.types'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 
 import {
-  useIpqcOrderI18n,
+  useIpqcOrderHeaderI18n,
   IPQCORDER_LIST_FIELDS,
   IPQCORDER_QUERY_STRING_FIELDS,
   IPQCORDER_QUERY_FIELDS,
   IPQCORDER_SELF_I18N_KEY,
-} from './composables/useIpqcOrderI18n'
+} from './composables/useIpqcOrderHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useIpqcOrderI18n()
+const pi = useIpqcOrderHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktIpqcOrder')
+const excelNames = taktExcelEntityNames('TaktIpqcOrderHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -195,7 +195,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<IpqcOrder[]>([])
+const dataSource = ref<IpqcOrderHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -203,9 +203,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<IpqcOrderRowRecord | null>(null)
+const selecmedRow = ref<IpqcOrderHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<IpqcOrderRowRecord[]>([])
+const selecmedRows = ref<IpqcOrderHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -214,7 +214,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<IpqcOrder> | null>(null)
+const formData = ref<Partial<IpqcOrderHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -271,25 +271,25 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'ipqcOrderId'
+const entityIdName = 'ipqcOrderHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideIpqcOrderMasterContext()
-const ipqcOrderItemPanelRef = ref<InstanceType<typeof IpqcOrderItemPanel> | null>(null)
+const { selecmedMasterRow } = provideIpqcOrderHeaderMasterContext()
+const ipqcOrderLinePanelRef = ref<InstanceType<typeof IpqcOrderLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {IpqcOrderQuery} 查询 DTO
+ * @returns {IpqcOrderHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<IpqcOrderQuery>): IpqcOrderQuery {
+function buildListQuery(overrides?: Partial<IpqcOrderHeaderQuery>): IpqcOrderHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: IpqcOrderQuery = {
+  const query: IpqcOrderHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -297,7 +297,7 @@ function buildListQuery(overrides?: Partial<IpqcOrderQuery>): IpqcOrderQuery {
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof IpqcOrderQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof IpqcOrderHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -318,9 +318,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: IpqcOrderRowRecord | null) {
+function syncMasterSelection(record: IpqcOrderHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getIpqcOrderId(record) : ''
+  selecmedMasterKey.value = record ? getIpqcOrderHeaderId(record) : ''
 }
 
 /**
@@ -328,8 +328,8 @@ function syncMasterSelection(record: IpqcOrderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as IpqcOrderRowRecord
-  const key = getIpqcOrderId(row)
+  const row = record as unknown as IpqcOrderHeaderRowRecord
+  const key = getIpqcOrderHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -346,16 +346,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadIpqcOrderDetail(record: IpqcOrderRowRecord): Promise<IpqcOrder | null> {
-  const id = getIpqcOrderId(record)
+async function loadIpqcOrderHeaderDetail(record: IpqcOrderHeaderRowRecord): Promise<IpqcOrderHeader | null> {
+  const id = getIpqcOrderHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getIpqcOrderById(id)
-    const index = dataSource.value.findIndex((row) => getIpqcOrderId(row) === id)
+    const detail = await getIpqcOrderHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getIpqcOrderHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as IpqcOrder
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as IpqcOrderHeader
     }
     return detail
   } catch (error: any) {
@@ -368,13 +368,13 @@ async function loadIpqcOrderDetail(record: IpqcOrderRowRecord): Promise<IpqcOrde
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'ipqcOrderId',
-    key: 'ipqcOrderId',
+    dataIndex: 'ipqcOrderHeaderId',
+    key: 'ipqcOrderHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'ipqcOrderId') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'ipqcOrderHeaderId') ?? ''
   },
   {
     title: pi.label('sourceCode'),
@@ -383,7 +383,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'sourceCode') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'sourceCode') ?? ''
   },
   {
     title: pi.label('inspectionDate'),
@@ -392,7 +392,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'inspectionDate') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'inspectionDate') ?? ''
   },
   {
     title: pi.label('ipqcOrderCode'),
@@ -401,7 +401,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'ipqcOrderCode') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'ipqcOrderCode') ?? ''
   },
   {
     title: pi.label('processCode'),
@@ -410,7 +410,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'processCode') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'processCode') ?? ''
   },
   {
     title: pi.label('processName'),
@@ -419,7 +419,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'processName') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'processName') ?? ''
   },
   {
     title: pi.label('totalProductionQuantity'),
@@ -428,7 +428,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'totalProductionQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'totalProductionQuantity') ?? ''
   },
   {
     title: pi.label('totalSampleQuantity'),
@@ -437,7 +437,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'totalSampleQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'totalSampleQuantity') ?? ''
   },
   {
     title: pi.label('totalQualifiedQuantity'),
@@ -446,7 +446,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'totalQualifiedQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'totalQualifiedQuantity') ?? ''
   },
   {
     title: pi.label('totalUnqualifiedQuantity'),
@@ -455,7 +455,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'totalUnqualifiedQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'totalUnqualifiedQuantity') ?? ''
   },
   {
     title: pi.label('totalInspectionReturnQuantity'),
@@ -464,7 +464,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'totalInspectionReturnQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'totalInspectionReturnQuantity') ?? ''
   },
   {
     title: pi.label('judgeBy'),
@@ -473,7 +473,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'judgeBy') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'judgeBy') ?? ''
   },
   {
     title: pi.label('judgeDate'),
@@ -482,7 +482,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'judgeDate') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'judgeDate') ?? ''
   },
   {
     title: pi.label('judgeDescription'),
@@ -491,7 +491,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'judgeDescription') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'judgeDescription') ?? ''
   },
   {
     title: pi.label('judgeStatus'),
@@ -500,7 +500,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'judgeStatus') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'judgeStatus') ?? ''
   },
   {
     title: pi.label('remark'),
@@ -509,7 +509,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderField(record, 'remark') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderHeaderField(record, 'remark') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -519,7 +519,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:quality:operation:ipqc:order:update',
-        onClick: (record: IpqcOrderRowRecord) => handleEdit(record)
+        onClick: (record: IpqcOrderHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -527,14 +527,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:quality:operation:ipqc:order:delete',
-        onClick: (record: IpqcOrderRowRecord) => handleDeleteOne(record)
+        onClick: (record: IpqcOrderHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getIpqcOrderId = (record: IpqcOrderRowRecord): string => {
+const getIpqcOrderHeaderId = (record: IpqcOrderHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -543,12 +543,12 @@ const getIpqcOrderId = (record: IpqcOrderRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getIpqcOrderField = (record: any, field: string): any => record?.[field]
+const getIpqcOrderHeaderField = (record: any, field: string): any => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: IpqcOrderRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: IpqcOrderHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -558,16 +558,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: IpqcOrderRowRecord, selecmed: boolean) => {
+  onSelect: (record: IpqcOrderHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getIpqcOrderId(selecmedRow.value) === getIpqcOrderId(record)) {
+    } else if (selecmedRow.value && getIpqcOrderHeaderId(selecmedRow.value) === getIpqcOrderHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: IpqcOrderRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: IpqcOrderHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -582,11 +582,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getIpqcOrderList(buildListQuery())
+    const res = await getIpqcOrderHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[IpqcOrder] 加载数据失败', { error })
+    logger.error('[IpqcOrderHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -622,11 +622,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: IpqcOrderRowRecord) {
+async function handleEdit(record: IpqcOrderHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadIpqcOrderDetail(record)
+    const detail = await loadIpqcOrderHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -656,17 +656,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateIpqcOrder(id, payload as any)
+      await updateIpqcOrderHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createIpqcOrder(payload as any)
+      await createIpqcOrderHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  ipqcOrderItemPanelRef.value?.reload?.()
+  ipqcOrderLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -687,13 +687,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getIpqcOrderTemplate(sheetName, fileName)
+  const res = await getIpqcOrderHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importIpqcOrder(file, sheetName)
+  const raw = await importIpqcOrderHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -702,7 +702,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    ipqcOrderItemPanelRef.value?.reload?.()
+    ipqcOrderLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -720,7 +720,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportIpqcOrder(
+    const exportMeta = await exportIpqcOrderHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -745,21 +745,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[IpqcOrder] 导出失败', { error })
+    logger.error('[IpqcOrderHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: IpqcOrderRowRecord) {
+async function handleDeleteOne(record: IpqcOrderHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteIpqcOrderById((record as any)[entityIdName])
+      await deleteIpqcOrderHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -782,7 +782,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteIpqcOrderBatch(ids)
+      await deleteIpqcOrderHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []

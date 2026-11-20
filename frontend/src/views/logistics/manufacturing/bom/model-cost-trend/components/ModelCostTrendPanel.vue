@@ -29,18 +29,18 @@
       >
         <template #bodyCell="{ column, record, text }">
           <template v-if="String(column.key).startsWith('period_')">
-            {{ formatCost(periodCost(record as BomMaterialCostItemModelCostTrend, String(column.key))) }}
+            {{ formatCost(periodCost(record as BomMaterialCostLineModelCostTrend, String(column.key))) }}
           </template>
           <template v-else-if="column.key === 'varianceAmount'">
-            <span :class="varianceClass((record as BomMaterialCostItemModelCostTrend).varianceAmount)">
-              {{ formatCost((record as BomMaterialCostItemModelCostTrend).varianceAmount) }}
+            <span :class="varianceClass((record as BomMaterialCostLineModelCostTrend).varianceAmount)">
+              {{ formatCost((record as BomMaterialCostLineModelCostTrend).varianceAmount) }}
             </span>
           </template>
           <template v-else-if="column.key === 'commonPrice'">
-            {{ formatCost((record as BomMaterialCostItemModelCostTrend).commonPrice) }}
+            {{ formatCost((record as BomMaterialCostLineModelCostTrend).commonPrice) }}
           </template>
           <template v-else-if="column.key === 'variancePrice'">
-            {{ formatCost((record as BomMaterialCostItemModelCostTrend).variancePrice) }}
+            {{ formatCost((record as BomMaterialCostLineModelCostTrend).variancePrice) }}
           </template>
           <template v-else-if="column.key === 'componentVarianceText'">
             <a-tooltip
@@ -115,10 +115,10 @@ import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import {
-  exportBomMaterialCostItemModelCostTrendAnalysis,
-  getBomMaterialCostItemModelCostTrendAnalysis,
+  exportBomMaterialCostLineModelCostTrendAnalysis,
+  getBomMaterialCostLineModelCostTrendAnalysis,
 } from '@/api/logistics/manufacturing/bom/modelCostTrend.api'
-import type { BomMaterialCostItemModelCostTrend } from '@/types/logistics/manufacturing/bom/modelCostTrend.types'
+import type { BomMaterialCostLineModelCostTrend } from '@/types/logistics/manufacturing/bom/modelCostTrend.types'
 import {
   ensureTaktPaginationConfigAsync,
   getTaktDefaultPageIndex,
@@ -153,7 +153,7 @@ const {
 } = useModelCostTrendQueryContext()
 
 /** 成品行 */
-const rows = ref<BomMaterialCostItemModelCostTrend[]>([])
+const rows = ref<BomMaterialCostLineModelCostTrend[]>([])
 /** 期间列 */
 const periodOrder = ref<string[]>([])
 /** 组件差异月份 */
@@ -272,10 +272,10 @@ const summaryLabel = computed(() => t('components.business.page.editabletable.su
 
 /**
  * 行主键
- * @param {BomMaterialCostItemModelCostTrend} record 行
+ * @param {BomMaterialCostLineModelCostTrend} record 行
  * @returns {string} key
  */
-function getRowKey(record: BomMaterialCostItemModelCostTrend): string {
+function getRowKey(record: BomMaterialCostLineModelCostTrend): string {
   return [record.plantCode, record.modelCode, record.productCode].join('|')
 }
 
@@ -302,11 +302,11 @@ function varianceClass(value?: number | null): string {
 
 /**
  * 期间成本
- * @param {BomMaterialCostItemModelCostTrend} record 行
+ * @param {BomMaterialCostLineModelCostTrend} record 行
  * @param {string} columnKey period_yyyy-MM
  * @returns {number | null} 成本
  */
-function periodCost(record: BomMaterialCostItemModelCostTrend, columnKey: string): number | null {
+function periodCost(record: BomMaterialCostLineModelCostTrend, columnKey: string): number | null {
   const period = columnKey.replace(/^period_/, '')
   const value = record.periodCosts?.[period]
   return value == null || Number.isNaN(value) ? null : value
@@ -357,7 +357,7 @@ async function loadData() {
   }
   loading.value = true
   try {
-    const result = await getBomMaterialCostItemModelCostTrendAnalysis(query)
+    const result = await getBomMaterialCostLineModelCostTrendAnalysis(query)
     rows.value = result.paged?.data ?? []
     total.value = result.paged?.total ?? 0
     periodOrder.value = result.periodOrder ?? []
@@ -409,7 +409,7 @@ async function handleExport() {
       query.plantCode,
       query.modelCode,
       query.materialType])
-    const exportMeta = await exportBomMaterialCostItemModelCostTrendAnalysis(
+    const exportMeta = await exportBomMaterialCostLineModelCostTrendAnalysis(
       {
         ...query,
         pageIndex: 1,

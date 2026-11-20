@@ -85,9 +85,9 @@
             dict-type="accounting_financial_application"
           />
         </template>
-        <template v-else-if="column.key === 'conditionTypeCode'">
+        <template v-else-if="column.key === 'conditionType'">
           <TaktDictTag
-            :value="getTaxConditionDictValue(record, 'conditionTypeCode')"
+            :value="getTaxConditionDictValue(record, 'conditionType')"
             dict-type="accounting_financial_condition_type"
           />
         </template>
@@ -158,12 +158,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('conditionTypeCode')">
-      <a-form-item :label="pi.queryLabel('conditionTypeCode')">
+      <div v-show="isFieldVisible('conditionType')">
+      <a-form-item :label="pi.queryLabel('conditionType')">
         <TaktSelect
-          v-model:value="advancedQueryForm.conditionTypeCode"
+          v-model:value="advancedQueryForm.conditionType"
           dict-type="accounting_financial_condition_type"
-          :placeholder="pi.queryPh('conditionTypeCode', 'select')"
+          :placeholder="pi.queryPh('conditionType', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -325,7 +325,7 @@ import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth
 import TaxConditionForm from './components/TaxConditionForm.vue'
 import { getTaxConditionList, getTaxConditionById, createTaxCondition, updateTaxCondition, deleteTaxConditionById, deleteTaxConditionBatch, getTaxConditionTemplate, importTaxCondition, exportTaxCondition, updateTaxConditionStatus } from '@/api/accounting/financial/taxCondition.api'
 import type { TaxCondition, TaxConditionQuery } from '@/types/accounting/financial/taxCondition.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -442,7 +442,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
@@ -477,7 +477,7 @@ function buildListQuery(overrides?: Partial<TaxConditionQuery>): TaxConditionQue
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/step/components -->
 <!-- 文件名称：StepMediaPanel.vue -->
-<!-- 功能描述：SOP 工步实体主表实体右侧明细 sopStepMedia 独立 CRUD（按主表选中 stepId 分页） -->
+<!-- 功能描述：SOP 工步实体主表实体右侧明细 sopDocStepMedia 独立 CRUD（按主表选中 sopDocStepId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -68,12 +68,12 @@
         :row-selection="rowSelection"
         :custom-row="onClickRow"
         :visible-column-keys="visibleColumnKeys"
-        id-column-key="sopStepMediaId"
+        id-column-key="sopDocStepMediaId"
         :show-pagination="true"
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -256,7 +256,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      id-column-key="sopStepMediaId"
+      id-column-key="sopDocStepMediaId"
       action-column-key="action"
       entity-scope="company"
       table-mode="masterDetailDetail"
@@ -268,14 +268,14 @@
 
 <script setup lang="ts">
 /**
- * SOP 工步实体子表 sopStepMedia 右栏面板
+ * SOP 工步实体子表 sopDocStepMedia 右栏面板
  * @module views/logistics/manufacturing/sop/step/components
  */
 import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -295,15 +295,15 @@ import { useSopStepMasterContext } from '../composables/useStepMasterContext'
 import {
   getSopStepMediaList,
   getSopStepMediaById,
-  createSopStepMedia,
-  updateSopStepMedia,
+  createSopDocStepMedia,
+  updateSopDocStepMedia,
   deleteSopStepMediaById,
   deleteSopStepMediaBatch,
   getSopStepMediaTemplate,
-  importSopStepMedia,
-  exportSopStepMedia,
+  importSopDocStepMedia,
+  exportSopDocStepMedia,
 } from '@/api/logistics/manufacturing/sop/stepMedia.api'
-import type { SopStepMedia, SopStepMediaQuery } from '@/types/logistics/manufacturing/sop/stepMedia.types'
+import type { SopDocStepMedia, SopStepMediaQuery } from '@/types/logistics/manufacturing/sop/stepMedia.types'
 
 import {
   useSopStepMediaI18n,
@@ -321,7 +321,7 @@ const { t } = useI18n()
 const { selecmedMasterRow } = useSopStepMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSopStepMedia')
+const excelNames = taktExcelEntityNames('TaktSopDocStepMedia')
 /** 快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() }),
@@ -341,7 +341,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -363,17 +363,17 @@ function stopDetailTableScrollObserve(): void {
   detailTableScrollResizeObserver?.disconnect()
   detailTableScrollResizeObserver = null
 }
-const dataSource = ref<SopStepMedia[]>([])
+const dataSource = ref<SopDocStepMedia[]>([])
 const currentPage = ref(getTaktDefaultPageIndex())
 const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
 const queryKeyword = ref('')
-const selecmedRow = ref<SopStepMedia | null>(null)
-const selecmedRows = ref<SopStepMedia[]>([])
+const selecmedRow = ref<SopDocStepMedia | null>(null)
+const selecmedRows = ref<SopDocStepMedia[]>([])
 const selecmedRowKeys = ref<(string | number)[]>([])
 const formVisible = ref(false)
 const formTitle = ref('')
-const formData = ref<Partial<SopStepMedia>>({})
+const formData = ref<Partial<SopDocStepMedia>>({})
 const formLoading = ref(false)
 const formRef = ref()
 /** 表单弹窗宽度：（视口 − 左侧菜单）× 80% */
@@ -452,44 +452,44 @@ function handleColumnSettingReset() {
 }
 const importVisible = ref(false)
 
-const entityIdName = 'sopStepMediaId'
+const entityIdName = 'sopDocStepMediaId'
 const masterSopStepId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['sopStepId']
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['sopDocStepId']
   return id != null ? String(id) : ''
 })
 const hasMasterSelection = computed(() => masterSopStepId.value !== '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
-function getSopStepMediaId(record: SopStepMedia | Record<string, unknown>): string {
-  return String((record as SopStepMedia)?.[entityIdName] ?? '')
+function getSopStepMediaId(record: SopDocStepMedia | Record<string, unknown>): string {
+  return String((record as SopDocStepMedia)?.[entityIdName] ?? '')
 }
 
-function getSopStepMediaField(record: SopStepMedia | Record<string, unknown>, field: string): unknown {
-  return (record as SopStepMedia)?.[field as keyof SopStepMedia]
+function getSopStepMediaField(record: SopDocStepMedia | Record<string, unknown>, field: string): unknown {
+  return (record as SopDocStepMedia)?.[field as keyof SopDocStepMedia]
 }
 
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'sopStepMediaId',
-    key: 'sopStepMediaId',
+    dataIndex: 'sopDocStepMediaId',
+    key: 'sopDocStepMediaId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: SopStepMedia }) =>
-      String(getSopStepMediaField(record, 'sopStepMediaId') ?? ''),
+    customRender: ({ record }: { record: SopDocStepMedia }) =>
+      String(getSopStepMediaField(record, 'sopDocStepMediaId') ?? ''),
   },
   {
-    title: pi.label('stepId'),
-    dataIndex: 'stepId',
-    key: 'stepId',
+    title: pi.label('sopDocStepId'),
+    dataIndex: 'sopDocStepId',
+    key: 'sopDocStepId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepMedia }) =>
-      String(getSopStepMediaField(record, 'stepId') ?? ''),
+    customRender: ({ record }: { record: SopDocStepMedia }) =>
+      String(getSopStepMediaField(record, 'sopDocStepId') ?? ''),
   },
   {
     title: pi.label('mediaType'),
@@ -498,7 +498,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepMedia }) =>
+    customRender: ({ record }: { record: SopDocStepMedia }) =>
       String(getSopStepMediaField(record, 'mediaType') ?? ''),
   },
   {
@@ -508,7 +508,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepMedia }) =>
+    customRender: ({ record }: { record: SopDocStepMedia }) =>
       String(getSopStepMediaField(record, 'fileUrl') ?? ''),
   },
   {
@@ -518,7 +518,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepMedia }) =>
+    customRender: ({ record }: { record: SopDocStepMedia }) =>
       String(getSopStepMediaField(record, 'fileExt') ?? ''),
   },
   CreateActionColumn({
@@ -529,7 +529,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:sop:doc:update',
-        onClick: (record: SopStepMedia) => void handleEdit(record),
+        onClick: (record: SopDocStepMedia) => void handleEdit(record),
       },
       {
         key: 'delete',
@@ -537,7 +537,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:sop:doc:delete',
-        onClick: (record: SopStepMedia) => void handleDeleteOne(record),
+        onClick: (record: SopDocStepMedia) => void handleDeleteOne(record),
       },
     ],
   }),
@@ -552,7 +552,7 @@ const resolvedSummaryColumns = computed(() => {
     return filterTableColumnsByVisibleKeys(merged, keys, merged)
   }
   return filterMergedColumnsByDefaultVisible(merged, userCols, {
-    idColumnKey: 'sopStepMediaId',
+    idColumnKey: 'sopDocStepMediaId',
     actionColumnKey: 'action',
     tableMode: 'masterDetailDetail',
     entityScope: 'company',
@@ -614,19 +614,19 @@ function formatSummaryFieldTotal(field: string): string {
 }
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: SopStepMedia[]) => {
+  onChange: (keys: (string | number)[], rows: SopDocStepMedia[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: SopStepMedia, selecmed: boolean) => {
+  onSelect: (record: SopDocStepMedia, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
     } else if (selecmedRow.value && getSopStepMediaId(selecmedRow.value) === getSopStepMediaId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: SopStepMedia[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: SopDocStepMedia[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   },
 }))
@@ -635,7 +635,7 @@ const rowSelection = computed(() => ({
  * 行点击选中（与左主表 masterCustomRow 一致，联动 rowSelection）
  * @param record 行数据
  */
-function onClickRow(record: SopStepMedia) {
+function onClickRow(record: SopDocStepMedia) {
   const key = getSopStepMediaId(record)
   return {
     onClick: () => {
@@ -644,7 +644,7 @@ function onClickRow(record: SopStepMedia) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -660,7 +660,7 @@ function buildListQuery(overrides?: Partial<SopStepMediaQuery>): SopStepMediaQue
   const query: SopStepMediaQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    stepId: masterSopStepId.value,
+    sopDocStepId: masterSopStepId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -713,7 +713,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterSopStepId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)
@@ -769,7 +769,7 @@ function handleCreate() {
   formVisible.value = true
 }
 
-async function handleEdit(record: SopStepMedia) {
+async function handleEdit(record: SopDocStepMedia) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
@@ -803,12 +803,12 @@ async function handleFormSubmit() {
   formLoading.value = true
   try {
     const payload = refInst.getValues?.()
-    const id = formData.value?.sopStepMediaId
+    const id = formData.value?.sopDocStepMediaId
     if (id) {
-      await updateSopStepMedia(id, payload)
+      await updateSopDocStepMedia(id, payload)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createSopStepMedia(payload)
+      await createSopDocStepMedia(payload)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -822,7 +822,7 @@ function handleFormCancel() {
   formVisible.value = false
 }
 
-async function handleDeleteOne(record: SopStepMedia) {
+async function handleDeleteOne(record: SopDocStepMedia) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', {
@@ -885,7 +885,7 @@ async function handleDownloadTemplate(sheetName?: string, fileName?: string): Pr
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importSopStepMedia(file, sheetName)
+  const raw = await importSopDocStepMedia(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -911,7 +911,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportSopStepMedia(
+    const exportMeta = await exportSopDocStepMedia(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase

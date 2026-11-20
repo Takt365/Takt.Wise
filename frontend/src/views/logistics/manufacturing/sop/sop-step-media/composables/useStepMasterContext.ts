@@ -7,12 +7,12 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { SopStep } from '@/types/logistics/manufacturing/sop/step.types'
+import type { SopDocStep } from '@/types/logistics/manufacturing/sop/step.types'
 
 /** 主表选中行上下文 */
 export interface SopStepMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
-  selecmedMasterRow: Ref<SopStep | null>
+  selecmedMasterRow: Ref<SopDocStep | null>
 }
 
 const sopStepMasterContextKey: InjectionKey<SopStepMasterContext> = Symbol('stepMasterContext')
@@ -22,7 +22,7 @@ const sopStepMasterContextKey: InjectionKey<SopStepMasterContext> = Symbol('step
  * @returns {SopStepMasterContext} 主表上下文
  */
 export function provideSopStepMasterContext(): SopStepMasterContext {
-  const selecmedMasterRow = ref<SopStep | null>(null)
+  const selecmedMasterRow = ref<SopDocStep | null>(null)
   const ctx: SopStepMasterContext = { selecmedMasterRow }
   provide(sopStepMasterContextKey, ctx)
   return ctx

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mds/master-demand-schedule/components -->
 <!-- 文件名称：MasterDemandScheduleLinePanel.vue -->
-<!-- 功能描述：主需求计划 MDS 头表主表实体右侧明细 masterDemandScheduleLine 独立 CRUD（按主表选中 masterDemandScheduleId 分页） -->
+<!-- 功能描述：主需求计划 MDS 头表主表实体右侧明细 masterDemandScheduleLine 独立 CRUD（按主表选中 masterDemandScheduleHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -72,7 +72,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -107,7 +107,7 @@
       <MasterDemandScheduleLineForm
         ref="formRef"
         :form-data="formData"
-        :master-id="masterMasterDemandScheduleId"
+        :master-id="masterMasterDemandScheduleHeaderId"
         :master-row="selecmedMasterRow"
         :loading="formLoading"
       />
@@ -158,7 +158,7 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -174,7 +174,7 @@ import { formatSummaryValue } from '@/components/business/TaktEditableTable/edit
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 import MasterDemandScheduleLineForm from './MasterDemandScheduleLineForm.vue'
-import { useMasterDemandScheduleMasterContext } from '../composables/useMasterDemandScheduleMasterContext'
+import { useMasterDemandScheduleHeaderMasterContext } from '../composables/useMasterDemandScheduleHeaderMasterContext'
 import {
   getMasterDemandScheduleLineList,
   getMasterDemandScheduleLineById,
@@ -201,7 +201,7 @@ import {
 const pi = useMasterDemandScheduleLineI18n()
 
 const { t } = useI18n()
-const { selecmedMasterRow } = useMasterDemandScheduleMasterContext()
+const { selecmedMasterRow } = useMasterDemandScheduleHeaderMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktMasterDemandScheduleLine')
@@ -224,7 +224,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -280,11 +280,11 @@ function handleColumnSettingReset() {
 const importVisible = ref(false)
 
 const entityIdName = 'masterDemandScheduleLineId'
-const masterMasterDemandScheduleId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['masterDemandScheduleId']
+const masterMasterDemandScheduleHeaderId = computed((): string => {
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['masterDemandScheduleHeaderId']
   return id != null ? String(id) : ''
 })
-const hasMasterSelection = computed(() => masterMasterDemandScheduleId.value !== '')
+const hasMasterSelection = computed(() => masterMasterDemandScheduleHeaderId.value !== '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
@@ -329,14 +329,14 @@ const columns = computed<TableColumnsType>(() => [
       String(getMasterDemandScheduleLineField(record, 'demandSourceType') ?? ''),
   },
   {
-    title: pi.label('salesOrderId'),
-    dataIndex: 'salesOrderId',
-    key: 'salesOrderId',
+    title: pi.label('salesOrderHeaderId'),
+    dataIndex: 'salesOrderHeaderId',
+    key: 'salesOrderHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: MasterDemandScheduleLine }) =>
-      String(getMasterDemandScheduleLineField(record, 'salesOrderId') ?? ''),
+      String(getMasterDemandScheduleLineField(record, 'salesOrderHeaderId') ?? ''),
   },
   {
     title: pi.label('salesOrderLineNumber'),
@@ -349,14 +349,14 @@ const columns = computed<TableColumnsType>(() => [
       String(getMasterDemandScheduleLineField(record, 'salesOrderLineNumber') ?? ''),
   },
   {
-    title: pi.label('salesForecastId'),
-    dataIndex: 'salesForecastId',
-    key: 'salesForecastId',
+    title: pi.label('salesForecastHeaderId'),
+    dataIndex: 'salesForecastHeaderId',
+    key: 'salesForecastHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: MasterDemandScheduleLine }) =>
-      String(getMasterDemandScheduleLineField(record, 'salesForecastId') ?? ''),
+      String(getMasterDemandScheduleLineField(record, 'salesForecastHeaderId') ?? ''),
   },
   {
     title: pi.label('salesForecastLineNumber'),
@@ -571,7 +571,7 @@ function onClickRow(record: MasterDemandScheduleLine) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -587,7 +587,7 @@ function buildListQuery(overrides?: Partial<MasterDemandScheduleLineQuery>): Mas
   const query: MasterDemandScheduleLineQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    masterDemandScheduleId: masterMasterDemandScheduleId.value,
+    masterDemandScheduleHeaderId: masterMasterDemandScheduleHeaderId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -635,9 +635,9 @@ function reload() {
 }
 
 /** 主表选中变更时自动加载子表 */
-watch(masterMasterDemandScheduleId, () => {
+watch(masterMasterDemandScheduleHeaderId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

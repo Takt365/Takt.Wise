@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Materials
 // 文件名称：ITaktMaterialPlantService.cs
-// 创建时间：2026-08-05
+// 创建时间：2026-11-10
 // 创建人：Takt365(Cursor AI)
 // 功能描述：工厂物料应用服务接口
 // 

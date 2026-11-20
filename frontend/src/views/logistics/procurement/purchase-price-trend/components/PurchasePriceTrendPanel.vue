@@ -256,7 +256,7 @@ const columns = computed<TableColumnsType>(() => {
       fixed: 'left',
     },
     {
-      title: t('entity.purchasecondition.code'),
+      title: t('entity.purchaseconditionheader.code'),
       dataIndex: 'purchaseConditionCode',
       key: 'purchaseConditionCode',
       width: 120,
@@ -264,7 +264,7 @@ const columns = computed<TableColumnsType>(() => {
       fixed: 'left',
     },
     {
-      title: t('entity.purchasecondition.materialcode'),
+      title: t('entity.purchaseconditionheader.materialcode'),
       dataIndex: 'materialCode',
       key: 'materialCode',
       width: 140,
@@ -272,14 +272,14 @@ const columns = computed<TableColumnsType>(() => {
       fixed: 'left',
     },
     {
-      title: t('entity.purchasecondition.materialdescription'),
+      title: t('entity.purchaseconditionheader.materialdescription'),
       dataIndex: 'materialDescription',
       key: 'materialDescription',
       width: 160,
       ellipsis: true,
     },
     {
-      title: t('entity.purchasecondition.suppliercode'),
+      title: t('entity.purchaseconditionheader.suppliercode'),
       dataIndex: 'supplierCode',
       key: 'supplierCode',
       width: 120,
@@ -293,13 +293,13 @@ const columns = computed<TableColumnsType>(() => {
       ellipsis: true,
     },
     {
-      title: t('entity.purchaseconditionitem.conditioncurrencycode'),
+      title: t('entity.purchaseconditionline.conditioncurrencycode'),
       dataIndex: 'currencyCode',
       key: 'currencyCode',
       width: 80,
     },
     {
-      title: t('entity.purchaseconditionitem.unitofmeasure'),
+      title: t('entity.purchaseconditionline.unitofmeasure'),
       dataIndex: 'unit',
       key: 'unit',
       width: 80,

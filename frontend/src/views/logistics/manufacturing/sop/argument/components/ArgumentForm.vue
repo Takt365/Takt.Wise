@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/argument/components -->
 <!-- 文件名称：ArgumentForm.vue -->
-<!-- 功能描述：SOP 工位执行追溯实体子表 sopArgument 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：SOP 工位执行追溯实体子表 sopExecArgument 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -28,12 +28,12 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopargument.execid')"
-                name="execId"
+                :label="t('entity.sopexecargument.execid')"
+                name="sopExecHeaderId"
               >
                 <a-input
-                  v-model:value="formState.execId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopargument.execid') })"
+                  v-model:value="formState.sopExecHeaderId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.execid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -42,12 +42,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopargument.execstepid')"
+                :label="t('entity.sopexecargument.execstepid')"
                 name="execStepId"
               >
                 <a-input
                   v-model:value="formState.execStepId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopargument.execstepid') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.execstepid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -56,12 +56,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopargument.routingitemparameterid')"
-                name="routingItemParameterId"
+                :label="t('entity.sopexecargument.routinglineargumentid')"
+                name="routingLineArgumentId"
               >
                 <a-input
-                  v-model:value="formState.routingItemParameterId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopargument.routingitemparameterid') })"
+                  v-model:value="formState.routingLineArgumentId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.routinglineargumentid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -70,51 +70,51 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopargument.paramcode')"
+                :label="t('entity.sopexecargument.paramcode')"
                 name="paramCode"
               >
                 <a-input
                   v-model:value="formState.paramCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopargument.paramcode') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.paramcode') })"
                   show-count
                   :maxlength="20"
                   allow-clear
-                  :disabled="!!formData?.sopArgumentId"
+                  :disabled="!!formData?.sopExecArgumentId"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopargument.actualvalue')"
+                :label="t('entity.sopexecargument.actualvalue')"
                 name="actualValue"
               >
                 <a-input-number
                   v-model:value="formState.actualValue"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopargument.actualvalue') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.actualvalue') })"
                   style="width: 100%"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopargument.isoutofrange')"
+                :label="t('entity.sopexecargument.isoutofrange')"
                 name="isOutOfRange"
               >
                 <TaktSelect
                   v-model:value="formState.isOutOfRange"
                   dict-type="sys_yes_no"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopargument.isoutofrange') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexecargument.isoutofrange') })"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopargument.recordedat')"
+                :label="t('entity.sopexecargument.recordedat')"
                 name="recordedAt"
               >
                 <a-input
                   v-model:value="formState.recordedAt"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopargument.recordedat') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.recordedat') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -156,14 +156,14 @@
 
 <script setup lang="ts">
 /**
- * SOP 工位执行追溯实体子表 sopArgument 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * SOP 工位执行追溯实体子表 sopExecArgument 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/sop/argument/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { SopArgumentCreate } from '@/types/logistics/manufacturing/sop/argument.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -172,11 +172,11 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["execId","execStepId","routingItemParameterId","paramCode","actualValue","isOutOfRange","recordedAt","extField"]
+const formFields = ["sopExecHeaderId","execStepId","routingLineArgumentId","paramCode","actualValue","isOutOfRange","recordedAt","extField"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SopArgumentCreate & { sopArgumentId?: string }> | null
+  formData?: Partial<SopArgumentCreate & { sopExecArgumentId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
   /** 主表选中行 Id（Create/Update 提交时写入外键） */
@@ -199,18 +199,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sopArgumentId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sopExecArgumentId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sopArgumentId) {
+    if (val?.sopExecArgumentId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -230,28 +230,28 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  execId: [
+  sopExecHeaderId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopargument.execid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.execid') }),
       trigger: 'blur'
     }
   ],
   paramCode: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopargument.paramcode') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.paramcode') }),
       trigger: 'blur'
     }
   ],
   actualValue: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopargument.actualvalue') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopexecargument.actualvalue') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopargument.actualvalue') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopexecargument.actualvalue') }))
       }
       return Promise.resolve()
     },
@@ -260,11 +260,11 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   isOutOfRange: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopargument.isoutofrange') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopexecargument.isoutofrange') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopargument.isoutofrange') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopexecargument.isoutofrange') }))
       }
       return Promise.resolve()
     },
@@ -273,7 +273,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   recordedAt: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopargument.recordedat') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.recordedat') }),
       trigger: 'blur'
     }
   ],
@@ -285,7 +285,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 sopExecId） */
+/** 映射为 Create/Update DTO（含主表外键 sopExecHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('actualValue' in payload) {
@@ -297,7 +297,7 @@ function getValues(): Record<string, any> {
     payload.isOutOfRange = typeof rawisOutOfRange === 'number' ? rawisOutOfRange : Number(rawisOutOfRange)
   }
   if ('sortOrder' in payload) delete payload.sortOrder
-  payload.sopExecId = props.masterId
+  payload.sopExecHeaderId = props.masterId
   return payload
 }
 

@@ -43,7 +43,7 @@ internal static class TaktAssyDefectStatSyncHelper
     /// <summary>
     /// 按组立不良日报汇总刷新工单与批量不良统计（统计维度：生产类别+工单号 / 生产类别+批次）
     /// </summary>
-    /// <param name="assyDefectRepository">组立不良日报仓储</param>
+    /// <param name="assyDefectHeaderRepository">组立不良日报仓储</param>
     /// <param name="assyOrderDefectRepository">工单不良统计仓储</param>
     /// <param name="assyBatchDefectRepository">批量不良统计仓储</param>
     /// <param name="tenantCode">租户编码</param>
@@ -52,8 +52,8 @@ internal static class TaktAssyDefectStatSyncHelper
     /// <param name="prodOrderCode">工单号</param>
     /// <param name="prodBatch">批次（为空时跳过批量统计）</param>
     /// <returns>任务</returns>
-    public static async Task RefreshDefectStatsFromAssyDefectAsync(
-        ITaktCompanyRepository<TaktAssyDefect> assyDefectRepository,
+    public static async Task RefreshDefectStatsFromAssyDefectHeaderAsync(
+        ITaktCompanyRepository<TaktAssyDefectHeader> assyDefectHeaderRepository,
         ITaktCompanyRepository<TaktAssyOrderDefect> assyOrderDefectRepository,
         ITaktCompanyRepository<TaktAssyBatchDefect> assyBatchDefectRepository,
         string tenantCode,
@@ -67,8 +67,8 @@ internal static class TaktAssyDefectStatSyncHelper
         {
             return;
         }
-        await RefreshOrderDefectStatFromAssyDefectAsync(
-            assyDefectRepository,
+        await RefreshOrderDefectStatFromAssyDefectHeaderAsync(
+            assyDefectHeaderRepository,
             assyOrderDefectRepository,
             tenantCode,
             companyCode,
@@ -76,8 +76,8 @@ internal static class TaktAssyDefectStatSyncHelper
             prodOrderCode);
         if (!string.IsNullOrWhiteSpace(prodBatch))
         {
-            await RefreshBatchDefectStatFromAssyDefectAsync(
-                assyDefectRepository,
+            await RefreshBatchDefectStatFromAssyDefectHeaderAsync(
+                assyDefectHeaderRepository,
                 assyBatchDefectRepository,
                 tenantCode,
                 companyCode,
@@ -87,17 +87,17 @@ internal static class TaktAssyDefectStatSyncHelper
     }
 
     /// <summary>
-    /// 刷新指定工单号的工单不良统计（统计维度：生产类别+工单号；汇总 TaktAssyDefect）
+    /// 刷新指定工单号的工单不良统计（统计维度：生产类别+工单号；汇总 TaktAssyDefectHeader）
     /// </summary>
-    /// <param name="assyDefectRepository">组立不良日报仓储</param>
+    /// <param name="assyDefectHeaderRepository">组立不良日报仓储</param>
     /// <param name="assyOrderDefectRepository">工单不良统计仓储</param>
     /// <param name="tenantCode">租户编码</param>
     /// <param name="companyCode">公司编码</param>
     /// <param name="prodCategory">生产类别</param>
     /// <param name="prodOrderCode">工单号</param>
     /// <returns>任务</returns>
-    public static async Task RefreshOrderDefectStatFromAssyDefectAsync(
-        ITaktCompanyRepository<TaktAssyDefect> assyDefectRepository,
+    public static async Task RefreshOrderDefectStatFromAssyDefectHeaderAsync(
+        ITaktCompanyRepository<TaktAssyDefectHeader> assyDefectHeaderRepository,
         ITaktCompanyRepository<TaktAssyOrderDefect> assyOrderDefectRepository,
         string tenantCode,
         string companyCode,
@@ -111,7 +111,7 @@ internal static class TaktAssyDefectStatSyncHelper
         {
             return;
         }
-        var defects = await assyDefectRepository.GetListAsync(x =>
+        var defects = await assyDefectHeaderRepository.GetListAsync(x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.ProdCategory == prodCategory
@@ -127,17 +127,17 @@ internal static class TaktAssyDefectStatSyncHelper
     }
 
     /// <summary>
-    /// 刷新指定批次的批量不良统计（统计维度：生产类别+批次；汇总 TaktAssyDefect）
+    /// 刷新指定批次的批量不良统计（统计维度：生产类别+批次；汇总 TaktAssyDefectHeader）
     /// </summary>
-    /// <param name="assyDefectRepository">组立不良日报仓储</param>
+    /// <param name="assyDefectHeaderRepository">组立不良日报仓储</param>
     /// <param name="assyBatchDefectRepository">批量不良统计仓储</param>
     /// <param name="tenantCode">租户编码</param>
     /// <param name="companyCode">公司编码</param>
     /// <param name="prodCategory">生产类别</param>
     /// <param name="prodBatch">批次</param>
     /// <returns>任务</returns>
-    public static async Task RefreshBatchDefectStatFromAssyDefectAsync(
-        ITaktCompanyRepository<TaktAssyDefect> assyDefectRepository,
+    public static async Task RefreshBatchDefectStatFromAssyDefectHeaderAsync(
+        ITaktCompanyRepository<TaktAssyDefectHeader> assyDefectHeaderRepository,
         ITaktCompanyRepository<TaktAssyBatchDefect> assyBatchDefectRepository,
         string tenantCode,
         string companyCode,
@@ -151,7 +151,7 @@ internal static class TaktAssyDefectStatSyncHelper
         {
             return;
         }
-        var defects = await assyDefectRepository.GetListAsync(x =>
+        var defects = await assyDefectHeaderRepository.GetListAsync(x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.ProdCategory == prodCategory
@@ -169,9 +169,9 @@ internal static class TaktAssyDefectStatSyncHelper
     /// <summary>
     /// 刷新指定工单号的工单不良统计（统计维度：生产类别+工单号；产出日报+不良日报混合口径，供组立产出同步）
     /// </summary>
-    /// <param name="assyOutputRepository">组立日报仓储</param>
-    /// <param name="assyOutputDetailRepository">组立日报明细仓储</param>
-    /// <param name="assyDefectRepository">组立不良日报仓储（仅用于已手工录入的不良日报无不良数量）</param>
+    /// <param name="assyOutputHeaderRepository">组立日报仓储</param>
+    /// <param name="assyOutputLineRepository">组立日报明细仓储</param>
+    /// <param name="assyDefectHeaderRepository">组立不良日报仓储（仅用于已手工录入的不良日报无不良数量）</param>
     /// <param name="assyOrderDefectRepository">工单不良统计仓储</param>
     /// <param name="tenantCode">租户编码</param>
     /// <param name="companyCode">公司编码</param>
@@ -179,9 +179,9 @@ internal static class TaktAssyDefectStatSyncHelper
     /// <param name="prodOrderCode">工单号</param>
     /// <returns>任务</returns>
     public static async Task RefreshOrderDefectStatAsync(
-        ITaktCompanyRepository<TaktAssyOutput> assyOutputRepository,
-        ITaktCompanyRepository<TaktAssyOutputDetail> assyOutputDetailRepository,
-        ITaktCompanyRepository<TaktAssyDefect> assyDefectRepository,
+        ITaktCompanyRepository<TaktAssyOutputHeader> assyOutputHeaderRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> assyOutputLineRepository,
+        ITaktCompanyRepository<TaktAssyDefectHeader> assyDefectHeaderRepository,
         ITaktCompanyRepository<TaktAssyOrderDefect> assyOrderDefectRepository,
         string tenantCode,
         string companyCode,
@@ -196,9 +196,9 @@ internal static class TaktAssyDefectStatSyncHelper
             return;
         }
         var reports = await BuildStatSnapshotsForOrderAsync(
-            assyOutputRepository,
-            assyOutputDetailRepository,
-            assyDefectRepository,
+            assyOutputHeaderRepository,
+            assyOutputLineRepository,
+            assyDefectHeaderRepository,
             tenantCode,
             companyCode,
             prodCategory,
@@ -215,9 +215,9 @@ internal static class TaktAssyDefectStatSyncHelper
     /// <summary>
     /// 刷新指定批次的批量不良统计（统计维度：生产类别+批次）
     /// </summary>
-    /// <param name="assyOutputRepository">组立日报仓储</param>
-    /// <param name="assyOutputDetailRepository">组立日报明细仓储</param>
-    /// <param name="assyDefectRepository">组立不良日报仓储（仅用于已手工录入的不良日报无不良数量）</param>
+    /// <param name="assyOutputHeaderRepository">组立日报仓储</param>
+    /// <param name="assyOutputLineRepository">组立日报明细仓储</param>
+    /// <param name="assyDefectHeaderRepository">组立不良日报仓储（仅用于已手工录入的不良日报无不良数量）</param>
     /// <param name="assyBatchDefectRepository">批量不良统计仓储</param>
     /// <param name="tenantCode">租户编码</param>
     /// <param name="companyCode">公司编码</param>
@@ -225,9 +225,9 @@ internal static class TaktAssyDefectStatSyncHelper
     /// <param name="prodBatch">批次</param>
     /// <returns>任务</returns>
     public static async Task RefreshBatchDefectStatAsync(
-        ITaktCompanyRepository<TaktAssyOutput> assyOutputRepository,
-        ITaktCompanyRepository<TaktAssyOutputDetail> assyOutputDetailRepository,
-        ITaktCompanyRepository<TaktAssyDefect> assyDefectRepository,
+        ITaktCompanyRepository<TaktAssyOutputHeader> assyOutputHeaderRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> assyOutputLineRepository,
+        ITaktCompanyRepository<TaktAssyDefectHeader> assyDefectHeaderRepository,
         ITaktCompanyRepository<TaktAssyBatchDefect> assyBatchDefectRepository,
         string tenantCode,
         string companyCode,
@@ -242,9 +242,9 @@ internal static class TaktAssyDefectStatSyncHelper
             return;
         }
         var reports = await BuildStatSnapshotsForBatchAsync(
-            assyOutputRepository,
-            assyOutputDetailRepository,
-            assyDefectRepository,
+            assyOutputHeaderRepository,
+            assyOutputLineRepository,
+            assyDefectHeaderRepository,
             tenantCode,
             companyCode,
             prodCategory,
@@ -261,9 +261,9 @@ internal static class TaktAssyDefectStatSyncHelper
     /// <summary>
     /// 按组立产出维度刷新工单与批量不良统计
     /// </summary>
-    /// <param name="assyOutputRepository">组立日报仓储</param>
-    /// <param name="assyOutputDetailRepository">组立日报明细仓储</param>
-    /// <param name="assyDefectRepository">组立不良日报仓储</param>
+    /// <param name="assyOutputHeaderRepository">组立日报仓储</param>
+    /// <param name="assyOutputLineRepository">组立日报明细仓储</param>
+    /// <param name="assyDefectHeaderRepository">组立不良日报仓储</param>
     /// <param name="assyOrderDefectRepository">工单不良统计仓储</param>
     /// <param name="assyBatchDefectRepository">批量不良统计仓储</param>
     /// <param name="tenantCode">租户编码</param>
@@ -273,9 +273,9 @@ internal static class TaktAssyDefectStatSyncHelper
     /// <param name="prodBatch">批次</param>
     /// <returns>任务</returns>
     public static async Task RefreshDefectStatsAsync(
-        ITaktCompanyRepository<TaktAssyOutput> assyOutputRepository,
-        ITaktCompanyRepository<TaktAssyOutputDetail> assyOutputDetailRepository,
-        ITaktCompanyRepository<TaktAssyDefect> assyDefectRepository,
+        ITaktCompanyRepository<TaktAssyOutputHeader> assyOutputHeaderRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> assyOutputLineRepository,
+        ITaktCompanyRepository<TaktAssyDefectHeader> assyDefectHeaderRepository,
         ITaktCompanyRepository<TaktAssyOrderDefect> assyOrderDefectRepository,
         ITaktCompanyRepository<TaktAssyBatchDefect> assyBatchDefectRepository,
         string tenantCode,
@@ -290,9 +290,9 @@ internal static class TaktAssyDefectStatSyncHelper
             return;
         }
         await RefreshOrderDefectStatAsync(
-            assyOutputRepository,
-            assyOutputDetailRepository,
-            assyDefectRepository,
+            assyOutputHeaderRepository,
+            assyOutputLineRepository,
+            assyDefectHeaderRepository,
             assyOrderDefectRepository,
             tenantCode,
             companyCode,
@@ -301,9 +301,9 @@ internal static class TaktAssyDefectStatSyncHelper
         if (!string.IsNullOrWhiteSpace(prodBatch))
         {
             await RefreshBatchDefectStatAsync(
-                assyOutputRepository,
-                assyOutputDetailRepository,
-                assyDefectRepository,
+                assyOutputHeaderRepository,
+                assyOutputLineRepository,
+                assyDefectHeaderRepository,
                 assyBatchDefectRepository,
                 tenantCode,
                 companyCode,
@@ -316,22 +316,22 @@ internal static class TaktAssyDefectStatSyncHelper
     /// 按同工单组立日报构建统计快照
     /// </summary>
     private static async Task<List<AssyStatReportSnapshot>> BuildStatSnapshotsForOrderAsync(
-        ITaktCompanyRepository<TaktAssyOutput> assyOutputRepository,
-        ITaktCompanyRepository<TaktAssyOutputDetail> assyOutputDetailRepository,
-        ITaktCompanyRepository<TaktAssyDefect> assyDefectRepository,
+        ITaktCompanyRepository<TaktAssyOutputHeader> assyOutputHeaderRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> assyOutputLineRepository,
+        ITaktCompanyRepository<TaktAssyDefectHeader> assyDefectHeaderRepository,
         string tenantCode,
         string companyCode,
         string prodCategory,
         string prodOrderCode)
     {
-        var outputs = await assyOutputRepository.GetListAsync(x =>
+        var outputs = await assyOutputHeaderRepository.GetListAsync(x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.ProdCategory == prodCategory
             && x.ProdOrderCode == prodOrderCode);
         return await BuildStatSnapshotsAsync(
-            assyOutputDetailRepository,
-            assyDefectRepository,
+            assyOutputLineRepository,
+            assyDefectHeaderRepository,
             tenantCode,
             companyCode,
             outputs);
@@ -341,22 +341,22 @@ internal static class TaktAssyDefectStatSyncHelper
     /// 按同批次组立日报构建统计快照
     /// </summary>
     private static async Task<List<AssyStatReportSnapshot>> BuildStatSnapshotsForBatchAsync(
-        ITaktCompanyRepository<TaktAssyOutput> assyOutputRepository,
-        ITaktCompanyRepository<TaktAssyOutputDetail> assyOutputDetailRepository,
-        ITaktCompanyRepository<TaktAssyDefect> assyDefectRepository,
+        ITaktCompanyRepository<TaktAssyOutputHeader> assyOutputHeaderRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> assyOutputLineRepository,
+        ITaktCompanyRepository<TaktAssyDefectHeader> assyDefectHeaderRepository,
         string tenantCode,
         string companyCode,
         string prodCategory,
         string prodBatch)
     {
-        var outputs = await assyOutputRepository.GetListAsync(x =>
+        var outputs = await assyOutputHeaderRepository.GetListAsync(x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.ProdCategory == prodCategory
             && x.ProdBatch == prodBatch);
         return await BuildStatSnapshotsAsync(
-            assyOutputDetailRepository,
-            assyDefectRepository,
+            assyOutputLineRepository,
+            assyDefectHeaderRepository,
             tenantCode,
             companyCode,
             outputs);
@@ -366,11 +366,11 @@ internal static class TaktAssyDefectStatSyncHelper
     /// 将组立日报列表转为统计快照（生实实绩取自产出明细；无不良日报时无不良数量=生实实绩）
     /// </summary>
     private static async Task<List<AssyStatReportSnapshot>> BuildStatSnapshotsAsync(
-        ITaktCompanyRepository<TaktAssyOutputDetail> assyOutputDetailRepository,
-        ITaktCompanyRepository<TaktAssyDefect> assyDefectRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> assyOutputLineRepository,
+        ITaktCompanyRepository<TaktAssyDefectHeader> assyDefectHeaderRepository,
         string tenantCode,
         string companyCode,
-        IReadOnlyList<TaktAssyOutput> outputs)
+        IReadOnlyList<TaktAssyOutputHeader> outputs)
     {
         ArgumentNullException.ThrowIfNull(outputs);
         if (outputs.Count == 0)
@@ -378,15 +378,15 @@ internal static class TaktAssyDefectStatSyncHelper
             return [];
         }
         var outputIds = outputs.Select(x => x.Id).ToList();
-        var allDetails = await assyOutputDetailRepository.GetListAsync(x => outputIds.Contains(x.AssyOutputId));
+        var allDetails = await assyOutputLineRepository.GetListAsync(x => outputIds.Contains(x.AssyOutputHeaderId));
         var detailsByOutputId = allDetails
-            .GroupBy(x => x.AssyOutputId)
+            .GroupBy(x => x.AssyOutputHeaderId)
             .ToDictionary(g => g.Key, g => g.ToList());
         var prodOrderCodes = outputs
             .Select(x => x.ProdOrderCode)
             .Distinct(StringComparer.Ordinal)
             .ToList();
-        var defects = await assyDefectRepository.GetListAsync(x =>
+        var defects = await assyDefectHeaderRepository.GetListAsync(x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && prodOrderCodes.Contains(x.ProdOrderCode));
@@ -504,7 +504,7 @@ internal static class TaktAssyDefectStatSyncHelper
     /// </summary>
     /// <param name="defects">组立不良日报列表</param>
     /// <returns>统计快照列表</returns>
-    private static List<AssyStatReportSnapshot> BuildStatSnapshotsFromDefects(IReadOnlyList<TaktAssyDefect> defects)
+    private static List<AssyStatReportSnapshot> BuildStatSnapshotsFromDefects(IReadOnlyList<TaktAssyDefectHeader> defects)
     {
         ArgumentNullException.ThrowIfNull(defects);
         if (defects.Count == 0)

@@ -29,7 +29,7 @@ public static class TaktBomQuartzExecuteParamsHelper
     /// <returns>判定日（本地日历日）</returns>
     public static DateTime ResolveAsOfDate(string? executeParams, DateTime? fallback = null)
     {
-        var today = TaktBomMaterialCostItemLineCostHelper.NormalizeCostingDate(fallback ?? DateTime.Today);
+        var today = TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(fallback ?? DateTime.Today);
         if (TryResolveCostingPeriodKey(executeParams, out var periodKey))
         {
             return FirstDayOfPeriod(periodKey);
@@ -55,7 +55,7 @@ public static class TaktBomQuartzExecuteParamsHelper
                 if (!string.IsNullOrWhiteSpace(asOfText)
                     && DateTime.TryParse(asOfText, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var parsed))
                 {
-                    return TaktBomMaterialCostItemLineCostHelper.NormalizeCostingDate(parsed);
+                    return TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(parsed);
                 }
             }
         }

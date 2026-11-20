@@ -29,13 +29,24 @@ export default {
     exportFailed: 'Bom0價格匯出失敗',
     costSum: '計算成本',
     costRecalculate: '重算成本',
-    costAverage: '計算機種平均成本',
-    purchaseConditionBackfill: '回填採購價',
-    purchaseConditionBackfillSuccess:
+    costAverage: '機種成本',
+    costAverageTooltip: '計算機種的平均成本',
+    purchaseConditionHeaderBackfill: '採購',
+    purchaseConditionHeaderBackfillTooltip: '使用最近採購價格回填',
+    purchaseConditionHeaderBackfillSuccess:
       '{month} 回填採購價完成：掃描 {scanned} 行，更新 {updated}，無價格 {skipped}，未變化 {unchanged}',
-    purchaseConditionBackfillFailed: '回填採購價失敗',
+    purchaseConditionHeaderBackfillFailed: '回填採購價失敗',
+    standardPriceBackfill: '標準',
+    standardPriceBackfillTooltip: '使用標準價格回填',
+    standardPriceBackfillConfirmTitle: '確認回填標準價格？',
+    standardPriceBackfillConfirmContent:
+      '將按當前工廠與核算月 {month}（及機種條件），用物料評估同期間標準價格、價格單位、幣種，寫入標準價為 0 的展開行。已有標準價不覆蓋。',
+    standardPriceBackfillSuccess:
+      '{month} 回填標準價格完成：掃描 {scanned} 行，更新 {updated}，無標準價 {skipped}，未變化 {unchanged}',
+    standardPriceBackfillFailed: '回填標準價格失敗',
     movingPriceBackfill: '回填移動價格',
-    movingPriceBackfillBatch: '批量回填替代價格',
+    movingPriceBackfillBatch: '替代',
+    movingPriceBackfillBatchTooltip: '批量回填當前月移動價格為0，且有替代組件的價格',
     movingPriceBackfillRow: '回填移動價格',
     movingPriceBackfillNoSuggested: '無建議代替組件，無法回填移動價格',
     movingPriceBackfillConfirmTitle: '確認回填移動價格？',
@@ -64,10 +75,16 @@ export default {
     movingPriceManualSuccess:
       '{month} 手工替換完成：原組件 {component} ← 新組件 {source}，明細掃描 {scanned}、更新 {updated}、未變化 {unchanged}；產品月成本 {productCost}、機種月成本 {modelAverage}；{priceInfo}',
     movingPriceManualFailed: '手工替換更新移動價格失敗',
-    latestPurchaseCost: '計算最近採購成本',
+    latestPurchaseCost: '採購成本',
+    latestPurchaseCostTooltip: '利用最近採購價格計算採購成本',
     latestPurchaseCostSuccess:
       '{month} 計算最近採購成本完成：掃描 {scanned} 行，刷新 {refreshed} 組，跳過 {skipped} 組',
     latestPurchaseCostFailed: '計算最近採購成本失敗',
+    standardCost: '標準成本',
+    standardCostTooltip: '利用標準價格計算標準成本',
+    standardCostSuccess:
+      '{month} 計算標準成本完成：掃描 {scanned} 行，刷新 {refreshed} 組，跳過 {skipped} 組',
+    standardCostFailed: '計算標準成本失敗',
     costSumSubmitted: '已提交 {month} 後台計算成本（全部物料類型），完成後將通知您',
     costRecalculateSubmitted: '已提交 {month} 後台重算（全部物料類型；先歸零再匯總），完成後將通知您',
     costRecalculateCompleted: '{month} 處理完成（耗時 {duration}，刷新 {refreshed} 組，跳過 {skipped} 組）',
@@ -77,7 +94,8 @@ export default {
     costAverageSuccess:
       '{month} 計算平均成本完成：掃描 {scanned} 行（產品月成本>0共 {positiveCostRows}），機種更新 {modelUpdated}，類型更新 {typeUpdated}，月均更新 {averageUpdated}（有成本組 {groupsWithCost}/{groups}，無成本組 {groupsNoCost}）',
     costAverageFailed: '計算平均成本失敗',
-    pcbSectMark: 'PCB SECT標識',
+    pcbSectMark: '標識',
+    pcbSectMarkTooltip: 'BOM中排除PCB SECT項',
     pcbSectMarkConfirmTitle: '確認標記 PCB SECT 整樹？',
     pcbSectMarkConfirmContent:
       '將按當前工廠與核算月 {month}（及機種條件）識別組件描述含「PCB SECT」的節點及其子層級整樹，在明細 pcb_sect_indicator 寫入 X（已有標識跳過）。',
@@ -85,6 +103,7 @@ export default {
       '{month} PCB SECT 打標完成：掃描 {scanned}，整樹 {pcbSect}，新標 {updated}，已有 {unchanged}',
     pcbSectMarkFailed: 'PCB SECT 打標失敗',
     stripLeadingZeros: '前導0',
+    stripLeadingZerosTooltip: '刪除純數值物料編碼的前導0',
     stripLeadingZerosConfirmTitle: '確認去掉前導 0？',
     stripLeadingZerosConfirmContent:
       '將當前工廠 {plant} 的成本匯總表產品編碼，以及明細表（含各年分表）的產品編碼、組件編碼中，純數字且帶前導 0 的值去掉前導 0。例如 000000001918610130 變為 1918610130。含字母的編碼（如 0919MH8G93）不改。去掉後與已有唯一鍵衝突的行會跳過。',

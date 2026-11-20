@@ -421,10 +421,10 @@ public class TaktApsOperationService : TaktServiceBase, ITaktApsOperationService
             exp = exp.And(x => x.LineNumber == lineNumber);
         }
 
-        if (queryDto?.RoutingItemId.HasValue == true)
+        if (queryDto?.RoutingLineId.HasValue == true)
         {
-            var routingItemId = queryDto.RoutingItemId.Value;
-            exp = exp.And(x => x.RoutingItemId == routingItemId);
+            var routingLineId = queryDto.RoutingLineId.Value;
+            exp = exp.And(x => x.RoutingLineId == routingLineId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.ProcessCode))
@@ -445,10 +445,10 @@ public class TaktApsOperationService : TaktServiceBase, ITaktApsOperationService
             exp = exp.And(x => x.WorkCenterCode != null && x.WorkCenterCode.Contains(workCenterCode));
         }
 
-        if (queryDto?.WorkCenterResourceId.HasValue == true)
+        if (queryDto?.WorkCenterLineId.HasValue == true)
         {
-            var workCenterResourceId = queryDto.WorkCenterResourceId.Value;
-            exp = exp.And(x => x.WorkCenterResourceId == workCenterResourceId);
+            var workCenterLineId = queryDto.WorkCenterLineId.Value;
+            exp = exp.And(x => x.WorkCenterLineId == workCenterLineId);
         }
 
         if (queryDto?.PlannedDurationMinutes.HasValue == true)
@@ -555,7 +555,7 @@ public class TaktApsOperationService : TaktServiceBase, ITaktApsOperationService
         {
             return true;
         }
-        if (queryDto.RoutingItemId.HasValue)
+        if (queryDto.RoutingLineId.HasValue)
         {
             return true;
         }
@@ -571,7 +571,7 @@ public class TaktApsOperationService : TaktServiceBase, ITaktApsOperationService
         {
             return true;
         }
-        if (queryDto.WorkCenterResourceId.HasValue)
+        if (queryDto.WorkCenterLineId.HasValue)
         {
             return true;
         }

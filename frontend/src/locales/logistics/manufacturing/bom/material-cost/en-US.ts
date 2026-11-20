@@ -40,9 +40,9 @@ export default {
     costRecalculateFailed: 'Cost processing failed',
     costRecalculateConfirmTitle: 'Recalculate cost?',
     costRecalculateConfirmContent: 'Zero existing totals for this costing month, then rebuild from item lines and refresh the summary.',
-    backfillPurchaseConditionSuccess:
+    backfillPurchaseConditionHeaderSuccess:
       '{month} backfill done: updated {updated}, skipped {skipped} (scanned {scanned})',
-    backfillPurchaseConditionFailed: 'Failed to backfill purchase price',
+    backfillPurchaseConditionHeaderFailed: 'Failed to backfill purchase price',
     refreshModelFieldsSuccess:
       '{month} model price backfill done: scanned {scanned}, model updated {modelUpdated}, average updated {averageUpdated} ({groups} groups)',
     refreshModelFieldsFailed: 'Failed to backfill model price',

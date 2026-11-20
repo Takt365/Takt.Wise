@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/human-resource/personnel/employee-experience/components -->
 <!-- 文件名称：EmployeeExperienceForm.vue -->
-<!-- 功能描述：员工实体子表 employeeExperience 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：员工实体子表 employeeExperience 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -192,7 +192,7 @@
 
 <script setup lang="ts">
 /**
- * 员工实体子表 employeeExperience 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 员工实体子表 employeeExperience 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/human-resource/personnel/employee-experience/components
  */
 import { useI18n } from 'vue-i18n'
@@ -203,7 +203,7 @@ import { useEmployeeExperienceI18n } from '../composables/useEmployeeExperienceI
 const pi = useEmployeeExperienceI18n()
 
 import type { EmployeeExperienceCreate } from '@/types/human-resource/personnel/employeeExperience.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -272,11 +272,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 employeeExperienceId 才视为编辑） */
@@ -330,7 +330,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 employeeId） */
+/** 映射为 Create/Update DTO（含主表外键 employeeHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('sortOrder' in payload) delete payload.sortOrder
@@ -342,7 +342,7 @@ function getValues(): Record<string, any> {
   if (props.formData?.employeeExperienceId) {
     payload.employeeExperienceId = props.formData.employeeExperienceId
   }
-  payload.employeeId = props.masterId
+  payload.employeeHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {

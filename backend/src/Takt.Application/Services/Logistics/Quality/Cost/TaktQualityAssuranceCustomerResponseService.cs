@@ -30,7 +30,7 @@ namespace Takt.Application.Services.Logistics.Quality.Cost;
 public class TaktQualityAssuranceCustomerResponseService : TaktServiceBase, ITaktQualityAssuranceCustomerResponseService
 {
     private readonly ITaktCompanyRepository<TaktQualityAssuranceCustomerResponse> _qualityAssuranceCustomerResponseRepository;
-    private readonly ITaktCompanyRepository<TaktQualityAssurance> _qualityAssuranceRepository;
+    private readonly ITaktCompanyRepository<TaktQualityAssuranceHeader> _qualityAssuranceRepository;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -45,7 +45,7 @@ public class TaktQualityAssuranceCustomerResponseService : TaktServiceBase, ITak
     /// <param name="localizationService">本地化服务</param>
     public TaktQualityAssuranceCustomerResponseService(
         ITaktCompanyRepository<TaktQualityAssuranceCustomerResponse> qualityAssuranceCustomerResponseRepository,
-        ITaktCompanyRepository<TaktQualityAssurance> qualityAssuranceRepository,
+        ITaktCompanyRepository<TaktQualityAssuranceHeader> qualityAssuranceRepository,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
@@ -132,18 +132,18 @@ public class TaktQualityAssuranceCustomerResponseService : TaktServiceBase, ITak
         await StampQualityAssuranceCustomerResponseQualityAssuranceAsync(entity, dto);
         var isUnique_ix_takt_logistics_quality_assurance_customer_response_line_unique = await _uniqueValidator.IsUniqueAsync(
             _qualityAssuranceCustomerResponseRepository,
-            x => x.QualityAssuranceId == entity.QualityAssuranceId
+            x => x.QualityAssuranceHeaderId == entity.QualityAssuranceHeaderId
                 && x.LineNumber == entity.LineNumber);
         if (!isUnique_ix_takt_logistics_quality_assurance_customer_response_line_unique)
         {
-            throw new TaktBusinessException("品质业务顾客品质要求对应费用明细的QualityAssuranceId、LineNumber已存在");
+            throw new TaktBusinessException("品质业务顾客品质要求对应费用明细的QualityAssuranceHeaderId、LineNumber已存在");
         }
         if (entity.LineNumber <= 0)
         {
             var maxLine = await _qualityAssuranceCustomerResponseRepository.GetMaxIntAsync(
-                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.QualityAssuranceId == entity.QualityAssuranceId,
+                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.QualityAssuranceHeaderId == entity.QualityAssuranceHeaderId,
                 x => x.LineNumber);
-            var businessCode = !string.IsNullOrWhiteSpace(entity.QualityAssuranceCode) ? entity.QualityAssuranceCode : entity.QualityAssuranceId.ToString();
+            var businessCode = !string.IsNullOrWhiteSpace(entity.QualityAssuranceCode) ? entity.QualityAssuranceCode : entity.QualityAssuranceHeaderId.ToString();
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
         entity = await _qualityAssuranceCustomerResponseRepository.CreateAsync(entity);
@@ -167,12 +167,12 @@ public class TaktQualityAssuranceCustomerResponseService : TaktServiceBase, ITak
         await StampQualityAssuranceCustomerResponseQualityAssuranceAsync(entity, dto);
         var isUnique_ix_takt_logistics_quality_assurance_customer_response_line_unique = await _uniqueValidator.IsUniqueAsync(
             _qualityAssuranceCustomerResponseRepository,
-            x => x.QualityAssuranceId == entity.QualityAssuranceId
+            x => x.QualityAssuranceHeaderId == entity.QualityAssuranceHeaderId
                 && x.LineNumber == entity.LineNumber,
             id);
         if (!isUnique_ix_takt_logistics_quality_assurance_customer_response_line_unique)
         {
-            throw new TaktBusinessException("品质业务顾客品质要求对应费用明细的QualityAssuranceId、LineNumber已存在");
+            throw new TaktBusinessException("品质业务顾客品质要求对应费用明细的QualityAssuranceHeaderId、LineNumber已存在");
         }
         await _qualityAssuranceCustomerResponseRepository.UpdateAsync(entity);
         return await GetQualityAssuranceCustomerResponseByIdAsync(id) ?? throw new TaktBusinessException("品质业务顾客品质要求对应费用明细不存在");
@@ -279,25 +279,25 @@ public class TaktQualityAssuranceCustomerResponseService : TaktServiceBase, ITak
                 var entity = rows[i].Adapt<TaktQualityAssuranceCustomerResponse>();
                 var importDto = rows[i].Adapt<TaktQualityAssuranceCustomerResponseCreateDto>();
                 await StampQualityAssuranceCustomerResponseQualityAssuranceAsync(entity, importDto);
-                var importKey = $"{entity.QualityAssuranceId}|{entity.LineNumber}";
+                var importKey = $"{entity.QualityAssuranceHeaderId}|{entity.LineNumber}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（QualityAssuranceId、LineNumber）");
+                    throw new TaktBusinessException("与Excel中其他行重复（QualityAssuranceHeaderId、LineNumber）");
                 }
                 var isUnique_ix_takt_logistics_quality_assurance_customer_response_line_unique = await _uniqueValidator.IsUniqueAsync(
                     _qualityAssuranceCustomerResponseRepository,
-                    x => x.QualityAssuranceId == entity.QualityAssuranceId
+                    x => x.QualityAssuranceHeaderId == entity.QualityAssuranceHeaderId
                         && x.LineNumber == entity.LineNumber);
                 if (!isUnique_ix_takt_logistics_quality_assurance_customer_response_line_unique)
                 {
-                    throw new TaktBusinessException("品质业务顾客品质要求对应费用明细的QualityAssuranceId、LineNumber已存在");
+                    throw new TaktBusinessException("品质业务顾客品质要求对应费用明细的QualityAssuranceHeaderId、LineNumber已存在");
                 }
                 if (entity.LineNumber <= 0)
                 {
                     var maxLine = await _qualityAssuranceCustomerResponseRepository.GetMaxIntAsync(
-                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.QualityAssuranceId == entity.QualityAssuranceId,
+                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.QualityAssuranceHeaderId == entity.QualityAssuranceHeaderId,
                         x => x.LineNumber);
-                    var businessCode = !string.IsNullOrWhiteSpace(entity.QualityAssuranceCode) ? entity.QualityAssuranceCode : entity.QualityAssuranceId.ToString();
+                    var businessCode = !string.IsNullOrWhiteSpace(entity.QualityAssuranceCode) ? entity.QualityAssuranceCode : entity.QualityAssuranceHeaderId.ToString();
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
                 await _qualityAssuranceCustomerResponseRepository.CreateAsync(entity);
@@ -357,16 +357,16 @@ public class TaktQualityAssuranceCustomerResponseService : TaktServiceBase, ITak
     /// <returns>任务</returns>
     private async Task StampQualityAssuranceCustomerResponseQualityAssuranceAsync(TaktQualityAssuranceCustomerResponse entity, TaktQualityAssuranceCustomerResponseCreateDto dto)
     {
-        if (dto.QualityAssuranceId <= 0)
+        if (dto.QualityAssuranceHeaderId <= 0)
         {
             return;
         }
-        var master = await _qualityAssuranceRepository.GetByIdAsync(dto.QualityAssuranceId);
+        var master = await _qualityAssuranceRepository.GetByIdAsync(dto.QualityAssuranceHeaderId);
         if (master == null)
         {
             throw new TaktBusinessException("品质业务主不存在");
         }
-        entity.QualityAssuranceId = master.Id;
+        entity.QualityAssuranceHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -435,10 +435,10 @@ public class TaktQualityAssuranceCustomerResponseService : TaktServiceBase, ITak
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.QualityAssuranceId.HasValue == true)
+        if (queryDto?.QualityAssuranceHeaderId.HasValue == true)
         {
-            var qualityAssuranceId = queryDto.QualityAssuranceId.Value;
-            exp = exp.And(x => x.QualityAssuranceId == qualityAssuranceId);
+            var qualityAssuranceHeaderId = queryDto.QualityAssuranceHeaderId.Value;
+            exp = exp.And(x => x.QualityAssuranceHeaderId == qualityAssuranceHeaderId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.QualityAssuranceCode))
@@ -527,7 +527,7 @@ public class TaktQualityAssuranceCustomerResponseService : TaktServiceBase, ITak
         {
             return true;
         }
-        if (queryDto.QualityAssuranceId.HasValue)
+        if (queryDto.QualityAssuranceHeaderId.HasValue)
         {
             return true;
         }

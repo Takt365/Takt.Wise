@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/maintenance/notification/components -->
 <!-- 文件名称：NotificationPanel.vue -->
-<!-- 功能描述：Takt工厂设备实体主表实体右侧明细 maintenanceNotification 独立 CRUD（按主表选中 equipmentId 分页） -->
+<!-- 功能描述：工厂设备实体主表实体右侧明细 maintenanceNotification 独立 CRUD（按主表选中 equipmentId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -72,7 +72,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="single"
         :show-row-selection="true"
         @change="handleTableChange"
@@ -275,10 +275,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('maintenanceWorkOrderId')">
+      <div v-show="isFieldVisible('maintenanceTicketHeaderId')">
       <a-form-item :label="t('entity.maintenancenotification.maintenanceworkorderid')">
         <a-input
-          v-model:value="advancedQueryForm.maintenanceWorkOrderId"
+          v-model:value="advancedQueryForm.maintenanceTicketHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.maintenancenotification.maintenanceworkorderid') })"
           show-count
           :maxlength="20"
@@ -286,10 +286,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('maintenanceWorkOrderCode')">
+      <div v-show="isFieldVisible('maintenanceTicketHeaderCode')">
       <a-form-item :label="t('entity.maintenancenotification.maintenanceworkordercode')">
         <a-input
-          v-model:value="advancedQueryForm.maintenanceWorkOrderCode"
+          v-model:value="advancedQueryForm.maintenanceTicketHeaderCode"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.maintenancenotification.maintenanceworkordercode') })"
           show-count
           :maxlength="20"
@@ -566,8 +566,8 @@ const advancedQueryForm = ref({
   reportedBy: '',
   costCenterId: '',
   costCenterCode: '',
-  maintenanceWorkOrderId: '',
-  maintenanceWorkOrderCode: '',
+  maintenanceTicketHeaderId: '',
+  maintenanceTicketHeaderCode: '',
   notificationImages: '',
   approvalStatus: undefined as number | undefined,
   initiatorId: '',
@@ -602,8 +602,8 @@ const queryFieldsMeta = computed(() => [
   { key: 'reportedBy', label: t('entity.maintenancenotification.reportedby') },
   { key: 'costCenterId', label: t('entity.maintenancenotification.costcenterid') },
   { key: 'costCenterCode', label: t('entity.maintenancenotification.costcentercode') },
-  { key: 'maintenanceWorkOrderId', label: t('entity.maintenancenotification.maintenanceworkorderid') },
-  { key: 'maintenanceWorkOrderCode', label: t('entity.maintenancenotification.maintenanceworkordercode') },
+  { key: 'maintenanceTicketHeaderId', label: t('entity.maintenancenotification.maintenanceworkorderid') },
+  { key: 'maintenanceTicketHeaderCode', label: t('entity.maintenancenotification.maintenanceworkordercode') },
   { key: 'notificationImages', label: t('entity.maintenancenotification.notificationimages') },
   { key: 'approvalStatus', label: t('entity.maintenancenotification.approvalstatus') },
   { key: 'initiatorId', label: t('entity.maintenancenotification.initiatorid') },
@@ -655,8 +655,8 @@ function handleAdvancedQueryReset() {
   reportedBy: '',
   costCenterId: '',
   costCenterCode: '',
-  maintenanceWorkOrderId: '',
-  maintenanceWorkOrderCode: '',
+  maintenanceTicketHeaderId: '',
+  maintenanceTicketHeaderCode: '',
   notificationImages: '',
   approvalStatus: undefined as number | undefined,
   initiatorId: '',
@@ -846,7 +846,7 @@ function onClickRow(record: MaintenanceNotification) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -897,8 +897,8 @@ function buildListQuery(overrides?: Partial<MaintenanceNotificationQuery>): Main
   assignTrimmed('reportedBy', form.reportedBy)
   assignTrimmed('costCenterId', form.costCenterId)
   assignTrimmed('costCenterCode', form.costCenterCode)
-  assignTrimmed('maintenanceWorkOrderId', form.maintenanceWorkOrderId)
-  assignTrimmed('maintenanceWorkOrderCode', form.maintenanceWorkOrderCode)
+  assignTrimmed('maintenanceTicketHeaderId', form.maintenanceTicketHeaderId)
+  assignTrimmed('maintenanceTicketHeaderCode', form.maintenanceTicketHeaderCode)
   assignTrimmed('notificationImages', form.notificationImages)
   if (form.approvalStatus !== undefined && form.approvalStatus !== null) {
     query.approvalStatus = form.approvalStatus
@@ -949,7 +949,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterEquipmentId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

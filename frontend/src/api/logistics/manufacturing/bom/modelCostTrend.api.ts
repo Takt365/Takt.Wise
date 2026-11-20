@@ -12,8 +12,8 @@
 
 import request from '@/api/request';
 import type {
-  BomMaterialCostItemModelCostTrendQuery,
-  BomMaterialCostItemModelCostTrendResult,
+  BomMaterialCostLineModelCostTrendQuery,
+  BomMaterialCostLineModelCostTrendResult,
 } from '@/types/logistics/manufacturing/bom/modelCostTrend.types';
 
 /** API 路由前缀（对应 TaktBomModelCostTrendsController） */
@@ -21,13 +21,13 @@ const BOM_MODEL_COST_TREND_API_BASE = 'TaktBomModelCostTrends';
 
 /**
  * 机种成本推移分析
- * @param {BomMaterialCostItemModelCostTrendQuery} queryDto 查询条件
- * @returns {Promise<BomMaterialCostItemModelCostTrendResult>} 分析结果
+ * @param {BomMaterialCostLineModelCostTrendQuery} queryDto 查询条件
+ * @returns {Promise<BomMaterialCostLineModelCostTrendResult>} 分析结果
  */
-export function getBomMaterialCostItemModelCostTrendAnalysis(
-  queryDto: BomMaterialCostItemModelCostTrendQuery
-): Promise<BomMaterialCostItemModelCostTrendResult> {
-  return request<BomMaterialCostItemModelCostTrendResult>({
+export function getBomMaterialCostLineModelCostTrendAnalysis(
+  queryDto: BomMaterialCostLineModelCostTrendQuery
+): Promise<BomMaterialCostLineModelCostTrendResult> {
+  return request<BomMaterialCostLineModelCostTrendResult>({
     url: `${BOM_MODEL_COST_TREND_API_BASE}/model-cost-trend-analysis`,
     method: 'get',
     params: queryDto,
@@ -37,13 +37,13 @@ export function getBomMaterialCostItemModelCostTrendAnalysis(
 
 /**
  * 导出机种成本推移分析
- * @param {BomMaterialCostItemModelCostTrendQuery} query 查询条件
+ * @param {BomMaterialCostLineModelCostTrendQuery} query 查询条件
  * @param {string} [sheetName] 工作表名
  * @param {string} [exportName] 导出文件名
  * @returns {Promise<Blob>} Excel 文件
  */
-export function exportBomMaterialCostItemModelCostTrendAnalysis(
-  query: BomMaterialCostItemModelCostTrendQuery,
+export function exportBomMaterialCostLineModelCostTrendAnalysis(
+  query: BomMaterialCostLineModelCostTrendQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

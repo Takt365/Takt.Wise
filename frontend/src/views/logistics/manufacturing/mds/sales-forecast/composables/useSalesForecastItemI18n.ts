@@ -1,26 +1,26 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/manufacturing/mds/sales-forecast/composables
-// 文件名称：useSalesForecastItemI18n.ts
-// 功能描述：SalesForecastItem字段清单 + useSalesForecastItemI18n（字段名映射一次，文案由 entity.salesforecastitem.* 种子动态解析）
+// 文件名称：useSalesForecastLineI18n.ts
+// 功能描述：SalesForecastLine字段清单 + useSalesForecastLineI18n（字段名映射一次，文案由 entity.salesforecastline.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import type { SalesForecastItemQuery } from '@/types/logistics/manufacturing/mds/salesForecastItem.types'
+import type { SalesForecastLineQuery } from '@/types/logistics/manufacturing/mds/salesForecastLine.types'
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktSalesForecastItemI18nSeedData 一致的实体 slug */
-export const SALESFORECASTITEM_ENTITY_SLUG = 'salesforecastitem'
+/** 与 TaktSalesForecastLineI18nSeedData 一致的实体 slug */
+export const SALESFORECASTITEM_ENTITY_SLUG = 'salesforecastline'
 
-/** entity.salesforecastitem._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.salesforecastline._self 静态属性（导入组件 entity-i18n-key 等） */
 export const SALESFORECASTITEM_SELF_I18N_KEY = buildEntitySelfI18nKey(SALESFORECASTITEM_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
 export const SALESFORECASTITEM_LIST_FIELDS = [
-  'salesForecastId',
+  'salesForecastHeaderId',
   'salesForecastCode',
   'lineNumber',
   'fiscalYear',
@@ -36,7 +36,7 @@ export const SALESFORECASTITEM_LIST_FIELDS = [
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const SALESFORECASTITEM_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'salesForecastId',
+  'salesForecastHeaderId',
   'salesForecastCode',
   'lineNumber',
   'fiscalYear',
@@ -82,7 +82,7 @@ export const SALESFORECASTITEM_PLACEHOLDER = {
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
 /** 表单 ph() 可接受的字段（与 PLACEHOLDER 键一致，避免与 LIST_FIELDS 导航列混用） */
-export type SalesForecastItemField = keyof typeof SALESFORECASTITEM_PLACEHOLDER
+export type SalesForecastLineField = keyof typeof SALESFORECASTITEM_PLACEHOLDER
 
 /** 高级查询可 trim 的字符串字段 */
 export const SALESFORECASTITEM_QUERY_STRING_FIELDS = [
@@ -93,14 +93,14 @@ export const SALESFORECASTITEM_QUERY_STRING_FIELDS = [
   'createdAtEnd',
   'extField',
   'remark',
-] as const satisfies readonly (keyof SalesForecastItemQuery)[]
+] as const satisfies readonly (keyof SalesForecastLineQuery)[]
 
-export type SalesForecastItemQueryField =
+export type SalesForecastLineQueryField =
   | (typeof SALESFORECASTITEM_QUERY_STRING_FIELDS)[number]
   | 'lineNumber' | 'planMonth' | 'versionNo' | 'planQuantity' | 'planQuantityDelta' | 'convertedQuantity' | 'estimatedUnitPrice' | 'estimatedAmount' | 'isObsolete'
 
 /** 高级查询抽屉全部字段（含数值） */
-export const SALESFORECASTITEM_QUERY_FIELDS: readonly SalesForecastItemQueryField[] = [
+export const SALESFORECASTITEM_QUERY_FIELDS: readonly SalesForecastLineQueryField[] = [
   ...SALESFORECASTITEM_QUERY_STRING_FIELDS,
   'lineNumber',
   'planMonth',
@@ -114,16 +114,16 @@ export const SALESFORECASTITEM_QUERY_FIELDS: readonly SalesForecastItemQueryFiel
 ]
 
 /**
- * SalesForecastItem字段 i18n：index / SalesForecastItemForm 统一入口
+ * SalesForecastLine字段 i18n：index / SalesForecastLineForm 统一入口
  */
-export function useSalesForecastItemI18n() {
+export function useSalesForecastLineI18n() {
   const ef = useEntityFieldI18n(SALESFORECASTITEM_ENTITY_SLUG)
 
-  function ph(field: SalesForecastItemField): string {
+  function ph(field: SalesForecastLineField): string {
     return ef.placeholder(field, SALESFORECASTITEM_PLACEHOLDER[field])
   }
 
-  function queryPh(field: SalesForecastItemQueryField, kind: EntityFieldPlaceholderKind): string {
+  function queryPh(field: SalesForecastLineQueryField, kind: EntityFieldPlaceholderKind): string {
     return ef.queryPlaceholder(field, kind)
   }
 

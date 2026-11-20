@@ -33,8 +33,8 @@ public class TaktTaxCondition : TaktCompanyEntityBase
     /// <summary>
     /// 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
     /// </summary>
-    [SugarColumn(ColumnName = "condition_type_code", ColumnDescription = "条件类型", ColumnDataType = "varchar", Length = 4, IsNullable = false)]
-    public string ConditionTypeCode { get; set; } = string.Empty;
+    [SugarColumn(ColumnName = "condition_type", ColumnDescription = "条件类型", ColumnDataType = "varchar", Length = 4, IsNullable = false)]
+    public string ConditionType { get; set; } = string.Empty;
 
     /// <summary>
     /// 国家（字典 sys_country_code；DictValue=ISO alpha-2）
@@ -58,7 +58,7 @@ public class TaktTaxCondition : TaktCompanyEntityBase
     /// 排序号（回填）（越小越靠前）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
 
     /// <summary>
     /// 税务条件状态（字典 sys_normal_disable；1=启用，0=禁用）

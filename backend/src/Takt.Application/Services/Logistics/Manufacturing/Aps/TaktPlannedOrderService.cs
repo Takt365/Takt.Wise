@@ -306,9 +306,9 @@ public class TaktPlannedOrderService : TaktServiceBase, ITaktPlannedOrderService
             exp = exp.And(x =>
                 (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.PlannedOrderCode != null && x.PlannedOrderCode.Contains(keywords))
-                || SqlFunc.ToString(x.MaterialRequirementsPlanningId).Contains(keywords)
+                || SqlFunc.ToString(x.MaterialRequirementsPlanningHeaderId).Contains(keywords)
                 || (x.MaterialRequirementsPlanningCode != null && x.MaterialRequirementsPlanningCode.Contains(keywords))
-                || SqlFunc.ToString(x.MaterialRequirementsPlanningItemId).Contains(keywords)
+                || SqlFunc.ToString(x.MaterialRequirementsPlanningLineId).Contains(keywords)
                 || (x.MaterialCode != null && x.MaterialCode.Contains(keywords))
                 || SqlFunc.ToString(x.PlannedQuantity).Contains(keywords)
                 || (x.UnitOfMeasure != null && x.UnitOfMeasure.Contains(keywords))
@@ -333,9 +333,9 @@ public class TaktPlannedOrderService : TaktServiceBase, ITaktPlannedOrderService
             exp = exp.And(x => x.PlannedOrderCode != null && x.PlannedOrderCode.Contains(queryDto.PlannedOrderCode));
         }
 
-        if (queryDto?.MaterialRequirementsPlanningId.HasValue == true)
+        if (queryDto?.MaterialRequirementsPlanningHeaderId.HasValue == true)
         {
-            exp = exp.And(x => x.MaterialRequirementsPlanningId == queryDto.MaterialRequirementsPlanningId);
+            exp = exp.And(x => x.MaterialRequirementsPlanningHeaderId == queryDto.MaterialRequirementsPlanningHeaderId);
         }
 
         if (!string.IsNullOrEmpty(queryDto?.MaterialRequirementsPlanningCode))
@@ -343,9 +343,9 @@ public class TaktPlannedOrderService : TaktServiceBase, ITaktPlannedOrderService
             exp = exp.And(x => x.MaterialRequirementsPlanningCode != null && x.MaterialRequirementsPlanningCode.Contains(queryDto.MaterialRequirementsPlanningCode));
         }
 
-        if (queryDto?.MaterialRequirementsPlanningItemId.HasValue == true)
+        if (queryDto?.MaterialRequirementsPlanningLineId.HasValue == true)
         {
-            exp = exp.And(x => x.MaterialRequirementsPlanningItemId == queryDto.MaterialRequirementsPlanningItemId);
+            exp = exp.And(x => x.MaterialRequirementsPlanningLineId == queryDto.MaterialRequirementsPlanningLineId);
         }
 
         if (!string.IsNullOrEmpty(queryDto?.MaterialCode))
@@ -418,6 +418,16 @@ public class TaktPlannedOrderService : TaktServiceBase, ITaktPlannedOrderService
             exp = exp.And(x => x.CreatedAt <= queryDto.CreatedAtEnd);
         }
 
-        return exp.ToExpression();
+                if (queryDto?.PlannedProductionTime.HasValue == true)
+        {
+            var plannedProductionTime = queryDto.PlannedProductionTime.Value;
+            exp = exp.And(x => x.PlannedProductionTime == plannedProductionTime);
+        }
+        if (queryDto?.MinOrderQuantity.HasValue == true)
+        {
+            var minOrderQuantity = queryDto.MinOrderQuantity.Value;
+            exp = exp.And(x => x.MinOrderQuantity == minOrderQuantity);
+        }
+return exp.ToExpression();
     }
 }

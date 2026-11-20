@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Bom
-// 文件名称：TaktBomMaterialCostItemLineCostHelper.cs
+// 文件名称：TaktBomMaterialCostLineCostHelper.cs
 // 创建时间：2026-07-13
 // 创建人：Takt365(Cursor AI)
 // 功能描述：BOM 物料成本行金额与期间快照纯计算辅助；参与计算须批量标识为空、ProductionRelated=X、PcbSectIndicator 为空、PurchaseType=F、特殊采购类为空；行成本=组件数量×(移动平均价÷移动价格单位) 保留 5 位小数
@@ -19,7 +19,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Bom;
 /// <summary>
 /// BOM 物料成本行金额计算（无状态纯函数）
 /// </summary>
-public static class TaktBomMaterialCostItemLineCostHelper
+public static class TaktBomMaterialCostLineCostHelper
 {
     /// <summary>
     /// 成品物料类型（字典 logistics_materials_material_type；成本合计仅统计此类型。机种月均按工厂+物料类型+机种+月份分组，各类型各自平均；空类型分组视为 FERT）
@@ -57,11 +57,11 @@ public static class TaktBomMaterialCostItemLineCostHelper
     public const decimal MinParticipatingComponentQuantity = 0.001m;
 
     /// <summary>
-    /// 是否参与成本合计/分析统计（资格已由 CountsTowardBomMaterialCostItem：批量标识空、生产相关=X、PCB 标识空、采购类型=F、特殊采购类空；本方法恒为 true，保留调用点兼容）
+    /// 是否参与成本合计/分析统计（资格已由 CountsTowardBomMaterialCostHeaderItem：批量标识空、生产相关=X、PCB 标识空、采购类型=F、特殊采购类空；本方法恒为 true，保留调用点兼容）
     /// </summary>
     /// <param name="row">成本明细行</param>
     /// <returns>恒为 true</returns>
-    public static bool CountsTowardCostStatistics(TaktBomMaterialCostItem row)
+    public static bool CountsTowardCostStatistics(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
         return true;
@@ -72,7 +72,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="row">成本明细行</param>
     /// <returns>是否列入零价统计</returns>
-    public static bool CountsTowardZeroPriceList(TaktBomMaterialCostItem row)
+    public static bool CountsTowardZeroPriceList(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
         return row.MovingAveragePrice == 0m;
@@ -201,7 +201,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="row">成本明细行</param>
     /// <returns>是否 PCB SECT 节点</returns>
-    public static bool IsPcbSectTreeNode(TaktBomMaterialCostItem row)
+    public static bool IsPcbSectTreeNode(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
         return IsPcbSectComponentDescription(row.ComponentDescription)
@@ -213,7 +213,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="row">成本明细行</param>
     /// <returns>本次是否改写了标识列</returns>
-    public static bool TryApplyPcbSectIndicatorMark(TaktBomMaterialCostItem row)
+    public static bool TryApplyPcbSectIndicatorMark(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
         if (HasPcbSectIndicatorMark(row.PcbSectIndicator))
@@ -229,7 +229,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="row">成本行</param>
     /// <returns>是否计入产品 BOM 材料成本</returns>
-    public static bool CountsTowardBomMaterialCostItem(TaktBomMaterialCostItem row)
+    public static bool CountsTowardBomMaterialCostHeaderItem(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
         return IsBatchIndicatorEmpty(row.BatchIndicator)
@@ -240,15 +240,29 @@ public static class TaktBomMaterialCostItemLineCostHelper
     }
 
     /// <summary>
+    /// 采购价/标准价回填行：批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F
+    /// </summary>
+    /// <param name="row">成本明细行</param>
+    /// <returns>是否回填</returns>
+    public static bool QualifiesForBomPriceBackfill(TaktBomMaterialCostLine row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return IsBatchIndicatorEmpty(row.BatchIndicator)
+            && string.Equals(row.ProductionRelated?.Trim(), "X", StringComparison.OrdinalIgnoreCase)
+            && IsPcbSectIndicatorEmpty(row.PcbSectIndicator)
+            && string.Equals(row.PurchaseType?.Trim(), "F", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
     /// 是否可作为零价格清单的「单行」候选：批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空，且移动平均价=0（与用量无关）。
     /// 同一 ComponentCode 在不同 BomLevel / LineNumber / BomItemCode 上的多笔须各自判定；任一笔满足即可进入合并清单。
     /// </summary>
     /// <param name="row">成本明细行</param>
     /// <returns>是否计入零价清单</returns>
-    public static bool QualifiesAsZeroPriceListLine(TaktBomMaterialCostItem row)
+    public static bool QualifiesAsZeroPriceListLine(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return CountsTowardBomMaterialCostItem(row) && CountsTowardZeroPriceList(row);
+        return CountsTowardBomMaterialCostHeaderItem(row) && CountsTowardZeroPriceList(row);
     }
 
     /// <summary>
@@ -256,11 +270,11 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="rows">同一批展开行（可含非 X+F；须含完整树）</param>
     /// <returns>PCB SECT 整树行</returns>
-    public static IEnumerable<TaktBomMaterialCostItem> CollectPcbSectHierarchyRows(
-        IEnumerable<TaktBomMaterialCostItem> rows)
+    public static IEnumerable<TaktBomMaterialCostLine> CollectPcbSectHierarchyRows(
+        IEnumerable<TaktBomMaterialCostLine> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        var list = rows as IList<TaktBomMaterialCostItem> ?? rows.ToList();
+        var list = rows as IList<TaktBomMaterialCostLine> ?? rows.ToList();
         if (list.Count == 0)
         {
             return list;
@@ -268,7 +282,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
         var keys = BuildPcbSectHierarchyKeys(list);
         if (keys.Count == 0)
         {
-            return Array.Empty<TaktBomMaterialCostItem>();
+            return Array.Empty<TaktBomMaterialCostLine>();
         }
         return list.Where(r => keys.Contains(BuildHierarchyExclusionKey(r)));
     }
@@ -279,11 +293,11 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="rows">同一批展开行（可含非 X+F；须含完整树以便识别 PCB SECT 父节点）</param>
     /// <returns>排除 PCB SECT 子树后的行</returns>
-    public static IEnumerable<TaktBomMaterialCostItem> ExcludePcbSectHierarchyRows(
-        IEnumerable<TaktBomMaterialCostItem> rows)
+    public static IEnumerable<TaktBomMaterialCostLine> ExcludePcbSectHierarchyRows(
+        IEnumerable<TaktBomMaterialCostLine> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        var list = rows as IList<TaktBomMaterialCostItem> ?? rows.ToList();
+        var list = rows as IList<TaktBomMaterialCostLine> ?? rows.ToList();
         if (list.Count == 0)
         {
             return list;
@@ -301,7 +315,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="list">展开行</param>
     /// <returns>行排除/收集键</returns>
-    private static HashSet<string> BuildPcbSectHierarchyKeys(IList<TaktBomMaterialCostItem> list)
+    private static HashSet<string> BuildPcbSectHierarchyKeys(IList<TaktBomMaterialCostLine> list)
     {
         ArgumentNullException.ThrowIfNull(list);
         var keys = new HashSet<string>(StringComparer.Ordinal);
@@ -352,7 +366,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// <summary>
     /// PCB SECT 子树排除键（同展开树内唯一定位一行）
     /// </summary>
-    private static string BuildHierarchyExclusionKey(TaktBomMaterialCostItem row)
+    private static string BuildHierarchyExclusionKey(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
         return string.Join(
@@ -367,10 +381,10 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="rows">成本行</param>
     /// <returns>可参与计算分析的行</returns>
-    public static IEnumerable<TaktBomMaterialCostItem> FilterBomMaterialCostItemRows(IEnumerable<TaktBomMaterialCostItem> rows)
+    public static IEnumerable<TaktBomMaterialCostLine> FilterBomMaterialCostLineRows(IEnumerable<TaktBomMaterialCostLine> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        return rows.Where(CountsTowardBomMaterialCostItem);
+        return rows.Where(CountsTowardBomMaterialCostHeaderItem);
     }
 
     /// <summary>
@@ -378,10 +392,10 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="row">成本行</param>
     /// <returns>行成本</returns>
-    public static decimal CalculateLineCost(TaktBomMaterialCostItem row)
+    public static decimal CalculateLineCost(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        if (!CountsTowardBomMaterialCostItem(row))
+        if (!CountsTowardBomMaterialCostHeaderItem(row))
         {
             return 0m;
         }
@@ -395,10 +409,10 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="row">成本行</param>
     /// <returns>行采购成本</returns>
-    public static decimal CalculateLinePurchaseCost(TaktBomMaterialCostItem row)
+    public static decimal CalculateLinePurchaseCost(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        if (!CountsTowardBomMaterialCostItem(row) || !CountsTowardPurchaseCostStatistics(row))
+        if (!CountsTowardBomMaterialCostHeaderItem(row) || !CountsTowardPurchaseCostStatistics(row))
         {
             return 0m;
         }
@@ -408,11 +422,28 @@ public static class TaktBomMaterialCostItemLineCostHelper
     }
 
     /// <summary>
-    /// 是否参与最近采购成本合计（参与资格由 CountsTowardBomMaterialCostItem 先筛；本方法：用量 &gt; 0.001 且净价 ≠ 0）
+    /// 计算单行标准成本（仅批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空：组件数量×(标准价格÷标准价格单位)，保留 5 位小数；否则返回 0）
+    /// </summary>
+    /// <param name="row">成本行</param>
+    /// <returns>行标准成本</returns>
+    public static decimal CalculateLineStandardCost(TaktBomMaterialCostLine row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        if (!CountsTowardBomMaterialCostHeaderItem(row) || !CountsTowardStandardCostStatistics(row))
+        {
+            return 0m;
+        }
+        var priceUnit = ResolveStandardPriceUnit(row);
+        var unitPrice = row.StandardPrice / priceUnit;
+        return RoundCost(row.ComponentQuantity * unitPrice);
+    }
+
+    /// <summary>
+    /// 是否参与最近采购成本合计（参与资格由 CountsTowardBomMaterialCostHeaderItem 先筛；本方法：用量 &gt; 0.001 且净价 ≠ 0）
     /// </summary>
     /// <param name="row">成本明细行</param>
     /// <returns>是否参与采购成本统计</returns>
-    public static bool CountsTowardPurchaseCostStatistics(TaktBomMaterialCostItem row)
+    public static bool CountsTowardPurchaseCostStatistics(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
         return row.ComponentQuantity > MinParticipatingComponentQuantity
@@ -420,11 +451,34 @@ public static class TaktBomMaterialCostItemLineCostHelper
     }
 
     /// <summary>
+    /// 是否参与标准成本合计（参与资格由 CountsTowardBomMaterialCostHeaderItem 先筛；本方法：用量 &gt; 0.001 且标准价格 ≠ 0）
+    /// </summary>
+    /// <param name="row">成本明细行</param>
+    /// <returns>是否参与标准成本统计</returns>
+    public static bool CountsTowardStandardCostStatistics(TaktBomMaterialCostLine row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return row.ComponentQuantity > MinParticipatingComponentQuantity
+            && row.StandardPrice != 0m;
+    }
+
+    /// <summary>
+    /// 取标准价格单位（≤0 时按 1 处理）
+    /// </summary>
+    /// <param name="row">成本行</param>
+    /// <returns>标准价格单位</returns>
+    public static int ResolveStandardPriceUnit(TaktBomMaterialCostLine row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return row.StandardPriceUnit <= 0 ? 1 : row.StandardPriceUnit;
+    }
+
+    /// <summary>
     /// 取采购价格单位（≤0 时按 1 处理）
     /// </summary>
     /// <param name="row">成本行</param>
     /// <returns>采购价格单位</returns>
-    public static int ResolvePurchasePriceUnit(TaktBomMaterialCostItem row)
+    public static int ResolvePurchasePriceUnit(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
         return row.PurchasePriceUnit <= 0 ? 1 : row.PurchasePriceUnit;
@@ -435,10 +489,10 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="row">成本行</param>
     /// <returns>移动平均价（未除以价格单位）</returns>
-    public static decimal ResolveEffectiveUnitPrice(TaktBomMaterialCostItem row)
+    public static decimal ResolveEffectiveUnitPrice(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        if (!CountsTowardBomMaterialCostItem(row))
+        if (!CountsTowardBomMaterialCostHeaderItem(row))
         {
             return 0m;
         }
@@ -450,10 +504,10 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="row">成本行</param>
     /// <returns>单位单价</returns>
-    public static decimal ResolvePerBaseUnitPrice(TaktBomMaterialCostItem row)
+    public static decimal ResolvePerBaseUnitPrice(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        if (!CountsTowardBomMaterialCostItem(row))
+        if (!CountsTowardBomMaterialCostHeaderItem(row))
         {
             return 0m;
         }
@@ -466,10 +520,10 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="row">成本行</param>
     /// <returns>价格单位</returns>
-    public static int ResolvePriceUnit(TaktBomMaterialCostItem row)
+    public static int ResolvePriceUnit(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        if (!CountsTowardBomMaterialCostItem(row))
+        if (!CountsTowardBomMaterialCostHeaderItem(row))
         {
             return 1;
         }
@@ -481,37 +535,37 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="row">成本行</param>
     /// <returns>移动价格单位</returns>
-    public static int ResolveMovingPriceUnit(TaktBomMaterialCostItem row)
+    public static int ResolveMovingPriceUnit(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
         return row.MovingPriceUnit <= 0 ? 1 : row.MovingPriceUnit;
     }
 
     /// <summary>
-    /// 移动价格表每基本计量单位价（MovingPrice÷PriceUnit，保留 CostDecimalDigits；PriceUnit≤0 按 1；MovingPrice≤0 返回 0）
+    /// 物料评估每基本计量单位价（MovingAveragePrice÷PriceUnit，保留 CostDecimalDigits；PriceUnit≤0 按 1；MovingAveragePrice≤0 返回 0）
     /// </summary>
-    /// <param name="row">移动价格行</param>
+    /// <param name="row">物料评估行</param>
     /// <returns>单价</returns>
-    public static decimal ResolveMaterialMovingUnitPrice(TaktMaterialMovingPrice row)
+    public static decimal ResolveMaterialMovingUnitPrice(TaktMaterialValuation row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        if (row.MovingPrice <= 0m)
+        if (row.MovingAveragePrice <= 0m)
         {
             return 0m;
         }
         var unit = row.PriceUnit <= 0 ? 1 : row.PriceUnit;
-        return RoundCost(row.MovingPrice / unit);
+        return RoundCost(row.MovingAveragePrice / unit);
     }
 
     /// <summary>
-    /// 取货币码（汇总口径仅批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空：移动价格货币）
+    /// 取货币码（汇总口径仅批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空：移动货币）
     /// </summary>
     /// <param name="row">成本行</param>
     /// <returns>货币码</returns>
-    public static string ResolveCurrency(TaktBomMaterialCostItem row)
+    public static string ResolveCurrency(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        if (!CountsTowardBomMaterialCostItem(row))
+        if (!CountsTowardBomMaterialCostHeaderItem(row))
         {
             return string.Empty;
         }
@@ -523,7 +577,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="row">成本行</param>
     /// <returns>组件键</returns>
-    public static string BuildComponentKey(TaktBomMaterialCostItem row)
+    public static string BuildComponentKey(TaktBomMaterialCostLine row)
     {
         ArgumentNullException.ThrowIfNull(row);
         return string.Join(
@@ -544,8 +598,8 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// <param name="productCode">产品编码</param>
     /// <param name="costingDate">核算日（与明细 CostingDate 对齐）</param>
     /// <returns>快照行列表</returns>
-    public static List<TaktBomMaterialCostItem> ResolveDateSnapshot(
-        IEnumerable<TaktBomMaterialCostItem> rows,
+    public static List<TaktBomMaterialCostLine> ResolveDateSnapshot(
+        IEnumerable<TaktBomMaterialCostLine> rows,
         string plantCode,
         string productCode,
         DateTime costingDate)
@@ -558,7 +612,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
             .Where(r => string.Equals(r.PlantCode, plantCode, StringComparison.OrdinalIgnoreCase)
                 && ProductCodeMatches(r.ProductCode, productCode)
                 && NormalizeCostingDate(r.CostingDate) == day)
-            .Where(CountsTowardBomMaterialCostItem)
+            .Where(CountsTowardBomMaterialCostHeaderItem)
             .GroupBy(BuildComponentKey, StringComparer.Ordinal)
             // 同组件多行：取最大 Id（明细无软删业务）
             .Select(g => g.OrderByDescending(r => r.Id).First())
@@ -573,8 +627,8 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// <param name="productCode">产品编码</param>
     /// <param name="periodKey">期间键 yyyy-MM</param>
     /// <returns>最后核算日全量去重行</returns>
-    public static List<TaktBomMaterialCostItem> ResolvePeriodSnapshot(
-        IEnumerable<TaktBomMaterialCostItem> rows,
+    public static List<TaktBomMaterialCostLine> ResolvePeriodSnapshot(
+        IEnumerable<TaktBomMaterialCostLine> rows,
         string plantCode,
         string productCode,
         string periodKey)
@@ -590,8 +644,8 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// <param name="productCode">产品编码</param>
     /// <param name="periodKey">期间键 yyyy-MM</param>
     /// <returns>最后核算日全量去重行</returns>
-    public static List<TaktBomMaterialCostItem> ResolvePeriodFullDayRows(
-        IEnumerable<TaktBomMaterialCostItem> rows,
+    public static List<TaktBomMaterialCostLine> ResolvePeriodFullDayRows(
+        IEnumerable<TaktBomMaterialCostLine> rows,
         string plantCode,
         string productCode,
         string periodKey)
@@ -603,7 +657,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
         var latestCostingDate = ResolveLatestCostingDate(rows, plantCode, productCode, periodKey);
         if (latestCostingDate == null)
         {
-            return new List<TaktBomMaterialCostItem>();
+            return new List<TaktBomMaterialCostLine>();
         }
         var day = NormalizeCostingDate(latestCostingDate.Value);
         return rows
@@ -625,7 +679,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// <param name="periodKey">期间键 yyyy-MM</param>
     /// <returns>最后核算日</returns>
     public static DateTime? ResolveLatestCostingDate(
-        IEnumerable<TaktBomMaterialCostItem> rows,
+        IEnumerable<TaktBomMaterialCostLine> rows,
         string plantCode,
         string productCode,
         string periodKey)
@@ -647,7 +701,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
     }
 
     /// <summary>
-    /// 核算期间起止（含首尾）
+    /// 会计期间起止（含首尾）
     /// </summary>
     /// <param name="periodKey">期间键 yyyy-MM</param>
     /// <returns>起止日期</returns>
@@ -675,12 +729,12 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="snapshotRows">快照行（须含全量展开以便识别 PCB SECT 父节点）</param>
     /// <returns>总成本</returns>
-    public static decimal SumSnapshotCost(IEnumerable<TaktBomMaterialCostItem> snapshotRows)
+    public static decimal SumSnapshotCost(IEnumerable<TaktBomMaterialCostLine> snapshotRows)
     {
         ArgumentNullException.ThrowIfNull(snapshotRows);
-        var list = snapshotRows as IList<TaktBomMaterialCostItem> ?? snapshotRows.ToList();
+        var list = snapshotRows as IList<TaktBomMaterialCostLine> ?? snapshotRows.ToList();
         return RoundCost(
-            FilterBomMaterialCostItemRows(ExcludePcbSectHierarchyRows(list))
+            FilterBomMaterialCostLineRows(ExcludePcbSectHierarchyRows(list))
                 .Sum(CalculateLineCost));
     }
 
@@ -690,14 +744,30 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// </summary>
     /// <param name="snapshotRows">快照行（须含全量展开以便识别 PCB SECT 父节点）</param>
     /// <returns>最近采购成本合计</returns>
-    public static decimal SumSnapshotPurchaseCost(IEnumerable<TaktBomMaterialCostItem> snapshotRows)
+    public static decimal SumSnapshotPurchaseCost(IEnumerable<TaktBomMaterialCostLine> snapshotRows)
     {
         ArgumentNullException.ThrowIfNull(snapshotRows);
-        var list = snapshotRows as IList<TaktBomMaterialCostItem> ?? snapshotRows.ToList();
+        var list = snapshotRows as IList<TaktBomMaterialCostLine> ?? snapshotRows.ToList();
         return RoundCost(
-            FilterBomMaterialCostItemRows(ExcludePcbSectHierarchyRows(list))
-                .Where(CountsTowardPurchaseCostStatistics)
-                .Sum(CalculateLinePurchaseCost));
+            FilterBomMaterialCostLineRows(ExcludePcbSectHierarchyRows(list))
+            .Where(CountsTowardPurchaseCostStatistics)
+            .Sum(CalculateLinePurchaseCost));
+    }
+
+    /// <summary>
+    /// 汇总产品标准成本：先排除 PCB SECT 整树 → Filter（批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空）
+    /// → 仅用量 &gt; 0.001 且标准价格 ≠ 0 参与合计（行金额=组件数量×(标准价格÷标准价格单位)，保留 5 位小数）
+    /// </summary>
+    /// <param name="snapshotRows">快照行（须含全量展开以便识别 PCB SECT 父节点）</param>
+    /// <returns>标准成本合计</returns>
+    public static decimal SumSnapshotStandardCost(IEnumerable<TaktBomMaterialCostLine> snapshotRows)
+    {
+        ArgumentNullException.ThrowIfNull(snapshotRows);
+        var list = snapshotRows as IList<TaktBomMaterialCostLine> ?? snapshotRows.ToList();
+        return RoundCost(
+            FilterBomMaterialCostLineRows(ExcludePcbSectHierarchyRows(list))
+                .Where(CountsTowardStandardCostStatistics)
+                .Sum(CalculateLineStandardCost));
     }
 
     /// <summary>
@@ -783,17 +853,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// <returns>前导点数</returns>
     public static int ParseBomLevelDotDepth(string? bomLevel)
     {
-        if (string.IsNullOrWhiteSpace(bomLevel))
-        {
-            return int.MaxValue;
-        }
-        var s = bomLevel.Trim();
-        var depth = 0;
-        while (depth < s.Length && s[depth] == '.')
-        {
-            depth++;
-        }
-        return depth;
+        return TaktBomTreeHelper.ParseBomLevelDotDepth(bomLevel);
     }
 
     /// <summary>
@@ -803,37 +863,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// <returns>数字键</returns>
     public static int ParseBomLevelNumericPart(string? bomLevel)
     {
-        if (string.IsNullOrWhiteSpace(bomLevel))
-        {
-            return int.MaxValue;
-        }
-        var s = bomLevel.Trim();
-        var i = 0;
-        while (i < s.Length && s[i] == '.')
-        {
-            i++;
-        }
-        if (i >= s.Length)
-        {
-            return int.MaxValue;
-        }
-        // 兼容 01/02：取首段数字
-        var end = i;
-        while (end < s.Length && char.IsDigit(s[end]))
-        {
-            end++;
-        }
-        if (end == i)
-        {
-            return int.MaxValue;
-        }
-        return int.TryParse(
-            s.AsSpan(i, end - i),
-            System.Globalization.NumberStyles.Integer,
-            System.Globalization.CultureInfo.InvariantCulture,
-            out var n)
-            ? n
-            : int.MaxValue;
+        return TaktBomTreeHelper.ParseBomLevelNumericPart(bomLevel);
     }
 
     /// <summary>
@@ -887,25 +917,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
         {
             return productCmp;
         }
-        var seqCmp = lineNumberA.CompareTo(lineNumberB);
-        if (seqCmp != 0)
-        {
-            return seqCmp;
-        }
-        var depthCmp = ParseBomLevelDotDepth(bomLevelA).CompareTo(ParseBomLevelDotDepth(bomLevelB));
-        if (depthCmp != 0)
-        {
-            return depthCmp;
-        }
-        var levelNumCmp = ParseBomLevelNumericPart(bomLevelA).CompareTo(ParseBomLevelNumericPart(bomLevelB));
-        if (levelNumCmp != 0)
-        {
-            return levelNumCmp;
-        }
-        return string.Compare(
-            bomLevelA?.Trim() ?? string.Empty,
-            bomLevelB?.Trim() ?? string.Empty,
-            StringComparison.Ordinal);
+        return TaktBomTreeHelper.CompareLineAndLevel(lineNumberA, bomLevelA, lineNumberB, bomLevelB);
     }
 
     /// <summary>
@@ -1044,7 +1056,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
     /// <summary>
     /// BOM 展开行排序（与 CompareBomExplosionOrder 一致，供 PCB SECT 子树扫描）
     /// </summary>
-    private sealed class BomExplosionRowComparer : IComparer<TaktBomMaterialCostItem>
+    private sealed class BomExplosionRowComparer : IComparer<TaktBomMaterialCostLine>
     {
         /// <summary>
         /// 单例
@@ -1057,7 +1069,7 @@ public static class TaktBomMaterialCostItemLineCostHelper
         /// <param name="x">行 A</param>
         /// <param name="y">行 B</param>
         /// <returns>比较结果</returns>
-        public int Compare(TaktBomMaterialCostItem? x, TaktBomMaterialCostItem? y)
+        public int Compare(TaktBomMaterialCostLine? x, TaktBomMaterialCostLine? y)
         {
             if (ReferenceEquals(x, y))
             {

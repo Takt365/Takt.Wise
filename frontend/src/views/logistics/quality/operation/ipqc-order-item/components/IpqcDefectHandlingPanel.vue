@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/operation/ipqc-order-item/components -->
 <!-- 文件名称：IpqcDefectHandlingPanel.vue -->
-<!-- 功能描述：IPQC制程检验单明细实体主表实体右侧明细 ipqcDefectHandling 独立 CRUD（按主表选中 ipqcOrderItemId 分页） -->
+<!-- 功能描述：IPQC制程检验单明细实体主表实体右侧明细 ipqcDefectHandling 独立 CRUD（按主表选中 ipqcOrderLineId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -72,7 +72,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :show-row-selection="true"
         @change="handleTableChange"
@@ -91,7 +91,7 @@
       <IpqcDefectHandlingForm
         ref="formRef"
         :form-data="formData"
-        :master-id="masterIpqcOrderItemId"
+        :master-id="masterIpqcOrderLineId"
         :loading="formLoading"
       />
     </TaktModal>
@@ -462,7 +462,7 @@ import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImport
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 import IpqcDefectHandlingForm from './IpqcDefectHandlingForm.vue'
-import { useIpqcOrderItemMasterContext } from '../composables/useIpqcOrderItemMasterContext'
+import { useIpqcOrderLineMasterContext } from '../composables/useIpqcOrderLineMasterContext'
 import {
   getIpqcDefectHandlingList,
   getIpqcDefectHandlingById,
@@ -477,7 +477,7 @@ import {
 import type { IpqcDefectHandling, IpqcDefectHandlingQuery } from '@/types/logistics/quality/operation/ipqcDefectHandling.types'
 
 const { t } = useI18n()
-const { selecmedMasterRow } = useIpqcOrderItemMasterContext()
+const { selecmedMasterRow } = useIpqcOrderLineMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktIpqcDefectHandling')
@@ -632,8 +632,8 @@ function handleColumnSettingReset() {
 const importVisible = ref(false)
 
 const entityIdName = 'ipqcDefectHandlingId'
-const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.ipqcOrderItemId)
-const masterIpqcOrderItemId = computed(() => selecmedMasterRow.value?.ipqcOrderItemId ?? '')
+const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.ipqcOrderLineId)
+const masterIpqcOrderLineId = computed(() => selecmedMasterRow.value?.ipqcOrderLineId ?? '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
@@ -929,7 +929,7 @@ function onClickRow(record: IpqcDefectHandling) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -945,7 +945,7 @@ function buildListQuery(overrides?: Partial<IpqcDefectHandlingQuery>): IpqcDefec
   const query: IpqcDefectHandlingQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    ipqcOrderItemId: masterIpqcOrderItemId.value,
+    ipqcOrderLineId: masterIpqcOrderLineId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -1029,9 +1029,9 @@ function reload() {
 }
 
 /** 主表选中变更时自动加载子表 */
-watch(masterIpqcOrderItemId, () => {
+watch(masterIpqcOrderLineId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

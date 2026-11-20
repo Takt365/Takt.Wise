@@ -51,32 +51,32 @@ public class TaktPcbaAiLaborHourDto : TaktCompanyDtoBase
     public int ShiftNo { get; set; } = 0;
 
     /// <summary>
-    /// 标准产能（统计：TaktPcbaOutput.StdCapacity 合计）
+    /// 标准产能（统计：TaktPcbaOutputHeader.StdCapacity 合计）
     /// </summary>
     public decimal StdCapacity { get; set; }
 
     /// <summary>
-    /// 实际生产数量（统计：TaktPcbaOutputDetail.DailyCompletedQty 合计）
+    /// 实际生产数量（统计：TaktPcbaOutputLine.DailyCompletedQty 合计）
     /// </summary>
     public decimal ProdActualQty { get; set; }
 
     /// <summary>
-    /// 投入工时(分钟)（统计：TaktPcbaOutputDetail.InputMinutes 合计）
+    /// 投入工时(分钟)（统计：TaktPcbaOutputLine.InputMinutes 合计）
     /// </summary>
     public decimal InputMinutes { get; set; }
 
     /// <summary>
-    /// 停线损失工时(分钟)（统计：TaktPcbaOutputDetail.DowntimeMinutes 合计）
+    /// 停线损失工时(分钟)（统计：TaktPcbaOutputLine.DowntimeMinutes 合计）
     /// </summary>
     public decimal DowntimeMinutes { get; set; }
 
     /// <summary>
-    /// 报工工时(分钟)（统计：TaktPcbaOutputDetail.ConfirmMinutes 合计）
+    /// 报工工时(分钟)（统计：TaktPcbaOutputLine.ConfirmMinutes 合计）
     /// </summary>
     public decimal ConfirmMinutes { get; set; }
 
     /// <summary>
-    /// 实际工时(分钟)（统计：TaktPcbaOutputDetail.ActualMinutes 合计）
+    /// 实际工时(分钟)（统计：TaktPcbaOutputLine.ActualMinutes 合计）
     /// </summary>
     public decimal ActualMinutes { get; set; }
 
@@ -103,7 +103,7 @@ public class TaktPcbaAiLaborHourQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -133,32 +133,32 @@ public class TaktPcbaAiLaborHourQueryDto : TaktPagedQuery
     public int? ShiftNo { get; set; }
 
     /// <summary>
-    /// 标准产能（统计：TaktPcbaOutput.StdCapacity 合计）
+    /// 标准产能（统计：TaktPcbaOutputHeader.StdCapacity 合计）
     /// </summary>
     public decimal? StdCapacity { get; set; }
 
     /// <summary>
-    /// 实际生产数量（统计：TaktPcbaOutputDetail.DailyCompletedQty 合计）
+    /// 实际生产数量（统计：TaktPcbaOutputLine.DailyCompletedQty 合计）
     /// </summary>
     public decimal? ProdActualQty { get; set; }
 
     /// <summary>
-    /// 投入工时(分钟)（统计：TaktPcbaOutputDetail.InputMinutes 合计）
+    /// 投入工时(分钟)（统计：TaktPcbaOutputLine.InputMinutes 合计）
     /// </summary>
     public decimal? InputMinutes { get; set; }
 
     /// <summary>
-    /// 停线损失工时(分钟)（统计：TaktPcbaOutputDetail.DowntimeMinutes 合计）
+    /// 停线损失工时(分钟)（统计：TaktPcbaOutputLine.DowntimeMinutes 合计）
     /// </summary>
     public decimal? DowntimeMinutes { get; set; }
 
     /// <summary>
-    /// 报工工时(分钟)（统计：TaktPcbaOutputDetail.ConfirmMinutes 合计）
+    /// 报工工时(分钟)（统计：TaktPcbaOutputLine.ConfirmMinutes 合计）
     /// </summary>
     public decimal? ConfirmMinutes { get; set; }
 
     /// <summary>
-    /// 实际工时(分钟)（统计：TaktPcbaOutputDetail.ActualMinutes 合计）
+    /// 实际工时(分钟)（统计：TaktPcbaOutputLine.ActualMinutes 合计）
     /// </summary>
     public decimal? ActualMinutes { get; set; }
 
@@ -203,7 +203,7 @@ public class TaktPcbaAiLaborHourCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -229,32 +229,32 @@ public class TaktPcbaAiLaborHourCreateDto
     public int ShiftNo { get; set; } = 0;
 
     /// <summary>
-    /// 标准产能（统计：TaktPcbaOutput.StdCapacity 合计）
+    /// 标准产能（统计：TaktPcbaOutputHeader.StdCapacity 合计）
     /// </summary>
     public decimal StdCapacity { get; set; }
 
     /// <summary>
-    /// 实际生产数量（统计：TaktPcbaOutputDetail.DailyCompletedQty 合计）
+    /// 实际生产数量（统计：TaktPcbaOutputLine.DailyCompletedQty 合计）
     /// </summary>
     public decimal ProdActualQty { get; set; }
 
     /// <summary>
-    /// 投入工时(分钟)（统计：TaktPcbaOutputDetail.InputMinutes 合计）
+    /// 投入工时(分钟)（统计：TaktPcbaOutputLine.InputMinutes 合计）
     /// </summary>
     public decimal InputMinutes { get; set; }
 
     /// <summary>
-    /// 停线损失工时(分钟)（统计：TaktPcbaOutputDetail.DowntimeMinutes 合计）
+    /// 停线损失工时(分钟)（统计：TaktPcbaOutputLine.DowntimeMinutes 合计）
     /// </summary>
     public decimal DowntimeMinutes { get; set; }
 
     /// <summary>
-    /// 报工工时(分钟)（统计：TaktPcbaOutputDetail.ConfirmMinutes 合计）
+    /// 报工工时(分钟)（统计：TaktPcbaOutputLine.ConfirmMinutes 合计）
     /// </summary>
     public decimal ConfirmMinutes { get; set; }
 
     /// <summary>
-    /// 实际工时(分钟)（统计：TaktPcbaOutputDetail.ActualMinutes 合计）
+    /// 实际工时(分钟)（统计：TaktPcbaOutputLine.ActualMinutes 合计）
     /// </summary>
     public decimal ActualMinutes { get; set; }
 
@@ -310,7 +310,7 @@ public class TaktPcbaAiLaborHourTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -335,32 +335,32 @@ public class TaktPcbaAiLaborHourTemplateDto
     public int? ShiftNo { get; set; }
 
     /// <summary>
-    /// 标准产能（统计：TaktPcbaOutput.StdCapacity 合计）
+    /// 标准产能（统计：TaktPcbaOutputHeader.StdCapacity 合计）
     /// </summary>
     public decimal? StdCapacity { get; set; }
 
     /// <summary>
-    /// 实际生产数量（统计：TaktPcbaOutputDetail.DailyCompletedQty 合计）
+    /// 实际生产数量（统计：TaktPcbaOutputLine.DailyCompletedQty 合计）
     /// </summary>
     public decimal? ProdActualQty { get; set; }
 
     /// <summary>
-    /// 投入工时(分钟)（统计：TaktPcbaOutputDetail.InputMinutes 合计）
+    /// 投入工时(分钟)（统计：TaktPcbaOutputLine.InputMinutes 合计）
     /// </summary>
     public decimal? InputMinutes { get; set; }
 
     /// <summary>
-    /// 停线损失工时(分钟)（统计：TaktPcbaOutputDetail.DowntimeMinutes 合计）
+    /// 停线损失工时(分钟)（统计：TaktPcbaOutputLine.DowntimeMinutes 合计）
     /// </summary>
     public decimal? DowntimeMinutes { get; set; }
 
     /// <summary>
-    /// 报工工时(分钟)（统计：TaktPcbaOutputDetail.ConfirmMinutes 合计）
+    /// 报工工时(分钟)（统计：TaktPcbaOutputLine.ConfirmMinutes 合计）
     /// </summary>
     public decimal? ConfirmMinutes { get; set; }
 
     /// <summary>
-    /// 实际工时(分钟)（统计：TaktPcbaOutputDetail.ActualMinutes 合计）
+    /// 实际工时(分钟)（统计：TaktPcbaOutputLine.ActualMinutes 合计）
     /// </summary>
     public decimal? ActualMinutes { get; set; }
 
@@ -392,7 +392,7 @@ public class TaktPcbaAiLaborHourImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -417,32 +417,32 @@ public class TaktPcbaAiLaborHourImportDto
     public int? ShiftNo { get; set; }
 
     /// <summary>
-    /// 标准产能（统计：TaktPcbaOutput.StdCapacity 合计）
+    /// 标准产能（统计：TaktPcbaOutputHeader.StdCapacity 合计）
     /// </summary>
     public decimal? StdCapacity { get; set; }
 
     /// <summary>
-    /// 实际生产数量（统计：TaktPcbaOutputDetail.DailyCompletedQty 合计）
+    /// 实际生产数量（统计：TaktPcbaOutputLine.DailyCompletedQty 合计）
     /// </summary>
     public decimal? ProdActualQty { get; set; }
 
     /// <summary>
-    /// 投入工时(分钟)（统计：TaktPcbaOutputDetail.InputMinutes 合计）
+    /// 投入工时(分钟)（统计：TaktPcbaOutputLine.InputMinutes 合计）
     /// </summary>
     public decimal? InputMinutes { get; set; }
 
     /// <summary>
-    /// 停线损失工时(分钟)（统计：TaktPcbaOutputDetail.DowntimeMinutes 合计）
+    /// 停线损失工时(分钟)（统计：TaktPcbaOutputLine.DowntimeMinutes 合计）
     /// </summary>
     public decimal? DowntimeMinutes { get; set; }
 
     /// <summary>
-    /// 报工工时(分钟)（统计：TaktPcbaOutputDetail.ConfirmMinutes 合计）
+    /// 报工工时(分钟)（统计：TaktPcbaOutputLine.ConfirmMinutes 合计）
     /// </summary>
     public decimal? ConfirmMinutes { get; set; }
 
     /// <summary>
-    /// 实际工时(分钟)（统计：TaktPcbaOutputDetail.ActualMinutes 合计）
+    /// 实际工时(分钟)（统计：TaktPcbaOutputLine.ActualMinutes 合计）
     /// </summary>
     public decimal? ActualMinutes { get; set; }
 
@@ -495,32 +495,32 @@ public class TaktPcbaAiLaborHourExportDto
     public int ShiftNo { get; set; } = 0;
 
     /// <summary>
-    /// 标准产能（统计：TaktPcbaOutput.StdCapacity 合计）
+    /// 标准产能（统计：TaktPcbaOutputHeader.StdCapacity 合计）
     /// </summary>
     public decimal StdCapacity { get; set; }
 
     /// <summary>
-    /// 实际生产数量（统计：TaktPcbaOutputDetail.DailyCompletedQty 合计）
+    /// 实际生产数量（统计：TaktPcbaOutputLine.DailyCompletedQty 合计）
     /// </summary>
     public decimal ProdActualQty { get; set; }
 
     /// <summary>
-    /// 投入工时(分钟)（统计：TaktPcbaOutputDetail.InputMinutes 合计）
+    /// 投入工时(分钟)（统计：TaktPcbaOutputLine.InputMinutes 合计）
     /// </summary>
     public decimal InputMinutes { get; set; }
 
     /// <summary>
-    /// 停线损失工时(分钟)（统计：TaktPcbaOutputDetail.DowntimeMinutes 合计）
+    /// 停线损失工时(分钟)（统计：TaktPcbaOutputLine.DowntimeMinutes 合计）
     /// </summary>
     public decimal DowntimeMinutes { get; set; }
 
     /// <summary>
-    /// 报工工时(分钟)（统计：TaktPcbaOutputDetail.ConfirmMinutes 合计）
+    /// 报工工时(分钟)（统计：TaktPcbaOutputLine.ConfirmMinutes 合计）
     /// </summary>
     public decimal ConfirmMinutes { get; set; }
 
     /// <summary>
-    /// 实际工时(分钟)（统计：TaktPcbaOutputDetail.ActualMinutes 合计）
+    /// 实际工时(分钟)（统计：TaktPcbaOutputLine.ActualMinutes 合计）
     /// </summary>
     public decimal ActualMinutes { get; set; }
 

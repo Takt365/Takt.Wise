@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Manufacturing.Output
-// 文件名称：TaktPcbaOutputExtraDtos.cs
+// 文件名称：TaktPcbaOutputHeaderExtraDtos.cs
 // 创建时间：2026-08-22
 // 创建人：Takt365(Cursor AI)
 // 功能描述：PCBA日报附加 DTO（非实体 CRUD；独立文件，generate-dtos 不会覆盖）
@@ -19,7 +19,7 @@ namespace Takt.Application.Dtos.Logistics.Manufacturing.Output;
 /// <summary>
 /// 按标准工时生成的默认明细预览行
 /// </summary>
-public class TaktPcbaOutputDefaultDetailDto
+public class TaktPcbaOutputHeaderDefaultDetailDto
 {
     /// <summary>
     /// 行号（10 起递增）

@@ -16,7 +16,7 @@ import type {
 } from '@/types/common.types';
 
 /**
- * Takt销售阶梯数量实体（主子表：TaktSalesConditionItem → ScaleQuantities；与价值等级仅差 ScaleQuantity↔ScaleValue）
+ * Takt销售阶梯数量实体（主子表：TaktSalesConditionLine → ScaleQuantities；与价值等级仅差 ScaleQuantity↔ScaleValue）
  * 对应前端 TaktSalesConditionScaleQuantityDto
  * 继承 TaktCompanyDtoBase
  * 对应前端 SalesConditionScaleQuantity
@@ -29,17 +29,17 @@ export interface SalesConditionScaleQuantity extends CompanyDtoBase {
   salesConditionScaleQuantityId: string;
 
   /**
-   * 销售条件行 ID（主子表关系；选项 TaktSalesConditionItems/options，DictValue=Id）
+   * 销售条件行 ID（主子表关系；选项 TaktSalesConditionLines/options，DictValue=Id）
    */
-  salesConditionItemId: string;
+  salesConditionLineId: string;
 
   /**
    * 销售条件行 名称（填充字段）
    */
-  salesConditionItemName?: string;
+  salesConditionLineName?: string;
 
   /**
-   * 定价记录号（冗余：与明细 SalesConditionCode 一致）
+   * 定价条件编码（冗余：与明细 SalesConditionCode 一致）
    */
   salesConditionCode: string;
 
@@ -104,7 +104,7 @@ export interface SalesConditionScaleQuantityQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -114,12 +114,12 @@ export interface SalesConditionScaleQuantityQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 销售条件行 ID（主子表关系；选项 TaktSalesConditionItems/options，DictValue=Id）
+   * 销售条件行 ID（主子表关系；选项 TaktSalesConditionLines/options，DictValue=Id）
    */
-  salesConditionItemId?: string;
+  salesConditionLineId?: string;
 
   /**
-   * 定价记录号（冗余：与明细 SalesConditionCode 一致）
+   * 定价条件编码（冗余：与明细 SalesConditionCode 一致）
    */
   salesConditionCode?: string;
 
@@ -203,7 +203,7 @@ export interface SalesConditionScaleQuantityCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -213,12 +213,12 @@ export interface SalesConditionScaleQuantityCreate {
   plantCode: string;
 
   /**
-   * 销售条件行 ID（主子表关系；选项 TaktSalesConditionItems/options，DictValue=Id）
+   * 销售条件行 ID（主子表关系；选项 TaktSalesConditionLines/options，DictValue=Id）
    */
-  salesConditionItemId: string;
+  salesConditionLineId: string;
 
   /**
-   * 定价记录号（冗余：与明细 SalesConditionCode 一致）
+   * 定价条件编码（冗余：与明细 SalesConditionCode 一致）
    */
   salesConditionCode: string;
 
@@ -326,7 +326,7 @@ export interface SalesConditionScaleQuantityTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -336,12 +336,12 @@ export interface SalesConditionScaleQuantityTemplate {
   plantCode?: string;
 
   /**
-   * 销售条件行 ID（主子表关系；选项 TaktSalesConditionItems/options，DictValue=Id）
+   * 销售条件行 ID（主子表关系；选项 TaktSalesConditionLines/options，DictValue=Id）
    */
-  salesConditionItemId?: string;
+  salesConditionLineId?: string;
 
   /**
-   * 定价记录号（冗余：与明细 SalesConditionCode 一致）
+   * 定价条件编码（冗余：与明细 SalesConditionCode 一致）
    */
   salesConditionCode?: string;
 
@@ -415,7 +415,7 @@ export interface SalesConditionScaleQuantityImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -425,12 +425,12 @@ export interface SalesConditionScaleQuantityImport {
   plantCode?: string;
 
   /**
-   * 销售条件行 ID（主子表关系；选项 TaktSalesConditionItems/options，DictValue=Id）
+   * 销售条件行 ID（主子表关系；选项 TaktSalesConditionLines/options，DictValue=Id）
    */
-  salesConditionItemId?: string;
+  salesConditionLineId?: string;
 
   /**
-   * 定价记录号（冗余：与明细 SalesConditionCode 一致）
+   * 定价条件编码（冗余：与明细 SalesConditionCode 一致）
    */
   salesConditionCode?: string;
 
@@ -509,17 +509,17 @@ export interface SalesConditionScaleQuantityExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
   /**
-   * 销售条件行 ID（主子表关系；选项 TaktSalesConditionItems/options，DictValue=Id）
+   * 销售条件行 ID（主子表关系；选项 TaktSalesConditionLines/options，DictValue=Id）
    */
-  salesConditionItemId: string;
+  salesConditionLineId: string;
 
   /**
-   * 定价记录号（冗余：与明细 SalesConditionCode 一致）
+   * 定价条件编码（冗余：与明细 SalesConditionCode 一致）
    */
   salesConditionCode: string;
 

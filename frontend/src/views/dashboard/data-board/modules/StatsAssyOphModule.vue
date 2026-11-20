@@ -96,7 +96,7 @@ function formatTeamLabel(teamCode: string): string {
  * @returns {boolean} 是否可跳转
  */
 function canNavigate(): boolean {
-  return permissionStore.canAccess(DASHBOARD_STATS_ROUTE.assyOutput)
+  return permissionStore.canAccess(DASHBOARD_STATS_ROUTE.assyOutputHeader)
 }
 
 /**
@@ -107,7 +107,7 @@ function navigateToList(): void {
   if (!canNavigate()) {
     return
   }
-  void router.push(DASHBOARD_STATS_ROUTE.assyOutput)
+  void router.push(DASHBOARD_STATS_ROUTE.assyOutputHeader)
 }
 
 /**
@@ -169,7 +169,7 @@ const tableRows = computed<OphTeamRow[]>(() =>
  * @returns {Promise<void>}
  */
 async function loadData(): Promise<void> {
-  const canList = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.assyOutputList)
+  const canList = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.assyOutputHeaderList)
   loading.value = true
   try {
     const month = getLastMonthRange()
@@ -177,7 +177,7 @@ async function loadData(): Promise<void> {
       canList,
       'assyProductionStat',
       () => fetchDashboardGet<OutputProductionStat>(
-        DASHBOARD_STATS_API.assyOutputProductionStat,
+        DASHBOARD_STATS_API.assyOutputHeaderProductionStat,
         { prodDateStart: month.start, prodDateEnd: month.end },
       ).then((res) => ({ ...EMPTY_STAT, ...res, teams: res?.teams ?? [] })),
       { ...EMPTY_STAT },

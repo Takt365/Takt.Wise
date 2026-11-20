@@ -37,27 +37,27 @@ public class TaktPayScale : TaktCompanyEntityBase
     /// 等级（数字越大等级越高）
     /// </summary>
     [SugarColumn(ColumnName = "grade_level", ColumnDescription = "等级", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int GradeLevel { get; set; }
+    public int GradeLevel { get; set; } = 0;
     /// <summary>
     /// 下限金额（元）
     /// </summary>
     [SugarColumn(ColumnName = "min_salary", ColumnDescription = "下限金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal MinSalary { get; set; }
+    public decimal MinSalary { get; set; } = 0m;
     /// <summary>
     /// 中位金额（元）
     /// </summary>
     [SugarColumn(ColumnName = "mid_salary", ColumnDescription = "中位金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal MidSalary { get; set; }
+    public decimal MidSalary { get; set; } = 0m;
     /// <summary>
     /// 上限金额（元）
     /// </summary>
     [SugarColumn(ColumnName = "max_salary", ColumnDescription = "上限金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal MaxSalary { get; set; }
+    public decimal MaxSalary { get; set; } = 0m;
     /// <summary>
     /// 排序号（回填）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
     /// <summary>
     /// 状态（字典 sys_normal_disable；0=禁用 1=启用 2=锁定）
     /// </summary>

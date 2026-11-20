@@ -23,7 +23,7 @@ using Takt.Shared.Models;
 namespace Takt.Application.Services.Logistics.Materials;
 
 /// <summary>
-/// 入库实绩推移转置分析构建器（按过账日期划月；单价取本位币金额/数量；借/贷标识 H 取反，不以移动类型加减）
+/// 入库实绩推移转置分析构建器（按过账日期划月；单价取本位币金额/数量；借贷标识 H 取反，不以移动类型加减）
 /// </summary>
 public class TaktInboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktInboundActualTrendAnalysisBuilder
 {
@@ -32,8 +32,8 @@ public class TaktInboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktInbou
     /// </summary>
     private const int MaterialNameLookupBatchSize = 500;
 
-    private readonly ITaktCompanyRepository<TaktMaterialDocument> _documentRepository;
-    private readonly ITaktCompanyRepository<TaktMaterialDocumentItem> _itemRepository;
+    private readonly ITaktCompanyRepository<TaktMaterialDocumentHeader> _documentRepository;
+    private readonly ITaktCompanyRepository<TaktMaterialDocumentLine> _itemRepository;
     private readonly ITaktCompanyRepository<TaktMaterialPlant> _materialPlantRepository;
     private readonly ITaktCompanyRepository<TaktSupplier> _supplierRepository;
 
@@ -47,8 +47,8 @@ public class TaktInboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktInbou
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktInboundActualTrendAnalysisBuilder(
-        ITaktCompanyRepository<TaktMaterialDocument> documentRepository,
-        ITaktCompanyRepository<TaktMaterialDocumentItem> itemRepository,
+        ITaktCompanyRepository<TaktMaterialDocumentHeader> documentRepository,
+        ITaktCompanyRepository<TaktMaterialDocumentLine> itemRepository,
         ITaktCompanyRepository<TaktMaterialPlant> materialPlantRepository,
         ITaktCompanyRepository<TaktSupplier> supplierRepository,
         ITaktUserContext? userContext = null,
@@ -94,7 +94,7 @@ public class TaktInboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktInbou
             return TaktPurchasePriceTrendAnalysisBuilt.Empty();
         }
         var facts = items
-            .Where(i => postingByDocumentId.ContainsKey(i.MaterialDocumentId))
+            .Where(i => postingByDocumentId.ContainsKey(i.MaterialDocumentHeaderId))
             .Select(i =>
             {
                 var signed = ApplyDebitCreditSign(i);
@@ -102,7 +102,7 @@ public class TaktInboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktInbou
                     i.PlantCode.Trim(),
                     i.MaterialCode.Trim(),
                     i.SupplierCode?.Trim() ?? string.Empty,
-                    postingByDocumentId[i.MaterialDocumentId],
+                    postingByDocumentId[i.MaterialDocumentHeaderId],
                     signed.Quantity,
                     signed.Amount,
                     i.BaseUnit?.Trim() ?? string.Empty,
@@ -150,11 +150,11 @@ public class TaktInboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktInbou
     /// <param name="postingDateStart">过账日期区间起（含）</param>
     /// <param name="postingDateEndExclusive">过账日期区间止（不含）</param>
     /// <returns>表达式</returns>
-    private Expression<Func<TaktMaterialDocument, bool>> BuildDocumentExpression(
+    private Expression<Func<TaktMaterialDocumentHeader, bool>> BuildDocumentExpression(
         DateTime postingDateStart,
         DateTime postingDateEndExclusive)
     {
-        var exp = Expressionable.Create<TaktMaterialDocument>();
+        var exp = Expressionable.Create<TaktMaterialDocumentHeader>();
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
@@ -171,13 +171,13 @@ public class TaktInboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktInbou
     /// <param name="supplierFilter">供应商编码</param>
     /// <param name="materialFilter">物料编码</param>
     /// <returns>行项目</returns>
-    private async Task<List<TaktMaterialDocumentItem>> LoadReceiptItemsAsync(
+    private async Task<List<TaktMaterialDocumentLine>> LoadReceiptItemsAsync(
         IReadOnlyList<long> documentIds,
         string plantCode,
         string? supplierFilter,
         string? materialFilter)
     {
-        var result = new List<TaktMaterialDocumentItem>();
+        var result = new List<TaktMaterialDocumentLine>();
         if (documentIds.Count == 0)
         {
             return result;
@@ -185,13 +185,13 @@ public class TaktInboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktInbou
         for (var offset = 0; offset < documentIds.Count; offset = checked(offset + MaterialNameLookupBatchSize))
         {
             var batch = documentIds.Skip(offset).Take(MaterialNameLookupBatchSize).ToList();
-            var exp = Expressionable.Create<TaktMaterialDocumentItem>();
+            var exp = Expressionable.Create<TaktMaterialDocumentLine>();
             exp = exp.And(x =>
                 x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode == plantCode
                 && x.IsObsolete == 0
-                && batch.Contains(x.MaterialDocumentId)
+                && batch.Contains(x.MaterialDocumentHeaderId)
                 && x.SupplierCode != null
                 && x.SupplierCode != string.Empty);
             if (!string.IsNullOrWhiteSpace(supplierFilter))
@@ -214,11 +214,11 @@ public class TaktInboundActualTrendAnalysisBuilder : TaktServiceBase, ITaktInbou
     }
 
     /// <summary>
-    /// 借/贷标识：S（借方）保持正号；H（贷方）对数量与本位币金额取反。不以移动类型决定加减。
+    /// 借贷标识：S（借方）保持正号；H（贷方）对数量与本位币金额取反。不以移动类型决定加减。
     /// </summary>
     /// <param name="item">凭证行</param>
     /// <returns>带符号数量与金额</returns>
-    private static (decimal Quantity, decimal Amount) ApplyDebitCreditSign(TaktMaterialDocumentItem item)
+    private static (decimal Quantity, decimal Amount) ApplyDebitCreditSign(TaktMaterialDocumentLine item)
     {
         var indicator = item.DebitCreditIndicator?.Trim() ?? string.Empty;
         if (string.Equals(indicator, "H", StringComparison.OrdinalIgnoreCase))

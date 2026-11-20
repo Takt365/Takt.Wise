@@ -13,11 +13,11 @@
 /** 从 MDS 生成 MPS 请求 */
 export interface MpsRunFromMds {
   /** 来源 MDS 头表 ID */
-  masterDemandScheduleId: string;
+  masterDemandScheduleHeaderId: string;
   /** 时间桶粒度 */
   bucketType?: number;
   /** 已存在 MPS 头表 ID（可选，刷新行） */
-  masterProductionScheduleId?: string;
+  masterProductionScheduleHeaderId?: string;
 }
 
 /** MRP 运算选项 */
@@ -35,7 +35,7 @@ export interface MrpRunOptions {
 /** MRP 运算请求 */
 export interface MrpRun {
   /** MRP 头表 ID */
-  materialRequirementsPlanningId: string;
+  materialRequirementsPlanningHeaderId: string;
   /** 运算选项 */
   options?: MrpRunOptions;
 }
@@ -47,11 +47,11 @@ export interface ReleasePlannedOrdersToAps {
 }
 
 /** APS 排程请求 */
-export interface ApsScheduleRun {
+export interface ApsScheduleHeaderRun {
   /** APS 订单 ID 列表 */
   apsOrderIds: string[];
   /** 已有 APS 排程批次 ID */
-  apsScheduleId?: string;
+  apsScheduleHeaderId?: string;
   /** 排程名称 */
   scheduleName?: string;
 }
@@ -63,7 +63,7 @@ export interface ReleaseApsToProduction {
 }
 
 /** 采购计划转 PR */
-export interface ConvertPurchasePlanToPr {
+export interface ConvertPurchasePlanHeaderToPr {
   /** 是否自动提交会签 */
   submitForCountersign?: boolean;
 }

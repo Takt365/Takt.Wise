@@ -181,7 +181,7 @@ public sealed class TaktQuartzJobExecutor
             }
             if (executionException != null)
             {
-                throw new JobExecutionException(executionException, refireImmediately: false);
+                throw new JobExecutionException(executionException) { RefireImmediately = false };
             }
         }
     }

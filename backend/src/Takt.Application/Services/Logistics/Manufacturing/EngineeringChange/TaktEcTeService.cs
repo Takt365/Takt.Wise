@@ -38,8 +38,8 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
     private readonly ITaktCompanyRepository<TaktEcDetail> _ecDetailRepository;
     private readonly ITaktCompanyRepository<TaktEcAttachment> _ecAttachmentRepository;
     private readonly ITaktApprovalRepository<TaktEcNotification> _ecNotificationRepository;
-    private readonly ITaktCompanyRepository<TaktSourceEc> _sourceEcRepository;
-    private readonly ITaktCompanyRepository<TaktSourceEcDetail> _sourceEcDetailRepository;
+    private readonly ITaktCompanyRepository<TaktSourceEcHeader> _sourceEcHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktSourceEcLine> _sourceEcLineRepository;
     private readonly ITaktCompanyRepository<TaktMaterialPlant> _materialPlantRepository;
     private readonly ITaktTenantRepository<TaktModelDestination> _modelDestinationRepository;
     private readonly ITaktCompanyRepository<TaktDept> _deptRepository;
@@ -60,8 +60,8 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
     /// <param name="ecDetailRepository">EcDetail仓储</param>
     /// <param name="ecAttachmentRepository">EcAttachment仓储</param>
     /// <param name="ecNotificationRepository">EcNotification仓储</param>
-    /// <param name="sourceEcRepository">设变来源主仓储</param>
-    /// <param name="sourceEcDetailRepository">设变来源子仓储</param>
+    /// <param name="sourceEcHeaderRepository">设变来源主仓储</param>
+    /// <param name="sourceEcLineRepository">设变来源子仓储</param>
     /// <param name="materialPlantRepository">工厂物料仓储</param>
     /// <param name="modelDestinationRepository">型号目的地仓储</param>
     /// <param name="deptRepository">部门仓储</param>
@@ -81,8 +81,8 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
         ITaktCompanyRepository<TaktEcDetail> ecDetailRepository,
         ITaktCompanyRepository<TaktEcAttachment> ecAttachmentRepository,
         ITaktApprovalRepository<TaktEcNotification> ecNotificationRepository,
-        ITaktCompanyRepository<TaktSourceEc> sourceEcRepository,
-        ITaktCompanyRepository<TaktSourceEcDetail> sourceEcDetailRepository,
+        ITaktCompanyRepository<TaktSourceEcHeader> sourceEcHeaderRepository,
+        ITaktCompanyRepository<TaktSourceEcLine> sourceEcLineRepository,
         ITaktCompanyRepository<TaktMaterialPlant> materialPlantRepository,
         ITaktTenantRepository<TaktModelDestination> modelDestinationRepository,
         ITaktCompanyRepository<TaktDept> deptRepository,
@@ -103,8 +103,8 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
         _ecDetailRepository = ecDetailRepository;
         _ecAttachmentRepository = ecAttachmentRepository;
         _ecNotificationRepository = ecNotificationRepository;
-        _sourceEcRepository = sourceEcRepository;
-        _sourceEcDetailRepository = sourceEcDetailRepository;
+        _sourceEcHeaderRepository = sourceEcHeaderRepository;
+        _sourceEcLineRepository = sourceEcLineRepository;
         _materialPlantRepository = materialPlantRepository;
         _modelDestinationRepository = modelDestinationRepository;
         _deptRepository = deptRepository;
@@ -1060,7 +1060,7 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
         {
             throw new TaktBusinessException("当前公司代码不能为空");
         }
-        var plantCode = ResolvePlantCodeFromSourceEcCompanyCode(companyCode);
+        var plantCode = ResolvePlantCodeFromSourceEcHeaderCompanyCode(companyCode);
         return Task.FromResult(new TaktEcTeSourcePlantCodeDto
         {
             CompanyCode = companyCode,
@@ -1073,15 +1073,15 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
     /// <returns>分页结果</returns>
-    public async Task<TaktPagedResult<TaktEcTeSourceEcInputItemDto>> GetUnimportedSourceEcTeListAsync(TaktEcTeSourceEcInputQueryDto queryDto)
+    public async Task<TaktPagedResult<TaktEcTeSourceEcHeaderInputItemDto>> GetUnimportedSourceEcHeaderTeListAsync(TaktEcTeSourceEcHeaderInputQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
         EnsureThreeLayerContext();
-        var plantCode = ResolvePlantCodeFromSourceEcCompanyCode(CurrentCompanyCode);
+        var plantCode = ResolvePlantCodeFromSourceEcHeaderCompanyCode(CurrentCompanyCode);
         AssertRequestedPlantCodeMatches(queryDto.PlantCode, plantCode, CurrentCompanyCode);
-        var predicate = UnimportedSourceEcQueryExpression(queryDto, plantCode);
-        var (orderBy, isDesc) = ResolveUnimportedSourceEcOrder(queryDto.SortField, queryDto.SortDesc);
-        var (data, total) = await _sourceEcRepository.GetPagedAsync(
+        var predicate = UnimportedSourceEcHeaderQueryExpression(queryDto, plantCode);
+        var (orderBy, isDesc) = ResolveUnimportedSourceEcHeaderOrder(queryDto.SortField, queryDto.SortDesc);
+        var (data, total) = await _sourceEcHeaderRepository.GetPagedAsync(
             predicate,
             queryDto.PageIndex,
             queryDto.PageSize,
@@ -1092,17 +1092,17 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
             false);
         if (data == null || data.Count == 0)
         {
-            return TaktPagedResult<TaktEcTeSourceEcInputItemDto>.Create(
+            return TaktPagedResult<TaktEcTeSourceEcHeaderInputItemDto>.Create(
                 [],
                 total,
                 queryDto.PageIndex,
                 queryDto.PageSize);
         }
-        var sourceEcIds = data.Select(x => x.Id).ToList();
-        var detailCountMap = await CountSourceEcDetailsAsync(sourceEcIds);
-        var items = data.Select(source => new TaktEcTeSourceEcInputItemDto
+        var sourceEcHeaderIds = data.Select(x => x.Id).ToList();
+        var detailCountMap = await CountSourceEcDetailsAsync(sourceEcHeaderIds);
+        var items = data.Select(source => new TaktEcTeSourceEcHeaderInputItemDto
         {
-            SourceEcId = source.Id,
+            SourceEcHeaderId = source.Id,
             SourceEcCode = source.SourceEcCode,
             SourceModel = source.SourceModel,
             SourceTitle = source.SourceTitle,
@@ -1111,7 +1111,7 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
             SourceTcjOwner = source.SourceTcjOwner,
             DetailCount = detailCountMap.GetValueOrDefault(source.Id),
         }).ToList();
-        return TaktPagedResult<TaktEcTeSourceEcInputItemDto>.Create(
+        return TaktPagedResult<TaktEcTeSourceEcHeaderInputItemDto>.Create(
             items,
             total,
             queryDto.PageIndex,
@@ -1127,15 +1127,15 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
     {
         ArgumentNullException.ThrowIfNull(dto);
         EnsureThreeLayerContext();
-        if (dto.SourceEcIds == null || dto.SourceEcIds.Count == 0)
+        if (dto.SourceEcHeaderIds == null || dto.SourceEcHeaderIds.Count == 0)
         {
             throw new TaktBusinessException("请至少选择一条来源设变");
         }
         var result = new TaktEcTeImportFromSourceResultDto();
         var today = DateTime.Today;
-        foreach (var rawId in dto.SourceEcIds.Distinct(StringComparer.Ordinal))
+        foreach (var rawId in dto.SourceEcHeaderIds.Distinct(StringComparer.Ordinal))
         {
-            if (!long.TryParse(rawId, out var sourceEcId) || sourceEcId <= 0)
+            if (!long.TryParse(rawId, out var sourceEcHeaderId) || sourceEcHeaderId <= 0)
             {
                 result.FailCount += 1;
                 result.Errors.Add($"来源设变ID无效: {rawId}");
@@ -1143,27 +1143,27 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
             }
             try
             {
-                var sourceEc = await _sourceEcRepository.GetByIdAsync(sourceEcId);
-                if (sourceEc == null
-                    || sourceEc.TenantCode != CurrentTenantCode
-                    || sourceEc.CompanyCode != CurrentCompanyCode)
+                var sourceEcHeader = await _sourceEcHeaderRepository.GetByIdAsync(sourceEcHeaderId);
+                if (sourceEcHeader == null
+                    || sourceEcHeader.TenantCode != CurrentTenantCode
+                    || sourceEcHeader.CompanyCode != CurrentCompanyCode)
                 {
-                    throw new TaktBusinessException($"来源设变不存在: {sourceEcId}");
+                    throw new TaktBusinessException($"来源设变不存在: {sourceEcHeaderId}");
                 }
-                var plantCode = ResolvePlantCodeFromSourceEcCompanyCode(sourceEc.CompanyCode);
-                AssertRequestedPlantCodeMatches(dto.PlantCode, plantCode, sourceEc.CompanyCode);
+                var plantCode = ResolvePlantCodeFromSourceEcHeaderCompanyCode(sourceEcHeader.CompanyCode);
+                AssertRequestedPlantCodeMatches(dto.PlantCode, plantCode, sourceEcHeader.CompanyCode);
                 var alreadyImported = await _ecTeRepository.CountAsync(x =>
                     x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
                     && x.PlantCode == plantCode
-                    && x.EcCode == sourceEc.SourceEcCode) > 0;
+                    && x.EcCode == sourceEcHeader.SourceEcCode) > 0;
                 if (alreadyImported)
                 {
-                    throw new TaktBusinessException($"设变 {sourceEc.SourceEcCode} 已在工厂 {plantCode} 导入");
+                    throw new TaktBusinessException($"设变 {sourceEcHeader.SourceEcCode} 已在工厂 {plantCode} 导入");
                 }
-                var sourceDetails = await _sourceEcDetailRepository.GetListAsync(x => x.SourceEcId == sourceEc.Id);
+                var sourceDetails = await _sourceEcLineRepository.GetListAsync(x => x.SourceEcHeaderId == sourceEcHeader.Id);
                 var createDto = await BuildEcTeCreateFromSourceAsync(
-                    sourceEc,
+                    sourceEcHeader,
                     sourceDetails,
                     plantCode,
                     ResolveSourceInputCultureCode(dto.CompanyDefaultCulture, dto.CultureCode),
@@ -1186,40 +1186,40 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
     /// </summary>
     /// <param name="dto">草稿请求 DTO</param>
     /// <returns>创建 DTO</returns>
-    public async Task<TaktEcTeCreateDto> GetEcTeDraftFromSourceEcAsync(TaktEcTeDraftFromSourceDto dto)
+    public async Task<TaktEcTeCreateDto> GetEcTeDraftFromSourceEcHeaderAsync(TaktEcTeDraftFromSourceDto dto)
     {
         ArgumentNullException.ThrowIfNull(dto);
         EnsureThreeLayerContext();
-        if (!long.TryParse(dto.SourceEcId, out var sourceEcId) || sourceEcId <= 0)
+        if (!long.TryParse(dto.SourceEcHeaderId, out var sourceEcHeaderId) || sourceEcHeaderId <= 0)
         {
             throw new TaktBusinessException("来源设变ID无效");
         }
-        var sourceEc = await _sourceEcRepository.GetByIdAsync(sourceEcId);
-        if (sourceEc == null
-            || sourceEc.TenantCode != CurrentTenantCode
-            || sourceEc.CompanyCode != CurrentCompanyCode)
+        var sourceEcHeader = await _sourceEcHeaderRepository.GetByIdAsync(sourceEcHeaderId);
+        if (sourceEcHeader == null
+            || sourceEcHeader.TenantCode != CurrentTenantCode
+            || sourceEcHeader.CompanyCode != CurrentCompanyCode)
         {
-            throw new TaktBusinessException($"来源设变不存在: {sourceEcId}");
+            throw new TaktBusinessException($"来源设变不存在: {sourceEcHeaderId}");
         }
-        var plantCode = ResolvePlantCodeFromSourceEcCompanyCode(sourceEc.CompanyCode);
-        AssertRequestedPlantCodeMatches(dto.PlantCode, plantCode, sourceEc.CompanyCode);
+        var plantCode = ResolvePlantCodeFromSourceEcHeaderCompanyCode(sourceEcHeader.CompanyCode);
+        AssertRequestedPlantCodeMatches(dto.PlantCode, plantCode, sourceEcHeader.CompanyCode);
         var alreadyImported = await _ecTeRepository.CountAsync(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
             && x.PlantCode == plantCode
-            && x.EcCode == sourceEc.SourceEcCode) > 0;
+            && x.EcCode == sourceEcHeader.SourceEcCode) > 0;
         if (alreadyImported)
         {
-            throw new TaktBusinessException($"设变 {sourceEc.SourceEcCode} 已在工厂 {plantCode} 导入");
+            throw new TaktBusinessException($"设变 {sourceEcHeader.SourceEcCode} 已在工厂 {plantCode} 导入");
         }
-        var detailCount = await _sourceEcDetailRepository.CountAsync(x => x.SourceEcId == sourceEc.Id);
+        var detailCount = await _sourceEcLineRepository.CountAsync(x => x.SourceEcHeaderId == sourceEcHeader.Id);
         // 超过阈值则不把明细塞进 HTTP 响应/浏览器（184k 行会远超 30MB 并拖垮前端）
         const int maxInlineDraftDetails = 5000;
         if (detailCount > maxInlineDraftDetails)
         {
             var headerOnly = await BuildEcTeCreateFromSourceAsync(
-                sourceEc,
-                new List<TaktSourceEcDetail>(),
+                sourceEcHeader,
+                new List<TaktSourceEcLine>(),
                 plantCode,
                 ResolveSourceInputCultureCode(dto.CompanyDefaultCulture, dto.CultureCode),
                 DateTime.Today);
@@ -1227,22 +1227,22 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
             headerOnly.EcImplScope = TaktEcScopeConstants.AllDestination;
             headerOnly.EcControlScope = TaktEcControlScopeConstants.ByFinishedProduct;
             headerOnly.EcDetails = [];
-            headerOnly.SourceEcId = sourceEc.Id.ToString(CultureInfo.InvariantCulture);
+            headerOnly.SourceEcHeaderId = sourceEcHeader.Id.ToString(CultureInfo.InvariantCulture);
             headerOnly.DetailsDeferred = true;
             headerOnly.DeferredDetailCount = detailCount;
-            headerOnly.EcOldMaterialCodeGroup = await BuildSourceEcOldMaterialCodeGroupAsync(sourceEc.Id);
+            headerOnly.EcOldMaterialCodeGroup = await BuildSourceEcHeaderOldMaterialCodeGroupAsync(sourceEcHeader.Id);
             TaktLogger.Information(
-                "[EcTePersist] 来源草稿省略明细 SourceEcId={SourceEcId} DeferredDetailCount={Count} OldMaterialCount={OldCount}",
-                headerOnly.SourceEcId,
+                "[EcTePersist] 来源草稿省略明细 SourceEcHeaderId={SourceEcHeaderId} DeferredDetailCount={Count} OldMaterialCount={OldCount}",
+                headerOnly.SourceEcHeaderId,
                 detailCount,
                 string.IsNullOrEmpty(headerOnly.EcOldMaterialCodeGroup)
                     ? 0
                     : headerOnly.EcOldMaterialCodeGroup.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Length);
             return headerOnly;
         }
-        var sourceDetails = await _sourceEcDetailRepository.GetListAsync(x => x.SourceEcId == sourceEc.Id);
+        var sourceDetails = await _sourceEcLineRepository.GetListAsync(x => x.SourceEcHeaderId == sourceEcHeader.Id);
         var createDto = await BuildEcTeCreateFromSourceAsync(
-            sourceEc,
+            sourceEcHeader,
             sourceDetails,
             plantCode,
             ResolveSourceInputCultureCode(dto.CompanyDefaultCulture, dto.CultureCode),
@@ -1250,12 +1250,12 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
         createDto.EcLeader = string.Empty;
         createDto.EcImplScope = TaktEcScopeConstants.AllDestination;
         createDto.EcControlScope = TaktEcControlScopeConstants.ByFinishedProduct;
-        createDto.SourceEcId = sourceEc.Id.ToString(CultureInfo.InvariantCulture);
+        createDto.SourceEcHeaderId = sourceEcHeader.Id.ToString(CultureInfo.InvariantCulture);
         return createDto;
     }
 
     /// <summary>
-    /// 若 CreateDto 带 SourceEcId 且明细为空，则从来源表明细物化 EcDetails（服务端落库，避免浏览器回传十万行 JSON）
+    /// 若 CreateDto 带 SourceEcHeaderId 且明细为空，则从来源表明细物化 EcDetails（服务端落库，避免浏览器回传十万行 JSON）
     /// </summary>
     /// <param name="dto">创建 DTO</param>
     /// <returns>任务</returns>
@@ -1266,27 +1266,27 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
         {
             return;
         }
-        if (string.IsNullOrWhiteSpace(dto.SourceEcId)
-            || !long.TryParse(dto.SourceEcId.Trim(), out var sourceEcId)
-            || sourceEcId <= 0)
+        if (string.IsNullOrWhiteSpace(dto.SourceEcHeaderId)
+            || !long.TryParse(dto.SourceEcHeaderId.Trim(), out var sourceEcHeaderId)
+            || sourceEcHeaderId <= 0)
         {
             return;
         }
-        var sourceEc = await _sourceEcRepository.GetByIdAsync(sourceEcId);
-        if (sourceEc == null
-            || sourceEc.TenantCode != CurrentTenantCode
-            || sourceEc.CompanyCode != CurrentCompanyCode)
+        var sourceEcHeader = await _sourceEcHeaderRepository.GetByIdAsync(sourceEcHeaderId);
+        if (sourceEcHeader == null
+            || sourceEcHeader.TenantCode != CurrentTenantCode
+            || sourceEcHeader.CompanyCode != CurrentCompanyCode)
         {
-            throw new TaktBusinessException($"来源设变不存在: {sourceEcId}");
+            throw new TaktBusinessException($"来源设变不存在: {sourceEcHeaderId}");
         }
-        var plantCode = ResolvePlantCodeFromSourceEcCompanyCode(sourceEc.CompanyCode);
-        AssertRequestedPlantCodeMatches(dto.PlantCode, plantCode, sourceEc.CompanyCode);
-        var sourceDetails = await _sourceEcDetailRepository.GetListAsync(x => x.SourceEcId == sourceEc.Id);
+        var plantCode = ResolvePlantCodeFromSourceEcHeaderCompanyCode(sourceEcHeader.CompanyCode);
+        AssertRequestedPlantCodeMatches(dto.PlantCode, plantCode, sourceEcHeader.CompanyCode);
+        var sourceDetails = await _sourceEcLineRepository.GetListAsync(x => x.SourceEcHeaderId == sourceEcHeader.Id);
         var materialized = await BuildEcTeCreateFromSourceAsync(
-            sourceEc,
+            sourceEcHeader,
             sourceDetails,
             plantCode,
-            string.IsNullOrWhiteSpace(dto.CultureCode) ? sourceEc.CultureCode : dto.CultureCode,
+            string.IsNullOrWhiteSpace(dto.CultureCode) ? sourceEcHeader.CultureCode : dto.CultureCode,
             dto.EcEntryDate != default ? dto.EcEntryDate : DateTime.Today);
         dto.EcDetails = materialized.EcDetails;
         dto.DetailsDeferred = false;
@@ -1308,8 +1308,8 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
             dto.PlantCode = plantCode;
         }
         TaktLogger.Information(
-            "[EcTePersist] 已从来源设变物化明细 SourceEcId={SourceEcId} DetailCount={Count} EcCode={EcCode}",
-            dto.SourceEcId,
+            "[EcTePersist] 已从来源设变物化明细 SourceEcHeaderId={SourceEcHeaderId} DetailCount={Count} EcCode={EcCode}",
+            dto.SourceEcHeaderId,
             dto.EcDetails?.Count ?? 0,
             dto.EcCode);
     }
@@ -1317,17 +1317,17 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
     /// <summary>
     /// 从来源明细去重旧物料编码，拼为分号分隔清单（延后草稿旧品处理页签用；排除空与「0」）。
     /// </summary>
-    /// <param name="sourceEcId">来源设变主表 Id</param>
+    /// <param name="sourceEcHeaderId">来源设变主表 Id</param>
     /// <returns>「旧物料;旧物料;…」；无有效编码返回空串</returns>
-    private async Task<string> BuildSourceEcOldMaterialCodeGroupAsync(long sourceEcId)
+    private async Task<string> BuildSourceEcHeaderOldMaterialCodeGroupAsync(long sourceEcHeaderId)
     {
-        if (sourceEcId <= 0)
+        if (sourceEcHeaderId <= 0)
         {
             return string.Empty;
         }
 
-        var codes = await _db.Queryable<TaktSourceEcDetail>()
-            .Where(x => x.SourceEcId == sourceEcId && x.IsDeleted == 0)
+        var codes = await _db.Queryable<TaktSourceEcLine>()
+            .Where(x => x.SourceEcHeaderId == sourceEcHeaderId && x.IsDeleted == 0)
             .Where(x => x.SourceOldMaterialCode != null && x.SourceOldMaterialCode != string.Empty)
             .Select(x => x.SourceOldMaterialCode)
             .Distinct()
@@ -1393,7 +1393,7 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
     /// </summary>
     /// <param name="companyCode">来源设变公司代码</param>
     /// <returns>工厂代码</returns>
-    private string ResolvePlantCodeFromSourceEcCompanyCode(string? companyCode)
+    private string ResolvePlantCodeFromSourceEcHeaderCompanyCode(string? companyCode)
     {
         var code = companyCode?.Trim() ?? string.Empty;
         if (code.Length == 0)
@@ -1431,20 +1431,20 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
     /// <summary>
     /// 将来源设变主从映射为设变技术课创建 DTO（SourceTcjOwner 不写入 EcLeader，须导入后手工指定设变担当）
     /// </summary>
-    /// <param name="sourceEc">来源设变主</param>
+    /// <param name="sourceEcHeader">来源设变主</param>
     /// <param name="sourceDetails">来源设变明细</param>
     /// <param name="plantCode">目标工厂</param>
     /// <param name="companyDefaultCulture">公司默认文化</param>
     /// <param name="entryDate">录入日期</param>
     /// <returns>创建 DTO</returns>
     private async Task<TaktEcTeCreateDto> BuildEcTeCreateFromSourceAsync(
-        TaktSourceEc sourceEc,
-        List<TaktSourceEcDetail> sourceDetails,
+        TaktSourceEcHeader sourceEcHeader,
+        List<TaktSourceEcLine> sourceDetails,
         string plantCode,
         string? companyDefaultCulture,
         DateTime entryDate)
     {
-        var ecCode = sourceEc.SourceEcCode ?? string.Empty;
+        var ecCode = sourceEcHeader.SourceEcCode ?? string.Empty;
         var materialCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var rootMaterialCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var detail in sourceDetails)
@@ -1457,16 +1457,16 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
         }
         var materialsByCode = await LoadMaterialPlantsByCodesAsync(plantCode, materialCodes);
         var modelCodeByRootMaterial = await LoadModelCodesByMaterialCodesAsync(rootMaterialCodes);
-        var fallbackModelCode = sourceEc.SourceModel?.Trim() ?? string.Empty;
+        var fallbackModelCode = sourceEcHeader.SourceModel?.Trim() ?? string.Empty;
         var cultureCode = companyDefaultCulture ?? string.Empty;
-        var ecDetails = TaktEcSourceEcMapper.MapDetailCreateDtos(
+        var ecDetails = TaktEcSourceEcHeaderMapper.MapDetailCreateDtos(
             sourceDetails,
             plantCode,
             ecCode,
             CurrentTenantCode,
             CurrentCompanyCode,
             cultureCode,
-            sourceEc.SourceIssueDate,
+            sourceEcHeader.SourceIssueDate,
             fallbackModelCode,
             materialsByCode,
             modelCodeByRootMaterial);
@@ -1477,19 +1477,19 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
             CultureCode = companyDefaultCulture ?? string.Empty,
             PlantCode = plantCode,
             EcCode = ecCode,
-            EcIssueDate = sourceEc.SourceIssueDate,
-            ChangeStatus = TaktEcSourceStatusMapper.MapToChangeStatusOrThrow(sourceEc.SourceStatus),
-            EcTitle = sourceEc.SourceTitle,
-            EcContent = sourceEc.SourceEcContent,
+            EcIssueDate = sourceEcHeader.SourceIssueDate,
+            ChangeStatus = TaktEcSourceStatusMapper.MapToChangeStatusOrThrow(sourceEcHeader.SourceStatus),
+            EcTitle = sourceEcHeader.SourceTitle,
+            EcContent = sourceEcHeader.SourceEcContent,
             EcLeader = string.Empty,
-            EcLossAmount = sourceEc.SourceUnitCost + sourceEc.SourceMoldModificationCost,
+            EcLossAmount = sourceEcHeader.SourceUnitCost + sourceEcHeader.SourceMoldModificationCost,
             EcImplScope = TaktEcScopeConstants.AllDestination,
             EcControlScope = TaktEcControlScopeConstants.ByFinishedProduct,
             EcEntryDate = entryDate,
             EcStatus = 1,
             EcDetails = ecDetails,
             Attachments = TaktEcSourceAttachmentMapper.MapAttachments(
-                sourceEc,
+                sourceEcHeader,
                 ecCode,
                 CurrentTenantCode,
                 CurrentCompanyCode,
@@ -1741,36 +1741,36 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
     /// <summary>
     /// 按当前页来源设变主键分组计数明细，不加载明细行
     /// </summary>
-    /// <param name="sourceEcIds">当前页来源设变主键</param>
+    /// <param name="sourceEcHeaderIds">当前页来源设变主键</param>
     /// <returns>来源设变主键到明细行数</returns>
-    private async Task<Dictionary<long, int>> CountSourceEcDetailsAsync(IReadOnlyList<long> sourceEcIds)
+    private async Task<Dictionary<long, int>> CountSourceEcDetailsAsync(IReadOnlyList<long> sourceEcHeaderIds)
     {
-        if (sourceEcIds.Count == 0)
+        if (sourceEcHeaderIds.Count == 0)
         {
             return new Dictionary<long, int>();
         }
-        var parameters = new Dictionary<string, object?>(sourceEcIds.Count + 2)
+        var parameters = new Dictionary<string, object?>(sourceEcHeaderIds.Count + 2)
         {
             ["tenantCode"] = CurrentTenantCode,
             ["companyCode"] = CurrentCompanyCode,
         };
-        var idNames = new string[sourceEcIds.Count];
-        for (var i = 0; i < sourceEcIds.Count; i++)
+        var idNames = new string[sourceEcHeaderIds.Count];
+        for (var i = 0; i < sourceEcHeaderIds.Count; i++)
         {
             var name = $"id{i}";
             idNames[i] = "@" + name;
-            parameters[name] = sourceEcIds[i];
+            parameters[name] = sourceEcHeaderIds[i];
         }
-        var sql = "SELECT source_ec_id, COUNT(1) AS detail_count"
+        var sql = "SELECT source_ec_header_id, COUNT(1) AS detail_count"
             + " FROM takt_logistics_manufacturing_ec_source_detail"
             + " WHERE tenant_code = @tenantCode AND company_code = @companyCode AND is_deleted = 0"
-            + " AND source_ec_id IN (" + string.Join(", ", idNames) + ")"
-            + " GROUP BY source_ec_id";
-        var rows = await _sourceEcDetailRepository.QueryReadOnlySqlAsync(sql, parameters);
+            + " AND source_ec_header_id IN (" + string.Join(", ", idNames) + ")"
+            + " GROUP BY source_ec_header_id";
+        var rows = await _sourceEcLineRepository.QueryReadOnlySqlAsync(sql, parameters);
         var map = new Dictionary<long, int>(rows.Count);
         foreach (var row in rows)
         {
-            if (!row.TryGetValue("source_ec_id", out var idValue) || idValue == null)
+            if (!row.TryGetValue("source_ec_header_id", out var idValue) || idValue == null)
             {
                 continue;
             }
@@ -1788,20 +1788,20 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
     /// <param name="sortField">前端列字段</param>
     /// <param name="sortDesc">是否降序</param>
     /// <returns>排序表达式与方向</returns>
-    private static (Expression<Func<TaktSourceEc, object>> OrderBy, bool Desc) ResolveUnimportedSourceEcOrder(
+    private static (Expression<Func<TaktSourceEcHeader, object>> OrderBy, bool Desc) ResolveUnimportedSourceEcHeaderOrder(
         string? sortField,
         bool sortDesc)
     {
         var key = (sortField ?? string.Empty).Trim().ToLowerInvariant();
         var known = key is "sourceeccode" or "detailcount" or "sourceissuedate";
-        Expression<Func<TaktSourceEc, object>> orderBy = key switch
+        Expression<Func<TaktSourceEcHeader, object>> orderBy = key switch
         {
             "sourceeccode" => x => x.SourceEcCode,
-            "detailcount" => x => SqlFunc.Subqueryable<TaktSourceEcDetail>()
+            "detailcount" => x => SqlFunc.Subqueryable<TaktSourceEcLine>()
                 .Where(d => d.TenantCode == x.TenantCode
                     && d.CompanyCode == x.CompanyCode
                     && d.IsDeleted == 0
-                    && d.SourceEcId == x.Id)
+                    && d.SourceEcHeaderId == x.Id)
                 .Count(),
             _ => x => x.SourceIssueDate,
         };
@@ -1814,13 +1814,13 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
     /// <param name="queryDto">查询 DTO</param>
     /// <param name="plantCode">目标工厂代码</param>
     /// <returns>查询表达式</returns>
-    private Expression<Func<TaktSourceEc, bool>> UnimportedSourceEcQueryExpression(
-        TaktEcTeSourceEcInputQueryDto queryDto,
+    private Expression<Func<TaktSourceEcHeader, bool>> UnimportedSourceEcHeaderQueryExpression(
+        TaktEcTeSourceEcHeaderInputQueryDto queryDto,
         string plantCode)
     {
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
-        var exp = Expressionable.Create<TaktSourceEc>()
+        var exp = Expressionable.Create<TaktSourceEcHeader>()
             .And(x => x.TenantCode == tenantCode && x.CompanyCode == companyCode)
             .And(x => !SqlFunc.Subqueryable<TaktEcTe>()
                 .Where(ec => ec.TenantCode == tenantCode

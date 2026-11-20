@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/assurance-calibration/components -->
 <!-- 文件名称：AssuranceCalibrationForm.vue -->
-<!-- 功能描述：品质业务主表子表 qualityAssuranceCalibration 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：品质业务主表子表 qualityAssuranceCalibration 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -148,7 +148,7 @@
 
 <script setup lang="ts">
 /**
- * 品质业务主表子表 qualityAssuranceCalibration 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 品质业务主表子表 qualityAssuranceCalibration 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/quality/cost/assurance-calibration/components
  */
 import { useI18n } from 'vue-i18n'
@@ -286,7 +286,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 qualityAssuranceId） */
+/** 映射为 Create/Update DTO（含主表外键 qualityAssuranceHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
@@ -310,7 +310,7 @@ function getValues(): Record<string, any> {
     payload.otherExpenses = typeof rawotherExpenses === 'number' ? rawotherExpenses : Number(rawotherExpenses)
   }
   if ('sortOrder' in payload) delete payload.sortOrder
-  payload.qualityAssuranceId = props.masterId
+  payload.qualityAssuranceHeaderId = props.masterId
   return payload
 }
 

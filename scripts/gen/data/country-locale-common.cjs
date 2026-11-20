@@ -79,7 +79,7 @@ const languageOverride = {
 };
 
 /** 中文区域文化备注覆盖（字典 Remark 全文后缀，不含前缀「区域文化编码.」） */
-const cultureRemarkZhOverride = {
+const cultureHeaderRemarkZhOverride = {
   CN: '中文(简体)',
   HK: '中文(香港)',
   MO: '中文(澳门)',
@@ -207,7 +207,7 @@ const languageZhMap = {
 };
 
 /** DictLabel 覆盖（本族语展示，对齐历史种子） */
-const cultureLabelOverride = {
+const cultureHeaderLabelOverride = {
   CN: '中文(简体)',
   HK: '中文(香港)',
   MO: '中文(澳门)',
@@ -244,8 +244,8 @@ function resolveZhCountryName(code, enName) {
  * @param {string} enCountryName 英文国名（缺中文时回退）
  */
 function resolveCultureRemarkZh(code, bcp47, enCountryName) {
-  if (cultureRemarkZhOverride[code]) {
-    return cultureRemarkZhOverride[code];
+  if (cultureHeaderRemarkZhOverride[code]) {
+    return cultureHeaderRemarkZhOverride[code];
   }
   const langKey = String(bcp47 || '').split('-')[0].toLowerCase();
   const langZh = languageZhMap[langKey] || langKey;
@@ -273,8 +273,8 @@ module.exports = {
   zhOverride,
   languageOverride,
   languageZhMap,
-  cultureRemarkZhOverride,
-  cultureLabelOverride,
+  cultureHeaderRemarkZhOverride,
+  cultureHeaderLabelOverride,
   escapeCs,
   resolveLanguage,
   resolveZhCountryName,

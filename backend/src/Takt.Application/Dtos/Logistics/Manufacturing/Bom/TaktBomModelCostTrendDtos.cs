@@ -35,12 +35,12 @@ public class TaktBomModelCostTrendQueryDto : TaktPagedQuery
     public string? MaterialType { get; set; }
 
     /// <summary>
-    /// 核算期间起（月初）
+    /// 会计期间起（月初）
     /// </summary>
     public DateTime? PeriodDateStart { get; set; }
 
     /// <summary>
-    /// 核算期间止（月初；组件差异取该月）
+    /// 会计期间止（月初；组件差异取该月）
     /// </summary>
     public DateTime? PeriodDateEnd { get; set; }
 }

@@ -16,7 +16,7 @@ using Takt.Domain.Entities;
 namespace Takt.Domain.Entities.Logistics.Manufacturing.Aps;
 
 /// <summary>
-/// APS 工序排程（APS_Order → Operation，关联 RoutingItem 与 WC/Resource）
+/// APS 工序排程（APS_Order → Operation，关联 RoutingLine 与 WC/Resource）
 /// </summary>
 [SugarTable("takt_logistics_manufacturing_aps_operation", "APS工序排程表")]
 [SugarIndex("ix_aps_operation_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
@@ -46,11 +46,11 @@ public class TaktApsOperation : TaktCompanyEntityBase
     public int LineNumber { get; set; } = 0;
 
     /// <summary>
-    /// 工艺路线工序 ID（选项 TaktRoutingItems/options；DictValue=Id）
+    /// 工艺路线工序 ID（选项 TaktRoutingLines/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "routing_item_id", ColumnDescription = "工艺路线工序ID", ColumnDataType = "bigint", IsNullable = true)]
+    [SugarColumn(ColumnName = "routing_line_id", ColumnDescription = "工艺路线工序ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? RoutingItemId { get; set; }
+    public long? RoutingLineId { get; set; }
 
     /// <summary>
     /// 工序编码
@@ -65,17 +65,17 @@ public class TaktApsOperation : TaktCompanyEntityBase
     public string? ProcessName { get; set; }
 
     /// <summary>
-    /// 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     [SugarColumn(ColumnName = "work_center_code", ColumnDescription = "工作中心编码", ColumnDataType = "nvarchar", Length = 10, IsNullable = true)]
     public string? WorkCenterCode { get; set; }
 
     /// <summary>
-    /// 工作中心资源 ID（选项 TaktWorkCenterResources/options；DictValue=Id）
+    /// 工作中心资源 ID（选项 TaktWorkCenterLines/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "work_center_resource_id", ColumnDescription = "工作中心资源ID", ColumnDataType = "bigint", IsNullable = true)]
+    [SugarColumn(ColumnName = "work_center_line_id", ColumnDescription = "工作中心资源ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? WorkCenterResourceId { get; set; }
+    public long? WorkCenterLineId { get; set; }
 
     /// <summary>
     /// 计划开始时间

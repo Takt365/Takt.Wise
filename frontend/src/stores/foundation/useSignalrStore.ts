@@ -13,7 +13,7 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import * as signalR from '@microsoft/signalr';
-import { notify, showPrivateMessageNotify } from '@/utils/notification';
+import { notify, showPrivateMessageNotify, showSignalrConnectFail } from '@/utils/notification';
 import {
   HEADER_ONLINE_AUTO_READ_MS,
   useHeaderNotificationStore,
@@ -41,7 +41,7 @@ import { translateLocaleMessage } from '@/utils/taktI18nMessage';
 import { useWorkflowTodoCountStore } from '@/stores/workflow/useTodoCountStore';
 import { WORKFLOW_TABLE_NAMES } from '@/composables/useWorkflowSignalrRefresh';
 import { QUARTZ_TABLE_NAME } from '@/composables/useQuartzSignalrRefresh';
-import { BOM_MATERIAL_COST_ITEM_TABLE_NAME } from '@/composables/useBomMaterialCostItemRecalculateSignalr';
+import { BOM_MATERIAL_COST_ITEM_TABLE_NAME } from '@/composables/useBomMaterialCostLineRecalculateSignalr';
 import {
   EC_TE_TABLE_NAME,
   formatEcTePersistDuration,
@@ -55,7 +55,7 @@ import type {
   QuartzTaskChangedEvent,
   QuartzTaskExecutedEvent,
 } from '@/types/foundation/quartzSignalR.types';
-import type { BomMaterialCostItemRecalculateCompletedEvent } from '@/types/logistics/manufacturing/bom/materialCostItemSignalR.types';
+import type { BomMaterialCostLineRecalculateCompletedEvent } from '@/types/logistics/manufacturing/bom/materialCostItemSignalR.types';
 import type { EcTePersistCompletedEvent } from '@/types/logistics/manufacturing/engineering-change/ecTePersistSignalR.types';
 import type {
   EcChangeClosedEvent,
@@ -133,8 +133,8 @@ function dispatchQuartzSignalREvents(
  * @param completedEvent 重算完成事件
  * @returns {void}
  */
-function dispatchBomMaterialCostItemRecalculateSignalREvents(
-  completedEvent?: BomMaterialCostItemRecalculateCompletedEvent,
+function dispatchBomMaterialCostLineRecalculateSignalREvents(
+  completedEvent?: BomMaterialCostLineRecalculateCompletedEvent,
 ): void {
   if (completedEvent) {
     EventBus.emit('logistics:bom-material-cost-item:recalculate-completed', completedEvent);
@@ -346,7 +346,7 @@ export const useSignalRStore = defineStore('signalr', () => {
             || state.notificationHub === signalR.HubConnectionState.Disconnected
             || state.ecChangeHub === signalR.HubConnectionState.Disconnected
           ) {
-            signalrStoreLogger.warn('SignalR Hub 已断开，等待自动重连或手动刷新', {
+            signalrStoreLogger.warn('SignalR Hub 已断开，正在自动重连', {
               action: 'connectionStateChange',
               state,
             });
@@ -434,8 +434,8 @@ export const useSignalRStore = defineStore('signalr', () => {
             duration: 10,
           });
         },
-        onBomMaterialCostItemRecalculateCompleted: (event) => {
-          dispatchBomMaterialCostItemRecalculateSignalREvents(event);
+        onBomMaterialCostLineRecalculateCompleted: (event) => {
+          dispatchBomMaterialCostLineRecalculateSignalREvents(event);
         },
         onEcTePersistCompleted: (event) => {
           dispatchEcTePersistSignalREvents(event);
@@ -559,11 +559,10 @@ export const useSignalRStore = defineStore('signalr', () => {
         signalrStoreLogger.warn('同步落库未读至通知中心失败', { action: 'hydratePersistedUnread' }, error);
       });
     } catch (error) {
-      EventBus.emit('notification:show', {
-        type: 'error',
-        message: error instanceof Error ? error.message : 'SignalR 连接失败',
-      });
-
+      signalrStoreLogger.warn('SignalR 连接失败', { action: 'connect' }, error);
+      if (taktSignalRManager.shouldToastConnectFailure()) {
+        showSignalrConnectFail();
+      }
       throw error;
     } finally {
       connecting.value = false;

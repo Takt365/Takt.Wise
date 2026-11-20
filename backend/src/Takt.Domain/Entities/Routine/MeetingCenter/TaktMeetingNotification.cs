@@ -22,18 +22,18 @@ namespace Takt.Domain.Entities.Routine.MeetingCenter;
 [SugarTable("takt_routine_meeting_center_notification", "会议通知表")]
 [SugarIndex("ix_meeting_notification_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_meeting_notification_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_meeting_notification_meeting_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MeetingId), OrderByType.Asc, false)]
+[SugarIndex("ix_meeting_notification_meeting_header_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MeetingHeaderId), OrderByType.Asc, false)]
 [SugarIndex("ix_meeting_notification_attendee_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MeetingAttendeeId), OrderByType.Asc, false)]
 [SugarIndex("ix_meeting_notification_confirm_token_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(ConfirmReceiptToken), OrderByType.Asc, true)]
 [SugarIndex("ix_meeting_notification_delivery_status", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(DeliveryStatus), OrderByType.Asc, false)]
 public class TaktMeetingNotification : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 会议 ID（选项 TaktMeetings/options；DictValue=Id；主子表关系）
+    /// 会议 ID（选项 TaktMeetingHeaders/options；DictValue=Id；主子表关系）
     /// </summary>
-    [SugarColumn(ColumnName = "meeting_id", ColumnDescription = "会议ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "meeting_header_id", ColumnDescription = "会议ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MeetingId { get; set; }
+    public long MeetingHeaderId { get; set; }
     /// <summary>
     /// 参会人员 ID（选项 TaktMeetingAttendees/options；DictValue=Id；主子表关系）
     /// </summary>
@@ -41,12 +41,12 @@ public class TaktMeetingNotification : TaktCompanyEntityBase
     [JsonConverter(typeof(ValueToStringConverter))]
     public long MeetingAttendeeId { get; set; }
     /// <summary>
-    /// 会议标题（冗余字段，便于查询；与主表 TaktMeeting.MeetingTitle 一致）
+    /// 会议标题（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingTitle 一致）
     /// </summary>
     [SugarColumn(ColumnName = "meeting_title", ColumnDescription = "会议标题", ColumnDataType = "nvarchar", Length = 200, IsNullable = false)]
     public string MeetingTitle { get; set; } = string.Empty;
     /// <summary>
-    /// 会议编码（冗余字段，便于查询；与主表 TaktMeeting.MeetingCode 一致）
+    /// 会议编码（冗余字段，便于查询；与主表 TaktMeetingHeader.MeetingCode 一致）
     /// </summary>
     [SugarColumn(ColumnName = "meeting_code", ColumnDescription = "会议编码", ColumnDataType = "nvarchar", Length = 50, IsNullable = false)]
     public string MeetingCode { get; set; } = string.Empty;
@@ -124,8 +124,8 @@ public class TaktMeetingNotification : TaktCompanyEntityBase
     /// <summary>
     /// 会议（主表）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(MeetingId))]
-    public TaktMeeting? Meeting { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(MeetingHeaderId))]
+    public TaktMeetingHeader? MeetingHeader { get; set; }
     /// <summary>
     /// 参会人员（主子表关系）
     /// </summary>

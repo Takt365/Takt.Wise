@@ -76,7 +76,7 @@
           />
         </template>
         <template v-else-if="column.key === 'discontinuedStatus'">
-          <TaktDictTag dict-type="logistics_materials_material_discontinued_status" :value="record.discontinuedStatus" />
+          <TaktDictTag dict-type="logistics_discontinued_status" :value="record.discontinuedStatus" />
         </template>
         <template v-else-if="column.key === 'ecNewPurchaseType'">
           <TaktDictTag dict-type="logistics_procurement_type" :value="record.ecNewPurchaseType" />
@@ -170,7 +170,7 @@ import { useAnalysisPeriodRangeLimit } from '@/composables/useAnalysisPeriodRang
 import {
   TAKT_ANALYSIS_PERIOD_MAX_MONTHS,
   buildDefaultThroughCurrentPeriodRange,
-} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import { exportEcKanbanData } from '@/api/logistics/manufacturing/engineering-change/ecKanban.api'
 import { getEcGroupOptions } from '@/api/logistics/manufacturing/engineering-change/ecGroup.api'
 import type { TaktSelectOption } from '@/types/common.types'

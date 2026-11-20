@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Routine.DocumentCenter
 // 文件名称：TaktDocumentVersionValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：DocumentVersion 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktDocumentVersion 生成，请按需审阅）
 // 
@@ -36,12 +36,12 @@ public class TaktDocumentVersionCreateValidator : AbstractValidator<TaktDocument
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.DocumentId <= 0)
+            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.DocumentHeaderId <= 0)
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.DocumentId <= 0)
+            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.DocumentHeaderId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.DocumentId)
+        RuleFor(x => x.DocumentHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("文档 ID不能为负数");
         RuleFor(x => x.FileId)
             .GreaterThanOrEqualTo(0).WithMessage("文件 ID不能为负数");
@@ -75,12 +75,12 @@ public class TaktDocumentVersionUpdateValidator : AbstractValidator<TaktDocument
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.DocumentId <= 0)
+            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.DocumentHeaderId <= 0)
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.DocumentId <= 0)
+            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.DocumentHeaderId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.DocumentId)
+        RuleFor(x => x.DocumentHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("文档 ID不能为负数");
         RuleFor(x => x.FileId)
             .GreaterThanOrEqualTo(0).WithMessage("文件 ID不能为负数");
@@ -113,7 +113,7 @@ public class TaktDocumentVersionImportValidator : AbstractValidator<TaktDocument
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符").When(x => !string.IsNullOrWhiteSpace(x.CultureCode));
         RuleFor(x => x.PlantCode)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
-        RuleFor(x => x.DocumentId)
+        RuleFor(x => x.DocumentHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("文档 ID不能为负数");
         RuleFor(x => x.FileId)
             .GreaterThanOrEqualTo(0).WithMessage("文件 ID不能为负数");

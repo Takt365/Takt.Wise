@@ -69,7 +69,7 @@
             {{ t('workflow.instance.page.task.form.content') }}
           </div>
           <TaskFormContent :detail="taskDetail" />
-          <TaktFlowPendingAddApproversPanel
+          <TaktFlowAddSign
             :detail="taskDetail"
             :allow-reduce="!!taskDetail?.canVerify"
             @refresh="reloadTaskDetailInModal"
@@ -117,7 +117,7 @@
             {{ t('workflow.instance.page.task.form.content') }}
           </div>
           <TaskFormContent :detail="taskDetail" />
-          <TaktFlowPendingAddApproversPanel
+          <TaktFlowAddSign
             :detail="taskDetail"
             :allow-reduce="!!taskDetail?.canVerify"
             @refresh="reloadTaskDetailInModal"
@@ -151,7 +151,7 @@
             {{ t('workflow.instance.page.task.form.content') }}
           </div>
           <TaskFormContent :detail="taskDetail" />
-          <TaktFlowPendingAddApproversPanel
+          <TaktFlowAddSign
             :detail="taskDetail"
             :allow-reduce="!!taskDetail?.canVerify"
             @refresh="reloadTaskDetailInModal"

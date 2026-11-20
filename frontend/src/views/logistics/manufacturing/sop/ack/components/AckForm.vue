@@ -41,12 +41,12 @@
               </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopack.sopid')"
-                name="sopId"
+                :label="t('entity.sopdocack.sopid')"
+                name="sopDocHeaderId"
               >
                 <a-input
-                  v-model:value="formState.sopId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopack.sopid') })"
+                  v-model:value="formState.sopDocHeaderId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocack.sopid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -55,12 +55,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopack.revisionid')"
-                name="revisionId"
+                :label="t('entity.sopdocack.revisionid')"
+                name="sopDocRevisionId"
               >
                 <a-input
-                  v-model:value="formState.revisionId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopack.revisionid') })"
+                  v-model:value="formState.sopDocRevisionId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocack.revisionid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -69,12 +69,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopack.workstationid')"
+                :label="t('entity.sopdocack.workstationid')"
                 name="workstationId"
               >
                 <a-input
                   v-model:value="formState.workstationId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopack.workstationid') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocack.workstationid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -83,12 +83,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopack.acknowledgedby')"
+                :label="t('entity.sopdocack.acknowledgedby')"
                 name="acknowledgedBy"
               >
                 <a-input
                   v-model:value="formState.acknowledgedBy"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopack.acknowledgedby') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocack.acknowledgedby') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -97,12 +97,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopack.acknowledgedat')"
+                :label="t('entity.sopdocack.acknowledgedat')"
                 name="acknowledgedAt"
               >
                 <a-date-picker
                   v-model:value="formState.acknowledgedAt"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopack.acknowledgedat') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocack.acknowledgedat') })"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -110,12 +110,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopack.ackcomment')"
+                :label="t('entity.sopdocack.ackcomment')"
                 name="ackComment"
               >
                 <a-input
                   v-model:value="formState.ackComment"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopack.ackcomment') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocack.ackcomment') })"
                   show-count
                   :maxlength="500"
                   allow-clear
@@ -221,11 +221,11 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","sopId","revisionId","workstationId","acknowledgedBy","acknowledgedAt","ackComment","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","sopDocHeaderId","sopDocRevisionId","workstationId","acknowledgedBy","acknowledgedAt","ackComment","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SopAckCreate & { sopAckId?: string }> | null
+  formData?: Partial<SopAckCreate & { sopDocAckId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -244,11 +244,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sopAckId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sopDocAckId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sopAckId) {
+    if (val?.sopDocAckId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -272,7 +272,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
   () => {
-    const isCreate = !props.formData?.sopAckId
+    const isCreate = !props.formData?.sopDocAckId
     if (isCreate) {
       applyScopeDefaults(formState, true)
     }
@@ -281,31 +281,31 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  sopId: [
+  sopDocHeaderId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopack.sopid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopdocack.sopid') }),
       trigger: 'blur'
     }
   ],
-  revisionId: [
+  sopDocRevisionId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopack.revisionid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopdocack.revisionid') }),
       trigger: 'blur'
     }
   ],
   acknowledgedBy: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopack.acknowledgedby') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopdocack.acknowledgedby') }),
       trigger: 'blur'
     }
   ],
   acknowledgedAt: [
     {
       required: true,
-      message: t('common.page.form.placeholder.select', { field: t('entity.sopack.acknowledgedat') }),
+      message: t('common.page.form.placeholder.select', { field: t('entity.sopdocack.acknowledgedat') }),
       trigger: 'change'
     }
   ],
@@ -331,7 +331,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopAckId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopDocAckId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

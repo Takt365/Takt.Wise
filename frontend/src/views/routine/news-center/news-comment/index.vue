@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/routine/news-center/news-comment -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：新闻中心主实体 支持分类、置顶、推荐、社交统计管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：新闻中心主实体 支持分类、置顶、推荐、社交统计管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -20,10 +20,10 @@
       :master-loading="loading"
       :master-row-key="getNewsId"
       :master-row-selection="rowSelection"
-      master-id-column-key="newsId"
+      master-id-column-key="newsHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="approval"
       @master-change="handleTableChange"
@@ -111,7 +111,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -124,7 +124,7 @@
       @cancel="handleFormCancel"
     >
       <NewsForm
-        :key="formData?.newsId ?? 'create'"
+        :key="formData?.newsHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -612,7 +612,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'newsId'"
+      :id-column-key="'newsHeaderId'"
       :action-column-key="'action'"
       entity-scope="approval"
       table-mode="masterDetailMaster"
@@ -624,7 +624,7 @@
 
 <script setup lang="ts">
 /**
- * 新闻中心主实体 支持分类、置顶、推荐、社交统计管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 新闻中心主实体 支持分类、置顶、推荐、社交统计管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/routine/news-center/news-comment
  */
 import { message, Modal } from 'ant-design-vue'
@@ -635,30 +635,30 @@ import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import NewsForm from '../news/components/NewsForm.vue'
 import NewsCommentPanel from './components/NewsCommentPanel.vue'
-import { provideNewsMasterContext, type NewsRowRecord } from './composables/useNewsMasterContext'
-import { getNewsList, getNewsById, createNews, updateNews, deleteNewsById, deleteNewsBatch, getNewsTemplate, importNews, exportNews, updateNewsStatus } from '@/api/routine/news-center/news.api'
-import type { News, NewsQuery } from '@/types/routine/news-center/news.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { provideNewsMasterContext, type NewsRowRecord } from './composables/useNewsHeaderMasterContext'
+import { getNewsHeaderList, getNewsHeaderById, createNewsHeader, updateNewsHeader, deleteNewsHeaderById, deleteNewsHeaderBatch, getNewsHeaderTemplate, importNewsHeader, exportNewsHeader, updateNewsStatus } from '@/api/routine/news-center/newsHeader.api'
+import type { NewsHeader, NewsQuery } from '@/types/routine/news-center/newsHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useNewsI18n,
+  useNewsHeaderI18n,
   NEWS_LIST_FIELDS,
   NEWS_QUERY_STRING_FIELDS,
   NEWS_QUERY_FIELDS,
   NEWS_SELF_I18N_KEY,
-} from './composables/useNewsI18n'
+} from './composables/useNewsHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useNewsI18n()
+const pi = useNewsHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktNews')
+const excelNames = taktExcelEntityNames('TaktNewsHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -669,7 +669,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<News[]>([])
+const dataSource = ref<NewsHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -688,7 +688,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<News> | null>(null)
+const formData = ref<Partial<NewsHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -787,14 +787,14 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'newsId'
+const entityIdName = 'newsHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
 const { selecmedMasterRow } = provideNewsMasterContext()
 const newsCommentPanelRef = ref<InstanceType<typeof NewsCommentPanel> | null>(null)
@@ -862,7 +862,7 @@ function buildListQuery(overrides?: Partial<NewsQuery>): NewsQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -898,16 +898,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadNewsDetail(record: NewsRowRecord): Promise<News | null> {
+async function loadNewsDetail(record: NewsRowRecord): Promise<NewsHeader | null> {
   const id = getNewsId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getNewsById(id)
+    const detail = await getNewsHeaderById(id)
     const index = dataSource.value.findIndex((row) => getNewsId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as News
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as NewsHeader
     }
     return detail
   } catch (error: any) {
@@ -920,13 +920,13 @@ async function loadNewsDetail(record: NewsRowRecord): Promise<News | null> {
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'newsId',
-    key: 'newsId',
+    dataIndex: 'newsHeaderId',
+    key: 'newsHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getNewsField(record, 'newsId') ?? ''
+    customRender: ({ record }: { record: any }) => getNewsField(record, 'newsHeaderId') ?? ''
   },
   {
     title: pi.label('newsCode'),
@@ -1233,11 +1233,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getNewsList(buildListQuery())
+    const res = await getNewsHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[News] 加载数据失败', { error })
+    logger.error('[NewsHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -1348,10 +1348,10 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateNews(id, payload as any)
+      await updateNewsHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createNews(payload as any)
+      await createNewsHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1379,13 +1379,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getNewsTemplate(sheetName, fileName)
+  const res = await getNewsHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importNews(file, sheetName)
+  const raw = await importNewsHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1412,7 +1412,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportNews(
+    const exportMeta = await exportNewsHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1437,7 +1437,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[News] 导出失败', { error })
+    logger.error('[NewsHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
@@ -1451,7 +1451,7 @@ async function handleDeleteOne(record: NewsRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteNewsById((record as any)[entityIdName])
+      await deleteNewsHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1474,7 +1474,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteNewsBatch(ids)
+      await deleteNewsHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []

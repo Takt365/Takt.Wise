@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/complaint/customer-satisfaction-survey -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：客户满意度调查表主表实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：客户满意度调查表主表实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getCustomerSatisfactionSurveyId"
+      :master-row-key="getCustomerSatisfactionSurveyHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="customerSatisfactionSurveyId"
+      master-id-column-key="customerSatisfactionSurveyHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -76,18 +76,18 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'followUpStatus'">
           <TaktDictTag
-            :value="getCustomerSatisfactionSurveyDictValue(record, 'followUpStatus')"
+            :value="getCustomerSatisfactionSurveyHeaderDictValue(record, 'followUpStatus')"
             dict-type="logistics_quality_follow_up_status"
           />
         </template>
       </template>
       <template #detail>
-        <CustomerSatisfactionSurveyItemPanel
-          ref="customerSatisfactionSurveyItemPanelRef"
+        <CustomerSatisfactionSurveyLinePanel
+          ref="customerSatisfactionSurveyLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -99,8 +99,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <CustomerSatisfactionSurveyForm
-        :key="formData?.customerSatisfactionSurveyId ?? 'create'"
+      <CustomerSatisfactionSurveyHeaderForm
+        :key="formData?.customerSatisfactionSurveyHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -148,7 +148,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'customerSatisfactionSurveyId'"
+      :id-column-key="'customerSatisfactionSurveyHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -160,7 +160,7 @@
 
 <script setup lang="ts">
 /**
- * 客户满意度调查表主表实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 客户满意度调查表主表实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/quality/complaint/customer-satisfaction-survey
  */
 import { message, Modal } from 'ant-design-vue'
@@ -169,32 +169,32 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import CustomerSatisfactionSurveyForm from './components/CustomerSatisfactionSurveyForm.vue'
-import CustomerSatisfactionSurveyItemPanel from './components/CustomerSatisfactionSurveyItemPanel.vue'
-import { provideCustomerSatisfactionSurveyMasterContext, type CustomerSatisfactionSurveyRowRecord } from './composables/useCustomerSatisfactionSurveyMasterContext'
-import { getCustomerSatisfactionSurveyList, getCustomerSatisfactionSurveyById, createCustomerSatisfactionSurvey, updateCustomerSatisfactionSurvey, deleteCustomerSatisfactionSurveyById, deleteCustomerSatisfactionSurveyBatch, getCustomerSatisfactionSurveyTemplate, importCustomerSatisfactionSurvey, exportCustomerSatisfactionSurvey, updateCustomerSatisfactionSurveyStatus } from '@/api/logistics/quality/complaint/customerSatisfactionSurvey.api'
-import type { CustomerSatisfactionSurvey, CustomerSatisfactionSurveyQuery } from '@/types/logistics/quality/complaint/customerSatisfactionSurvey.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import CustomerSatisfactionSurveyHeaderForm from './components/CustomerSatisfactionSurveyHeaderForm.vue'
+import CustomerSatisfactionSurveyLinePanel from './components/CustomerSatisfactionSurveyLinePanel.vue'
+import { provideCustomerSatisfactionSurveyHeaderMasterContext, type CustomerSatisfactionSurveyHeaderRowRecord } from './composables/useCustomerSatisfactionSurveyHeaderMasterContext'
+import { getCustomerSatisfactionSurveyHeaderList, getCustomerSatisfactionSurveyHeaderById, createCustomerSatisfactionSurveyHeader, updateCustomerSatisfactionSurveyHeader, deleteCustomerSatisfactionSurveyHeaderById, deleteCustomerSatisfactionSurveyHeaderBatch, getCustomerSatisfactionSurveyHeaderTemplate, importCustomerSatisfactionSurveyHeader, exportCustomerSatisfactionSurveyHeader, updateCustomerSatisfactionSurveyHeaderStatus } from '@/api/logistics/quality/complaint/customerSatisfactionSurveyHeader.api'
+import type { CustomerSatisfactionSurveyHeader, CustomerSatisfactionSurveyHeaderQuery } from '@/types/logistics/quality/complaint/customerSatisfactionSurveyHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 
 import {
-  useCustomerSatisfactionSurveyI18n,
+  useCustomerSatisfactionSurveyHeaderI18n,
   CUSTOMERSATISFACTIONSURVEY_LIST_FIELDS,
   CUSTOMERSATISFACTIONSURVEY_QUERY_STRING_FIELDS,
   CUSTOMERSATISFACTIONSURVEY_QUERY_FIELDS,
   CUSTOMERSATISFACTIONSURVEY_SELF_I18N_KEY,
-} from './composables/useCustomerSatisfactionSurveyI18n'
+} from './composables/useCustomerSatisfactionSurveyHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useCustomerSatisfactionSurveyI18n()
+const pi = useCustomerSatisfactionSurveyHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktCustomerSatisfactionSurvey')
+const excelNames = taktExcelEntityNames('TaktCustomerSatisfactionSurveyHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -205,7 +205,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<CustomerSatisfactionSurvey[]>([])
+const dataSource = ref<CustomerSatisfactionSurveyHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -213,9 +213,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<CustomerSatisfactionSurveyRowRecord | null>(null)
+const selecmedRow = ref<CustomerSatisfactionSurveyHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<CustomerSatisfactionSurveyRowRecord[]>([])
+const selecmedRows = ref<CustomerSatisfactionSurveyHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -224,7 +224,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<CustomerSatisfactionSurvey> | null>(null)
+const formData = ref<Partial<CustomerSatisfactionSurveyHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -281,27 +281,27 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'customerSatisfactionSurveyId'
+const entityIdName = 'customerSatisfactionSurveyHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideCustomerSatisfactionSurveyMasterContext()
-const customerSatisfactionSurveyItemPanelRef = ref<InstanceType<typeof CustomerSatisfactionSurveyItemPanel> | null>(null)
+const { selecmedMasterRow } = provideCustomerSatisfactionSurveyHeaderMasterContext()
+const customerSatisfactionSurveyLinePanelRef = ref<InstanceType<typeof CustomerSatisfactionSurveyLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {CustomerSatisfactionSurveyQuery} 查询 DTO
+ * @returns {CustomerSatisfactionSurveyHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<CustomerSatisfactionSurveyQuery>): CustomerSatisfactionSurveyQuery {
+function buildListQuery(overrides?: Partial<CustomerSatisfactionSurveyHeaderQuery>): CustomerSatisfactionSurveyHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: CustomerSatisfactionSurveyQuery = {
+  const query: CustomerSatisfactionSurveyHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -309,7 +309,7 @@ function buildListQuery(overrides?: Partial<CustomerSatisfactionSurveyQuery>): C
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof CustomerSatisfactionSurveyQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof CustomerSatisfactionSurveyHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -323,7 +323,7 @@ function buildListQuery(overrides?: Partial<CustomerSatisfactionSurveyQuery>): C
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -331,9 +331,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: CustomerSatisfactionSurveyRowRecord | null) {
+function syncMasterSelection(record: CustomerSatisfactionSurveyHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getCustomerSatisfactionSurveyId(record) : ''
+  selecmedMasterKey.value = record ? getCustomerSatisfactionSurveyHeaderId(record) : ''
 }
 
 /**
@@ -341,8 +341,8 @@ function syncMasterSelection(record: CustomerSatisfactionSurveyRowRecord | null)
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as CustomerSatisfactionSurveyRowRecord
-  const key = getCustomerSatisfactionSurveyId(row)
+  const row = record as unknown as CustomerSatisfactionSurveyHeaderRowRecord
+  const key = getCustomerSatisfactionSurveyHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -359,16 +359,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadCustomerSatisfactionSurveyDetail(record: CustomerSatisfactionSurveyRowRecord): Promise<CustomerSatisfactionSurvey | null> {
-  const id = getCustomerSatisfactionSurveyId(record)
+async function loadCustomerSatisfactionSurveyHeaderDetail(record: CustomerSatisfactionSurveyHeaderRowRecord): Promise<CustomerSatisfactionSurveyHeader | null> {
+  const id = getCustomerSatisfactionSurveyHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getCustomerSatisfactionSurveyById(id)
-    const index = dataSource.value.findIndex((row) => getCustomerSatisfactionSurveyId(row) === id)
+    const detail = await getCustomerSatisfactionSurveyHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getCustomerSatisfactionSurveyHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as CustomerSatisfactionSurvey
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as CustomerSatisfactionSurveyHeader
     }
     return detail
   } catch (error: any) {
@@ -381,13 +381,13 @@ async function loadCustomerSatisfactionSurveyDetail(record: CustomerSatisfaction
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'customerSatisfactionSurveyId',
-    key: 'customerSatisfactionSurveyId',
+    dataIndex: 'customerSatisfactionSurveyHeaderId',
+    key: 'customerSatisfactionSurveyHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getCustomerSatisfactionSurveyField(record, 'customerSatisfactionSurveyId') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerSatisfactionSurveyHeaderField(record, 'customerSatisfactionSurveyHeaderId') ?? ''
   },
   {
     title: pi.label('followUpStatus'),
@@ -404,7 +404,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerSatisfactionSurveyField(record, 'remark') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerSatisfactionSurveyHeaderField(record, 'remark') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -414,7 +414,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:quality:complaint:customer:satisfaction:survey:update',
-        onClick: (record: CustomerSatisfactionSurveyRowRecord) => handleEdit(record)
+        onClick: (record: CustomerSatisfactionSurveyHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -422,14 +422,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:quality:complaint:customer:satisfaction:survey:delete',
-        onClick: (record: CustomerSatisfactionSurveyRowRecord) => handleDeleteOne(record)
+        onClick: (record: CustomerSatisfactionSurveyHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getCustomerSatisfactionSurveyId = (record: CustomerSatisfactionSurveyRowRecord): string => {
+const getCustomerSatisfactionSurveyHeaderId = (record: CustomerSatisfactionSurveyHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -438,14 +438,14 @@ const getCustomerSatisfactionSurveyId = (record: CustomerSatisfactionSurveyRowRe
  * @param record 行数据
  * @param field 字段名
  */
-const getCustomerSatisfactionSurveyField = (record: any, field: string): any => record?.[field]
+const getCustomerSatisfactionSurveyHeaderField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getCustomerSatisfactionSurveyDictValue = (
-  record: CustomerSatisfactionSurveyRowRecord,
+const getCustomerSatisfactionSurveyHeaderDictValue = (
+  record: CustomerSatisfactionSurveyHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -457,7 +457,7 @@ const getCustomerSatisfactionSurveyDictValue = (
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: CustomerSatisfactionSurveyRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: CustomerSatisfactionSurveyHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -467,16 +467,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: CustomerSatisfactionSurveyRowRecord, selecmed: boolean) => {
+  onSelect: (record: CustomerSatisfactionSurveyHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getCustomerSatisfactionSurveyId(selecmedRow.value) === getCustomerSatisfactionSurveyId(record)) {
+    } else if (selecmedRow.value && getCustomerSatisfactionSurveyHeaderId(selecmedRow.value) === getCustomerSatisfactionSurveyHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: CustomerSatisfactionSurveyRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: CustomerSatisfactionSurveyHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -491,11 +491,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getCustomerSatisfactionSurveyList(buildListQuery())
+    const res = await getCustomerSatisfactionSurveyHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[CustomerSatisfactionSurvey] 加载数据失败', { error })
+    logger.error('[CustomerSatisfactionSurveyHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -531,11 +531,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: CustomerSatisfactionSurveyRowRecord) {
+async function handleEdit(record: CustomerSatisfactionSurveyHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadCustomerSatisfactionSurveyDetail(record)
+    const detail = await loadCustomerSatisfactionSurveyHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -565,17 +565,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateCustomerSatisfactionSurvey(id, payload as any)
+      await updateCustomerSatisfactionSurveyHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createCustomerSatisfactionSurvey(payload as any)
+      await createCustomerSatisfactionSurveyHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  customerSatisfactionSurveyItemPanelRef.value?.reload?.()
+  customerSatisfactionSurveyLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -596,13 +596,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getCustomerSatisfactionSurveyTemplate(sheetName, fileName)
+  const res = await getCustomerSatisfactionSurveyHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importCustomerSatisfactionSurvey(file, sheetName)
+  const raw = await importCustomerSatisfactionSurveyHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -611,7 +611,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    customerSatisfactionSurveyItemPanelRef.value?.reload?.()
+    customerSatisfactionSurveyLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -629,7 +629,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportCustomerSatisfactionSurvey(
+    const exportMeta = await exportCustomerSatisfactionSurveyHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -654,21 +654,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[CustomerSatisfactionSurvey] 导出失败', { error })
+    logger.error('[CustomerSatisfactionSurveyHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: CustomerSatisfactionSurveyRowRecord) {
+async function handleDeleteOne(record: CustomerSatisfactionSurveyHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteCustomerSatisfactionSurveyById((record as any)[entityIdName])
+      await deleteCustomerSatisfactionSurveyHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -691,7 +691,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteCustomerSatisfactionSurveyBatch(ids)
+      await deleteCustomerSatisfactionSurveyHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []

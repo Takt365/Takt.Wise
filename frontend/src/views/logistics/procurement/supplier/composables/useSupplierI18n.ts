@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/procurement/supplier/composables
 // 文件名称：useSupplierI18n.ts
-// 功能描述：Takt供货商实体 <para>业务唯一键：TenantCode+CompanyCode+PurchasingOrganization+SupplierCode字段清单 + useSupplierI18n（字段名映射一次，文案由 entity.supplier.* 种子动态解析）
+// 功能描述：供货商实体 <para>业务唯一键：TenantCode+CompanyCode+PurchasingOrganization+SupplierCode字段清单 + useSupplierI18n（字段名映射一次，文案由 entity.supplier.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

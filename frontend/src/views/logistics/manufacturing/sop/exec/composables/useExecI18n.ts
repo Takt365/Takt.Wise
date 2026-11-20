@@ -2,20 +2,20 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/manufacturing/sop/exec/composables
 // 文件名称：useExecI18n.ts
-// 功能描述：SOP 工位执行追溯实体字段清单 + useSopExecI18n（字段名映射一次，文案由 entity.sopexec.* 种子动态解析）
+// 功能描述：SOP 工位执行追溯实体字段清单 + useSopExecI18n（字段名映射一次，文案由 entity.sopexecheader.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import type { SopExecQuery } from '@/types/logistics/manufacturing/sop/exec.types'
+import type { SopExecQuery } from '@/types/logistics/manufacturing/sop/execHeader.types'
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktSopExecI18nSeedData 一致的实体 slug */
-export const SOPEXEC_ENTITY_SLUG = 'sopexec'
+/** 与 TaktSopExecHeaderI18nSeedData 一致的实体 slug */
+export const SOPEXEC_ENTITY_SLUG = 'sopexecheader'
 
-/** entity.sopexec._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.sopexecheader._self 静态属性（导入组件 entity-i18n-key 等） */
 export const SOPEXEC_SELF_I18N_KEY = buildEntitySelfI18nKey(SOPEXEC_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
@@ -24,18 +24,18 @@ export const SOPEXEC_LIST_FIELDS = [
   'workOrderCode',
   'serialNumber',
   'materialCode',
-  'routingItemId',
+  'routingLineId',
   'processSegmentType',
   'workstationId',
-  'employeeId',
-  'sopId',
-  'revisionId',
+  'employeeHeaderId',
+  'sopDocHeaderId',
+  'sopDocRevisionId',
   'revision',
   'startedAt',
   'endedAt',
   'selfCheckResult',
   'execStatus',
-  'currentStepId',
+  'currentSopDocStepId',
 ] as const
 
 /** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
@@ -48,18 +48,18 @@ export const SOPEXEC_PLACEHOLDER = {
   workOrderCode: 'optional',
   serialNumber: 'optional',
   materialCode: 'select',
-  routingItemId: 'select',
+  routingLineId: 'select',
   processSegmentType: 'select',
   workstationId: 'select',
-  employeeId: 'select',
-  sopId: 'select',
-  revisionId: 'select',
+  employeeHeaderId: 'select',
+  sopDocHeaderId: 'select',
+  sopDocRevisionId: 'select',
   revision: 'required',
   startedAt: 'select',
   endedAt: 'optional',
   selfCheckResult: 'optional',
   execStatus: 'select',
-  currentStepId: 'optional',
+  currentSopDocStepId: 'optional',
   extField: 'optional',
   remark: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
@@ -74,17 +74,17 @@ export const SOPEXEC_QUERY_STRING_FIELDS = [
   'workOrderCode',
   'serialNumber',
   'materialCode',
-  'routingItemId',
+  'routingLineId',
   'workstationId',
-  'employeeId',
-  'sopId',
-  'revisionId',
+  'employeeHeaderId',
+  'sopDocHeaderId',
+  'sopDocRevisionId',
   'revision',
   'startedAtStart',
   'startedAtEnd',
   'endedAtStart',
   'endedAtEnd',
-  'currentStepId',
+  'currentSopDocStepId',
   'createdAtStart',
   'createdAtEnd',
   'extField',

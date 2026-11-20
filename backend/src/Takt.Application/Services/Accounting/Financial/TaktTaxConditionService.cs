@@ -371,7 +371,7 @@ public class TaktTaxConditionService : TaktServiceBase, ITaktTaxConditionService
                 (x.CultureCode != null && x.CultureCode.Contains(keywords))
                 || (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.ApplicationCode != null && x.ApplicationCode.Contains(keywords))
-                || (x.ConditionTypeCode != null && x.ConditionTypeCode.Contains(keywords))
+                || (x.ConditionType != null && x.ConditionType.Contains(keywords))
                 || (x.CountryCode != null && x.CountryCode.Contains(keywords))
                 || (x.TaxCode != null && x.TaxCode.Contains(keywords))
                 || (x.ConditionRecordCode != null && x.ConditionRecordCode.Contains(keywords))
@@ -398,10 +398,10 @@ public class TaktTaxConditionService : TaktServiceBase, ITaktTaxConditionService
             exp = exp.And(x => x.ApplicationCode != null && x.ApplicationCode.Contains(applicationCode));
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto?.ConditionTypeCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ConditionType))
         {
-            var conditionTypeCode = queryDto.ConditionTypeCode;
-            exp = exp.And(x => x.ConditionTypeCode != null && x.ConditionTypeCode.Contains(conditionTypeCode));
+            var conditionType = queryDto.ConditionType;
+            exp = exp.And(x => x.ConditionType != null && x.ConditionType.Contains(conditionType));
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.CountryCode))
@@ -488,7 +488,7 @@ public class TaktTaxConditionService : TaktServiceBase, ITaktTaxConditionService
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.ConditionTypeCode))
+        if (!string.IsNullOrWhiteSpace(queryDto.ConditionType))
         {
             return true;
         }

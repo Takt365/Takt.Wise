@@ -16,16 +16,16 @@
 .takt-single-table .ant-spin-nested-loading,
 .takt-tree-right-table .ant-spin-nested-loading,
 .takt-editable-table .ant-spin-nested-loading,
-.takt-master-detail-table-lr .ant-spin-nested-loading,
-.takt-master-detail-table-tb .ant-spin-nested-loading {
+.takt-header-line-table-lr .ant-spin-nested-loading,
+.takt-header-line-table-tb .ant-spin-nested-loading {
   height: 100%;
 }
 
 .takt-single-table .ant-spin-nested-loading > div > .ant-spin-container,
 .takt-tree-right-table .ant-spin-nested-loading > div > .ant-spin-container,
 .takt-editable-table .ant-spin-nested-loading > div > .ant-spin-container,
-.takt-master-detail-table-lr .ant-spin-nested-loading > div > .ant-spin-container,
-.takt-master-detail-table-tb .ant-spin-nested-loading > div > .ant-spin-container {
+.takt-header-line-table-lr .ant-spin-nested-loading > div > .ant-spin-container,
+.takt-header-line-table-tb .ant-spin-nested-loading > div > .ant-spin-container {
   height: 100%;
 }
 
@@ -36,8 +36,8 @@
 .takt-single-table .ant-spin-nested-loading > div > .ant-spin,
 .takt-tree-right-table .ant-spin-nested-loading > div > .ant-spin,
 .takt-editable-table .ant-spin-nested-loading > div > .ant-spin,
-.takt-master-detail-table-lr .ant-spin-nested-loading > div > .ant-spin,
-.takt-master-detail-table-tb .ant-spin-nested-loading > div > .ant-spin {
+.takt-header-line-table-lr .ant-spin-nested-loading > div > .ant-spin,
+.takt-header-line-table-tb .ant-spin-nested-loading > div > .ant-spin {
   max-height: none;
   display: flex;
   flex-direction: column;
@@ -48,8 +48,8 @@
 .takt-single-table .ant-spin-nested-loading > div > .ant-spin .ant-spin-dot,
 .takt-tree-right-table .ant-spin-nested-loading > div > .ant-spin .ant-spin-dot,
 .takt-editable-table .ant-spin-nested-loading > div > .ant-spin .ant-spin-dot,
-.takt-master-detail-table-lr .ant-spin-nested-loading > div > .ant-spin .ant-spin-dot,
-.takt-master-detail-table-tb .ant-spin-nested-loading > div > .ant-spin .ant-spin-dot {
+.takt-header-line-table-lr .ant-spin-nested-loading > div > .ant-spin .ant-spin-dot,
+.takt-header-line-table-tb .ant-spin-nested-loading > div > .ant-spin .ant-spin-dot {
   position: static;
   margin: 0;
 }
@@ -57,8 +57,8 @@
 .takt-single-table .ant-spin-nested-loading > div > .ant-spin .ant-spin-text,
 .takt-tree-right-table .ant-spin-nested-loading > div > .ant-spin .ant-spin-text,
 .takt-editable-table .ant-spin-nested-loading > div > .ant-spin .ant-spin-text,
-.takt-master-detail-table-lr .ant-spin-nested-loading > div > .ant-spin .ant-spin-text,
-.takt-master-detail-table-tb .ant-spin-nested-loading > div > .ant-spin .ant-spin-text {
+.takt-header-line-table-lr .ant-spin-nested-loading > div > .ant-spin .ant-spin-text,
+.takt-header-line-table-tb .ant-spin-nested-loading > div > .ant-spin .ant-spin-text {
   position: static;
   padding-top: 8px;
   text-shadow: none;

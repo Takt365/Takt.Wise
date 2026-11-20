@@ -23,6 +23,7 @@ const {
   parseSingleEntityGenerateArgsFromArgv,
   entityClassToSlug,
   buildEntityI18nKey,
+  stripDocumentHeaderSuffixFromKebab,
   stripModulePrefixFromEntityKebab,
   resolveFrontendModuleFileName,
   resolveViewModulePath,
@@ -122,7 +123,7 @@ function normalizeModulePath(modulePath) {
 function collectApiFiles(entityPrefix) {
   const root = path.join(CONFIG.frontendRoot, CONFIG.apiDir);
   if (entityPrefix) {
-    const { resolveApiFilePathForEntity } = require('./generate-master-detail-associations.cjs');
+    const { resolveApiFilePathForEntity } = require('./generate-header-line-associations.cjs');
     const resolved = resolveApiFilePathForEntity(entityPrefix);
     if (resolved) {
       return [resolved];
@@ -368,14 +369,14 @@ const COMMON_ENTITY_FIELD_T_KEYS = {
 /**
  * 解析字段完整 i18n 键（remark / extField 等走 common.page.entity.*，其余走 entity.{slug}.*）
  * 与 generate-entity-i18n-seed.cjs / TaktXxxI18nSeedData 键规则一致（slug 全小写 + 末段别名）
- * Culture / Translation 的 cultureCode 为业务字段 → entity.culture.code / entity.translation.culturecode（非 common）
+ * CultureHeader / CultureLine 的 cultureCode 为业务字段 → entity.cultureheader.code / entity.cultureLine.culturecode（非 common）
  * @param {string} name 属性 camelCase
  * @param {string} entityI18nSlug 实体 slug（全小写，如 itasset）
  * @returns {string}
  */
-function resolveFieldTranslationKey(name, entityI18nSlug) {
+function resolveFieldCultureLineKey(name, entityI18nSlug) {
   const slug = String(entityI18nSlug || '').toLowerCase();
-  if (name === 'cultureCode' && (slug === 'culture' || slug === 'translation')) {
+  if (name === 'cultureCode' && (slug === 'culture' || slug === 'cultureLine')) {
     return buildEntityI18nKey(slug, name);
   }
   if (COMMON_ENTITY_FIELD_T_KEYS[name]) {
@@ -608,7 +609,7 @@ function hasScopeContextFormFields(formFields, masterDetailChildren = []) {
 }
 
 /**
- * 按 entityScope 决定表单隔离字段名（Culture 业务码 ≠ 隔离 CultureCode）
+ * 按 entityScope 决定表单隔离字段名（CultureHeader 业务码 ≠ 隔离 CultureCode）
  * @param {'tenant'|'tenant-core'|'tenant-culture'|'tenant-plant'|'company'|'approval'} entityScope
  * @returns {string[]}
  */
@@ -1928,17 +1929,17 @@ function isCommonEnableDisableStatus(doc) {
 
 /**
  * 是否为通用启用/禁用状态列（列表用 a-switch）
- * @param {{ name?: string, doc?: string, dictType?: string }} field
+ * @param {{ name?: string, doc?: string, dictHeader?: string }} field
  * @returns {boolean}
  */
 function isNormalDisableStatusField(field) {
-  const dictType = field.dictType || resolveDictType(field);
-  return dictType === COMMON_STATUS_DICT_TYPE || isCommonEnableDisableStatus(field.doc);
+  const dictHeader = field.dictHeader || resolveDictType(field);
+  return dictHeader === COMMON_STATUS_DICT_TYPE || isCommonEnableDisableStatus(field.doc);
 }
 
 /**
  * 是否为内置 sys_yes_no 列（列表用 a-switch）
- * @param {{ name?: string, doc?: string, dictType?: string }} field
+ * @param {{ name?: string, doc?: string, dictHeader?: string }} field
  * @returns {boolean}
  */
 function isBuiltinYesNoField(field) {
@@ -1947,8 +1948,8 @@ function isBuiltinYesNoField(field) {
   if (/^isBuiltIn$/i.test(name)) {
     return true;
   }
-  const dictType = field.dictType || resolveDictType(field);
-  if (dictType !== YES_NO_DICT_TYPE) {
+  const dictHeader = field.dictHeader || resolveDictType(field);
+  if (dictHeader !== YES_NO_DICT_TYPE) {
     return false;
   }
   return /builtin|built_in|isbuiltin/i.test(name) || /内置/.test(doc);
@@ -1956,7 +1957,7 @@ function isBuiltinYesNoField(field) {
 
 /**
  * 列表列是否应渲染为 a-switch（状态 / 内置）；仅 index 表格，表单仍用 TaktSelect
- * @param {{ name?: string, doc?: string, dictType?: string }} field
+ * @param {{ name?: string, doc?: string, dictHeader?: string }} field
  * @returns {boolean}
  */
 function isListSwitchField(field) {
@@ -1965,7 +1966,7 @@ function isListSwitchField(field) {
 
 /**
  * 解析启用态对应字典值（默认 1=启用）
- * @param {{ doc?: string, dictType?: string }} field
+ * @param {{ doc?: string, dictHeader?: string }} field
  * @returns {number}
  */
 function resolveEnableCheckedValue(field) {
@@ -1977,7 +1978,7 @@ function resolveEnableCheckedValue(field) {
 
 /**
  * 附加列表开关列元数据
- * @param {{ name: string, doc?: string, dictType?: string, htmlType?: string }} field
+ * @param {{ name: string, doc?: string, dictHeader?: string, htmlType?: string }} field
  */
 function attachListSwitchMeta(field) {
   if (!isListSwitchField(field)) {
@@ -2182,10 +2183,10 @@ function isTaktNumberingAutoFormField(field) {
  */
 const NUMBERING_DOCUMENT_TYPE_BY_ENTITY = {
   Announcement: '公告通知',
-  Meeting: '会议中心',
-  Document: '文档管理',
-  News: '新闻',
-  Employee: '员工档案',
+  MeetingHeader: '会议中心',
+  DocumentHeader: '文档管理',
+  NewsHeader: '新闻',
+  EmployeeHeader: '员工档案',
   FlowForm: '表单管理',
   Configurable: '定制报表',
 };
@@ -2330,7 +2331,7 @@ function inferHtmlType(field) {
   if (apiUrl) {
     return 'apiSelect';
   }
-  const dict = field.dictType || resolveDictType(field);
+  const dict = field.dictHeader || resolveDictType(field);
   if (dict) {
     return 'select';
   }
@@ -2539,7 +2540,7 @@ function childTypesFileExists(modulePath, childPascal) {
  * @param {string} [childTypeOverride]
  */
 function buildMasterDetailChildMeta(fieldName, childPascal, childTypeOverride, modulePath = '', foreignKeyOnChild = '') {
-  const { resolveChildEntityFrontendKebab } = require('./generate-master-detail-associations.cjs');
+  const { resolveChildEntityFrontendKebab } = require('./generate-header-line-associations.cjs');
   const childCamel = pascalToCamel(childPascal);
   const childType = childTypeOverride || childPascal;
   const childKebab = resolveChildEntityFrontendKebab(childPascal, normalizeModulePath(modulePath));
@@ -2552,7 +2553,7 @@ function buildMasterDetailChildMeta(fieldName, childPascal, childTypeOverride, m
     childI18nSlug: entityClassToSlug(`Takt${childPascal}`),
     childKebab,
     childIdField: `${childCamel}Id`,
-    /** Domain OneToMany nameof 外键（PascalCase，如 OriginalEmployeeId）；空则由 types 推断 */
+    /** Domain OneToMany nameof 外键（PascalCase，如 OriginalEmployeeHeaderId）；空则由 types 推断 */
     foreignKeyOnChild: foreignKeyOnChild || '',
   };
 }
@@ -2605,7 +2606,7 @@ function detectMasterDetailChildren(interfaces, entityPascal, modulePath = '') {
 }
 
 /**
- * 从 Domain 实体 OneToMany 解析主子表子实体（权威来源，对齐字典 DictType ↔ DictData）
+ * 从 Domain 实体 OneToMany 解析主子表子实体（权威来源，对齐字典 DictHeader ↔ DictLine）
  * @param {string} entityPascal
  * @param {string} [modulePath]
  * @param {ReturnType<typeof parseTypeInterfaces>} [interfaces]
@@ -2646,7 +2647,7 @@ function resolveMasterDetailChildren(interfaces, entityPascal, modulePath) {
 }
 
 /**
- * 主子表关联视图目录：与主表 view 平级，落在同一 module 目录下（如 logistics/maintenance/work-order）
+ * 主子表关联视图目录：与主表 view 平级，落在同一 module 目录下（如 logistics/maintenance/ticket）
  * @param {string} masterViewModulePath 主表 views 路径（如 logistics/maintenance/equipment）
  * @param {{ viewChildKebab?: string, childKebab?: string }} child
  * @param {string} [modulePath] API/types 模块目录（如 logistics/maintenance）
@@ -2690,19 +2691,19 @@ function resolveChildMenuViewPath(child, modulePath) {
  * @returns {boolean}
  */
 function isChildNavMasterDetailMaster(masterPascal) {
-  return masterPascal === 'Employee' || masterPascal === 'News';
+  return masterPascal === 'EmployeeHeader' || masterPascal === 'NewsHeader';
 }
 
 /**
  * 子实体是否已有独立实体菜单页（普通主子表：有菜单则不计入主表主子规划）
- * 特例：主表为人事 Employee / 日常 News 时，子表即使有菜单仍参与规划（生成「子导航主子」）
+ * 特例：主表为人事 EmployeeHeader / 日常 NewsHeader 时，子表即使有菜单仍参与规划（生成「子导航主子」）
  * @param {object} child
  * @param {string} modulePath
- * @param {string} [masterPascal] 主表短名（如 Employee、News）
+ * @param {string} [masterPascal] 主表短名（如 EmployeeHeader、NewsHeader）
  * @returns {boolean}
  */
 function childHasStandaloneMenu(child, modulePath, masterPascal) {
-  // Employee / News：多子表 + 各子表独立菜单 → 仍由主表生成子导航主子视图（须先于 STANDALONE 判断）
+  // EmployeeHeader / NewsHeader：多子表 + 各子表独立菜单 → 仍由主表生成子导航主子视图（须先于 STANDALONE 判断）
   if (isChildNavMasterDetailMaster(masterPascal)) {
     return false;
   }
@@ -2722,7 +2723,7 @@ function childHasStandaloneMenu(child, modulePath, masterPascal) {
 }
 
 /**
- * 过滤已有独立实体菜单的子表（不计入主表主子视图规划；Employee 主表除外）
+ * 过滤已有独立实体菜单的子表（不计入主表主子视图规划；EmployeeHeader 主表除外）
  * @param {object[]} masterDetailChildren
  * @param {string} modulePath
  * @param {string} [masterPascal]
@@ -2738,7 +2739,7 @@ function filterStandaloneMenuChildren(masterDetailChildren, modulePath, masterPa
  * 按菜单 ComponentPath 规划主子视图（导航数 = 视图目录数，无额外单表目录）
  * - 主菜单 viewModulePath：绑定「尚无独立 ComponentPath 菜单」的首个子表（OneToMany 顺序）
  * - 其余菜单：ComponentPath 与子表 viewChildKebab 路径一致则各生成 1 个主子视图
- * - 特例 Employee / News：有独立菜单的子表仍计入规划（仅子导航主子；主菜单页本身为单表 CRUD）
+ * - 特例 EmployeeHeader / NewsHeader：有独立菜单的子表仍计入规划（仅子导航主子；主菜单页本身为单表 CRUD）
  * @param {string} masterViewModulePath
  * @param {string} modulePath
  * @param {object[]} masterDetailChildren
@@ -2770,7 +2771,7 @@ function resolveMasterDetailViewPlans(masterViewModulePath, modulePath, masterDe
   const defaultChild = eligibleChildren.find(
     (child) => !MENU_INDEX.has(resolveChildMenuViewPath(child, modulePath)),
   ) || eligibleChildren[0];
-  // Employee / News：主菜单页为独立单表 CRUD，不绑定主子；仅各子表菜单生成「子导航主子」
+  // EmployeeHeader / NewsHeader：主菜单页为独立单表 CRUD，不绑定主子；仅各子表菜单生成「子导航主子」
   if (isChildNavMasterDetailMaster(masterPascal)) {
     return plans.filter((plan, index, arr) => arr.findIndex(
       (item) => item.viewModulePath === plan.viewModulePath,
@@ -2842,7 +2843,7 @@ function validateMasterDetailChildrenAlignment(entityPascal, modulePath, childre
       console.warn(`⚠️  子表 Takt${child.childPascal} 无对应实体 OneToMany 导航（${child.fieldName}）`);
     }
   });
-  const { validateMasterDetailChildrenManyToOnePairs } = require('./generate-master-detail-associations.cjs');
+  const { validateMasterDetailChildrenManyToOnePairs } = require('./generate-header-line-associations.cjs');
   validateMasterDetailChildrenManyToOnePairs(entityPascal, children);
 }
 
@@ -2862,7 +2863,7 @@ function cloneFieldMetaWithMasterDetailChildren(fields, masterDetailChildren) {
  * @param {ReturnType<typeof parseTypeInterfaces>} interfaces
  * @param {string} childPascal
  * @param {string} masterCamel
- * @param {string} [foreignKeyOnChildPascal] 实体 nameof 外键（PascalCase，如 OriginalEmployeeId）
+ * @param {string} [foreignKeyOnChildPascal] 实体 nameof 外键（PascalCase，如 OriginalEmployeeHeaderId）
  */
 function resolveChildMasterFkField(interfaces, childPascal, masterCamel, foreignKeyOnChildPascal = '') {
   const create = interfaces.get(`${childPascal}Create`);
@@ -2988,7 +2989,7 @@ function collectDomainEntityFiles(rootDir = path.join(CONFIG.backendRoot, 'Takt.
 
 /**
  * 扫描全部 types + Domain 实体，建立「从实体 → 主实体」映射（从实体默认不单独生成单表 Vue；关联主子视图落在 module 平级目录）
- * 特例：人事 Employee* 子表已由 Employee 认领后，禁止其它主表（如 TalentOffer→EmployeeOnboarding）覆盖
+ * 特例：人事 EmployeeHeader* 子表已由 EmployeeHeader 认领后，禁止其它主表（如 TalentHiring→EmployeeOnboarding）覆盖
  * @returns {Map<string, { masterPascal: string, fieldName: string }>}
  */
 function buildMasterDetailChildRegistry() {
@@ -3001,11 +3002,11 @@ function buildMasterDetailChildRegistry() {
    */
   function claimChild(childShort, masterPascal, fieldName) {
     const existing = registry.get(childShort);
-    // 仅人事：Employee 已认领的 Employee* 子表不被其它主表覆盖
+    // 仅人事：EmployeeHeader 已认领的 EmployeeHeader* 子表不被其它主表覆盖
     if (
-      existing?.masterPascal === 'Employee' &&
-      childShort.startsWith('Employee') &&
-      masterPascal !== 'Employee'
+      existing?.masterPascal === 'EmployeeHeader' &&
+      childShort.startsWith('EmployeeHeader') &&
+      masterPascal !== 'EmployeeHeader'
     ) {
       return;
     }
@@ -3132,16 +3133,16 @@ function buildFieldMeta(ifaceMap, entityPascal, typesFileContent = '', modulePat
   const enrich = (fields, i18nSlug, metaEntityPascal = entityPascal) => {
     const dateTimeFields = loadEntityDateTimeFields(metaEntityPascal);
     return fields.map((f) => {
-      const dictType = resolveDictType(f);
+      const dictHeader = resolveDictType(f);
       const isDateTime = dateTimeFields.has(f.name);
       const apiUrl = resolveOptionsApiUrl(f);
       return attachListSwitchMeta({
         ...f,
-        dictType,
+        dictHeader,
         isDateTime,
         apiUrl,
-        htmlType: inferHtmlType({ ...f, dictType, isDateTime, apiUrl }),
-        i18nKey: resolveFieldTranslationKey(f.name, i18nSlug),
+        htmlType: inferHtmlType({ ...f, dictHeader, isDateTime, apiUrl }),
+        i18nKey: resolveFieldCultureLineKey(f.name, i18nSlug),
         maxLength: inputMaxLengths.get(f.name) ?? DEFAULT_A_INPUT_MAX_LENGTH,
       });
     });
@@ -3150,12 +3151,12 @@ function buildFieldMeta(ifaceMap, entityPascal, typesFileContent = '', modulePat
     const dateTimeFields = loadEntityDateTimeFields(metaEntityPascal);
     const mapped = fields.map((f) => {
       const derived = isEntityDerivedFormField(f.doc);
-      const dictType = derived ? '' : resolveDictType(f);
+      const dictHeader = derived ? '' : resolveDictType(f);
       const isDateTime = dateTimeFields.has(f.name);
       const apiUrl = resolveOptionsApiUrl(f);
       const base = {
         ...f,
-        dictType,
+        dictHeader,
         isDateTime,
         apiUrl,
         readOnly: Boolean(f.readOnly || derived),
@@ -3163,7 +3164,7 @@ function buildFieldMeta(ifaceMap, entityPascal, typesFileContent = '', modulePat
       return attachListSwitchMeta({
         ...base,
         htmlType: inferHtmlType(base),
-        i18nKey: resolveFieldTranslationKey(f.name, i18nSlug),
+        i18nKey: resolveFieldCultureLineKey(f.name, i18nSlug),
         maxLength: inputMaxLengths.get(f.name) ?? DEFAULT_A_INPUT_MAX_LENGTH,
       });
     });
@@ -3212,7 +3213,7 @@ function buildFieldMeta(ifaceMap, entityPascal, typesFileContent = '', modulePat
   });
   const queryFields = enrich(queryFieldsRaw, entityI18nSlug);
   const enrichedChildren = masterDetailChildren.map((child) => {
-    const { resolveChildEntityFrontendKebab } = require('./generate-master-detail-associations.cjs');
+    const { resolveChildEntityFrontendKebab } = require('./generate-header-line-associations.cjs');
     const childFileKebab = resolveChildEntityFrontendKebab(child.childPascal, normalizedModulePath);
     const childDtsFile = path.join(CONFIG.frontendRoot, CONFIG.typesDir, normalizedModulePath, toFrontendTypesFileName(childFileKebab));
     const childDtsText = fs.existsSync(childDtsFile) ? fs.readFileSync(childDtsFile, 'utf-8') : '';
@@ -3309,11 +3310,14 @@ function resolveModuleContext(apiFilePath, entityShort, overrides) {
   // 与 generate-from-backend 一致：api/types 文件主名用实体 camel（systemProperty），不用 i18n slug
   const apiFileCamel = entityCamel || toFrontendEntityFileCamel(fileStem);
   const canonicalKebab = pascalToKebab(entityPascal);
-  const viewEntityKebab = stripModulePrefixFromEntityKebab(canonicalKebab, parentModulePath);
+  // views / 菜单目录：去掉 *Header 后缀（api/types 文件名仍用完整实体名）
+  const viewCanonicalKebab = stripDocumentHeaderSuffixFromKebab(canonicalKebab);
+  const viewEntityKebab = stripModulePrefixFromEntityKebab(viewCanonicalKebab, parentModulePath);
   const moduleViewPathKey = resolveViewModulePath(parentModulePath, viewEntityKebab);
   const menu = MENU_INDEX.get(moduleViewPathKey)
     || MENU_INDEX.get(normalizeModulePath(relStripped))
     || MENU_INDEX.get(viewEntityKebab)
+    || MENU_INDEX.get(viewCanonicalKebab)
     || MENU_INDEX.get(canonicalKebab)
     || MENU_INDEX.get(camelToKebab(apiFileCamel));
   const viewModulePath = overrides.viewPath
@@ -3525,7 +3529,7 @@ function renderRemarkTextareaAttrs(indent, field = {}, options = {}) {
 
 /**
  * 生成表单控件模板片段（主子表子行 / 主表共用；禁止 size="small"，与手工 CRUD 表单默认尺寸对齐）
- * @param {{ name: string, htmlType: string, dictType: string, i18nKey: string, optional: boolean }} field
+ * @param {{ name: string, htmlType: string, dictHeader: string, i18nKey: string, optional: boolean }} field
  * @param {string} modelPrefix 如 formState. / record.
  * @param {string} indent
  * @param {{ entityIdField?: string, formDataExpr?: string, rowIdField?: string, rowRecordExpr?: string }} [controlOptions]
@@ -3565,10 +3569,10 @@ ${indent}  api-url="${field.apiUrl}"${renderApiSelectParamsAttr(field, indent)}$
 ${indent}  :placeholder="${fieldPlaceholderTExpr(field, 'common.page.form.placeholder.select')}"${editLockAttrs}
 ${indent}/>`;
   }
-  if (field.htmlType === 'select' && field.dictType) {
+  if (field.htmlType === 'select' && field.dictHeader) {
     return `${indent}<TaktSelect
 ${indent}  v-model:value="${modelPrefix}${field.name}"
-${indent}  dict-type="${field.dictType}"
+${indent}  dict-type="${field.dictHeader}"
 ${indent}  :placeholder="${fieldPlaceholderTExpr(field, 'common.page.form.placeholder.select')}"${editLockAttrs}
 ${indent}/>`;
   }
@@ -3651,7 +3655,7 @@ ${indent}/>`;
 
 /**
  * 生成高级查询抽屉表单项
- * @param {{ name: string, htmlType: string, dictType: string, i18nKey: string, type: string, optional?: boolean }} field
+ * @param {{ name: string, htmlType: string, dictHeader: string, i18nKey: string, type: string, optional?: boolean }} field
  * @returns {string}
  */
 function renderQueryFormItem(field) {
@@ -3663,15 +3667,15 @@ ${body}
 
 /**
  * 生成高级查询抽屉表单项内容（不含显隐包裹）
- * @param {{ name: string, htmlType: string, dictType: string, i18nKey: string, type: string, optional?: boolean }} field
+ * @param {{ name: string, htmlType: string, dictHeader: string, i18nKey: string, type: string, optional?: boolean }} field
  * @returns {string}
  */
 function renderQueryFormItemBody(field) {
-  if (field.htmlType === 'select' && field.dictType) {
+  if (field.htmlType === 'select' && field.dictHeader) {
     return `      <a-form-item :label="${fieldLabelTExpr(field, 'query')}">
         <TaktSelect
           v-model:value="advancedQueryForm.${field.name}"
-          dict-type="${field.dictType}"
+          dict-type="${field.dictHeader}"
           :placeholder="${fieldPlaceholderTExpr(field, 'common.page.form.placeholder.select', 'query')}"
           allow-clear
         />
@@ -3888,16 +3892,18 @@ function loadVueModuleContext(apiFilePath, options, masterDetailChildRegistry) {
   }
   const normalizedModule = normalizeModulePath(modulePathFromRel === '.' ? '' : modulePathFromRel);
   const canonicalKebab = pascalToKebab(entityShort);
-  const viewEntityKebab = stripModulePrefixFromEntityKebab(canonicalKebab, normalizedModule);
+  const viewCanonicalKebab = stripDocumentHeaderSuffixFromKebab(canonicalKebab);
+  const viewEntityKebab = stripModulePrefixFromEntityKebab(viewCanonicalKebab, normalizedModule);
   const ownMenuPath = resolveViewModulePath(normalizedModule, viewEntityKebab);
   const menuEntry = MENU_INDEX.get(ownMenuPath)
     || MENU_INDEX.get(viewEntityKebab)
+    || MENU_INDEX.get(viewCanonicalKebab)
     || MENU_INDEX.get(canonicalKebab)
     || MENU_INDEX.get(entityKebab);
   const hasOwnMenuPage = Boolean(menuEntry?.componentPath);
   const masterRef = masterDetailChildRegistry.get(entityShort);
   // 普通主子表：无独立菜单的从实体跳过（视图由主表承载）；有菜单则按主实体生成独立页
-  // 特例 Employee / News 子表：即使有菜单（或 STANDALONE）也跳过单表页，由主表子导航主子写出
+  // 特例 EmployeeHeader / NewsHeader 子表：即使有菜单（或 STANDALONE）也跳过单表页，由主表子导航主子写出
   const isChildNavMdChild = Boolean(
     masterRef && isChildNavMasterDetailMaster(masterRef.masterPascal),
   );
@@ -4004,16 +4010,16 @@ function parseEntityComment(content, entityName) {
   return firstLine.split(/[，,。；;（(]/)[0].trim() || entityName;
 }
 
-/** TaktDictDataSeedData 解析缓存：dictType → IsDefault=1 的 dictValue */
-let dictTypeDefaultsCache = null;
+/** TaktDictLineSeedData 解析缓存：dictHeader → IsDefault=1 的 dictValue */
+let dictHeaderDefaultsCache = null;
 
 /**
- * 从 TaktDictDataSeedData 读取各字典类型默认项（IsDefault=1 的 dictValue）
+ * 从 TaktDictLineSeedData 读取各字典类型默认项（IsDefault=1 的 dictValue）
  * @returns {Record<string, string>}
  */
-function getDictTypeDefaultsMap() {
-  if (dictTypeDefaultsCache) {
-    return dictTypeDefaultsCache;
+function getDictHeaderDefaultsMap() {
+  if (dictHeaderDefaultsCache) {
+    return dictHeaderDefaultsCache;
   }
   /** @type {Record<string, string>} */
   const map = {};
@@ -4023,29 +4029,29 @@ function getDictTypeDefaultsMap() {
     'Data',
     'Seeds',
     'EntitySeedData',
-    'TaktDictDataSeedData.cs',
+    'TaktDictLineSeedData.cs',
   );
   if (!fs.existsSync(seedPath)) {
-    dictTypeDefaultsCache = map;
+    dictHeaderDefaultsCache = map;
     return map;
   }
   const content = fs.readFileSync(seedPath, 'utf-8');
   const tupleRe = /\("([^"]+)","(?:[^"\\]|\\.)*","([^"]*)","(?:[^"\\]|\\.)*",\d+,\d+,(\d+),/g;
   let match = tupleRe.exec(content);
   while (match) {
-    const [, dictType, dictValue, isDefault] = match;
+    const [, dictHeader, dictValue, isDefault] = match;
     if (isDefault === '1') {
-      map[dictType] = dictValue;
+      map[dictHeader] = dictValue;
     }
     match = tupleRe.exec(content);
   }
-  dictTypeDefaultsCache = map;
+  dictHeaderDefaultsCache = map;
   return map;
 }
 
 /**
  * 推断表单字段初始默认值（字典 IsDefault + 通用状态/内置）
- * @param {{ name: string, type?: string, doc?: string, dictType?: string, readOnly?: boolean }} field
+ * @param {{ name: string, type?: string, doc?: string, dictHeader?: string, readOnly?: boolean }} field
  * @param {Record<string, string>} dictDefaults
  * @returns {string|number|undefined}
  */
@@ -4053,8 +4059,8 @@ function resolveFormFieldDefaultValue(field, dictDefaults) {
   if (field.readOnly) {
     return undefined;
   }
-  if (field.dictType && dictDefaults[field.dictType] !== undefined) {
-    const raw = dictDefaults[field.dictType];
+  if (field.dictHeader && dictDefaults[field.dictHeader] !== undefined) {
+    const raw = dictDefaults[field.dictHeader];
     if (field.type === 'number') {
       const num = Number(raw);
       return Number.isFinite(num) ? num : undefined;
@@ -4067,7 +4073,7 @@ function resolveFormFieldDefaultValue(field, dictDefaults) {
   if (/^isBuiltIn$/i.test(field.name || '')) {
     return 0;
   }
-  if (field.dictType === 'sys_yes_no' && /builtin|built_in|isbuiltin/i.test(field.name)) {
+  if (field.dictHeader === 'sys_yes_no' && /builtin|built_in|isbuiltin/i.test(field.name)) {
     return 0;
   }
   return undefined;
@@ -4075,11 +4081,11 @@ function resolveFormFieldDefaultValue(field, dictDefaults) {
 
 /**
  * 生成 *Form.vue：FORM_FIELD_DEFAULTS + applyFormDefaults
- * @param {Array<{ name: string, type?: string, doc?: string, dictType?: string, readOnly?: boolean }>} formFields
+ * @param {Array<{ name: string, type?: string, doc?: string, dictHeader?: string, readOnly?: boolean }>} formFields
  * @returns {string}
  */
 function buildFormDefaultsScriptBlock(formFields) {
-  const dictDefaults = getDictTypeDefaultsMap();
+  const dictDefaults = getDictHeaderDefaultsMap();
   const entries = (formFields || [])
     .map((f) => {
       const val = resolveFormFieldDefaultValue(f, dictDefaults);
@@ -4095,7 +4101,7 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }`;
   }
-  return `/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+  return `/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
 ${entries.join(',\n')}
 }
@@ -4448,11 +4454,11 @@ const to${entityPascal}Number = (value: string | number | undefined | null): num
 
 /**
  * 拆分列表字典列：开关列 vs DictTag 列
- * @param {Array<{ dictType?: string, isListSwitch?: boolean }>} listCols
+ * @param {Array<{ dictHeader?: string, isListSwitch?: boolean }>} listCols
  */
 function splitListDictColumns(listCols) {
   const switchListCols = (listCols || []).filter((f) => f.isListSwitch);
-  const dictTagListCols = (listCols || []).filter((f) => f.dictType && !f.isListSwitch);
+  const dictTagListCols = (listCols || []).filter((f) => f.dictHeader && !f.isListSwitch);
   return { switchListCols, dictTagListCols };
 }
 
@@ -4528,7 +4534,7 @@ function buildListBodyCellBlock(dictTagListCols, switchListCols, entityPascal) {
     lines.push(`        <template ${branch}="column.key === '${f.name}'">
           <TaktDictTag
             :value="${buildListDictTagValueExpr(f, entityPascal)}"
-            dict-type="${f.dictType}"
+            dict-type="${f.dictHeader}"
           />
         </template>`);
   });
@@ -4621,16 +4627,16 @@ const INDEX_FORM_RESET_NEXT_TICK = `
 
 /**
  * 字段列表是否含 dict-type 的 TaktSelect
- * @param {Array<{ htmlType?: string, dictType?: string }>} fields
+ * @param {Array<{ htmlType?: string, dictHeader?: string }>} fields
  * @returns {boolean}
  */
 function fieldsUseDictSelect(fields) {
-  return (fields || []).some((f) => f.htmlType === 'select' && f.dictType);
+  return (fields || []).some((f) => f.htmlType === 'select' && f.dictHeader);
 }
 
 /**
  * 生成表单必填校验规则（数值字典项用 validator，避免 0 被 required 判空）
- * @param {Array<{ name: string, htmlType: string, dictType?: string, type?: string, optional?: boolean, readOnly?: boolean }>} formFields
+ * @param {Array<{ name: string, htmlType: string, dictHeader?: string, type?: string, optional?: boolean, readOnly?: boolean }>} formFields
  * @returns {string}
  */
 function buildFormRequiredRuleLines(formFields) {
@@ -4700,22 +4706,22 @@ function buildFormRequiredRuleLines(formFields) {
     .join('\n');
 }
 
-/** @returns {string} useDictDataStore 导入行 */
-function buildDictDataStoreImportLine() {
-  return "import { useDictDataStore } from '@/stores/foundation/useDictDataStore'\n";
+/** @returns {string} useDictLineStore 导入行 */
+function buildDictLineStoreImportLine() {
+  return "import { useDictLineStore } from '@/stores/foundation/useDictLineStore'\n";
 }
 
 /**
  * 表单 script：字典预热（TaktSelect dict-type 打开弹窗前加载缓存）
  * @returns {string}
  */
-function buildDictDataStoreFormBootstrap() {
+function buildDictLineStoreFormBootstrap() {
   return `/** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 `;
 }
@@ -4724,9 +4730,9 @@ onMounted(() => {
  * index.vue script：字典预热 setup 块
  * @returns {string}
  */
-function buildDictDataStoreIndexSetup() {
+function buildDictLineStoreIndexSetup() {
   return `/** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 `;
 }
 
@@ -4924,8 +4930,8 @@ function buildGeneratedFormVueScriptFragments(options) {
   return {
     // vue / pinia 等由 unplugin-auto-import 注入（auto-imports.d.ts）；.vue 禁止再写 import { ref, … } from 'vue'
     vueImportLine: '',
-    dictImportLine: needsDictSelect ? buildDictDataStoreImportLine() : '',
-    dictBootstrap: needsDictSelect ? buildDictDataStoreFormBootstrap() : '',
+    dictImportLine: needsDictSelect ? buildDictLineStoreImportLine() : '',
+    dictBootstrap: needsDictSelect ? buildDictLineStoreFormBootstrap() : '',
     fileUploadImportLine,
     fileUploadBootstrap,
     numberingImportLine,
@@ -5022,7 +5028,7 @@ function buildServerPagedExportApiCall(apiExport) {
 
 /**
  * index.vue：onMounted（先 ensure 分页配置，再 loadData / 字典预热等）
- * @param {string} [extraMountedBody] 额外挂载逻辑（如 dictDataStore.loadAllDictDataAsync）
+ * @param {string} [extraMountedBody] 额外挂载逻辑（如 dictLineStore.loadAllDictLineAsync）
  * @returns {string}
  */
 function buildServerPagedOnMountedBlock(extraMountedBody = '') {
@@ -5218,7 +5224,7 @@ module.exports = {
   pascalToCamel,
   entityClassToSlug,
   buildEntityI18nKey,
-  resolveFieldTranslationKey,
+  resolveFieldCultureLineKey,
   entityI18nConstPrefix,
   entityI18nHookName,
   entityI18nComposableFileName,
@@ -5326,12 +5332,12 @@ module.exports = {
   fieldsNeedTaktNumbering,
   buildTaktNumberingFormScriptBlock,
   buildFormRequiredRuleLines,
-  buildDictDataStoreImportLine,
-  buildDictDataStoreFormBootstrap,
-  buildDictDataStoreIndexSetup,
+  buildDictLineStoreImportLine,
+  buildDictLineStoreFormBootstrap,
+  buildDictLineStoreIndexSetup,
   buildFormDataWatchBlock,
   buildGeneratedFormVueScriptFragments,
-  getDictTypeDefaultsMap,
+  getDictHeaderDefaultsMap,
   resolveFormFieldDefaultValue,
   buildFormDefaultsScriptBlock,
   buildFormSubmitNormalizerScriptBlock,

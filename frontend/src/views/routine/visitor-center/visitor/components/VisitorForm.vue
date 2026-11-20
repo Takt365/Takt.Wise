@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/routine/visitor-center/visitor/components -->
 <!-- 文件名称：VisitorForm.vue -->
-<!-- 功能描述：来访接待主实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：来访接待主实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -21,15 +21,15 @@
 
       </a-row>
     </div>
-    <!-- 下：子表 companions -->
+    <!-- 下：子表 lines -->
     <TaktEditableTable
-      ref="visitorCompanionTableRef"
-      v-model="childVisitorCompanionRows"
-      :columns="visitorCompanionFormColumns"
-      :title="visitorCompanionPi.self()"
-      :add-button-entity="visitorCompanionPi.self()"
-      id-field="visitorCompanionId"
-      :default-row="createDefaultVisitorCompanionRow"
+      ref="visitorLineTableRef"
+      v-model="childVisitorLineRows"
+      :columns="visitorLineFormColumns"
+      :title="visitorLinePi.self()"
+      :add-button-entity="visitorLinePi.self()"
+      id-field="visitorLineId"
+      :default-row="createDefaultVisitorLineRow"
       :disabled="loading"
       :enable-vertical-scroll="false"
       section-border
@@ -40,17 +40,17 @@
 
 <script setup lang="ts">
 /**
- * 来访接待主实体维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 来访接待主实体维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/routine/visitor-center/visitor/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useVisitorI18n } from '../composables/useVisitorI18n'
+import { useVisitorHeaderI18n } from '../composables/useVisitorHeaderI18n'
 
 /** 实体字段 i18n */
-const pi = useVisitorI18n()
+const pi = useVisitorHeaderI18n()
 
-import type { VisitorCreate } from '@/types/routine/visitor-center/visitor.types'
+import type { VisitorCreate } from '@/types/routine/visitor-center/visitorHeader.types'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -58,29 +58,29 @@ const { t } = useI18n()
 const formFields = []
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
-import { useVisitorCompanionI18n } from '../composables/useVisitorCompanionI18n'
+import { useVisitorLineI18n } from '../composables/useVisitorLineI18n'
 
-const visitorCompanionPi = useVisitorCompanionI18n()
+const visitorLinePi = useVisitorLineI18n()
 
-const childVisitorCompanionRows = ref<Record<string, unknown>[]>([])
-const visitorCompanionTableRef = ref<{
+const childVisitorLineRows = ref<Record<string, unknown>[]>([])
+const visitorLineTableRef = ref<{
   getRows: () => Record<string, unknown>[]
   validate: () => Promise<unknown>
   resetRows: () => void
 } | null>(null)
 
-/** 子表 visitorCompanion 可编辑列 */
-const visitorCompanionFormColumns = computed<TaktEditableTableColumn[]>(() => [
+/** 子表 visitorLine 可编辑列 */
+const visitorLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
 ,
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<VisitorCreate & { visitorId?: string }> | null | undefined) {
-  const rows_visitorCompanion = ((val as any)?.companions ?? []) as Record<string, unknown>[]
-  childVisitorCompanionRows.value = rows_visitorCompanion
+function syncChildRowsFromFormData(val: Partial<VisitorCreate & { visitorHeaderId?: string }> | null | undefined) {
+  const rows_visitorLine = ((val as any)?.lines ?? []) as Record<string, unknown>[]
+  childVisitorLineRows.value = rows_visitorLine
 }
 
-function createDefaultVisitorCompanionRow(): Record<string, unknown> {
+function createDefaultVisitorLineRow(): Record<string, unknown> {
   return {
 
   }
@@ -88,23 +88,23 @@ function createDefaultVisitorCompanionRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.visitorId ?? ''
+  const masterId = props.formData?.visitorHeaderId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
-    companions: visitorCompanionTableRef.value?.getRows?.() ?? childVisitorCompanionRows.value.map((rest) => ({
+    lines: visitorLineTableRef.value?.getRows?.() ?? childVisitorLineRows.value.map((rest) => ({
       ...rest,
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      visitorId: masterId,
+      visitorHeaderId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<VisitorCreate & { visitorId?: string }> | null
+  formData?: Partial<VisitorCreate & { visitorHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -123,14 +123,14 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 visitorId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 visitorHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.visitorId) {
+    if (val?.visitorHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).companions
+    delete (next as any).lines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -156,7 +156,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
 async function validate() {
   await formRef.value?.validate()
-  await visitorCompanionTableRef.value?.validate?.()
+  await visitorLineTableRef.value?.validate?.()
   return formState
 }
 
@@ -165,8 +165,8 @@ function getValues(): Record<string, any> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('sortOrder' in payload) delete payload.sortOrder
 
-  if (props.formData?.visitorId) {
-    payload.visitorId = props.formData.visitorId
+  if (props.formData?.visitorHeaderId) {
+    payload.visitorHeaderId = props.formData.visitorHeaderId
   }
   return payload
 }
@@ -178,9 +178,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.visitorId)
-  childVisitorCompanionRows.value = []
-  visitorCompanionTableRef.value?.resetRows?.()
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.visitorHeaderId)
+  childVisitorLineRows.value = []
+  visitorLineTableRef.value?.resetRows?.()
   formRef.value?.clearValidate()
 }
 

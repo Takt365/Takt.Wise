@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Shared.Models.Logistics.Manufacturing
-// 文件名称：TaktSignalRBomMaterialCostItemRecalculatePush.cs
+// 文件名称：TaktSignalRBomMaterialCostLineRecalculatePush.cs
 // 创建时间：2026-07-13
 // 创建人：Takt365(Cursor AI)
 // 功能描述：BOM 物料成本机种月平均重算完成 SignalR 推送模型
@@ -15,7 +15,7 @@ namespace Takt.Shared.Models.Logistics.Manufacturing;
 /// <summary>
 /// BOM 物料成本机种月平均重算完成推送模型
 /// </summary>
-public class TaktSignalRBomMaterialCostItemRecalculatePush
+public class TaktSignalRBomMaterialCostLineRecalculatePush
 {
     /// <summary>
     /// 租户编码

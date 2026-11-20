@@ -19,7 +19,7 @@ description: >-
 | 语义 | Length |
 |------|--------|
 | 租户 / 公司 / 工厂 | 3 / 4 / 4 |
-| **字典类型编码** `dict_type_code` | **140** |
+| **字典类型编码** `dict_header_code` | **140** |
 | **国际化键** `i18n_key` | **140** |
 | **字典项标签/值** `dict_label` / `dict_value` | **40** |
 | **字典扩展标签/值** `ext_label` / `ext_value` | **140** |
@@ -41,6 +41,8 @@ description: >-
 | 其它批次（`scheduled_batch` / `implementation_batch` / `inspection_batch` / `lot`；品质/物料凭证/销售 `prod_batch`） | 20 |
 | 销售/采购订单·报价·询价·价格 | 20 |
 | 客户 / 供应商 | 10 / 10 |
+| **付款条件** `payment_terms` | **40**（string） |
+| **付款方式** `payment_method` / `payment_mode` | **40**（string；H/U/I/J/K/L/O；❌ int） |
 | 设备编码 | 18 |
 | 仓库 / 存货地点编码（含 ec_old/new_warehouse） | 4 |
 | 入/出库单编码（`inbound_code` / `outbound_code`） | 10 |
@@ -53,7 +55,7 @@ description: >-
 ```
 - [ ] 新字段已对照 17-field-length 专项表
 - [ ] 冗余码/来源码与主表同 Length
-- [ ] 字典类型编码 `dict_type_code` 为 140，且 `{领域}_{业务}_{项}`
+- [ ] 字典类型编码 `dict_header_code` 为 140，且 `{领域}_{业务}_{项}`
 - [ ] 国际化键 `i18n_key` 为 140；字典项标签/值为 40；扩展标签/值为 140；NativeName 为 40
 - [ ] 无无说明的 Length=50/100
 ```

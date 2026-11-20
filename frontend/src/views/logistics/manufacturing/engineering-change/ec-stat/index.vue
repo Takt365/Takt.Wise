@@ -127,7 +127,7 @@ import { useAnalysisQueryDefaults } from '@/composables/useAnalysisQueryDefaults
 import {
   TAKT_ANALYSIS_PERIOD_MAX_MONTHS,
   buildDefaultThroughCurrentPeriodRange,
-} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import { useEntityFieldI18n } from '@/composables/useEntityFieldI18n'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import type { EcStatRow } from '@/types/logistics/manufacturing/engineering-change/ecStat.types'
@@ -254,7 +254,7 @@ const columns = computed(() => {
       customRender: ({ record }: { record: EcStatRow }) => {
         const raw = record[field as keyof EcStatRow]
         const value = typeof raw === 'number' || typeof raw === 'string' ? raw : undefined
-        return h(TaktDictTag, { dictType: 'sys_yes_no', value })
+        return h(TaktDictTag, { dictHeader: 'sys_yes_no', value })
       },
     }
   })

@@ -7,12 +7,12 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { SopExec } from '@/types/logistics/manufacturing/sop/exec.types'
+import type { SopExecHeader } from '@/types/logistics/manufacturing/sop/execHeader.types'
 
 /** 主表选中行上下文 */
 export interface SopExecMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
-  selecmedMasterRow: Ref<SopExec | null>
+  selecmedMasterRow: Ref<SopExecHeader | null>
 }
 
 const sopExecMasterContextKey: InjectionKey<SopExecMasterContext> = Symbol('execMasterContext')
@@ -22,7 +22,7 @@ const sopExecMasterContextKey: InjectionKey<SopExecMasterContext> = Symbol('exec
  * @returns {SopExecMasterContext} 主表上下文
  */
 export function provideSopExecMasterContext(): SopExecMasterContext {
-  const selecmedMasterRow = ref<SopExec | null>(null)
+  const selecmedMasterRow = ref<SopExecHeader | null>(null)
   const ctx: SopExecMasterContext = { selecmedMasterRow }
   provide(sopExecMasterContextKey, ctx)
   return ctx

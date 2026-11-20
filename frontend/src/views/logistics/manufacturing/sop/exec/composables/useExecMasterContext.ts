@@ -7,10 +7,10 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { SopExec } from '@/types/logistics/manufacturing/sop/exec.types'
+import type { SopExecHeader } from '@/types/logistics/manufacturing/sop/execHeader.types'
 
 /** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
-export type SopExecRowRecord = SopExec | Record<string, unknown>
+export type SopExecRowRecord = SopExecHeader | Record<string, unknown>
 
 /** 主表选中行上下文 */
 export interface SopExecMasterContext {

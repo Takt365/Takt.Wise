@@ -28,10 +28,10 @@
 
     <div v-if="currentStep === 0">
       <a-form layout="horizontal" :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
-        <a-form-item :label="t('entity.materialrequirementsplanning.masterproductionscheduleid')">
+        <a-form-item :label="t('entity.materialrequirementsplanningheader.masterproductionscheduleid')">
           <TaktSelect
-            v-model:value="wizardState.masterProductionScheduleId"
-            api-url="TaktMasterProductionSchedules/options"
+            v-model:value="wizardState.masterProductionScheduleHeaderId"
+            api-url="TaktMasterProductionScheduleHeaderHeaders/options"
             :placeholder="t('common.page.form.placeholder.select')"
             allow-clear
           />
@@ -77,7 +77,7 @@
         :columns="previewColumns"
         :data-source="previewItems"
         :pagination="{ pageSize: 8 }"
-        row-key="materialRequirementsPlanningItemId"
+        row-key="materialRequirementsPlanningLineId"
         :scroll="{ x: 900 }"
       />
     </div>
@@ -95,9 +95,9 @@ import { message } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { publishMrp, runMrp } from '@/api/logistics/manufacturing/mrp/manufacturingPlanningFlow.api'
-import { getMaterialRequirementsPlanningById, updateMaterialRequirementsPlanning } from '@/api/logistics/manufacturing/mrp/materialRequirementsPlanning.api'
-import { getMaterialRequirementsPlanningItemList } from '@/api/logistics/manufacturing/mrp/materialRequirementsPlanningItem.api'
-import type { MaterialRequirementsPlanningItem } from '@/types/logistics/manufacturing/mrp/materialRequirementsPlanningItem.types'
+import { getMaterialRequirementsPlanningHeaderById, updateMaterialRequirementsPlanningHeader } from '@/api/logistics/manufacturing/mrp/materialRequirementsPlanningHeader.api'
+import { getMaterialRequirementsPlanningLineList } from '@/api/logistics/manufacturing/mrp/materialRequirementsPlanningLine.api'
+import type { MaterialRequirementsPlanningLine } from '@/types/logistics/manufacturing/mrp/materialRequirementsPlanningLine.types'
 import type { MrpRunOptions } from '@/types/logistics/manufacturing/mrp/manufacturingPlanningFlow.types'
 
 const emit = defineEmits<{
@@ -117,14 +117,14 @@ const previewLoading = ref(false)
 /** 当前 MRP 头 ID */
 const mrpId = ref<string>('')
 /** 预览明细 */
-const previewItems = ref<MaterialRequirementsPlanningItem[]>([])
+const previewItems = ref<MaterialRequirementsPlanningLine[]>([])
 
 /** 向导表单状态 */
 const wizardState = reactive<{
-  masterProductionScheduleId?: string
+  masterProductionScheduleHeaderId?: string
   options: Required<MrpRunOptions>
 }>({
-  masterProductionScheduleId: undefined,
+  masterProductionScheduleHeaderId: undefined,
   options: {
     bomType: 2,
     maxBomLevel: 20,
@@ -134,14 +134,14 @@ const wizardState = reactive<{
 })
 
 /** 预览列 */
-const previewColumns = computed<TableColumnsType<MaterialRequirementsPlanningItem>>(() => [
-  { title: t('entity.materialrequirementsplanningitem.materialcode'), dataIndex: 'materialCode', key: 'materialCode', width: 120 },
-  { title: t('entity.materialrequirementsplanningitem.plannedbatch'), dataIndex: 'plannedBatch', key: 'plannedBatch', width: 140 },
-  { title: t('entity.materialrequirementsplanningitem.grossrequirement'), dataIndex: 'grossRequirement', key: 'grossRequirement', width: 100 },
-  { title: t('entity.materialrequirementsplanningitem.onhandquantity'), dataIndex: 'onHandQuantity', key: 'onHandQuantity', width: 100 },
-  { title: t('entity.materialrequirementsplanningitem.scheduledreceipts'), dataIndex: 'scheduledReceipts', key: 'scheduledReceipts', width: 100 },
-  { title: t('entity.materialrequirementsplanningitem.netrequirement'), dataIndex: 'netRequirement', key: 'netRequirement', width: 100 },
-  { title: t('entity.materialrequirementsplanningitem.projectedonhand'), dataIndex: 'projectedOnHand', key: 'projectedOnHand', width: 100 }])
+const previewColumns = computed<TableColumnsType<MaterialRequirementsPlanningLine>>(() => [
+  { title: t('entity.materialrequirementsplanningline.materialcode'), dataIndex: 'materialCode', key: 'materialCode', width: 120 },
+  { title: t('entity.materialrequirementsplanningline.plannedbatch'), dataIndex: 'plannedBatch', key: 'plannedBatch', width: 140 },
+  { title: t('entity.materialrequirementsplanningline.grossrequirement'), dataIndex: 'grossRequirement', key: 'grossRequirement', width: 100 },
+  { title: t('entity.materialrequirementsplanningline.onhandquantity'), dataIndex: 'onHandQuantity', key: 'onHandQuantity', width: 100 },
+  { title: t('entity.materialrequirementsplanningline.scheduledreceipts'), dataIndex: 'scheduledReceipts', key: 'scheduledReceipts', width: 100 },
+  { title: t('entity.materialrequirementsplanningline.netrequirement'), dataIndex: 'netRequirement', key: 'netRequirement', width: 100 },
+  { title: t('entity.materialrequirementsplanningline.projectedonhand'), dataIndex: 'projectedOnHand', key: 'projectedOnHand', width: 100 }])
 
 /** 确认按钮文案 */
 const okText = computed(() => {
@@ -152,7 +152,7 @@ const okText = computed(() => {
 
 /** 确认按钮禁用 */
 const okDisabled = computed(() => {
-  if (currentStep.value === 0) return !wizardState.masterProductionScheduleId
+  if (currentStep.value === 0) return !wizardState.masterProductionScheduleHeaderId
   return false
 })
 
@@ -160,9 +160,9 @@ const okDisabled = computed(() => {
  * 打开向导
  * @param record MRP 头记录
  */
-function open(record: { materialRequirementsPlanningId: string; masterProductionScheduleId?: string }) {
-  mrpId.value = record.materialRequirementsPlanningId
-  wizardState.masterProductionScheduleId = record.masterProductionScheduleId
+function open(record: { materialRequirementsPlanningHeaderId: string; masterProductionScheduleHeaderId?: string }) {
+  mrpId.value = record.materialRequirementsPlanningHeaderId
+  wizardState.masterProductionScheduleHeaderId = record.masterProductionScheduleHeaderId
   wizardState.options = {
     bomType: 2,
     maxBomLevel: 20,
@@ -181,8 +181,8 @@ async function loadPreviewItems() {
   if (!mrpId.value) return
   previewLoading.value = true
   try {
-    const result = await getMaterialRequirementsPlanningItemList({
-      materialRequirementsPlanningId: mrpId.value,
+    const result = await getMaterialRequirementsPlanningLineList({
+      materialRequirementsPlanningHeaderId: mrpId.value,
       pageIndex: 1,
       pageSize: 200,
     })
@@ -197,13 +197,13 @@ async function loadPreviewItems() {
  */
 async function handleOk() {
   if (currentStep.value === 0) {
-    if (!mrpId.value || !wizardState.masterProductionScheduleId) return
+    if (!mrpId.value || !wizardState.masterProductionScheduleHeaderId) return
     submitLoading.value = true
     try {
-      const detail = await getMaterialRequirementsPlanningById(mrpId.value)
-      await updateMaterialRequirementsPlanning(mrpId.value, {
+      const detail = await getMaterialRequirementsPlanningHeaderById(mrpId.value)
+      await updateMaterialRequirementsPlanningHeader(mrpId.value, {
         ...detail,
-        masterProductionScheduleId: wizardState.masterProductionScheduleId,
+        masterProductionScheduleHeaderId: wizardState.masterProductionScheduleHeaderId,
       } as any)
       currentStep.value = 1
     } finally {
@@ -219,7 +219,7 @@ async function handleOk() {
     submitLoading.value = true
     try {
       await runMrp({
-        materialRequirementsPlanningId: mrpId.value,
+        materialRequirementsPlanningHeaderId: mrpId.value,
         options: { ...wizardState.options },
       })
       message.success(t('logistics.manufacturing.mrp.page.wizard.runSuccess'))

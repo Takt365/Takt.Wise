@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Mds
-// 文件名称：TaktSalesForecastVersionHelper.cs
+// 文件名称：TaktSalesForecastHeaderVersionHelper.cs
 // 创建时间：2026-11-02
 // 创建人：Takt365(Cursor AI)
 // 功能描述：销售预测明细版本计算（同一财年月份 1～20 行；增减相对上一版本；主表汇总各月最新版本）
@@ -18,7 +18,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Mds;
 /// <summary>
 /// 销售预测版本计算（主表下的明细行，不是列）
 /// </summary>
-public static class TaktSalesForecastVersionHelper
+public static class TaktSalesForecastHeaderVersionHelper
 {
     /// <summary>
     /// 同一财年月份允许的最大版本号
@@ -48,7 +48,7 @@ public static class TaktSalesForecastVersionHelper
     /// 按财年+月份重算增减与金额。版本 1 的增减等于本版本数量，其后为本版本减上一版本
     /// </summary>
     /// <param name="rows">同一销售预测下的未作废明细</param>
-    public static void ApplyDeltas(IEnumerable<TaktSalesForecastItem> rows)
+    public static void ApplyDeltas(IEnumerable<TaktSalesForecastLine> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
         foreach (var group in rows.Where(x => x.IsObsolete == 0).GroupBy(x => $"{x.FiscalYear}|{x.PlanMonth}"))
@@ -69,7 +69,7 @@ public static class TaktSalesForecastVersionHelper
     /// </summary>
     /// <param name="rows">同一销售预测下的未作废明细</param>
     /// <returns>数量合计、金额合计</returns>
-    public static (decimal Quantity, decimal Amount) SumLatestVersions(IEnumerable<TaktSalesForecastItem> rows)
+    public static (decimal Quantity, decimal Amount) SumLatestVersions(IEnumerable<TaktSalesForecastLine> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
         decimal quantity = 0;

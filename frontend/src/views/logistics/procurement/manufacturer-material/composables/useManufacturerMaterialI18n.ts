@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/procurement/manufacturer-material/composables
 // 文件名称：useManufacturerMaterialI18n.ts
-// 功能描述：Takt制造商物料实体字段清单 + useManufacturerMaterialI18n（字段名映射一次，文案由 entity.manufacturermaterial.* 种子动态解析）
+// 功能描述：制造商物料实体字段清单 + useManufacturerMaterialI18n（字段名映射一次，文案由 entity.manufacturermaterial.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -46,7 +46,8 @@ export const MANUFACTURERMATERIAL_PLACEHOLDER = {
   internalMaterialCode: 'required',
   materialCode: 'select',
   materialDescription: 'optional',
-  manufacturerMaterialCode: 'required',
+  numberingRuleCode: 'select',
+  manufacturerMaterialCode: 'optional',
   manufacturerMaterialDescription: 'optional',
   manufacturerMaterialSpecification: 'optional',
   extField: 'optional',
@@ -82,7 +83,7 @@ export type ManufacturerMaterialQueryField = (typeof MANUFACTURERMATERIAL_QUERY_
 export const MANUFACTURERMATERIAL_QUERY_FIELDS: readonly ManufacturerMaterialQueryField[] = [...MANUFACTURERMATERIAL_QUERY_STRING_FIELDS]
 
 /**
- * Takt制造商物料实体字段 i18n：index / manufacturer-material-form 统一入口
+ * Takt制造商物料实体字段 i18n：index / ManufacturerMaterialForm 统一入口
  */
 export function useManufacturerMaterialI18n() {
   const ef = useEntityFieldI18n(MANUFACTURERMATERIAL_ENTITY_SLUG)

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/manufacturing/sop/step/composables
 // 文件名称：useStepMediaI18n.ts
-// 功能描述：SopStepMedia字段清单 + useSopStepMediaI18n（字段名映射一次，文案由 entity.sopstepmedia.* 种子动态解析）
+// 功能描述：SopDocStepMedia字段清单 + useSopStepMediaI18n（字段名映射一次，文案由 entity.sopdocstepmedia.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -12,15 +12,15 @@ import type { SopStepMediaQuery } from '@/types/logistics/manufacturing/sop/step
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktSopStepMediaI18nSeedData 一致的实体 slug */
-export const SOPSTEPMEDIA_ENTITY_SLUG = 'sopstepmedia'
+/** 与 TaktSopDocStepMediaI18nSeedData 一致的实体 slug */
+export const SOPSTEPMEDIA_ENTITY_SLUG = 'sopdocstepmedia'
 
-/** entity.sopstepmedia._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.sopdocstepmedia._self 静态属性（导入组件 entity-i18n-key 等） */
 export const SOPSTEPMEDIA_SELF_I18N_KEY = buildEntitySelfI18nKey(SOPSTEPMEDIA_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
 export const SOPSTEPMEDIA_LIST_FIELDS = [
-  'stepId',
+  'sopDocStepId',
   'mediaType',
   'fileUrl',
   'fileExt',
@@ -28,7 +28,7 @@ export const SOPSTEPMEDIA_LIST_FIELDS = [
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const SOPSTEPMEDIA_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'stepId',
+  'sopDocStepId',
   'mediaType',
   'fileUrl',
   'fileExt',
@@ -76,7 +76,7 @@ export const SOPSTEPMEDIA_QUERY_FIELDS: readonly SopStepMediaQueryField[] = [
 ]
 
 /**
- * SopStepMedia字段 i18n：index / step-media-form 统一入口
+ * SopDocStepMedia字段 i18n：index / step-media-form 统一入口
  */
 export function useSopStepMediaI18n() {
   const ef = useEntityFieldI18n(SOPSTEPMEDIA_ENTITY_SLUG)

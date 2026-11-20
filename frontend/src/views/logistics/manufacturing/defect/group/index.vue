@@ -342,7 +342,7 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import DefectGroupForm from './components/GroupForm.vue'
 import { getDefectGroupList, getDefectGroupById, createDefectGroup, updateDefectGroup, deleteDefectGroupById, deleteDefectGroupBatch, getDefectGroupTemplate, importDefectGroup, exportDefectGroup, updateDefectGroupStatus } from '@/api/logistics/manufacturing/defect/group.api'
 import type { DefectGroup, DefectGroupQuery } from '@/types/logistics/manufacturing/defect/group.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -467,7 +467,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 
 /**
@@ -509,7 +509,7 @@ function buildListQuery(overrides?: Partial<DefectGroupQuery>): DefectGroupQuery
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 

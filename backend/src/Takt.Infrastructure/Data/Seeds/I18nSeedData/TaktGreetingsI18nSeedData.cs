@@ -50,9 +50,9 @@ public class TaktGreetingsI18nSeedData : ITaktSeedDataCoordinator
             return (0, 0);
         }
 
-        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktTranslation>>();
-        var cultureRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCulture>>();
-        var cultureIdByCode = (await cultureRepository.GetListAsync(c => c.TenantCode == tenantCode))
+        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureLine>>();
+        var cultureHeaderRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureHeader>>();
+        var cultureHeaderIdByCode = (await cultureHeaderRepository.GetListAsync(c => c.TenantCode == tenantCode))
             .ToDictionary(c => c.CultureCode, c => c.Id);
         int insertCount = 0;
         int updateCount = 0;
@@ -61,13 +61,13 @@ public class TaktGreetingsI18nSeedData : ITaktSeedDataCoordinator
 
         foreach (var item in GetStandardGreetingsTranslations())
         {
-            if (!cultureIdByCode.TryGetValue(item.CultureCode, out var cultureId))
+            if (!cultureHeaderIdByCode.TryGetValue(item.CultureCode, out var cultureHeaderId))
             {
                 TaktLogger.Warning("未找到区域文化 {CultureCode}，跳过翻译 {I18nKey}", item.CultureCode, item.I18nKey);
                 continue;
             }
 
-            var (_, i, u) = await CreateOrUpdateTranslationAsync(repository, tenantCode, cultureId, item);
+            var (_, i, u) = await CreateOrUpdateCultureLineAsync(repository, tenantCode, cultureHeaderId, item);
             insertCount += i;
             updateCount += u;
         }
@@ -87,106 +87,106 @@ public class TaktGreetingsI18nSeedData : ITaktSeedDataCoordinator
     /// - 下午 (14:00-17:59): common.page.greeting.afternoon
     /// - 晚上 (18:00-23:59): common.page.greeting.night
     /// </summary>
-    private static List<TranslationSeedItem> GetStandardGreetingsTranslations()
+    private static List<CultureLineSeedItem> GetStandardGreetingsTranslations()
     {
-        return new List<TranslationSeedItem>
+        return new List<CultureLineSeedItem>
         {
             // ========================================
             // 早晨问候 (00:00-08:59)
             // ========================================
-            new TranslationSeedItem("common.page.greeting.morning", "zh-CN", "早上好！", "早晨时段问候语"),
-            new TranslationSeedItem("common.page.greeting.morning", "en-US", "Good morning!", "Morning greeting"),
-            new TranslationSeedItem("common.page.greeting.morning", "ja-JP", "おはようございます！", "朝の挨拶"),
-            new TranslationSeedItem("common.page.greeting.morning", "zh-HK", "早上好！", "早晨时段问候语"),
+            new CultureLineSeedItem("common.page.greeting.morning", "zh-CN", "早上好！", "早晨时段问候语"),
+            new CultureLineSeedItem("common.page.greeting.morning", "en-US", "Good morning!", "Morning greeting"),
+            new CultureLineSeedItem("common.page.greeting.morning", "ja-JP", "おはようございます！", "朝の挨拶"),
+            new CultureLineSeedItem("common.page.greeting.morning", "zh-HK", "早上好！", "早晨时段问候语"),
 
             // ========================================
             // 上午问候 (09:00-11:59)
             // ========================================
-            new TranslationSeedItem("common.page.greeting.forenoon", "zh-CN", "上午好！", "上午时段问候语"),
-            new TranslationSeedItem("common.page.greeting.forenoon", "en-US", "Good morning!", "Forenoon greeting"),
-            new TranslationSeedItem("common.page.greeting.forenoon", "ja-JP", "おはようございます！", "午前の挨拶"),
-            new TranslationSeedItem("common.page.greeting.forenoon", "zh-HK", "上午好！", "上午时段问候语"),
+            new CultureLineSeedItem("common.page.greeting.forenoon", "zh-CN", "上午好！", "上午时段问候语"),
+            new CultureLineSeedItem("common.page.greeting.forenoon", "en-US", "Good morning!", "Forenoon greeting"),
+            new CultureLineSeedItem("common.page.greeting.forenoon", "ja-JP", "おはようございます！", "午前の挨拶"),
+            new CultureLineSeedItem("common.page.greeting.forenoon", "zh-HK", "上午好！", "上午时段问候语"),
 
             // ========================================
             // 中午问候 (12:00-13:59)
             // ========================================
-            new TranslationSeedItem("common.page.greeting.noon", "zh-CN", "中午好！", "中午时段问候语"),
-            new TranslationSeedItem("common.page.greeting.noon", "en-US", "Good afternoon!", "Noon greeting"),
-            new TranslationSeedItem("common.page.greeting.noon", "ja-JP", "こんにちは！", "昼の挨拶"),
-            new TranslationSeedItem("common.page.greeting.noon", "zh-HK", "中午好！", "中午时段问候语"),
+            new CultureLineSeedItem("common.page.greeting.noon", "zh-CN", "中午好！", "中午时段问候语"),
+            new CultureLineSeedItem("common.page.greeting.noon", "en-US", "Good afternoon!", "Noon greeting"),
+            new CultureLineSeedItem("common.page.greeting.noon", "ja-JP", "こんにちは！", "昼の挨拶"),
+            new CultureLineSeedItem("common.page.greeting.noon", "zh-HK", "中午好！", "中午时段问候语"),
 
             // ========================================
             // 下午问候 (14:00-17:59)
             // ========================================
-            new TranslationSeedItem("common.page.greeting.afternoon", "zh-CN", "下午好！", "下午时段问候语"),
-            new TranslationSeedItem("common.page.greeting.afternoon", "en-US", "Good afternoon!", "Afternoon greeting"),
-            new TranslationSeedItem("common.page.greeting.afternoon", "ja-JP", "こんにちは！", "午後の挨拶"),
-            new TranslationSeedItem("common.page.greeting.afternoon", "zh-HK", "下午好！", "下午时段问候语"),
+            new CultureLineSeedItem("common.page.greeting.afternoon", "zh-CN", "下午好！", "下午时段问候语"),
+            new CultureLineSeedItem("common.page.greeting.afternoon", "en-US", "Good afternoon!", "Afternoon greeting"),
+            new CultureLineSeedItem("common.page.greeting.afternoon", "ja-JP", "こんにちは！", "午後の挨拶"),
+            new CultureLineSeedItem("common.page.greeting.afternoon", "zh-HK", "下午好！", "下午时段问候语"),
 
             // ========================================
             // 晚上问候 (18:00-23:59)
             // ========================================
-            new TranslationSeedItem("common.page.greeting.night", "zh-CN", "晚上好！", "晚上时段问候语"),
-            new TranslationSeedItem("common.page.greeting.night", "en-US", "Good evening!", "Night greeting"),
-            new TranslationSeedItem("common.page.greeting.night", "ja-JP", "こんばんは！", "夜の挨拶"),
-            new TranslationSeedItem("common.page.greeting.night", "zh-HK", "晚上好！", "晚上时段问候语"),
+            new CultureLineSeedItem("common.page.greeting.night", "zh-CN", "晚上好！", "晚上时段问候语"),
+            new CultureLineSeedItem("common.page.greeting.night", "en-US", "Good evening!", "Night greeting"),
+            new CultureLineSeedItem("common.page.greeting.night", "ja-JP", "こんばんは！", "夜の挨拶"),
+            new CultureLineSeedItem("common.page.greeting.night", "zh-HK", "晚上好！", "晚上时段问候语"),
         };
     }
 
     /// <summary>
-    /// 填充 TaktTranslation 全部业务字段（含租户基类字段）
+    /// 填充 TaktCultureLine 全部业务字段（含租户基类字段）
     /// </summary>
-    private static void ApplyTranslationFields(
-        TaktTranslation translation,
+    private static void ApplyCultureLineFields(
+        TaktCultureLine cultureLine,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        translation.TenantCode = tenantCode;
-        translation.CultureId = cultureId;
-        translation.CultureCode = item.CultureCode;
-        translation.I18nKey = item.I18nKey;
-        translation.TranslationText = item.TranslationText;
-        translation.ResourceGroup = "Foundation";
-        translation.ResourceType = "frontend";
-        translation.ContextNote = item.ContextNote;
-        translation.ExtField = null;
-        translation.Remark = null;
-        translation.IsDeleted = 0;
-        translation.DeletedBy = null;
-        translation.DeletedAt = null;
+        cultureLine.TenantCode = tenantCode;
+        cultureLine.CultureHeaderId = cultureHeaderId;
+        cultureLine.CultureCode = item.CultureCode;
+        cultureLine.I18nKey = item.I18nKey;
+        cultureLine.CultureLineText = item.CultureLineText;
+        cultureLine.ResourceGroup = "Foundation";
+        cultureLine.ResourceType = "frontend";
+        cultureLine.ContextNote = item.ContextNote;
+        cultureLine.ExtField = null;
+        cultureLine.Remark = null;
+        cultureLine.IsDeleted = 0;
+        cultureLine.DeletedBy = null;
+        cultureLine.DeletedAt = null;
     }
 
-    private static async Task<(TaktTranslation Translation, int InsertCount, int UpdateCount)> CreateOrUpdateTranslationAsync(
-        ITaktTenantSeedRepository<TaktTranslation> repository,
+    private static async Task<(TaktCultureLine CultureLine, int InsertCount, int UpdateCount)> CreateOrUpdateCultureLineAsync(
+        ITaktTenantSeedRepository<TaktCultureLine> repository,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        var translation = await repository.FirstAsync(t =>
+        var cultureLine = await repository.FirstAsync(t =>
             t.TenantCode == tenantCode &&
             t.I18nKey == item.I18nKey &&
             t.CultureCode == item.CultureCode);
 
-        if (translation == null)
+        if (cultureLine == null)
         {
-            translation = new TaktTranslation();
-            ApplyTranslationFields(translation, tenantCode, cultureId, item);
-            translation = await repository.CreateAsync(translation);
-            return (translation, 1, 0);
+            cultureLine = new TaktCultureLine();
+            ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+            cultureLine = await repository.CreateAsync(cultureLine);
+            return (cultureLine, 1, 0);
         }
 
-        ApplyTranslationFields(translation, tenantCode, cultureId, item);
-        await repository.UpdateAsync(translation);
-        return (translation, 0, 1);
+        ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+        await repository.UpdateAsync(cultureLine);
+        return (cultureLine, 0, 1);
     }
 
     /// <summary>
-    /// 翻译种子项（对应 TaktTranslation 全部可写字段，CultureId 由 SeedAsync 解析）
+    /// 翻译种子项（对应 TaktCultureLine 全部可写字段，CultureHeaderId 由 SeedAsync 解析）
     /// </summary>
-    private sealed record TranslationSeedItem(
+    private sealed record CultureLineSeedItem(
         string I18nKey,
         string CultureCode,
-        string TranslationText,
+        string CultureLineText,
         string? ContextNote);
 }

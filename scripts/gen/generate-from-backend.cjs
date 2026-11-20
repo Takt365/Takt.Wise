@@ -1728,7 +1728,7 @@ function printUsage() {
   node scripts/generate-from-backend.cjs --Menu
   node scripts/generate-from-backend.cjs --User
   node scripts/generate-from-backend.cjs --Dept
-  node scripts/generate-from-backend.cjs --Employee
+  node scripts/generate-from-backend.cjs --EmployeeHeader
 
 生成范围:
   - 类型：*Dtos.cs 全部类（含主子表导航、转置 DTO）；前端类型名去 Takt 与末尾 Dto（TaktCompanyDto → Company）

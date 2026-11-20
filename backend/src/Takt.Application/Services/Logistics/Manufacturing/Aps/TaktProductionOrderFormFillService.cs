@@ -92,7 +92,7 @@ public class TaktProductionOrderFormFillService : TaktServiceBase, ITaktProducti
             ? (plantFilter ?? string.Empty)
             : order.PlantCode;
         var prodDate = (queryDto.ProdDate ?? DateTime.Today).Date;
-        var operationTimes = await TaktAssyOutputDerivedFieldsHelper.ResolveStandardOperationTimesByMaterialAsync(
+        var operationTimes = await TaktAssyOutputHeaderDerivedFieldsHelper.ResolveStandardOperationTimesByMaterialAsync(
             _standardOperationTimeRepository,
             CurrentTenantCode,
             CurrentCompanyCode,
@@ -100,8 +100,8 @@ public class TaktProductionOrderFormFillService : TaktServiceBase, ITaktProducti
             plantCode,
             prodDate);
         var effectiveRows = TaktStandardOperationTimeEffectiveResolver.SelectLatestPerWorkCenter(operationTimes);
-        var stdMinutes = TaktAssyOutputDerivedFieldsHelper.CalculateStdMinutesFromOperationTimes(effectiveRows);
-        var operationRatePercent = await TaktAssyOutputDerivedFieldsHelper.ResolvePersonnelOperationRatePercentAsync(
+        var stdMinutes = TaktAssyOutputHeaderDerivedFieldsHelper.CalculateStdMinutesFromOperationTimes(effectiveRows);
+        var operationRatePercent = await TaktAssyOutputHeaderDerivedFieldsHelper.ResolvePersonnelOperationRatePercentAsync(
             _standardOperationRateRepository,
             CurrentTenantCode,
             CurrentCompanyCode,
@@ -118,7 +118,7 @@ public class TaktProductionOrderFormFillService : TaktServiceBase, ITaktProducti
         List<TaktProductionOrderFormFillDefaultDetailDto>? defaultDetails = null;
         if (queryDto.IncludeDefaultDetails)
         {
-            var preview = TaktPcbaOutputDetailSeedHelper.BuildDefaultDetailPreview(effectiveRows);
+            var preview = TaktPcbaOutputLineSeedHelper.BuildDefaultDetailPreview(effectiveRows);
             defaultDetails = preview
                 .Select(x => new TaktProductionOrderFormFillDefaultDetailDto
                 {

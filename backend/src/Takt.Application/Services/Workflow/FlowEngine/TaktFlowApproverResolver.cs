@@ -23,7 +23,7 @@ namespace Takt.Application.Services.Workflow.FlowEngine;
 /// </summary>
 public class TaktFlowApproverResolverService
 {
-    private readonly ITaktCompanyRepository<TaktEmployee> _employeeRepository;
+    private readonly ITaktCompanyRepository<TaktEmployeeHeader> _employeeRepository;
     private readonly ITaktApprovalRepository<TaktEmployeeJoined> _employeeJoinedRepository;
     private readonly ITaktCompanyRepository<TaktEmployeeDept> _employeeDeptRepository;
     private readonly ITaktCompanyRepository<TaktDept> _deptRepository;
@@ -40,7 +40,7 @@ public class TaktFlowApproverResolverService
     /// <param name="userRepository">用户仓储</param>
     /// <param name="userRoleRepository">用户角色仓储</param>
     public TaktFlowApproverResolverService(
-        ITaktCompanyRepository<TaktEmployee> employeeRepository,
+        ITaktCompanyRepository<TaktEmployeeHeader> employeeRepository,
         ITaktApprovalRepository<TaktEmployeeJoined> employeeJoinedRepository,
         ITaktCompanyRepository<TaktEmployeeDept> employeeDeptRepository,
         ITaktCompanyRepository<TaktDept> deptRepository,
@@ -150,12 +150,12 @@ public class TaktFlowApproverResolverService
         bool singleLevel)
     {
         var result = new List<TaktFlowResolvedApprover>();
-        var employeeId = await GetEmployeeIdByUserAsync(startUserId, tenantCode);
-        if (employeeId == null)
+        var employeeHeaderId = await GetEmployeeIdByUserAsync(startUserId, tenantCode);
+        if (employeeHeaderId == null)
         {
             return result;
         }
-        var currentEmployeeId = employeeId.Value;
+        var currentEmployeeId = employeeHeaderId.Value;
         var maxLevel = singleLevel ? 1 : Math.Max(1, level);
         for (var i = 0; i < maxLevel; i++)
         {
@@ -262,7 +262,7 @@ public class TaktFlowApproverResolverService
                 x.TenantCode == tenantCode && x.CompanyCode == companyCode && x.DeptId == deptId);
             foreach (var rel in empDepts)
             {
-                var user = await GetUserByEmployeeIdAsync(rel.EmployeeId, tenantCode);
+                var user = await GetUserByEmployeeIdAsync(rel.EmployeeHeaderId, tenantCode);
                 if (user == null)
                 {
                     continue;
@@ -290,26 +290,26 @@ public class TaktFlowApproverResolverService
     private async Task<long?> GetEmployeeIdByUserAsync(long userId, string tenantCode)
     {
         var user = await _userRepository.GetByIdAsync(userId);
-        if (user == null || user.TenantCode != tenantCode || user.EmployeeId <= 0)
+        if (user == null || user.TenantCode != tenantCode || user.EmployeeHeaderId <= 0)
         {
             return null;
         }
-        return user.EmployeeId;
+        return user.EmployeeHeaderId;
     }
 
     /// <summary>
     /// 获取员工直属上级员工 ID
     /// </summary>
-    /// <param name="employeeId">员工 ID</param>
+    /// <param name="employeeHeaderId">员工 ID</param>
     /// <param name="tenantCode">租户</param>
     /// <param name="companyCode">公司</param>
     /// <returns>上级员工 ID</returns>
-    private async Task<long?> GetDirectManagerEmployeeIdAsync(long employeeId, string tenantCode, string companyCode)
+    private async Task<long?> GetDirectManagerEmployeeIdAsync(long employeeHeaderId, string tenantCode, string companyCode)
     {
         var joinedList = await _employeeJoinedRepository.GetListAsync(
             x => x.TenantCode == tenantCode
                 && x.CompanyCode == companyCode
-                && x.EmployeeId == employeeId
+                && x.EmployeeHeaderId == employeeHeaderId
                 && x.ApprovalStatus == 2,
             x => x.CreatedAt,
             true);
@@ -321,7 +321,7 @@ public class TaktFlowApproverResolverService
         var employeeDepts = await _employeeDeptRepository.GetListAsync(
             x => x.TenantCode == tenantCode
                 && x.CompanyCode == companyCode
-                && x.EmployeeId == employeeId,
+                && x.EmployeeHeaderId == employeeHeaderId,
             x => x.CreatedAt,
             false);
         var primaryDeptId = employeeDepts.FirstOrDefault(x => x.DeptId > 0)?.DeptId ?? 0;
@@ -333,9 +333,9 @@ public class TaktFlowApproverResolverService
         if (dept?.HeadUserId > 0)
         {
             var headUser = await _userRepository.GetByIdAsync(dept.HeadUserId);
-            if (headUser?.EmployeeId > 0)
+            if (headUser?.EmployeeHeaderId > 0)
             {
-                return headUser.EmployeeId;
+                return headUser.EmployeeHeaderId;
             }
         }
         return null;
@@ -344,12 +344,12 @@ public class TaktFlowApproverResolverService
     /// <summary>
     /// 按员工 ID 查用户
     /// </summary>
-    /// <param name="employeeId">员工 ID</param>
+    /// <param name="employeeHeaderId">员工 ID</param>
     /// <param name="tenantCode">租户</param>
     /// <returns>用户</returns>
-    private async Task<TaktUser?> GetUserByEmployeeIdAsync(long employeeId, string tenantCode)
+    private async Task<TaktUser?> GetUserByEmployeeIdAsync(long employeeHeaderId, string tenantCode)
     {
         return await _userRepository.FirstAsync(x =>
-            x.TenantCode == tenantCode && x.EmployeeId == employeeId && x.UserStatus == 1);
+            x.TenantCode == tenantCode && x.EmployeeHeaderId == employeeHeaderId && x.UserStatus == 1);
     }
 }

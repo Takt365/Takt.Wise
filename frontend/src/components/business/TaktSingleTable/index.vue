@@ -150,7 +150,7 @@ import {
 } from '@/utils/tableScroll'
 import TaktTableBodyCellFallback from '@/components/business/TaktTableBodyCellFallback/index'
 import { useTaktTableViewportScrollY } from '@/composables/useTaktTableViewportScrollY'
-import { useTaktMasterDetailLrScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { useTaktHeaderLineLrScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { useTableColumnResize } from '@/composables/useTableColumnResize'
 import { useI18n } from 'vue-i18n'
 import { useAttrs, computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
@@ -186,7 +186,7 @@ interface Props {
   scroll?: { x?: number | string | true; y?: number | string } | undefined
   /**
    * 表格布局场景（决定视口预留与 scroll.y 计算策略）
-   * page：整页列表；pageWithInnerTabs：整页 + 内容区内嵌 a-tabs；treeLeft/treeRight：左树右表；masterDetailLr/Tb*：主子表；editable：表单内嵌可编辑表
+   * page：整页列表；pageWithInnerTabs：整页 + 内容区内嵌 a-tabs；treeLeft/treeRight：左树右表；headerLineLr/Tb*：主子表；editable：表单内嵌可编辑表
    */
   scrollLayout?: TaktTableScrollLayout
   /** 表格尺寸 */
@@ -452,11 +452,11 @@ const handleResizeColumn = (w: number, col: ColumnType<unknown>) => {
   emit('resize-column', w, mutableCol)
 }
 
-/** 表格体 DOM（masterDetailLr 布局内由父级统一测量 scroll.y） */
+/** 表格体 DOM（headerLineLr 布局内由父级统一测量 scroll.y） */
 const tableBodyRef = ref<HTMLElement | null>(null)
 
-/** 左右主子表：使用 takt-master-detail-table-lr provide 的共享 scroll.y */
-const masterDetailLrScrollYPx = useTaktMasterDetailLrScrollY()
+/** 左右主子表：使用 takt-header-line-table-lr provide 的共享 scroll.y */
+const headerLineLrScrollYPx = useTaktHeaderLineLrScrollY()
 
 /** 视口动态 scroll.y（px）；与 dataSource 行数无关，空表亦保持同一高度 */
 const viewportScrollYPx = useTaktTableViewportScrollY(computed(() => props.scrollLayout))
@@ -471,8 +471,8 @@ const scrollConfig = computed(() => {
     verticalScrollHeight:
       props.scroll?.y != null && props.scroll.y !== ''
         ? props.scroll.y
-        : props.scrollLayout === 'masterDetailLr' && masterDetailLrScrollYPx != null
-          ? masterDetailLrScrollYPx.value
+        : props.scrollLayout === 'headerLineLr' && headerLineLrScrollYPx != null
+          ? headerLineLrScrollYPx.value
           : resolveVerticalScrollY(undefined, viewportScrollYPx.value),
   })
   const y = resolved.y

@@ -79,7 +79,7 @@ public class TaktPurchasePriceTrendDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 定价记录号（与采购条件头一致；只来自所选工厂）
+    /// 定价条件编码（与采购条件头一致；只来自所选工厂）
     /// </summary>
     public string PurchaseConditionCode { get; set; } = string.Empty;
 

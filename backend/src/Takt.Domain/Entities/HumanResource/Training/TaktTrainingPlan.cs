@@ -36,7 +36,7 @@ public class TaktTrainingPlan : TaktApprovalEntityBase
     /// <summary>
     /// 计划年度
     /// </summary>
-    [SugarColumn(ColumnName = "plan_year", ColumnDescription = "计划年度", ColumnDataType = "int", IsNullable = false)]
+    [SugarColumn(ColumnName = "plan_year", ColumnDescription = "计划年度", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int PlanYear { get; set; } = 0;
     /// <summary>
     /// 计划类型（字典 humanresource_training_plan_type；列存 DictValue：YEAR/QUARTER/MONTH/SPECIAL）

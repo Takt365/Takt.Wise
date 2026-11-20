@@ -1,10 +1,10 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Output
-// 文件名称：TaktPcbaOutputStatService.cs
+// 文件名称：TaktPcbaOutputHeaderStatService.cs
 // 创建时间：2026-08-31
 // 创建人：Takt365(Cursor AI)
-// 功能描述：PCBA 产出看板统计服务（与 TaktPcbaOutput CRUD 分离）
+// 功能描述：PCBA 产出看板统计服务（与 TaktPcbaOutputHeader CRUD 分离）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -23,27 +23,27 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Output;
 /// <summary>
 /// PCBA 产出看板统计服务（读产出明细；与 CRUD 分离）
 /// </summary>
-public class TaktPcbaOutputStatService : TaktServiceBase, ITaktPcbaOutputStatService
+public class TaktPcbaOutputHeaderStatService : TaktServiceBase, ITaktPcbaOutputHeaderStatService
 {
-    private readonly ITaktCompanyRepository<TaktPcbaOutputDetail> _pcbaOutputDetailRepository;
+    private readonly ITaktCompanyRepository<TaktPcbaOutputLine> _pcbaOutputLineRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="pcbaOutputDetailRepository">PCBA 产出明细仓储</param>
+    /// <param name="pcbaOutputLineRepository">PCBA 产出明细仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
-    public TaktPcbaOutputStatService(
-        ITaktCompanyRepository<TaktPcbaOutputDetail> pcbaOutputDetailRepository,
+    public TaktPcbaOutputHeaderStatService(
+        ITaktCompanyRepository<TaktPcbaOutputLine> pcbaOutputLineRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _pcbaOutputDetailRepository = pcbaOutputDetailRepository;
+        _pcbaOutputLineRepository = pcbaOutputLineRepository;
     }
 
     /// <inheritdoc />
-    public async Task<TaktPcbaOutputProductionStatDto> GetPcbaOutputProductionStatAsync(TaktOutputProductionStatQueryDto queryDto)
+    public async Task<TaktPcbaOutputHeaderProductionStatDto> GetPcbaOutputHeaderProductionStatAsync(TaktOutputProductionStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
         EnsureThreeLayerContext();
@@ -52,20 +52,20 @@ public class TaktPcbaOutputStatService : TaktServiceBase, ITaktPcbaOutputStatSer
             queryDto.ProdDateEnd);
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
-        Expression<Func<TaktPcbaOutputDetail, bool>> detailPredicate = x =>
+        Expression<Func<TaktPcbaOutputLine, bool>> detailPredicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.IsObsolete == 0
-            && SqlFunc.Subqueryable<TaktPcbaOutput>()
+            && SqlFunc.Subqueryable<TaktPcbaOutputHeader>()
                 .Where(h =>
-                    h.Id == x.PcbaOutputId
+                    h.Id == x.PcbaOutputHeaderId
                     && h.TenantCode == tenantCode
                     && h.CompanyCode == companyCode
                     && h.ProdDate >= start
                     && h.ProdDate <= end
                     && h.IsDeleted == 0)
                 .Any();
-        var details = await _pcbaOutputDetailRepository.GetListAsync(detailPredicate);
+        var details = await _pcbaOutputLineRepository.GetListAsync(detailPredicate);
         var teams = details
             .GroupBy(d => d.TeamCode ?? string.Empty, StringComparer.Ordinal)
             .OrderBy(g => g.Key, StringComparer.Ordinal)
@@ -89,7 +89,7 @@ public class TaktPcbaOutputStatService : TaktServiceBase, ITaktPcbaOutputStatSer
         var monthInputMinutes = details.Sum(d => d.InputMinutes);
         var monthProdMinutes = details.Sum(d => d.TotalMinutes);
         var monthRepairMinutes = details.Sum(d => d.RepairMinutes);
-        return new TaktPcbaOutputProductionStatDto
+        return new TaktPcbaOutputHeaderProductionStatDto
         {
             StatMonth = statMonth,
             MonthStdCapacity = monthStdCapacity,

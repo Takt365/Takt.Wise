@@ -45,12 +45,12 @@ public class TaktPlannedOrderDto : TaktCompanyDtoBase
     /// 来源 MRP 头表 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningId { get; set; }
+    public long? MaterialRequirementsPlanningHeaderId { get; set; }
 
     /// <summary>
     /// 来源 MRP 头表 名称（填充字段）
     /// </summary>
-    public string? MaterialRequirementsPlanningName { get; set; }
+    public string? MaterialRequirementsPlanningHeaderName { get; set; }
 
     /// <summary>
     /// 来源 MRP 编码（冗余）
@@ -61,12 +61,12 @@ public class TaktPlannedOrderDto : TaktCompanyDtoBase
     /// 来源 MRP 明细行 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningItemId { get; set; }
+    public long? MaterialRequirementsPlanningLineId { get; set; }
 
     /// <summary>
     /// 来源 MRP 明细行 名称（填充字段）
     /// </summary>
-    public string? MaterialRequirementsPlanningItemName { get; set; }
+    public string? MaterialRequirementsPlanningLineName { get; set; }
 
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
@@ -99,9 +99,19 @@ public class TaktPlannedOrderDto : TaktCompanyDtoBase
     public DateTime? PlannedEndTime { get; set; }
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     public string? RoutingCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    public int PlannedProductionTime { get; set; } = 0;
+
+    /// <summary>
+    /// 最小起订量（基本单位数量，整数）
+    /// </summary>
+    public int MinOrderQuantity { get; set; } = 0;
 
     /// <summary>
     /// 计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）
@@ -131,7 +141,7 @@ public class TaktPlannedOrderQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -149,7 +159,7 @@ public class TaktPlannedOrderQueryDto : TaktPagedQuery
     /// 来源 MRP 头表 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningId { get; set; }
+    public long? MaterialRequirementsPlanningHeaderId { get; set; }
 
     /// <summary>
     /// 来源 MRP 编码（冗余）
@@ -160,7 +170,7 @@ public class TaktPlannedOrderQueryDto : TaktPagedQuery
     /// 来源 MRP 明细行 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningItemId { get; set; }
+    public long? MaterialRequirementsPlanningLineId { get; set; }
 
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
@@ -203,9 +213,19 @@ public class TaktPlannedOrderQueryDto : TaktPagedQuery
     public DateTime? PlannedEndTimeEnd { get; set; }
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     public string? RoutingCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    public int? PlannedProductionTime { get; set; }
+
+    /// <summary>
+    /// 最小起订量（基本单位数量）
+    /// </summary>
+    public decimal? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）
@@ -253,7 +273,7 @@ public class TaktPlannedOrderCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -273,7 +293,7 @@ public class TaktPlannedOrderCreateDto
     /// 来源 MRP 头表 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningId { get; set; }
+    public long? MaterialRequirementsPlanningHeaderId { get; set; }
 
     /// <summary>
     /// 来源 MRP 编码（冗余）
@@ -284,7 +304,7 @@ public class TaktPlannedOrderCreateDto
     /// 来源 MRP 明细行 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningItemId { get; set; }
+    public long? MaterialRequirementsPlanningLineId { get; set; }
 
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
@@ -319,9 +339,19 @@ public class TaktPlannedOrderCreateDto
     public DateTime? PlannedEndTime { get; set; }
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     public string? RoutingCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    public int PlannedProductionTime { get; set; } = 0;
+
+    /// <summary>
+    /// 最小起订量（基本单位数量，整数）
+    /// </summary>
+    public int MinOrderQuantity { get; set; } = 0;
 
     /// <summary>
     /// 计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）
@@ -404,7 +434,7 @@ public class TaktPlannedOrderTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -422,7 +452,7 @@ public class TaktPlannedOrderTemplateDto
     /// 来源 MRP 头表 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningId { get; set; }
+    public long? MaterialRequirementsPlanningHeaderId { get; set; }
 
     /// <summary>
     /// 来源 MRP 编码（冗余）
@@ -433,7 +463,7 @@ public class TaktPlannedOrderTemplateDto
     /// 来源 MRP 明细行 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningItemId { get; set; }
+    public long? MaterialRequirementsPlanningLineId { get; set; }
 
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
@@ -466,9 +496,19 @@ public class TaktPlannedOrderTemplateDto
     public DateTime? PlannedEndTime { get; set; }
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     public string? RoutingCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    public int? PlannedProductionTime { get; set; }
+
+    /// <summary>
+    /// 最小起订量（基本单位数量）
+    /// </summary>
+    public decimal? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）
@@ -503,7 +543,7 @@ public class TaktPlannedOrderImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -521,7 +561,7 @@ public class TaktPlannedOrderImportDto
     /// 来源 MRP 头表 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningId { get; set; }
+    public long? MaterialRequirementsPlanningHeaderId { get; set; }
 
     /// <summary>
     /// 来源 MRP 编码（冗余）
@@ -532,7 +572,7 @@ public class TaktPlannedOrderImportDto
     /// 来源 MRP 明细行 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningItemId { get; set; }
+    public long? MaterialRequirementsPlanningLineId { get; set; }
 
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
@@ -565,9 +605,19 @@ public class TaktPlannedOrderImportDto
     public DateTime? PlannedEndTime { get; set; }
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     public string? RoutingCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    public int? PlannedProductionTime { get; set; }
+
+    /// <summary>
+    /// 最小起订量（基本单位数量）
+    /// </summary>
+    public decimal? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）
@@ -621,7 +671,7 @@ public class TaktPlannedOrderExportDto
     /// 来源 MRP 头表 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningId { get; set; }
+    public long? MaterialRequirementsPlanningHeaderId { get; set; }
 
     /// <summary>
     /// 来源 MRP 编码（冗余）
@@ -632,7 +682,7 @@ public class TaktPlannedOrderExportDto
     /// 来源 MRP 明细行 ID
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MaterialRequirementsPlanningItemId { get; set; }
+    public long? MaterialRequirementsPlanningLineId { get; set; }
 
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
@@ -665,9 +715,19 @@ public class TaktPlannedOrderExportDto
     public DateTime? PlannedEndTime { get; set; }
 
     /// <summary>
-    /// 工艺路线编码（选项 TaktRoutings/options；DictValue=RoutingCode）
+    /// 工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）
     /// </summary>
     public string? RoutingCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    public int PlannedProductionTime { get; set; } = 0;
+
+    /// <summary>
+    /// 最小起订量（基本单位数量，整数）
+    /// </summary>
+    public int MinOrderQuantity { get; set; } = 0;
 
     /// <summary>
     /// 计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）

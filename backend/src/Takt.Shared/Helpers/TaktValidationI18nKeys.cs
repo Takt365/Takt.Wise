@@ -495,6 +495,6 @@ public static class TaktValidationI18nKeys
     /// <summary>
     /// 组立日报生产日期已过编辑截止日
     /// </summary>
-    public const string AssyOutputProdDateLocked = "validation.logistics.assyoutput.proddate.locked";
-    public const string AssyOutputProdDateOutOfRange = "validation.logistics.assyoutput.proddate.outofrange";
+    public const string AssyOutputHeaderProdDateLocked = "validation.logistics.assyoutput.proddate.locked";
+    public const string AssyOutputHeaderProdDateOutOfRange = "validation.logistics.assyoutput.proddate.outofrange";
 }

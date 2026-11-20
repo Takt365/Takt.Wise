@@ -7,12 +7,12 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { SopRevision } from '@/types/logistics/manufacturing/sop/revision.types'
+import type { SopDocRevision } from '@/types/logistics/manufacturing/sop/revision.types'
 
 /** 主表选中行上下文 */
 export interface SopRevisionMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
-  selecmedMasterRow: Ref<SopRevision | null>
+  selecmedMasterRow: Ref<SopDocRevision | null>
 }
 
 const sopRevisionMasterContextKey: InjectionKey<SopRevisionMasterContext> = Symbol('revisionMasterContext')
@@ -22,7 +22,7 @@ const sopRevisionMasterContextKey: InjectionKey<SopRevisionMasterContext> = Symb
  * @returns {SopRevisionMasterContext} 主表上下文
  */
 export function provideSopRevisionMasterContext(): SopRevisionMasterContext {
-  const selecmedMasterRow = ref<SopRevision | null>(null)
+  const selecmedMasterRow = ref<SopDocRevision | null>(null)
   const ctx: SopRevisionMasterContext = { selecmedMasterRow }
   provide(sopRevisionMasterContextKey, ctx)
   return ctx

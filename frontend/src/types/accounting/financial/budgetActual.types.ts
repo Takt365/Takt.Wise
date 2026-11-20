@@ -25,7 +25,7 @@ import type {
 export interface BudgetActual extends CompanyDtoBase {
 
   /**
-   * 会计期间编码（YYYYMM）
+   * 会计期间（YYYY-MM；Length=7）
    */
   periodCode?: string;
 
@@ -148,7 +148,7 @@ export interface BudgetActualExport {
   plantCode: string;
 
   /**
-   * 会计期间编码（YYYYMM）
+   * 会计期间（YYYY-MM；Length=7）
    */
   periodCode: string;
 

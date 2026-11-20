@@ -24,7 +24,7 @@ export const TABLE_ARCHIVE_LIST_FIELDS = [
   'targetDatabaseName',
   'tableName',
   'archiveKeyColumn',
-  'archiveKeyKind',
+  'archiveKeyType',
   'retainHotYears',
   'archiveName',
   'sortOrder',
@@ -37,7 +37,7 @@ export const TABLE_ARCHIVE_PLACEHOLDER = {
   targetDatabaseName: 'required',
   tableName: 'select',
   archiveKeyColumn: 'select',
-  archiveKeyKind: 'select',
+  archiveKeyType: 'select',
   retainHotYears: 'optional',
   archiveName: 'optional',
   sortOrder: 'optional',
@@ -64,7 +64,7 @@ export const TABLE_ARCHIVE_QUERY_STRING_FIELDS = [
 
 export type TableArchiveQueryField =
   | (typeof TABLE_ARCHIVE_QUERY_STRING_FIELDS)[number]
-  | 'archiveKeyKind'
+  | 'archiveKeyType'
   | 'retainHotYears'
   | 'sortOrder'
   | 'archiveStatus'
@@ -72,7 +72,7 @@ export type TableArchiveQueryField =
 /** 高级查询抽屉全部字段 */
 export const TABLE_ARCHIVE_QUERY_FIELDS: readonly TableArchiveQueryField[] = [
   ...TABLE_ARCHIVE_QUERY_STRING_FIELDS,
-  'archiveKeyKind',
+  'archiveKeyType',
   'retainHotYears',
   'sortOrder',
   'archiveStatus',

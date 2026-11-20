@@ -2,7 +2,7 @@
 // 项目名称：节拍智控 · TaktWise (TDF)
 // 命名空间：@/views/logistics/maintenance/history/composables
 // 文件名称：useEquipmentMasterContext.ts
-// 功能描述：Takt工厂设备实体主表选中行上下文（供右侧明细面板读取）
+// 功能描述：工厂设备实体主表选中行上下文（供右侧明细面板读取）
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // ========================================
 

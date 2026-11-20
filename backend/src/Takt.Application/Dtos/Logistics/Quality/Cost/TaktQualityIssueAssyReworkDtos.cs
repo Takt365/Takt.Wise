@@ -36,10 +36,10 @@ public class TaktQualityIssueAssyReworkDto : TaktCompanyDtoBase
     public long QualityIssueAssyReworkId { get; set; }
 
     /// <summary>
-    /// 品质问题主表 ID（选项 TaktQualityIssues/options；DictValue=Id）
+    /// 品质问题主表 ID（选项 TaktQualityIssueHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long QualityIssueId { get; set; }
+    public long QualityIssueHeaderId { get; set; }
 
     /// <summary>
     /// 品质问题主表 名称（填充字段）
@@ -138,9 +138,9 @@ public class TaktQualityIssueAssyReworkDto : TaktCompanyDtoBase
 
     /// <summary>
     /// 品质问题主表(导航属性)
-    /// （主表：TaktQualityIssue）
+    /// （主表：TaktQualityIssueHeader）
     /// </summary>
-    public TaktQualityIssueDto? Issue { get; set; }
+    public TaktQualityIssueHeaderDto? Issue { get; set; }
 
 }
 
@@ -165,7 +165,7 @@ public class TaktQualityIssueAssyReworkQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -175,10 +175,10 @@ public class TaktQualityIssueAssyReworkQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 品质问题主表 ID（选项 TaktQualityIssues/options；DictValue=Id）
+    /// 品质问题主表 ID（选项 TaktQualityIssueHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? QualityIssueId { get; set; }
+    public long? QualityIssueHeaderId { get; set; }
 
     /// <summary>
     /// 品质问题编码（冗余字段，便于查询）
@@ -311,7 +311,7 @@ public class TaktQualityIssueAssyReworkCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -321,10 +321,10 @@ public class TaktQualityIssueAssyReworkCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 品质问题主表 ID（选项 TaktQualityIssues/options；DictValue=Id）
+    /// 品质问题主表 ID（选项 TaktQualityIssueHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long QualityIssueId { get; set; }
+    public long QualityIssueHeaderId { get; set; }
 
     /// <summary>
     /// 品质问题编码（冗余字段，便于查询）
@@ -491,7 +491,7 @@ public class TaktQualityIssueAssyReworkTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -501,10 +501,10 @@ public class TaktQualityIssueAssyReworkTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 品质问题主表 ID（选项 TaktQualityIssues/options；DictValue=Id）
+    /// 品质问题主表 ID（选项 TaktQualityIssueHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? QualityIssueId { get; set; }
+    public long? QualityIssueHeaderId { get; set; }
 
     /// <summary>
     /// 品质问题编码（冗余字段，便于查询）
@@ -624,7 +624,7 @@ public class TaktQualityIssueAssyReworkImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -634,10 +634,10 @@ public class TaktQualityIssueAssyReworkImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 品质问题主表 ID（选项 TaktQualityIssues/options；DictValue=Id）
+    /// 品质问题主表 ID（选项 TaktQualityIssueHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? QualityIssueId { get; set; }
+    public long? QualityIssueHeaderId { get; set; }
 
     /// <summary>
     /// 品质问题编码（冗余字段，便于查询）
@@ -768,15 +768,15 @@ public class TaktQualityIssueAssyReworkExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 品质问题主表 ID（选项 TaktQualityIssues/options；DictValue=Id）
+    /// 品质问题主表 ID（选项 TaktQualityIssueHeaders/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long QualityIssueId { get; set; }
+    public long QualityIssueHeaderId { get; set; }
 
     /// <summary>
     /// 品质问题编码（冗余字段，便于查询）

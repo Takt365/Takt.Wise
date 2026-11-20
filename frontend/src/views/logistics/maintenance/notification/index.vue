@@ -294,10 +294,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('maintenanceWorkOrderId')">
+      <div v-show="isFieldVisible('maintenanceTicketHeaderId')">
       <a-form-item :label="t('entity.maintenancenotification.maintenanceworkorderid')">
         <a-input
-          v-model:value="advancedQueryForm.maintenanceWorkOrderId"
+          v-model:value="advancedQueryForm.maintenanceTicketHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.maintenancenotification.maintenanceworkorderid') })"
           show-count
           :maxlength="20"
@@ -305,10 +305,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('maintenanceWorkOrderCode')">
+      <div v-show="isFieldVisible('maintenanceTicketHeaderCode')">
       <a-form-item :label="t('entity.maintenancenotification.maintenanceworkordercode')">
         <a-input
-          v-model:value="advancedQueryForm.maintenanceWorkOrderCode"
+          v-model:value="advancedQueryForm.maintenanceTicketHeaderCode"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.maintenancenotification.maintenanceworkordercode') })"
           show-count
           :maxlength="50"
@@ -527,7 +527,7 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import MaintenanceNotificationForm from './components/NotificationForm.vue'
 import { getMaintenanceNotificationList, getMaintenanceNotificationById, createMaintenanceNotification, updateMaintenanceNotification, deleteMaintenanceNotificationById, deleteMaintenanceNotificationBatch, getMaintenanceNotificationTemplate, importMaintenanceNotification, exportMaintenanceNotification, updateMaintenanceNotificationStatus } from '@/api/logistics/maintenance/notification.api'
 import type { MaintenanceNotification, MaintenanceNotificationQuery } from '@/types/logistics/maintenance/notification.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -595,8 +595,8 @@ const advancedQueryForm = ref({
   reportedBy: '',
   costCenterId: '',
   costCenterCode: '',
-  maintenanceWorkOrderId: '',
-  maintenanceWorkOrderCode: '',
+  maintenanceTicketHeaderId: '',
+  maintenanceTicketHeaderCode: '',
   notificationImages: '',
   approvalStatus: undefined as number | undefined,
   initiatorId: '',
@@ -630,8 +630,8 @@ const queryFieldsMeta = computed(() => [
   { key: 'reportedBy', label: t('entity.maintenancenotification.reportedby') },
   { key: 'costCenterId', label: t('entity.maintenancenotification.costcenterid') },
   { key: 'costCenterCode', label: t('entity.maintenancenotification.costcentercode') },
-  { key: 'maintenanceWorkOrderId', label: t('entity.maintenancenotification.maintenanceworkorderid') },
-  { key: 'maintenanceWorkOrderCode', label: t('entity.maintenancenotification.maintenanceworkordercode') },
+  { key: 'maintenanceTicketHeaderId', label: t('entity.maintenancenotification.maintenanceworkorderid') },
+  { key: 'maintenanceTicketHeaderCode', label: t('entity.maintenancenotification.maintenanceworkordercode') },
   { key: 'notificationImages', label: t('entity.maintenancenotification.notificationimages') },
   { key: 'approvalStatus', label: t('entity.maintenancenotification.approvalstatus') },
   { key: 'initiatorId', label: t('entity.maintenancenotification.initiatorid') },
@@ -661,7 +661,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
@@ -709,8 +709,8 @@ function buildListQuery(overrides?: Partial<MaintenanceNotificationQuery>): Main
   assignTrimmed('reportedBy', form.reportedBy)
   assignTrimmed('costCenterId', form.costCenterId)
   assignTrimmed('costCenterCode', form.costCenterCode)
-  assignTrimmed('maintenanceWorkOrderId', form.maintenanceWorkOrderId)
-  assignTrimmed('maintenanceWorkOrderCode', form.maintenanceWorkOrderCode)
+  assignTrimmed('maintenanceTicketHeaderId', form.maintenanceTicketHeaderId)
+  assignTrimmed('maintenanceTicketHeaderCode', form.maintenanceTicketHeaderCode)
   assignTrimmed('notificationImages', form.notificationImages)
   if (form.approvalStatus !== undefined && form.approvalStatus !== null) {
     query.approvalStatus = form.approvalStatus
@@ -731,7 +731,7 @@ function buildListQuery(overrides?: Partial<MaintenanceNotificationQuery>): Main
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -883,21 +883,21 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.maintenancenotification.maintenanceworkorderid'),
-    dataIndex: 'maintenanceWorkOrderId',
-    key: 'maintenanceWorkOrderId',
+    dataIndex: 'maintenanceTicketHeaderId',
+    key: 'maintenanceTicketHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceNotificationField(record, 'maintenanceWorkOrderId') ?? ''
+    customRender: ({ record }: { record: any }) => getMaintenanceNotificationField(record, 'maintenanceTicketHeaderId') ?? ''
   },
   {
     title: t('entity.maintenancenotification.maintenanceworkordercode'),
-    dataIndex: 'maintenanceWorkOrderCode',
-    key: 'maintenanceWorkOrderCode',
+    dataIndex: 'maintenanceTicketHeaderCode',
+    key: 'maintenanceTicketHeaderCode',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceNotificationField(record, 'maintenanceWorkOrderCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaintenanceNotificationField(record, 'maintenanceTicketHeaderCode') ?? ''
   },
   {
     title: t('entity.maintenancenotification.notificationimages'),
@@ -919,12 +919,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.maintenancenotification.maintenanceworkorder'),
-    dataIndex: 'maintenanceWorkOrder',
-    key: 'maintenanceWorkOrder',
+    dataIndex: 'maintenanceTicketHeader',
+    key: 'maintenanceTicketHeader',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceNotificationField(record, 'maintenanceWorkOrder') ?? ''
+    customRender: ({ record }: { record: any }) => getMaintenanceNotificationField(record, 'maintenanceTicketHeader') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -1043,8 +1043,8 @@ function handleReset() {
   reportedBy: '',
   costCenterId: '',
   costCenterCode: '',
-  maintenanceWorkOrderId: '',
-  maintenanceWorkOrderCode: '',
+  maintenanceTicketHeaderId: '',
+  maintenanceTicketHeaderCode: '',
   notificationImages: '',
   approvalStatus: undefined as number | undefined,
   initiatorId: '',
@@ -1246,8 +1246,8 @@ function handleAdvancedQueryReset() {
   reportedBy: '',
   costCenterId: '',
   costCenterCode: '',
-  maintenanceWorkOrderId: '',
-  maintenanceWorkOrderCode: '',
+  maintenanceTicketHeaderId: '',
+  maintenanceTicketHeaderCode: '',
   notificationImages: '',
   approvalStatus: undefined as number | undefined,
   initiatorId: '',

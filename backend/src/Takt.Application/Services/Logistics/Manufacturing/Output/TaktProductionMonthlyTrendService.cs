@@ -61,7 +61,7 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     List<string> codes;
     if (scope.IsAssy)
     {
-      codes = await _db.Queryable<TaktAssyOutput>()
+      codes = await _db.Queryable<TaktAssyOutputHeader>()
           .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0
               && x.PlantCode != null && x.PlantCode != "")
           .GroupBy(x => x.PlantCode)
@@ -70,7 +70,7 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     }
     else
     {
-      codes = await _db.Queryable<TaktPcbaOutput>()
+      codes = await _db.Queryable<TaktPcbaOutputHeader>()
           .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0
               && x.PlantCode != null && x.PlantCode != "")
           .GroupBy(x => x.PlantCode)
@@ -94,7 +94,7 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     List<string> codes;
     if (scope.IsAssy)
     {
-      codes = await _db.Queryable<TaktAssyOutput>()
+      codes = await _db.Queryable<TaktAssyOutputHeader>()
           .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0
               && x.PlantCode == plant && x.TeamCode != null && x.TeamCode != "")
           .GroupBy(x => x.TeamCode)
@@ -103,8 +103,8 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     }
     else
     {
-      codes = await _db.Queryable<TaktPcbaOutput>()
-          .InnerJoin<TaktPcbaOutputDetail>((h, d) => h.Id == d.PcbaOutputId)
+      codes = await _db.Queryable<TaktPcbaOutputHeader>()
+          .InnerJoin<TaktPcbaOutputLine>((h, d) => h.Id == d.PcbaOutputHeaderId)
           .Where((h, d) => h.TenantCode == tenant && h.CompanyCode == company && h.IsDeleted == 0 && d.IsDeleted == 0
               && h.PlantCode == plant && d.TeamCode != null && d.TeamCode != "")
           .GroupBy((h, d) => d.TeamCode)
@@ -303,8 +303,8 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     List<StatMonthQty> grouped;
     if (scope.IsAssy && scope.GroupByTeam)
     {
-      var query = _db.Queryable<TaktAssyOutput>()
-          .InnerJoin<TaktAssyOutputDetail>((h, d) => h.Id == d.AssyOutputId)
+      var query = _db.Queryable<TaktAssyOutputHeader>()
+          .InnerJoin<TaktAssyOutputLine>((h, d) => h.Id == d.AssyOutputHeaderId)
           .Where((h, d) => h.TenantCode == tenant && h.CompanyCode == company && h.IsDeleted == 0 && d.IsDeleted == 0
               && d.IsObsolete == 0 && h.PlantCode == plantCode
               && h.ProdDate >= rangeStart && h.ProdDate < rangeEndExclusive
@@ -334,8 +334,8 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     }
     else if (scope.IsAssy)
     {
-      var query = _db.Queryable<TaktAssyOutput>()
-          .InnerJoin<TaktAssyOutputDetail>((h, d) => h.Id == d.AssyOutputId)
+      var query = _db.Queryable<TaktAssyOutputHeader>()
+          .InnerJoin<TaktAssyOutputLine>((h, d) => h.Id == d.AssyOutputHeaderId)
           .Where((h, d) => h.TenantCode == tenant && h.CompanyCode == company && h.IsDeleted == 0 && d.IsDeleted == 0
               && d.IsObsolete == 0 && h.PlantCode == plantCode
               && h.ProdDate >= rangeStart && h.ProdDate < rangeEndExclusive
@@ -365,8 +365,8 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     }
     else if (scope.GroupByTeam)
     {
-      var query = _db.Queryable<TaktPcbaOutput>()
-          .InnerJoin<TaktPcbaOutputDetail>((h, d) => h.Id == d.PcbaOutputId)
+      var query = _db.Queryable<TaktPcbaOutputHeader>()
+          .InnerJoin<TaktPcbaOutputLine>((h, d) => h.Id == d.PcbaOutputHeaderId)
           .Where((h, d) => h.TenantCode == tenant && h.CompanyCode == company && h.IsDeleted == 0 && d.IsDeleted == 0
               && d.IsObsolete == 0 && h.PlantCode == plantCode
               && h.ProdDate >= rangeStart && h.ProdDate < rangeEndExclusive
@@ -396,8 +396,8 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     }
     else
     {
-      var query = _db.Queryable<TaktPcbaOutput>()
-          .InnerJoin<TaktPcbaOutputDetail>((h, d) => h.Id == d.PcbaOutputId)
+      var query = _db.Queryable<TaktPcbaOutputHeader>()
+          .InnerJoin<TaktPcbaOutputLine>((h, d) => h.Id == d.PcbaOutputHeaderId)
           .Where((h, d) => h.TenantCode == tenant && h.CompanyCode == company && h.IsDeleted == 0 && d.IsDeleted == 0
               && d.IsObsolete == 0 && h.PlantCode == plantCode
               && h.ProdDate >= rangeStart && h.ProdDate < rangeEndExclusive
@@ -708,7 +708,7 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     List<string> codes;
     if (scope.IsAssy && model)
     {
-      codes = await _db.Queryable<TaktAssyOutput>()
+      codes = await _db.Queryable<TaktAssyOutputHeader>()
           .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0
               && x.PlantCode == plant && x.ModelCode != null && x.ModelCode != "")
           .GroupBy(x => x.ModelCode)
@@ -717,7 +717,7 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     }
     else if (scope.IsAssy)
     {
-      codes = await _db.Queryable<TaktAssyOutput>()
+      codes = await _db.Queryable<TaktAssyOutputHeader>()
           .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0
               && x.PlantCode == plant && x.MaterialCode != null && x.MaterialCode != "")
           .GroupBy(x => x.MaterialCode)
@@ -726,7 +726,7 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     }
     else if (model)
     {
-      codes = await _db.Queryable<TaktPcbaOutput>()
+      codes = await _db.Queryable<TaktPcbaOutputHeader>()
           .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0
               && x.PlantCode == plant && x.ModelCode != null && x.ModelCode != "")
           .GroupBy(x => x.ModelCode)
@@ -735,7 +735,7 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     }
     else
     {
-      codes = await _db.Queryable<TaktPcbaOutput>()
+      codes = await _db.Queryable<TaktPcbaOutputHeader>()
           .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0
               && x.PlantCode == plant && x.MaterialCode != null && x.MaterialCode != "")
           .GroupBy(x => x.MaterialCode)

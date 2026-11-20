@@ -20,7 +20,7 @@ using Takt.Shared.Options;
 namespace Takt.WebApi.Controllers.Logistics.Materials;
 
 /// <summary>
-/// 物料移动价格推移转置分析控制器（与 TaktMaterialMovingPrices CRUD 分离）
+/// 物料移动价格推移转置分析控制器（与 TaktMaterialValuations CRUD 分离）
 /// </summary>
 [ApiModule(4, "后勤管理")]
 [Route("api/[controller]", Name = "物料移动价格推移")]

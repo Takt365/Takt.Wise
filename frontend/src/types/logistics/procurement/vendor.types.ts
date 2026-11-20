@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/logistics/procurement
 // 文件名称：vendor.types.ts
-// 创建时间：2026-10-14
+// 创建时间：2026-11-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/procurement 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -29,7 +29,7 @@ export interface Vendor extends CompanyDtoBase {
   vendorId: string;
 
   /**
-   * 经销商（与公司、采购组织共同唯一）
+   * 经销商（与租户、公司、采购组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 经销商规则生成并展示，非手输；单据类型菜单：经销商）
    */
   vendorCode: string;
 
@@ -194,7 +194,7 @@ export interface Vendor extends CompanyDtoBase {
   planningGroup?: string;
 
   /**
-   * 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+   * 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
    */
   paymentTerms: string;
 
@@ -204,9 +204,9 @@ export interface Vendor extends CompanyDtoBase {
   doubleInvoiceCheck: number;
 
   /**
-   * 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+   * 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
    */
-  paymentMethod: number;
+  paymentMethod: string;
 
   /**
    * 付款冻结（字典 sys_yes_no；0=否 1=是）
@@ -329,12 +329,12 @@ export interface Vendor extends CompanyDtoBase {
   taxNumber3?: string;
 
   /**
-   * 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+   * 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
    */
   creditLevel: number;
 
   /**
-   * 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+   * 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
    */
   vendorLevel: number;
 
@@ -369,7 +369,7 @@ export interface VendorQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -379,7 +379,7 @@ export interface VendorQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 经销商（与公司、采购组织共同唯一）
+   * 经销商（与租户、公司、采购组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 经销商规则生成并展示，非手输；单据类型菜单：经销商）
    */
   vendorCode?: string;
 
@@ -544,7 +544,7 @@ export interface VendorQuery extends TaktPagedQuery {
   planningGroup?: string;
 
   /**
-   * 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+   * 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
    */
   paymentTerms?: string;
 
@@ -554,9 +554,9 @@ export interface VendorQuery extends TaktPagedQuery {
   doubleInvoiceCheck?: number;
 
   /**
-   * 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+   * 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
    */
-  paymentMethod?: number;
+  paymentMethod?: string;
 
   /**
    * 付款冻结（字典 sys_yes_no；0=否 1=是）
@@ -679,12 +679,12 @@ export interface VendorQuery extends TaktPagedQuery {
   taxNumber3?: string;
 
   /**
-   * 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+   * 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
    */
   creditLevel?: number;
 
   /**
-   * 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+   * 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
    */
   vendorLevel?: number;
 
@@ -738,7 +738,7 @@ export interface VendorCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -748,9 +748,14 @@ export interface VendorCreate {
   plantCode: string;
 
   /**
-   * 经销商（与公司、采购组织共同唯一）
+   * 经销商（与租户、公司、采购组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 经销商规则生成并展示，非手输；单据类型菜单：经销商）
    */
   vendorCode: string;
+
+  /**
+   * 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+   */
+  numberingRuleCode?: string;
 
   /**
    * 账户组
@@ -913,7 +918,7 @@ export interface VendorCreate {
   planningGroup?: string;
 
   /**
-   * 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+   * 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
    */
   paymentTerms: string;
 
@@ -923,9 +928,9 @@ export interface VendorCreate {
   doubleInvoiceCheck: number;
 
   /**
-   * 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+   * 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
    */
-  paymentMethod: number;
+  paymentMethod: string;
 
   /**
    * 付款冻结（字典 sys_yes_no；0=否 1=是）
@@ -1048,12 +1053,12 @@ export interface VendorCreate {
   taxNumber3?: string;
 
   /**
-   * 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+   * 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
    */
   creditLevel: number;
 
   /**
-   * 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+   * 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
    */
   vendorLevel: number;
 
@@ -1145,7 +1150,7 @@ export interface VendorTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -1155,7 +1160,7 @@ export interface VendorTemplate {
   plantCode?: string;
 
   /**
-   * 经销商（与公司、采购组织共同唯一）
+   * 经销商（与租户、公司、采购组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 经销商规则生成并展示，非手输；单据类型菜单：经销商）
    */
   vendorCode?: string;
 
@@ -1320,7 +1325,7 @@ export interface VendorTemplate {
   planningGroup?: string;
 
   /**
-   * 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+   * 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
    */
   paymentTerms?: string;
 
@@ -1330,9 +1335,9 @@ export interface VendorTemplate {
   doubleInvoiceCheck?: number;
 
   /**
-   * 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+   * 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
    */
-  paymentMethod?: number;
+  paymentMethod?: string;
 
   /**
    * 付款冻结（字典 sys_yes_no；0=否 1=是）
@@ -1455,12 +1460,12 @@ export interface VendorTemplate {
   taxNumber3?: string;
 
   /**
-   * 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+   * 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
    */
   creditLevel?: number;
 
   /**
-   * 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+   * 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
    */
   vendorLevel?: number;
 
@@ -1499,7 +1504,7 @@ export interface VendorImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -1509,7 +1514,7 @@ export interface VendorImport {
   plantCode?: string;
 
   /**
-   * 经销商（与公司、采购组织共同唯一）
+   * 经销商（与租户、公司、采购组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 经销商规则生成并展示，非手输；单据类型菜单：经销商）
    */
   vendorCode?: string;
 
@@ -1674,7 +1679,7 @@ export interface VendorImport {
   planningGroup?: string;
 
   /**
-   * 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+   * 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
    */
   paymentTerms?: string;
 
@@ -1684,9 +1689,9 @@ export interface VendorImport {
   doubleInvoiceCheck?: number;
 
   /**
-   * 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+   * 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
    */
-  paymentMethod?: number;
+  paymentMethod?: string;
 
   /**
    * 付款冻结（字典 sys_yes_no；0=否 1=是）
@@ -1809,12 +1814,12 @@ export interface VendorImport {
   taxNumber3?: string;
 
   /**
-   * 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+   * 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
    */
   creditLevel?: number;
 
   /**
-   * 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+   * 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
    */
   vendorLevel?: number;
 
@@ -1858,12 +1863,12 @@ export interface VendorExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
   /**
-   * 经销商（与公司、采购组织共同唯一）
+   * 经销商（与租户、公司、采购组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 经销商规则生成并展示，非手输；单据类型菜单：经销商）
    */
   vendorCode: string;
 
@@ -2028,7 +2033,7 @@ export interface VendorExport {
   planningGroup?: string;
 
   /**
-   * 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+   * 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
    */
   paymentTerms: string;
 
@@ -2038,9 +2043,9 @@ export interface VendorExport {
   doubleInvoiceCheck: number;
 
   /**
-   * 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+   * 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
    */
-  paymentMethod: number;
+  paymentMethod: string;
 
   /**
    * 付款冻结（字典 sys_yes_no；0=否 1=是）
@@ -2163,12 +2168,12 @@ export interface VendorExport {
   taxNumber3?: string;
 
   /**
-   * 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+   * 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
    */
   creditLevel: number;
 
   /**
-   * 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+   * 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
    */
   vendorLevel: number;
 

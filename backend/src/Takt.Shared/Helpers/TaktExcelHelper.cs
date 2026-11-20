@@ -4,7 +4,7 @@
 // 文件名称：TaktExcelHelper.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt Excel导入导出帮助类，基于EPPlus实现通用的Excel文件导入导出功能
+// 功能描述： Excel导入导出帮助类，基于EPPlus实现通用的Excel文件导入导出功能
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/exec/components -->
 <!-- 文件名称：ExecStepPanel.vue -->
-<!-- 功能描述：SOP 工位执行追溯实体主表实体右侧明细 sopExecStep 独立 CRUD（按主表选中 execId 分页） -->
+<!-- 功能描述：SOP 工位执行追溯实体主表实体右侧明细 sopExecStep 独立 CRUD（按主表选中 sopExecHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -73,7 +73,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -134,12 +134,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('stepId')">
-      <a-form-item :label="pi.queryLabel('stepId')">
+      <div v-show="isFieldVisible('sopDocStepId')">
+      <a-form-item :label="pi.queryLabel('sopDocStepId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.stepId"
-          api-url="TaktSopSteps/options"
-          :placeholder="pi.queryPh('stepId', 'select')"
+          v-model:value="advancedQueryForm.sopDocStepId"
+          api-url="TaktSopDocSteps/options"
+          :placeholder="pi.queryPh('sopDocStepId', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -209,7 +209,7 @@
       <a-form-item :label="pi.queryLabel('confirmedBy')">
         <TaktSelect
           v-model:value="advancedQueryForm.confirmedBy"
-          api-url="TaktEmployees/options"
+          api-url="TaktEmployeeHeaders/options"
           :placeholder="pi.queryPh('confirmedBy', 'select')"
           allow-clear
         />
@@ -355,7 +355,7 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -421,7 +421,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -542,7 +542,7 @@ const importVisible = ref(false)
 
 const entityIdName = 'sopExecStepId'
 const masterSopExecId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['sopExecId']
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['sopExecHeaderId']
   return id != null ? String(id) : ''
 })
 const hasMasterSelection = computed(() => masterSopExecId.value !== '')
@@ -570,24 +570,24 @@ const columns = computed<TableColumnsType>(() => [
       String(getSopExecStepField(record, 'sopExecStepId') ?? ''),
   },
   {
-    title: pi.label('execId'),
-    dataIndex: 'execId',
-    key: 'execId',
+    title: pi.label('sopExecHeaderId'),
+    dataIndex: 'sopExecHeaderId',
+    key: 'sopExecHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: SopExecStep }) =>
-      String(getSopExecStepField(record, 'execId') ?? ''),
+      String(getSopExecStepField(record, 'sopExecHeaderId') ?? ''),
   },
   {
-    title: pi.label('stepId'),
-    dataIndex: 'stepId',
-    key: 'stepId',
+    title: pi.label('sopDocStepId'),
+    dataIndex: 'sopDocStepId',
+    key: 'sopDocStepId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: SopExecStep }) =>
-      String(getSopExecStepField(record, 'stepId') ?? ''),
+      String(getSopExecStepField(record, 'sopDocStepId') ?? ''),
   },
   {
     title: pi.label('stepNo'),
@@ -782,7 +782,7 @@ function onClickRow(record: SopExecStep) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -798,7 +798,7 @@ function buildListQuery(overrides?: Partial<SopExecStepQuery>): SopExecStepQuery
   const query: SopExecStepQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    execId: masterSopExecId.value,
+    sopExecHeaderId: masterSopExecId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -857,7 +857,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterSopExecId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

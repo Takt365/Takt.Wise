@@ -58,7 +58,7 @@ public class TaktTableArchiveDto : TaktCompanyDtoBase
     /// <summary>
     /// 归档键类型（字典 sys_archive_key_kind；yyyyMMddHHmmss/yyyyMM/yyyy 等）
     /// </summary>
-    public int ArchiveKeyKind { get; set; } = 3;
+    public int ArchiveKeyType { get; set; } = 3;
 
     /// <summary>
     /// 热库保留年数（固定为 1；仅允许归档 currentYear-1 及更早）
@@ -103,7 +103,7 @@ public class TaktTableArchiveQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -135,7 +135,7 @@ public class TaktTableArchiveQueryDto : TaktPagedQuery
     /// <summary>
     /// 归档键类型（字典 sys_archive_key_kind；yyyyMMddHHmmss/yyyyMM/yyyy 等）
     /// </summary>
-    public int? ArchiveKeyKind { get; set; }
+    public int? ArchiveKeyType { get; set; }
 
     /// <summary>
     /// 热库保留年数（固定为 1；仅允许归档 currentYear-1 及更早）
@@ -198,7 +198,7 @@ public class TaktTableArchiveCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -235,7 +235,7 @@ public class TaktTableArchiveCreateDto
     /// <summary>
     /// 归档键类型（字典 sys_archive_key_kind；yyyyMMddHHmmss/yyyyMM/yyyy 等）
     /// </summary>
-    public int ArchiveKeyKind { get; set; } = 3;
+    public int ArchiveKeyType { get; set; } = 3;
 
     /// <summary>
     /// 热库保留年数（固定为 1；仅允许归档 currentYear-1 及更早）
@@ -352,7 +352,7 @@ public class TaktTableArchiveTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -384,7 +384,7 @@ public class TaktTableArchiveTemplateDto
     /// <summary>
     /// 归档键类型（字典 sys_archive_key_kind；yyyyMMddHHmmss/yyyyMM/yyyy 等）
     /// </summary>
-    public int? ArchiveKeyKind { get; set; }
+    public int? ArchiveKeyType { get; set; }
 
     /// <summary>
     /// 热库保留年数（固定为 1；仅允许归档 currentYear-1 及更早）
@@ -429,7 +429,7 @@ public class TaktTableArchiveImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -462,7 +462,7 @@ public class TaktTableArchiveImportDto
     /// <summary>
     /// 归档键类型（字典 sys_archive_key_kind；yyyyMMddHHmmss/yyyyMM/yyyy 等）
     /// </summary>
-    public int? ArchiveKeyKind { get; set; }
+    public int? ArchiveKeyType { get; set; }
 
     /// <summary>
     /// 热库保留年数（固定为 1；仅允许归档 currentYear-1 及更早）
@@ -535,7 +535,7 @@ public class TaktTableArchiveExportDto
     /// <summary>
     /// 归档键类型（字典 sys_archive_key_kind；yyyyMMddHHmmss/yyyyMM/yyyy 等）
     /// </summary>
-    public int ArchiveKeyKind { get; set; } = 3;
+    public int ArchiveKeyType { get; set; } = 3;
 
     /// <summary>
     /// 热库保留年数（固定为 1；仅允许归档 currentYear-1 及更早）

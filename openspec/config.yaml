@@ -51,7 +51,7 @@ context: |
   - views: kebab dirs + index.vue; form components PascalCase *Form.vue
   - Frontend long IDs: string (never Number() on snowflake/long)
   - Standard CRUD capability map: 12-crud (list/query/create/update/delete/import/export/…)
-  - Master-detail: 10-master-detail on top of 12-crud; Tree: 11-tree-table (lazy by parentId)
+  - Header-Line: 10-header-line on top of 12-crud (1:1 Header/Line; 1:N Header/business child); Tree: 11-tree-table (lazy by parentId)
   - Vue shells: 13-vue-view; forms: 14-vue-form; codegen: 15-codegen (scripts only .cjs)
 
   # --------------------------------------------------------------------------

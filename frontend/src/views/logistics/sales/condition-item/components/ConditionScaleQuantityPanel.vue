@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/sales/condition-item/components -->
 <!-- 文件名称：ConditionScaleQuantityPanel.vue -->
-<!-- 功能描述：Takt销售条件行实体主表实体右侧明细 salesConditionScaleQuantity 独立 CRUD（按主表选中 salesConditionItemId 分页） -->
+<!-- 功能描述：销售条件行实体主表实体右侧明细 salesConditionScaleQuantity 独立 CRUD（按主表选中 salesConditionLineId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -72,7 +72,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -107,7 +107,7 @@
       <SalesConditionScaleQuantityForm
         ref="formRef"
         :form-data="formData"
-        :master-id="masterSalesConditionItemId"
+        :master-id="masterSalesConditionLineId"
         :master-row="selecmedMasterRow"
         :loading="formLoading"
       />
@@ -158,7 +158,7 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -174,7 +174,7 @@ import { formatSummaryValue } from '@/components/business/TaktEditableTable/edit
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 import SalesConditionScaleQuantityForm from './ConditionScaleQuantityForm.vue'
-import { useSalesConditionItemMasterContext } from '../composables/useConditionItemMasterContext'
+import { useSalesConditionLineMasterContext } from '../composables/useConditionItemMasterContext'
 import {
   getSalesConditionScaleQuantityList,
   getSalesConditionScaleQuantityById,
@@ -201,7 +201,7 @@ import {
 const pi = useSalesConditionScaleQuantityI18n()
 
 const { t } = useI18n()
-const { selecmedMasterRow } = useSalesConditionItemMasterContext()
+const { selecmedMasterRow } = useSalesConditionLineMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktSalesConditionScaleQuantity')
@@ -224,7 +224,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -280,11 +280,11 @@ function handleColumnSettingReset() {
 const importVisible = ref(false)
 
 const entityIdName = 'salesConditionScaleQuantityId'
-const masterSalesConditionItemId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['salesConditionItemId']
+const masterSalesConditionLineId = computed((): string => {
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['salesConditionLineId']
   return id != null ? String(id) : ''
 })
-const hasMasterSelection = computed(() => masterSalesConditionItemId.value !== '')
+const hasMasterSelection = computed(() => masterSalesConditionLineId.value !== '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
@@ -547,7 +547,7 @@ function buildListQuery(overrides?: Partial<SalesConditionScaleQuantityQuery>): 
   const query: SalesConditionScaleQuantityQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    salesConditionItemId: masterSalesConditionItemId.value,
+    salesConditionLineId: masterSalesConditionLineId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -595,9 +595,9 @@ function reload() {
 }
 
 /** 主表选中变更时自动加载子表 */
-watch(masterSalesConditionItemId, () => {
+watch(masterSalesConditionLineId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

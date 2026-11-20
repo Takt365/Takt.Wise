@@ -147,7 +147,7 @@
               <a-form-item :label="pi.label('discontinuedStatus')" name="discontinuedStatus">
                 <TaktSelect
                   v-model:value="formState.discontinuedStatus"
-                  dict-type="logistics_materials_material_discontinued_status"
+                  dict-type="logistics_discontinued_status"
                   :placeholder="pi.ph('discontinuedStatus')"
                   :disabled="loading"
                   allow-clear
@@ -183,7 +183,7 @@ import type { Rule } from 'ant-design-vue/es/form'
 import type { EcLegacyProduct, EcLegacyProductUpdate } from '@/types/logistics/manufacturing/engineering-change/legacyProduct.types'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useEcLegacyProductI18n } from '../composables/useEcLegacyProductI18n'
 
 /** 实体字段 i18n */
@@ -195,7 +195,7 @@ const tenantStore = useTenantStore()
 /** Pinia：用户上下文 */
 const userStore = useUserStore()
 /** Pinia：字典（兼容存中文标签时回写成 DictValue，否则 TaktSelect 对不上选项） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 interface Props {
   /** 父级传入的编辑 DTO */
@@ -261,10 +261,10 @@ function applyScopeDefaults(target: Record<string, unknown>, force = false) {
 }
 
 const LEGACY_PRODUCT_DICT_FIELDS = [
-  { field: 'ec2ndVendor', dictType: 'logistics_manufacturing_ec_2nd_vendor' },
-  { field: 'ecInstruction', dictType: 'logistics_manufacturing_ec_source_instruction' },
-  { field: 'ecOldPartDisposition', dictType: 'logistics_manufacturing_ec_old_part_disposition' },
-  { field: 'discontinuedStatus', dictType: 'logistics_materials_material_discontinued_status' },
+  { field: 'ec2ndVendor', dictHeader: 'logistics_manufacturing_ec_2nd_vendor' },
+  { field: 'ecInstruction', dictHeader: 'logistics_manufacturing_ec_source_instruction' },
+  { field: 'ecOldPartDisposition', dictHeader: 'logistics_manufacturing_ec_old_part_disposition' },
+  { field: 'discontinuedStatus', dictHeader: 'logistics_discontinued_status' },
 ] as const
 
 /**
@@ -277,7 +277,7 @@ function normalizeLegacyProductDictValues(target: Record<string, unknown>) {
     if (raw == null || raw === '') {
       continue
     }
-    const option = dictDataStore.getDictOption(raw as string | number, item.dictType, false)
+    const option = dictLineStore.getDictOption(raw as string | number, item.dictHeader, false)
     if (option?.dictValue != null) {
       target[item.field] = String(option.dictValue)
     }

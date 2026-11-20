@@ -60,7 +60,7 @@ public class TaktLoginRequestDto
     public string? CompanyCode { get; set; }
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; }
 
@@ -298,7 +298,7 @@ public class TaktUserInfoResponseDto
     /// <summary>
     /// 关联的员工ID
     /// </summary>
-    public long EmployeeId { get; set; }
+    public long EmployeeHeaderId { get; set; }
 
     /// <summary>
     /// 员工姓名（从员工表 name 关联）
@@ -351,7 +351,7 @@ public class TaktUserInfoResponseDto
     public string DefaultCulture { get; set; } = string.Empty;
 
     /// <summary>
-    /// 用户区域文化本地化名称（TaktCulture.NativeName，与 DefaultCulture 对应）
+    /// 用户区域文化本地化名称（TaktCultureHeader.NativeName，与 DefaultCulture 对应）
     /// </summary>
     public string? CultureName { get; set; }
 
@@ -487,7 +487,7 @@ public class TaktLoginPreviewLocaleDto
     public string CompanyDefaultCulture { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; }
 }
@@ -545,7 +545,7 @@ public class TaktLoginPreviewLocaleResponseDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 }

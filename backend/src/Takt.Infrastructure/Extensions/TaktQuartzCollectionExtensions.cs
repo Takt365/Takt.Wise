@@ -50,8 +50,11 @@ public static class TaktQuartzCollectionExtensions
         {
             services.AddQuartz(quartz =>
             {
-                quartz.SchedulerName = quartzOptions.SchedulerName;
-                quartz.SchedulerId = quartzOptions.SchedulerId;
+                quartz.ConfigureScheduler(options =>
+                {
+                    options.InstanceName = quartzOptions.SchedulerName;
+                    options.InstanceId = quartzOptions.SchedulerId;
+                });
             });
             services.AddQuartzHostedService(options =>
             {

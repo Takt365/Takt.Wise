@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Accounting.Controlling
 // 文件名称：TaktStandardWageRatesController.cs
-// 创建时间：2026-06-23
+// 创建时间：2026-11-10
 // 创建人：Takt365(Cursor AI)
 // 功能描述：标准工资率控制器
 // 
@@ -62,7 +62,7 @@ public class TaktStandardWageRatesController : TaktControllerBase
     /// <param name="id">标准工资率ID</param>
     /// <returns>标准工资率DTO</returns>
     [TaktPermission("accounting:controlling:standard:wage:rate:query", "标准工资率详情")]
-    [HttpGet("{id}")]
+    [HttpGet("{id:long}")]
     public async Task<IActionResult> GetStandardWageRateByIdAsync(long id)
     {
         try
@@ -83,6 +83,8 @@ public class TaktStandardWageRatesController : TaktControllerBase
     /// <summary>
     /// 获取标准工资率选项列表
     /// </summary>
+    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
+    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
     /// <returns>下拉选项</returns>
     [TaktPermission("accounting:controlling:standard:wage:rate:query", "标准工资率选项")]
     [HttpGet("options")]

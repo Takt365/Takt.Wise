@@ -19,20 +19,20 @@ namespace Takt.Domain.Entities.Logistics.Quality.Operation;
 [SugarTable("takt_logistics_quality_ipqc_defect_handling", "制程检验不良处理记录表")]
 [SugarIndex("ix_ipqc_defect_handling_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_ipqc_defect_handling_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_quality_ipqc_defect_handling_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IpqcOrderItemId), OrderByType.Asc, nameof(DefectCode), OrderByType.Asc, nameof(HandlingMethod), OrderByType.Asc, true)]
+[SugarIndex("ix_takt_logistics_quality_ipqc_defect_handling_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IpqcOrderLineId), OrderByType.Asc, nameof(DefectCode), OrderByType.Asc, nameof(HandlingMethod), OrderByType.Asc, true)]
 [SugarIndex("ix_takt_logistics_quality_ipqc_defect_handling_defect_type", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(DefectType), OrderByType.Asc, false)]
 public class TaktIpqcDefectHandling : TaktCompanyEntityBase
 {    /// <summary>
-    /// IPQC不良处理编码（前端表单选择编码规则后自动通过 TaktNumbering IPQC不良处理编码规则生成并展示，非手输；单据类型菜单：制程检验）
+    /// IPQC不良处理编码（前缀 22 + 8 位序号；创建时由规则 LG-QLT-IPQC-DEF 生成，非手输）
     /// </summary>
     [SugarColumn(ColumnName = "ipqc_defect_handling_code", ColumnDescription = "IPQC不良处理编码", ColumnDataType = "nvarchar", Length = 20, IsNullable = false)]
     public string IpqcDefectHandlingCode { get; set; } = string.Empty;
     /// <summary>
-    /// IPQC检验单明细 ID（选项 TaktIpqcOrderItems/options；DictValue=Id）
+    /// IPQC检验单明细 ID（选项 TaktIpqcOrderLines/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "ipqc_order_item_id", ColumnDescription = "IPQC检验单明细ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "ipqc_order_line_id", ColumnDescription = "IPQC检验单明细ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long IpqcOrderItemId { get; set; }
+    public long IpqcOrderLineId { get; set; }
     /// <summary>
     /// IPQC检验单编码（冗余：按对应 Id 取主数据名称联动）
     /// </summary>
@@ -170,6 +170,6 @@ public class TaktIpqcDefectHandling : TaktCompanyEntityBase
     /// <summary>
     /// IPQC检验单明细（主表）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(IpqcOrderItemId))]
-    public TaktIpqcOrderItem? OrderItem { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(IpqcOrderLineId))]
+    public TaktIpqcOrderLine? OrderItem { get; set; }
 }

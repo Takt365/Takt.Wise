@@ -1,0 +1,92 @@
+// ========================================
+// 项目名称：节拍智控·TaktWise
+// 命名空间：Takt.Application.Validators.Routine.HelpDesk
+// 文件名称：TaktHelpTicketEvaluationValidators.cs
+// 创建时间：2026-11-16
+// 创建人：Takt365(Auto Generated)
+// 功能描述：HelpTicketEvaluation 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktHelpTicketEvaluation 生成，请按需审阅）
+// 
+// 版权信息：Copyright (c) 2025 Takt  All rights reserved.
+// 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+// ========================================
+
+using FluentValidation;
+using Takt.Application.Dtos.Routine.HelpDesk;
+
+namespace Takt.Application.Validators.Routine.HelpDesk;
+
+// ========================================
+// 创建HelpTicketEvaluation 验证器
+// ========================================
+
+/// <summary>
+/// 创建HelpTicketEvaluation DTO 验证器
+/// </summary>
+public class TaktHelpTicketEvaluationCreateValidator : AbstractValidator<TaktHelpTicketEvaluationCreateDto>
+{
+    /// <summary>
+    /// 初始化 创建HelpTicketEvaluation 校验规则
+    /// </summary>
+    public TaktHelpTicketEvaluationCreateValidator()
+    {
+        RuleFor(x => x.TenantCode)
+            .NotEmpty().WithMessage("租户编码不能为空")
+            .MaximumLength(3).WithMessage("租户编码长度不能超过3个字符");
+        RuleFor(x => x.CompanyCode)
+            .NotEmpty().WithMessage("公司代码不能为空")
+            .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
+        RuleFor(x => x.CultureCode)
+            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.EvaluatorId <= 0)
+            .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
+        RuleFor(x => x.PlantCode)
+            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.EvaluatorId <= 0)
+            .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
+        RuleFor(x => x.HelpTicketHeaderId)
+            .GreaterThanOrEqualTo(0).WithMessage("工单 ID不能为负数");
+        RuleFor(x => x.EvaluatorId)
+            .GreaterThanOrEqualTo(0).WithMessage("评价人 ID不能为负数");
+        RuleFor(x => x.ExtField)
+            .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
+        RuleFor(x => x.Remark)
+            .MaximumLength(500).WithMessage("备注长度不能超过500个字符");
+    }
+}
+
+// ========================================
+// 更新HelpTicketEvaluation 验证器
+// ========================================
+
+/// <summary>
+/// 更新HelpTicketEvaluation DTO 验证器
+/// </summary>
+public class TaktHelpTicketEvaluationUpdateValidator : AbstractValidator<TaktHelpTicketEvaluationUpdateDto>
+{
+    /// <summary>
+    /// 初始化 更新HelpTicketEvaluation 校验规则
+    /// </summary>
+    public TaktHelpTicketEvaluationUpdateValidator()
+    {
+        RuleFor(x => x.HelpTicketEvaluationId)
+            .GreaterThan(0).WithMessage("HelpTicketEvaluationID无效");
+        RuleFor(x => x.TenantCode)
+            .NotEmpty().WithMessage("租户编码不能为空")
+            .MaximumLength(3).WithMessage("租户编码长度不能超过3个字符");
+        RuleFor(x => x.CompanyCode)
+            .NotEmpty().WithMessage("公司代码不能为空")
+            .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
+        RuleFor(x => x.CultureCode)
+            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.EvaluatorId <= 0)
+            .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
+        RuleFor(x => x.PlantCode)
+            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.EvaluatorId <= 0)
+            .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
+        RuleFor(x => x.HelpTicketHeaderId)
+            .GreaterThanOrEqualTo(0).WithMessage("工单 ID不能为负数");
+        RuleFor(x => x.EvaluatorId)
+            .GreaterThanOrEqualTo(0).WithMessage("评价人 ID不能为负数");
+        RuleFor(x => x.ExtField)
+            .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
+        RuleFor(x => x.Remark)
+            .MaximumLength(500).WithMessage("备注长度不能超过500个字符");
+    }
+}

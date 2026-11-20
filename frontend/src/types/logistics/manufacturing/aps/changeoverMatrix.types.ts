@@ -25,7 +25,7 @@ import type {
 export interface ChangeoverMatrix extends CompanyDtoBase {
 
   /**
-   * 工作中心编码（关联 TaktWorkCenter.WorkCenterCode，选项 TaktWorkCenters/options，DictValue=WorkCenterCode）
+   * 工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）
    */
   workCenterCode?: string;
 
@@ -83,7 +83,7 @@ export interface ChangeoverMatrixExport {
   plantCode: string;
 
   /**
-   * 工作中心编码（关联 TaktWorkCenter.WorkCenterCode，选项 TaktWorkCenters/options，DictValue=WorkCenterCode）
+   * 工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）
    */
   workCenterCode: string;
 

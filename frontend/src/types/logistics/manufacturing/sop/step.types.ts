@@ -17,21 +17,21 @@ import type {
 
 /**
  * SOP 工步实体
- * 对应前端 TaktSopStepDto
+ * 对应前端 TaktSopDocStepDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 SopStep
- * @description 对应后端 TaktSopStepDto
+ * 对应前端 SopDocStep
+ * @description 对应后端 TaktSopDocStepDto
  */
-export interface SopStep extends CompanyDtoBase {
+export interface SopDocStep extends CompanyDtoBase {
   /**
    * SopStepID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  sopStepId: string;
+  sopDocStepId: string;
 
   /**
-   * 正文 ID（选项 TaktSopContents/options；DictValue=Id）
+   * 正文 ID（选项 TaktSopDocContents/options；DictValue=Id）
    */
-  contentId: string;
+  sopDocContentId: string;
 
   /**
    * 正文 名称（填充字段）
@@ -64,28 +64,28 @@ export interface SopStep extends CompanyDtoBase {
   safetyPopupRequired: number;
 
   /**
-   * 正文 （主表：TaktSopContent）
+   * 正文 （主表：TaktSopDocContent）
    */
-  content?: SopContent;
+  content?: SopDocContent;
 
   /**
-   * 多媒体 （子表：TaktSopStepMedia）
+   * 多媒体 （子表：TaktSopDocStepMedia）
    */
-  mediaList?: SopStepMedia[];
+  mediaList?: SopDocStepMedia[];
 
   /**
-   * 检验项目 （子表：TaktSopStepCheckItem）
+   * 检验项目 （子表：TaktSopDocStepCheckItem）
    */
-  checkItems?: SopStepCheckItem[];
+  checkItems?: SopDocStepCheckItem[];
 
 }
 
 
 /**
- * SopStep 分页查询 DTO
+ * SopDocStep 分页查询 DTO
  * 继承 TaktPagedQuery
  * 对应前端 SopStepQuery
- * @description 对应后端 TaktSopStepQueryDto
+ * @description 对应后端 TaktSopDocStepQueryDto
  */
 export interface SopStepQuery extends TaktPagedQuery {
   /**
@@ -99,7 +99,7 @@ export interface SopStepQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -109,9 +109,9 @@ export interface SopStepQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 正文 ID（选项 TaktSopContents/options；DictValue=Id）
+   * 正文 ID（选项 TaktSopDocContents/options；DictValue=Id）
    */
-  contentId?: string;
+  sopDocContentId?: string;
 
   /**
    * 工步序号
@@ -162,9 +162,9 @@ export interface SopStepQuery extends TaktPagedQuery {
 
 
 /**
- * 创建SopStep DTO
+ * 创建SopDocStep DTO
  * 对应前端 SopStepCreate
- * @description 对应后端 TaktSopStepCreateDto
+ * @description 对应后端 TaktSopDocStepCreateDto
  */
 export interface SopStepCreate {
   /**
@@ -178,7 +178,7 @@ export interface SopStepCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -188,9 +188,9 @@ export interface SopStepCreate {
   plantCode: string;
 
   /**
-   * 正文 ID（选项 TaktSopContents/options；DictValue=Id）
+   * 正文 ID（选项 TaktSopDocContents/options；DictValue=Id）
    */
-  contentId: string;
+  sopDocContentId: string;
 
   /**
    * 工步序号
@@ -241,16 +241,16 @@ export interface SopStepCreate {
 
 
 /**
- * 更新SopStep DTO
- * 继承 TaktSopStepCreateDto，添加 SopStepId 字段
+ * 更新SopDocStep DTO
+ * 继承 TaktSopDocStepCreateDto，添加 SopDocStepId 字段
  * 对应前端 SopStepUpdate
- * @description 对应后端 TaktSopStepUpdateDto
+ * @description 对应后端 TaktSopDocStepUpdateDto
  */
 export interface SopStepUpdate extends SopStepCreate {
   /**
    * SopStepID（标识要更新的实体）
    */
-  sopStepId: string;
+  sopDocStepId: string;
 
   /**
    * 多媒体（子表，级联保存）
@@ -266,9 +266,9 @@ export interface SopStepUpdate extends SopStepCreate {
 
 
 /**
- * SopStep 导入模板行 DTO
+ * SopDocStep 导入模板行 DTO
  * 对应前端 SopStepTemplate
- * @description 对应后端 TaktSopStepTemplateDto
+ * @description 对应后端 TaktSopDocStepTemplateDto
  */
 export interface SopStepTemplate {
   /**
@@ -282,7 +282,7 @@ export interface SopStepTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -292,9 +292,9 @@ export interface SopStepTemplate {
   plantCode?: string;
 
   /**
-   * 正文 ID（选项 TaktSopContents/options；DictValue=Id）
+   * 正文 ID（选项 TaktSopDocContents/options；DictValue=Id）
    */
-  contentId?: string;
+  sopDocContentId?: string;
 
   /**
    * 工步序号
@@ -345,9 +345,9 @@ export interface SopStepTemplate {
 
 
 /**
- * SopStep 导入 DTO（独立实现，不继承 TemplateDto）
+ * SopDocStep 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SopStepImport
- * @description 对应后端 TaktSopStepImportDto
+ * @description 对应后端 TaktSopDocStepImportDto
  */
 export interface SopStepImport {
   /**
@@ -361,7 +361,7 @@ export interface SopStepImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -371,9 +371,9 @@ export interface SopStepImport {
   plantCode?: string;
 
   /**
-   * 正文 ID（选项 TaktSopContents/options；DictValue=Id）
+   * 正文 ID（选项 TaktSopDocContents/options；DictValue=Id）
    */
-  contentId?: string;
+  sopDocContentId?: string;
 
   /**
    * 工步序号
@@ -424,15 +424,15 @@ export interface SopStepImport {
 
 
 /**
- * SopStep 导出 DTO（独立实现，不继承响应 Dto）
+ * SopDocStep 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 SopStepExport
- * @description 对应后端 TaktSopStepExportDto
+ * @description 对应后端 TaktSopDocStepExportDto
  */
 export interface SopStepExport {
   /**
    * SopStepID
    */
-  sopStepId: string;
+  sopDocStepId: string;
 
   /**
    * 公司代码
@@ -445,9 +445,9 @@ export interface SopStepExport {
   plantCode: string;
 
   /**
-   * 正文 ID（选项 TaktSopContents/options；DictValue=Id）
+   * 正文 ID（选项 TaktSopDocContents/options；DictValue=Id）
    */
-  contentId: string;
+  sopDocContentId: string;
 
   /**
    * 工步序号

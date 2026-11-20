@@ -67,13 +67,13 @@ public sealed class TaktQuartzRelationIssueService : ITaktQuartzRelationIssueSer
 
     private static readonly RelSpec[] Specs =
     [
-        new("sync_po.sql", "takt_logistics_procurement_purchase_order", "takt_logistics_procurement_purchase_order_item", "purchase_order_code", "line_number", null),
-        new("sync_so.sql", "takt_logistics_sales_order", "takt_logistics_sales_order_item", "sales_order_code", "line_number", null),
-        new("sync_miro.sql", "takt_logistics_procurement_purchase_invoice", "takt_logistics_procurement_purchase_invoice_item", "purchase_invoice_code", "line_number", null),
-        new("sync_billing.sql", "takt_logistics_sales_invoice", "takt_logistics_sales_invoice_item", "billing_document_code", "line_number", null),
-        new("sync_pup.sql", "takt_logistics_procurement_purchase_condition", "takt_logistics_procurement_purchase_condition_item", "purchase_condition_code", "purchase_condition_seq", null),
-        new("sync_sp.sql", "takt_logistics_sales_condition", "takt_logistics_sales_condition_item", "sales_condition_code", "sales_condition_seq", null),
-        new("sync_matdoc.sql", "takt_logistics_materials_material_document", "takt_logistics_materials_material_document_item", "material_document_code", "line_number", null),
+        new("sync_po.sql", "takt_logistics_procurement_purchase_order_header", "takt_logistics_procurement_purchase_order_line", "purchase_order_code", "line_number", null),
+        new("sync_so.sql", "takt_logistics_sales_order_header", "takt_logistics_sales_order_line", "sales_order_code", "line_number", null),
+        new("sync_pur_miro.sql", "takt_logistics_procurement_purchase_invoice_header", "takt_logistics_procurement_purchase_invoice_line", "purchase_invoice_code", "line_number", null),
+        new("sync_sd_billing.sql", "takt_logistics_sales_billing_header", "takt_logistics_sales_billing_line", "billing_document_code", "line_number", null),
+        new("sync_pup.sql", "takt_logistics_procurement_purchase_condition_header", "takt_logistics_procurement_purchase_condition_line", "purchase_condition_code", "purchase_condition_seq", null),
+        new("sync_sp.sql", "takt_logistics_sales_condition_header", "takt_logistics_sales_condition_line", "sales_condition_code", "sales_condition_seq", null),
+        new("sync_mat_doc.sql", "takt_logistics_materials_material_document_header", "takt_logistics_materials_material_document_line", "material_document_code", "line_number", null),
         new("sync_ec.sql", "PP_SapEcn", "PP_SapEcnSub", "D_SAP_ZPABD_Z001", null, "D_SAP_ZPABD_S001", "Sap_Data", false),
     ];
 

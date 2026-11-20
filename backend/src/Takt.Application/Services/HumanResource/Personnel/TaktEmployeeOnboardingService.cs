@@ -31,8 +31,8 @@ namespace Takt.Application.Services.HumanResource.Personnel;
 public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboardingService
 {
     private readonly ITaktCompanyRepository<TaktEmployeeOnboarding> _employeeOnboardingRepository;
-    private readonly ITaktCompanyRepository<TaktEmployee> _employeeRepository;
-    private readonly ITaktApprovalRepository<TaktTalentOffer> _talentOfferRepository;
+    private readonly ITaktCompanyRepository<TaktEmployeeHeader> _employeeRepository;
+    private readonly ITaktApprovalRepository<TaktTalentHiring> _talentHiringRepository;
     private readonly ITaktApprovalRepository<TaktEmployeeJoined> _employeeJoinedRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -41,15 +41,15 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
     /// </summary>
     /// <param name="employeeOnboardingRepository">入职待办仓储</param>
     /// <param name="employeeRepository">员工仓储</param>
-    /// <param name="talentOfferRepository">录用信息仓储</param>
+    /// <param name="talentHiringRepository">正式录用仓储</param>
     /// <param name="employeeJoinedRepository">员工入职上岗仓储</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktEmployeeOnboardingService(
         ITaktCompanyRepository<TaktEmployeeOnboarding> employeeOnboardingRepository,
-        ITaktCompanyRepository<TaktEmployee> employeeRepository,
-        ITaktApprovalRepository<TaktTalentOffer> talentOfferRepository,
+        ITaktCompanyRepository<TaktEmployeeHeader> employeeRepository,
+        ITaktApprovalRepository<TaktTalentHiring> talentHiringRepository,
         ITaktApprovalRepository<TaktEmployeeJoined> employeeJoinedRepository,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
@@ -58,7 +58,7 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
     {
         _employeeOnboardingRepository = employeeOnboardingRepository;
         _employeeRepository = employeeRepository;
-        _talentOfferRepository = talentOfferRepository;
+        _talentHiringRepository = talentHiringRepository;
         _employeeJoinedRepository = employeeJoinedRepository;
         _uniqueValidator = uniqueValidator;
     }
@@ -134,7 +134,7 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
     {
         var entity = dto.Adapt<TaktEmployeeOnboarding>();
         await StampEmployeeOnboardingEmployeeAsync(entity, dto);
-        await StampEmployeeOnboardingTalentOfferAsync(entity, dto);
+        await StampEmployeeOnboardingTalentHiringAsync(entity, dto);
         await StampEmployeeOnboardingEmployeeJoinedAsync(entity, dto);
         entity = await _employeeOnboardingRepository.CreateAsync(entity);
         return await GetEmployeeOnboardingByIdAsync(entity.Id) ?? entity.Adapt<TaktEmployeeOnboardingDto>();
@@ -155,7 +155,7 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
         }
         dto.Adapt(entity);
         await StampEmployeeOnboardingEmployeeAsync(entity, dto);
-        await StampEmployeeOnboardingTalentOfferAsync(entity, dto);
+        await StampEmployeeOnboardingTalentHiringAsync(entity, dto);
         await StampEmployeeOnboardingEmployeeJoinedAsync(entity, dto);
         await _employeeOnboardingRepository.UpdateAsync(entity);
         return await GetEmployeeOnboardingByIdAsync(id) ?? throw new TaktBusinessException("入职待办不存在");
@@ -247,7 +247,7 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
                 var entity = rows[i].Adapt<TaktEmployeeOnboarding>();
                 var importDto = rows[i].Adapt<TaktEmployeeOnboardingCreateDto>();
                 await StampEmployeeOnboardingEmployeeAsync(entity, importDto);
-                await StampEmployeeOnboardingTalentOfferAsync(entity, importDto);
+                await StampEmployeeOnboardingTalentHiringAsync(entity, importDto);
                 await StampEmployeeOnboardingEmployeeJoinedAsync(entity, importDto);
                 await _employeeOnboardingRepository.CreateAsync(entity);
                 success += 1;
@@ -306,16 +306,16 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
     /// <returns>任务</returns>
     private async Task StampEmployeeOnboardingEmployeeAsync(TaktEmployeeOnboarding entity, TaktEmployeeOnboardingCreateDto dto)
     {
-        if (dto.EmployeeId is not > 0)
+        if (dto.EmployeeHeaderId is not > 0)
         {
             return;
         }
-        var master = await _employeeRepository.GetByIdAsync(dto.EmployeeId.Value);
+        var master = await _employeeRepository.GetByIdAsync(dto.EmployeeHeaderId.Value);
         if (master == null)
         {
             throw new TaktBusinessException("员工不存在");
         }
-        entity.EmployeeId = master.Id;
+        entity.EmployeeHeaderId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -347,23 +347,23 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
     }
 
     /// <summary>
-    /// 同步入职待办主表外键（ManyToOne → 录用信息）
+    /// 同步入职待办主表外键（ManyToOne → 正式录用）
     /// </summary>
     /// <param name="entity">当前实体</param>
     /// <param name="dto">创建 DTO</param>
     /// <returns>任务</returns>
-    private async Task StampEmployeeOnboardingTalentOfferAsync(TaktEmployeeOnboarding entity, TaktEmployeeOnboardingCreateDto dto)
+    private async Task StampEmployeeOnboardingTalentHiringAsync(TaktEmployeeOnboarding entity, TaktEmployeeOnboardingCreateDto dto)
     {
-        if (dto.OfferId <= 0)
+        if (dto.HiringId <= 0)
         {
             return;
         }
-        var master = await _talentOfferRepository.GetByIdAsync(dto.OfferId);
+        var master = await _talentHiringRepository.GetByIdAsync(dto.HiringId);
         if (master == null)
         {
-            throw new TaktBusinessException("录用信息不存在");
+            throw new TaktBusinessException("正式录用不存在");
         }
-        entity.OfferId = master.Id;
+        entity.HiringId = master.Id;
         if (string.IsNullOrEmpty(entity.TenantCode))
         {
             entity.TenantCode = master.TenantCode;
@@ -471,10 +471,10 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.OfferId.HasValue == true)
+        if (queryDto?.HiringId.HasValue == true)
         {
-            var offerId = queryDto.OfferId.Value;
-            exp = exp.And(x => x.OfferId == offerId);
+            var hiringId = queryDto.HiringId.Value;
+            exp = exp.And(x => x.HiringId == hiringId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.TodoCode))
@@ -495,10 +495,10 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
             exp = exp.And(x => x.Mobile != null && x.Mobile.Contains(mobile));
         }
 
-        if (queryDto?.EmployeeId.HasValue == true)
+        if (queryDto?.EmployeeHeaderId.HasValue == true)
         {
-            var employeeId = queryDto.EmployeeId.Value;
-            exp = exp.And(x => x.EmployeeId == employeeId);
+            var employeeHeaderId = queryDto.EmployeeHeaderId.Value;
+            exp = exp.And(x => x.EmployeeHeaderId == employeeHeaderId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.EmployeeCode))
@@ -593,7 +593,7 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
         {
             return true;
         }
-        if (queryDto.OfferId.HasValue)
+        if (queryDto.HiringId.HasValue)
         {
             return true;
         }
@@ -609,7 +609,7 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
         {
             return true;
         }
-        if (queryDto.EmployeeId.HasValue)
+        if (queryDto.EmployeeHeaderId.HasValue)
         {
             return true;
         }

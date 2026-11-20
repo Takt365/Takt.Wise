@@ -70,9 +70,9 @@ public class TaktSalesOrderStatDto
 }
 
 /// <summary>
-/// 销售发票统计查询 DTO（按年度期间 yyyyMM 或明细过帐日期区间）
+/// 销售开票统计查询 DTO（按年度期间 yyyyMM 或明细过帐日期区间）
 /// </summary>
-public class TaktSalesInvoiceStatQueryDto
+public class TaktSalesBillingStatQueryDto
 {
     /// <summary>
     /// 年度期间 yyyyMM（未传时由过帐日期区间或默认当月推导）
@@ -96,9 +96,9 @@ public class TaktSalesInvoiceStatQueryDto
 }
 
 /// <summary>
-/// 销售发票统计 DTO（本月销售：发票数 + 明细本位币金额合计）
+/// 销售开票统计 DTO（本月销售：发票数 + 明细本位币金额合计）
 /// </summary>
-public class TaktSalesInvoiceStatDto
+public class TaktSalesBillingStatDto
 {
     /// <summary>
     /// 统计月份（yyyy-MM）

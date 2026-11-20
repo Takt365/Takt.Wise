@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Bom
-// 文件名称：ITaktBomMaterialCostItemRecalculateBackgroundService.cs
+// 文件名称：ITaktBomMaterialCostLineRecalculateBackgroundService.cs
 // 创建时间：2026-07-13
 // 创建人：Takt365(Cursor AI)
 // 功能描述：BOM 物料成本机种月平均重算后台任务调度接口
@@ -17,7 +17,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Bom;
 /// <summary>
 /// BOM 物料成本机种月平均重算后台任务调度接口
 /// </summary>
-public interface ITaktBomMaterialCostItemRecalculateBackgroundService
+public interface ITaktBomMaterialCostLineRecalculateBackgroundService
 {
     /// <summary>
     /// 提交后台重算任务（立即返回；完成后通过 SignalR 通知触发用户）

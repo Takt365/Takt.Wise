@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/logistics/procurement
-// 文件名称：conditionItem.types.ts
+// 文件名称：conditionLine.types.ts
 // 创建时间：2026-09-21
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/procurement 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
@@ -16,30 +16,30 @@ import type {
 } from '@/types/common.types';
 
 /**
- * Takt采购条件行实体（定价记录条件行；主子表：TaktPurchaseCondition → Items → ScaleQuantities / ScaleValues）
- * 对应前端 TaktPurchaseConditionItemDto
+ * Takt采购条件行实体（定价记录条件行；主子表：TaktPurchaseConditionHeader → Items → ScaleQuantities / ScaleValues）
+ * 对应前端 TaktPurchaseConditionLineDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 PurchaseConditionItem
- * @description 对应后端 TaktPurchaseConditionItemDto
+ * 对应前端 PurchaseConditionLine
+ * @description 对应后端 TaktPurchaseConditionLineDto
  */
-export interface PurchaseConditionItem extends CompanyDtoBase {
+export interface PurchaseConditionLine extends CompanyDtoBase {
   /**
-   * PurchaseConditionItemID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
+   * PurchaseConditionLineID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  purchaseConditionItemId: string;
+  purchaseConditionLineId: string;
 
   /**
-   * 采购价格 ID（主子表关系；选项 TaktPurchaseConditions/options，DictValue=Id）
+   * 采购价格 ID（主子表关系；选项 TaktPurchaseConditionHeaders/options，DictValue=Id）
    */
-  purchaseConditionId: string;
+  purchaseConditionHeaderId: string;
 
   /**
    * 采购价格 名称（填充字段）
    */
-  purchaseConditionName?: string;
+  purchaseConditionHeaderName?: string;
 
   /**
-   * 定价记录号（冗余：按对应 Id 取主数据名称联动）
+   * 定价条件编码（冗余：按对应 Id 取主数据名称联动）
    */
   purchaseConditionCode: string;
 
@@ -157,12 +157,12 @@ export interface PurchaseConditionItem extends CompanyDtoBase {
 
 
 /**
- * PurchaseConditionItem 分页查询 DTO
+ * PurchaseConditionLine 分页查询 DTO
  * 继承 TaktPagedQuery
- * 对应前端 PurchaseConditionItemQuery
- * @description 对应后端 TaktPurchaseConditionItemQueryDto
+ * 对应前端 PurchaseConditionLineQuery
+ * @description 对应后端 TaktPurchaseConditionLineQueryDto
  */
-export interface PurchaseConditionItemQuery extends TaktPagedQuery {
+export interface PurchaseConditionLineQuery extends TaktPagedQuery {
   /**
    * 租户编码
    */
@@ -174,7 +174,7 @@ export interface PurchaseConditionItemQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -184,12 +184,12 @@ export interface PurchaseConditionItemQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 采购价格 ID（主子表关系；选项 TaktPurchaseConditions/options，DictValue=Id）
+   * 采购价格 ID（主子表关系；选项 TaktPurchaseConditionHeaders/options，DictValue=Id）
    */
-  purchaseConditionId?: string;
+  purchaseConditionHeaderId?: string;
 
   /**
-   * 定价记录号（冗余：按对应 Id 取主数据名称联动）
+   * 定价条件编码（冗余：按对应 Id 取主数据名称联动）
    */
   purchaseConditionCode?: string;
 
@@ -317,11 +317,11 @@ export interface PurchaseConditionItemQuery extends TaktPagedQuery {
 
 
 /**
- * 创建PurchaseConditionItem DTO
- * 对应前端 PurchaseConditionItemCreate
- * @description 对应后端 TaktPurchaseConditionItemCreateDto
+ * 创建PurchaseConditionLine DTO
+ * 对应前端 PurchaseConditionLineCreate
+ * @description 对应后端 TaktPurchaseConditionLineCreateDto
  */
-export interface PurchaseConditionItemCreate {
+export interface PurchaseConditionLineCreate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -333,7 +333,7 @@ export interface PurchaseConditionItemCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -343,12 +343,12 @@ export interface PurchaseConditionItemCreate {
   plantCode: string;
 
   /**
-   * 采购价格 ID（主子表关系；选项 TaktPurchaseConditions/options，DictValue=Id）
+   * 采购价格 ID（主子表关系；选项 TaktPurchaseConditionHeaders/options，DictValue=Id）
    */
-  purchaseConditionId: string;
+  purchaseConditionHeaderId: string;
 
   /**
-   * 定价记录号（冗余：按对应 Id 取主数据名称联动）
+   * 定价条件编码（冗余：按对应 Id 取主数据名称联动）
    */
   purchaseConditionCode: string;
 
@@ -476,16 +476,16 @@ export interface PurchaseConditionItemCreate {
 
 
 /**
- * 更新PurchaseConditionItem DTO
- * 继承 TaktPurchaseConditionItemCreateDto，添加 PurchaseConditionItemId 字段
- * 对应前端 PurchaseConditionItemUpdate
- * @description 对应后端 TaktPurchaseConditionItemUpdateDto
+ * 更新PurchaseConditionLine DTO
+ * 继承 TaktPurchaseConditionLineCreateDto，添加 PurchaseConditionLineId 字段
+ * 对应前端 PurchaseConditionLineUpdate
+ * @description 对应后端 TaktPurchaseConditionLineUpdateDto
  */
-export interface PurchaseConditionItemUpdate extends PurchaseConditionItemCreate {
+export interface PurchaseConditionLineUpdate extends PurchaseConditionLineCreate {
   /**
-   * PurchaseConditionItemID（标识要更新的实体）
+   * PurchaseConditionLineID（标识要更新的实体）
    */
-  purchaseConditionItemId: string;
+  purchaseConditionLineId: string;
 
   /**
    * 数量等级行列表（主子表关系）（子表，级联保存）
@@ -501,15 +501,15 @@ export interface PurchaseConditionItemUpdate extends PurchaseConditionItemCreate
 
 
 /**
- * PurchaseConditionItem 作废/撤销作废 DTO
- * 对应前端 PurchaseConditionItemObsolete
- * @description 对应后端 TaktPurchaseConditionItemObsoleteDto
+ * PurchaseConditionLine 作废/撤销作废 DTO
+ * 对应前端 PurchaseConditionLineObsolete
+ * @description 对应后端 TaktPurchaseConditionLineObsoleteDto
  */
-export interface PurchaseConditionItemObsolete {
+export interface PurchaseConditionLineObsolete {
   /**
-   * PurchaseConditionItemID
+   * PurchaseConditionLineID
    */
-  purchaseConditionItemId: string;
+  purchaseConditionLineId: string;
 
   /**
    * 是否作废（字典 sys_yes_no，0=否 1=是；编辑移除子行时标记作废）
@@ -520,11 +520,11 @@ export interface PurchaseConditionItemObsolete {
 
 
 /**
- * PurchaseConditionItem 导入模板行 DTO
- * 对应前端 PurchaseConditionItemTemplate
- * @description 对应后端 TaktPurchaseConditionItemTemplateDto
+ * PurchaseConditionLine 导入模板行 DTO
+ * 对应前端 PurchaseConditionLineTemplate
+ * @description 对应后端 TaktPurchaseConditionLineTemplateDto
  */
-export interface PurchaseConditionItemTemplate {
+export interface PurchaseConditionLineTemplate {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -536,7 +536,7 @@ export interface PurchaseConditionItemTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -546,12 +546,12 @@ export interface PurchaseConditionItemTemplate {
   plantCode?: string;
 
   /**
-   * 采购价格 ID（主子表关系；选项 TaktPurchaseConditions/options，DictValue=Id）
+   * 采购价格 ID（主子表关系；选项 TaktPurchaseConditionHeaders/options，DictValue=Id）
    */
-  purchaseConditionId?: string;
+  purchaseConditionHeaderId?: string;
 
   /**
-   * 定价记录号（冗余：按对应 Id 取主数据名称联动）
+   * 定价条件编码（冗余：按对应 Id 取主数据名称联动）
    */
   purchaseConditionCode?: string;
 
@@ -679,11 +679,11 @@ export interface PurchaseConditionItemTemplate {
 
 
 /**
- * PurchaseConditionItem 导入 DTO（独立实现，不继承 TemplateDto）
- * 对应前端 PurchaseConditionItemImport
- * @description 对应后端 TaktPurchaseConditionItemImportDto
+ * PurchaseConditionLine 导入 DTO（独立实现，不继承 TemplateDto）
+ * 对应前端 PurchaseConditionLineImport
+ * @description 对应后端 TaktPurchaseConditionLineImportDto
  */
-export interface PurchaseConditionItemImport {
+export interface PurchaseConditionLineImport {
   /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
@@ -695,7 +695,7 @@ export interface PurchaseConditionItemImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -705,12 +705,12 @@ export interface PurchaseConditionItemImport {
   plantCode?: string;
 
   /**
-   * 采购价格 ID（主子表关系；选项 TaktPurchaseConditions/options，DictValue=Id）
+   * 采购价格 ID（主子表关系；选项 TaktPurchaseConditionHeaders/options，DictValue=Id）
    */
-  purchaseConditionId?: string;
+  purchaseConditionHeaderId?: string;
 
   /**
-   * 定价记录号（冗余：按对应 Id 取主数据名称联动）
+   * 定价条件编码（冗余：按对应 Id 取主数据名称联动）
    */
   purchaseConditionCode?: string;
 
@@ -838,15 +838,15 @@ export interface PurchaseConditionItemImport {
 
 
 /**
- * PurchaseConditionItem 导出 DTO（独立实现，不继承响应 Dto）
- * 对应前端 PurchaseConditionItemExport
- * @description 对应后端 TaktPurchaseConditionItemExportDto
+ * PurchaseConditionLine 导出 DTO（独立实现，不继承响应 Dto）
+ * 对应前端 PurchaseConditionLineExport
+ * @description 对应后端 TaktPurchaseConditionLineExportDto
  */
-export interface PurchaseConditionItemExport {
+export interface PurchaseConditionLineExport {
   /**
-   * PurchaseConditionItemID
+   * PurchaseConditionLineID
    */
-  purchaseConditionItemId: string;
+  purchaseConditionLineId: string;
 
   /**
    * 公司代码
@@ -859,17 +859,17 @@ export interface PurchaseConditionItemExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
   /**
-   * 采购价格 ID（主子表关系；选项 TaktPurchaseConditions/options，DictValue=Id）
+   * 采购价格 ID（主子表关系；选项 TaktPurchaseConditionHeaders/options，DictValue=Id）
    */
-  purchaseConditionId: string;
+  purchaseConditionHeaderId: string;
 
   /**
-   * 定价记录号（冗余：按对应 Id 取主数据名称联动）
+   * 定价条件编码（冗余：按对应 Id 取主数据名称联动）
    */
   purchaseConditionCode: string;
 

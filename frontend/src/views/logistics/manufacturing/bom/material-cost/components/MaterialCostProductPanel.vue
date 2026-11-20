@@ -27,7 +27,7 @@
             :row-selection="productRowSelection"
             :pagination="false"
             :custom-row="onProductClickRow"
-            id-column-key="bomMaterialCostId"
+            id-column-key="bomMaterialCostHeaderId"
             :visible-column-keys="productVisibleKeys"
             :scroll="{ y: productTableScrollY }"
             @resize-column="handleProductResizeColumn"
@@ -35,13 +35,13 @@
             <template #bodyCell="{ column, record, text }">
               <template v-if="column.key === 'materialType'">
                 <TaktDictTag
-                  :value="String((record as BomMaterialCost).materialType ?? '')"
+                  :value="String((record as BomMaterialCostHeader).materialType ?? '')"
                   dict-type="logistics_materials_material_type"
                 />
               </template>
               <template v-else-if="column.key === 'currencyCode'">
                 <TaktDictTag
-                  :value="String((record as BomMaterialCost).currencyCode ?? '')"
+                  :value="String((record as BomMaterialCostHeader).currencyCode ?? '')"
                   dict-type="accounting_financial_currency_code"
                 />
               </template>
@@ -61,7 +61,7 @@
       </div>
       <!-- 右：明细（始终挂载，避免 v-if 卸载导致选中后不刷新） -->
       <div class="relative flex h-full min-h-0 w-1/2 min-w-0 shrink-0 flex-col pl-3">
-        <BomMaterialCostItemPanel
+        <BomMaterialCostLinePanel
           v-show="hasProductSelection"
           ref="itemPanelRef"
           class="h-full min-h-0 flex-1"
@@ -90,28 +90,28 @@
 import { message } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import { getBomMaterialCostList } from '@/api/logistics/manufacturing/bom/materialCost.api'
-import type { BomMaterialCost } from '@/types/logistics/manufacturing/bom/materialCost.types'
-import { useBomMaterialCostMasterContext, type BomMaterialCostRowRecord } from '../composables/useMaterialCostMasterContext'
-import { useBomMaterialCostI18n } from '../composables/useMaterialCostI18n'
-import BomMaterialCostItemPanel from './MaterialCostItemPanel.vue'
-import { formatBomMaterialCostAmount } from '../utils/bomMaterialCostItemLineCost'
+import { getBomMaterialCostHeaderList } from '@/api/logistics/manufacturing/bom/materialCost.api'
+import type { BomMaterialCostHeader } from '@/types/logistics/manufacturing/bom/materialCost.types'
+import { useBomMaterialCostHeaderMasterContext, type BomMaterialCostHeaderRowRecord } from '../composables/useMaterialCostMasterContext'
+import { useBomMaterialCostHeaderI18n } from '../composables/useMaterialCostI18n'
+import BomMaterialCostLinePanel from './MaterialCostItemPanel.vue'
+import { formatBomMaterialCostHeaderAmount } from '../utils/bomMaterialCostLineCost'
 
 const { t } = useI18n()
 /** 实体字段 i18n */
-const pi = useBomMaterialCostI18n()
+const pi = useBomMaterialCostHeaderI18n()
 /** 三层选中上下文 */
-const { selecmedModelGroup, selecmedProductRow } = useBomMaterialCostMasterContext()
+const { selecmedModelGroup, selecmedProductRow } = useBomMaterialCostHeaderMasterContext()
 
 /** 次子表面板 ref */
-const itemPanelRef = ref<InstanceType<typeof BomMaterialCostItemPanel> | null>(null)
+const itemPanelRef = ref<InstanceType<typeof BomMaterialCostLinePanel> | null>(null)
 /** 产品列表 loading */
 const productLoading = ref(false)
 /** 产品列表数据 */
-const productDataSource = ref<BomMaterialCost[]>([])
+const productDataSource = ref<BomMaterialCostHeader[]>([])
 /** 产品页码 */
 const productPage = ref(getTaktDefaultPageIndex())
 /** 产品每页条数 */
@@ -130,7 +130,7 @@ let productTableScrollResizeObserver: ResizeObserver | null = null
 /** 是否已选机种组 */
 const hasModelGroup = computed(() => {
   const g = selecmedModelGroup.value as Record<string, unknown> | null
-  return !!(g?.plantCode && g?.modelCode && g?.costingPeriod)
+  return !!(g?.plantCode && g?.modelCode && g?.periodCode)
 })
 /** 是否已选产品行 */
 const hasProductSelection = computed(() => !!selecmedProductRow.value)
@@ -143,6 +143,7 @@ const productVisibleKeys = ref([
   'productMonthlyCost',
   'productMonthlyCalculation',
   'latestPurchaseCost',
+  'standardCost',
   'currencyCode'])
 
 /**
@@ -150,11 +151,11 @@ const productVisibleKeys = ref([
  * @param record 产品行
  * @returns {string} Id
  */
-function getProductRowKey(record: BomMaterialCostRowRecord): string {
-  const row = record as BomMaterialCost & { id?: string }
-  const id = String(row.bomMaterialCostId ?? row.id ?? '').trim()
+function getProductRowKey(record: BomMaterialCostHeaderRowRecord): string {
+  const row = record as BomMaterialCostHeader & { id?: string }
+  const id = String(row.bomMaterialCostHeaderId ?? row.id ?? '').trim()
   if (id) return id
-  return `${row.plantCode ?? ''}|${row.materialType ?? ''}|${row.productCode ?? ''}|${row.costingPeriod ?? ''}`
+  return `${row.plantCode ?? ''}|${row.materialType ?? ''}|${row.productCode ?? ''}|${row.periodCode ?? ''}`
 }
 
 /** 产品列定义 */
@@ -186,8 +187,8 @@ const productColumns = computed<TableColumnsType>(() => [
     key: 'productMonthlyCost',
     width: 120,
     ellipsis: true,
-    customRender: ({ record }: { record: BomMaterialCost }) =>
-      formatBomMaterialCostAmount(record.productMonthlyCost),
+    customRender: ({ record }: { record: BomMaterialCostHeader }) =>
+      formatBomMaterialCostHeaderAmount(record.productMonthlyCost),
   },
   {
     title: pi.label('productMonthlyCalculation'),
@@ -195,8 +196,8 @@ const productColumns = computed<TableColumnsType>(() => [
     key: 'productMonthlyCalculation',
     width: 120,
     ellipsis: true,
-    customRender: ({ record }: { record: BomMaterialCost }) =>
-      formatBomMaterialCostAmount(record.productMonthlyCalculation),
+    customRender: ({ record }: { record: BomMaterialCostHeader }) =>
+      formatBomMaterialCostHeaderAmount(record.productMonthlyCalculation),
   },
   {
     title: pi.label('latestPurchaseCost'),
@@ -204,8 +205,17 @@ const productColumns = computed<TableColumnsType>(() => [
     key: 'latestPurchaseCost',
     width: 120,
     ellipsis: true,
-    customRender: ({ record }: { record: BomMaterialCost }) =>
-      formatBomMaterialCostAmount(record.latestPurchaseCost),
+    customRender: ({ record }: { record: BomMaterialCostHeader }) =>
+      formatBomMaterialCostHeaderAmount(record.latestPurchaseCost),
+  },
+  {
+    title: pi.label('standardCost'),
+    dataIndex: 'standardCost',
+    key: 'standardCost',
+    width: 120,
+    ellipsis: true,
+    customRender: ({ record }: { record: BomMaterialCostHeader }) =>
+      formatBomMaterialCostHeaderAmount(record.standardCost),
   },
   {
     title: pi.label('currencyCode'),
@@ -227,7 +237,7 @@ function handleProductResizeColumn(width: number, column: { width?: number }) {
  * 同步产品选中到上下文
  * @param record 产品行
  */
-function syncProductSelection(record: BomMaterialCostRowRecord | null) {
+function syncProductSelection(record: BomMaterialCostHeaderRowRecord | null) {
   selecmedProductRow.value = record
 }
 
@@ -235,7 +245,7 @@ function syncProductSelection(record: BomMaterialCostRowRecord | null) {
 const productRowSelection = computed(() => ({
   type: 'radio' as const,
   selecmedRowKeys: productSelecmedKeys.value,
-  onChange: (keys: (string | number)[], rows: BomMaterialCostRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: BomMaterialCostHeaderRowRecord[]) => {
     productSelecmedKeys.value = keys
     syncProductSelection(rows[0] ?? null)
   },
@@ -245,7 +255,7 @@ const productRowSelection = computed(() => ({
  * 产品行点击
  * @param record 产品行
  */
-function onProductClickRow(record: BomMaterialCost) {
+function onProductClickRow(record: BomMaterialCostHeader) {
   const key = getProductRowKey(record)
   return {
     onClick: () => {
@@ -253,7 +263,7 @@ function onProductClickRow(record: BomMaterialCost) {
       syncProductSelection(record)
     },
     class: productSelecmedKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -264,7 +274,7 @@ function recalcProductTableScrollY(): void {
   if (!wrap) {
     return
   }
-  productTableScrollY.value = measureMasterDetailLrTableScrollY(wrap)
+  productTableScrollY.value = measureHeaderLineLrTableScrollY(wrap)
 }
 
 /** 监听中栏容器尺寸 */
@@ -293,7 +303,7 @@ function stopProductTableScrollObserve(): void {
  */
 async function loadProductData() {
   const g = selecmedModelGroup.value as Record<string, unknown> | null
-  if (!g?.plantCode || !g?.modelCode || !g?.costingPeriod) {
+  if (!g?.plantCode || !g?.modelCode || !g?.periodCode) {
     productDataSource.value = []
     productTotal.value = 0
     productSelecmedKeys.value = []
@@ -303,12 +313,12 @@ async function loadProductData() {
   productLoading.value = true
   try {
     const materialType = String(g.materialType ?? '').trim()
-    const res = await getBomMaterialCostList({
+    const res = await getBomMaterialCostHeaderList({
       pageIndex: productPage.value,
       pageSize: productPageSize.value,
       plantCode: String(g.plantCode),
       modelCode: String(g.modelCode),
-      costingPeriod: String(g.costingPeriod),
+      periodCode: String(g.periodCode),
       ...(materialType ? { materialType } : {}),
     })
     productDataSource.value = res.data ?? []
@@ -320,7 +330,7 @@ async function loadProductData() {
     } else if (
       selecmedProductRow.value
       && !productDataSource.value.some(
-        (r) => getProductRowKey(r) === getProductRowKey(selecmedProductRow.value as BomMaterialCostRowRecord),
+        (r) => getProductRowKey(r) === getProductRowKey(selecmedProductRow.value as BomMaterialCostHeaderRowRecord),
       )
     ) {
       productSelecmedKeys.value = []
@@ -351,7 +361,7 @@ function reload() {
 watch(
   () => {
     const g = selecmedModelGroup.value as Record<string, unknown> | null
-    return `${g?.plantCode ?? ''}|${g?.materialType ?? ''}|${g?.modelCode ?? ''}|${g?.costingPeriod ?? ''}`
+    return `${g?.plantCode ?? ''}|${g?.materialType ?? ''}|${g?.modelCode ?? ''}|${g?.periodCode ?? ''}`
   },
   () => {
     productPage.value = getTaktDefaultPageIndex()

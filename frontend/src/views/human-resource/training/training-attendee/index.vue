@@ -109,10 +109,10 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('employeeId')">
+      <div v-show="isFieldVisible('employeeHeaderId')">
       <a-form-item :label="t('entity.trainingattendee.employeeid')">
         <a-input
-          v-model:value="advancedQueryForm.employeeId"
+          v-model:value="advancedQueryForm.employeeHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.trainingattendee.employeeid') })"
           show-count
           :maxlength="20"
@@ -457,7 +457,7 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   trainingCourseId: '',
   courseName: '',
@@ -483,7 +483,7 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'employeeId', label: t('entity.trainingattendee.employeeid') },
+  { key: 'employeeHeaderId', label: t('entity.trainingattendee.employeeid') },
   { key: 'employeeName', label: t('entity.trainingattendee.employeename') },
   { key: 'trainingCourseId', label: t('entity.trainingattendee.trainingcourseid') },
   { key: 'courseName', label: t('entity.trainingattendee.coursename') },
@@ -542,7 +542,7 @@ function buildListQuery(overrides?: Partial<TrainingAttendeeQuery>): TrainingAtt
       query[key] = v as never
     }
   }
-  assignTrimmed('employeeId', form.employeeId)
+  assignTrimmed('employeeHeaderId', form.employeeHeaderId)
   assignTrimmed('employeeName', form.employeeName)
   assignTrimmed('trainingCourseId', form.trainingCourseId)
   assignTrimmed('courseName', form.courseName)
@@ -595,12 +595,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.trainingattendee.employeeid'),
-    dataIndex: 'employeeId',
-    key: 'employeeId',
+    dataIndex: 'employeeHeaderId',
+    key: 'employeeHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'employeeId') ?? ''
+    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'employeeHeaderId') ?? ''
   },
   {
     title: t('entity.trainingattendee.employeename'),
@@ -836,7 +836,7 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   trainingCourseId: '',
   courseName: '',
@@ -1029,7 +1029,7 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  employeeId: '',
+  employeeHeaderId: '',
   employeeName: '',
   trainingCourseId: '',
   courseName: '',

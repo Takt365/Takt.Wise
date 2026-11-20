@@ -53,7 +53,7 @@
 | 样式 | Tailwind CSS 4.x |
 | 状态 / 路由 / 请求 | Pinia、vue-router 5、Axios |
 | 国际化 | vue-i18n（静态 `locales/**` + 后端动态种子） |
-| 工作流设计 | **主路径** `takt-flow-ant-designer`（AntFlow 风格树）；LogicFlow 为实验视图 |
+| 工作流设计 | `TaktFlowDesigner`（AntFlow 风格树，唯一入口） |
 | 表单设计 | `@form-create/ant-design-vue` + antd-designer |
 | 富文本 | `@umoteam/editor` |
 | 图表 | ECharts 6 |
@@ -90,7 +90,7 @@ Takt.Shared          → 分页、异常、Options、工具类、枚举/常量
 | 形态 | 规则 | 说明 |
 |------|------|------|
 | 单表 | `12-crud` + `13/14` | 标准 QueryBar / ToolsBar / 表格 / 分页 / 弹窗 |
-| 主子表 | + `10-master-detail` | OneToMany 级联 Fill/Save；展开行 / 抽屉 |
+| 主子表 | + `10-header-line` | 一对一 Header/Line；一对多 Header/业务子表；级联 Fill/Save |
 | 树表 | + `11-tree-table` | `ParentId` 懒加载一层；左树右表 |
 
 ---
@@ -140,7 +140,7 @@ Takt.Shared          → 分页、异常、Options、工具类、枚举/常量
 |------|------|
 | 引擎 | `TaktFlowEngineService` / `TaktFlowEngineController`（运行时） |
 | 定义 CRUD | `TaktFlowScheme` / `TaktFlowForm` 等 |
-| 前端设计器 | `components/business/TaktFlowAntDesigner/` |
+| 前端设计器 | `components/business/TaktFlowDesigner/` |
 | 规范 | `.cursor/rules/09-workflow.mdc` |
 
 ### 其他能力

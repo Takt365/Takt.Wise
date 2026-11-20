@@ -17,21 +17,21 @@ import type {
 
 /**
  * 会议中心主实体 支持内部/外部/视频/混合会议排期、议程及参与人管理
- * 对应前端 TaktMeetingDto
+ * 对应前端 TaktMeetingHeaderDto
  * 继承 TaktApprovalDtoBase
- * 对应前端 Meeting
- * @description 对应后端 TaktMeetingDto
+ * 对应前端 MeetingHeader
+ * @description 对应后端 TaktMeetingHeaderDto
  */
-export interface Meeting extends ApprovalDtoBase {
+export interface MeetingHeader extends ApprovalDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * MeetingID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  cultureCode: string
+  meetingHeaderId: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
-  cultureCode?: string
+  cultureCode?: string;
 
   /**
    * 会议编码（租户+公司内唯一）
@@ -126,7 +126,7 @@ export interface Meeting extends ApprovalDtoBase {
   /**
    * 参与人列表（主子表关系）（子表，级联保存）
    */
-  attendees?: MeetingAttendeeCreate[];
+  attendees?: Array<Record<string, unknown>>;
 
   /**
    * 扩展字段JSON
@@ -141,15 +141,83 @@ export interface Meeting extends ApprovalDtoBase {
 }
 
 /**
- * Meeting 导出 DTO（独立实现，不继承响应 Dto）
+ * MeetingHeader 查询 DTO
+ * @description 对应后端 TaktMeetingHeaderQueryDto
+ */
+export interface MeetingQuery extends TaktPagedQuery {
+  meetingCode?: string;
+  meetingTitle?: string;
+  meetingType?: number;
+  meetingStatus?: number;
+  organizerId?: string;
+  meetingRoomId?: string;
+  startTimeStart?: string;
+  startTimeEnd?: string;
+  endTimeStart?: string;
+  endTimeEnd?: string;
+  keyword?: string;
+}
+
+/**
+ * MeetingHeader 创建 DTO
+ * @description 对应后端 TaktMeetingHeaderCreateDto
+ */
+export interface MeetingCreate {
+  tenantCode?: string;
+  companyCode?: string;
+  cultureCode?: string;
+  plantCode?: string;
+  meetingCode: string;
+  numberingRuleCode?: string;
+  meetingTitle: string;
+  meetingType?: number;
+  startTime: string;
+  endTime: string;
+  location?: string;
+  meetingLink?: string;
+  meetingAgenda?: string;
+  meetingTags?: string;
+  organizerId: string;
+  organizerName: string;
+  deptId?: string;
+  deptName?: string;
+  maxAttendees?: number;
+  reminderMinutes?: number;
+  meetingRoomId?: string;
+  meetingRoomName?: string;
+  meetingStatus?: number;
+  attendees?: Array<Record<string, unknown>>;
+  extField?: string;
+  remark?: string;
+}
+
+/**
+ * MeetingHeader 更新 DTO
+ * @description 对应后端 TaktMeetingHeaderUpdateDto
+ */
+export interface MeetingUpdate extends MeetingCreate {
+  meetingHeaderId: string;
+}
+
+/**
+ * MeetingHeader 状态更新 DTO
+ * @description 对应后端 TaktMeetingStatusDto
+ */
+export interface MeetingStatus {
+  meetingHeaderId: string;
+  meetingStatus: number;
+}
+
+/**
+ * MeetingHeader 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 MeetingExport
- * @description 对应后端 TaktMeetingExportDto
+ * @description 对应后端 TaktMeetingHeaderExportDto
  */
 export interface MeetingExport {
   /**
    * MeetingID
    */
-  meetingId: string;
+  meetingHeaderId: string;
 
   /**
    * 会议编码（租户+公司内唯一）

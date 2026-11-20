@@ -29,13 +29,24 @@ export default {
     exportFailed: 'Bom0価格のエクスポートに失敗しました',
     costSum: 'コスト計算',
     costRecalculate: '再計算コスト',
-    costAverage: '機種平均コスト計算',
-    purchaseConditionBackfill: '購買価格補完',
-    purchaseConditionBackfillSuccess:
+    costAverage: '機種原価',
+    costAverageTooltip: '機種の平均原価を計算',
+    purchaseConditionHeaderBackfill: '購買',
+    purchaseConditionHeaderBackfillTooltip: '最近の購買価格で補完',
+    purchaseConditionHeaderBackfillSuccess:
       '{month} 購買価格補完完了：スキャン {scanned}、更新 {updated}、価格なし {skipped}、変更なし {unchanged}',
-    purchaseConditionBackfillFailed: '購買価格補完に失敗しました',
+    purchaseConditionHeaderBackfillFailed: '購買価格補完に失敗しました',
+    standardPriceBackfill: '標準',
+    standardPriceBackfillTooltip: '標準価格で補完',
+    standardPriceBackfillConfirmTitle: '標準価格を補完しますか？',
+    standardPriceBackfillConfirmContent:
+      '現在の工場と計算月 {month}（および機種条件）で、品目評価の同一期間の標準価格・価格単位・通貨を、標準価格が 0 の展開行へ書き込みます。既存の標準価格は上書きしません。',
+    standardPriceBackfillSuccess:
+      '{month} 標準価格補完完了：スキャン {scanned}、更新 {updated}、標準価格なし {skipped}、変更なし {unchanged}',
+    standardPriceBackfillFailed: '標準価格の補完に失敗しました',
     movingPriceBackfill: '移動価格を補完',
-    movingPriceBackfillBatch: '代替価格を一括補完',
+    movingPriceBackfillBatch: '代替',
+    movingPriceBackfillBatchTooltip: '当月の移動価格が0で代替部品がある価格を一括補完',
     movingPriceBackfillRow: '移動価格を補完',
     movingPriceBackfillNoSuggested: '推奨代替部品がないため移動価格を補完できません',
     movingPriceBackfillConfirmTitle: '移動価格を補完しますか？',
@@ -64,10 +75,16 @@ export default {
     movingPriceManualSuccess:
       '{month} 手動置換完了：原部品 {component} ← 新部品 {source}、スキャン {scanned}、更新 {updated}、変更なし {unchanged}；製品月次原価 {productCost}、機種月次原価 {modelAverage}；{priceInfo}',
     movingPriceManualFailed: '移動価格の手動置換に失敗しました',
-    latestPurchaseCost: '最近購買原価を計算',
+    latestPurchaseCost: '購買原価',
+    latestPurchaseCostTooltip: '最近の購買価格で購買原価を計算',
     latestPurchaseCostSuccess:
       '{month} 最近購買原価完了：スキャン {scanned}、更新 {refreshed}、スキップ {skipped}',
     latestPurchaseCostFailed: '最近購買原価の計算に失敗しました',
+    standardCost: '標準原価',
+    standardCostTooltip: '標準価格で標準原価を計算',
+    standardCostSuccess:
+      '{month} 標準原価完了：走査 {scanned}、更新 {refreshed}、スキップ {skipped}',
+    standardCostFailed: '標準原価の計算に失敗しました',
     costSumSubmitted: '{month} のバックグラウンド計算（全品目タイプ）を受付ました。完了後に通知します',
     costRecalculateSubmitted: '{month} の再計算（全品目タイプ；ゼロクリア後に再集計）を受付ました。完了後に通知します',
     costRecalculateCompleted: '{month} 処理完了（所要 {duration}、更新 {refreshed}、スキップ {skipped}）',
@@ -77,7 +94,8 @@ export default {
     costAverageSuccess:
       '{month} 平均完了：スキャン {scanned}（製品月次原価>0は {positiveCostRows}）、機種更新 {modelUpdated}、タイプ更新 {typeUpdated}、平均更新 {averageUpdated}（原価あり {groupsWithCost}/{groups}、なし {groupsNoCost}）',
     costAverageFailed: '平均コスト計算に失敗しました',
-    pcbSectMark: 'PCB SECT標識',
+    pcbSectMark: '標識',
+    pcbSectMarkTooltip: 'BOMからPCB SECT項目を除外',
     pcbSectMarkConfirmTitle: 'PCB SECT ツリー全体を標記しますか？',
     pcbSectMarkConfirmContent:
       '工場・原価月 {month}（および機種条件）で、説明に「PCB SECT」を含むノードとその子孫ツリーに pcb_sect_indicator=X を書き込みます（既存はスキップ）。',
@@ -85,6 +103,7 @@ export default {
       '{month} PCB SECT 標記完了：スキャン {scanned}、ツリー {pcbSect}、新規 {updated}、既存 {unchanged}',
     pcbSectMarkFailed: 'PCB SECT 標記に失敗しました',
     stripLeadingZeros: '先頭0',
+    stripLeadingZerosTooltip: '数値のみの品目コードの先頭0を削除',
     stripLeadingZerosConfirmTitle: '先頭の 0 を除去しますか？',
     stripLeadingZerosConfirmContent:
       '工場 {plant} の原価ヘッダの製品コード、および明細（年次表を含む）の製品コード・部品コードのうち、数字のみで先頭が 0 の値から先頭 0 を除きます。例：000000001918610130 → 1918610130。0919MH8G93 のように文字を含むコードは変更しません。一意キーが衝突する行はスキップします。',

@@ -17,26 +17,26 @@ import type {
 
 /**
  * APS排程明细（排程的具体工序任务）
- * 对应前端 TaktApsScheduleItemDto
+ * 对应前端 TaktApsScheduleLineDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 ApsScheduleItem
- * @description 对应后端 TaktApsScheduleItemDto
+ * 对应前端 ApsScheduleLine
+ * @description 对应后端 TaktApsScheduleLineDto
  */
-export interface ApsScheduleItem extends CompanyDtoBase {
+export interface ApsScheduleLine extends CompanyDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
   /**
    * APS排程ID（主子表关系，序列化为string以避免Javascript精度问题）
    */
-  apsScheduleId?: string;
+  apsScheduleHeaderId?: string;
 
   /**
    * APS排程编码（冗余字段，便于查询）
@@ -54,9 +54,9 @@ export interface ApsScheduleItem extends CompanyDtoBase {
   apsOperationId?: string;
 
   /**
-   * 工艺路线工序 ID（选项 TaktRoutingItems/options；DictValue=Id）
+   * 工艺路线工序 ID（选项 TaktRoutingLines/options；DictValue=Id）
    */
-  routingItemId?: string;
+  routingLineId?: string;
 
   /**
    * 行号（项号/序号，固定步长=10）
@@ -79,7 +79,7 @@ export interface ApsScheduleItem extends CompanyDtoBase {
   productName?: string;
 
   /**
-   * 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+   * 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
    */
   workCenterCode?: string;
 
@@ -171,15 +171,15 @@ export interface ApsScheduleItem extends CompanyDtoBase {
 }
 
 /**
- * ApsScheduleItem 导出 DTO（独立实现，不继承响应 Dto）
- * 对应前端 ApsScheduleItemExport
- * @description 对应后端 TaktApsScheduleItemExportDto
+ * ApsScheduleLine 导出 DTO（独立实现，不继承响应 Dto）
+ * 对应前端 ApsScheduleLineExport
+ * @description 对应后端 TaktApsScheduleLineExportDto
  */
-export interface ApsScheduleItemExport {
+export interface ApsScheduleLineExport {
   /**
-   * ApsScheduleItemID
+   * ApsScheduleLineID
    */
-  apsScheduleItemId: string;
+  apsScheduleLineId: string;
 
   /**
    * 公司代码
@@ -189,7 +189,7 @@ export interface ApsScheduleItemExport {
   /**
    * APS排程ID（主子表关系，序列化为string以避免Javascript精度问题）
    */
-  apsScheduleId: string;
+  apsScheduleHeaderId: string;
 
   /**
    * APS排程编码（冗余字段，便于查询）
@@ -207,9 +207,9 @@ export interface ApsScheduleItemExport {
   apsOperationId?: string;
 
   /**
-   * 工艺路线工序 ID（选项 TaktRoutingItems/options；DictValue=Id）
+   * 工艺路线工序 ID（选项 TaktRoutingLines/options；DictValue=Id）
    */
-  routingItemId?: string;
+  routingLineId?: string;
 
   /**
    * 行号（项号/序号，固定步长=10）
@@ -232,7 +232,7 @@ export interface ApsScheduleItemExport {
   productName: string;
 
   /**
-   * 工作中心编码（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+   * 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
    */
   workCenterCode?: string;
 

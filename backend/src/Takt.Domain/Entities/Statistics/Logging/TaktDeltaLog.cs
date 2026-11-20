@@ -129,5 +129,5 @@ public class TaktDeltaLog : TaktCompanyEntityBase
     /// 执行耗时（毫秒）
     /// </summary>
     [SugarColumn(ColumnName = "elapsed_time", ColumnDescription = "执行耗时毫秒", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int ElapsedTime { get; set; }
+    public int ElapsedTime { get; set; } = 0;
 }

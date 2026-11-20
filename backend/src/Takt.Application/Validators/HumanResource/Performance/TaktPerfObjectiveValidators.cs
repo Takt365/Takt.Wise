@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.HumanResource.Performance
 // 文件名称：TaktPerfObjectiveValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：PerfObjective 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktPerfObjective 生成，请按需审阅）
 // 
@@ -36,17 +36,17 @@ public class TaktPerfObjectiveCreateValidator : AbstractValidator<TaktPerfObject
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.EmployeeId <= 0)
+            .NotEmpty().WithMessage("区域文化编码不能为空")
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.EmployeeId <= 0)
+            .NotEmpty().WithMessage("工厂代码不能为空")
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("员工不能为负数");
         RuleFor(x => x.EmployeeName)
-            .NotEmpty().WithMessage("员工姓名不能为空").When(x => x.EmployeeId <= 0)
+            .NotEmpty().WithMessage("员工姓名不能为空")
             .MaximumLength(80).WithMessage("员工姓名长度不能超过80个字符");
-        RuleFor(x => x.SchemeMetricId)
+        RuleFor(x => x.PerfPlanId)
             .GreaterThanOrEqualTo(0).WithMessage("方案指标不能为负数");
         RuleFor(x => x.ObjectivePeriod)
             .NotEmpty().WithMessage("目标周期不能为空")
@@ -87,17 +87,17 @@ public class TaktPerfObjectiveUpdateValidator : AbstractValidator<TaktPerfObject
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.EmployeeId <= 0)
+            .NotEmpty().WithMessage("区域文化编码不能为空")
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.EmployeeId <= 0)
+            .NotEmpty().WithMessage("工厂代码不能为空")
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("员工不能为负数");
         RuleFor(x => x.EmployeeName)
-            .NotEmpty().WithMessage("员工姓名不能为空").When(x => x.EmployeeId <= 0)
+            .NotEmpty().WithMessage("员工姓名不能为空")
             .MaximumLength(80).WithMessage("员工姓名长度不能超过80个字符");
-        RuleFor(x => x.SchemeMetricId)
+        RuleFor(x => x.PerfPlanId)
             .GreaterThanOrEqualTo(0).WithMessage("方案指标不能为负数");
         RuleFor(x => x.ObjectivePeriod)
             .NotEmpty().WithMessage("目标周期不能为空")
@@ -137,12 +137,12 @@ public class TaktPerfObjectiveImportValidator : AbstractValidator<TaktPerfObject
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符").When(x => !string.IsNullOrWhiteSpace(x.CultureCode));
         RuleFor(x => x.PlantCode)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
-        RuleFor(x => x.EmployeeId)
+        RuleFor(x => x.EmployeeHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("员工不能为负数");
         RuleFor(x => x.EmployeeName)
             .NotEmpty().WithMessage("员工姓名不能为空")
             .MaximumLength(80).WithMessage("员工姓名长度不能超过80个字符");
-        RuleFor(x => x.SchemeMetricId)
+        RuleFor(x => x.PerfPlanId)
             .GreaterThanOrEqualTo(0).WithMessage("方案指标不能为负数");
         RuleFor(x => x.ObjectivePeriod)
             .NotEmpty().WithMessage("目标周期不能为空")

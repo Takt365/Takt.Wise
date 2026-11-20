@@ -176,7 +176,7 @@ const columns = computed<TableColumnsType>(() => {
       fixed: 'left',
     },
     {
-      title: t('entity.assydefect.modelcode'),
+      title: t('entity.assydefectheader.modelcode'),
       dataIndex: 'modelCode',
       key: 'modelCode',
       width: 120,

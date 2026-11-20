@@ -20,7 +20,7 @@ export const EMPLOYEECONTRACT_SELF_I18N_KEY = buildEntitySelfI18nKey(EMPLOYEECON
 
 /** 列表业务列（不含主键） */
 export const EMPLOYEECONTRACT_LIST_FIELDS = [
-  'employeeId',
+  'employeeHeaderId',
   'employeeCode',
   'employeeName',
   'contractCode',
@@ -35,7 +35,7 @@ export const EMPLOYEECONTRACT_LIST_FIELDS = [
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const EMPLOYEECONTRACT_DEFAULT_VISIBLE_COLUMN_KEYS = [
-  'employeeId',
+  'employeeHeaderId',
   'employeeCode',
   'employeeName',
   'contractCode',

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/operation/iqc-order-item/components -->
 <!-- 文件名称：IqcDefectHandlingForm.vue -->
-<!-- 功能描述：IQC进货检验单明细实体子表 iqcDefectHandling 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：IQC进货检验单明细实体子表 iqcDefectHandling 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -33,11 +33,8 @@
               >
                 <a-input
                   v-model:value="formState.iqcDefectHandlingCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.iqcdefecthandling.code') })"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
-                  :disabled="!!formData?.iqcDefectHandlingId"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -140,10 +137,11 @@
 
 <script setup lang="ts">
 /**
- * IQC进货检验单明细实体子表 iqcDefectHandling 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * IQC进货检验单明细实体子表 iqcDefectHandling 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/quality/operation/iqc-order-item/components
  */
 import { useI18n } from 'vue-i18n'
+import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { IqcDefectHandlingCreate } from '@/types/logistics/quality/operation/iqcDefectHandling.types'
 
@@ -175,10 +173,19 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（无字典默认项） */
+/** 表单字段默认值：IQC 不良处理编码规则 LG-QLT-IQC-DEF（前缀 21 + 8 位） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  target.numberingRuleCode = 'LG-QLT-IQC-DEF'
 }
+
+/** 是否编辑态 */
+const isEditMode = computed(() => !!props.formData?.iqcDefectHandlingId)
+
+useTaktFormNumbering({
+  formState,
+  isEdit: isEditMode,
+  businessCodeField: 'iqcDefectHandlingCode',
+})
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 iqcDefectHandlingId 才视为编辑） */
 watch(
@@ -292,7 +299,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 iqcOrderItemId） */
+/** 映射为 Create/Update DTO（含主表外键 iqcOrderLineId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
@@ -312,7 +319,7 @@ function getValues(): Record<string, any> {
     payload.handlingMethod = typeof rawhandlingMethod === 'number' ? rawhandlingMethod : Number(rawhandlingMethod)
   }
   if ('sortOrder' in payload) delete payload.sortOrder
-  payload.iqcOrderItemId = props.masterId
+  payload.iqcOrderLineId = props.masterId
   return payload
 }
 

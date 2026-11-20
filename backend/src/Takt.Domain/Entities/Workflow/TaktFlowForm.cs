@@ -38,12 +38,12 @@ public class TaktFlowForm : TaktCompanyEntityBase
     /// 表单分类（字典 sys_form_category）
     /// </summary>
     [SugarColumn(ColumnName = "form_category", ColumnDescription = "表单分类", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int FormCategory { get; set; }
+    public int FormCategory { get; set; } = 0;
     /// <summary>
     /// 表单类型（字典 sys_form_type）
     /// </summary>
     [SugarColumn(ColumnName = "form_type", ColumnDescription = "表单类型", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int FormType { get; set; }
+    public int FormType { get; set; } = 0;
     /// <summary>
     /// 表单设计 JSON
     /// </summary>
@@ -63,7 +63,7 @@ public class TaktFlowForm : TaktCompanyEntityBase
     /// 是否绑定数据源（字典 sys_yes_no；0=否 1=是）
     /// </summary>
     [SugarColumn(ColumnName = "is_datasource", ColumnDescription = "数据源表单", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int IsDatasource { get; set; }
+    public int IsDatasource { get; set; } = 0;
     /// <summary>
     /// 关联库名（选项 TaktDatabaseInfos/list；DictValue=TenantCode）
     /// </summary>
@@ -83,10 +83,10 @@ public class TaktFlowForm : TaktCompanyEntityBase
     /// 排序号（回填）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
     /// <summary>
     /// 表单状态（字典 sys_scheme_status；0=草稿 1=已发布 2=已禁用）
     /// </summary>
     [SugarColumn(ColumnName = "form_status", ColumnDescription = "表单状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int FormStatus { get; set; }
+    public int FormStatus { get; set; } = 0;
 }

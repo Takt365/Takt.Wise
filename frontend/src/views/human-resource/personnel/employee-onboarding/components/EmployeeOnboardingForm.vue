@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/human-resource/personnel/employee-onboarding/components -->
 <!-- 文件名称：EmployeeOnboardingForm.vue -->
-<!-- 功能描述：员工实体子表 employeeOnboarding 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：员工实体子表 employeeOnboarding 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -54,13 +54,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('offerId')"
-                name="offerId"
+                :label="pi.label('hiringId')"
+                name="hiringId"
               >
                 <TaktSelect
-                  v-model:value="formState.offerId"
-                  api-url="TaktTalentOffers/options"
-                  :placeholder="pi.ph('offerId')"
+                  v-model:value="formState.hiringId"
+                  api-url="TaktTalentHirings/options"
+                  :placeholder="pi.ph('hiringId')"
                 />
               </a-form-item>
             </a-col>
@@ -205,7 +205,7 @@
 
 <script setup lang="ts">
 /**
- * 员工实体子表 employeeOnboarding 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 员工实体子表 employeeOnboarding 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/human-resource/personnel/employee-onboarding/components
  */
 import { useI18n } from 'vue-i18n'
@@ -216,7 +216,7 @@ import { useEmployeeOnboardingI18n } from '../composables/useEmployeeOnboardingI
 const pi = useEmployeeOnboardingI18n()
 
 import type { EmployeeOnboardingCreate } from '@/types/human-resource/personnel/employeeOnboarding.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -255,7 +255,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","offerId","todoCode","plannedJoinedDate","candidateName","mobile","employeeJoinedId","reason","todoStatus"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","hiringId","todoCode","plannedJoinedDate","candidateName","mobile","employeeJoinedId","reason","todoStatus"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -285,11 +285,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 employeeOnboardingId 才视为编辑） */
@@ -328,10 +328,10 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  offerId: [
+  hiringId: [
     {
       required: true,
-      message: pi.ph('offerId'),
+      message: pi.ph('hiringId'),
       trigger: 'change'
     }
   ],
@@ -377,7 +377,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 employeeId） */
+/** 映射为 Create/Update DTO（含主表外键 employeeHeaderId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('todoStatus' in payload) {
@@ -399,7 +399,7 @@ function getValues(): Record<string, any> {
   if (props.formData?.employeeOnboardingId) {
     payload.employeeOnboardingId = props.formData.employeeOnboardingId
   }
-  payload.employeeId = props.masterId
+  payload.employeeHeaderId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {

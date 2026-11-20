@@ -2,14 +2,14 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/sop-step-media/components -->
 <!-- 文件名称：SopStepMediaPanel.vue -->
-<!-- 功能描述：SOP 工步实体主表实体右侧明细 sopStepMedia 独立 CRUD（按主表选中 sopStepId 分页） -->
+<!-- 功能描述：SOP 工步实体主表实体右侧明细 sopDocStepMedia 独立 CRUD（按主表选中 sopDocStepId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
 <template>
   <div class="sop-step-media-panel flex h-full min-h-0 flex-col overflow-hidden">
     <div class="mb-2 text-sm font-medium text-text">
-      {{ t('entity.sopstepmedia._self') }}
+      {{ t('entity.sopdocstepmedia._self') }}
     </div>
     <TaktQueryBar
       v-model="queryKeyword"
@@ -67,12 +67,12 @@
         :row-selection="rowSelection"
         :custom-row="onClickRow"
         :visible-column-keys="visibleColumnKeys"
-        id-column-key="sopStepMediaId"
+        id-column-key="sopDocStepMediaId"
         :show-pagination="true"
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="single"
         :show-row-selection="true"
         @change="handleTableChange"
@@ -106,11 +106,11 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('stepId')">
-      <a-form-item :label="t('entity.sopstepmedia.stepid')">
+      <div v-show="isFieldVisible('sopDocStepId')">
+      <a-form-item :label="t('entity.sopdocstepmedia.stepid')">
         <a-input
-          v-model:value="advancedQueryForm.stepId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepmedia.stepid') })"
+          v-model:value="advancedQueryForm.sopDocStepId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepmedia.stepid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -118,20 +118,20 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('mediaType')">
-      <a-form-item :label="t('entity.sopstepmedia.mediatype')">
+      <a-form-item :label="t('entity.sopdocstepmedia.mediatype')">
         <TaktSelect
           v-model:value="advancedQueryForm.mediaType"
           dict-type="logistics_sop_media_type"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopstepmedia.mediatype') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocstepmedia.mediatype') })"
           allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('fileUrl')">
-      <a-form-item :label="t('entity.sopstepmedia.fileurl')">
+      <a-form-item :label="t('entity.sopdocstepmedia.fileurl')">
         <a-input
           v-model:value="advancedQueryForm.fileUrl"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepmedia.fileurl') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepmedia.fileurl') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -139,10 +139,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('fileExt')">
-      <a-form-item :label="t('entity.sopstepmedia.fileext')">
+      <a-form-item :label="t('entity.sopdocstepmedia.fileext')">
         <a-input
           v-model:value="advancedQueryForm.fileExt"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopstepmedia.fileext') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocstepmedia.fileext') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -215,14 +215,14 @@
     </TaktQueryDrawer>
     <TaktModal
       v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: t('entity.sopstepmedia._self') })"
+      :title="t('common.dialog.title.import', { entity: t('entity.sopdocstepmedia._self') })"
       :width="600"
       :footer="null"
       :cancel-text="t('common.page.button.close')"
       @cancel="handleImportCancel"
     >
       <TaktImportFile
-        entity-i18n-key="entity.sopstepmedia._self"
+        entity-i18n-key="entity.sopdocstepmedia._self"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -237,7 +237,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      id-column-key="sopStepMediaId"
+      id-column-key="sopDocStepMediaId"
       action-column-key="action"
       entity-scope="company"
       table-mode="single"
@@ -249,7 +249,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 工步实体子表 sopStepMedia 右栏面板
+ * SOP 工步实体子表 sopDocStepMedia 右栏面板
  * @module views/logistics/manufacturing/sop/sop-step-media/components
  */
 import { message, Modal } from 'ant-design-vue'
@@ -266,38 +266,38 @@ import { useSopStepMasterContext } from '../composables/useStepMasterContext'
 import {
   getSopStepMediaList,
   getSopStepMediaById,
-  createSopStepMedia,
-  updateSopStepMedia,
+  createSopDocStepMedia,
+  updateSopDocStepMedia,
   deleteSopStepMediaById,
   deleteSopStepMediaBatch,
   getSopStepMediaTemplate,
-  importSopStepMedia,
-  exportSopStepMedia,
-} from '@/api/logistics/manufacturing/sop/sopStepMedia.api'
-import type { SopStepMedia, SopStepMediaQuery } from '@/types/logistics/manufacturing/sop/sopStepMedia.types'
+  importSopDocStepMedia,
+  exportSopDocStepMedia,
+} from '@/api/logistics/manufacturing/sop/sopDocStepMedia.api'
+import type { SopDocStepMedia, SopStepMediaQuery } from '@/types/logistics/manufacturing/sop/sopDocStepMedia.types'
 
 const { t } = useI18n()
 const { selecmedMasterRow } = useSopStepMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSopStepMedia')
+const excelNames = taktExcelEntityNames('TaktSopDocStepMedia')
 /** 快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.sopstepmedia._self') }),
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.sopdocstepmedia._self') }),
 )
 
 const loading = ref(false)
-const dataSource = ref<SopStepMedia[]>([])
+const dataSource = ref<SopDocStepMedia[]>([])
 const currentPage = ref(getTaktDefaultPageIndex())
 const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
 const queryKeyword = ref('')
-const selecmedRow = ref<SopStepMedia | null>(null)
-const selecmedRows = ref<SopStepMedia[]>([])
+const selecmedRow = ref<SopDocStepMedia | null>(null)
+const selecmedRows = ref<SopDocStepMedia[]>([])
 const selecmedRowKeys = ref<(string | number)[]>([])
 const formVisible = ref(false)
 const formTitle = ref('')
-const formData = ref<Partial<SopStepMedia>>({})
+const formData = ref<Partial<SopDocStepMedia>>({})
 const formLoading = ref(false)
 const formRef = ref()
 /** 表单弹窗宽度：（视口 − 左侧菜单）× 80% */
@@ -305,7 +305,7 @@ const formModalWidthPx = useTaktContentModalWidth()
 
 const advancedQueryVisible = ref(false)
 const advancedQueryForm = ref({
-  stepId: '',
+  sopDocStepId: '',
   mediaType: undefined as number | undefined,
   fileUrl: '',
   fileExt: '',
@@ -318,10 +318,10 @@ const visibleQueryFieldKeys = ref<string[]>([])
 
 /** 高级查询字段元数据 */
 const queryFieldsMeta = computed(() => [
-  { key: 'stepId', label: t('entity.sopstepmedia.stepid') },
-  { key: 'mediaType', label: t('entity.sopstepmedia.mediatype') },
-  { key: 'fileUrl', label: t('entity.sopstepmedia.fileurl') },
-  { key: 'fileExt', label: t('entity.sopstepmedia.fileext') },
+  { key: 'sopDocStepId', label: t('entity.sopdocstepmedia.stepid') },
+  { key: 'mediaType', label: t('entity.sopdocstepmedia.mediatype') },
+  { key: 'fileUrl', label: t('entity.sopdocstepmedia.fileurl') },
+  { key: 'fileExt', label: t('entity.sopdocstepmedia.fileext') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -347,7 +347,7 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  stepId: '',
+  sopDocStepId: '',
   mediaType: undefined as number | undefined,
   fileUrl: '',
   fileExt: '',
@@ -373,80 +373,80 @@ function handleColumnSettingReset() {
 }
 const importVisible = ref(false)
 
-const entityIdName = 'sopStepMediaId'
-const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.sopStepId)
-const masterSopStepId = computed(() => selecmedMasterRow.value?.sopStepId ?? '')
+const entityIdName = 'sopDocStepMediaId'
+const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.sopDocStepId)
+const masterSopStepId = computed(() => selecmedMasterRow.value?.sopDocStepId ?? '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
-function getSopStepMediaId(record: SopStepMedia | Record<string, unknown>): string {
-  return String((record as SopStepMedia)?.[entityIdName] ?? '')
+function getSopStepMediaId(record: SopDocStepMedia | Record<string, unknown>): string {
+  return String((record as SopDocStepMedia)?.[entityIdName] ?? '')
 }
 
-function getSopStepMediaField(record: SopStepMedia | Record<string, unknown>, field: string): unknown {
-  return (record as SopStepMedia)?.[field as keyof SopStepMedia]
+function getSopStepMediaField(record: SopDocStepMedia | Record<string, unknown>, field: string): unknown {
+  return (record as SopDocStepMedia)?.[field as keyof SopDocStepMedia]
 }
 
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'sopStepMediaId',
-    key: 'sopStepMediaId',
+    dataIndex: 'sopDocStepMediaId',
+    key: 'sopDocStepMediaId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: SopStepMedia }) =>
-      String(getSopStepMediaField(record, 'sopStepMediaId') ?? ''),
+    customRender: ({ record }: { record: SopDocStepMedia }) =>
+      String(getSopStepMediaField(record, 'sopDocStepMediaId') ?? ''),
   },
   {
-    title: t('entity.sopstepmedia.stepid'),
-    dataIndex: 'stepId',
-    key: 'stepId',
+    title: t('entity.sopdocstepmedia.stepid'),
+    dataIndex: 'sopDocStepId',
+    key: 'sopDocStepId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepMedia }) =>
-      String(getSopStepMediaField(record, 'stepId') ?? ''),
+    customRender: ({ record }: { record: SopDocStepMedia }) =>
+      String(getSopStepMediaField(record, 'sopDocStepId') ?? ''),
   },
   {
-    title: t('entity.sopstepmedia.mediatype'),
+    title: t('entity.sopdocstepmedia.mediatype'),
     dataIndex: 'mediaType',
     key: 'mediaType',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepMedia }) =>
+    customRender: ({ record }: { record: SopDocStepMedia }) =>
       String(getSopStepMediaField(record, 'mediaType') ?? ''),
   },
   {
-    title: t('entity.sopstepmedia.fileurl'),
+    title: t('entity.sopdocstepmedia.fileurl'),
     dataIndex: 'fileUrl',
     key: 'fileUrl',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepMedia }) =>
+    customRender: ({ record }: { record: SopDocStepMedia }) =>
       String(getSopStepMediaField(record, 'fileUrl') ?? ''),
   },
   {
-    title: t('entity.sopstepmedia.fileext'),
+    title: t('entity.sopdocstepmedia.fileext'),
     dataIndex: 'fileExt',
     key: 'fileExt',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepMedia }) =>
+    customRender: ({ record }: { record: SopDocStepMedia }) =>
       String(getSopStepMediaField(record, 'fileExt') ?? ''),
   },
   {
-    title: t('entity.sopstepmedia.step'),
+    title: t('entity.sopdocstepmedia.step'),
     dataIndex: 'step',
     key: 'step',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: SopStepMedia }) =>
+    customRender: ({ record }: { record: SopDocStepMedia }) =>
       String(getSopStepMediaField(record, 'step') ?? ''),
   },
   CreateActionColumn({
@@ -457,7 +457,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:sop:doc:update',
-        onClick: (record: SopStepMedia) => void handleEdit(record),
+        onClick: (record: SopDocStepMedia) => void handleEdit(record),
       },
       {
         key: 'delete',
@@ -465,25 +465,25 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:sop:doc:delete',
-        onClick: (record: SopStepMedia) => void handleDeleteOne(record),
+        onClick: (record: SopDocStepMedia) => void handleDeleteOne(record),
       }],
   })])
 
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: SopStepMedia[]) => {
+  onChange: (keys: (string | number)[], rows: SopDocStepMedia[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: SopStepMedia, selecmed: boolean) => {
+  onSelect: (record: SopDocStepMedia, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
     } else if (getSopStepMediaId(selecmedRow.value) === getSopStepMediaId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: SopStepMedia[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: SopDocStepMedia[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   },
 }))
@@ -492,7 +492,7 @@ const rowSelection = computed(() => ({
  * 行点击选中（与左主表 masterCustomRow 一致，联动 rowSelection）
  * @param record 行数据
  */
-function onClickRow(record: SopStepMedia) {
+function onClickRow(record: SopDocStepMedia) {
   const key = getSopStepMediaId(record)
   return {
     onClick: () => {
@@ -501,7 +501,7 @@ function onClickRow(record: SopStepMedia) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -517,7 +517,7 @@ function buildListQuery(overrides?: Partial<SopStepMediaQuery>): SopStepMediaQue
   const query: SopStepMediaQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    sopStepId: masterSopStepId.value,
+    sopDocStepId: masterSopStepId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -529,7 +529,7 @@ function buildListQuery(overrides?: Partial<SopStepMediaQuery>): SopStepMediaQue
       query[key] = v as never
     }
   }
-  assignTrimmed('stepId', form.stepId)
+  assignTrimmed('sopDocStepId', form.sopDocStepId)
   if (form.mediaType !== undefined && form.mediaType !== null) {
     query.mediaType = form.mediaType
   }
@@ -574,7 +574,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterSopStepId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)
@@ -595,13 +595,13 @@ function handleCreate() {
     message.warning(t('common.status.empty'))
     return
   }
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.sopstepmedia._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.sopdocstepmedia._self') })
   formData.value = {}
   formVisible.value = true
 }
 
-async function handleEdit(record: SopStepMedia) {
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.sopstepmedia._self') })
+async function handleEdit(record: SopDocStepMedia) {
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.sopdocstepmedia._self') })
   formLoading.value = true
   try {
     const detail = await getSopStepMediaById(getSopStepMediaId(record))
@@ -618,7 +618,7 @@ function handleUpdate() {
   } else {
     message.warning(t('common.tip.select.to.action', {
       action: t('common.page.button.edit'),
-      entity: t('entity.sopstepmedia._self'),
+      entity: t('entity.sopdocstepmedia._self'),
     }))
   }
 }
@@ -634,13 +634,13 @@ async function handleFormSubmit() {
   formLoading.value = true
   try {
     const payload = refInst.getValues?.()
-    const id = formData.value?.sopStepMediaId
+    const id = formData.value?.sopDocStepMediaId
     if (id) {
-      await updateSopStepMedia(id, payload)
-      message.success(t('common.feedback.updated', { target: t('entity.sopstepmedia._self') }))
+      await updateSopDocStepMedia(id, payload)
+      message.success(t('common.feedback.updated', { target: t('entity.sopdocstepmedia._self') }))
     } else {
-      await createSopStepMedia(payload)
-      message.success(t('common.feedback.created', { target: t('entity.sopstepmedia._self') }))
+      await createSopDocStepMedia(payload)
+      message.success(t('common.feedback.created', { target: t('entity.sopdocstepmedia._self') }))
     }
     formVisible.value = false
     await loadData()
@@ -653,18 +653,18 @@ function handleFormCancel() {
   formVisible.value = false
 }
 
-async function handleDeleteOne(record: SopStepMedia) {
+async function handleDeleteOne(record: SopDocStepMedia) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', {
-      entity: t('entity.sopstepmedia._self'),
-      name: t('common.tip.this.target', { target: t('entity.sopstepmedia._self') }),
+      entity: t('entity.sopdocstepmedia._self'),
+      name: t('common.tip.this.target', { target: t('entity.sopdocstepmedia._self') }),
     }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       await deleteSopStepMediaById(getSopStepMediaId(record))
-      message.success(t('common.feedback.deleted', { target: t('entity.sopstepmedia._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.sopdocstepmedia._self') }))
       await loadData()
     },
   })
@@ -674,14 +674,14 @@ async function handleDelete() {
   if (!hasMasterSelection.value || selecmedRows.value.length === 0) {
     message.warning(t('common.tip.select.to.action', {
       action: t('common.page.button.delete'),
-      entity: t('entity.sopstepmedia._self'),
+      entity: t('entity.sopdocstepmedia._self'),
     }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.count', {
-      entity: t('entity.sopstepmedia._self'),
+      entity: t('entity.sopdocstepmedia._self'),
       count: selecmedRows.value.length,
     }),
     okText: t('common.page.button.delete'),
@@ -689,7 +689,7 @@ async function handleDelete() {
     onOk: async () => {
       const ids = selecmedRows.value.map((r) => getSopStepMediaId(r)).filter(Boolean)
       await deleteSopStepMediaBatch(ids)
-      message.success(t('common.feedback.deleted', { target: t('entity.sopstepmedia._self') }))
+      message.success(t('common.feedback.deleted', { target: t('entity.sopdocstepmedia._self') }))
       await loadData()
     },
   })
@@ -716,7 +716,7 @@ async function handleImportFile(
   file: File,
   sheetName?: string,
 ): Promise<{ success: number; fail: number; errors: string[] }> {
-  return await importSopStepMedia(file, sheetName)
+  return await importSopDocStepMedia(file, sheetName)
 }
 
 function handleImportSuccess(result: { success: number; fail: number; errors: string[] }) {
@@ -738,7 +738,7 @@ async function handleExport() {
   }
   try {
     loading.value = true
-    const exportMeta = await exportSopStepMedia(
+    const exportMeta = await exportSopDocStepMedia(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -761,10 +761,10 @@ async function handleExport() {
     link.click()
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
-    message.success(t('common.feedback.export.success', { target: t('entity.sopstepmedia._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.sopdocstepmedia._self') }))
   } catch (error: unknown) {
     const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.export.failed', { target: t('entity.sopstepmedia._self') }))
+    message.error(err?.message || t('common.feedback.export.failed', { target: t('entity.sopdocstepmedia._self') }))
   } finally {
     loading.value = false
   }

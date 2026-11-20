@@ -30,7 +30,7 @@
       />
     </a-steps>
     <!-- 步骤：基本信息（单表模式含选表；表连接模式仅选类型） -->
-    <section v-show="currentStepId === 'basic'" class="rounded border border-border bg-container">
+    <section v-show="currentSopDocStepId === 'basic'" class="rounded border border-border bg-container">
       <div class="p-4">
         <a-row :gutter="24">
           <a-col :span="12">
@@ -238,7 +238,7 @@
       </div>
     </section>
     <!-- 步骤：表连接设计（仅表连接模式） -->
-    <section v-show="currentStepId === 'join'" class="rounded border border-border bg-container">
+    <section v-show="currentSopDocStepId === 'join'" class="rounded border border-border bg-container">
       <div class="p-4">
         <a-row :gutter="24">
           <a-col :span="12">
@@ -388,7 +388,7 @@
       </div>
     </section>
     <!-- 步骤：数据列清单（单表 / 表连接共用） -->
-    <section v-show="currentStepId === 'fields'" class="rounded border border-border bg-container">
+    <section v-show="currentSopDocStepId === 'fields'" class="rounded border border-border bg-container">
       <div class="p-2">
         <a-spin :spinning="fieldTreeLoading">
           <a-empty
@@ -449,7 +449,7 @@
       </div>
     </section>
     <!-- 步骤 4：高级 -->
-    <section v-show="currentStepId === 'advanced'" class="rounded border border-border bg-container p-4">
+    <section v-show="currentSopDocStepId === 'advanced'" class="rounded border border-border bg-container p-4">
       <a-collapse>
         <a-collapse-panel
           v-if="isJoinMode"
@@ -617,7 +617,7 @@
           class="takt-button-query"
           @click="goNextStep"
         >
-          <template v-if="currentStepId === 'join'">
+          <template v-if="currentSopDocStepId === 'join'">
             <RiCheckLine class="takt-remix-icon mr-1" />
             {{ t('statistics.quickquery.configurable.page.designer.confirm') }}
           </template>
@@ -1042,7 +1042,7 @@ const wizardSteps = computed((): SqviWizardStepItem[] => {
 })
 
 /** 当前步骤标识 */
-const currentStepId = computed((): SqviWizardStepId =>
+const currentSopDocStepId = computed((): SqviWizardStepId =>
   wizardSteps.value[currentStepIndex.value]?.id ?? 'basic'
 )
 
@@ -1255,11 +1255,11 @@ async function handleStepChange(step: number): Promise<void> {
   }
   if (step > currentStepIndex.value) {
     for (let index = currentStepIndex.value; index < step; index += 1) {
-      const stepId = wizardSteps.value[index]?.id
-      if (!stepId || !validateStepBeforeLeave(stepId)) {
+      const sopDocStepId = wizardSteps.value[index]?.id
+      if (!sopDocStepId || !validateStepBeforeLeave(sopDocStepId)) {
         return
       }
-      if (stepId === 'basic') {
+      if (sopDocStepId === 'basic') {
         lockSourceTypeAfterBasic()
       }
     }
@@ -1284,10 +1284,10 @@ function goPrevStep(): void {
  * 下一步
  */
 async function goNextStep(): Promise<void> {
-  if (!validateStepBeforeLeave(currentStepId.value)) {
+  if (!validateStepBeforeLeave(currentSopDocStepId.value)) {
     return
   }
-  if (currentStepId.value === 'basic') {
+  if (currentSopDocStepId.value === 'basic') {
     lockSourceTypeAfterBasic()
   }
   if (currentStepIndex.value < maxWizardStepIndex.value) {
@@ -1302,11 +1302,11 @@ async function goNextStep(): Promise<void> {
 
 /**
  * 离开当前步骤前校验
- * @param stepId 当前步骤标识
+ * @param sopDocStepId 当前步骤标识
  * @returns 是否允许离开
  */
-function validateStepBeforeLeave(stepId: SqviWizardStepId): boolean {
-  if (stepId === 'basic') {
+function validateStepBeforeLeave(sopDocStepId: SqviWizardStepId): boolean {
+  if (sopDocStepId === 'basic') {
     if (!isEditMode.value && !String(formState.numberingRuleCode ?? '').trim()) {
       message.warning(t('common.page.form.numberingRuleRequired'))
       return false
@@ -1350,7 +1350,7 @@ function validateStepBeforeLeave(stepId: SqviWizardStepId): boolean {
     }
     return true
   }
-  if (stepId === 'join') {
+  if (sopDocStepId === 'join') {
     if (!primaryTableName.value?.trim()) {
       message.warning(
         t('common.page.form.placeholder.select', {
@@ -1369,7 +1369,7 @@ function validateStepBeforeLeave(stepId: SqviWizardStepId): boolean {
     }
     return applyTableJoin()
   }
-  if (stepId === 'fields') {
+  if (sopDocStepId === 'fields') {
     const hasVisible = fieldRows.value.some((row) => Number(row.isVisible) === 1)
     if (!hasVisible) {
       message.warning(t('statistics.quickquery.configurable.page.designer.novisiblefield'))
@@ -1377,7 +1377,7 @@ function validateStepBeforeLeave(stepId: SqviWizardStepId): boolean {
     }
     return true
   }
-  if (stepId === 'advanced' && isJoinMode.value && joinRows.value.length === 0) {
+  if (sopDocStepId === 'advanced' && isJoinMode.value && joinRows.value.length === 0) {
     message.warning(t('statistics.quickquery.configurable.page.designer.join.conditionrequired'))
     return false
   }
@@ -2465,8 +2465,8 @@ watch(
   { immediate: true }
 )
 
-watch(currentStepId, async (stepId) => {
-  if (stepId === 'fields') {
+watch(currentSopDocStepId, async (sopDocStepId) => {
+  if (sopDocStepId === 'fields') {
     await ensureFieldTreeReady()
   }
 })

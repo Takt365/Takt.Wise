@@ -41,8 +41,8 @@ const {
   hasScopeContextFormFields,
   pascalToCamel,
   fieldsUseDictSelect,
-  buildDictDataStoreImportLine,
-  buildDictDataStoreIndexSetup,
+  buildDictLineStoreImportLine,
+  buildDictLineStoreIndexSetup,
   buildGeneratedFormVueScriptFragments,
   buildResetPeriodListMapperScriptBlock,
   buildListDictTagValueExpr,
@@ -132,15 +132,15 @@ function generateCrudIndexVue(ctx) {
     : '';
   const listCols = fields.listFields.filter((f) => f.name !== caps.entityIdName);
   const { switchListCols, dictTagListCols } = resolveListSwitchAndDictColsForIndex(
-    listCols.filter((f) => f.dictType || f.isListSwitch),
+    listCols.filter((f) => f.dictHeader || f.isListSwitch),
     caps,
   );
   const needsDictInIndex = fieldsUseDictSelect(fields.queryFields)
     || fieldsUseDictSelect(fields.formFields)
     || dictTagListCols.length > 0;
-  const indexDictImport = needsDictInIndex ? buildDictDataStoreImportLine() : '';
-  const indexDictSetup = needsDictInIndex ? buildDictDataStoreIndexSetup() : '';
-  const indexDictOnMounted = needsDictInIndex ? '  void dictDataStore.loadAllDictDataAsync()\n' : '';
+  const indexDictImport = needsDictInIndex ? buildDictLineStoreImportLine() : '';
+  const indexDictSetup = needsDictInIndex ? buildDictLineStoreIndexSetup() : '';
+  const indexDictOnMounted = needsDictInIndex ? '  void dictLineStore.loadAllDictLineAsync()\n' : '';
   const resetPeriodListMapperBlock = buildResetPeriodListMapperScriptBlock(dictTagListCols);
   const dictBodyCellBlock = buildListBodyCellBlock(dictTagListCols, switchListCols, entityPascal);
   const dictValueHelperBlock = [
@@ -819,7 +819,7 @@ ${buildFormTabsScopedStyleBlock(useFormTabs)}
 }
 /**
  * 是否标准单表 CRUD（非树、非主子表主实体）
- * 特例：Employee / News 虽有 OneToMany 子表，主菜单页仍走单表 CRUD（子表菜单另生主子视图）
+ * 特例：EmployeeHeader / NewsHeader 虽有 OneToMany 子表，主菜单页仍走单表 CRUD（子表菜单另生主子视图）
  * @param {object} bundle loadVueModuleContext 返回值
  */
 function isCrudEntity(bundle) {
@@ -847,7 +847,7 @@ function processCrudApiModule(apiFilePath, options, registry) {
     if (bundle.isTreeEntity) {
       console.log(`⏭️  跳过（树表，请用 generate-vue-tree-from-api.cjs）: ${bundle.rel}`);
     } else if (bundle.isMasterDetailEntity) {
-      console.log(`⏭️  跳过（主子表，请用 generate-vue-master-detail-from-api.cjs）: ${bundle.rel}`);
+      console.log(`⏭️  跳过（主子表，请用 generate-vue-header-line-from-api.cjs）: ${bundle.rel}`);
     } else {
       console.warn(`⚠️  非标准 CRUD API，跳过: ${bundle.rel}`);
     }
@@ -855,7 +855,7 @@ function processCrudApiModule(apiFilePath, options, registry) {
   }
   console.log(`  标准 CRUD: ${bundle.fullCtx.caps.apiGetList || bundle.fullCtx.caps.apiCreate}`);
   console.log(`  entityScope: ${bundle.fullCtx.fields.entityScope} ← Takt${bundle.entityShort}`);
-  // Employee / News：表单不内嵌子表（子表由各菜单主子页维护）
+  // EmployeeHeader / NewsHeader：表单不内嵌子表（子表由各菜单主子页维护）
   const crudCtx = isChildNavMasterDetailMaster(bundle.entityShort)
     ? {
         ...bundle.fullCtx,

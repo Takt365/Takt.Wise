@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/revision/components -->
 <!-- 文件名称：ContentForm.vue -->
-<!-- 功能描述：SOP 版本实体子表 sopContent 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：SOP 版本实体子表 sopDocContent 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -54,13 +54,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('sopId')"
-                name="sopId"
+                :label="pi.label('sopDocHeaderId')"
+                name="sopDocHeaderId"
               >
                 <TaktSelect
-                  v-model:value="formState.sopId"
-                  api-url="TaktSopDocs/options"
-                  :placeholder="pi.ph('sopId')"
+                  v-model:value="formState.sopDocHeaderId"
+                  api-url="TaktSopDocHeaders/options"
+                  :placeholder="pi.ph('sopDocHeaderId')"
                 />
               </a-form-item>
             </a-col>
@@ -136,7 +136,7 @@
 
 <script setup lang="ts">
 /**
- * SOP 版本实体子表 sopContent 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * SOP 版本实体子表 sopDocContent 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/sop/revision/components
  */
 import { useI18n } from 'vue-i18n'
@@ -147,7 +147,7 @@ import { useSopContentI18n } from '../composables/useContentI18n'
 const pi = useSopContentI18n()
 
 import type { SopContentCreate } from '@/types/logistics/manufacturing/sop/content.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -186,11 +186,11 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","sopId","contentTitle","steps"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","sopDocHeaderId","contentTitle","steps"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SopContentCreate & { sopContentId?: string }> | null
+  formData?: Partial<SopContentCreate & { sopDocContentId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
   /** 主表选中行 Id（Create/Update 提交时写入外键） */
@@ -216,18 +216,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sopContentId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sopDocContentId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sopContentId) {
+    if (val?.sopDocContentId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -251,7 +251,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.sopContentId) {
+    if (!props.formData?.sopDocContentId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -259,10 +259,10 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  sopId: [
+  sopDocHeaderId: [
     {
       required: true,
-      message: pi.ph('sopId'),
+      message: pi.ph('sopDocHeaderId'),
       trigger: 'change'
     }
   ],
@@ -274,7 +274,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 revisionId） */
+/** 映射为 Create/Update DTO（含主表外键 sopDocRevisionId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('sortOrder' in payload) delete payload.sortOrder
@@ -283,10 +283,10 @@ function getValues(): Record<string, any> {
     const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
     if (scopedPlant) payload.plantCode = scopedPlant
   }
-  if (props.formData?.sopContentId) {
-    payload.sopContentId = props.formData.sopContentId
+  if (props.formData?.sopDocContentId) {
+    payload.sopDocContentId = props.formData.sopDocContentId
   }
-  payload.revisionId = props.masterId
+  payload.sopDocRevisionId = props.masterId
   // 主表冗余码/名：左侧选中行回填（后端 Stamp 仍按主表 FK 兜底；不限人事）
   const masterRow = props.masterRow as Record<string, unknown> | null | undefined
   if (masterRow) {
@@ -323,7 +323,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopContentId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopDocContentId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

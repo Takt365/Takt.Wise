@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mps/production-team/components -->
 <!-- 文件名称：ProductionTeamEquipmentForm.vue -->
-<!-- 功能描述：生产班组实体子表 productionTeamEquipment 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：生产班组实体子表 productionTeamEquipment 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
 /**
- * 生产班组实体子表 productionTeamEquipment 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * 生产班组实体子表 productionTeamEquipment 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/mps/production-team/components
  */
 import { useI18n } from 'vue-i18n'

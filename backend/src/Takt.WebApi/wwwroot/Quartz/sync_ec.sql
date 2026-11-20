@@ -67,7 +67,7 @@ CREATE TABLE #source_main (
 CREATE TABLE #source_detail (
   [rn] INT,
   [id] BIGINT,
-  [source_ec_id] BIGINT NULL,
+  [source_ec_header_id] BIGINT NULL,
   [source_ec_code] NVARCHAR(100),
   [line_number] INT NOT NULL DEFAULT 10,
   [source_old_material_code] NVARCHAR(100),
@@ -100,7 +100,7 @@ CREATE TABLE #detail_delta (
   rn INT,
   oper_type NVARCHAR(10),
   id BIGINT,
-  source_ec_id BIGINT,
+  source_ec_header_id BIGINT,
   source_old_material_code NVARCHAR(100)
 );
 
@@ -205,7 +205,7 @@ SELECT
 SET @progress_msg = N'QUARTZ_SYNC_PROGRESS|loadstart|0|0|0|0|detail';
 RAISERROR(@progress_msg, 10, 1) WITH NOWAIT;
 INSERT INTO #source_detail (
-  [rn],[id],[source_ec_id],[source_ec_code],[source_old_material_code],
+  [rn],[id],[source_ec_header_id],[source_ec_code],[source_old_material_code],
   [source_root_material_code],[source_parent_material_code],[source_old_material_description],
   [source_old_usage_quantity],[source_old_item_position],
   [source_new_material_code],[source_new_material_description],[source_new_usage_quantity],
@@ -585,7 +585,7 @@ WHERE [tenant_code] = @tenant_code
 
 -- 子表回填目标主表 id（MERGE 后主表 id）
 UPDATE D
-SET D.[source_ec_id] = M.[id]
+SET D.[source_ec_header_id] = M.[id]
 FROM #source_detail D
 INNER JOIN [takt_logistics_manufacturing_ec_source] M
   ON M.[tenant_code] = @tenant_code
@@ -594,11 +594,11 @@ INNER JOIN [takt_logistics_manufacturing_ec_source] M
  AND M.[source_ec_code] = D.[source_ec_code]
  AND M.[is_deleted] = 0;
 
-IF EXISTS (SELECT 1 FROM #source_detail WHERE [source_ec_id] IS NULL)
+IF EXISTS (SELECT 1 FROM #source_detail WHERE [source_ec_header_id] IS NULL)
 BEGIN
-  DECLARE @ec_map_n INT = (SELECT COUNT(*) FROM #source_detail WHERE [source_ec_id] IS NULL);
+  DECLARE @ec_map_n INT = (SELECT COUNT(*) FROM #source_detail WHERE [source_ec_header_id] IS NULL);
   DECLARE @ec_map_sample NVARCHAR(80) = N'';
-  SELECT TOP 1 @ec_map_sample = [source_ec_code] FROM #source_detail WHERE [source_ec_id] IS NULL;
+  SELECT TOP 1 @ec_map_sample = [source_ec_code] FROM #source_detail WHERE [source_ec_header_id] IS NULL;
   DECLARE @ec_map_msg NVARCHAR(200) = CONCAT(N'孤儿明细: n=', @ec_map_n, N', sample=', @ec_map_sample);
   THROW 50004, @ec_map_msg, 1;
 END;
@@ -611,7 +611,7 @@ DECLARE @detail_before_dedupe INT = (SELECT COUNT(*) FROM #source_detail);
     [id],
     ROW_NUMBER() OVER (
       PARTITION BY
-        [source_ec_id],
+        [source_ec_header_id],
         LTRIM(RTRIM(ISNULL([source_root_material_code], N''))),
         LTRIM(RTRIM(ISNULL([source_parent_material_code], N''))),
         LTRIM(RTRIM(ISNULL([source_old_material_code], N''))),
@@ -633,7 +633,7 @@ DECLARE @detail_dedupe_dropped INT = @detail_before_dedupe - (SELECT COUNT(*) FR
 SET @detail_source_count = (SELECT COUNT(*) FROM #source_detail);
 
 -- 业务键对齐：禁止对 50 万行 OUTER APPLY 相关子查询（更新路径会卡死数十分钟）
--- 键列含 NVARCHAR(MAX)/500，禁止直接建索引；用 SHA2_256 业务键哈希 + source_ec_id 哈希 JOIN
+-- 键列含 NVARCHAR(MAX)/500，禁止直接建索引；用 SHA2_256 业务键哈希 + source_ec_header_id 哈希 JOIN
 SELECT
   N'QUARTZ_SYNC_PROGRESS' AS [summary_tag],
   N'idmap' AS [phase],
@@ -651,12 +651,12 @@ RAISERROR(@progress_msg, 10, 1) WITH NOWAIT;
   SELECT
     X.[id],
     X.[line_number],
-    X.[source_ec_id],
+    X.[source_ec_header_id],
     LTRIM(RTRIM(ISNULL(X.[source_root_material_code], N''))) AS [bk_root_material_code],
     HASHBYTES(
       N'SHA2_256',
       CONCAT(
-        CAST(X.[source_ec_id] AS NVARCHAR(30)), N'|',
+        CAST(X.[source_ec_header_id] AS NVARCHAR(30)), N'|',
         LEFT(LTRIM(RTRIM(ISNULL(X.[source_root_material_code], N''))), 400), N'|',
         LEFT(LTRIM(RTRIM(ISNULL(X.[source_parent_material_code], N''))), 400), N'|',
         LEFT(LTRIM(RTRIM(ISNULL(X.[source_old_material_code], N''))), 400), N'|',
@@ -669,11 +669,11 @@ RAISERROR(@progress_msg, 10, 1) WITH NOWAIT;
     ) AS [bk_hash],
     ROW_NUMBER() OVER (
       PARTITION BY
-        X.[source_ec_id],
+        X.[source_ec_header_id],
         HASHBYTES(
           N'SHA2_256',
           CONCAT(
-            CAST(X.[source_ec_id] AS NVARCHAR(30)), N'|',
+            CAST(X.[source_ec_header_id] AS NVARCHAR(30)), N'|',
             LEFT(LTRIM(RTRIM(ISNULL(X.[source_root_material_code], N''))), 400), N'|',
             LEFT(LTRIM(RTRIM(ISNULL(X.[source_parent_material_code], N''))), 400), N'|',
             LEFT(LTRIM(RTRIM(ISNULL(X.[source_old_material_code], N''))), 400), N'|',
@@ -694,7 +694,7 @@ RAISERROR(@progress_msg, 10, 1) WITH NOWAIT;
 SELECT
   [id],
   [line_number],
-  [source_ec_id],
+  [source_ec_header_id],
   [bk_root_material_code],
   [bk_hash]
 INTO #detail_idmap
@@ -702,21 +702,21 @@ FROM target_bk
 WHERE [bk_rn] = 1;
 
 CREATE UNIQUE CLUSTERED INDEX [ix_detail_idmap_bk]
-ON #detail_idmap ([source_ec_id], [bk_hash]);
+ON #detail_idmap ([source_ec_header_id], [bk_hash]);
 
 CREATE NONCLUSTERED INDEX [ix_detail_idmap_fg_line]
-ON #detail_idmap ([source_ec_id], [bk_root_material_code], [line_number]);
+ON #detail_idmap ([source_ec_header_id], [bk_root_material_code], [line_number]);
 
 UPDATE S
 SET S.[id] = COALESCE(M.[id], S.[id]),
     S.[line_number] = COALESCE(M.[line_number], S.[line_number])
 FROM #source_detail S
 LEFT JOIN #detail_idmap M
-  ON M.[source_ec_id] = S.[source_ec_id]
+  ON M.[source_ec_header_id] = S.[source_ec_header_id]
  AND M.[bk_hash] = HASHBYTES(
       N'SHA2_256',
       CONCAT(
-        CAST(S.[source_ec_id] AS NVARCHAR(30)), N'|',
+        CAST(S.[source_ec_header_id] AS NVARCHAR(30)), N'|',
         LEFT(LTRIM(RTRIM(ISNULL(S.[source_root_material_code], N''))), 400), N'|',
         LEFT(LTRIM(RTRIM(ISNULL(S.[source_parent_material_code], N''))), 400), N'|',
         LEFT(LTRIM(RTRIM(ISNULL(S.[source_old_material_code], N''))), 400), N'|',
@@ -728,25 +728,25 @@ LEFT JOIN #detail_idmap M
       )
     );
 
--- 未命中：按唯一键 Tenant+Company+SourceEcId+SourceRootMaterialCode 取 MAX(line_number) 后步长 10
+-- 未命中：按唯一键 Tenant+Company+SourceEcHeaderId+SourceRootMaterialCode 取 MAX(line_number) 后步长 10
 ;WITH occupied AS (
   SELECT
-    [source_ec_id],
+    [source_ec_header_id],
     [bk_root_material_code],
     ISNULL(MAX([line_number]), 0) AS [max_line]
   FROM #detail_idmap
-  GROUP BY [source_ec_id], [bk_root_material_code]
+  GROUP BY [source_ec_header_id], [bk_root_material_code]
 ),
 fresh AS (
   SELECT
     S.[id],
     ISNULL(O.[max_line], 0) + 10 * ROW_NUMBER() OVER (
-      PARTITION BY S.[source_ec_id], LTRIM(RTRIM(ISNULL(S.[source_root_material_code], N'')))
+      PARTITION BY S.[source_ec_header_id], LTRIM(RTRIM(ISNULL(S.[source_root_material_code], N'')))
       ORDER BY S.[rn]
     ) AS [new_line]
   FROM #source_detail S
   LEFT JOIN occupied O
-    ON O.[source_ec_id] = S.[source_ec_id]
+    ON O.[source_ec_header_id] = S.[source_ec_header_id]
    AND O.[bk_root_material_code] = LTRIM(RTRIM(ISNULL(S.[source_root_material_code], N'')))
   WHERE NOT EXISTS (
     SELECT 1
@@ -777,7 +777,7 @@ RAISERROR(@progress_msg, 10, 1) WITH NOWAIT;
 IF OBJECT_ID('tempdb..#detail_soft_deleted_rows') IS NOT NULL DROP TABLE #detail_soft_deleted_rows;
 CREATE TABLE #detail_soft_deleted_rows (
   [id] BIGINT,
-  [source_ec_id] BIGINT,
+  [source_ec_header_id] BIGINT,
   [source_old_material_code] NVARCHAR(100)
 );
 
@@ -786,7 +786,7 @@ SET @dml_n = 1;
 WHILE @dml_n > 0
 BEGIN
   UPDATE TOP (@apply_chunk) D
-  SET D.[source_ec_id] = M.[id], D.[updated_by] = @sync_user_id, D.[updated_at] = @now
+  SET D.[source_ec_header_id] = M.[id], D.[updated_by] = @sync_user_id, D.[updated_at] = @now
   FROM [takt_logistics_manufacturing_ec_source_detail] AS D
   INNER JOIN [takt_logistics_manufacturing_ec_source] AS M
     ON M.[tenant_code] = D.[tenant_code]
@@ -798,7 +798,7 @@ BEGIN
     AND D.[company_code] = @company_code
     AND D.[plant_code] = @plant_code
     AND D.[is_deleted] = 0
-    AND (D.[source_ec_id] IS NULL OR D.[source_ec_id] <> M.[id]);
+    AND (D.[source_ec_header_id] IS NULL OR D.[source_ec_header_id] <> M.[id]);
   SET @dml_n = @@ROWCOUNT;
 END
 
@@ -867,7 +867,7 @@ WHEN MATCHED AND (
   )
 WHEN NOT MATCHED THEN
   INSERT (
-    [id],[source_ec_id],[source_ec_code],[line_number],
+    [id],[source_ec_header_id],[source_ec_code],[line_number],
     [source_root_material_code],[source_parent_material_code],
     [source_old_material_code],[source_old_material_description],[source_old_usage_quantity],
     [source_old_item_position],[source_new_material_code],
@@ -879,7 +879,7 @@ WHEN NOT MATCHED THEN
     [created_by],[created_at],[updated_by],[updated_at],[is_deleted]
   )
   VALUES (
-    S.[id],S.[source_ec_id],S.[source_ec_code],S.[line_number],
+    S.[id],S.[source_ec_header_id],S.[source_ec_code],S.[line_number],
     S.[source_root_material_code],S.[source_parent_material_code],
     S.[source_old_material_code],S.[source_old_material_description],
     TRY_CONVERT(DECIMAL(18,5), NULLIF(LTRIM(RTRIM(CAST(S.[source_old_usage_quantity] AS NVARCHAR(40)))), N'')),
@@ -892,8 +892,8 @@ WHEN NOT MATCHED THEN
     S.[source_bom_effective_date],@tenant_code,@company_code,@plant_code,@culture_code,
     @sync_user_id,COALESCE(S.[created_at], @now),@sync_user_id,@now,0
   )
-OUTPUT S.rn, $action, INSERTED.[id], INSERTED.[source_ec_id], INSERTED.[source_old_material_code]
-INTO #detail_delta(rn, oper_type, id, source_ec_id, source_old_material_code);
+OUTPUT S.rn, $action, INSERTED.[id], INSERTED.[source_ec_header_id], INSERTED.[source_old_material_code]
+INTO #detail_delta(rn, oper_type, id, source_ec_header_id, source_old_material_code);
   SET @dml_n = @@ROWCOUNT;
   SELECT
     N'QUARTZ_SYNC_PROGRESS' AS [summary_tag],
@@ -928,8 +928,8 @@ SET
   T.[deleted_at] = @now,
   T.[updated_by] = @sync_user_id,
   T.[updated_at] = @now
-OUTPUT INSERTED.[id], INSERTED.[source_ec_id], INSERTED.[source_old_material_code]
-INTO #detail_soft_deleted_rows ([id], [source_ec_id], [source_old_material_code])
+OUTPUT INSERTED.[id], INSERTED.[source_ec_header_id], INSERTED.[source_old_material_code]
+INTO #detail_soft_deleted_rows ([id], [source_ec_header_id], [source_old_material_code])
 FROM [takt_logistics_manufacturing_ec_source_detail] T
 WHERE T.[tenant_code] = @tenant_code
   AND T.[company_code] = @company_code
@@ -962,14 +962,14 @@ SELECT @detail_soft_deleted_keys = STRING_AGG(
   CAST(
     CONCAT(
     CAST([id] AS NVARCHAR(30)), N'|',
-    CAST([source_ec_id] AS NVARCHAR(30)), N'/',
+    CAST([source_ec_header_id] AS NVARCHAR(30)), N'/',
     ISNULL([source_old_material_code], N'')
   )
   AS NVARCHAR(MAX)),
   N'; '
 )
 FROM (
-  SELECT TOP (200) [id], [source_ec_id], [source_old_material_code]
+  SELECT TOP (200) [id], [source_ec_header_id], [source_old_material_code]
   FROM #detail_soft_deleted_rows
   ORDER BY [id]
 ) K;
@@ -978,7 +978,7 @@ SET @detail_soft_deleted_keys = ISNULL(@detail_soft_deleted_keys, N'');
 DECLARE @detail_target_count INT = (
   SELECT COUNT(*)
   FROM [takt_logistics_manufacturing_ec_source_detail] T
-  INNER JOIN [takt_logistics_manufacturing_ec_source] M ON M.[id] = T.[source_ec_id]
+  INNER JOIN [takt_logistics_manufacturing_ec_source] M ON M.[id] = T.[source_ec_header_id]
   WHERE T.[tenant_code] = @tenant_code
     AND T.[company_code] = @company_code
     AND T.[plant_code] = @plant_code

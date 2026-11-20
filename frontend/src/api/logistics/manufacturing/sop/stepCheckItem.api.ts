@@ -16,7 +16,7 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SopStepCheckItem,
+  SopDocStepCheckItem,
   SopStepCheckItemCreate,
   SopStepCheckItemSort,
   SopStepCheckItemUpdate
@@ -24,9 +24,9 @@ import type {
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktSopStepCheckItems
+ * @description TaktSopDocStepCheckItems
  */
-const SOP_STEP_CHECK_ITEM_API_BASE = 'TaktSopStepCheckItems';
+const SOP_STEP_CHECK_ITEM_API_BASE = 'TaktSopDocStepCheckItems';
 
 // ========================================
 // 基础 CRUD
@@ -35,10 +35,10 @@ const SOP_STEP_CHECK_ITEM_API_BASE = 'TaktSopStepCheckItems';
 /**
  * 获取SOP工步检验项目列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<SopStepCheckItem>>} 分页结果
+ * @returns {Promise<TaktPagedResult<SopDocStepCheckItem>>} 分页结果
  */
-export function getSopStepCheckItemList(queryDto: any): Promise<TaktPagedResult<SopStepCheckItem>> {
-  return request<TaktPagedResult<SopStepCheckItem>>({
+export function getSopStepCheckItemList(queryDto: any): Promise<TaktPagedResult<SopDocStepCheckItem>> {
+  return request<TaktPagedResult<SopDocStepCheckItem>>({
     url: `${SOP_STEP_CHECK_ITEM_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -48,10 +48,10 @@ export function getSopStepCheckItemList(queryDto: any): Promise<TaktPagedResult<
 /**
  * 根据ID获取SOP工步检验项目
  * @param {string} id SOP工步检验项目ID
- * @returns {Promise<SopStepCheckItem>} SOP工步检验项目DTO
+ * @returns {Promise<SopDocStepCheckItem>} SOP工步检验项目DTO
  */
-export function getSopStepCheckItemById(id: string): Promise<SopStepCheckItem> {
-  return request<SopStepCheckItem>({
+export function getSopStepCheckItemById(id: string): Promise<SopDocStepCheckItem> {
+  return request<SopDocStepCheckItem>({
     url: `${SOP_STEP_CHECK_ITEM_API_BASE}/${id}`,
     method: 'get',
   });
@@ -60,10 +60,10 @@ export function getSopStepCheckItemById(id: string): Promise<SopStepCheckItem> {
 /**
  * 创建SOP工步检验项目
  * @param {SopStepCheckItemCreate} dto 创建DTO
- * @returns {Promise<SopStepCheckItem>} SOP工步检验项目DTO
+ * @returns {Promise<SopDocStepCheckItem>} SOP工步检验项目DTO
  */
-export function createSopStepCheckItem(dto: SopStepCheckItemCreate): Promise<SopStepCheckItem> {
-  return request<SopStepCheckItem>({
+export function createSopDocStepCheckItem(dto: SopStepCheckItemCreate): Promise<SopDocStepCheckItem> {
+  return request<SopDocStepCheckItem>({
     url: `${SOP_STEP_CHECK_ITEM_API_BASE}`,
     method: 'post',
     data: dto,
@@ -74,10 +74,10 @@ export function createSopStepCheckItem(dto: SopStepCheckItemCreate): Promise<Sop
  * 更新SOP工步检验项目
  * @param {string} id SOP工步检验项目ID
  * @param {SopStepCheckItemUpdate} dto 更新DTO
- * @returns {Promise<SopStepCheckItem>} SOP工步检验项目DTO
+ * @returns {Promise<SopDocStepCheckItem>} SOP工步检验项目DTO
  */
-export function updateSopStepCheckItem(id: string, dto: SopStepCheckItemUpdate): Promise<SopStepCheckItem> {
-  return request<SopStepCheckItem>({
+export function updateSopDocStepCheckItem(id: string, dto: SopStepCheckItemUpdate): Promise<SopDocStepCheckItem> {
+  return request<SopDocStepCheckItem>({
     url: `${SOP_STEP_CHECK_ITEM_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -112,10 +112,10 @@ export function deleteSopStepCheckItemBatch(ids: string[]): Promise<void> {
 /**
  * 更新SOP工步检验项目排序
  * @param {SopStepCheckItemSort} dto 排序DTO
- * @returns {Promise<SopStepCheckItem>} SOP工步检验项目DTO
+ * @returns {Promise<SopDocStepCheckItem>} SOP工步检验项目DTO
  */
-export function updateSopStepCheckItemSort(dto: SopStepCheckItemSort): Promise<SopStepCheckItem> {
-  return request<SopStepCheckItem>({
+export function updateSopStepCheckItemSort(dto: SopStepCheckItemSort): Promise<SopDocStepCheckItem> {
+  return request<SopDocStepCheckItem>({
     url: `${SOP_STEP_CHECK_ITEM_API_BASE}/sort`,
     method: 'put',
     data: dto,
@@ -175,7 +175,7 @@ export function getSopStepCheckItemTemplate(sheetName?: string, templateName?: s
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importSopStepCheckItem(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importSopDocStepCheckItem(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -199,7 +199,7 @@ export function importSopStepCheckItem(file: globalThis.File, sheetName?: string
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportSopStepCheckItem(
+export function exportSopDocStepCheckItem(
   query?: any,
   sheetName?: string,
   exportName?: string

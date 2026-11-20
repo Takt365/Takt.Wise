@@ -12,11 +12,12 @@
 
 using SqlSugar;
 using Takt.Domain.Entities;
+using Takt.Domain.Entities.Logistics.Maintenance;
 
 namespace Takt.Domain.Entities.Accounting.Financial;
 
 /// <summary>
-/// 资产实体
+/// 资产实体（可被工厂设备 TaktEquipment 关联；一台设备至多对应一张固定资产卡片）
 /// </summary>
 [SugarTable("takt_accounting_financial_asset", "资产")]
 [SugarIndex("ix_asset_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
@@ -25,7 +26,7 @@ namespace Takt.Domain.Entities.Accounting.Financial;
 public class TaktAsset : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 资产代码（前端表单选择编码规则后自动通过 TaktNumbering 资产代码规则生成并展示，非手输；单据类型菜单：固定资产）
+    /// 资产代码（按资产分类自动取号：D1200=12、D1300=13、D1400=14、D1500=15、D1700=16、D1770=17、D3000=30，各接 8 位序号）
     /// </summary>
     [SugarColumn(ColumnName = "asset_code", ColumnDescription = "资产代码", ColumnDataType = "varchar", Length = 50, IsNullable = false)]
     public string AssetCode { get; set; } = string.Empty;
@@ -48,17 +49,17 @@ public class TaktAsset : TaktCompanyEntityBase
     /// 资产原值
     /// </summary>
     [SugarColumn(ColumnName = "asset_original_value", ColumnDescription = "资产原值", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal AssetOriginalValue { get; set; }
+    public decimal AssetOriginalValue { get; set; } = 0m;
     /// <summary>
     /// 资产净值
     /// </summary>
     [SugarColumn(ColumnName = "asset_net_value", ColumnDescription = "资产净值", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal AssetNetValue { get; set; }
+    public decimal AssetNetValue { get; set; } = 0m;
     /// <summary>
     /// 累计折旧
     /// </summary>
     [SugarColumn(ColumnName = "accumulated_depreciation", ColumnDescription = "累计折旧", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal AccumulatedDepreciation { get; set; }
+    public decimal AccumulatedDepreciation { get; set; } = 0m;
     /// <summary>
     /// 成本中心（选项 TaktCostCenters/tree-options；DictValue=Id）
     /// </summary>
@@ -90,10 +91,10 @@ public class TaktAsset : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "user_name", ColumnDescription = "使用者名称", ColumnDataType = "varchar", Length = 20, IsNullable = true)]
     public string? UserName { get; set; }
     /// <summary>
-    /// 资产位置
+    /// 安置位置（物理场所 Placement Location；≠ 物料库位 BinLocation）
     /// </summary>
-    [SugarColumn(ColumnName = "asset_location", ColumnDescription = "资产位置", ColumnDataType = "nvarchar", Length = 200, IsNullable = true)]
-    public string? AssetLocation { get; set; }
+    [SugarColumn(ColumnName = "placement_location", ColumnDescription = "安置位置", ColumnDataType = "nvarchar", Length = 200, IsNullable = true)]
+    public string? PlacementLocation { get; set; }
     /// <summary>
     /// 购买日期
     /// </summary>
@@ -118,20 +119,26 @@ public class TaktAsset : TaktCompanyEntityBase
     /// 预计使用月数
     /// </summary>
     [SugarColumn(ColumnName = "expected_life_months", ColumnDescription = "预计使用月数", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int ExpectedLifeMonths { get; set; }
+    public int ExpectedLifeMonths { get; set; } = 0;
     /// <summary>
     /// 折旧方法（字典 accounting_financial_depreciation_method：0=不自动计提，1=直线法，2=双倍余额递减，3=年数总和，4=产量法，5=手工，6=剩余年限直线）
     /// </summary>
     [SugarColumn(ColumnName = "depreciation_method", ColumnDescription = "折旧方法", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int DepreciationMethod { get; set; }
+    public int DepreciationMethod { get; set; } = 0;
     /// <summary>
     /// 每月折旧金额
     /// </summary>
     [SugarColumn(ColumnName = "monthly_depreciation", ColumnDescription = "每月折旧金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal MonthlyDepreciation { get; set; }
+    public decimal MonthlyDepreciation { get; set; } = 0m;
     /// <summary>
     /// 资产状态（字典 accounting_financial_asset_status：0=未使用，1=使用中，2=报废，3=处置，4=实物不存在）
     /// </summary>
     [SugarColumn(ColumnName = "asset_status", ColumnDescription = "资产状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
     public int AssetStatus { get; set; } = 1;
+
+    /// <summary>
+    /// 关联工厂设备（IsFixedAsset=1 且 AssetId 指向本卡时）
+    /// </summary>
+    [Navigate(NavigateType.OneToMany, nameof(TaktEquipment.AssetId))]
+    public List<TaktEquipment>? Equipments { get; set; }
 }

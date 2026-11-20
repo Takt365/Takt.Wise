@@ -16,18 +16,18 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  CustomerServiceContract,
-  CustomerServiceContractCreate,
+  CustomerServiceContractHeader,
+  CustomerServiceContractHeaderCreate,
   CustomerServiceContractSort,
   CustomerServiceContractStatus,
-  CustomerServiceContractUpdate
+  CustomerServiceContractHeaderUpdate
 } from '@/types/logistics/customer-service/contract.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktCustomerServiceContracts
+ * @description TaktCustomerServiceContractHeaders
  */
-const CUSTOMER_SERVICE_CONTRACT_API_BASE = 'TaktCustomerServiceContracts';
+const CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE = 'TaktCustomerServiceContractHeaders';
 
 // ========================================
 // 基础 CRUD
@@ -36,11 +36,11 @@ const CUSTOMER_SERVICE_CONTRACT_API_BASE = 'TaktCustomerServiceContracts';
 /**
  * 获取服务合同列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<CustomerServiceContract>>} 分页结果
+ * @returns {Promise<TaktPagedResult<CustomerServiceContractHeader>>} 分页结果
  */
-export function getCustomerServiceContractList(queryDto: any): Promise<TaktPagedResult<CustomerServiceContract>> {
-  return request<TaktPagedResult<CustomerServiceContract>>({
-    url: `${CUSTOMER_SERVICE_CONTRACT_API_BASE}/list`,
+export function getCustomerServiceContractHeaderList(queryDto: any): Promise<TaktPagedResult<CustomerServiceContractHeader>> {
+  return request<TaktPagedResult<CustomerServiceContractHeader>>({
+    url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}/list`,
     method: 'get',
     params: queryDto,
   });
@@ -49,23 +49,23 @@ export function getCustomerServiceContractList(queryDto: any): Promise<TaktPaged
 /**
  * 根据ID获取服务合同
  * @param {string} id 服务合同ID
- * @returns {Promise<CustomerServiceContract>} 服务合同DTO
+ * @returns {Promise<CustomerServiceContractHeader>} 服务合同DTO
  */
-export function getCustomerServiceContractById(id: string): Promise<CustomerServiceContract> {
-  return request<CustomerServiceContract>({
-    url: `${CUSTOMER_SERVICE_CONTRACT_API_BASE}/${id}`,
+export function getCustomerServiceContractHeaderById(id: string): Promise<CustomerServiceContractHeader> {
+  return request<CustomerServiceContractHeader>({
+    url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}/${id}`,
     method: 'get',
   });
 }
 
 /**
  * 创建服务合同
- * @param {CustomerServiceContractCreate} dto 创建DTO
- * @returns {Promise<CustomerServiceContract>} 服务合同DTO
+ * @param {CustomerServiceContractHeaderCreate} dto 创建DTO
+ * @returns {Promise<CustomerServiceContractHeader>} 服务合同DTO
  */
-export function createCustomerServiceContract(dto: CustomerServiceContractCreate): Promise<CustomerServiceContract> {
-  return request<CustomerServiceContract>({
-    url: `${CUSTOMER_SERVICE_CONTRACT_API_BASE}`,
+export function createCustomerServiceContractHeader(dto: CustomerServiceContractHeaderCreate): Promise<CustomerServiceContractHeader> {
+  return request<CustomerServiceContractHeader>({
+    url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}`,
     method: 'post',
     data: dto,
   });
@@ -74,12 +74,12 @@ export function createCustomerServiceContract(dto: CustomerServiceContractCreate
 /**
  * 更新服务合同
  * @param {string} id 服务合同ID
- * @param {CustomerServiceContractUpdate} dto 更新DTO
- * @returns {Promise<CustomerServiceContract>} 服务合同DTO
+ * @param {CustomerServiceContractHeaderUpdate} dto 更新DTO
+ * @returns {Promise<CustomerServiceContractHeader>} 服务合同DTO
  */
-export function updateCustomerServiceContract(id: string, dto: CustomerServiceContractUpdate): Promise<CustomerServiceContract> {
-  return request<CustomerServiceContract>({
-    url: `${CUSTOMER_SERVICE_CONTRACT_API_BASE}/${id}`,
+export function updateCustomerServiceContractHeader(id: string, dto: CustomerServiceContractHeaderUpdate): Promise<CustomerServiceContractHeader> {
+  return request<CustomerServiceContractHeader>({
+    url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}/${id}`,
     method: 'put',
     data: dto,
   });
@@ -90,9 +90,9 @@ export function updateCustomerServiceContract(id: string, dto: CustomerServiceCo
  * @param {string} id 服务合同ID
  * @returns {Promise<void>} 操作结果
  */
-export function deleteCustomerServiceContractById(id: string): Promise<void> {
+export function deleteCustomerServiceContractHeaderById(id: string): Promise<void> {
   return request({
-    url: `${CUSTOMER_SERVICE_CONTRACT_API_BASE}/${id}`,
+    url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}/${id}`,
     method: 'delete',
   });
 }
@@ -102,9 +102,9 @@ export function deleteCustomerServiceContractById(id: string): Promise<void> {
  * @param {string[]} ids ID列表
  * @returns {Promise<void>} 操作结果
  */
-export function deleteCustomerServiceContractBatch(ids: string[]): Promise<void> {
+export function deleteCustomerServiceContractHeaderBatch(ids: string[]): Promise<void> {
   return request({
-    url: `${CUSTOMER_SERVICE_CONTRACT_API_BASE}/batch`,
+    url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}/batch`,
     method: 'delete',
     data: ids,
   });
@@ -113,11 +113,11 @@ export function deleteCustomerServiceContractBatch(ids: string[]): Promise<void>
 /**
  * 更新服务合同状态
  * @param {CustomerServiceContractStatus} dto 状态 DTO
- * @returns {Promise<CustomerServiceContract>} 服务合同DTO
+ * @returns {Promise<CustomerServiceContractHeader>} 服务合同DTO
  */
-export function updateCustomerServiceContractStatus(dto: CustomerServiceContractStatus): Promise<CustomerServiceContract> {
-  return request<CustomerServiceContract>({
-    url: `${CUSTOMER_SERVICE_CONTRACT_API_BASE}/status`,
+export function updateCustomerServiceContractStatus(dto: CustomerServiceContractStatus): Promise<CustomerServiceContractHeader> {
+  return request<CustomerServiceContractHeader>({
+    url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}/status`,
     method: 'put',
     data: dto,
   });
@@ -126,11 +126,11 @@ export function updateCustomerServiceContractStatus(dto: CustomerServiceContract
 /**
  * 更新服务合同排序
  * @param {CustomerServiceContractSort} dto 排序DTO
- * @returns {Promise<CustomerServiceContract>} 服务合同DTO
+ * @returns {Promise<CustomerServiceContractHeader>} 服务合同DTO
  */
-export function updateCustomerServiceContractSort(dto: CustomerServiceContractSort): Promise<CustomerServiceContract> {
-  return request<CustomerServiceContract>({
-    url: `${CUSTOMER_SERVICE_CONTRACT_API_BASE}/sort`,
+export function updateCustomerServiceContractSort(dto: CustomerServiceContractSort): Promise<CustomerServiceContractHeader> {
+  return request<CustomerServiceContractHeader>({
+    url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}/sort`,
     method: 'put',
     data: dto,
   });
@@ -144,14 +144,14 @@ export function updateCustomerServiceContractSort(dto: CustomerServiceContractSo
  * 获取服务合同选项列表
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getCustomerServiceContractOptions(
+export function getCustomerServiceContractHeaderOptions(
   plantCode?: string,
   keyword?: string
 ): Promise<TaktSelectOption[]> {
   const plant = plantCode?.trim()
   const kw = keyword?.trim()
   return request<TaktSelectOption[]>({
-    url: `${CUSTOMER_SERVICE_CONTRACT_API_BASE}/options`,
+    url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}/options`,
     method: 'get',
     params: {
       
@@ -171,9 +171,9 @@ export function getCustomerServiceContractOptions(
  * @param {string} templateName templateName
  * @returns {Promise<Blob>} Excel文件
  */
-export function getCustomerServiceContractTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
+export function getCustomerServiceContractHeaderTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
   return request<Blob>({
-    url: `${CUSTOMER_SERVICE_CONTRACT_API_BASE}/template`,
+    url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}/template`,
     method: 'get',
     params: {
       sheetName,
@@ -189,12 +189,12 @@ export function getCustomerServiceContractTemplate(sheetName?: string, templateN
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importCustomerServiceContract(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importCustomerServiceContractHeader(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
   return request({
-    url: `${CUSTOMER_SERVICE_CONTRACT_API_BASE}/import`,
+    url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}/import`,
     method: 'post',
     data: formData,
     headers: {
@@ -213,13 +213,13 @@ export function importCustomerServiceContract(file: globalThis.File, sheetName?:
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportCustomerServiceContract(
+export function exportCustomerServiceContractHeader(
   query?: any,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {
   return request<Blob>({
-    url: `${CUSTOMER_SERVICE_CONTRACT_API_BASE}/export`,
+    url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}/export`,
     method: 'get',
     params: {
       ...query,

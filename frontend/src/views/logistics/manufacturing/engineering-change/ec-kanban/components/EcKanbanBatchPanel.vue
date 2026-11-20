@@ -147,7 +147,7 @@ import { useAnalysisPeriodRangeLimit } from '@/composables/useAnalysisPeriodRang
 import {
   TAKT_ANALYSIS_PERIOD_MAX_MONTHS,
   buildDefaultThroughCurrentPeriodRange,
-} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import { exportEcKanbanData } from '@/api/logistics/manufacturing/engineering-change/ecKanban.api'
 import { getEcGroupOptions } from '@/api/logistics/manufacturing/engineering-change/ecGroup.api'
 import { useTaktTableViewportScrollY } from '@/composables/useTaktTableViewportScrollY'

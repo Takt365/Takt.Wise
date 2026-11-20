@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/sop-exec/components -->
 <!-- 文件名称：SopExecForm.vue -->
-<!-- 功能描述：SOP 工位执行追溯实体维护弹窗内嵌表单。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：SOP 工位执行追溯实体维护弹窗内嵌表单。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -42,12 +42,12 @@
               </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.productionorderid')"
+                :label="t('entity.sopexecheader.productionorderid')"
                 name="productionOrderId"
               >
                 <a-input
                   v-model:value="formState.productionOrderId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.productionorderid') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.productionorderid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -56,12 +56,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.workorderCode')"
+                :label="t('entity.sopexecheader.workorderCode')"
                 name="workOrderCode"
               >
                 <a-input
                   v-model:value="formState.workOrderCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.workorderCode') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.workorderCode') })"
                   show-count
                   :maxlength="50"
                   allow-clear
@@ -70,12 +70,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.serialnumber')"
+                :label="t('entity.sopexecheader.serialnumber')"
                 name="serialNumber"
               >
                 <a-input
                   v-model:value="formState.serialNumber"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.serialnumber') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.serialnumber') })"
                   show-count
                   :maxlength="100"
                   allow-clear
@@ -84,27 +84,27 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.materialcode')"
+                :label="t('entity.sopexecheader.materialcode')"
                 name="materialCode"
               >
                 <a-input
                   v-model:value="formState.materialCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.materialcode') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.materialcode') })"
                   show-count
                   :maxlength="50"
                   allow-clear
-                  :disabled="!!formData?.sopExecId"
+                  :disabled="!!formData?.sopExecHeaderId"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.routingitemid')"
-                name="routingItemId"
+                :label="t('entity.sopexecheader.routingitemid')"
+                name="routingLineId"
               >
                 <a-input
-                  v-model:value="formState.routingItemId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.routingitemid') })"
+                  v-model:value="formState.routingLineId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.routingitemid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -113,24 +113,24 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.processsegmenttype')"
+                :label="t('entity.sopexecheader.processsegmenttype')"
                 name="processSegmentType"
               >
                 <TaktSelect
                   v-model:value="formState.processSegmentType"
                   dict-type="logistics_manufacturing_process_segment_type"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexec.processsegmenttype') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexecheader.processsegmenttype') })"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.workstationid')"
+                :label="t('entity.sopexecheader.workstationid')"
                 name="workstationId"
               >
                 <a-input
                   v-model:value="formState.workstationId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.workstationid') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.workstationid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -149,12 +149,12 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.employeeid')"
-                name="employeeId"
+                :label="t('entity.sopexecheader.employeeid')"
+                name="employeeHeaderId"
               >
                 <a-input
-                  v-model:value="formState.employeeId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.employeeid') })"
+                  v-model:value="formState.employeeHeaderId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.employeeid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -163,12 +163,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.sopid')"
-                name="sopId"
+                :label="t('entity.sopexecheader.sopid')"
+                name="sopDocHeaderId"
               >
                 <a-input
-                  v-model:value="formState.sopId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.sopid') })"
+                  v-model:value="formState.sopDocHeaderId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.sopid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -177,12 +177,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.revisionid')"
-                name="revisionId"
+                :label="t('entity.sopexecheader.revisionid')"
+                name="sopDocRevisionId"
               >
                 <a-input
-                  v-model:value="formState.revisionId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.revisionid') })"
+                  v-model:value="formState.sopDocRevisionId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.revisionid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -191,12 +191,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.revision')"
+                :label="t('entity.sopexecheader.revision')"
                 name="revision"
               >
                 <a-input
                   v-model:value="formState.revision"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.revision') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.revision') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -205,12 +205,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.startedat')"
+                :label="t('entity.sopexecheader.startedat')"
                 name="startedAt"
               >
                 <a-input
                   v-model:value="formState.startedAt"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.startedat') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.startedat') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -219,12 +219,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.endedat')"
+                :label="t('entity.sopexecheader.endedat')"
                 name="endedAt"
               >
                 <a-input
                   v-model:value="formState.endedAt"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.endedat') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.endedat') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -233,36 +233,36 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.selfcheckresult')"
+                :label="t('entity.sopexecheader.selfcheckresult')"
                 name="selfCheckResult"
               >
                 <TaktSelect
                   v-model:value="formState.selfCheckResult"
                   dict-type="logistics_manufacturing_sop_check_result"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexec.selfcheckresult') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexecheader.selfcheckresult') })"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.execstatus')"
+                :label="t('entity.sopexecheader.execstatus')"
                 name="execStatus"
               >
                 <TaktSelect
                   v-model:value="formState.execStatus"
                   dict-type="logistics_manufacturing_sop_exec_status"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexec.execstatus') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexecheader.execstatus') })"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.sopexec.currentstepid')"
-                name="currentStepId"
+                :label="t('entity.sopexecheader.currentstepid')"
+                name="currentSopDocStepId"
               >
                 <a-input
-                  v-model:value="formState.currentStepId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexec.currentstepid') })"
+                  v-model:value="formState.currentSopDocStepId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.currentstepid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -370,18 +370,18 @@
                 readonly
               />
             </template>
-            <template v-else-if="column.key === 'execId'">
+            <template v-else-if="column.key === 'sopExecHeaderId'">
               <a-input
-                v-model:value="record.execId"
+                v-model:value="record.sopExecHeaderId"
                 :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecstep.execid') })"
                 show-count
                 :maxlength="20"
                 allow-clear
               />
             </template>
-            <template v-else-if="column.key === 'stepId'">
+            <template v-else-if="column.key === 'sopDocStepId'">
               <a-input
-                v-model:value="record.stepId"
+                v-model:value="record.sopDocStepId"
                 :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecstep.stepid') })"
                 show-count
                 :maxlength="20"
@@ -493,9 +493,9 @@
                 readonly
               />
             </template>
-            <template v-else-if="column.key === 'execId'">
+            <template v-else-if="column.key === 'sopExecHeaderId'">
               <a-input
-                v-model:value="record.execId"
+                v-model:value="record.sopExecHeaderId"
                 :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecscan.execid') })"
                 show-count
                 :maxlength="20"
@@ -511,9 +511,9 @@
                 allow-clear
               />
             </template>
-            <template v-else-if="column.key === 'stepId'">
+            <template v-else-if="column.key === 'sopDocStepId'">
               <a-input
-                v-model:value="record.stepId"
+                v-model:value="record.sopDocStepId"
                 :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecscan.stepid') })"
                 show-count
                 :maxlength="20"
@@ -572,15 +572,15 @@
           </template>
         </a-table>
       </a-tab-pane>
-      <!-- 子表：sopArgument -->
+      <!-- 子表：sopExecArgument -->
       <a-tab-pane
         key="child-arguments"
-        :tab="t('entity.sopargument._self')"
+        :tab="t('entity.sopexecargument._self')"
         force-render
       >
         <div class="mb-2">
           <a-button type="primary" size="small" @click="handleAddSopArgumentRow">
-            {{ t('common.page.button.create') }}{{ t('entity.sopargument._self') }}
+            {{ t('common.page.button.create') }}{{ t('entity.sopexecargument._self') }}
           </a-button>
         </div>
         <a-table
@@ -619,10 +619,10 @@
                 readonly
               />
             </template>
-            <template v-else-if="column.key === 'execId'">
+            <template v-else-if="column.key === 'sopExecHeaderId'">
               <a-input
-                v-model:value="record.execId"
-                :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopargument.execid') })"
+                v-model:value="record.sopExecHeaderId"
+                :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.execid') })"
                 show-count
                 :maxlength="20"
                 allow-clear
@@ -631,16 +631,16 @@
             <template v-else-if="column.key === 'execStepId'">
               <a-input
                 v-model:value="record.execStepId"
-                :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopargument.execstepid') })"
+                :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.execstepid') })"
                 show-count
                 :maxlength="20"
                 allow-clear
               />
             </template>
-            <template v-else-if="column.key === 'routingItemParameterId'">
+            <template v-else-if="column.key === 'routingLineArgumentId'">
               <a-input
-                v-model:value="record.routingItemParameterId"
-                :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopargument.routingitemparameterid') })"
+                v-model:value="record.routingLineArgumentId"
+                :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.routinglineargumentid') })"
                 show-count
                 :maxlength="20"
                 allow-clear
@@ -649,17 +649,17 @@
             <template v-else-if="column.key === 'paramCode'">
               <a-input
                 v-model:value="record.paramCode"
-                :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopargument.paramcode') })"
+                :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.paramcode') })"
                 show-count
                 :maxlength="20"
                 allow-clear
-                :disabled="!!record.sopArgumentId"
+                :disabled="!!record.sopExecArgumentId"
               />
             </template>
             <template v-else-if="column.key === 'actualValue'">
               <a-input-number
                 v-model:value="record.actualValue"
-                :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopargument.actualvalue') })"
+                :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.actualvalue') })"
                 style="width: 100%"
               />
             </template>
@@ -667,13 +667,13 @@
               <TaktSelect
                 v-model:value="record.isOutOfRange"
                 dict-type="sys_yes_no"
-                :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopargument.isoutofrange') })"
+                :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopexecargument.isoutofrange') })"
               />
             </template>
             <template v-else-if="column.key === 'recordedAt'">
               <a-input
                 v-model:value="record.recordedAt"
-                :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopargument.recordedat') })"
+                :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopexecargument.recordedat') })"
                 show-count
                 :maxlength="20"
                 allow-clear
@@ -703,14 +703,14 @@
 
 <script setup lang="ts">
 /**
- * SOP 工位执行追溯实体维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * SOP 工位执行追溯实体维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/sop/sop-exec/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import type { SopExecCreate, SopExecStepCreate, SopExecStep, SopExecScanCreate, SopExecScan, SopArgumentCreate, SopArgument } from '@/types/logistics/manufacturing/sop/sopExec.types'
+import type { SopExecCreate, SopExecStepCreate, SopExecStep, SopExecScanCreate, SopExecScan, SopArgumentCreate, SopExecArgument } from '@/types/logistics/manufacturing/sop/sopExecHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -747,13 +747,13 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","productionOrderId","workOrderCode","serialNumber","materialCode","routingItemId","processSegmentType","workstationId","employeeId","sopId","revisionId","revision","startedAt","endedAt","selfCheckResult","execStatus","currentStepId","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","productionOrderId","workOrderCode","serialNumber","materialCode","routingLineId","processSegmentType","workstationId","employeeHeaderId","sopDocHeaderId","sopDocRevisionId","revision","startedAt","endedAt","selfCheckResult","execStatus","currentSopDocStepId","extField","remark"]
 
 /** sopExecStep 子表行（表单 Tab 内嵌） */
 const childSopExecStepRows = ref<Record<string, unknown>[]>([])
 /** sopExecScan 子表行（表单 Tab 内嵌） */
 const childSopExecScanRows = ref<Record<string, unknown>[]>([])
-/** sopArgument 子表行（表单 Tab 内嵌） */
+/** sopExecArgument 子表行（表单 Tab 内嵌） */
 const childSopArgumentRows = ref<Record<string, unknown>[]>([])
 
 /** 子表 sopExecStep 表单列定义 */
@@ -778,14 +778,14 @@ const sopExecStepFormColumns = computed(() => [
   },
   {
     title: t('entity.sopexecstep.execid'),
-    dataIndex: 'execId',
-    key: 'execId',
+    dataIndex: 'sopExecHeaderId',
+    key: 'sopExecHeaderId',
     width: 140,
   },
   {
     title: t('entity.sopexecstep.stepid'),
-    dataIndex: 'stepId',
-    key: 'stepId',
+    dataIndex: 'sopDocStepId',
+    key: 'sopDocStepId',
     width: 140,
   },
   {
@@ -853,8 +853,8 @@ const sopExecScanFormColumns = computed(() => [
   },
   {
     title: t('entity.sopexecscan.execid'),
-    dataIndex: 'execId',
-    key: 'execId',
+    dataIndex: 'sopExecHeaderId',
+    key: 'sopExecHeaderId',
     width: 140,
   },
   {
@@ -865,8 +865,8 @@ const sopExecScanFormColumns = computed(() => [
   },
   {
     title: t('entity.sopexecscan.stepid'),
-    dataIndex: 'stepId',
-    key: 'stepId',
+    dataIndex: 'sopDocStepId',
+    key: 'sopDocStepId',
     width: 140,
   },
   {
@@ -906,7 +906,7 @@ const sopExecScanFormColumns = computed(() => [
     fixed: 'right',
   }])
 
-/** 子表 sopArgument 表单列定义 */
+/** 子表 sopExecArgument 表单列定义 */
 const sopArgumentFormColumns = computed(() => [
   {
     title: t('common.page.entity.tenantcode'),
@@ -927,43 +927,43 @@ const sopArgumentFormColumns = computed(() => [
     width: 140,
   },
   {
-    title: t('entity.sopargument.execid'),
-    dataIndex: 'execId',
-    key: 'execId',
+    title: t('entity.sopexecargument.execid'),
+    dataIndex: 'sopExecHeaderId',
+    key: 'sopExecHeaderId',
     width: 140,
   },
   {
-    title: t('entity.sopargument.execstepid'),
+    title: t('entity.sopexecargument.execstepid'),
     dataIndex: 'execStepId',
     key: 'execStepId',
     width: 140,
   },
   {
-    title: t('entity.sopargument.routingitemparameterid'),
-    dataIndex: 'routingItemParameterId',
-    key: 'routingItemParameterId',
+    title: t('entity.sopexecargument.routinglineargumentid'),
+    dataIndex: 'routingLineArgumentId',
+    key: 'routingLineArgumentId',
     width: 140,
   },
   {
-    title: t('entity.sopargument.paramcode'),
+    title: t('entity.sopexecargument.paramcode'),
     dataIndex: 'paramCode',
     key: 'paramCode',
     width: 140,
   },
   {
-    title: t('entity.sopargument.actualvalue'),
+    title: t('entity.sopexecargument.actualvalue'),
     dataIndex: 'actualValue',
     key: 'actualValue',
     width: 140,
   },
   {
-    title: t('entity.sopargument.isoutofrange'),
+    title: t('entity.sopexecargument.isoutofrange'),
     dataIndex: 'isOutOfRange',
     key: 'isOutOfRange',
     width: 140,
   },
   {
-    title: t('entity.sopargument.recordedat'),
+    title: t('entity.sopexecargument.recordedat'),
     dataIndex: 'recordedAt',
     key: 'recordedAt',
     width: 140,
@@ -982,7 +982,7 @@ const sopArgumentFormColumns = computed(() => [
   }])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<SopExecCreate & { sopExecId?: string }> | null | undefined) {
+function syncChildRowsFromFormData(val: Partial<SopExecCreate & { sopExecHeaderId?: string }> | null | undefined) {
   childSopExecStepRows.value = ((val as any)?.steps ?? []).map((item: Record<string, unknown>, index: number) => ({
     ...item,
     __rowKey: item.sopExecStepId ?? `new-${index}`,
@@ -993,7 +993,7 @@ function syncChildRowsFromFormData(val: Partial<SopExecCreate & { sopExecId?: st
   }))
   childSopArgumentRows.value = ((val as any)?.arguments ?? []).map((item: Record<string, unknown>, index: number) => ({
     ...item,
-    __rowKey: item.sopArgumentId ?? `new-${index}`,
+    __rowKey: item.sopExecArgumentId ?? `new-${index}`,
   }))
 }
 
@@ -1004,8 +1004,8 @@ function handleAddSopExecStepRow() {
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      execId: '',
-      stepId: '',
+      sopExecHeaderId: '',
+      sopDocStepId: '',
       stepNo: 0,
       startedAt: '',
       endedAt: '',
@@ -1027,9 +1027,9 @@ function handleAddSopExecScanRow() {
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      execId: '',
+      sopExecHeaderId: '',
       execStepId: '',
-      stepId: '',
+      sopDocStepId: '',
       scannedBarcode: '',
       expectedMaterialCode: '',
       scanResult: 0,
@@ -1043,16 +1043,16 @@ function handleRemoveSopExecScanRow(index: number) {
   childSopExecScanRows.value.splice(index, 1)
 }
 
-/** 表单 Tab 内新增 sopArgument 行 */
+/** 表单 Tab 内新增 sopExecArgument 行 */
 function handleAddSopArgumentRow() {
   childSopArgumentRows.value.push({
     __rowKey: `new-${Date.now()}`,
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      execId: '',
+      sopExecHeaderId: '',
       execStepId: '',
-      routingItemParameterId: '',
+      routingLineArgumentId: '',
       paramCode: '',
       actualValue: 0,
       isOutOfRange: 0,
@@ -1061,7 +1061,7 @@ function handleAddSopArgumentRow() {
   })
 }
 
-/** 表单 Tab 内删除 sopArgument 行 */
+/** 表单 Tab 内删除 sopExecArgument 行 */
 function handleRemoveSopArgumentRow(index: number) {
   childSopArgumentRows.value.splice(index, 1)
 }
@@ -1078,7 +1078,7 @@ function buildSubmitPayload() {
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SopExecCreate & { sopExecId?: string }> | null
+  formData?: Partial<SopExecCreate & { sopExecHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -1098,18 +1098,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sopExecId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sopExecHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sopExecId) {
+    if (val?.sopExecHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).steps
@@ -1136,7 +1136,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
   () => {
-    const isCreate = !props.formData?.sopExecId
+    const isCreate = !props.formData?.sopExecHeaderId
     if (isCreate) {
       applyScopeDefaults(formState, true)
     }
@@ -1148,32 +1148,32 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   workOrderCode: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopexec.workorderCode') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.workorderCode') }),
       trigger: 'blur'
     }
   ],
   materialCode: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopexec.materialcode') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.materialcode') }),
       trigger: 'blur'
     }
   ],
-  routingItemId: [
+  routingLineId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopexec.routingitemid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.routingitemid') }),
       trigger: 'blur'
     }
   ],
   processSegmentType: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopexec.processsegmenttype') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopexecheader.processsegmenttype') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopexec.processsegmenttype') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopexecheader.processsegmenttype') }))
       }
       return Promise.resolve()
     },
@@ -1182,60 +1182,60 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   workstationId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopexec.workstationid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.workstationid') }),
       trigger: 'blur'
     }
   ],
-  employeeId: [
+  employeeHeaderId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopexec.employeeid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.employeeid') }),
       trigger: 'blur'
     }
   ],
-  sopId: [
+  sopDocHeaderId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopexec.sopid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.sopid') }),
       trigger: 'blur'
     }
   ],
-  revisionId: [
+  sopDocRevisionId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopexec.revisionid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.revisionid') }),
       trigger: 'blur'
     }
   ],
   revision: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopexec.revision') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.revision') }),
       trigger: 'blur'
     }
   ],
   cultureCode: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopexec.culturecode') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.culturecode') }),
       trigger: 'blur'
     }
   ],
   startedAt: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.sopexec.startedat') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopexecheader.startedat') }),
       trigger: 'blur'
     }
   ],
   execStatus: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopexec.execstatus') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopexecheader.execstatus') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopexec.execstatus') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopexecheader.execstatus') }))
       }
       return Promise.resolve()
     },

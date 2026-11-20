@@ -257,7 +257,7 @@ public class TaktShiftScheduleService : TaktServiceBase, ITaktShiftScheduleServi
             exp = exp.And(x =>
                 SqlFunc.ToString(x.ScheduleType).Contains(keywords)
                 || SqlFunc.ToString(x.DeptId).Contains(keywords)
-                || SqlFunc.ToString(x.EmployeeId).Contains(keywords)
+                || SqlFunc.ToString(x.EmployeeHeaderId).Contains(keywords)
                 || SqlFunc.ToString(x.ShiftId).Contains(keywords)
                 || (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.CultureCode != null && x.CultureCode.Contains(keywords))
@@ -278,9 +278,9 @@ public class TaktShiftScheduleService : TaktServiceBase, ITaktShiftScheduleServi
             exp = exp.And(x => x.DeptId == queryDto.DeptId);
         }
 
-        if (queryDto?.EmployeeId.HasValue == true)
+        if (queryDto?.EmployeeHeaderId.HasValue == true)
         {
-            exp = exp.And(x => x.EmployeeId == queryDto.EmployeeId);
+            exp = exp.And(x => x.EmployeeHeaderId == queryDto.EmployeeHeaderId);
         }
 
         if (queryDto?.ShiftId.HasValue == true)

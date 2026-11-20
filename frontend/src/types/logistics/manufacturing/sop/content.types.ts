@@ -17,21 +17,21 @@ import type {
 
 /**
  * SOP 多语言正文实体
- * 对应前端 TaktSopContentDto
+ * 对应前端 TaktSopDocContentDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 SopContent
- * @description 对应后端 TaktSopContentDto
+ * 对应前端 SopDocContent
+ * @description 对应后端 TaktSopDocContentDto
  */
-export interface SopContent extends CompanyDtoBase {
+export interface SopDocContent extends CompanyDtoBase {
   /**
    * SopContentID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  sopContentId: string;
+  sopDocContentId: string;
 
   /**
-   * 版本 ID（选项 TaktSopRevisions/options；DictValue=Id）
+   * 版本 ID（选项 TaktSopDocRevisions/options；DictValue=Id）
    */
-  revisionId: string;
+  sopDocRevisionId: string;
 
   /**
    * 版本 名称（填充字段）
@@ -39,9 +39,9 @@ export interface SopContent extends CompanyDtoBase {
   revisionName?: string;
 
   /**
-   * SOP 主档 ID（选项 TaktSopDocs/options；DictValue=Id）
+   * SOP 主档 ID（选项 TaktSopDocHeaders/options；DictValue=Id）
    */
-  sopId: string;
+  sopDocHeaderId: string;
 
   /**
    * SOP 主档 名称（填充字段）
@@ -54,23 +54,23 @@ export interface SopContent extends CompanyDtoBase {
   contentTitle?: string;
 
   /**
-   * 版本 （主表：TaktSopRevision）
+   * 版本 （主表：TaktSopDocRevision）
    */
-  revision?: SopRevision;
+  revision?: SopDocRevision;
 
   /**
-   * 工步列表 （子表：TaktSopStep）
+   * 工步列表 （子表：TaktSopDocStep）
    */
-  steps?: SopStep[];
+  steps?: SopDocStep[];
 
 }
 
 
 /**
- * SopContent 分页查询 DTO
+ * SopDocContent 分页查询 DTO
  * 继承 TaktPagedQuery
  * 对应前端 SopContentQuery
- * @description 对应后端 TaktSopContentQueryDto
+ * @description 对应后端 TaktSopDocContentQueryDto
  */
 export interface SopContentQuery extends TaktPagedQuery {
   /**
@@ -84,7 +84,7 @@ export interface SopContentQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -94,14 +94,14 @@ export interface SopContentQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 版本 ID（选项 TaktSopRevisions/options；DictValue=Id）
+   * 版本 ID（选项 TaktSopDocRevisions/options；DictValue=Id）
    */
-  revisionId?: string;
+  sopDocRevisionId?: string;
 
   /**
-   * SOP 主档 ID（选项 TaktSopDocs/options；DictValue=Id）
+   * SOP 主档 ID（选项 TaktSopDocHeaders/options；DictValue=Id）
    */
-  sopId?: string;
+  sopDocHeaderId?: string;
 
   /**
    * 正文标题
@@ -132,9 +132,9 @@ export interface SopContentQuery extends TaktPagedQuery {
 
 
 /**
- * 创建SopContent DTO
+ * 创建SopDocContent DTO
  * 对应前端 SopContentCreate
- * @description 对应后端 TaktSopContentCreateDto
+ * @description 对应后端 TaktSopDocContentCreateDto
  */
 export interface SopContentCreate {
   /**
@@ -148,7 +148,7 @@ export interface SopContentCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -158,14 +158,14 @@ export interface SopContentCreate {
   plantCode: string;
 
   /**
-   * 版本 ID（选项 TaktSopRevisions/options；DictValue=Id）
+   * 版本 ID（选项 TaktSopDocRevisions/options；DictValue=Id）
    */
-  revisionId: string;
+  sopDocRevisionId: string;
 
   /**
-   * SOP 主档 ID（选项 TaktSopDocs/options；DictValue=Id）
+   * SOP 主档 ID（选项 TaktSopDocHeaders/options；DictValue=Id）
    */
-  sopId: string;
+  sopDocHeaderId: string;
 
   /**
    * 正文标题
@@ -191,16 +191,16 @@ export interface SopContentCreate {
 
 
 /**
- * 更新SopContent DTO
- * 继承 TaktSopContentCreateDto，添加 SopContentId 字段
+ * 更新SopDocContent DTO
+ * 继承 TaktSopDocContentCreateDto，添加 SopDocContentId 字段
  * 对应前端 SopContentUpdate
- * @description 对应后端 TaktSopContentUpdateDto
+ * @description 对应后端 TaktSopDocContentUpdateDto
  */
 export interface SopContentUpdate extends SopContentCreate {
   /**
    * SopContentID（标识要更新的实体）
    */
-  sopContentId: string;
+  sopDocContentId: string;
 
   /**
    * 工步列表（子表，级联保存）
@@ -211,9 +211,9 @@ export interface SopContentUpdate extends SopContentCreate {
 
 
 /**
- * SopContent 导入模板行 DTO
+ * SopDocContent 导入模板行 DTO
  * 对应前端 SopContentTemplate
- * @description 对应后端 TaktSopContentTemplateDto
+ * @description 对应后端 TaktSopDocContentTemplateDto
  */
 export interface SopContentTemplate {
   /**
@@ -227,7 +227,7 @@ export interface SopContentTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -237,14 +237,14 @@ export interface SopContentTemplate {
   plantCode?: string;
 
   /**
-   * 版本 ID（选项 TaktSopRevisions/options；DictValue=Id）
+   * 版本 ID（选项 TaktSopDocRevisions/options；DictValue=Id）
    */
-  revisionId?: string;
+  sopDocRevisionId?: string;
 
   /**
-   * SOP 主档 ID（选项 TaktSopDocs/options；DictValue=Id）
+   * SOP 主档 ID（选项 TaktSopDocHeaders/options；DictValue=Id）
    */
-  sopId?: string;
+  sopDocHeaderId?: string;
 
   /**
    * 正文标题
@@ -270,9 +270,9 @@ export interface SopContentTemplate {
 
 
 /**
- * SopContent 导入 DTO（独立实现，不继承 TemplateDto）
+ * SopDocContent 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SopContentImport
- * @description 对应后端 TaktSopContentImportDto
+ * @description 对应后端 TaktSopDocContentImportDto
  */
 export interface SopContentImport {
   /**
@@ -286,7 +286,7 @@ export interface SopContentImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -296,14 +296,14 @@ export interface SopContentImport {
   plantCode?: string;
 
   /**
-   * 版本 ID（选项 TaktSopRevisions/options；DictValue=Id）
+   * 版本 ID（选项 TaktSopDocRevisions/options；DictValue=Id）
    */
-  revisionId?: string;
+  sopDocRevisionId?: string;
 
   /**
-   * SOP 主档 ID（选项 TaktSopDocs/options；DictValue=Id）
+   * SOP 主档 ID（选项 TaktSopDocHeaders/options；DictValue=Id）
    */
-  sopId?: string;
+  sopDocHeaderId?: string;
 
   /**
    * 正文标题
@@ -329,15 +329,15 @@ export interface SopContentImport {
 
 
 /**
- * SopContent 导出 DTO（独立实现，不继承响应 Dto）
+ * SopDocContent 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 SopContentExport
- * @description 对应后端 TaktSopContentExportDto
+ * @description 对应后端 TaktSopDocContentExportDto
  */
 export interface SopContentExport {
   /**
    * SopContentID
    */
-  sopContentId: string;
+  sopDocContentId: string;
 
   /**
    * 公司代码
@@ -350,14 +350,14 @@ export interface SopContentExport {
   plantCode: string;
 
   /**
-   * 版本 ID（选项 TaktSopRevisions/options；DictValue=Id）
+   * 版本 ID（选项 TaktSopDocRevisions/options；DictValue=Id）
    */
-  revisionId: string;
+  sopDocRevisionId: string;
 
   /**
-   * SOP 主档 ID（选项 TaktSopDocs/options；DictValue=Id）
+   * SOP 主档 ID（选项 TaktSopDocHeaders/options；DictValue=Id）
    */
-  sopId: string;
+  sopDocHeaderId: string;
 
   /**
    * 正文标题

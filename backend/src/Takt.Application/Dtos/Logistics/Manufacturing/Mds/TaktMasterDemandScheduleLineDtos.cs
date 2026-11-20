@@ -39,12 +39,12 @@ public class TaktMasterDemandScheduleLineDto : TaktCompanyDtoBase
     /// MDS 头表 ID（主子表关系）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MasterDemandScheduleId { get; set; }
+    public long MasterDemandScheduleHeaderId { get; set; }
 
     /// <summary>
     /// MDS 头表 名称（填充字段）
     /// </summary>
-    public string? MasterDemandScheduleName { get; set; }
+    public string? MasterDemandScheduleHeaderName { get; set; }
 
     /// <summary>
     /// MDS 编码（冗余）
@@ -65,7 +65,7 @@ public class TaktMasterDemandScheduleLineDto : TaktCompanyDtoBase
     /// 来源销售订单 ID（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesOrderId { get; set; }
+    public long? SalesOrderHeaderId { get; set; }
 
     /// <summary>
     /// 来源销售订单 名称（填充字段）
@@ -73,7 +73,7 @@ public class TaktMasterDemandScheduleLineDto : TaktCompanyDtoBase
     public string? SalesOrderName { get; set; }
 
     /// <summary>
-    /// 来源销售订单行号（可选；与 SalesOrderId 成对）
+    /// 来源销售订单行号（可选；与 SalesOrderHeaderId 成对）
     /// </summary>
     public int? SalesOrderLineNumber { get; set; }
 
@@ -81,15 +81,15 @@ public class TaktMasterDemandScheduleLineDto : TaktCompanyDtoBase
     /// 来源销售预测 ID（可选；预测/计划类需求）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesForecastId { get; set; }
+    public long? SalesForecastHeaderId { get; set; }
 
     /// <summary>
     /// 来源销售预测 名称（填充字段）
     /// </summary>
-    public string? SalesForecastName { get; set; }
+    public string? SalesForecastHeaderName { get; set; }
 
     /// <summary>
-    /// 来源销售预测行号（可选；与 SalesForecastId 成对）
+    /// 来源销售预测行号（可选；与 SalesForecastHeaderId 成对）
     /// </summary>
     public int? SalesForecastLineNumber { get; set; }
 
@@ -156,7 +156,7 @@ public class TaktMasterDemandScheduleLineQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -169,7 +169,7 @@ public class TaktMasterDemandScheduleLineQueryDto : TaktPagedQuery
     /// MDS 头表 ID（主子表关系）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MasterDemandScheduleId { get; set; }
+    public long? MasterDemandScheduleHeaderId { get; set; }
 
     /// <summary>
     /// MDS 编码（冗余）
@@ -190,10 +190,10 @@ public class TaktMasterDemandScheduleLineQueryDto : TaktPagedQuery
     /// 来源销售订单 ID（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesOrderId { get; set; }
+    public long? SalesOrderHeaderId { get; set; }
 
     /// <summary>
-    /// 来源销售订单行号（可选；与 SalesOrderId 成对）
+    /// 来源销售订单行号（可选；与 SalesOrderHeaderId 成对）
     /// </summary>
     public int? SalesOrderLineNumber { get; set; }
 
@@ -201,10 +201,10 @@ public class TaktMasterDemandScheduleLineQueryDto : TaktPagedQuery
     /// 来源销售预测 ID（可选；预测/计划类需求）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesForecastId { get; set; }
+    public long? SalesForecastHeaderId { get; set; }
 
     /// <summary>
-    /// 来源销售预测行号（可选；与 SalesForecastId 成对）
+    /// 来源销售预测行号（可选；与 SalesForecastHeaderId 成对）
     /// </summary>
     public int? SalesForecastLineNumber { get; set; }
 
@@ -299,7 +299,7 @@ public class TaktMasterDemandScheduleLineCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -312,7 +312,7 @@ public class TaktMasterDemandScheduleLineCreateDto
     /// MDS 头表 ID（主子表关系）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MasterDemandScheduleId { get; set; }
+    public long MasterDemandScheduleHeaderId { get; set; }
 
     /// <summary>
     /// MDS 编码（冗余）
@@ -334,10 +334,10 @@ public class TaktMasterDemandScheduleLineCreateDto
     /// 来源销售订单 ID（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesOrderId { get; set; }
+    public long? SalesOrderHeaderId { get; set; }
 
     /// <summary>
-    /// 来源销售订单行号（可选；与 SalesOrderId 成对）
+    /// 来源销售订单行号（可选；与 SalesOrderHeaderId 成对）
     /// </summary>
     public int? SalesOrderLineNumber { get; set; }
 
@@ -345,10 +345,10 @@ public class TaktMasterDemandScheduleLineCreateDto
     /// 来源销售预测 ID（可选；预测/计划类需求）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesForecastId { get; set; }
+    public long? SalesForecastHeaderId { get; set; }
 
     /// <summary>
-    /// 来源销售预测行号（可选；与 SalesForecastId 成对）
+    /// 来源销售预测行号（可选；与 SalesForecastHeaderId 成对）
     /// </summary>
     public int? SalesForecastLineNumber { get; set; }
 
@@ -469,7 +469,7 @@ public class TaktMasterDemandScheduleLineTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -482,7 +482,7 @@ public class TaktMasterDemandScheduleLineTemplateDto
     /// MDS 头表 ID（主子表关系）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MasterDemandScheduleId { get; set; }
+    public long? MasterDemandScheduleHeaderId { get; set; }
 
     /// <summary>
     /// MDS 编码（冗余）
@@ -503,10 +503,10 @@ public class TaktMasterDemandScheduleLineTemplateDto
     /// 来源销售订单 ID（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesOrderId { get; set; }
+    public long? SalesOrderHeaderId { get; set; }
 
     /// <summary>
-    /// 来源销售订单行号（可选；与 SalesOrderId 成对）
+    /// 来源销售订单行号（可选；与 SalesOrderHeaderId 成对）
     /// </summary>
     public int? SalesOrderLineNumber { get; set; }
 
@@ -514,10 +514,10 @@ public class TaktMasterDemandScheduleLineTemplateDto
     /// 来源销售预测 ID（可选；预测/计划类需求）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesForecastId { get; set; }
+    public long? SalesForecastHeaderId { get; set; }
 
     /// <summary>
-    /// 来源销售预测行号（可选；与 SalesForecastId 成对）
+    /// 来源销售预测行号（可选；与 SalesForecastHeaderId 成对）
     /// </summary>
     public int? SalesForecastLineNumber { get; set; }
 
@@ -589,7 +589,7 @@ public class TaktMasterDemandScheduleLineImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -602,7 +602,7 @@ public class TaktMasterDemandScheduleLineImportDto
     /// MDS 头表 ID（主子表关系）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? MasterDemandScheduleId { get; set; }
+    public long? MasterDemandScheduleHeaderId { get; set; }
 
     /// <summary>
     /// MDS 编码（冗余）
@@ -623,10 +623,10 @@ public class TaktMasterDemandScheduleLineImportDto
     /// 来源销售订单 ID（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesOrderId { get; set; }
+    public long? SalesOrderHeaderId { get; set; }
 
     /// <summary>
-    /// 来源销售订单行号（可选；与 SalesOrderId 成对）
+    /// 来源销售订单行号（可选；与 SalesOrderHeaderId 成对）
     /// </summary>
     public int? SalesOrderLineNumber { get; set; }
 
@@ -634,10 +634,10 @@ public class TaktMasterDemandScheduleLineImportDto
     /// 来源销售预测 ID（可选；预测/计划类需求）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesForecastId { get; set; }
+    public long? SalesForecastHeaderId { get; set; }
 
     /// <summary>
-    /// 来源销售预测行号（可选；与 SalesForecastId 成对）
+    /// 来源销售预测行号（可选；与 SalesForecastHeaderId 成对）
     /// </summary>
     public int? SalesForecastLineNumber { get; set; }
 
@@ -720,7 +720,7 @@ public class TaktMasterDemandScheduleLineExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -728,7 +728,7 @@ public class TaktMasterDemandScheduleLineExportDto
     /// MDS 头表 ID（主子表关系）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MasterDemandScheduleId { get; set; }
+    public long MasterDemandScheduleHeaderId { get; set; }
 
     /// <summary>
     /// MDS 编码（冗余）
@@ -749,10 +749,10 @@ public class TaktMasterDemandScheduleLineExportDto
     /// 来源销售订单 ID（可选）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesOrderId { get; set; }
+    public long? SalesOrderHeaderId { get; set; }
 
     /// <summary>
-    /// 来源销售订单行号（可选；与 SalesOrderId 成对）
+    /// 来源销售订单行号（可选；与 SalesOrderHeaderId 成对）
     /// </summary>
     public int? SalesOrderLineNumber { get; set; }
 
@@ -760,10 +760,10 @@ public class TaktMasterDemandScheduleLineExportDto
     /// 来源销售预测 ID（可选；预测/计划类需求）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesForecastId { get; set; }
+    public long? SalesForecastHeaderId { get; set; }
 
     /// <summary>
-    /// 来源销售预测行号（可选；与 SalesForecastId 成对）
+    /// 来源销售预测行号（可选；与 SalesForecastHeaderId 成对）
     /// </summary>
     public int? SalesForecastLineNumber { get; set; }
 

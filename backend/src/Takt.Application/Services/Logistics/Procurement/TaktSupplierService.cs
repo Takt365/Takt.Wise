@@ -137,23 +137,17 @@ public class TaktSupplierService : TaktServiceBase, ITaktSupplierService
     public async Task<TaktSupplierDto> CreateSupplierAsync(TaktSupplierCreateDto dto)
     {
         var entity = dto.Adapt<TaktSupplier>();
-        if (!string.IsNullOrWhiteSpace(dto.NumberingRuleCode))
+        var ruleCode = ResolveSupplierNumberingRuleCode(entity.AccountGroup);
+        var existingRows = await _supplierRepository.GetListAsync(
+            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode);
+        var generated = await _numberingGenerator.GenerateNextAsync(
+            ruleCode,
+            existingRows.Select(x => (string?)x.SupplierCode).ToList());
+        if (string.IsNullOrWhiteSpace(generated.BusinessCode))
         {
-            var existingRows = await _supplierRepository.GetListAsync(
-                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode);
-            var generated = await _numberingGenerator.GenerateNextAsync(
-                dto.NumberingRuleCode.Trim(),
-                existingRows.Select(x => (string?)x.SupplierCode).ToList());
-            if (string.IsNullOrWhiteSpace(generated.BusinessCode))
-            {
-                throw new TaktBusinessException("业务编码生成失败");
-            }
-            entity.SupplierCode = generated.BusinessCode;
+            throw new TaktBusinessException("供货商编码生成失败");
         }
-        else if (string.IsNullOrWhiteSpace(entity.SupplierCode))
-        {
-            throw new TaktBusinessException("供应商不能为空");
-        }
+        entity.SupplierCode = generated.BusinessCode;
         var isUnique_ix_takt_logistics_procurement_supplier_supplier_code_unique = await _uniqueValidator.IsUniqueAsync(
             _supplierRepository,
             x => x.PurchasingOrganization == entity.PurchasingOrganization
@@ -663,9 +657,9 @@ public class TaktSupplierService : TaktServiceBase, ITaktSupplierService
             exp = exp.And(x => x.DoubleInvoiceCheck == doubleInvoiceCheck);
         }
 
-        if (queryDto?.PaymentMethod.HasValue == true)
+        if (!string.IsNullOrWhiteSpace(queryDto?.PaymentMethod))
         {
-            var paymentMethod = queryDto.PaymentMethod.Value;
+            var paymentMethod = queryDto.PaymentMethod;
             exp = exp.And(x => x.PaymentMethod == paymentMethod);
         }
 
@@ -1027,7 +1021,7 @@ public class TaktSupplierService : TaktServiceBase, ITaktSupplierService
         {
             return true;
         }
-        if (queryDto.PaymentMethod.HasValue)
+        if (!string.IsNullOrWhiteSpace(queryDto.PaymentMethod))
         {
             return true;
         }
@@ -1156,5 +1150,23 @@ public class TaktSupplierService : TaktServiceBase, ITaktSupplierService
             return true;
         }
         return false;
+    }
+
+    /// <summary>
+    /// 按账户组解析供货商编码规则。
+    /// </summary>
+    /// <param name="accountGroup">账户组</param>
+    /// <returns>编码规则码</returns>
+    private static string ResolveSupplierNumberingRuleCode(string? accountGroup)
+    {
+        return accountGroup?.Trim() switch
+        {
+            "H10" => "LG-SUP-H10",
+            "H20" => "LG-SUP-H20",
+            "H30" => "LG-SUP-H30",
+            "H40" => "LG-SUP-H40",
+            "H90" => "LG-SUP-H90",
+            _ => throw new TaktBusinessException("账户组无法生成供货商编码"),
+        };
     }
 }

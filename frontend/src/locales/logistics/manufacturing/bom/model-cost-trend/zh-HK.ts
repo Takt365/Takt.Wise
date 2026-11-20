@@ -13,7 +13,7 @@
 export default {
   page: {
     title: '機種成本推移',
-    periodRange: '核算年月',
+    periodRange: '會計期間',
     modelOptional: '機種（可選，空=全部）',
     modelAll: '全部機種',
     materialTypeOptional: '物料類型（可選，空=全部）',

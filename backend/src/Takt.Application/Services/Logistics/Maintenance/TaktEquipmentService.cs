@@ -14,6 +14,7 @@ using System.Linq.Expressions;
 using Mapster;
 using SqlSugar;
 using Takt.Application.Dtos.Logistics.Maintenance;
+using Takt.Domain.Entities.Accounting.Financial;
 using Takt.Domain.Entities.Logistics.Maintenance;
 using Takt.Domain.Interfaces;
 using Takt.Domain.Repositories;
@@ -30,8 +31,9 @@ namespace Takt.Application.Services.Logistics.Maintenance;
 public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
 {
     private readonly ITaktCompanyRepository<TaktEquipment> _equipmentRepository;
+    private readonly ITaktCompanyRepository<TaktAsset> _assetRepository;
     private readonly ITaktApprovalRepository<TaktMaintenanceNotification> _maintenanceNotificationRepository;
-    private readonly ITaktApprovalRepository<TaktMaintenanceWorkOrder> _maintenanceWorkOrderRepository;
+    private readonly ITaktApprovalRepository<TaktMaintenanceTicketHeader> _maintenanceTicketHeaderRepository;
     private readonly ITaktCompanyRepository<TaktMaintenanceHistory> _maintenanceHistoryRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -39,16 +41,18 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
     /// 构造函数
     /// </summary>
     /// <param name="equipmentRepository">工厂设备仓储</param>
+    /// <param name="assetRepository">固定资产仓储</param>
     /// <param name="maintenanceNotificationRepository">MaintenanceNotification仓储</param>
-    /// <param name="maintenanceWorkOrderRepository">MaintenanceWorkOrder仓储</param>
+    /// <param name="maintenanceTicketHeaderRepository">MaintenanceTicketHeader仓储</param>
     /// <param name="maintenanceHistoryRepository">MaintenanceHistory仓储</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktEquipmentService(
         ITaktCompanyRepository<TaktEquipment> equipmentRepository,
+        ITaktCompanyRepository<TaktAsset> assetRepository,
         ITaktApprovalRepository<TaktMaintenanceNotification> maintenanceNotificationRepository,
-        ITaktApprovalRepository<TaktMaintenanceWorkOrder> maintenanceWorkOrderRepository,
+        ITaktApprovalRepository<TaktMaintenanceTicketHeader> maintenanceTicketHeaderRepository,
         ITaktCompanyRepository<TaktMaintenanceHistory> maintenanceHistoryRepository,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
@@ -56,8 +60,9 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
         : base(userContext, localizationService)
     {
         _equipmentRepository = equipmentRepository;
+        _assetRepository = assetRepository;
         _maintenanceNotificationRepository = maintenanceNotificationRepository;
-        _maintenanceWorkOrderRepository = maintenanceWorkOrderRepository;
+        _maintenanceTicketHeaderRepository = maintenanceTicketHeaderRepository;
         _maintenanceHistoryRepository = maintenanceHistoryRepository;
         _uniqueValidator = uniqueValidator;
     }
@@ -133,6 +138,7 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
     public async Task<TaktEquipmentDto> CreateEquipmentAsync(TaktEquipmentCreateDto dto)
     {
         var entity = dto.Adapt<TaktEquipment>();
+        await ApplyFixedAssetLinkAsync(entity);
         var isUnique_ix_equipment_code_unique = await _uniqueValidator.IsUniqueAsync(
             _equipmentRepository,
             x => x.PlantCode == entity.PlantCode
@@ -160,6 +166,7 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
             throw new TaktBusinessException("工厂设备不存在");
         }
         dto.Adapt(entity);
+        await ApplyFixedAssetLinkAsync(entity);
         var isUnique_ix_equipment_code_unique = await _uniqueValidator.IsUniqueAsync(
             _equipmentRepository,
             x => x.PlantCode == entity.PlantCode
@@ -187,7 +194,7 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
             throw new TaktBusinessException("工厂设备不存在或已删除");
         }
         await _maintenanceNotificationRepository.DeleteAsync(x => x.EquipmentId == entity.Id);
-        await _maintenanceWorkOrderRepository.DeleteAsync(x => x.EquipmentId == entity.Id);
+        await _maintenanceTicketHeaderRepository.DeleteAsync(x => x.EquipmentId == entity.Id);
         await _maintenanceHistoryRepository.DeleteAsync(x => x.EquipmentId == entity.Id);
         var deleted = await _equipmentRepository.DeleteAsync(id);
         if (!deleted)
@@ -267,6 +274,7 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
             try
             {
                 var entity = rows[i].Adapt<TaktEquipment>();
+                await ApplyFixedAssetLinkAsync(entity);
                 var importKey = $"{entity.PlantCode}|{entity.EquipCode}";
                 if (!importSeenKeys.Add(importKey))
                 {
@@ -360,6 +368,41 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
     // ========================================
 
     /// <summary>
+    /// 按是否固定资产同步 AssetId / AssetCode / AssetName（非固定资产清空关联）
+    /// </summary>
+    /// <param name="entity">设备实体</param>
+    /// <returns>任务</returns>
+    private async Task ApplyFixedAssetLinkAsync(TaktEquipment entity)
+    {
+        // 字典 sys_yes_no：0=否 1=是
+        if (entity.IsFixedAsset != 1)
+        {
+            entity.IsFixedAsset = 0;
+            entity.AssetId = null;
+            entity.AssetCode = null;
+            entity.AssetName = null;
+            return;
+        }
+
+        if (!entity.AssetId.HasValue || entity.AssetId.Value <= 0)
+        {
+            entity.AssetId = null;
+            entity.AssetCode = null;
+            entity.AssetName = null;
+            return;
+        }
+
+        var asset = await _assetRepository.GetByIdAsync(entity.AssetId.Value);
+        if (asset == null || asset.TenantCode != CurrentTenantCode || asset.CompanyCode != CurrentCompanyCode)
+        {
+            throw new TaktBusinessException("关联固定资产不存在或不属于当前租户公司");
+        }
+
+        entity.AssetCode = asset.AssetCode;
+        entity.AssetName = asset.AssetName;
+    }
+
+    /// <summary>
     /// 填充工厂设备详情（加载 OneToMany 子表：维护通知单、维护工单、设备维护履历）
     /// </summary>
     /// <param name="dto">响应 DTO</param>
@@ -374,9 +417,9 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
         // 维护通知单 → dto.MaintenanceNotifications
         var maintenancenotifications = await _maintenanceNotificationRepository.GetListAsync(x => x.EquipmentId == entity.Id);
         dto.MaintenanceNotifications = maintenancenotifications.Adapt<List<TaktMaintenanceNotificationDto>>();
-        // 维护工单 → dto.MaintenanceWorkOrders
-        var maintenanceworkorders = await _maintenanceWorkOrderRepository.GetListAsync(x => x.EquipmentId == entity.Id);
-        dto.MaintenanceWorkOrders = maintenanceworkorders.Adapt<List<TaktMaintenanceWorkOrderDto>>();
+        // 维护工单 → dto.MaintenanceTicketHeaders
+        var maintenanceworkorders = await _maintenanceTicketHeaderRepository.GetListAsync(x => x.EquipmentId == entity.Id);
+        dto.MaintenanceTicketHeaders = maintenanceworkorders.Adapt<List<TaktMaintenanceTicketHeaderDto>>();
         // 设备维护履历 → dto.MaintenanceHistories
         var maintenancehistories = await _maintenanceHistoryRepository.GetListAsync(x => x.EquipmentId == entity.Id);
         dto.MaintenanceHistories = maintenancehistories.Adapt<List<TaktMaintenanceHistoryDto>>();
@@ -457,33 +500,33 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
                 await _maintenanceNotificationRepository.CreateRangeAsync(toCreate);
             }
         }
-        // 维护工单（MaintenanceWorkOrders）
-        List<TaktMaintenanceWorkOrderUpdateDto>? maintenanceWorkOrdersForSave;
-        if (dto is TaktEquipmentUpdateDto updateDtoForMaintenanceWorkOrders && updateDtoForMaintenanceWorkOrders.MaintenanceWorkOrders != null)
+        // 维护工单（MaintenanceTicketHeaders）
+        List<TaktMaintenanceTicketHeaderUpdateDto>? maintenanceTicketHeadersForSave;
+        if (dto is TaktEquipmentUpdateDto updateDtoForMaintenanceTicketHeaders && updateDtoForMaintenanceTicketHeaders.MaintenanceTicketHeaders != null)
         {
-            maintenanceWorkOrdersForSave = updateDtoForMaintenanceWorkOrders.MaintenanceWorkOrders;
+            maintenanceTicketHeadersForSave = updateDtoForMaintenanceTicketHeaders.MaintenanceTicketHeaders;
         }
-        else if (dto.MaintenanceWorkOrders != null)
+        else if (dto.MaintenanceTicketHeaders != null)
         {
-            maintenanceWorkOrdersForSave = dto.MaintenanceWorkOrders.Adapt<List<TaktMaintenanceWorkOrderUpdateDto>>();
-        }
-        else
-        {
-            maintenanceWorkOrdersForSave = null;
-        }
-        if (maintenanceWorkOrdersForSave is not { Count: > 0 })
-        {
-            await _maintenanceWorkOrderRepository.DeleteAsync(x => x.EquipmentId == entity.Id);
+            maintenanceTicketHeadersForSave = dto.MaintenanceTicketHeaders.Adapt<List<TaktMaintenanceTicketHeaderUpdateDto>>();
         }
         else
         {
-            var existingList = await _maintenanceWorkOrderRepository.GetListAsync(x => x.EquipmentId == entity.Id);
+            maintenanceTicketHeadersForSave = null;
+        }
+        if (maintenanceTicketHeadersForSave is not { Count: > 0 })
+        {
+            await _maintenanceTicketHeaderRepository.DeleteAsync(x => x.EquipmentId == entity.Id);
+        }
+        else
+        {
+            var existingList = await _maintenanceTicketHeaderRepository.GetListAsync(x => x.EquipmentId == entity.Id);
             var existingById = existingList.ToDictionary(x => x.Id);
             var submittedIds = new HashSet<long>();
-            var toCreate = new List<TaktMaintenanceWorkOrder>();
-            for (var i = 0; i < maintenanceWorkOrdersForSave.Count; i++)
+            var toCreate = new List<TaktMaintenanceTicketHeader>();
+            for (var i = 0; i < maintenanceTicketHeadersForSave.Count; i++)
             {
-                var childDto = maintenanceWorkOrdersForSave[i];
+                var childDto = maintenanceTicketHeadersForSave[i];
                 childDto.EquipmentId = entity.Id;
                 childDto.TenantCode = entity.TenantCode;
                 childDto.CompanyCode = entity.CompanyCode;
@@ -491,25 +534,25 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
                 childDto.PlantCode = entity.PlantCode;
                 childDto.EquipCode = entity.EquipCode;
                 childDto.EquipmentName = entity.EquipmentName;
-                if (childDto.MaintenanceWorkOrderId > 0)
+                if (childDto.MaintenanceTicketHeaderId > 0)
                 {
-                    if (!existingById.TryGetValue(childDto.MaintenanceWorkOrderId, out var target))
+                    if (!existingById.TryGetValue(childDto.MaintenanceTicketHeaderId, out var target))
                     {
-                        throw new TaktBusinessException("维护工单不存在（MaintenanceWorkOrderId={childDto.MaintenanceWorkOrderId}）");
+                        throw new TaktBusinessException("维护工单不存在（MaintenanceTicketHeaderId={childDto.MaintenanceTicketHeaderId}）");
                     }
                     if (target.EquipmentId != entity.Id)
                     {
-                        throw new TaktBusinessException("维护工单不属于当前主表（MaintenanceWorkOrderId={childDto.MaintenanceWorkOrderId}）");
+                        throw new TaktBusinessException("维护工单不属于当前主表（MaintenanceTicketHeaderId={childDto.MaintenanceTicketHeaderId}）");
                     }
-                    submittedIds.Add(childDto.MaintenanceWorkOrderId);
+                    submittedIds.Add(childDto.MaintenanceTicketHeaderId);
                     childDto.Adapt(target);
-                    target.Id = childDto.MaintenanceWorkOrderId;
+                    target.Id = childDto.MaintenanceTicketHeaderId;
                     target.EquipmentId = entity.Id;
-                    await _maintenanceWorkOrderRepository.UpdateAsync(target);
+                    await _maintenanceTicketHeaderRepository.UpdateAsync(target);
                 }
                 else
                 {
-                    var child = childDto.Adapt<TaktMaintenanceWorkOrder>();
+                    var child = childDto.Adapt<TaktMaintenanceTicketHeader>();
                     child.Id = 0;
                     child.EquipmentId = entity.Id;
                     toCreate.Add(child);
@@ -517,11 +560,11 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
             }
             foreach (var removed in existingList.Where(x => !submittedIds.Contains(x.Id)))
             {
-                await _maintenanceWorkOrderRepository.DeleteAsync(removed.Id);
+                await _maintenanceTicketHeaderRepository.DeleteAsync(removed.Id);
             }
             if (toCreate.Count > 0)
             {
-                await _maintenanceWorkOrderRepository.CreateRangeAsync(toCreate);
+                await _maintenanceTicketHeaderRepository.CreateRangeAsync(toCreate);
             }
         }
         // 设备维护履历（MaintenanceHistories）
@@ -612,6 +655,8 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
                 || (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.EquipCode != null && x.EquipCode.Contains(keywords))
                 || (x.EquipmentName != null && x.EquipmentName.Contains(keywords))
+                || (x.AssetCode != null && x.AssetCode.Contains(keywords))
+                || (x.AssetName != null && x.AssetName.Contains(keywords))
                 || (x.EquipmentModel != null && x.EquipmentModel.Contains(keywords))
                 || (x.EquipSpecification != null && x.EquipSpecification.Contains(keywords))
                 || (x.EquipBrand != null && x.EquipBrand.Contains(keywords))
@@ -622,7 +667,7 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
                 || (x.ProductionLineBy != null && x.ProductionLineBy.Contains(keywords))
                 || (x.WorkstationBy != null && x.WorkstationBy.Contains(keywords))
                 || (x.DeptName != null && x.DeptName.Contains(keywords))
-                || (x.EquipmentLocation != null && x.EquipmentLocation.Contains(keywords))
+                || (x.PlacementLocation != null && x.PlacementLocation.Contains(keywords))
                 || (x.ResponsibleUserName != null && x.ResponsibleUserName.Contains(keywords))
                 || (x.OperatorEmployeeName != null && x.OperatorEmployeeName.Contains(keywords))
                 || (x.TechnicalParameters != null && x.TechnicalParameters.Contains(keywords))
@@ -655,6 +700,30 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
         {
             var equipmentName = queryDto.EquipmentName;
             exp = exp.And(x => x.EquipmentName != null && x.EquipmentName.Contains(equipmentName));
+        }
+
+        if (queryDto?.IsFixedAsset.HasValue == true)
+        {
+            var isFixedAsset = queryDto.IsFixedAsset.Value;
+            exp = exp.And(x => x.IsFixedAsset == isFixedAsset);
+        }
+
+        if (queryDto?.AssetId.HasValue == true)
+        {
+            var assetId = queryDto.AssetId.Value;
+            exp = exp.And(x => x.AssetId == assetId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.AssetCode))
+        {
+            var assetCode = queryDto.AssetCode;
+            exp = exp.And(x => x.AssetCode != null && x.AssetCode.Contains(assetCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.AssetName))
+        {
+            var assetName = queryDto.AssetName;
+            exp = exp.And(x => x.AssetName != null && x.AssetName.Contains(assetName));
         }
 
         if (queryDto?.EquipmentType.HasValue == true)
@@ -723,10 +792,10 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
             exp = exp.And(x => x.DeptName != null && x.DeptName.Contains(deptBy));
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto?.EquipmentLocation))
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlacementLocation))
         {
-            var equipmentLocation = queryDto.EquipmentLocation;
-            exp = exp.And(x => x.EquipmentLocation != null && x.EquipmentLocation.Contains(equipmentLocation));
+            var placementLocation = queryDto.PlacementLocation;
+            exp = exp.And(x => x.PlacementLocation != null && x.PlacementLocation.Contains(placementLocation));
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.ResponsibleUserName))
@@ -901,6 +970,22 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
         {
             return true;
         }
+        if (queryDto.IsFixedAsset.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.AssetId.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.AssetCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.AssetName))
+        {
+            return true;
+        }
         if (queryDto.EquipmentType.HasValue)
         {
             return true;
@@ -945,7 +1030,7 @@ public class TaktEquipmentService : TaktServiceBase, ITaktEquipmentService
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.EquipmentLocation))
+        if (!string.IsNullOrWhiteSpace(queryDto.PlacementLocation))
         {
             return true;
         }

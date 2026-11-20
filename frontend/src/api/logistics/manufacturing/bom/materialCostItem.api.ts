@@ -16,16 +16,16 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  BomMaterialCostItem,
-  BomMaterialCostItemCreate,
-  BomMaterialCostItemUpdate,
+  BomMaterialCostLine,
+  BomMaterialCostLineCreate,
+  BomMaterialCostLineUpdate,
 } from '@/types/logistics/manufacturing/bom/materialCostItem.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktBomMaterialCostItems
+ * @description TaktBomMaterialCostLines
  */
-const BOM_MATERIAL_COST_ITEM_API_BASE = 'TaktBomMaterialCostItems';
+const BOM_MATERIAL_COST_ITEM_API_BASE = 'TaktBomMaterialCostLines';
 
 // ========================================
 // 基础 CRUD
@@ -34,10 +34,10 @@ const BOM_MATERIAL_COST_ITEM_API_BASE = 'TaktBomMaterialCostItems';
 /**
  * 获取材料成本明细列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<BomMaterialCostItem>>} 分页结果
+ * @returns {Promise<TaktPagedResult<BomMaterialCostLine>>} 分页结果
  */
-export function getBomMaterialCostItemList(queryDto: any): Promise<TaktPagedResult<BomMaterialCostItem>> {
-  return request<TaktPagedResult<BomMaterialCostItem>>({
+export function getBomMaterialCostLineList(queryDto: any): Promise<TaktPagedResult<BomMaterialCostLine>> {
+  return request<TaktPagedResult<BomMaterialCostLine>>({
     url: `${BOM_MATERIAL_COST_ITEM_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -47,10 +47,10 @@ export function getBomMaterialCostItemList(queryDto: any): Promise<TaktPagedResu
 /**
  * 根据ID获取材料成本明细
  * @param {string} id 材料成本明细ID
- * @returns {Promise<BomMaterialCostItem>} 材料成本明细DTO
+ * @returns {Promise<BomMaterialCostLine>} 材料成本明细DTO
  */
-export function getBomMaterialCostItemById(id: string): Promise<BomMaterialCostItem> {
-  return request<BomMaterialCostItem>({
+export function getBomMaterialCostLineById(id: string): Promise<BomMaterialCostLine> {
+  return request<BomMaterialCostLine>({
     url: `${BOM_MATERIAL_COST_ITEM_API_BASE}/${id}`,
     method: 'get',
   });
@@ -58,11 +58,11 @@ export function getBomMaterialCostItemById(id: string): Promise<BomMaterialCostI
 
 /**
  * 创建材料成本明细
- * @param {BomMaterialCostItemCreate} dto 创建DTO
- * @returns {Promise<BomMaterialCostItem>} 材料成本明细DTO
+ * @param {BomMaterialCostLineCreate} dto 创建DTO
+ * @returns {Promise<BomMaterialCostLine>} 材料成本明细DTO
  */
-export function createBomMaterialCostItem(dto: BomMaterialCostItemCreate): Promise<BomMaterialCostItem> {
-  return request<BomMaterialCostItem>({
+export function createBomMaterialCostLine(dto: BomMaterialCostLineCreate): Promise<BomMaterialCostLine> {
+  return request<BomMaterialCostLine>({
     url: `${BOM_MATERIAL_COST_ITEM_API_BASE}`,
     method: 'post',
     data: dto,
@@ -72,11 +72,11 @@ export function createBomMaterialCostItem(dto: BomMaterialCostItemCreate): Promi
 /**
  * 更新材料成本明细
  * @param {string} id 材料成本明细ID
- * @param {BomMaterialCostItemUpdate} dto 更新DTO
- * @returns {Promise<BomMaterialCostItem>} 材料成本明细DTO
+ * @param {BomMaterialCostLineUpdate} dto 更新DTO
+ * @returns {Promise<BomMaterialCostLine>} 材料成本明细DTO
  */
-export function updateBomMaterialCostItem(id: string, dto: BomMaterialCostItemUpdate): Promise<BomMaterialCostItem> {
-  return request<BomMaterialCostItem>({
+export function updateBomMaterialCostLine(id: string, dto: BomMaterialCostLineUpdate): Promise<BomMaterialCostLine> {
+  return request<BomMaterialCostLine>({
     url: `${BOM_MATERIAL_COST_ITEM_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -88,7 +88,7 @@ export function updateBomMaterialCostItem(id: string, dto: BomMaterialCostItemUp
  * @param {string} id 材料成本明细ID
  * @returns {Promise<void>} 操作结果
  */
-export function deleteBomMaterialCostItemById(id: string): Promise<void> {
+export function deleteBomMaterialCostLineById(id: string): Promise<void> {
   return request({
     url: `${BOM_MATERIAL_COST_ITEM_API_BASE}/${id}`,
     method: 'delete',
@@ -100,7 +100,7 @@ export function deleteBomMaterialCostItemById(id: string): Promise<void> {
  * @param {string[]} ids ID列表
  * @returns {Promise<void>} 操作结果
  */
-export function deleteBomMaterialCostItemBatch(ids: string[]): Promise<void> {
+export function deleteBomMaterialCostLineBatch(ids: string[]): Promise<void> {
   return request({
     url: `${BOM_MATERIAL_COST_ITEM_API_BASE}/batch`,
     method: 'delete',
@@ -116,7 +116,7 @@ export function deleteBomMaterialCostItemBatch(ids: string[]): Promise<void> {
  * 获取材料成本选项列表（按产品编码去重，可选按工厂过滤）
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getBomMaterialCostItemOptions(
+export function getBomMaterialCostLineOptions(
   plantCode?: string,
   keyword?: string
 ): Promise<TaktSelectOption[]> {
@@ -143,7 +143,7 @@ export function getBomMaterialCostItemOptions(
  * @param {string} templateName templateName
  * @returns {Promise<Blob>} Excel文件
  */
-export function getBomMaterialCostItemTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
+export function getBomMaterialCostLineTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
   return request<Blob>({
     url: `${BOM_MATERIAL_COST_ITEM_API_BASE}/template`,
     method: 'get',
@@ -161,7 +161,7 @@ export function getBomMaterialCostItemTemplate(sheetName?: string, templateName?
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importBomMaterialCostItem(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importBomMaterialCostLine(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -185,7 +185,7 @@ export function importBomMaterialCostItem(file: globalThis.File, sheetName?: str
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportBomMaterialCostItem(
+export function exportBomMaterialCostLine(
   query?: any,
   sheetName?: string,
   exportName?: string

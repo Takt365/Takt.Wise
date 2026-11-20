@@ -9,7 +9,7 @@
 
 <template>
   <div class="flex h-full min-h-0 flex-col p-4">
-    <CustomerComplaintTrendQueryForm
+    <CustomerComplaintHeaderTrendQueryForm
       v-model:plant-code="plantCode"
       v-model:period-range="periodRange"
       v-model:customer-code="customerCode"
@@ -37,7 +37,7 @@
       @export="handleExport"
       @refresh="handleRefresh"
     />
-    <CustomerComplaintTrendPanel
+    <CustomerComplaintHeaderTrendPanel
       ref="panelRef"
       v-model:loading="panelLoading"
       v-model:has-rows="hasRows"
@@ -67,9 +67,9 @@ import {
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { resolveCurrentCompanyRelatedPlantCode } from '@/composables/useCompanyRelatedPlant'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
-import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
-import CustomerComplaintTrendQueryForm from './components/CustomerComplaintTrendQueryForm.vue'
-import CustomerComplaintTrendPanel from './components/CustomerComplaintTrendPanel.vue'
+import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
+import CustomerComplaintHeaderTrendQueryForm from './components/CustomerComplaintHeaderTrendQueryForm.vue'
+import CustomerComplaintHeaderTrendPanel from './components/CustomerComplaintHeaderTrendPanel.vue'
 import { useAnalysisPeriodRangeLimit } from '@/composables/useAnalysisPeriodRangeLimit'
 
 const { t } = useI18n()

@@ -35,17 +35,17 @@ public static class TaktGenTemplateLoader
     /// <summary>
     /// 按生成模板类型从磁盘加载模板字典；模板键为相对 Generator 的路径（不含 .sbn 后缀，如 Backend/Crud/Csharp/Entity.cs）。
     /// </summary>
-    /// <param name="genTemplateCategory">生成模板类型（crud/tree/sub）</param>
+    /// <param name="genTemplateType">生成模板类型（crud/tree/sub）</param>
     /// <param name="contentRootPath">Web 内容根路径（可空）</param>
     /// <returns>模板键 → Scriban 模板内容</returns>
     /// <exception cref="InvalidOperationException">Generator 目录不存在或未找到任何模板文件</exception>
-    public static IReadOnlyDictionary<string, string> LoadTemplates(string genTemplateCategory, string? contentRootPath = null)
+    public static IReadOnlyDictionary<string, string> LoadTemplates(string genTemplateType, string? contentRootPath = null)
     {
         var generatorRoot = GetGeneratorRootPath(contentRootPath);
         if (!Directory.Exists(generatorRoot))
             throw new InvalidOperationException($"未找到代码生成模板目录：{generatorRoot}");
 
-        var backendCategory = NormalizeBackendCategory(genTemplateCategory);
+        var backendCategory = NormalizeBackendCategory(genTemplateType);
         var templates = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         var csharpDir = Path.Combine(generatorRoot, "Backend", backendCategory, "Csharp");
@@ -54,14 +54,14 @@ public static class TaktGenTemplateLoader
         var sqlDir = Path.Combine(generatorRoot, "Backend", "Sql");
         CollectTemplateFiles(sqlDir, "Backend/Sql", templates);
 
-        if (ShouldLoadFrontendTemplates(genTemplateCategory))
+        if (ShouldLoadFrontendTemplates(genTemplateType))
         {
             var frontDir = Path.Combine(generatorRoot, "Frontend", "Antdv", "crud");
             CollectTemplateFiles(frontDir, "Frontend/Antdv/crud", templates);
         }
 
         if (templates.Count == 0)
-            throw new InvalidOperationException($"模板目录 {generatorRoot} 下未找到可用的 .sbn 模板（类型={genTemplateCategory}）。");
+            throw new InvalidOperationException($"模板目录 {generatorRoot} 下未找到可用的 .sbn 模板（类型={genTemplateType}）。");
 
         return templates;
     }
@@ -72,13 +72,13 @@ public static class TaktGenTemplateLoader
     /// <param name="table">代码生成表配置实体</param>
     /// <param name="templateKey">模板键（如 Backend/Crud/Csharp/Entity.cs）</param>
     /// <returns>目标相对路径；无法解析时返回 null</returns>
-    public static string? ResolveOutputRelativePath(TaktGenTable table, string templateKey)
+    public static string? ResolveOutputRelativePath(TaktGenHeader table, string templateKey)
     {
         ArgumentNullException.ThrowIfNull(table);
         if (string.IsNullOrWhiteSpace(templateKey))
             return null;
 
-        var model = TaktGenTableTemplateModel.From(table);
+        var model = TaktGenHeaderTemplateModel.From(table);
         var key = templateKey.Replace('\\', '/').Trim();
 
         if (key.StartsWith("Backend/Sql/", StringComparison.OrdinalIgnoreCase))
@@ -86,7 +86,7 @@ public static class TaktGenTemplateLoader
             var sqlName = Path.GetFileName(key);
             if (string.IsNullOrEmpty(sqlName))
                 return null;
-            var tableSnake = string.IsNullOrWhiteSpace(table.TableName) ? "gen_table" : table.TableName.Trim();
+            var tableSnake = string.IsNullOrWhiteSpace(table.TableName) ? "gen_header" : table.TableName.Trim();
             return Path.Combine("backend", "sql", "seed", $"{tableSnake}_{sqlName}").Replace('\\', '/');
         }
 
@@ -148,9 +148,9 @@ public static class TaktGenTemplateLoader
     /// <summary>
     /// 将 code_generator_template_type 字典值规范为 Backend 子目录名（Crud/Tree/Sub）。
     /// </summary>
-    private static string NormalizeBackendCategory(string? genTemplateCategory)
+    private static string NormalizeBackendCategory(string? genTemplateType)
     {
-        var category = (genTemplateCategory ?? "crud").Trim().ToLowerInvariant();
+        var category = (genTemplateType ?? "crud").Trim().ToLowerInvariant();
         return category switch
         {
             "tree" => "Tree",
@@ -162,9 +162,9 @@ public static class TaktGenTemplateLoader
     /// <summary>
     /// tree 模板暂无独立前端目录，仅 crud/sub 加载 Frontend/Antdv/crud。
     /// </summary>
-    private static bool ShouldLoadFrontendTemplates(string? genTemplateCategory)
+    private static bool ShouldLoadFrontendTemplates(string? genTemplateType)
     {
-        var category = (genTemplateCategory ?? "crud").Trim().ToLowerInvariant();
+        var category = (genTemplateType ?? "crud").Trim().ToLowerInvariant();
         return category is "crud" or "sub";
     }
 

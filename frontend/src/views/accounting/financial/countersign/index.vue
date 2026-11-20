@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/accounting/financial/countersign -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：会签单实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：会签单实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getCountersignId"
+      :master-row-key="getCountersignHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="countersignId"
+      master-id-column-key="countersignHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="approval"
       @master-change="handleTableChange"
@@ -76,30 +76,30 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'businessType'">
           <TaktDictTag
-            :value="getCountersignDictValue(record, 'businessType')"
+            :value="getCountersignHeaderDictValue(record, 'businessType')"
             dict-type="accounting_financial_countersign_business_type"
           />
         </template>
         <template v-else-if="column.key === 'isBudget'">
           <TaktDictTag
-            :value="getCountersignDictValue(record, 'isBudget')"
+            :value="getCountersignHeaderDictValue(record, 'isBudget')"
             dict-type="sys_yes_no"
           />
         </template>
         <template v-else-if="column.key === 'countersignStatus'">
           <TaktDictTag
-            :value="getCountersignDictValue(record, 'countersignStatus')"
+            :value="getCountersignHeaderDictValue(record, 'countersignStatus')"
             dict-type="sys_approval_status"
           />
         </template>
       </template>
       <template #detail>
-        <CountersignDetailPanel
-          ref="countersignDetailPanelRef"
+        <CountersignLinePanel
+          ref="countersignLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -111,8 +111,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <CountersignForm
-        :key="formData?.countersignId ?? 'create'"
+      <CountersignHeaderForm
+        :key="formData?.countersignHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -140,12 +140,12 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('purchaseInquiryId')">
-      <a-form-item :label="pi.queryLabel('purchaseInquiryId')">
+      <div v-show="isFieldVisible('purchaseInquiryHeaderId')">
+      <a-form-item :label="pi.queryLabel('purchaseInquiryHeaderId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.purchaseInquiryId"
-          api-url="TaktPurchaseInquiries/options"
-          :placeholder="pi.queryPh('purchaseInquiryId', 'select')"
+          v-model:value="advancedQueryForm.purchaseInquiryHeaderId"
+          api-url="TaktPurchaseInquiryHeaders/options"
+          :placeholder="pi.queryPh('purchaseInquiryHeaderId', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -241,7 +241,7 @@
       <a-form-item :label="pi.queryLabel('applicantBy')">
         <TaktSelect
           v-model:value="advancedQueryForm.applicantBy"
-          api-url="TaktEmployees/options"
+          api-url="TaktEmployeeHeaders/options"
           :placeholder="pi.queryPh('applicantBy', 'select')"
           allow-clear
         />
@@ -605,7 +605,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'countersignId'"
+      :id-column-key="'countersignHeaderId'"
       :action-column-key="'action'"
       entity-scope="approval"
       table-mode="masterDetailMaster"
@@ -617,7 +617,7 @@
 
 <script setup lang="ts">
 /**
- * 会签单实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 会签单实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/accounting/financial/countersign
  */
 import { message, Modal } from 'ant-design-vue'
@@ -626,32 +626,32 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import CountersignForm from './components/CountersignForm.vue'
-import CountersignDetailPanel from './components/CountersignDetailPanel.vue'
-import { provideCountersignMasterContext, type CountersignRowRecord } from './composables/useCountersignMasterContext'
-import { getCountersignList, getCountersignById, createCountersign, updateCountersign, deleteCountersignById, deleteCountersignBatch, getCountersignTemplate, importCountersign, exportCountersign, updateCountersignStatus } from '@/api/accounting/financial/countersign.api'
-import type { Countersign, CountersignQuery } from '@/types/accounting/financial/countersign.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import CountersignHeaderForm from './components/CountersignHeaderForm.vue'
+import CountersignLinePanel from './components/CountersignLinePanel.vue'
+import { provideCountersignHeaderMasterContext, type CountersignHeaderRowRecord } from './composables/useCountersignHeaderMasterContext'
+import { getCountersignHeaderList, getCountersignHeaderById, createCountersignHeader, updateCountersignHeader, deleteCountersignHeaderById, deleteCountersignHeaderBatch, getCountersignHeaderTemplate, importCountersignHeader, exportCountersignHeader, updateCountersignStatus } from '@/api/accounting/financial/countersignHeader.api'
+import type { CountersignHeader, CountersignHeaderQuery } from '@/types/accounting/financial/countersignHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useCountersignI18n,
+  useCountersignHeaderI18n,
   COUNTERSIGN_LIST_FIELDS,
   COUNTERSIGN_QUERY_STRING_FIELDS,
   COUNTERSIGN_QUERY_FIELDS,
   COUNTERSIGN_SELF_I18N_KEY,
-} from './composables/useCountersignI18n'
+} from './composables/useCountersignHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useCountersignI18n()
+const pi = useCountersignHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktCountersign')
+const excelNames = taktExcelEntityNames('TaktCountersignHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -662,7 +662,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<Countersign[]>([])
+const dataSource = ref<CountersignHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -670,9 +670,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<CountersignRowRecord | null>(null)
+const selecmedRow = ref<CountersignHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<CountersignRowRecord[]>([])
+const selecmedRows = ref<CountersignHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -681,7 +681,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<Countersign> | null>(null)
+const formData = ref<Partial<CountersignHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -769,27 +769,27 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'countersignId'
+const entityIdName = 'countersignHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideCountersignMasterContext()
-const countersignDetailPanelRef = ref<InstanceType<typeof CountersignDetailPanel> | null>(null)
+const { selecmedMasterRow } = provideCountersignHeaderMasterContext()
+const countersignLinePanelRef = ref<InstanceType<typeof CountersignLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {CountersignQuery} 查询 DTO
+ * @returns {CountersignHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<CountersignQuery>): CountersignQuery {
+function buildListQuery(overrides?: Partial<CountersignHeaderQuery>): CountersignHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: CountersignQuery = {
+  const query: CountersignHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -797,7 +797,7 @@ function buildListQuery(overrides?: Partial<CountersignQuery>): CountersignQuery
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof CountersignQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof CountersignHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -835,7 +835,7 @@ function buildListQuery(overrides?: Partial<CountersignQuery>): CountersignQuery
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -843,9 +843,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: CountersignRowRecord | null) {
+function syncMasterSelection(record: CountersignHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getCountersignId(record) : ''
+  selecmedMasterKey.value = record ? getCountersignHeaderId(record) : ''
 }
 
 /**
@@ -853,8 +853,8 @@ function syncMasterSelection(record: CountersignRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as CountersignRowRecord
-  const key = getCountersignId(row)
+  const row = record as unknown as CountersignHeaderRowRecord
+  const key = getCountersignHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -871,16 +871,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadCountersignDetail(record: CountersignRowRecord): Promise<Countersign | null> {
-  const id = getCountersignId(record)
+async function loadCountersignHeaderDetail(record: CountersignHeaderRowRecord): Promise<CountersignHeader | null> {
+  const id = getCountersignHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getCountersignById(id)
-    const index = dataSource.value.findIndex((row) => getCountersignId(row) === id)
+    const detail = await getCountersignHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getCountersignHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as Countersign
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as CountersignHeader
     }
     return detail
   } catch (error: any) {
@@ -893,13 +893,13 @@ async function loadCountersignDetail(record: CountersignRowRecord): Promise<Coun
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'countersignId',
-    key: 'countersignId',
+    dataIndex: 'countersignHeaderId',
+    key: 'countersignHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'countersignId') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'countersignHeaderId') ?? ''
   },
   {
     title: pi.label('countersignCode'),
@@ -908,16 +908,16 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'countersignCode') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'countersignCode') ?? ''
   },
   {
-    title: pi.label('purchaseInquiryId'),
-    dataIndex: 'purchaseInquiryId',
-    key: 'purchaseInquiryId',
+    title: pi.label('purchaseInquiryHeaderId'),
+    dataIndex: 'purchaseInquiryHeaderId',
+    key: 'purchaseInquiryHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'purchaseInquiryId') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'purchaseInquiryHeaderId') ?? ''
   },
   {
     title: pi.label('purchaseInquiryCode'),
@@ -926,7 +926,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'purchaseInquiryCode') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'purchaseInquiryCode') ?? ''
   },
   {
     title: pi.label('businessType'),
@@ -943,7 +943,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'businessKey') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'businessKey') ?? ''
   },
   {
     title: pi.label('stepNo'),
@@ -952,7 +952,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'stepNo') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'stepNo') ?? ''
   },
   {
     title: pi.label('countersignDepts'),
@@ -961,7 +961,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'countersignDepts') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'countersignDepts') ?? ''
   },
   {
     title: pi.label('financeDept'),
@@ -970,7 +970,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'financeDept') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'financeDept') ?? ''
   },
   {
     title: pi.label('budgetReviewComment'),
@@ -979,7 +979,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'budgetReviewComment') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'budgetReviewComment') ?? ''
   },
   {
     title: pi.label('executiveOffice'),
@@ -988,7 +988,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'executiveOffice') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'executiveOffice') ?? ''
   },
   {
     title: pi.label('applicantBy'),
@@ -997,7 +997,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'applicantBy') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'applicantBy') ?? ''
   },
   {
     title: pi.label('applicantName'),
@@ -1006,7 +1006,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'applicantName') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'applicantName') ?? ''
   },
   {
     title: pi.label('applicationDeptId'),
@@ -1015,7 +1015,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'applicationDeptId') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'applicationDeptId') ?? ''
   },
   {
     title: pi.label('applicationDeptName'),
@@ -1024,7 +1024,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'applicationDeptName') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'applicationDeptName') ?? ''
   },
   {
     title: pi.label('costBearerDeptId'),
@@ -1033,7 +1033,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'costBearerDeptId') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'costBearerDeptId') ?? ''
   },
   {
     title: pi.label('costBearerDeptName'),
@@ -1042,7 +1042,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 160,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'costBearerDeptName') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'costBearerDeptName') ?? ''
   },
   {
     title: pi.label('isBudget'),
@@ -1059,7 +1059,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'budgetItemId') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'budgetItemId') ?? ''
   },
   {
     title: pi.label('budgetItem'),
@@ -1068,7 +1068,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'budgetItem') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'budgetItem') ?? ''
   },
   {
     title: pi.label('budgetAmount'),
@@ -1077,7 +1077,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'budgetAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'budgetAmount') ?? ''
   },
   {
     title: pi.label('applicationAmount'),
@@ -1086,7 +1086,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'applicationAmount') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'applicationAmount') ?? ''
   },
   {
     title: pi.label('countersignTitle'),
@@ -1095,7 +1095,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'countersignTitle') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'countersignTitle') ?? ''
   },
   {
     title: pi.label('applicationReason'),
@@ -1104,7 +1104,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'applicationReason') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'applicationReason') ?? ''
   },
   {
     title: pi.label('budgetUsageDescription'),
@@ -1113,7 +1113,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'budgetUsageDescription') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'budgetUsageDescription') ?? ''
   },
   {
     title: pi.label('targetAndExpectedBenefit'),
@@ -1122,7 +1122,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'targetAndExpectedBenefit') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'targetAndExpectedBenefit') ?? ''
   },
   {
     title: pi.label('fileName'),
@@ -1131,7 +1131,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'fileName') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'fileName') ?? ''
   },
   {
     title: pi.label('accessUrl'),
@@ -1140,7 +1140,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 160,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignField(record, 'accessUrl') ?? ''
+    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'accessUrl') ?? ''
   },
   {
     title: pi.label('countersignStatus'),
@@ -1158,7 +1158,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'accounting:financial:countersign:update',
-        onClick: (record: CountersignRowRecord) => handleEdit(record)
+        onClick: (record: CountersignHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -1166,14 +1166,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'accounting:financial:countersign:delete',
-        onClick: (record: CountersignRowRecord) => handleDeleteOne(record)
+        onClick: (record: CountersignHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getCountersignId = (record: CountersignRowRecord): string => {
+const getCountersignHeaderId = (record: CountersignHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -1182,14 +1182,14 @@ const getCountersignId = (record: CountersignRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getCountersignField = (record: any, field: string): any => record?.[field]
+const getCountersignHeaderField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getCountersignDictValue = (
-  record: CountersignRowRecord,
+const getCountersignHeaderDictValue = (
+  record: CountersignHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -1201,7 +1201,7 @@ const getCountersignDictValue = (
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: CountersignRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: CountersignHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -1211,16 +1211,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: CountersignRowRecord, selecmed: boolean) => {
+  onSelect: (record: CountersignHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getCountersignId(selecmedRow.value) === getCountersignId(record)) {
+    } else if (selecmedRow.value && getCountersignHeaderId(selecmedRow.value) === getCountersignHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: CountersignRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: CountersignHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -1235,11 +1235,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getCountersignList(buildListQuery())
+    const res = await getCountersignHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[Countersign] 加载数据失败', { error })
+    logger.error('[CountersignHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -1273,11 +1273,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: CountersignRowRecord) {
+async function handleEdit(record: CountersignHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadCountersignDetail(record)
+    const detail = await loadCountersignHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -1307,17 +1307,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateCountersign(id, payload as any)
+      await updateCountersignHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createCountersign(payload as any)
+      await createCountersignHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  countersignDetailPanelRef.value?.reload?.()
+  countersignLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -1338,13 +1338,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getCountersignTemplate(sheetName, fileName)
+  const res = await getCountersignHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importCountersign(file, sheetName)
+  const raw = await importCountersignHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1353,7 +1353,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    countersignDetailPanelRef.value?.reload?.()
+    countersignLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -1371,7 +1371,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportCountersign(
+    const exportMeta = await exportCountersignHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1396,21 +1396,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[Countersign] 导出失败', { error })
+    logger.error('[CountersignHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: CountersignRowRecord) {
+async function handleDeleteOne(record: CountersignHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteCountersignById((record as any)[entityIdName])
+      await deleteCountersignHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1433,7 +1433,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteCountersignBatch(ids)
+      await deleteCountersignHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []

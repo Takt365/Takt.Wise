@@ -13,7 +13,7 @@ alwaysApply: true
 | 表形态 | 模板 | 视图扩展 | 表单 |
 |--------|------|----------|------|
 | **单表** | `crud` | 本章 §二 | `14-vue-form` §二 |
-| **主子表** | `sub` | 本章 §三 + `10-master-detail` | `14-vue-form` §三 |
+| **主子表** | `sub` | 本章 §三 + `10-header-line` | `14-vue-form` §三 |
 | **树表** | `tree` | 本章 §四 + `11-tree-table` | `14-vue-form` §四 |
 
 ---
@@ -82,17 +82,17 @@ alwaysApply: true
 
 ## 三、主子表视图（叠加 §二）
 
-业务级联见 `10-master-detail`；本节规定 **index.vue 视图层**差异。
+业务级联与实体命名见 `10-header-line`（一对一 `*Header`/`*Line`；一对多 `*Header`/业务子表）；本节规定 **index.vue 视图层**差异。
 
 ### 3.1 子表展示模式（三选一）
 
 | 模式 | 适用 | 实现 |
 |------|------|------|
 | **展开行** | 子表列少、行数少 | `TaktSingleTable` + `#expandedRowRender` + `@expand` 懒加载 |
-| **独立窗口** | 子表 CRUD 复杂 | `DictDataWindow` 等 + 子表独立 API |
-| **主从抽屉** | 从表列多、需分页 | `takt-master-detail-table` |
+| **独立窗口** | 子表 CRUD 复杂 | `DictLineWindow` 等 + 子表独立 API |
+| **主从抽屉** | 从表列多、需分页 | `TaktHeaderLineTableLr` |
 
-**标准参照**：`dict/index.vue`（展开行 + `DictDataWindow`）。
+**标准参照**：`dict/index.vue`（展开行 + `DictLineWindow`）。
 
 ### 3.2 数据加载（强制）
 
@@ -101,8 +101,8 @@ alwaysApply: true
 子表：展开/开窗时 getYyyList({ xxxId, pageIndex, pageSize })
 ```
 
-- `handleExpand`：未缓存则 `await getYyyList`，写入当前行或 `expandedDictDataMap`
-- 外键参数 **string**（如 `dictTypeId`）
+- `handleExpand`：未缓存则 `await getYyyList`，写入当前行或 `expandedDictLineMap`
+- 外键参数 **string**（如 `dictHeaderId`）
 
 ### 3.3 模板增量
 
@@ -116,7 +116,7 @@ alwaysApply: true
 
 树 API/拍平见 `11-tree-table`；本节规定 **index.vue 布局**。
 
-### 4.1 推荐布局：左树右表
+### 4.1 推荐布局：左树右树（双 lazy）
 
 ```text
 dept-query-row
@@ -124,32 +124,34 @@ dept-query-row
 dept-toolbar-row
   → TaktTreeLeftToolsBar + TaktTreeRightToolsBar
 dept-tree-table-wrap（flex）
-  → TaktTreeLeftTable（~20% 宽，可拖拽改父级）
-  → TaktTreeRightTable（拍平 + 客户端分页 + virtual）
+  → TaktTreeLeftTable（~20% 宽，:load-data + virtual，可拖拽改父级）
+  → TaktTreeRightTable（:load-children + virtual；按 parentId 一层）
 TaktModal + dept-form
 TaktQueryDrawer / TaktColumnDrawer / TaktImportFile（同单表）
 ```
 
-**标准参照**：`dept/index.vue`。
+**标准参照（三页同构）**：`dept/index.vue`、`menu/index.vue`、`admin-division/index.vue`。
 
 ### 4.2 脚本必备（树表增量）
 
-| 类别 | 变量 |
+| 类别 | 变量 / 方法 |
 |------|------|
-| 树 | `fullDeptTree`、`filteredDeptTreeData`、`treeExpandedKeys`、`selecmedTreeKeys` |
-| 拍平 | `paginatedFlatTableRows`、`tableFlatTotal`、`tableCurrentPage`、`tablePageSize` |
-| 选中 | 左侧树节点 → `getSubtree` → `flattenXxxRows` → slice 分页 |
+| 左树 | `treeData`、`treeExpandedKeys`、`selecmedTreeKeys`、`handleLeftTreeLoadData` |
+| 右树 | `rightTreeData`、`loadRightChildrenByParentId`、`handleRightTreeLoadChildren` |
+| 编排 | `reloadLeftTreeRoots`、选中左节点 → 右树 `getXxxTree(parentId)` 一层 |
+
+❌ 禁止 `fullDeptTree` 全量缓存 + `flatten` + 客户端 slice 作为大数据方案。
 
 ### 4.3 交互
 
-- 左侧 `@tree-select`：过滤右侧子树
-- 左侧 `@tree-drop`：`updateXxx({ parentId, sortOrder, … })` → 重载树
+- 左侧 `@tree-select`：右树以该 Id 为 parentId 重拉一层
+- 左侧 `@tree-drop`：`updateXxx({ parentId, sortOrder, … })` → 刷新左右已加载层
 - 新增：`parentId` 默认当前选中树节点（string）
-- 树深 ≤10；禁止万级 DOM（`07-overflow-vue`）
+- 树深 ≤10；禁止万级 DOM（`07-overflow-vue`）；细则见 `11-tree-table`
 
 ### 4.4 小数据备选
 
-- 单 `TaktSingleTable` + `children` 列：仅行数极少时使用；仍须分页或 virtual
+- 单 `TaktSingleTable` + `children` 列：仅行数极少时使用；仍须 virtual；新树页默认仍走双 lazy
 
 ---
 
@@ -159,8 +161,8 @@ TaktQueryDrawer / TaktColumnDrawer / TaktImportFile（同单表）
 |----|------|--------|------|
 | 查询栏 | `TaktQueryBar` | 同左 | 左/右双查询栏 |
 | 工具栏 | `TaktToolsBar` | 同左 | 左/右双工具栏 |
-| 主列表 | `TaktSingleTable` | + 展开/窗口 | `TaktTreeLeft/RightTable` |
-| 分页 | 服务端 | 主表服务端；子表独立 list | 右侧客户端 slice |
+| 主列表 | `TaktSingleTable` | + 展开/窗口 | `TaktTreeLeft/RightTable`（双 lazy） |
+| 分页 / 取数 | 服务端 | 主表服务端；子表独立 list | 左右均 `getXxxTree(parentId)` 一层 |
 | 弹窗表单 | `XxxForm` | 主表 form（可含子表 Tab） | `XxxForm` + `TaktTreeSelect` 父级 |
 
 ---
@@ -172,10 +174,10 @@ TaktQueryDrawer / TaktColumnDrawer / TaktImportFile（同单表）
 | 形态 | 脚本产出 | 生成后须人工 |
 |------|----------|--------------|
 | **单表** | 标准 QueryBar/ToolsBar/SingleTable/Pagination/Modal 壳 | 列渲染、业务按钮、QueryExpression 对齐 |
-| **主子表** | `:show-expand`、展开行、`handleExpand`+`getById`、子表预览列 | 复杂子表改 `DictDataWindow` / 独立 list API |
+| **主子表** | `:show-expand`、展开行、`handleExpand`+`getById`、子表预览列 | 复杂子表改 `DictLineWindow` / 独立 list API |
 | **树表** | **不生成** | 整页按 §四 手工；参照 `dept/index.vue` |
 
-**不生成 Vue 的实体**（须手工 §二~§四）：`User`、`Menu`、`Dept`、`DictType`、`DictData`、`Culture`、`Translation`、`Numbering`、`Online`、`Message`、`GenTable*`、`workflow/**`。
+**不生成 Vue 的实体**（须手工 §二~§四）：`User`、`Menu`、`Dept`、`DictHeader`、`DictLine`、`CultureHeader`、`CultureLine`、`Numbering`、`Online`、`Message`、`GenHeader*`、`workflow/**`。
 
 生成文件头含「由 generate-vue-*-from-api 自动生成」——覆盖后须对照本章与 `12-crud` 审阅权限与分页。
 
@@ -188,6 +190,6 @@ TaktQueryDrawer / TaktColumnDrawer / TaktImportFile（同单表）
 - 单表：**禁止**省略 QueryBar/ToolsBar/Pagination/Modal 标准分区
 - **禁止**页面内手写 `div.takt-query-bar`、自绘工具栏或用裸 `a-table` 当列表；查询栏、工具栏、表格一律用 `TaktQueryBar`、`TaktToolsBar`、`TaktSingleTable`（树表用 `takt-tree-*`）
 - 主子表：**禁止**主表 list 绑定全量子表；展开/窗口须 lazy + loading
-- 树表：**禁止**整树未拍平绑右表；须 `flatten` + 分页/virtual
+- 树表：**禁止**整树一次拉齐；左右须 `getXxxTree(parentId)` 一层 lazy + virtual（对齐 dept/menu/admin-division）
 - 表单细节：**不**在 index 内堆字段 → 抽 `components/*Form.vue`（`14-vue-form`）
 - 实现清单：`.cursor/skills/13-vue-view/SKILL.md`

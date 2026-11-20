@@ -16,16 +16,16 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SerialInbound,
-  SerialInboundCreate,
-  SerialInboundUpdate
+  SerialInboundHeader,
+  SerialInboundHeaderCreate,
+  SerialInboundHeaderUpdate
 } from '@/types/logistics/serial/inbound.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktSerialInbounds
+ * @description TaktSerialInboundHeaders
  */
-const SERIAL_INBOUND_API_BASE = 'TaktSerialInbounds';
+const SERIAL_INBOUND_API_BASE = 'TaktSerialInboundHeaders';
 
 // ========================================
 // 基础 CRUD
@@ -34,10 +34,10 @@ const SERIAL_INBOUND_API_BASE = 'TaktSerialInbounds';
 /**
  * 获取序列号入库列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<SerialInbound>>} 分页结果
+ * @returns {Promise<TaktPagedResult<SerialInboundHeader>>} 分页结果
  */
-export function getSerialInboundList(queryDto: any): Promise<TaktPagedResult<SerialInbound>> {
-  return request<TaktPagedResult<SerialInbound>>({
+export function getSerialInboundHeaderList(queryDto: any): Promise<TaktPagedResult<SerialInboundHeader>> {
+  return request<TaktPagedResult<SerialInboundHeader>>({
     url: `${SERIAL_INBOUND_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -47,10 +47,10 @@ export function getSerialInboundList(queryDto: any): Promise<TaktPagedResult<Ser
 /**
  * 根据ID获取序列号入库
  * @param {string} id 序列号入库ID
- * @returns {Promise<SerialInbound>} 序列号入库DTO
+ * @returns {Promise<SerialInboundHeader>} 序列号入库DTO
  */
-export function getSerialInboundById(id: string): Promise<SerialInbound> {
-  return request<SerialInbound>({
+export function getSerialInboundHeaderById(id: string): Promise<SerialInboundHeader> {
+  return request<SerialInboundHeader>({
     url: `${SERIAL_INBOUND_API_BASE}/${id}`,
     method: 'get',
   });
@@ -58,11 +58,11 @@ export function getSerialInboundById(id: string): Promise<SerialInbound> {
 
 /**
  * 创建序列号入库
- * @param {SerialInboundCreate} dto 创建DTO
- * @returns {Promise<SerialInbound>} 序列号入库DTO
+ * @param {SerialInboundHeaderCreate} dto 创建DTO
+ * @returns {Promise<SerialInboundHeader>} 序列号入库DTO
  */
-export function createSerialInbound(dto: SerialInboundCreate): Promise<SerialInbound> {
-  return request<SerialInbound>({
+export function createSerialInboundHeader(dto: SerialInboundHeaderCreate): Promise<SerialInboundHeader> {
+  return request<SerialInboundHeader>({
     url: `${SERIAL_INBOUND_API_BASE}`,
     method: 'post',
     data: dto,
@@ -72,11 +72,11 @@ export function createSerialInbound(dto: SerialInboundCreate): Promise<SerialInb
 /**
  * 更新序列号入库
  * @param {string} id 序列号入库ID
- * @param {SerialInboundUpdate} dto 更新DTO
- * @returns {Promise<SerialInbound>} 序列号入库DTO
+ * @param {SerialInboundHeaderUpdate} dto 更新DTO
+ * @returns {Promise<SerialInboundHeader>} 序列号入库DTO
  */
-export function updateSerialInbound(id: string, dto: SerialInboundUpdate): Promise<SerialInbound> {
-  return request<SerialInbound>({
+export function updateSerialInboundHeader(id: string, dto: SerialInboundHeaderUpdate): Promise<SerialInboundHeader> {
+  return request<SerialInboundHeader>({
     url: `${SERIAL_INBOUND_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -88,7 +88,7 @@ export function updateSerialInbound(id: string, dto: SerialInboundUpdate): Promi
  * @param {string} id 序列号入库ID
  * @returns {Promise<void>} 操作结果
  */
-export function deleteSerialInboundById(id: string): Promise<void> {
+export function deleteSerialInboundHeaderById(id: string): Promise<void> {
   return request({
     url: `${SERIAL_INBOUND_API_BASE}/${id}`,
     method: 'delete',
@@ -100,7 +100,7 @@ export function deleteSerialInboundById(id: string): Promise<void> {
  * @param {string[]} ids ID列表
  * @returns {Promise<void>} 操作结果
  */
-export function deleteSerialInboundBatch(ids: string[]): Promise<void> {
+export function deleteSerialInboundHeaderBatch(ids: string[]): Promise<void> {
   return request({
     url: `${SERIAL_INBOUND_API_BASE}/batch`,
     method: 'delete',
@@ -116,7 +116,7 @@ export function deleteSerialInboundBatch(ids: string[]): Promise<void> {
  * 获取产品序列号入库选项列表
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getSerialInboundOptions(
+export function getSerialInboundHeaderOptions(
   plantCode?: string,
   keyword?: string
 ): Promise<TaktSelectOption[]> {
@@ -143,7 +143,7 @@ export function getSerialInboundOptions(
  * @param {string} templateName templateName
  * @returns {Promise<Blob>} Excel文件
  */
-export function getSerialInboundTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
+export function getSerialInboundHeaderTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
   return request<Blob>({
     url: `${SERIAL_INBOUND_API_BASE}/template`,
     method: 'get',
@@ -161,7 +161,7 @@ export function getSerialInboundTemplate(sheetName?: string, templateName?: stri
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importSerialInbound(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importSerialInboundHeader(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -185,7 +185,7 @@ export function importSerialInbound(file: globalThis.File, sheetName?: string): 
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportSerialInbound(
+export function exportSerialInboundHeader(
   query?: any,
   sheetName?: string,
   exportName?: string

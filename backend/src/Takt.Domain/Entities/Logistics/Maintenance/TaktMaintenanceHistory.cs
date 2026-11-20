@@ -16,12 +16,12 @@ using Takt.Domain.Entities;
 namespace Takt.Domain.Entities.Logistics.Maintenance;
 
 /// <summary>
-/// 设备维护履历实体（TaktEquipment 子表；数据来源于 TaktMaintenanceWorkOrder 完工归档，只读展示）
+/// 设备维护履历实体（TaktEquipment 子表；数据来源于 TaktMaintenanceTicketHeader 完工归档，只读展示）
 /// </summary>
 [SugarTable("takt_logistics_maintenance_history", "设备维护履历表")]
 [SugarIndex("ix_maintenance_history_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_maintenance_history_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_maintenance_history_work_order_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MaintenanceWorkOrderId), OrderByType.Asc, true)]
+[SugarIndex("ix_takt_logistics_maintenance_history_work_order_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MaintenanceTicketHeaderId), OrderByType.Asc, true)]
 [SugarIndex("ix_takt_logistics_maintenance_history_equipment_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EquipmentId), OrderByType.Asc, false)]
 [SugarIndex("ix_takt_logistics_maintenance_history_maintenance_date", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(MaintenanceDate), OrderByType.Desc, false)]
 public class TaktMaintenanceHistory : TaktCompanyEntityBase
@@ -29,15 +29,15 @@ public class TaktMaintenanceHistory : TaktCompanyEntityBase
     /// <summary>
     /// 来源维护工单ID（一工单一条履历，序列化为string以避免Javascript精度问题）
     /// </summary>
-    [SugarColumn(ColumnName = "maintenance_work_order_id", ColumnDescription = "来源维护工单ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "maintenance_ticket_header_id", ColumnDescription = "来源维护工单ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long MaintenanceWorkOrderId { get; set; }
+    public long MaintenanceTicketHeaderId { get; set; }
 
     /// <summary>
     /// 来源维护工单号（冗余）
     /// </summary>
-    [SugarColumn(ColumnName = "work_order_code", ColumnDescription = "来源维护工单号", ColumnDataType = "nvarchar", Length = 50, IsNullable = false)]
-    public string WorkOrderCode { get; set; } = string.Empty;
+    [SugarColumn(ColumnName = "ticket_code", ColumnDescription = "来源维护工单号", ColumnDataType = "nvarchar", Length = 50, IsNullable = false)]
+    public string TicketCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 设备ID（序列化为string以避免Javascript精度问题）
@@ -167,13 +167,13 @@ public class TaktMaintenanceHistory : TaktCompanyEntityBase
     public string? AcceptedSummary { get; set; }
 
     /// <summary>
-    /// 验收人（选项 TaktEmployees/options；DictValue=Id）
+    /// 验收人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "accepted_by_employee_id", ColumnDescription = "验收人员工ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? AcceptedByEmployeeId { get; set; }
     /// <summary>
-    /// 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployee.EmployeeName 联动）
+    /// 验收人名称（冗余：按 AcceptedByEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     [SugarColumn(ColumnName = "accepted_by_employee_name", ColumnDescription = "验收人名称", ColumnDataType = "nvarchar", Length = 80, IsNullable = true)]
     public string? AcceptedByEmployeeName { get; set; }
@@ -199,6 +199,6 @@ public class TaktMaintenanceHistory : TaktCompanyEntityBase
     /// <summary>
     /// 来源维护工单
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(MaintenanceWorkOrderId))]
-    public TaktMaintenanceWorkOrder? MaintenanceWorkOrder { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(MaintenanceTicketHeaderId))]
+    public TaktMaintenanceTicketHeader? MaintenanceTicketHeader { get; set; }
 }

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/aps/work-center/components -->
 <!-- 文件名称：WorkCenterForm.vue -->
-<!-- 功能描述：工作中心维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：工作中心维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -21,15 +21,15 @@
 
       </a-row>
     </div>
-    <!-- 下：子表 resources -->
+    <!-- 下：子表 lines -->
     <TaktEditableTable
-      ref="workCenterResourceTableRef"
-      v-model="childWorkCenterResourceRows"
-      :columns="workCenterResourceFormColumns"
-      :title="workCenterResourcePi.self()"
-      :add-button-entity="workCenterResourcePi.self()"
-      id-field="workCenterResourceId"
-      :default-row="createDefaultWorkCenterResourceRow"
+      ref="workCenterLineTableRef"
+      v-model="childWorkCenterLineRows"
+      :columns="workCenterLineFormColumns"
+      :title="workCenterLinePi.self()"
+      :add-button-entity="workCenterLinePi.self()"
+      id-field="workCenterLineId"
+      :default-row="createDefaultWorkCenterLineRow"
       :disabled="loading"
       :enable-vertical-scroll="false"
       section-border
@@ -40,7 +40,7 @@
 
 <script setup lang="ts">
 /**
- * 工作中心维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 工作中心维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/aps/work-center/components
  */
 import { useI18n } from 'vue-i18n'
@@ -50,7 +50,7 @@ import { useWorkCenterI18n } from '../composables/useWorkCenterI18n'
 /** 实体字段 i18n */
 const pi = useWorkCenterI18n()
 
-import type { WorkCenterCreate } from '@/types/logistics/manufacturing/aps/workCenter.types'
+import type { WorkCenterHeaderCreate } from '@/types/logistics/manufacturing/aps/workCenterHeader.types'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -58,29 +58,29 @@ const { t } = useI18n()
 const formFields = []
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
-import { useWorkCenterResourceI18n } from '../composables/useWorkCenterResourceI18n'
+import { useWorkCenterLineI18n } from '../composables/useWorkCenterLineI18n'
 
-const workCenterResourcePi = useWorkCenterResourceI18n()
+const workCenterLinePi = useWorkCenterLineI18n()
 
-const childWorkCenterResourceRows = ref<Record<string, unknown>[]>([])
-const workCenterResourceTableRef = ref<{
+const childWorkCenterLineRows = ref<Record<string, unknown>[]>([])
+const workCenterLineTableRef = ref<{
   getRows: () => Record<string, unknown>[]
   validate: () => Promise<unknown>
   resetRows: () => void
 } | null>(null)
 
-/** 子表 workCenterResource 可编辑列 */
-const workCenterResourceFormColumns = computed<TaktEditableTableColumn[]>(() => [
+/** 子表 workCenterLine 可编辑列 */
+const workCenterLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
 ,
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<WorkCenterCreate & { workCenterId?: string }> | null | undefined) {
-  const rows_workCenterResource = ((val as any)?.resources ?? []) as Record<string, unknown>[]
-  childWorkCenterResourceRows.value = rows_workCenterResource
+function syncChildRowsFromFormData(val: Partial<WorkCenterHeaderCreate & { workCenterHeaderId?: string }> | null | undefined) {
+  const rows_workCenterLine = ((val as any)?.lines ?? []) as Record<string, unknown>[]
+  childWorkCenterLineRows.value = rows_workCenterLine
 }
 
-function createDefaultWorkCenterResourceRow(): Record<string, unknown> {
+function createDefaultWorkCenterLineRow(): Record<string, unknown> {
   return {
 
   }
@@ -88,23 +88,23 @@ function createDefaultWorkCenterResourceRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.workCenterId ?? ''
+  const masterId = props.formData?.workCenterHeaderId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
-    resources: workCenterResourceTableRef.value?.getRows?.() ?? childWorkCenterResourceRows.value.map((rest) => ({
+    lines: workCenterLineTableRef.value?.getRows?.() ?? childWorkCenterLineRows.value.map((rest) => ({
       ...rest,
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      workCenterId: masterId,
+      workCenterHeaderId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<WorkCenterCreate & { workCenterId?: string }> | null
+  formData?: Partial<WorkCenterHeaderCreate & { workCenterHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -123,14 +123,14 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 workCenterId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 workCenterHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.workCenterId) {
+    if (val?.workCenterHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).resources
+    delete (next as any).lines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -156,7 +156,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
 async function validate() {
   await formRef.value?.validate()
-  await workCenterResourceTableRef.value?.validate?.()
+  await workCenterLineTableRef.value?.validate?.()
   return formState
 }
 
@@ -165,8 +165,8 @@ function getValues(): Record<string, any> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('sortOrder' in payload) delete payload.sortOrder
 
-  if (props.formData?.workCenterId) {
-    payload.workCenterId = props.formData.workCenterId
+  if (props.formData?.workCenterHeaderId) {
+    payload.workCenterHeaderId = props.formData.workCenterHeaderId
   }
   return payload
 }
@@ -178,9 +178,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.workCenterId)
-  childWorkCenterResourceRows.value = []
-  workCenterResourceTableRef.value?.resetRows?.()
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.workCenterHeaderId)
+  childWorkCenterLineRows.value = []
+  workCenterLineTableRef.value?.resetRows?.()
   formRef.value?.clearValidate()
 }
 

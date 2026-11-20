@@ -31,27 +31,27 @@ public class TaktPurchasePriceTrendService : TaktServiceBase, ITaktPurchasePrice
     /// </summary>
     private const int MaterialNameLookupBatchSize = 500;
 
-    private readonly ITaktCompanyRepository<TaktPurchaseCondition> _purchaseConditionRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseConditionHeader> _purchaseConditionHeaderRepository;
     private readonly ITaktCompanyRepository<TaktSupplier> _supplierRepository;
     private readonly ITaktPurchasePriceTrendMonthlyAnalysisBuilder _monthlyAnalysisBuilder;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="purchaseConditionRepository">采购价格仓储</param>
+    /// <param name="purchaseConditionHeaderRepository">采购价格仓储</param>
     /// <param name="supplierRepository">供应商仓储</param>
     /// <param name="monthlyAnalysisBuilder">月推移分析构建器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktPurchasePriceTrendService(
-        ITaktCompanyRepository<TaktPurchaseCondition> purchaseConditionRepository,
+        ITaktCompanyRepository<TaktPurchaseConditionHeader> purchaseConditionHeaderRepository,
         ITaktCompanyRepository<TaktSupplier> supplierRepository,
         ITaktPurchasePriceTrendMonthlyAnalysisBuilder monthlyAnalysisBuilder,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _purchaseConditionRepository = purchaseConditionRepository;
+        _purchaseConditionHeaderRepository = purchaseConditionHeaderRepository;
         _supplierRepository = supplierRepository;
         _monthlyAnalysisBuilder = monthlyAnalysisBuilder;
     }
@@ -65,7 +65,7 @@ public class TaktPurchasePriceTrendService : TaktServiceBase, ITaktPurchasePrice
     public async Task<List<TaktSelectOption>> GetPurchasePriceTrendPlantOptionsAsync(string? plantCode = null, string? keyword = null)
     {
         EnsureThreeLayerContext();
-        var list = await _purchaseConditionRepository.GetListAsync(
+        var list = await _purchaseConditionHeaderRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode != null
@@ -101,7 +101,7 @@ public class TaktPurchasePriceTrendService : TaktServiceBase, ITaktPurchasePrice
         {
             return new List<TaktSelectOption>();
         }
-        var list = await _purchaseConditionRepository.GetListAsync(
+        var list = await _purchaseConditionHeaderRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode == plant
@@ -134,7 +134,7 @@ public class TaktPurchasePriceTrendService : TaktServiceBase, ITaktPurchasePrice
         {
             return new List<TaktSelectOption>();
         }
-        var list = await _purchaseConditionRepository.GetListAsync(
+        var list = await _purchaseConditionHeaderRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode == plant
@@ -193,14 +193,14 @@ public class TaktPurchasePriceTrendService : TaktServiceBase, ITaktPurchasePrice
             return new List<TaktSelectOption>();
         }
         var list = string.IsNullOrEmpty(supplier)
-            ? await _purchaseConditionRepository.GetListAsync(
+            ? await _purchaseConditionHeaderRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
                     && x.PlantCode == plant
                     && x.PriceType == type
                     && x.MaterialCode != null
                     && x.MaterialCode != string.Empty)
-            : await _purchaseConditionRepository.GetListAsync(
+            : await _purchaseConditionHeaderRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
                     && x.PlantCode == plant
@@ -280,7 +280,7 @@ public class TaktPurchasePriceTrendService : TaktServiceBase, ITaktPurchasePrice
         };
         var columnLabels = new[]
         {
-            "工厂代码", "定价记录号", "物料编码", "物料描述", "供应商编码", "供应商简称", "币种", "单位",
+            "工厂代码", "定价条件编码", "物料编码", "物料描述", "供应商编码", "供应商简称", "币种", "单位",
             "单价", "有效起始日", "涨跌%", "期间涨跌", "期间差额", "期间%",
         };
         var exportRows = TaktPurchasePriceTrendExportHelper.BuildPriceTrendDetailSheetRows(plantRows);

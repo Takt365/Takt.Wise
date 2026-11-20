@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Bom
-// 文件名称：ITaktBillOfMaterialExplosionService.cs
+// 文件名称：ITaktBillOfMaterialHeaderExplosionService.cs
 // 创建时间：2026-08-28
 // 创建人：Takt365(Cursor AI)
 // 功能描述：BOM 递归展开服务接口（与物料清单 CRUD 分离）
@@ -15,14 +15,14 @@ using Takt.Application.Dtos.Logistics.Manufacturing.Bom;
 namespace Takt.Application.Services.Logistics.Manufacturing.Bom;
 
 /// <summary>
-/// BOM 递归展开服务（读 BOM/明细；与 TaktBillOfMaterialService 分离）
+/// BOM 递归展开服务（读 BOM/明细；与 TaktBillOfMaterialHeaderService 分离）
 /// </summary>
-public interface ITaktBillOfMaterialExplosionService
+public interface ITaktBillOfMaterialHeaderExplosionService
 {
     /// <summary>
     /// BOM 递归展开（运行时多层展开，单层存储）
     /// </summary>
     /// <param name="query">展开参数</param>
     /// <returns>展开结果；BOM 不存在时返回 null</returns>
-    Task<TaktBillOfMaterialExplosionDto?> GetBillOfMaterialExplosionAsync(TaktBillOfMaterialExplosionQueryDto query);
+    Task<TaktBillOfMaterialHeaderExplosionDto?> GetBillOfMaterialHeaderExplosionAsync(TaktBillOfMaterialHeaderExplosionQueryDto query);
 }

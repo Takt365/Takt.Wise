@@ -41,15 +41,15 @@ public class TaktIqcDefectHandlingDto : TaktCompanyDtoBase
     public string IqcDefectHandlingCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// IQC检验单明细 ID（选项 TaktIqcOrderItems/options；DictValue=Id）
+    /// IQC检验单明细 ID（选项 TaktIqcOrderLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long IqcOrderItemId { get; set; }
+    public long IqcOrderLineId { get; set; }
 
     /// <summary>
     /// IQC检验单明细 名称（填充字段）
     /// </summary>
-    public string? IqcOrderItemName { get; set; }
+    public string? IqcOrderLineName { get; set; }
 
     /// <summary>
     /// IQC检验单编码（冗余字段，便于查询）
@@ -179,9 +179,9 @@ public class TaktIqcDefectHandlingDto : TaktCompanyDtoBase
 
     /// <summary>
     /// IQC检验单明细（主表）
-    /// （主表：TaktIqcOrderItem）
+    /// （主表：TaktIqcOrderLine）
     /// </summary>
-    public TaktIqcOrderItemDto? OrderItem { get; set; }
+    public TaktIqcOrderLineDto? OrderItem { get; set; }
 
 }
 
@@ -206,7 +206,7 @@ public class TaktIqcDefectHandlingQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -221,10 +221,10 @@ public class TaktIqcDefectHandlingQueryDto : TaktPagedQuery
     public string? IqcDefectHandlingCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// IQC检验单明细 ID（选项 TaktIqcOrderItems/options；DictValue=Id）
+    /// IQC检验单明细 ID（选项 TaktIqcOrderLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? IqcOrderItemId { get; set; }
+    public long? IqcOrderLineId { get; set; }
 
     /// <summary>
     /// IQC检验单编码（冗余字段，便于查询）
@@ -403,7 +403,7 @@ public class TaktIqcDefectHandlingCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -419,10 +419,10 @@ public class TaktIqcDefectHandlingCreateDto
     public string IqcDefectHandlingCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// IQC检验单明细 ID（选项 TaktIqcOrderItems/options；DictValue=Id）
+    /// IQC检验单明细 ID（选项 TaktIqcOrderLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long IqcOrderItemId { get; set; }
+    public long IqcOrderLineId { get; set; }
 
     /// <summary>
     /// IQC检验单编码（冗余字段，便于查询）
@@ -652,7 +652,7 @@ public class TaktIqcDefectHandlingTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -667,10 +667,10 @@ public class TaktIqcDefectHandlingTemplateDto
     public string? IqcDefectHandlingCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// IQC检验单明细 ID（选项 TaktIqcOrderItems/options；DictValue=Id）
+    /// IQC检验单明细 ID（选项 TaktIqcOrderLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? IqcOrderItemId { get; set; }
+    public long? IqcOrderLineId { get; set; }
 
     /// <summary>
     /// IQC检验单编码（冗余字段，便于查询）
@@ -826,7 +826,7 @@ public class TaktIqcDefectHandlingImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -841,10 +841,10 @@ public class TaktIqcDefectHandlingImportDto
     public string? IqcDefectHandlingCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// IQC检验单明细 ID（选项 TaktIqcOrderItems/options；DictValue=Id）
+    /// IQC检验单明细 ID（选项 TaktIqcOrderLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? IqcOrderItemId { get; set; }
+    public long? IqcOrderLineId { get; set; }
 
     /// <summary>
     /// IQC检验单编码（冗余字段，便于查询）
@@ -1011,7 +1011,7 @@ public class TaktIqcDefectHandlingExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -1021,10 +1021,10 @@ public class TaktIqcDefectHandlingExportDto
     public string IqcDefectHandlingCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// IQC检验单明细 ID（选项 TaktIqcOrderItems/options；DictValue=Id）
+    /// IQC检验单明细 ID（选项 TaktIqcOrderLines/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long IqcOrderItemId { get; set; }
+    public long IqcOrderLineId { get; set; }
 
     /// <summary>
     /// IQC检验单编码（冗余字段，便于查询）

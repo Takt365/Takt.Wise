@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/issue-pcba-rework/components -->
 <!-- 文件名称：IssuePcbaReworkPanel.vue -->
-<!-- 功能描述：品质问题应对主表主表实体右侧明细 qualityIssuePcbaRework 独立 CRUD（按主表选中 qualityIssueId 分页） -->
+<!-- 功能描述：品质问题应对主表主表实体右侧明细 qualityIssuePcbaRework 独立 CRUD（按主表选中 qualityIssueHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -72,7 +72,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="single"
         :show-row-selection="true"
         @change="handleTableChange"
@@ -522,8 +522,8 @@ function handleColumnSettingReset() {
 const importVisible = ref(false)
 
 const entityIdName = 'qualityIssuePcbaReworkId'
-const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.qualityIssueId)
-const masterQualityIssueId = computed(() => selecmedMasterRow.value?.qualityIssueId ?? '')
+const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.qualityIssueHeaderId)
+const masterQualityIssueId = computed(() => selecmedMasterRow.value?.qualityIssueHeaderId ?? '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
@@ -679,7 +679,7 @@ function onClickRow(record: QualityIssuePcbaRework) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -695,7 +695,7 @@ function buildListQuery(overrides?: Partial<QualityIssuePcbaReworkQuery>): Quali
   const query: QualityIssuePcbaReworkQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    qualityIssueId: masterQualityIssueId.value,
+    qualityIssueHeaderId: masterQualityIssueId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -780,7 +780,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterQualityIssueId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

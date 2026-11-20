@@ -407,7 +407,7 @@ const trendSummaryText = computed(() => {
 /** 明细列（与采购价格推移一致） */
 const detailColumns = computed<TableColumnsType>(() => [
   {
-    title: t('entity.purchaseinvoiceitem.materialcode'),
+    title: t('entity.purchaseinvoiceline.materialcode'),
     dataIndex: 'materialCode',
     key: 'materialCode',
     width: 140,
@@ -422,7 +422,7 @@ const detailColumns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.purchasecondition.suppliercode'),
+    title: t('entity.purchaseconditionheader.suppliercode'),
     dataIndex: 'supplierCode',
     key: 'supplierCode',
     width: 120,
@@ -436,13 +436,13 @@ const detailColumns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: t('entity.purchaseconditionitem.conditioncurrencycode'),
+    title: t('entity.purchaseconditionline.conditioncurrencycode'),
     dataIndex: 'currencyCode',
     key: 'currencyCode',
     width: 80,
   },
   {
-    title: t('entity.purchaseconditionitem.unitofmeasure'),
+    title: t('entity.purchaseconditionline.unitofmeasure'),
     dataIndex: 'unit',
     key: 'unit',
     width: 80,

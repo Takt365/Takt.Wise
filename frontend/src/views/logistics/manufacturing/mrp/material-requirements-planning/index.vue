@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mrp/material-requirements-planning -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：物料需求计划 MRP 头表管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：物料需求计划 MRP 头表管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getMaterialRequirementsPlanningId"
+      :master-row-key="getMaterialRequirementsPlanningHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="materialRequirementsPlanningId"
+      master-id-column-key="materialRequirementsPlanningHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="approval"
       @master-change="handleTableChange"
@@ -73,12 +73,12 @@
         />
       </template>
       <template #detail>
-        <MaterialRequirementsPlanningItemPanel
-          ref="materialRequirementsPlanningItemPanelRef"
+        <MaterialRequirementsPlanningLinePanel
+          ref="materialRequirementsPlanningLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -90,8 +90,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <MaterialRequirementsPlanningForm
-        :key="formData?.materialRequirementsPlanningId ?? 'create'"
+      <MaterialRequirementsPlanningHeaderForm
+        :key="formData?.materialRequirementsPlanningHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -139,7 +139,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'materialRequirementsPlanningId'"
+      :id-column-key="'materialRequirementsPlanningHeaderId'"
       :action-column-key="'action'"
       entity-scope="approval"
       table-mode="masterDetailMaster"
@@ -151,7 +151,7 @@
 
 <script setup lang="ts">
 /**
- * 物料需求计划 MRP 头表管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 物料需求计划 MRP 头表管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/mrp/material-requirements-planning
  */
 import { message, Modal } from 'ant-design-vue'
@@ -160,31 +160,31 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import MaterialRequirementsPlanningForm from './components/MaterialRequirementsPlanningForm.vue'
-import MaterialRequirementsPlanningItemPanel from './components/MaterialRequirementsPlanningItemPanel.vue'
-import { provideMaterialRequirementsPlanningMasterContext, type MaterialRequirementsPlanningRowRecord } from './composables/useMaterialRequirementsPlanningMasterContext'
-import { getMaterialRequirementsPlanningList, getMaterialRequirementsPlanningById, createMaterialRequirementsPlanning, updateMaterialRequirementsPlanning, deleteMaterialRequirementsPlanningById, deleteMaterialRequirementsPlanningBatch, getMaterialRequirementsPlanningTemplate, importMaterialRequirementsPlanning, exportMaterialRequirementsPlanning, updateMaterialRequirementsPlanningStatus } from '@/api/logistics/manufacturing/mrp/materialRequirementsPlanning.api'
-import type { MaterialRequirementsPlanning, MaterialRequirementsPlanningQuery } from '@/types/logistics/manufacturing/mrp/materialRequirementsPlanning.types'
+import MaterialRequirementsPlanningHeaderForm from './components/MaterialRequirementsPlanningHeaderForm.vue'
+import MaterialRequirementsPlanningLinePanel from './components/MaterialRequirementsPlanningLinePanel.vue'
+import { provideMaterialRequirementsPlanningHeaderMasterContext, type MaterialRequirementsPlanningHeaderRowRecord } from './composables/useMaterialRequirementsPlanningHeaderMasterContext'
+import { getMaterialRequirementsPlanningHeaderList, getMaterialRequirementsPlanningHeaderById, createMaterialRequirementsPlanningHeader, updateMaterialRequirementsPlanningHeader, deleteMaterialRequirementsPlanningHeaderById, deleteMaterialRequirementsPlanningHeaderBatch, getMaterialRequirementsPlanningHeaderTemplate, importMaterialRequirementsPlanningHeader, exportMaterialRequirementsPlanningHeader, updateMaterialRequirementsPlanningHeaderStatus } from '@/api/logistics/manufacturing/mrp/materialRequirementsPlanningHeader.api'
+import type { MaterialRequirementsPlanningHeader, MaterialRequirementsPlanningHeaderQuery } from '@/types/logistics/manufacturing/mrp/materialRequirementsPlanningHeader.types'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 
 import {
-  useMaterialRequirementsPlanningI18n,
+  useMaterialRequirementsPlanningHeaderI18n,
   MATERIALREQUIREMENTSPLANNING_LIST_FIELDS,
   MATERIALREQUIREMENTSPLANNING_QUERY_STRING_FIELDS,
   MATERIALREQUIREMENTSPLANNING_QUERY_FIELDS,
   MATERIALREQUIREMENTSPLANNING_SELF_I18N_KEY,
-} from './composables/useMaterialRequirementsPlanningI18n'
+} from './composables/useMaterialRequirementsPlanningHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useMaterialRequirementsPlanningI18n()
+const pi = useMaterialRequirementsPlanningHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktMaterialRequirementsPlanning')
+const excelNames = taktExcelEntityNames('TaktMaterialRequirementsPlanningHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -195,7 +195,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<MaterialRequirementsPlanning[]>([])
+const dataSource = ref<MaterialRequirementsPlanningHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -203,9 +203,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<MaterialRequirementsPlanningRowRecord | null>(null)
+const selecmedRow = ref<MaterialRequirementsPlanningHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<MaterialRequirementsPlanningRowRecord[]>([])
+const selecmedRows = ref<MaterialRequirementsPlanningHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -214,7 +214,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<MaterialRequirementsPlanning> | null>(null)
+const formData = ref<Partial<MaterialRequirementsPlanningHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -271,25 +271,25 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'materialRequirementsPlanningId'
+const entityIdName = 'materialRequirementsPlanningHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideMaterialRequirementsPlanningMasterContext()
-const materialRequirementsPlanningItemPanelRef = ref<InstanceType<typeof MaterialRequirementsPlanningItemPanel> | null>(null)
+const { selecmedMasterRow } = provideMaterialRequirementsPlanningHeaderMasterContext()
+const materialRequirementsPlanningLinePanelRef = ref<InstanceType<typeof MaterialRequirementsPlanningLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {MaterialRequirementsPlanningQuery} 查询 DTO
+ * @returns {MaterialRequirementsPlanningHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<MaterialRequirementsPlanningQuery>): MaterialRequirementsPlanningQuery {
+function buildListQuery(overrides?: Partial<MaterialRequirementsPlanningHeaderQuery>): MaterialRequirementsPlanningHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: MaterialRequirementsPlanningQuery = {
+  const query: MaterialRequirementsPlanningHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -297,7 +297,7 @@ function buildListQuery(overrides?: Partial<MaterialRequirementsPlanningQuery>):
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof MaterialRequirementsPlanningQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof MaterialRequirementsPlanningHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -318,9 +318,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: MaterialRequirementsPlanningRowRecord | null) {
+function syncMasterSelection(record: MaterialRequirementsPlanningHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getMaterialRequirementsPlanningId(record) : ''
+  selecmedMasterKey.value = record ? getMaterialRequirementsPlanningHeaderId(record) : ''
 }
 
 /**
@@ -328,8 +328,8 @@ function syncMasterSelection(record: MaterialRequirementsPlanningRowRecord | nul
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as MaterialRequirementsPlanningRowRecord
-  const key = getMaterialRequirementsPlanningId(row)
+  const row = record as unknown as MaterialRequirementsPlanningHeaderRowRecord
+  const key = getMaterialRequirementsPlanningHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -346,16 +346,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadMaterialRequirementsPlanningDetail(record: MaterialRequirementsPlanningRowRecord): Promise<MaterialRequirementsPlanning | null> {
-  const id = getMaterialRequirementsPlanningId(record)
+async function loadMaterialRequirementsPlanningHeaderDetail(record: MaterialRequirementsPlanningHeaderRowRecord): Promise<MaterialRequirementsPlanningHeader | null> {
+  const id = getMaterialRequirementsPlanningHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getMaterialRequirementsPlanningById(id)
-    const index = dataSource.value.findIndex((row) => getMaterialRequirementsPlanningId(row) === id)
+    const detail = await getMaterialRequirementsPlanningHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getMaterialRequirementsPlanningHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as MaterialRequirementsPlanning
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as MaterialRequirementsPlanningHeader
     }
     return detail
   } catch (error: any) {
@@ -368,13 +368,13 @@ async function loadMaterialRequirementsPlanningDetail(record: MaterialRequiremen
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'materialRequirementsPlanningId',
-    key: 'materialRequirementsPlanningId',
+    dataIndex: 'materialRequirementsPlanningHeaderId',
+    key: 'materialRequirementsPlanningHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'materialRequirementsPlanningId') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'materialRequirementsPlanningHeaderId') ?? ''
   },
   {
     title: pi.label('materialRequirementsPlanningCode'),
@@ -383,16 +383,16 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'materialRequirementsPlanningCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'materialRequirementsPlanningCode') ?? ''
   },
   {
-    title: pi.label('masterProductionScheduleId'),
-    dataIndex: 'masterProductionScheduleId',
-    key: 'masterProductionScheduleId',
+    title: pi.label('masterProductionScheduleHeaderId'),
+    dataIndex: 'masterProductionScheduleHeaderId',
+    key: 'masterProductionScheduleHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'masterProductionScheduleId') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'masterProductionScheduleHeaderId') ?? ''
   },
   {
     title: pi.label('mpsCode'),
@@ -401,16 +401,16 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'mpsCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'mpsCode') ?? ''
   },
   {
-    title: pi.label('masterDemandScheduleId'),
-    dataIndex: 'masterDemandScheduleId',
-    key: 'masterDemandScheduleId',
+    title: pi.label('masterDemandScheduleHeaderId'),
+    dataIndex: 'masterDemandScheduleHeaderId',
+    key: 'masterDemandScheduleHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'masterDemandScheduleId') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'masterDemandScheduleHeaderId') ?? ''
   },
   {
     title: pi.label('mdsCode'),
@@ -419,7 +419,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'mdsCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'mdsCode') ?? ''
   },
   {
     title: pi.label('planDate'),
@@ -428,7 +428,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'planDate') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'planDate') ?? ''
   },
   {
     title: pi.label('planPeriodStart'),
@@ -437,7 +437,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'planPeriodStart') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'planPeriodStart') ?? ''
   },
   {
     title: pi.label('planPeriodEnd'),
@@ -446,7 +446,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'planPeriodEnd') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'planPeriodEnd') ?? ''
   },
   {
     title: pi.label('plannerGroupCode'),
@@ -455,7 +455,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'plannerGroupCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'plannerGroupCode') ?? ''
   },
   {
     title: pi.label('planBy'),
@@ -464,7 +464,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'planBy') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'planBy') ?? ''
   },
   {
     title: pi.label('runStatus'),
@@ -473,16 +473,16 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'runStatus') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'runStatus') ?? ''
   },
   {
-    title: pi.label('productionPlanId'),
-    dataIndex: 'productionPlanId',
-    key: 'productionPlanId',
+    title: pi.label('productionPlanHeaderId'),
+    dataIndex: 'productionPlanHeaderId',
+    key: 'productionPlanHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'productionPlanId') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'productionPlanHeaderId') ?? ''
   },
   {
     title: pi.label('productionPlanCode'),
@@ -491,16 +491,16 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'productionPlanCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'productionPlanCode') ?? ''
   },
   {
-    title: pi.label('purchasePlanId'),
-    dataIndex: 'purchasePlanId',
-    key: 'purchasePlanId',
+    title: pi.label('purchasePlanHeaderId'),
+    dataIndex: 'purchasePlanHeaderId',
+    key: 'purchasePlanHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'purchasePlanId') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'purchasePlanHeaderId') ?? ''
   },
   {
     title: pi.label('purchasePlanCode'),
@@ -509,7 +509,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'purchasePlanCode') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'purchasePlanCode') ?? ''
   },
   {
     title: pi.label('planDescription'),
@@ -518,7 +518,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'planDescription') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'planDescription') ?? ''
   },
   {
     title: pi.label('remark'),
@@ -527,7 +527,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningField(record, 'remark') ?? ''
+    customRender: ({ record }: { record: any }) => getMaterialRequirementsPlanningHeaderField(record, 'remark') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -537,7 +537,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:mrp:material:requirements:planning:update',
-        onClick: (record: MaterialRequirementsPlanningRowRecord) => handleEdit(record)
+        onClick: (record: MaterialRequirementsPlanningHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -545,14 +545,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:mrp:material:requirements:planning:delete',
-        onClick: (record: MaterialRequirementsPlanningRowRecord) => handleDeleteOne(record)
+        onClick: (record: MaterialRequirementsPlanningHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getMaterialRequirementsPlanningId = (record: MaterialRequirementsPlanningRowRecord): string => {
+const getMaterialRequirementsPlanningHeaderId = (record: MaterialRequirementsPlanningHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -561,12 +561,12 @@ const getMaterialRequirementsPlanningId = (record: MaterialRequirementsPlanningR
  * @param record 行数据
  * @param field 字段名
  */
-const getMaterialRequirementsPlanningField = (record: any, field: string): any => record?.[field]
+const getMaterialRequirementsPlanningHeaderField = (record: any, field: string): any => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: MaterialRequirementsPlanningRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: MaterialRequirementsPlanningHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -576,16 +576,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: MaterialRequirementsPlanningRowRecord, selecmed: boolean) => {
+  onSelect: (record: MaterialRequirementsPlanningHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getMaterialRequirementsPlanningId(selecmedRow.value) === getMaterialRequirementsPlanningId(record)) {
+    } else if (selecmedRow.value && getMaterialRequirementsPlanningHeaderId(selecmedRow.value) === getMaterialRequirementsPlanningHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: MaterialRequirementsPlanningRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: MaterialRequirementsPlanningHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -600,11 +600,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getMaterialRequirementsPlanningList(buildListQuery())
+    const res = await getMaterialRequirementsPlanningHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[MaterialRequirementsPlanning] 加载数据失败', { error })
+    logger.error('[MaterialRequirementsPlanningHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -640,11 +640,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: MaterialRequirementsPlanningRowRecord) {
+async function handleEdit(record: MaterialRequirementsPlanningHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadMaterialRequirementsPlanningDetail(record)
+    const detail = await loadMaterialRequirementsPlanningHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -674,17 +674,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateMaterialRequirementsPlanning(id, payload as any)
+      await updateMaterialRequirementsPlanningHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createMaterialRequirementsPlanning(payload as any)
+      await createMaterialRequirementsPlanningHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  materialRequirementsPlanningItemPanelRef.value?.reload?.()
+  materialRequirementsPlanningLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -705,13 +705,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getMaterialRequirementsPlanningTemplate(sheetName, fileName)
+  const res = await getMaterialRequirementsPlanningHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importMaterialRequirementsPlanning(file, sheetName)
+  const raw = await importMaterialRequirementsPlanningHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -720,7 +720,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    materialRequirementsPlanningItemPanelRef.value?.reload?.()
+    materialRequirementsPlanningLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -738,7 +738,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportMaterialRequirementsPlanning(
+    const exportMeta = await exportMaterialRequirementsPlanningHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -763,21 +763,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[MaterialRequirementsPlanning] 导出失败', { error })
+    logger.error('[MaterialRequirementsPlanningHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: MaterialRequirementsPlanningRowRecord) {
+async function handleDeleteOne(record: MaterialRequirementsPlanningHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteMaterialRequirementsPlanningById((record as any)[entityIdName])
+      await deleteMaterialRequirementsPlanningHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -800,7 +800,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteMaterialRequirementsPlanningBatch(ids)
+      await deleteMaterialRequirementsPlanningHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []

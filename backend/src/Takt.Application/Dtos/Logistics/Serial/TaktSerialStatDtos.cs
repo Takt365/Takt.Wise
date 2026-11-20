@@ -15,7 +15,7 @@ namespace Takt.Application.Dtos.Logistics.Serial;
 /// <summary>
 /// 序列号入库统计查询 DTO（按入库日期区间）
 /// </summary>
-public class TaktSerialInboundStatQueryDto
+public class TaktSerialInboundHeaderStatQueryDto
 {
     /// <summary>
     /// 入库日期（范围-开始；默认当月 1 日）
@@ -31,7 +31,7 @@ public class TaktSerialInboundStatQueryDto
 /// <summary>
 /// 序列号入库统计 DTO
 /// </summary>
-public class TaktSerialInboundStatDto
+public class TaktSerialInboundHeaderStatDto
 {
     /// <summary>
     /// 统计月份（yyyy-MM）
@@ -52,7 +52,7 @@ public class TaktSerialInboundStatDto
 /// <summary>
 /// 序列号出库统计查询 DTO（按装车日期区间；可选仕向地、目的地港筛选）
 /// </summary>
-public class TaktSerialOutboundStatQueryDto
+public class TaktSerialOutboundHeaderStatQueryDto
 {
     /// <summary>
     /// 装车日期（范围-开始；默认当月 1 日）
@@ -78,7 +78,7 @@ public class TaktSerialOutboundStatQueryDto
 /// <summary>
 /// 序列号出库统计分组行 DTO（按装车日期 + 仕向地 + 目的地港）
 /// </summary>
-public class TaktSerialOutboundStatItemDto
+public class TaktSerialOutboundHeaderStatItemDto
 {
     /// <summary>
     /// 装车日期（日粒度）
@@ -109,7 +109,7 @@ public class TaktSerialOutboundStatItemDto
 /// <summary>
 /// 序列号出库统计 DTO
 /// </summary>
-public class TaktSerialOutboundStatDto
+public class TaktSerialOutboundHeaderStatDto
 {
     /// <summary>
     /// 统计月份（yyyy-MM）
@@ -129,5 +129,5 @@ public class TaktSerialOutboundStatDto
     /// <summary>
     /// 按装车日期、仕向地、目的地港分组明细
     /// </summary>
-    public List<TaktSerialOutboundStatItemDto> GroupItems { get; set; } = new();
+    public List<TaktSerialOutboundHeaderStatItemDto> GroupItems { get; set; } = new();
 }

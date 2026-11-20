@@ -20,26 +20,26 @@ namespace Takt.Domain.Entities.HumanResource.Performance;
 [SugarTable("takt_human_resource_perf_objective", "绩效目标表")]
 [SugarIndex("ix_perf_objective_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_perf_objective_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_perf_objective_employee_period", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeId), OrderByType.Asc, nameof(ObjectivePeriod), OrderByType.Asc, false)]
+[SugarIndex("ix_perf_objective_employee_period", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeHeaderId), OrderByType.Asc, nameof(ObjectivePeriod), OrderByType.Asc, false)]
 public class TaktPerfObjective : TaktApprovalEntityBase
 {
     /// <summary>
-    /// 员工（选项 TaktEmployees/options；DictValue=Id）
+    /// 员工（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "employee_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "employee_header_id", ColumnDescription = "员工ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long EmployeeId { get; set; }
+    public long EmployeeHeaderId { get; set; }
     /// <summary>
     /// 员工姓名
     /// </summary>
     [SugarColumn(ColumnName = "employee_name", ColumnDescription = "员工姓名", ColumnDataType = "nvarchar", Length = 80, IsNullable = false)]
     public string EmployeeName { get; set; } = string.Empty;
     /// <summary>
-    /// 方案指标（选项 TaktPerfSchemes/options；DictValue=Id）
+    /// 方案指标（选项 TaktPerfPlans/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "scheme_metric_id", ColumnDescription = "方案指标ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "perf_plan_id", ColumnDescription = "方案指标ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long SchemeMetricId { get; set; }
+    public long PerfPlanId { get; set; }
     /// <summary>
     /// 目标周期（如 2026-Q1、2026-Annual）
     /// </summary>
@@ -54,22 +54,22 @@ public class TaktPerfObjective : TaktApprovalEntityBase
     /// 目标值
     /// </summary>
     [SugarColumn(ColumnName = "target_value", ColumnDescription = "目标值", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal TargetValue { get; set; }
+    public decimal TargetValue { get; set; } = 0m;
     /// <summary>
     /// 实际完成值
     /// </summary>
     [SugarColumn(ColumnName = "actual_value", ColumnDescription = "实际完成值", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal ActualValue { get; set; }
+    public decimal ActualValue { get; set; } = 0m;
     /// <summary>
     /// 完成百分比（%）
     /// </summary>
     [SugarColumn(ColumnName = "completion_percentage", ColumnDescription = "完成百分比", ColumnDataType = "decimal", Length = 5, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal CompletionPercentage { get; set; }
+    public decimal CompletionPercentage { get; set; } = 0m;
     /// <summary>
     /// 目标权重（%）
     /// </summary>
     [SugarColumn(ColumnName = "objective_weight", ColumnDescription = "目标权重", ColumnDataType = "decimal", Length = 5, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal ObjectiveWeight { get; set; }
+    public decimal ObjectiveWeight { get; set; } = 0m;
     /// <summary>
     /// 开始日期
     /// </summary>
@@ -89,5 +89,5 @@ public class TaktPerfObjective : TaktApprovalEntityBase
     /// 业务状态（字典 humanresource_performance_objective_status；0=待确认 1=进行中 2=已完成）
     /// </summary>
     [SugarColumn(ColumnName = "objective_status", ColumnDescription = "业务状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int ObjectiveStatus { get; set; }
+    public int ObjectiveStatus { get; set; } = 0;
 }

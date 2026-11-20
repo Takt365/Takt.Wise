@@ -88,7 +88,7 @@ public class TaktFlowTask : TaktCompanyEntityBase
     /// 是否加签任务（字典 sys_yes_no；0=否 1=是）
     /// </summary>
     [SugarColumn(ColumnName = "is_add_sign", ColumnDescription = "是否加签", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int IsAddSign { get; set; }
+    public int IsAddSign { get; set; } = 0;
     /// <summary>
     /// 加签记录 ID（选项 TaktFlowAddSigns/options；DictValue=Id）
     /// </summary>
@@ -103,7 +103,7 @@ public class TaktFlowTask : TaktCompanyEntityBase
     /// 多实例序号
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
     /// <summary>
     /// 任务状态（字典 sys_flow_task_status；0=待办 1=已完成 2=已取消）
     /// </summary>

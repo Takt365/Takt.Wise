@@ -4,7 +4,7 @@
 // 文件名称：TaktPayroll.cs
 // 创建时间：2026-06-12
 // 创建人：Takt365(Cursor AI)
-// 功能描述：薪酬体系主数据；具体现金报酬项由 TaktSalaryItem 配置，员工定薪见 TaktEmpSalary
+// 功能描述：薪酬体系主数据；具体现金报酬项由 TaktSalaryItem 配置，员工定薪见 TaktSalaryDetermination
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

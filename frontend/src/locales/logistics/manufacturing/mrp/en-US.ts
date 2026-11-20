@@ -36,12 +36,12 @@ export default {
       mds: 'Master Demand Schedule',
       success: 'MPS generated',
     },
-    apsSchedule: {
+    apsScheduleHeader: {
       pickOrders: 'Select APS Orders',
       scheduleSuccess: 'APS scheduling completed',
       releaseSuccess: 'Work orders released',
     },
-    purchasePlan: {
+    purchasePlanHeader: {
       convertSuccess: 'Converted to purchase request',
     },
     plannedOrder: {

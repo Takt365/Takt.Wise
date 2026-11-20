@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Sales
 // 文件名称：TaktCustomerDtos.cs
-// 创建时间：2026-10-30
+// 创建时间：2026-11-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：Customer 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktCustomer 生成，请按需审阅）
 // 
@@ -36,7 +36,7 @@ public class TaktCustomerDto : TaktCompanyDtoBase
     public long CustomerId { get; set; }
 
     /// <summary>
-    /// 客户编码（与租户、公司、销售组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 客户编码规则生成并展示，非手输；单据类型菜单：客户信息）
+    /// 客户编码（与租户、公司、销售组织共同唯一；前缀 GA + 5 位序号；创建时由规则 LG-CUS 生成，非手输）
     /// </summary>
     public string CustomerCode { get; set; } = string.Empty;
 
@@ -216,14 +216,14 @@ public class TaktCustomerDto : TaktCompanyDtoBase
     public string ReconciliationAccount { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
     public string PaymentTerms { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    public int PaymentMethod { get; set; } = 0;
+    public string PaymentMethod { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售地区
@@ -296,12 +296,12 @@ public class TaktCustomerDto : TaktCompanyDtoBase
     public string? CustomerEmail { get; set; } = string.Empty;
 
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     public int CreditLevel { get; set; } = 0;
 
     /// <summary>
-    /// 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     public int CustomerLevel { get; set; } = 0;
 
@@ -338,7 +338,7 @@ public class TaktCustomerQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -348,7 +348,7 @@ public class TaktCustomerQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客户编码（与租户、公司、销售组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 客户编码规则生成并展示，非手输；单据类型菜单：客户信息）
+    /// 客户编码（与租户、公司、销售组织共同唯一；前缀 GA + 5 位序号；创建时由规则 LG-CUS 生成，非手输）
     /// </summary>
     public string? CustomerCode { get; set; } = string.Empty;
 
@@ -528,14 +528,14 @@ public class TaktCustomerQueryDto : TaktPagedQuery
     public string? ReconciliationAccount { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
     public string? PaymentTerms { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    public int? PaymentMethod { get; set; }
+    public string? PaymentMethod { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售地区
@@ -608,12 +608,12 @@ public class TaktCustomerQueryDto : TaktPagedQuery
     public string? CustomerEmail { get; set; } = string.Empty;
 
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     public int? CreditLevel { get; set; }
 
     /// <summary>
-    /// 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     public int? CustomerLevel { get; set; }
 
@@ -668,7 +668,7 @@ public class TaktCustomerCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -678,9 +678,9 @@ public class TaktCustomerCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客户编码（与租户、公司、销售组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 客户编码规则生成并展示，非手输；单据类型菜单：客户信息）
+    /// 客户编码（与租户、公司、销售组织共同唯一；前缀 GA + 5 位序号；创建时由规则 LG-CUS 生成，非手输）
     /// </summary>
-    [Required(ErrorMessage = "客户编码（与租户、公司、销售组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 客户编码规则生成并展示，非手输；单据类型菜单：客户信息）不能为空")]
+    [Required(ErrorMessage = "客户编码（与租户、公司、销售组织共同唯一；前缀 GA + 5 位序号；创建时由规则 LG-CUS 生成，非手输）不能为空")]
     public string CustomerCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -874,15 +874,16 @@ public class TaktCustomerCreateDto
     public string ReconciliationAccount { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
-    [Required(ErrorMessage = "付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）不能为空")]
+    [Required(ErrorMessage = "付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）不能为空")]
     public string PaymentTerms { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    public int PaymentMethod { get; set; } = 0;
+    [Required(ErrorMessage = "付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）不能为空")]
+    public string PaymentMethod { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售地区
@@ -962,12 +963,12 @@ public class TaktCustomerCreateDto
     public string? CustomerEmail { get; set; } = string.Empty;
 
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     public int CreditLevel { get; set; } = 0;
 
     /// <summary>
-    /// 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     public int CustomerLevel { get; set; } = 0;
 
@@ -1076,7 +1077,7 @@ public class TaktCustomerTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -1086,7 +1087,7 @@ public class TaktCustomerTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客户编码（与租户、公司、销售组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 客户编码规则生成并展示，非手输；单据类型菜单：客户信息）
+    /// 客户编码（与租户、公司、销售组织共同唯一；前缀 GA + 5 位序号；创建时由规则 LG-CUS 生成，非手输）
     /// </summary>
     public string? CustomerCode { get; set; } = string.Empty;
 
@@ -1266,14 +1267,14 @@ public class TaktCustomerTemplateDto
     public string? ReconciliationAccount { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
     public string? PaymentTerms { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    public int? PaymentMethod { get; set; }
+    public string? PaymentMethod { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售地区
@@ -1346,12 +1347,12 @@ public class TaktCustomerTemplateDto
     public string? CustomerEmail { get; set; } = string.Empty;
 
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     public int? CreditLevel { get; set; }
 
     /// <summary>
-    /// 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     public int? CustomerLevel { get; set; }
 
@@ -1388,7 +1389,7 @@ public class TaktCustomerImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -1398,7 +1399,7 @@ public class TaktCustomerImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客户编码（与租户、公司、销售组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 客户编码规则生成并展示，非手输；单据类型菜单：客户信息）
+    /// 客户编码（与租户、公司、销售组织共同唯一；前缀 GA + 5 位序号；创建时由规则 LG-CUS 生成，非手输）
     /// </summary>
     public string? CustomerCode { get; set; } = string.Empty;
 
@@ -1578,14 +1579,14 @@ public class TaktCustomerImportDto
     public string? ReconciliationAccount { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
     public string? PaymentTerms { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    public int? PaymentMethod { get; set; }
+    public string? PaymentMethod { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售地区
@@ -1658,12 +1659,12 @@ public class TaktCustomerImportDto
     public string? CustomerEmail { get; set; } = string.Empty;
 
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     public int? CreditLevel { get; set; }
 
     /// <summary>
-    /// 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     public int? CustomerLevel { get; set; }
 
@@ -1711,12 +1712,12 @@ public class TaktCustomerExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 客户编码（与租户、公司、销售组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 客户编码规则生成并展示，非手输；单据类型菜单：客户信息）
+    /// 客户编码（与租户、公司、销售组织共同唯一；前缀 GA + 5 位序号；创建时由规则 LG-CUS 生成，非手输）
     /// </summary>
     public string CustomerCode { get; set; } = string.Empty;
 
@@ -1896,14 +1897,14 @@ public class TaktCustomerExportDto
     public string ReconciliationAccount { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
     public string PaymentTerms { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    public int PaymentMethod { get; set; } = 0;
+    public string PaymentMethod { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售地区
@@ -1976,12 +1977,12 @@ public class TaktCustomerExportDto
     public string? CustomerEmail { get; set; } = string.Empty;
 
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     public int CreditLevel { get; set; } = 0;
 
     /// <summary>
-    /// 客户等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 客户等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     public int CustomerLevel { get; set; } = 0;
 

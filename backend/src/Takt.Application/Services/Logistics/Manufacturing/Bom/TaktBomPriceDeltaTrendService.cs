@@ -103,34 +103,34 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// 改修工单查询行数上限（当前页/导出产品集合内）
     /// </summary>
     private const int ReworkOrderLookupMaxRows = 20000;
-    private const string BomItemYearShardBaseTable = "takt_logistics_manufacturing_bom_material_cost_item";
-    private const string MovingPriceYearShardBaseTable = "takt_logistics_materials_material_moving_price";
+    private const string BomItemYearShardBaseTable = "takt_logistics_manufacturing_bom_material_cost_line";
+    private const string MovingPriceYearShardBaseTable = "takt_logistics_materials_material_valuation";
 
-    private readonly ITaktCompanyRepository<TaktBomMaterialCostItem> _bomMaterialCostItemRepository;
-    private readonly ITaktCompanyRepository<TaktBomMaterialCost> _bomMaterialCostRepository;
-    private readonly ITaktCompanyRepository<TaktMaterialMovingPrice> _materialMovingPriceRepository;
+    private readonly ITaktCompanyRepository<TaktBomMaterialCostLine> _bomMaterialCostLineRepository;
+    private readonly ITaktCompanyRepository<TaktBomMaterialCostHeader> _bomMaterialCostHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktMaterialValuation> _materialMovingPriceRepository;
     private readonly ITaktCompanyRepository<TaktProductionOrder> _productionOrderRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="bomMaterialCostItemRepository">BOM 成本明细仓储</param>
-    /// <param name="bomMaterialCostRepository">BOM 成本汇总仓储</param>
+    /// <param name="bomMaterialCostLineRepository">BOM 成本明细仓储</param>
+    /// <param name="bomMaterialCostHeaderRepository">BOM 成本汇总仓储</param>
     /// <param name="materialMovingPriceRepository">移动价格仓储（0价格组可替代价）</param>
     /// <param name="productionOrderRepository">生产工单仓储（改修列 ZDTB）</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktBomPriceDeltaTrendService(
-        ITaktCompanyRepository<TaktBomMaterialCostItem> bomMaterialCostItemRepository,
-        ITaktCompanyRepository<TaktBomMaterialCost> bomMaterialCostRepository,
-        ITaktCompanyRepository<TaktMaterialMovingPrice> materialMovingPriceRepository,
+        ITaktCompanyRepository<TaktBomMaterialCostLine> bomMaterialCostLineRepository,
+        ITaktCompanyRepository<TaktBomMaterialCostHeader> bomMaterialCostHeaderRepository,
+        ITaktCompanyRepository<TaktMaterialValuation> materialMovingPriceRepository,
         ITaktCompanyRepository<TaktProductionOrder> productionOrderRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _bomMaterialCostItemRepository = bomMaterialCostItemRepository;
-        _bomMaterialCostRepository = bomMaterialCostRepository;
+        _bomMaterialCostLineRepository = bomMaterialCostLineRepository;
+        _bomMaterialCostHeaderRepository = bomMaterialCostHeaderRepository;
         _materialMovingPriceRepository = materialMovingPriceRepository;
         _productionOrderRepository = productionOrderRepository;
     }
@@ -249,11 +249,11 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
 
         var plantCode = queryDto.PlantCode.Trim();
         var materialType = string.IsNullOrWhiteSpace(queryDto.MaterialType)
-            ? TaktBomMaterialCostItemLineCostHelper.FertMaterialTypeCode
+            ? TaktBomMaterialCostLineCostHelper.FertMaterialTypeCode
             : queryDto.MaterialType.Trim();
         if (!queryDto.CostingDateStart.HasValue || !queryDto.CostingDateEnd.HasValue)
         {
-            throw new TaktBusinessException("请选择核算期间");
+            throw new TaktBusinessException("请选择会计期间");
         }
 
         // 按核算月整月归一（起=月初，止=月末 23:59:59.999），避免前端 yyyy-MM-dd 绑成 00:00:00 截断当日
@@ -268,10 +268,10 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         if (periodOrder.Count > MaxPeriodMonths)
         {
             throw new TaktBusinessException(
-                $"核算期间最多 {MaxPeriodMonths} 个月（当前 {periodOrder.Count} 个月），请缩小期间以免列表溢出");
+                $"会计期间最多 {MaxPeriodMonths} 个月（当前 {periodOrder.Count} 个月），请缩小期间以免列表溢出");
         }
 
-        // 差异/组对比：基准月 vs 比较月；必须都在核算期间列内，可不相邻
+        // 差异/组对比：基准月 vs 比较月；必须都在会计期间列内，可不相邻
         var (againstPeriod, focusPeriod) = ResolveComparePeriods(queryDto, periodOrder);
         var headers = await LoadCostHeadersAsync(
             queryDto, plantCode, materialType, rangeStart, rangeEnd);
@@ -298,7 +298,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         {
             var productFilter = queryDto.ProductCode.Trim();
             catalog = catalog
-                .Where(p => TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(p.ProductCode, productFilter))
+                .Where(p => TaktBomMaterialCostLineCostHelper.ProductCodeMatches(p.ProductCode, productFilter))
                 .ToList();
         }
 
@@ -326,7 +326,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         }
 
         var total = catalog.Count;
-        List<(string ProductKey, string ProductCode, string ProductDescription, List<TaktBomMaterialCost> Rows)> pageCatalog;
+        List<(string ProductKey, string ProductCode, string ProductDescription, List<TaktBomMaterialCostHeader> Rows)> pageCatalog;
         if (forExport)
         {
             pageCatalog = catalog;
@@ -443,7 +443,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// <param name="inclusiveMin">绝对值下限</param>
     /// <returns>达标则为 true</returns>
     private static bool MeetsPriceDeltaInclusiveMin(
-        List<TaktBomMaterialCost> productRows,
+        List<TaktBomMaterialCostHeader> productRows,
         string againstPeriod,
         string focusPeriod,
         decimal inclusiveMin)
@@ -454,7 +454,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         {
             return false;
         }
-        var delta = TaktBomMaterialCostItemLineCostHelper.RoundCost(focusCost - againstCost);
+        var delta = TaktBomMaterialCostLineCostHelper.RoundCost(focusCost - againstCost);
         return Math.Abs(delta) >= inclusiveMin;
     }
 
@@ -508,7 +508,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         var monthEndExclusive = monthStart.AddMonths(1);
         var lookupCodes = rows
             .Select(r => r.ProductCode)
-            .SelectMany(TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants)
+            .SelectMany(TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
         if (lookupCodes.Count == 0)
@@ -556,7 +556,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
             var orderCode = order.ProdOrderCode.Trim();
             foreach (var row in rows)
             {
-                if (!TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(order.MaterialCode, row.ProductCode))
+                if (!TaktBomMaterialCostLineCostHelper.ProductCodeMatches(order.MaterialCode, row.ProductCode))
                 {
                     continue;
                 }
@@ -605,7 +605,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         return (rangeStart, rangeEnd);
     }
 
-    private async Task<List<TaktBomMaterialCost>> LoadCostHeadersAsync(
+    private async Task<List<TaktBomMaterialCostHeader>> LoadCostHeadersAsync(
         TaktBomPriceDeltaTrendQueryDto queryDto,
         string plantCode,
         string materialType,
@@ -614,10 +614,10 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     {
         var start = rangeStart;
         var end = rangeEnd;
-        var fert = TaktBomMaterialCostItemLineCostHelper.FertMaterialTypeCode;
-        var exp = Expressionable.Create<TaktBomMaterialCost>();
-        // 仅按核算日落在期间窗口内加载；禁止再用 CostingPeriod∈期间 OR，
-        // 否则会出现「7/8 真行已软删，却被其它日期行的 CostingPeriod=7/8 顶进来」而误显示产品。
+        var fert = TaktBomMaterialCostLineCostHelper.FertMaterialTypeCode;
+        var exp = Expressionable.Create<TaktBomMaterialCostHeader>();
+        // 仅按核算日落在期间窗口内加载；禁止再用 PeriodCode∈期间 OR，
+        // 否则会出现「7/8 真行已软删，却被其它日期行的 PeriodCode=7/8 顶进来」而误显示产品。
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
@@ -647,7 +647,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
             var product = queryDto.ProductCode.Trim();
             exp = exp.And(x => x.ProductCode != null && x.ProductCode.Contains(product));
         }
-        var rows = await _bomMaterialCostRepository.GetListAsync(exp.ToExpression());
+        var rows = await _bomMaterialCostHeaderRepository.GetListAsync(exp.ToExpression());
         // 防御：仅未删；月份列只允许用 ProductMonthlyCalculation
         rows = rows.Where(r => r.IsDeleted == 0).ToList();
         foreach (var row in rows)
@@ -672,7 +672,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
 
     /// <summary>
     /// 对比：关注月（基准月）成本 − 基期（比较月）成本。
-    /// 查询 BasePeriod=基准月，ComparePeriod=比较月；必须都在核算期间列内，默认同列止月 vs 止减一月。
+    /// 查询 BasePeriod=基准月，ComparePeriod=比较月；必须都在会计期间列内，默认同列止月 vs 止减一月。
     /// </summary>
     /// <param name="queryDto">查询</param>
     /// <param name="periodOrder">展示期间列</param>
@@ -698,7 +698,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         var focus = focusMonth.ToString("yyyy-MM");
         if (!periodSet.Contains(focus))
         {
-            throw new TaktBusinessException("基准月必须在核算期间内");
+            throw new TaktBusinessException("基准月必须在会计期间内");
         }
         var againstRaw = queryDto.ComparePeriod?.Trim();
         if (string.IsNullOrWhiteSpace(againstRaw))
@@ -716,7 +716,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         var againstPeriod = againstMonth.ToString("yyyy-MM");
         if (!periodSet.Contains(againstPeriod))
         {
-            throw new TaktBusinessException("比较月必须在核算期间内");
+            throw new TaktBusinessException("比较月必须在会计期间内");
         }
         return (againstPeriod, focus);
     }
@@ -740,7 +740,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         string plantCode,
         string productCode,
         string productDescription,
-        List<TaktBomMaterialCost> productRows,
+        List<TaktBomMaterialCostHeader> productRows,
         IReadOnlyList<string> periodOrder,
         string? againstPeriod,
         string? focusPeriod)
@@ -757,7 +757,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         }
         EnsurePeriodCostKey(periodCosts, productRows, againstPeriod);
         EnsurePeriodCostKey(periodCosts, productRows, focusPeriod);
-        // 展示用机种/描述取期间内最新核算日行（HeaderMatchesPeriod：CostingPeriod 或 CostingDate 月）
+        // 展示用机种/描述取期间内最新核算日行（HeaderMatchesPeriod：PeriodCode 或 CostingDate 月）
         var latestInDisplay = productRows
             .Where(r => periodOrder.Any(p => HeaderMatchesPeriod(r, p)))
             .OrderByDescending(r => r.CostingDate)
@@ -771,7 +771,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
             // 比较月或基准月产品成本为 0：标记跳过（PriceDelta=null）；有价时差异=基准月产品成本−比较月产品成本
             if (againstCost > 0m && focusCost > 0m)
             {
-                priceDelta = TaktBomMaterialCostItemLineCostHelper.RoundCost(focusCost - againstCost);
+                priceDelta = TaktBomMaterialCostLineCostHelper.RoundCost(focusCost - againstCost);
             }
         }
         return new TaktBomPriceDeltaTrendDto
@@ -796,7 +796,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// </summary>
     private static void EnsurePeriodCostKey(
         Dictionary<string, decimal> periodCosts,
-        List<TaktBomMaterialCost> productRows,
+        List<TaktBomMaterialCostHeader> productRows,
         string? period)
     {
         if (string.IsNullOrWhiteSpace(period) || periodCosts.ContainsKey(period))
@@ -811,10 +811,10 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     }
 
     /// <summary>
-    /// 指定核算月是否有有效主表：核算日落在该月、未软删、产品月计算&gt;0（不以 CostingPeriod 字符串单独认定）
+    /// 指定核算月是否有有效主表：核算日落在该月、未软删、产品月计算&gt;0（不以 PeriodCode 字符串单独认定）
     /// </summary>
     private static bool HasValidCostingDateHeader(
-        IReadOnlyList<TaktBomMaterialCost> productRows,
+        IReadOnlyList<TaktBomMaterialCostHeader> productRows,
         string period)
     {
         if (productRows == null || string.IsNullOrWhiteSpace(period))
@@ -830,13 +830,13 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// <summary>
     /// 取指定核算月的 product_monthly_calculation（实体属性 ProductMonthlyCalculation）。
     /// ❌ 绝不读取 ModelMonthlyAverageCost / model_monthly_average_cost。
-    /// 优先核算日落在该月的行；无则再回退 CostingPeriod 规范化匹配（展示列兼容）。
+    /// 优先核算日落在该月的行；无则再回退 PeriodCode 规范化匹配（展示列兼容）。
     /// </summary>
     /// <param name="productRows">该产品主表行</param>
     /// <param name="period">yyyy-MM</param>
     /// <returns>产品月成本；无正价为 0</returns>
     private static decimal ResolveProductMonthlyCostColumn(
-        List<TaktBomMaterialCost> productRows,
+        List<TaktBomMaterialCostHeader> productRows,
         string period)
     {
         var byDate = productRows
@@ -858,15 +858,15 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// <param name="header">主表行</param>
     /// <param name="period">yyyy-MM</param>
     /// <returns>属于该月则为 true</returns>
-    private static bool HeaderMatchesPeriod(TaktBomMaterialCost header, string period)
+    private static bool HeaderMatchesPeriod(TaktBomMaterialCostHeader header, string period)
         => ToPeriodKey(header.CostingDate) == period;
 
     /// <summary>
-    /// 核算期间键规范化为 yyyy-MM（兼容 2026/07、202607）
+    /// 会计期间键规范化为 yyyy-MM（兼容 2026/07、202607）
     /// </summary>
     /// <param name="costingPeriod">原始期间</param>
     /// <returns>yyyy-MM；无法解析则原 Trim 或空</returns>
-    private static string NormalizeCostingPeriodKey(string? costingPeriod)
+    private static string NormalizePeriodCodeKey(string? costingPeriod)
     {
         if (string.IsNullOrWhiteSpace(costingPeriod))
         {
@@ -1067,16 +1067,16 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// <summary>
     /// 仅保留属于指定产品的明细行（ProductCodeMatches），防止串产品
     /// </summary>
-    private static List<TaktBomMaterialCostItem> FilterItemsBelongingToProduct(
-        IReadOnlyList<TaktBomMaterialCostItem> items,
+    private static List<TaktBomMaterialCostLine> FilterItemsBelongingToProduct(
+        IReadOnlyList<TaktBomMaterialCostLine> items,
         string productCode)
     {
         if (items == null || items.Count == 0 || string.IsNullOrWhiteSpace(productCode))
         {
-            return new List<TaktBomMaterialCostItem>();
+            return new List<TaktBomMaterialCostLine>();
         }
         return items
-            .Where(r => TaktBomMaterialCostItemLineCostHelper.ProductCodeMatches(r.ProductCode, productCode))
+            .Where(r => TaktBomMaterialCostLineCostHelper.ProductCodeMatches(r.ProductCode, productCode))
             .ToList();
     }
 
@@ -1088,7 +1088,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// <param name="focusPeriod">基准月 yyyy-MM</param>
     /// <returns>组文</returns>
     private static string BuildSuggestedSubstitutePriceGroup(
-        IReadOnlyList<TaktBomMaterialCostItem> productItems,
+        IReadOnlyList<TaktBomMaterialCostLine> productItems,
         string focusPeriod)
     {
         var map = new Dictionary<string, (string SourceCode, decimal OldUnitPrice, decimal NewUnitPrice)>(StringComparer.OrdinalIgnoreCase);
@@ -1151,7 +1151,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// 解析建议替代价格用的组件用量：优先 valuation_period 月 → 基准月 → 任意月最大合计
     /// </summary>
     private static decimal ResolveComponentQuantityForSubstitute(
-        IReadOnlyList<TaktBomMaterialCostItem> productItems,
+        IReadOnlyList<TaktBomMaterialCostLine> productItems,
         string componentCode,
         string? preferredPeriod,
         string focusPeriod)
@@ -1188,7 +1188,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// 指定月组件用量：末日快照 BuildComponentKey 去重合计；仍为 0 则该月同编码简单合计
     /// </summary>
     private static decimal SumComponentQuantityInPeriod(
-        IReadOnlyList<TaktBomMaterialCostItem> productItems,
+        IReadOnlyList<TaktBomMaterialCostLine> productItems,
         string componentCode,
         string period)
     {
@@ -1216,13 +1216,13 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// 已按产品分组的明细：取期间最后核算日，再按 BuildComponentKey 去重（同键最大 Id）。
     /// 不再二次 ProductCodeMatches，避免 10/18 位或归一化写法不一致导致空快照、用量变 0。
     /// </summary>
-    private static List<TaktBomMaterialCostItem> ResolvePeriodSnapshotForProductItems(
-        IReadOnlyList<TaktBomMaterialCostItem> productItems,
+    private static List<TaktBomMaterialCostLine> ResolvePeriodSnapshotForProductItems(
+        IReadOnlyList<TaktBomMaterialCostLine> productItems,
         string period)
     {
         if (productItems == null || productItems.Count == 0 || string.IsNullOrWhiteSpace(period))
         {
-            return new List<TaktBomMaterialCostItem>();
+            return new List<TaktBomMaterialCostLine>();
         }
         var periodKey = period.Trim();
         var periodRows = productItems
@@ -1230,12 +1230,12 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
             .ToList();
         if (periodRows.Count == 0)
         {
-            return new List<TaktBomMaterialCostItem>();
+            return new List<TaktBomMaterialCostLine>();
         }
-        var latestDay = periodRows.Max(r => TaktBomMaterialCostItemLineCostHelper.NormalizeCostingDate(r.CostingDate));
+        var latestDay = periodRows.Max(r => TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(r.CostingDate));
         return periodRows
-            .Where(r => TaktBomMaterialCostItemLineCostHelper.NormalizeCostingDate(r.CostingDate) == latestDay)
-            .GroupBy(TaktBomMaterialCostItemLineCostHelper.BuildComponentKey, StringComparer.Ordinal)
+            .Where(r => TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(r.CostingDate) == latestDay)
+            .GroupBy(TaktBomMaterialCostLineCostHelper.BuildComponentKey, StringComparer.Ordinal)
             .Select(g => g.OrderByDescending(r => r.Id).First())
             .ToList();
     }
@@ -1306,18 +1306,18 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         {
             unit = u;
         }
-        var newUnitPrice = TaktBomMaterialCostItemLineCostHelper.RoundCost(movingPrice / unit);
+        var newUnitPrice = TaktBomMaterialCostLineCostHelper.RoundCost(movingPrice / unit);
         var oldMovingPrice = TryReadJsonDecimal(entry["old_moving_average_price"], out var oldMp) ? oldMp : 0m;
         var oldUnit = 1;
         if (TryReadJsonInt(entry["old_moving_price_unit"], out var oldU) && oldU > 0)
         {
             oldUnit = oldU;
         }
-        var oldUnitPrice = TaktBomMaterialCostItemLineCostHelper.RoundCost(oldMovingPrice / oldUnit);
+        var oldUnitPrice = TaktBomMaterialCostLineCostHelper.RoundCost(oldMovingPrice / oldUnit);
         var valuationPeriod = ReadJsonString(entry["valuation_period"]);
         if (!string.IsNullOrWhiteSpace(valuationPeriod))
         {
-            valuationPeriod = NormalizeCostingPeriodKey(valuationPeriod);
+            valuationPeriod = NormalizePeriodCodeKey(valuationPeriod);
         }
         pair = (component, source, oldUnitPrice, newUnitPrice, valuationPeriod);
         return true;
@@ -1429,17 +1429,17 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
             {
                 continue;
             }
-            var oldAmount = TaktBomMaterialCostItemLineCostHelper.RoundCost(
+            var oldAmount = TaktBomMaterialCostLineCostHelper.RoundCost(
                 checked(kv.Value.OldUnitPrice * qty));
-            var newAmount = TaktBomMaterialCostItemLineCostHelper.RoundCost(
+            var newAmount = TaktBomMaterialCostLineCostHelper.RoundCost(
                 checked(kv.Value.NewUnitPrice * qty));
-            var delta = TaktBomMaterialCostItemLineCostHelper.RoundCost(newAmount - oldAmount);
+            var delta = TaktBomMaterialCostLineCostHelper.RoundCost(newAmount - oldAmount);
             summary = checked(summary + delta);
             entries.Add((
                 $"{kv.Key}:{FormatQuantity(qty)}-{FormatMoney(oldAmount)}→{kv.Value.SourceCode}:{FormatQuantity(qty)}-{FormatMoney(newAmount)},Diff:{FormatMoney(delta)}",
                 delta));
         }
-        summary = TaktBomMaterialCostItemLineCostHelper.RoundCost(summary);
+        summary = TaktBomMaterialCostLineCostHelper.RoundCost(summary);
         return FormatFullGroup(entries, $"Net:{FormatSummaryCost(summary)}");
     }
 
@@ -1451,14 +1451,14 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// <param name="comparePeriod">关注月 yyyy-MM</param>
     /// <returns>组件编码与合并合计用量</returns>
     private static List<(string Code, decimal Qty)> CollectZeroPriceEntries(
-        IReadOnlyList<TaktBomMaterialCostItem> productItems,
+        IReadOnlyList<TaktBomMaterialCostLine> productItems,
         string comparePeriod)
     {
         var snap = ResolvePeriodSnapshotForProductItems(productItems, comparePeriod);
         return snap
             .Where(r => !string.IsNullOrWhiteSpace(r.ComponentCode)
                 && r.ComponentQuantity > 0m
-                && TaktBomMaterialCostItemLineCostHelper.QualifiesAsZeroPriceListLine(r))
+                && TaktBomMaterialCostLineCostHelper.QualifiesAsZeroPriceListLine(r))
             .GroupBy(r => r.ComponentCode.Trim(), StringComparer.OrdinalIgnoreCase)
             .Select(g => (Code: g.Key, Qty: SumRowsQty(g.ToList())))
             .Where(x => x.Qty > 0m)
@@ -1524,7 +1524,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
             candidatesByComponent[code] = candidates;
             foreach (var candidate in candidates)
             {
-                foreach (var variant in TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants(candidate))
+                foreach (var variant in TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(candidate))
                 {
                     candidateSet.Add(variant);
                 }
@@ -1582,12 +1582,12 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         for (var i = 0; i < materialCodes.Count; i += chunkSize)
         {
             var chunk = materialCodes.Skip(i).Take(chunkSize).ToList();
-            Expression<Func<TaktMaterialMovingPrice, bool>> predicate = x =>
+            Expression<Func<TaktMaterialValuation, bool>> predicate = x =>
                 x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode == plantCode
                 && chunk.Contains(x.MaterialCode)
-                && x.MovingPrice > 0;
+                && x.MovingAveragePrice > 0;
             var remaining = MovingPriceLookupMaxRows
                 - Math.Max(samePeriodMoving.Count, lookbackMoving.Count);
             if (remaining <= 0)
@@ -1597,23 +1597,23 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
             var part = await GetMovingPriceListForRangeAsync(predicate, lookbackStart, periodKey, remaining);
             foreach (var price in part)
             {
-                if (string.IsNullOrWhiteSpace(price.MaterialCode) || price.MovingPrice <= 0m)
+                if (string.IsNullOrWhiteSpace(price.MaterialCode) || price.MovingAveragePrice <= 0m)
                 {
                     continue;
                 }
-                var unitPrice = TaktBomMaterialCostItemLineCostHelper.ResolveMaterialMovingUnitPrice(price);
+                var unitPrice = TaktBomMaterialCostLineCostHelper.ResolveMaterialMovingUnitPrice(price);
                 if (unitPrice <= 0m)
                 {
                     continue;
                 }
-                var ym = NormalizeCostingPeriodKey(price.ValuationPeriod);
+                var ym = NormalizePeriodCodeKey(price.PeriodCode);
                 if (ym.Length == 0
                     || string.CompareOrdinal(ym, lookbackStart) < 0
                     || string.CompareOrdinal(ym, periodKey) > 0)
                 {
                     continue;
                 }
-                foreach (var key in TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants(price.MaterialCode))
+                foreach (var key in TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(price.MaterialCode))
                 {
                     if (string.Equals(ym, periodKey, StringComparison.Ordinal))
                     {
@@ -1644,7 +1644,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         out decimal price)
     {
         price = 0m;
-        foreach (var variant in TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants(materialCode))
+        foreach (var variant in TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(materialCode))
         {
             if (!samePeriodMoving.TryGetValue(variant, out var hit) || hit <= 0m)
             {
@@ -1665,7 +1665,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         out decimal price)
     {
         price = 0m;
-        foreach (var variant in TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants(materialCode))
+        foreach (var variant in TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(materialCode))
         {
             if (!lookbackMoving.TryGetValue(variant, out var hit) || hit.Price <= 0m)
             {
@@ -1697,21 +1697,21 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         }
         var monthEnd = monthStart.AddMonths(1);
         var lookupCodes = productCodes
-            .SelectMany(TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants)
+            .SelectMany(TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
         const int chunkSize = 200;
         for (var i = 0; i < lookupCodes.Count; i += chunkSize)
         {
             var chunk = lookupCodes.Skip(i).Take(chunkSize).ToList();
-            var part = await _bomMaterialCostRepository.GetListAsync(x =>
+            var part = await _bomMaterialCostHeaderRepository.GetListAsync(x =>
                 x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.PlantCode == plantCode
                 && x.IsDeleted == 0
                 && chunk.Contains(x.ProductCode)
                 && x.ProductMonthlyCalculation > 0
-                && (x.CostingPeriod == costingPeriod
+                && (x.PeriodCode == costingPeriod
                     || (x.CostingDate >= monthStart && x.CostingDate < monthEnd)));
             foreach (var header in part)
             {
@@ -1719,7 +1719,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
                 {
                     continue;
                 }
-                foreach (var key in TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants(header.ProductCode))
+                foreach (var key in TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(header.ProductCode))
                 {
                     if (!result.TryGetValue(key, out var existing) || header.ProductMonthlyCalculation > existing)
                     {
@@ -1744,7 +1744,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         out decimal cost)
     {
         cost = 0m;
-        foreach (var variant in TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants(componentCode))
+        foreach (var variant in TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(componentCode))
         {
             if (!costByCode.TryGetValue(variant, out var hit) || hit <= 0m)
             {
@@ -1770,7 +1770,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     private static (string PriceText, decimal PriceSummary, string ComponentText, decimal ComponentSummary) BuildDeltaGroupTexts(
         string plantCode,
         string productCode,
-        IReadOnlyList<TaktBomMaterialCostItem> productItems,
+        IReadOnlyList<TaktBomMaterialCostLine> productItems,
         string basePeriod,
         string comparePeriod,
         ImpactLineWindow impactWindow)
@@ -1835,9 +1835,9 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
             {
                 continue;
             }
-            var baseAmount = TaktBomMaterialCostItemLineCostHelper.RoundCost(SumRowsLineCost(baseRows));
-            var compareAmount = TaktBomMaterialCostItemLineCostHelper.RoundCost(SumRowsLineCost(compareRows));
-            var lineDelta = TaktBomMaterialCostItemLineCostHelper.RoundCost(compareAmount - baseAmount);
+            var baseAmount = TaktBomMaterialCostLineCostHelper.RoundCost(SumRowsLineCost(baseRows));
+            var compareAmount = TaktBomMaterialCostLineCostHelper.RoundCost(SumRowsLineCost(compareRows));
+            var lineDelta = TaktBomMaterialCostLineCostHelper.RoundCost(compareAmount - baseAmount);
             versionSum = checked(versionSum + lineDelta);
             componentEntries.Add((
                 $"{baseCandidate.Code}:{FormatQuantity(baseQty)}-{FormatMoney(baseAmount)}→{compareCode}:{FormatQuantity(compareQty)}-{FormatMoney(compareAmount)}→version,Diff:{FormatMoney(lineDelta)}",
@@ -1852,8 +1852,8 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
             {
                 continue;
             }
-            var removedCost = TaktBomMaterialCostItemLineCostHelper.RoundCost(SumRowsLineCost(rows));
-            var lineDelta = TaktBomMaterialCostItemLineCostHelper.RoundCost(-removedCost);
+            var removedCost = TaktBomMaterialCostLineCostHelper.RoundCost(SumRowsLineCost(rows));
+            var lineDelta = TaktBomMaterialCostLineCostHelper.RoundCost(-removedCost);
             removeSum = checked(removeSum + removedCost);
             componentEntries.Add((
                 $"{c}:{FormatQuantity(qty)}-{FormatMoney(removedCost)}→remove,Diff:{FormatMoney(lineDelta)}",
@@ -1867,7 +1867,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
             {
                 continue;
             }
-            var addedCost = TaktBomMaterialCostItemLineCostHelper.RoundCost(SumRowsLineCost(rows));
+            var addedCost = TaktBomMaterialCostLineCostHelper.RoundCost(SumRowsLineCost(rows));
             var lineDelta = addedCost;
             newSum = checked(newSum + lineDelta);
             componentEntries.Add((
@@ -1875,11 +1875,11 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
                 lineDelta));
         }
 
-        newSum = TaktBomMaterialCostItemLineCostHelper.RoundCost(newSum);
-        removeSum = TaktBomMaterialCostItemLineCostHelper.RoundCost(removeSum);
-        versionSum = TaktBomMaterialCostItemLineCostHelper.RoundCost(versionSum);
+        newSum = TaktBomMaterialCostLineCostHelper.RoundCost(newSum);
+        removeSum = TaktBomMaterialCostLineCostHelper.RoundCost(removeSum);
+        versionSum = TaktBomMaterialCostLineCostHelper.RoundCost(versionSum);
         // 净值 = 新增 − 删除 + version 行差（与各条 Diff 之和一致）
-        var componentSummary = TaktBomMaterialCostItemLineCostHelper.RoundCost(
+        var componentSummary = TaktBomMaterialCostLineCostHelper.RoundCost(
             checked(newSum - removeSum + versionSum));
 
         // ③ 仅「编码完全相同」配对进价格差异组（不含 version 配对）。
@@ -1898,9 +1898,9 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
             {
                 continue;
             }
-            var baseAmount = TaktBomMaterialCostItemLineCostHelper.RoundCost(SumRowsLineCost(baseRows));
-            var compareAmount = TaktBomMaterialCostItemLineCostHelper.RoundCost(SumRowsLineCost(compareRows));
-            var deltaDisplay = TaktBomMaterialCostItemLineCostHelper.RoundCost(compareAmount - baseAmount);
+            var baseAmount = TaktBomMaterialCostLineCostHelper.RoundCost(SumRowsLineCost(baseRows));
+            var compareAmount = TaktBomMaterialCostLineCostHelper.RoundCost(SumRowsLineCost(compareRows));
+            var deltaDisplay = TaktBomMaterialCostLineCostHelper.RoundCost(compareAmount - baseAmount);
             if (deltaDisplay == 0m)
             {
                 continue;
@@ -1910,7 +1910,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
                 $"{code}:{FormatQuantity(baseQty)}-{FormatMoney(baseAmount)}→{FormatQuantity(compareQty)}-{FormatMoney(compareAmount)},Diff:{FormatMoney(deltaDisplay)}",
                 deltaDisplay));
         }
-        priceSummary = TaktBomMaterialCostItemLineCostHelper.RoundCost(priceSummary);
+        priceSummary = TaktBomMaterialCostLineCostHelper.RoundCost(priceSummary);
         return (
             FormatImpactGroup(priceEntries, $"Net:{FormatSummaryCost(priceSummary)}", impactWindow),
             priceSummary,
@@ -1921,8 +1921,8 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// <summary>
     /// 期间最后核算日快照（BuildComponentKey 去重），按组件编码分组（多 BOM 位置保留多行）
     /// </summary>
-    private static Dictionary<string, List<TaktBomMaterialCostItem>> BuildPeriodComponentRowMap(
-        IReadOnlyList<TaktBomMaterialCostItem> productItems,
+    private static Dictionary<string, List<TaktBomMaterialCostLine>> BuildPeriodComponentRowMap(
+        IReadOnlyList<TaktBomMaterialCostLine> productItems,
         string periodKey)
     {
         var snap = ResolvePeriodSnapshotForProductItems(productItems, periodKey);
@@ -1937,18 +1937,18 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// <summary>
     /// 参与成本统计的行成本合计（与 SumSnapshotCost 同口径：排除 PCB SECT 整树 + X + 标识空 + F）
     /// </summary>
-    private static decimal SumRowsLineCost(IReadOnlyList<TaktBomMaterialCostItem> rows)
+    private static decimal SumRowsLineCost(IReadOnlyList<TaktBomMaterialCostLine> rows)
     {
-        return TaktBomMaterialCostItemLineCostHelper.SumSnapshotCost(rows);
+        return TaktBomMaterialCostLineCostHelper.SumSnapshotCost(rows);
     }
 
     /// <summary>
     /// 成本明细合并后用量合计（调用方须已 ResolvePeriodSnapshot / BuildComponentKey 去重）
     /// </summary>
-    private static decimal SumRowsQty(IReadOnlyList<TaktBomMaterialCostItem> rows)
+    private static decimal SumRowsQty(IReadOnlyList<TaktBomMaterialCostLine> rows)
         => rows.Sum(r => r.ComponentQuantity);
 
-    private static TaktBomMaterialCostItem PickRepresentativeRow(IReadOnlyList<TaktBomMaterialCostItem> rows)
+    private static TaktBomMaterialCostLine PickRepresentativeRow(IReadOnlyList<TaktBomMaterialCostLine> rows)
         => rows.OrderByDescending(r => r.CostingDate).ThenByDescending(r => r.Id).First();
 
     /// <summary>
@@ -2121,7 +2121,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// Summary Var / 差异列展示（与 RoundCost 5 位一致）
     /// </summary>
     private static string FormatSummaryCost(decimal value)
-        => TaktBomMaterialCostItemLineCostHelper.RoundCost(value)
+        => TaktBomMaterialCostLineCostHelper.RoundCost(value)
             .ToString("0.#####", CultureInfo.InvariantCulture);
 
     /// <summary>
@@ -2133,17 +2133,17 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// <param name="costingMonthStart">核算月初</param>
     /// <param name="costingMonthEnd">核算月末（含该月）</param>
     /// <returns>已 Filter 的明细行</returns>
-    private async Task<List<TaktBomMaterialCostItem>> LoadBomCostItemsForProductsAsync(
+    private async Task<List<TaktBomMaterialCostLine>> LoadBomCostItemsForProductsAsync(
         string plantCode,
         IReadOnlyList<string> productCodes,
         DateTime costingMonthStart,
         DateTime costingMonthEnd)
     {
-        var raw = new List<TaktBomMaterialCostItem>();
+        var raw = new List<TaktBomMaterialCostLine>();
         const int chunkSize = 200;
         var costingExclusiveEnd = costingMonthEnd.AddMonths(1);
         var lookupCodes = productCodes
-            .SelectMany(TaktBomMaterialCostItemLineCostHelper.ExpandProductCodeLookupVariants)
+            .SelectMany(TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
         if (lookupCodes.Count == 0)
@@ -2153,7 +2153,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         for (var i = 0; i < lookupCodes.Count; i += chunkSize)
         {
             var chunk = lookupCodes.Skip(i).Take(chunkSize).ToList();
-            var exp = Expressionable.Create<TaktBomMaterialCostItem>();
+            var exp = Expressionable.Create<TaktBomMaterialCostLine>();
             exp = exp.And(x =>
                 x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
@@ -2168,20 +2168,20 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
             foreach (var year in years)
             {
                 var yearTable = await ResolveBomItemPhysicalTableAsync(year);
-                var part = await _bomMaterialCostItemRepository.GetListAsync(exp.ToExpression(), yearTable);
+                var part = await _bomMaterialCostLineRepository.GetListAsync(exp.ToExpression(), yearTable);
                 raw.AddRange(part);
             }
         }
-        return TaktBomMaterialCostItemLineCostHelper
-            .FilterBomMaterialCostItemRows(
-                TaktBomMaterialCostItemLineCostHelper.ExcludePcbSectHierarchyRows(raw))
+        return TaktBomMaterialCostLineCostHelper
+            .FilterBomMaterialCostLineRows(
+                TaktBomMaterialCostLineCostHelper.ExcludePcbSectHierarchyRows(raw))
             .ToList();
     }
 
     private async Task<string?> ResolveBomItemPhysicalTableAsync(int year)
     {
         var table = TaktYearShardTableHelper.BuildYearTableName(BomItemYearShardBaseTable, year);
-        return await _bomMaterialCostItemRepository.PhysicalTableExistsAsync(table) ? table : null;
+        return await _bomMaterialCostLineRepository.PhysicalTableExistsAsync(table) ? table : null;
     }
 
     private static string NormalizeProductKey(string productCode)
@@ -2214,14 +2214,14 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
     /// <summary>
     /// 按年分表查询移动价格（关注月及向前 24 个月）
     /// </summary>
-    private async Task<List<TaktMaterialMovingPrice>> GetMovingPriceListForRangeAsync(
-        Expression<Func<TaktMaterialMovingPrice, bool>> predicate,
+    private async Task<List<TaktMaterialValuation>> GetMovingPriceListForRangeAsync(
+        Expression<Func<TaktMaterialValuation, bool>> predicate,
         string? valuationPeriodStart,
         string? valuationPeriodEnd,
         int? maxRows = null)
     {
         var years = TaktYearShardTableHelper.ResolveYearsFromYyyyMmPeriod(valuationPeriodStart, valuationPeriodEnd);
-        var result = new List<TaktMaterialMovingPrice>();
+        var result = new List<TaktMaterialValuation>();
         var yearsNeedBase = new List<int>();
         foreach (var year in years)
         {
@@ -2255,7 +2255,7 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         {
             return result;
         }
-        List<TaktMaterialMovingPrice> basePart;
+        List<TaktMaterialValuation> basePart;
         if (maxRows.HasValue)
         {
             var remaining = maxRows.Value - result.Count;
@@ -2273,9 +2273,9 @@ public class TaktBomPriceDeltaTrendService : TaktServiceBase, ITaktBomPriceDelta
         {
             var yearSet = yearsNeedBase.ToHashSet();
             result.AddRange(basePart.Where(r =>
-                !string.IsNullOrWhiteSpace(r.ValuationPeriod)
-                && r.ValuationPeriod.Length >= 4
-                && int.TryParse(r.ValuationPeriod.AsSpan(0, 4), out var y)
+                !string.IsNullOrWhiteSpace(r.PeriodCode)
+                && r.PeriodCode.Length >= 4
+                && int.TryParse(r.PeriodCode.AsSpan(0, 4), out var y)
                 && yearSet.Contains(y)));
         }
         return result;

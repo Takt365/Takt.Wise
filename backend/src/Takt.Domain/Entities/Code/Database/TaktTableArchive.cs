@@ -22,7 +22,7 @@ namespace Takt.Domain.Entities.Code.Database;
 /// 产品名：数据表归档（降低主库存储与查询压力，将历史数据迁入年表；非横向分片扩展）。
 /// 菜单/路由：table-archive；权限前缀 code:database:table:archive。
 /// 归档表名按键类型后缀：{TableName}_{yyyyMMddHHmmss|yyyyMM|yyyy}（例：…_20251010101000 / …_202510 / …_2025）。
-/// ArchiveKeyKind 默认 3=yyyy；服务层生成归档名称（如 takt_xxx_yyyy）。
+/// ArchiveKeyType 默认 3=yyyy；服务层生成归档名称（如 takt_xxx_yyyy）。
 /// 热库保留年数固定为 1：仅允许归档 currentYear-1 及更早（例：2026 只能归档≤2025）。
 /// </remarks>
 [SugarTable("takt_code_database_table_archive", "数据表归档配置表")]
@@ -58,8 +58,8 @@ public class TaktTableArchive : TaktCompanyEntityBase
     /// <summary>
     /// 归档键类型（字典 sys_archive_key_kind；yyyyMMddHHmmss/yyyyMM/yyyy 等）
     /// </summary>
-    [SugarColumn(ColumnName = "archive_key_kind", ColumnDescription = "归档键类型", ColumnDataType = "int", IsNullable = false, DefaultValue = "3")]
-    public int ArchiveKeyKind { get; set; } = 3;
+    [SugarColumn(ColumnName = "archive_key_type", ColumnDescription = "归档键类型", ColumnDataType = "int", IsNullable = false, DefaultValue = "3")]
+    public int ArchiveKeyType { get; set; } = 3;
 
     /// <summary>
     /// 热库保留年数（固定为 1；仅允许归档 currentYear-1 及更早）

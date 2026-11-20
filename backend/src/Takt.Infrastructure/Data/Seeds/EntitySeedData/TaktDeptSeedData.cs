@@ -189,7 +189,7 @@ public class TaktDeptSeedData : ITaktSeedDataCoordinator
         // 総務人事部（挂在 TCJ 1000 下）
         var d1100 = await SeedChild("1100", "総務人事部", "General Affairs and Personnel Department", "秋野　浩隆", tcj.Id, 1);
         Acc(d1100);
-        Acc(await SeedChild("1110", "人事労政課", "Human Resources and Employee Relations Sec., General Affairs and Personnel Department", "友井　寿美子", d1100.Dept.Id, 1));
+        Acc(await SeedChild("1110", "人事労政課", "Human Resources and EmployeeHeader Relations Sec., General Affairs and Personnel Department", "友井　寿美子", d1100.Dept.Id, 1));
         Acc(await SeedChild("1120", "総務課", "General Affairs Sec., General Affairs and Personnel Department", "永山　貴雄", d1100.Dept.Id, 2));
         Acc(await SeedChild("1170", "秘書課", "Secretarial Section, General Affairs and Personnel Department", "秋野　浩隆", d1100.Dept.Id, 3));
         Acc(await SeedChild("1510", "法務課", "Legal Affairs Section, General Affairs and Personnel Department", "青木　律子", d1100.Dept.Id, 4));

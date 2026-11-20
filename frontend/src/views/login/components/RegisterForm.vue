@@ -379,7 +379,7 @@ async function doRegisterAsync(): Promise<void> {
     loading.value = true;
     const userName = formState.userName.trim();
     const registerData = {
-      employeeId: '0',
+      employeeHeaderId: '0',
       userName: userName,
       nickName: userName,
       userType: 0,

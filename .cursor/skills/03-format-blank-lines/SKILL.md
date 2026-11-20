@@ -40,7 +40,7 @@ description: >-
 
 | 语言 | 参照 |
 |------|------|
-| C# | `TaktUser.cs`、`TaktCultureSeedData.cs` |
+| C# | `TaktUser.cs`、`TaktCultureHeaderSeedData.cs` |
 | TS | `api/identity/user.api.ts` |
 | Vue | 同目录已有 CRUD 页 |
 

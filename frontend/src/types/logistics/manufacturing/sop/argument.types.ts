@@ -17,21 +17,21 @@ import type {
 
 /**
  * SOP 作业参数实体
- * 对应前端 TaktSopArgumentDto
+ * 对应前端 TaktSopExecArgumentDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 SopArgument
- * @description 对应后端 TaktSopArgumentDto
+ * 对应前端 SopExecArgument
+ * @description 对应后端 TaktSopExecArgumentDto
  */
-export interface SopArgument extends CompanyDtoBase {
+export interface SopExecArgument extends CompanyDtoBase {
   /**
    * SopArgumentID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  sopArgumentId: string;
+  sopExecArgumentId: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId: string;
+  sopExecHeaderId: string;
 
   /**
    * 执行追溯 名称（填充字段）
@@ -49,14 +49,14 @@ export interface SopArgument extends CompanyDtoBase {
   execStepName?: string;
 
   /**
-   * 工序参数定义 ID（选项 TaktRoutingItemArguments/options；DictValue=Id）
+   * 工序参数定义 ID（选项 TaktRoutingLineArguments/options；DictValue=Id）
    */
-  routingItemParameterId?: string;
+  routingLineArgumentId?: string;
 
   /**
    * 工序参数定义 名称（填充字段）
    */
-  routingItemParameterName?: string;
+  routingLineParameterName?: string;
 
   /**
    * 参数编码
@@ -79,18 +79,18 @@ export interface SopArgument extends CompanyDtoBase {
   recordedAt: string;
 
   /**
-   * 执行追溯 （主表：TaktSopExec）
+   * 执行追溯 （主表：TaktSopExecHeader）
    */
-  exec?: SopExec;
+  exec?: SopExecHeader;
 
 }
 
 
 /**
- * SopArgument 分页查询 DTO
+ * SopExecArgument 分页查询 DTO
  * 继承 TaktPagedQuery
  * 对应前端 SopArgumentQuery
- * @description 对应后端 TaktSopArgumentQueryDto
+ * @description 对应后端 TaktSopExecArgumentQueryDto
  */
 export interface SopArgumentQuery extends TaktPagedQuery {
   /**
@@ -104,7 +104,7 @@ export interface SopArgumentQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -114,9 +114,9 @@ export interface SopArgumentQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -124,9 +124,9 @@ export interface SopArgumentQuery extends TaktPagedQuery {
   execStepId?: string;
 
   /**
-   * 工序参数定义 ID（选项 TaktRoutingItemArguments/options；DictValue=Id）
+   * 工序参数定义 ID（选项 TaktRoutingLineArguments/options；DictValue=Id）
    */
-  routingItemParameterId?: string;
+  routingLineArgumentId?: string;
 
   /**
    * 参数编码
@@ -177,9 +177,9 @@ export interface SopArgumentQuery extends TaktPagedQuery {
 
 
 /**
- * 创建SopArgument DTO
+ * 创建SopExecArgument DTO
  * 对应前端 SopArgumentCreate
- * @description 对应后端 TaktSopArgumentCreateDto
+ * @description 对应后端 TaktSopExecArgumentCreateDto
  */
 export interface SopArgumentCreate {
   /**
@@ -193,7 +193,7 @@ export interface SopArgumentCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -203,9 +203,9 @@ export interface SopArgumentCreate {
   plantCode: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId: string;
+  sopExecHeaderId: string;
 
   /**
    * 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -213,9 +213,9 @@ export interface SopArgumentCreate {
   execStepId?: string;
 
   /**
-   * 工序参数定义 ID（选项 TaktRoutingItemArguments/options；DictValue=Id）
+   * 工序参数定义 ID（选项 TaktRoutingLineArguments/options；DictValue=Id）
    */
-  routingItemParameterId?: string;
+  routingLineArgumentId?: string;
 
   /**
    * 参数编码
@@ -251,24 +251,24 @@ export interface SopArgumentCreate {
 
 
 /**
- * 更新SopArgument DTO
- * 继承 TaktSopArgumentCreateDto，添加 SopArgumentId 字段
+ * 更新SopExecArgument DTO
+ * 继承 TaktSopExecArgumentCreateDto，添加 SopExecArgumentId 字段
  * 对应前端 SopArgumentUpdate
- * @description 对应后端 TaktSopArgumentUpdateDto
+ * @description 对应后端 TaktSopExecArgumentUpdateDto
  */
 export interface SopArgumentUpdate extends SopArgumentCreate {
   /**
    * SopArgumentID（标识要更新的实体）
    */
-  sopArgumentId: string;
+  sopExecArgumentId: string;
 
 }
 
 
 /**
- * SopArgument 导入模板行 DTO
+ * SopExecArgument 导入模板行 DTO
  * 对应前端 SopArgumentTemplate
- * @description 对应后端 TaktSopArgumentTemplateDto
+ * @description 对应后端 TaktSopExecArgumentTemplateDto
  */
 export interface SopArgumentTemplate {
   /**
@@ -282,7 +282,7 @@ export interface SopArgumentTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -292,9 +292,9 @@ export interface SopArgumentTemplate {
   plantCode?: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -302,9 +302,9 @@ export interface SopArgumentTemplate {
   execStepId?: string;
 
   /**
-   * 工序参数定义 ID（选项 TaktRoutingItemArguments/options；DictValue=Id）
+   * 工序参数定义 ID（选项 TaktRoutingLineArguments/options；DictValue=Id）
    */
-  routingItemParameterId?: string;
+  routingLineArgumentId?: string;
 
   /**
    * 参数编码
@@ -340,9 +340,9 @@ export interface SopArgumentTemplate {
 
 
 /**
- * SopArgument 导入 DTO（独立实现，不继承 TemplateDto）
+ * SopExecArgument 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SopArgumentImport
- * @description 对应后端 TaktSopArgumentImportDto
+ * @description 对应后端 TaktSopExecArgumentImportDto
  */
 export interface SopArgumentImport {
   /**
@@ -356,7 +356,7 @@ export interface SopArgumentImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -366,9 +366,9 @@ export interface SopArgumentImport {
   plantCode?: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -376,9 +376,9 @@ export interface SopArgumentImport {
   execStepId?: string;
 
   /**
-   * 工序参数定义 ID（选项 TaktRoutingItemArguments/options；DictValue=Id）
+   * 工序参数定义 ID（选项 TaktRoutingLineArguments/options；DictValue=Id）
    */
-  routingItemParameterId?: string;
+  routingLineArgumentId?: string;
 
   /**
    * 参数编码
@@ -414,15 +414,15 @@ export interface SopArgumentImport {
 
 
 /**
- * SopArgument 导出 DTO（独立实现，不继承响应 Dto）
+ * SopExecArgument 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 SopArgumentExport
- * @description 对应后端 TaktSopArgumentExportDto
+ * @description 对应后端 TaktSopExecArgumentExportDto
  */
 export interface SopArgumentExport {
   /**
    * SopArgumentID
    */
-  sopArgumentId: string;
+  sopExecArgumentId: string;
 
   /**
    * 公司代码
@@ -435,9 +435,9 @@ export interface SopArgumentExport {
   plantCode: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId: string;
+  sopExecHeaderId: string;
 
   /**
    * 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -445,9 +445,9 @@ export interface SopArgumentExport {
   execStepId?: string;
 
   /**
-   * 工序参数定义 ID（选项 TaktRoutingItemArguments/options；DictValue=Id）
+   * 工序参数定义 ID（选项 TaktRoutingLineArguments/options；DictValue=Id）
    */
-  routingItemParameterId?: string;
+  routingLineArgumentId?: string;
 
   /**
    * 参数编码

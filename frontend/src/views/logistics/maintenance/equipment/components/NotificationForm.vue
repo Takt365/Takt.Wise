@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/maintenance/equipment/components -->
 <!-- 文件名称：NotificationForm.vue -->
-<!-- 功能描述：Takt工厂设备实体子表 maintenanceNotification 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：工厂设备实体子表 maintenanceNotification 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -140,13 +140,13 @@
 
 <script setup lang="ts">
 /**
- * Takt工厂设备实体子表 maintenanceNotification 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * Takt工厂设备实体子表 maintenanceNotification 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/maintenance/equipment/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { MaintenanceNotificationCreate } from '@/types/logistics/maintenance/notification.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -208,11 +208,11 @@ watch(
 )
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 maintenanceNotificationId 才视为编辑） */

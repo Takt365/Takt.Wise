@@ -147,7 +147,7 @@ public class TaktDefectStatService : TaktServiceBase, ITaktDefectStatService
             TabMfg1Order => await LoadAssyOrderAsync(plant, start, endExclusive, order, batch, model, material, category),
             TabMfg1Batch => await LoadAssyBatchAsync(plant, start, endExclusive, batch, model, material, category),
             TabMtlInspection => await LoadSmtInspectionAsync(plant, start, endExclusive, order, batch, model, material, category),
-            _ => await LoadPcbaRepairAsync(plant, start, endExclusive, order, batch, model, material, category),
+            _ => await LoadPcbaRepairHeaderAsync(plant, start, endExclusive, order, batch, model, material, category),
         };
         if (rows.Count > MaxRows)
         {
@@ -278,8 +278,8 @@ public class TaktDefectStatService : TaktServiceBase, ITaktDefectStatService
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var query = _db.Queryable<TaktPcbaInspection>()
-            .InnerJoin<TaktPcbaInspectionDetail>((h, d) => h.Id == d.PcbaInspectionId)
+        var query = _db.Queryable<TaktPcbaInspectionHeader>()
+            .InnerJoin<TaktPcbaInspectionLine>((h, d) => h.Id == d.PcbaInspectionHeaderId)
             .Where((h, d) => h.TenantCode == tenant && h.CompanyCode == company && h.IsDeleted == 0
                 && d.IsDeleted == 0 && d.IsObsolete == 0 && h.PlantCode == plant
                 && ((d.BSideAssemblyDate >= start && d.BSideAssemblyDate < endExclusive)
@@ -354,13 +354,13 @@ public class TaktDefectStatService : TaktServiceBase, ITaktDefectStatService
     /// <summary>
     /// PCBA 修理明细。一行一条改修明细，期间按生产日期
     /// </summary>
-    private async Task<List<TaktDefectOrderStatRowDto>> LoadPcbaRepairAsync(
+    private async Task<List<TaktDefectOrderStatRowDto>> LoadPcbaRepairHeaderAsync(
         string plant, DateTime start, DateTime endExclusive, string? order, string? batch, string? model, string? material, string? category)
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var query = _db.Queryable<TaktPcbaRepair>()
-            .InnerJoin<TaktPcbaRepairDetail>((h, d) => h.Id == d.PcbaRepairId)
+        var query = _db.Queryable<TaktPcbaRepairHeader>()
+            .InnerJoin<TaktPcbaRepairLine>((h, d) => h.Id == d.PcbaRepairHeaderId)
             .Where((h, d) => h.TenantCode == tenant && h.CompanyCode == company && h.IsDeleted == 0
                 && d.IsDeleted == 0 && d.IsObsolete == 0 && h.PlantCode == plant
                 && h.ProdDate >= start && h.ProdDate < endExclusive);
@@ -505,7 +505,7 @@ public class TaktDefectStatService : TaktServiceBase, ITaktDefectStatService
     /// </summary>
     private Task<List<string>> DistinctInspectionAsync(string tenant, string company, string plant, string field)
     {
-        var query = _db.Queryable<TaktPcbaInspection>()
+        var query = _db.Queryable<TaktPcbaInspectionHeader>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0);
         if (plant.Length > 0)
         {
@@ -526,7 +526,7 @@ public class TaktDefectStatService : TaktServiceBase, ITaktDefectStatService
     /// </summary>
     private Task<List<string>> DistinctRepairAsync(string tenant, string company, string plant, string field)
     {
-        var query = _db.Queryable<TaktPcbaRepair>()
+        var query = _db.Queryable<TaktPcbaRepairHeader>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && x.IsDeleted == 0);
         if (plant.Length > 0)
         {

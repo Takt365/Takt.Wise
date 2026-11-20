@@ -95,11 +95,11 @@ public class TaktEcTesController : TaktControllerBase
     /// <returns>分页结果</returns>
     [TaktPermission("logistics:manufacturing:engineering:change:te:list", "未导入来源设变列表")]
     [HttpGet("source-ec/unimported-list")]
-    public async Task<IActionResult> GetUnimportedSourceEcTeListAsync([FromQuery] TaktEcTeSourceEcInputQueryDto queryDto)
+    public async Task<IActionResult> GetUnimportedSourceEcHeaderTeListAsync([FromQuery] TaktEcTeSourceEcHeaderInputQueryDto queryDto)
     {
         try
         {
-            var result = await _ecTeService.GetUnimportedSourceEcTeListAsync(queryDto);
+            var result = await _ecTeService.GetUnimportedSourceEcHeaderTeListAsync(queryDto);
             return Success(result.Data, result.Total, result.PageIndex, result.PageSize, "查询成功");
         }
         catch (Exception ex)
@@ -134,11 +134,11 @@ public class TaktEcTesController : TaktControllerBase
     /// <returns>创建 DTO</returns>
     [TaktPermission("logistics:manufacturing:engineering:change:te:query", "来源设变创建草稿")]
     [HttpPost("source-ec/draft")]
-    public async Task<IActionResult> GetEcTeDraftFromSourceEcAsync([FromBody] TaktEcTeDraftFromSourceDto dto)
+    public async Task<IActionResult> GetEcTeDraftFromSourceEcHeaderAsync([FromBody] TaktEcTeDraftFromSourceDto dto)
     {
         try
         {
-            var result = await _ecTeService.GetEcTeDraftFromSourceEcAsync(dto);
+            var result = await _ecTeService.GetEcTeDraftFromSourceEcHeaderAsync(dto);
             return Success(result, "查询成功");
         }
         catch (Exception ex)

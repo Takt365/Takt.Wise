@@ -24,7 +24,7 @@
     <template #overlay>
       <a-menu :selecmed-keys="[localeStore.currentLocale]" @click="handleMenuClick">
         <a-menu-item
-          v-for="option in localeStore.cultureOptions"
+          v-for="option in localeStore.cultureHeaderOptions"
           :key="resolveCultureCode(option)"
         >
           <span class="takt-toggle-menu-row">
@@ -50,12 +50,12 @@
     v-else-if="type === 'radio'"
     :value="localeStore.currentLocale"
     :size="radioSize"
-    :disabled="localeStore.loading || localeStore.cultureOptions.length === 0"
+    :disabled="localeStore.loading || localeStore.cultureHeaderOptions.length === 0"
     v-bind="$attrs"
     @change="handleRadioChange"
   >
     <a-radio-button
-      v-for="option in localeStore.cultureOptions"
+      v-for="option in localeStore.cultureHeaderOptions"
       :key="resolveCultureCode(option)"
       :value="resolveCultureCode(option)"
     >
@@ -83,7 +83,7 @@
 
   <template v-else-if="type === 'radio-item'">
     <a-radio-button
-      v-for="option in localeStore.cultureOptions"
+      v-for="option in localeStore.cultureHeaderOptions"
       :key="resolveCultureCode(option)"
       :value="resolveCultureCode(option)"
     >

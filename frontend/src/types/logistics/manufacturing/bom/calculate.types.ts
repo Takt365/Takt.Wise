@@ -89,9 +89,9 @@ export interface BomCalculateAverageQuery {
    */
   plantCode: string
   /**
-   * 核算期间 yyyy-MM（必填）
+   * 会计期间 yyyy-MM（必填）
    */
-  costingPeriod: string
+  periodCode: string
   /**
    * 物料类型（已忽略：后端始终处理全部类型；保留仅兼容旧调用）
    */
@@ -139,15 +139,15 @@ export interface BomCalculateAverageResult {
    */
   groupsWithoutProductCostCount: number
   /**
-   * 处理的核算期间
+   * 处理的会计期间
    */
-  costingPeriod: string
+  periodCode: string
 }
 
 /**
  * 回填 BOM 明细采购价结果
  */
-export interface BomCalculatePurchaseConditionBackfillResult {
+export interface BomCalculatePurchaseConditionHeaderBackfillResult {
   /**
    * 扫描明细行数
    */

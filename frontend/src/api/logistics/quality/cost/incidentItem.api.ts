@@ -16,17 +16,17 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  QualityIncidentItem,
-  QualityIncidentItemCreate,
-  QualityIncidentItemObsolete,
-  QualityIncidentItemUpdate
+  QualityIncidentLine,
+  QualityIncidentLineCreate,
+  QualityIncidentLineObsolete,
+  QualityIncidentLineUpdate
 } from '@/types/logistics/quality/cost/incidentItem.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktQualityIncidentItems
+ * @description TaktQualityIncidentLines
  */
-const QUALITY_INCIDENT_ITEM_API_BASE = 'TaktQualityIncidentItems';
+const QUALITY_INCIDENT_ITEM_API_BASE = 'TaktQualityIncidentLines';
 
 // ========================================
 // 基础 CRUD
@@ -35,10 +35,10 @@ const QUALITY_INCIDENT_ITEM_API_BASE = 'TaktQualityIncidentItems';
 /**
  * 获取品质事故明细列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<QualityIncidentItem>>} 分页结果
+ * @returns {Promise<TaktPagedResult<QualityIncidentLine>>} 分页结果
  */
-export function getQualityIncidentItemList(queryDto: any): Promise<TaktPagedResult<QualityIncidentItem>> {
-  return request<TaktPagedResult<QualityIncidentItem>>({
+export function getQualityIncidentLineList(queryDto: any): Promise<TaktPagedResult<QualityIncidentLine>> {
+  return request<TaktPagedResult<QualityIncidentLine>>({
     url: `${QUALITY_INCIDENT_ITEM_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -48,10 +48,10 @@ export function getQualityIncidentItemList(queryDto: any): Promise<TaktPagedResu
 /**
  * 根据ID获取品质事故明细
  * @param {string} id 品质事故明细ID
- * @returns {Promise<QualityIncidentItem>} 品质事故明细DTO
+ * @returns {Promise<QualityIncidentLine>} 品质事故明细DTO
  */
-export function getQualityIncidentItemById(id: string): Promise<QualityIncidentItem> {
-  return request<QualityIncidentItem>({
+export function getQualityIncidentLineById(id: string): Promise<QualityIncidentLine> {
+  return request<QualityIncidentLine>({
     url: `${QUALITY_INCIDENT_ITEM_API_BASE}/${id}`,
     method: 'get',
   });
@@ -59,11 +59,11 @@ export function getQualityIncidentItemById(id: string): Promise<QualityIncidentI
 
 /**
  * 创建品质事故明细
- * @param {QualityIncidentItemCreate} dto 创建DTO
- * @returns {Promise<QualityIncidentItem>} 品质事故明细DTO
+ * @param {QualityIncidentLineCreate} dto 创建DTO
+ * @returns {Promise<QualityIncidentLine>} 品质事故明细DTO
  */
-export function createQualityIncidentItem(dto: QualityIncidentItemCreate): Promise<QualityIncidentItem> {
-  return request<QualityIncidentItem>({
+export function createQualityIncidentLine(dto: QualityIncidentLineCreate): Promise<QualityIncidentLine> {
+  return request<QualityIncidentLine>({
     url: `${QUALITY_INCIDENT_ITEM_API_BASE}`,
     method: 'post',
     data: dto,
@@ -73,11 +73,11 @@ export function createQualityIncidentItem(dto: QualityIncidentItemCreate): Promi
 /**
  * 更新品质事故明细
  * @param {string} id 品质事故明细ID
- * @param {QualityIncidentItemUpdate} dto 更新DTO
- * @returns {Promise<QualityIncidentItem>} 品质事故明细DTO
+ * @param {QualityIncidentLineUpdate} dto 更新DTO
+ * @returns {Promise<QualityIncidentLine>} 品质事故明细DTO
  */
-export function updateQualityIncidentItem(id: string, dto: QualityIncidentItemUpdate): Promise<QualityIncidentItem> {
-  return request<QualityIncidentItem>({
+export function updateQualityIncidentLine(id: string, dto: QualityIncidentLineUpdate): Promise<QualityIncidentLine> {
+  return request<QualityIncidentLine>({
     url: `${QUALITY_INCIDENT_ITEM_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -89,7 +89,7 @@ export function updateQualityIncidentItem(id: string, dto: QualityIncidentItemUp
  * @param {string} id 品质事故明细ID
  * @returns {Promise<void>} 操作结果
  */
-export function deleteQualityIncidentItemById(id: string): Promise<void> {
+export function deleteQualityIncidentLineById(id: string): Promise<void> {
   return request({
     url: `${QUALITY_INCIDENT_ITEM_API_BASE}/${id}`,
     method: 'delete',
@@ -101,7 +101,7 @@ export function deleteQualityIncidentItemById(id: string): Promise<void> {
  * @param {string[]} ids ID列表
  * @returns {Promise<void>} 操作结果
  */
-export function deleteQualityIncidentItemBatch(ids: string[]): Promise<void> {
+export function deleteQualityIncidentLineBatch(ids: string[]): Promise<void> {
   return request({
     url: `${QUALITY_INCIDENT_ITEM_API_BASE}/batch`,
     method: 'delete',
@@ -111,11 +111,11 @@ export function deleteQualityIncidentItemBatch(ids: string[]): Promise<void> {
 
 /**
  * 更新品质事故明细作废状态
- * @param {QualityIncidentItemObsolete} dto 作废 DTO
- * @returns {Promise<QualityIncidentItem>} 品质事故明细DTO
+ * @param {QualityIncidentLineObsolete} dto 作废 DTO
+ * @returns {Promise<QualityIncidentLine>} 品质事故明细DTO
  */
-export function updateQualityIncidentItemObsolete(dto: QualityIncidentItemObsolete): Promise<QualityIncidentItem> {
-  return request<QualityIncidentItem>({
+export function updateQualityIncidentLineObsolete(dto: QualityIncidentLineObsolete): Promise<QualityIncidentLine> {
+  return request<QualityIncidentLine>({
     url: `${QUALITY_INCIDENT_ITEM_API_BASE}/obsolete`,
     method: 'put',
     data: dto,
@@ -130,7 +130,7 @@ export function updateQualityIncidentItemObsolete(dto: QualityIncidentItemObsole
  * 获取品质事故明细选项列表
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getQualityIncidentItemOptions(
+export function getQualityIncidentLineOptions(
   plantCode?: string,
   keyword?: string
 ): Promise<TaktSelectOption[]> {
@@ -157,7 +157,7 @@ export function getQualityIncidentItemOptions(
  * @param {string} templateName templateName
  * @returns {Promise<Blob>} Excel文件
  */
-export function getQualityIncidentItemTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
+export function getQualityIncidentLineTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
   return request<Blob>({
     url: `${QUALITY_INCIDENT_ITEM_API_BASE}/template`,
     method: 'get',
@@ -175,7 +175,7 @@ export function getQualityIncidentItemTemplate(sheetName?: string, templateName?
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importQualityIncidentItem(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importQualityIncidentLine(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -199,7 +199,7 @@ export function importQualityIncidentItem(file: globalThis.File, sheetName?: str
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportQualityIncidentItem(
+export function exportQualityIncidentLine(
   query?: any,
   sheetName?: string,
   exportName?: string

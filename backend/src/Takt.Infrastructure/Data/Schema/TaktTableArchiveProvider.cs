@@ -67,9 +67,9 @@ public class TaktTableArchiveProvider : ITaktTableArchiveProvider
         using var db = TaktDatabaseCloneSqlHelper.CreateClient(_sugarDbType, resolved.ConnectionString, resolved.TenantCode);
         EnsureSourceTableExists(db, normalized.TableName);
         EnsureShardColumnExists(db, normalized.TableName, normalized.ArchiveKeyColumn);
-        var archiveTableName = TaktTableArchiveKeyKindHelper.BuildArchiveTableNameForYear(
+        var archiveTableName = TaktTableArchiveKeyTypeHelper.BuildArchiveTableNameForYear(
             normalized.TableName,
-            normalized.ArchiveKeyKind,
+            normalized.ArchiveKeyType,
             normalized.ArchiveYear);
         var hasCompany = HasColumn(db, normalized.TableName, TaktDatabaseCloneSqlHelper.CompanyCodeColumn);
         var count = await CountArchiveRowsAsync(db, normalized, hasCompany).ConfigureAwait(false);
@@ -102,9 +102,9 @@ public class TaktTableArchiveProvider : ITaktTableArchiveProvider
         using var db = TaktDatabaseCloneSqlHelper.CreateClient(_sugarDbType, resolved.ConnectionString, resolved.TenantCode);
         EnsureSourceTableExists(db, normalized.TableName);
         EnsureShardColumnExists(db, normalized.TableName, normalized.ArchiveKeyColumn);
-        var archiveTableName = TaktTableArchiveKeyKindHelper.BuildArchiveTableNameForYear(
+        var archiveTableName = TaktTableArchiveKeyTypeHelper.BuildArchiveTableNameForYear(
             normalized.TableName,
-            normalized.ArchiveKeyKind,
+            normalized.ArchiveKeyType,
             normalized.ArchiveYear);
         var hasCompany = HasColumn(db, normalized.TableName, TaktDatabaseCloneSqlHelper.CompanyCodeColumn);
         var sourceRowCount = await CountArchiveRowsAsync(db, normalized, hasCompany).ConfigureAwait(false);
@@ -175,9 +175,9 @@ public class TaktTableArchiveProvider : ITaktTableArchiveProvider
             {
                 throw new ArgumentOutOfRangeException(nameof(years), $"非法年份: {year}");
             }
-            var yearTable = TaktTableArchiveKeyKindHelper.BuildArchiveTableNameForYear(
+            var yearTable = TaktTableArchiveKeyTypeHelper.BuildArchiveTableNameForYear(
                 normalized.TableName,
-                normalized.ArchiveKeyKind,
+                normalized.ArchiveKeyType,
                 year);
             await EnsureArchiveTableAsync(db, normalized.TableName, yearTable).ConfigureAwait(false);
             created.Add(yearTable);
@@ -200,11 +200,11 @@ public class TaktTableArchiveProvider : ITaktTableArchiveProvider
         {
             throw new ArgumentOutOfRangeException(nameof(options.ArchiveYear), "归档年份无效");
         }
-        if (options.ArchiveKeyKind is < 1 or > 3)
+        if (options.ArchiveKeyType is < 1 or > 3)
         {
-            throw new ArgumentOutOfRangeException(nameof(options.ArchiveKeyKind), "归档键类型须为 1/2/3");
+            throw new ArgumentOutOfRangeException(nameof(options.ArchiveKeyType), "归档键类型须为 1/2/3");
         }
-        // 归档表名按 ArchiveKeyKind：…_yyyy / …_yyyyMM / …_yyyyMMddHHmmss
+        // 归档表名按 ArchiveKeyType：…_yyyy / …_yyyyMM / …_yyyyMMddHHmmss
         if (!string.IsNullOrWhiteSpace(options.CompanyCode))
         {
             TaktDatabaseCloneSqlHelper.ValidateCompanyCode(options.CompanyCode);
@@ -215,7 +215,7 @@ public class TaktTableArchiveProvider : ITaktTableArchiveProvider
             TargetDatabaseName = options.TargetDatabaseName.Trim(),
             TableName = options.TableName.Trim().ToLowerInvariant(),
             ArchiveKeyColumn = options.ArchiveKeyColumn.Trim().ToLowerInvariant(),
-            ArchiveKeyKind = options.ArchiveKeyKind,
+            ArchiveKeyType = options.ArchiveKeyType,
             ArchiveYear = options.ArchiveYear,
             CompanyCode = options.CompanyCode?.Trim() ?? string.Empty
         };
@@ -225,13 +225,13 @@ public class TaktTableArchiveProvider : ITaktTableArchiveProvider
     /// 生成归档物理表名（按键类型格式码）
     /// </summary>
     internal static string BuildYearTableName(string tableName, int year) =>
-        TaktTableArchiveKeyKindHelper.BuildArchiveTableNameForYear(tableName, TaktTableArchiveKeyKindHelper.Yyyy, year);
+        TaktTableArchiveKeyTypeHelper.BuildArchiveTableNameForYear(tableName, TaktTableArchiveKeyTypeHelper.Yyyy, year);
 
     /// <summary>
     /// 按策略键类型生成归档物理表名
     /// </summary>
-    internal static string BuildArchiveTableName(string tableName, int archiveKeyKind, int year) =>
-        TaktTableArchiveKeyKindHelper.BuildArchiveTableNameForYear(tableName, archiveKeyKind, year);
+    internal static string BuildArchiveTableName(string tableName, int archiveKeyType, int year) =>
+        TaktTableArchiveKeyTypeHelper.BuildArchiveTableNameForYear(tableName, archiveKeyType, year);
 
     /// <summary>
     /// 兼容旧调用：忽略 suffix，按年格式生成
@@ -326,15 +326,15 @@ public class TaktTableArchiveProvider : ITaktTableArchiveProvider
     {
         var col = TaktDatabaseCloneSqlHelper.BracketColumn(options.ArchiveKeyColumn);
         var parameters = new List<SugarParameter>();
-        string yearPredicate = options.ArchiveKeyKind switch
+        string yearPredicate = options.ArchiveKeyType switch
         {
             1 => $"YEAR({col}) = @archiveYear",
             2 => $"LEFT(CONVERT(varchar(40), {col}), 4) = @archiveYearText",
             3 => $"{col} = @archiveYear",
-            _ => throw new ArgumentOutOfRangeException(nameof(options.ArchiveKeyKind))
+            _ => throw new ArgumentOutOfRangeException(nameof(options.ArchiveKeyType))
         };
         parameters.Add(new SugarParameter("@archiveYear", options.ArchiveYear));
-        if (options.ArchiveKeyKind == 2)
+        if (options.ArchiveKeyType == 2)
         {
             parameters.Add(new SugarParameter("@archiveYearText", options.ArchiveYear.ToString()));
         }

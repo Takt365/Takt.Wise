@@ -81,16 +81,16 @@ public static class TaktDictMultiValueHelper
     /// </summary>
     /// <param name="raw">原始逗号分隔串</param>
     /// <param name="snapshot">字典快照</param>
-    /// <param name="dictTypeCode">字典类型编码</param>
+    /// <param name="dictHeaderCode">字典类型编码</param>
     /// <param name="sortOrderByValue">DictValue → SortOrder；可为 null 则不排序</param>
     /// <returns>逗号分隔 DictLabel</returns>
     public static string ConvertCommaSeparatedToLabels(
         string? raw,
         TaktDictSnapshot snapshot,
-        string dictTypeCode,
+        string dictHeaderCode,
         IReadOnlyDictionary<string, int>? sortOrderByValue = null)
     {
-        return NormalizeCommaSeparatedDictStorage(raw, snapshot, dictTypeCode, storeAsLabel: true, sortOrderByValue);
+        return NormalizeCommaSeparatedDictStorage(raw, snapshot, dictHeaderCode, storeAsLabel: true, sortOrderByValue);
     }
 
     /// <summary>
@@ -98,16 +98,16 @@ public static class TaktDictMultiValueHelper
     /// </summary>
     /// <param name="raw">原始逗号分隔串</param>
     /// <param name="snapshot">字典快照</param>
-    /// <param name="dictTypeCode">字典类型编码</param>
+    /// <param name="dictHeaderCode">字典类型编码</param>
     /// <param name="sortOrderByValue">DictValue → SortOrder；可为 null 则不排序</param>
     /// <returns>逗号分隔 DictValue</returns>
     public static string ConvertCommaSeparatedToValues(
         string? raw,
         TaktDictSnapshot snapshot,
-        string dictTypeCode,
+        string dictHeaderCode,
         IReadOnlyDictionary<string, int>? sortOrderByValue = null)
     {
-        return NormalizeCommaSeparatedDictStorage(raw, snapshot, dictTypeCode, storeAsLabel: false, sortOrderByValue);
+        return NormalizeCommaSeparatedDictStorage(raw, snapshot, dictHeaderCode, storeAsLabel: false, sortOrderByValue);
     }
 
     /// <summary>
@@ -115,26 +115,26 @@ public static class TaktDictMultiValueHelper
     /// </summary>
     /// <param name="raw">原始逗号分隔串</param>
     /// <param name="snapshot">字典快照</param>
-    /// <param name="dictTypeCode">字典类型编码</param>
+    /// <param name="dictHeaderCode">字典类型编码</param>
     /// <param name="storeAsLabel">true 存 DictLabel；false 存 DictValue</param>
     /// <param name="sortOrderByValue">DictValue → SortOrder；可为 null 则不排序</param>
     /// <returns>规范化后的逗号分隔串</returns>
     public static string NormalizeCommaSeparatedDictStorage(
         string? raw,
         TaktDictSnapshot snapshot,
-        string dictTypeCode,
+        string dictHeaderCode,
         bool storeAsLabel,
         IReadOnlyDictionary<string, int>? sortOrderByValue = null)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        ArgumentException.ThrowIfNullOrWhiteSpace(dictTypeCode);
+        ArgumentException.ThrowIfNullOrWhiteSpace(dictHeaderCode);
         var parts = SplitCommaSeparated(raw);
         if (parts.Count == 0)
         {
             return string.Empty;
         }
         var resolvedValues = parts
-            .Select(part => snapshot.ResolvePartToDictValue(dictTypeCode, part))
+            .Select(part => snapshot.ResolvePartToDictValue(dictHeaderCode, part))
             .Where(part => !string.IsNullOrWhiteSpace(part))
             .ToList();
         if (resolvedValues.Count == 0)
@@ -151,7 +151,7 @@ public static class TaktDictMultiValueHelper
         if (storeAsLabel)
         {
             var labels = orderedValues
-                .Select(value => snapshot.ResolvePartToDictLabel(dictTypeCode, value))
+                .Select(value => snapshot.ResolvePartToDictLabel(dictHeaderCode, value))
                 .Where(label => !string.IsNullOrWhiteSpace(label));
             return JoinCommaSeparated(labels);
         }

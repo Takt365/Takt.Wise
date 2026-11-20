@@ -1,8 +1,8 @@
 // ========================================
 // 项目名称：节拍智控 · TaktWise (TDF)
 // 命名空间：@/views/logistics/manufacturing/engineering-change/source-ec/composables
-// 文件名称：useSourceEcDetailFields.ts
-// 功能描述：设变来源子表 sourceEcDetail 业务字段元数据（与 source-ec-detail.d.ts / TaktSourceEcDetail 对齐）
+// 文件名称：useSourceEcLineFields.ts
+// 功能描述：设变来源子表 sourceEcLine 业务字段元数据（与 source-ec-detail.d.ts / TaktSourceEcLine 对齐）
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
@@ -10,15 +10,15 @@
 import type { TableColumnsType } from 'ant-design-vue'
 import TaktDictTag from '@/components/common/TaktDictTag/index.vue'
 import type { TaktEditableEditorType, TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
-import type { SourceEcDetail } from '@/types/logistics/manufacturing/engineering-change/sourceEcDetail.types'
+import type { SourceEcLine } from '@/types/logistics/manufacturing/engineering-change/sourceEcLine.types'
 
 /** 子表主键列 key */
-export const SOURCE_EC_DETAIL_ID_COLUMN_KEY = 'sourceEcDetailId'
+export const SOURCE_EC_DETAIL_ID_COLUMN_KEY = 'sourceEcLineId'
 
 /** 子表操作列 key */
 export const SOURCE_EC_DETAIL_ACTION_COLUMN_KEY = 'action'
 
-/** 设变来源子表业务字段（与 SourceEcDetail 实体字段一致，不含 id / 外键 / 导航） */
+/** 设变来源子表业务字段（与 SourceEcLine 实体字段一致，不含 id / 外键 / 导航） */
 export const SOURCE_EC_DETAIL_BUSINESS_FIELD_KEYS = [
   'sourceRootMaterialCode',
   'sourceParentMaterialCode',
@@ -38,7 +38,7 @@ export const SOURCE_EC_DETAIL_BUSINESS_FIELD_KEYS = [
   'sourceBomEffectiveDate',
 ] as const
 
-export type SourceEcDetailBusinessFieldKey = (typeof SOURCE_EC_DETAIL_BUSINESS_FIELD_KEYS)[number]
+export type SourceEcLineBusinessFieldKey = (typeof SOURCE_EC_DETAIL_BUSINESS_FIELD_KEYS)[number]
 
 /** 旧物料处理字典类型 */
 export const SOURCE_EC_OLD_PART_DISPOSITION_DICT_TYPE = 'logistics_manufacturing_ec_old_part_disposition'
@@ -51,8 +51,8 @@ export const SOURCE_EC_2ND_VENDOR_DICT_TYPE = 'logistics_manufacturing_ec_2nd_ve
 
 type TranslateFn = (key: string, ...args: unknown[]) => string
 
-interface SourceEcDetailFieldMeta {
-  key: SourceEcDetailBusinessFieldKey
+interface SourceEcLineFieldMeta {
+  key: SourceEcLineBusinessFieldKey
   editor: TaktEditableEditorType
   width: number
   required?: boolean
@@ -61,7 +61,7 @@ interface SourceEcDetailFieldMeta {
 }
 
 /** 子表业务字段 UI 元数据（列宽 / 编辑器 / 长度与后端实体一致） */
-export const SOURCE_EC_DETAIL_FIELD_META: readonly SourceEcDetailFieldMeta[] = [
+export const SOURCE_EC_DETAIL_FIELD_META: readonly SourceEcLineFieldMeta[] = [
   { key: 'sourceRootMaterialCode', editor: 'input', width: 120, required: true, maxLength: 20 },
   { key: 'sourceParentMaterialCode', editor: 'input', width: 120, required: true, maxLength: 20 },
   { key: 'sourceOldMaterialCode', editor: 'input', width: 120, maxLength: 20 },
@@ -81,17 +81,17 @@ export const SOURCE_EC_DETAIL_FIELD_META: readonly SourceEcDetailFieldMeta[] = [
 ]
 
 /**
- * 实体字段 i18n 键（entity.sourceecdetail.*）
+ * 实体字段 i18n 键（entity.sourceecline.*）
  * @param field 业务字段名
  */
-export function sourceEcDetailEntityI18nKey(field: SourceEcDetailBusinessFieldKey | string): string {
-  return `entity.sourceecdetail.${String(field).toLowerCase()}`
+export function sourceEcLineEntityI18nKey(field: SourceEcLineBusinessFieldKey | string): string {
+  return `entity.sourceecline.${String(field).toLowerCase()}`
 }
 
 /**
  * 子表列表默认可见列（含 id、全部业务列、操作列；避免 TaktSingleTable 默认仅展示 8 列）
  */
-export function buildSourceEcDetailDefaultVisibleColumnKeys(): string[] {
+export function buildSourceEcLineDefaultVisibleColumnKeys(): string[] {
   return [
     SOURCE_EC_DETAIL_ID_COLUMN_KEY,
     ...SOURCE_EC_DETAIL_BUSINESS_FIELD_KEYS,
@@ -104,7 +104,7 @@ export function buildSourceEcDetailDefaultVisibleColumnKeys(): string[] {
  * @param a 行 A 字段值
  * @param b 行 B 字段值
  */
-function compareSourceEcDetailDateField(a: unknown, b: unknown): number {
+function compareSourceEcLineDateField(a: unknown, b: unknown): number {
   return new Date(String(a ?? 0)).getTime() - new Date(String(b ?? 0)).getTime()
 }
 
@@ -113,13 +113,13 @@ function compareSourceEcDetailDateField(a: unknown, b: unknown): number {
  * @param t i18n
  * @param getField 读取行字段
  */
-export function buildSourceEcDetailListBusinessColumns(
+export function buildSourceEcLineListBusinessColumns(
   t: TranslateFn,
-  getField: (record: SourceEcDetail, field: string) => unknown,
+  getField: (record: SourceEcLine, field: string) => unknown,
 ): TableColumnsType {
   return SOURCE_EC_DETAIL_FIELD_META.map((meta) => {
     const column: TableColumnsType[number] = {
-      title: t(sourceEcDetailEntityI18nKey(meta.key)),
+      title: t(sourceEcLineEntityI18nKey(meta.key)),
       dataIndex: meta.key,
       key: meta.key,
       width: meta.width,
@@ -127,29 +127,29 @@ export function buildSourceEcDetailListBusinessColumns(
       ellipsis: true,
     }
     if (meta.key === 'sourceBomEffectiveDate') {
-      column.sorter = (a: SourceEcDetail, b: SourceEcDetail) =>
-        compareSourceEcDetailDateField(getField(a, meta.key), getField(b, meta.key))
+      column.sorter = (a: SourceEcLine, b: SourceEcLine) =>
+        compareSourceEcLineDateField(getField(a, meta.key), getField(b, meta.key))
     }
     if (meta.key === 'sourceOldPartDisposition') {
-      column.customRender = ({ record }: { record: SourceEcDetail }) =>
+      column.customRender = ({ record }: { record: SourceEcLine }) =>
         h(TaktDictTag, {
-          dictType: SOURCE_EC_OLD_PART_DISPOSITION_DICT_TYPE,
+          dictHeader: SOURCE_EC_OLD_PART_DISPOSITION_DICT_TYPE,
           value: getField(record, meta.key),
         })
     } else if (meta.key === 'SourceInstruction') {
-      column.customRender = ({ record }: { record: SourceEcDetail }) =>
+      column.customRender = ({ record }: { record: SourceEcLine }) =>
         h(TaktDictTag, {
-          dictType: SOURCE_EC_SOURCE_INSTRUCTION_DICT_TYPE,
+          dictHeader: SOURCE_EC_SOURCE_INSTRUCTION_DICT_TYPE,
           value: getField(record, meta.key),
         })
     } else if (meta.key === 'source2ndVendor') {
-      column.customRender = ({ record }: { record: SourceEcDetail }) =>
+      column.customRender = ({ record }: { record: SourceEcLine }) =>
         h(TaktDictTag, {
-          dictType: SOURCE_EC_2ND_VENDOR_DICT_TYPE,
+          dictHeader: SOURCE_EC_2ND_VENDOR_DICT_TYPE,
           value: getField(record, meta.key),
         })
     } else {
-      column.customRender = ({ record }: { record: SourceEcDetail }) =>
+      column.customRender = ({ record }: { record: SourceEcLine }) =>
         String(getField(record, meta.key) ?? '')
     }
     return column
@@ -161,12 +161,12 @@ export function buildSourceEcDetailListBusinessColumns(
  * @param t i18n
  * @param readOnly 详情只读时禁用行内编辑
  */
-export function buildSourceEcDetailEditableColumns(
+export function buildSourceEcLineEditableColumns(
   t: TranslateFn,
   readOnly = false,
 ): TaktEditableTableColumn[] {
   return SOURCE_EC_DETAIL_FIELD_META.map((meta) => {
-    const label = t(sourceEcDetailEntityI18nKey(meta.key))
+    const label = t(sourceEcLineEntityI18nKey(meta.key))
     const placeholderKey = meta.editor === 'datePicker'
       ? 'common.page.form.placeholder.select'
       : meta.required
@@ -190,7 +190,7 @@ export function buildSourceEcDetailEditableColumns(
 /**
  * 子表空行默认值（与 CreateDto 字段对齐）
  */
-export function createEmptySourceEcDetailRow(): Record<string, unknown> {
+export function createEmptySourceEcLineRow(): Record<string, unknown> {
   return {
     sourceRootMaterialCode: '',
     sourceParentMaterialCode: '',

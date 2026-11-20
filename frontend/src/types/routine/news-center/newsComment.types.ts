@@ -29,9 +29,9 @@ export interface NewsComment extends ApprovalDtoBase {
   newsCommentId: string;
 
   /**
-   * 新闻 ID（选项 TaktNews/options；DictValue=Id）
+   * 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
    */
-  newsId: string;
+  newsHeaderId: string;
 
   /**
    * 新闻 名称（填充字段）
@@ -109,9 +109,9 @@ export interface NewsComment extends ApprovalDtoBase {
   isObsolete: number;
 
   /**
-   * 新闻（主表） （主表：TaktNews）
+   * 新闻（主表） （主表：TaktNewsHeader）
    */
-  news?: News;
+  news?: NewsHeader;
 
 }
 
@@ -149,7 +149,7 @@ export interface NewsCommentQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -159,9 +159,9 @@ export interface NewsCommentQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 新闻 ID（选项 TaktNews/options；DictValue=Id）
+   * 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
    */
-  newsId?: string;
+  newsHeaderId?: string;
 
   /**
    * 行号（固定步长=10）
@@ -318,7 +318,7 @@ export interface NewsCommentCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -328,9 +328,9 @@ export interface NewsCommentCreate {
   plantCode: string;
 
   /**
-   * 新闻 ID（选项 TaktNews/options；DictValue=Id）
+   * 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
    */
-  newsId: string;
+  newsHeaderId: string;
 
   /**
    * 行号（固定步长=10）
@@ -485,7 +485,7 @@ export interface NewsCommentTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -495,9 +495,9 @@ export interface NewsCommentTemplate {
   plantCode?: string;
 
   /**
-   * 新闻 ID（选项 TaktNews/options；DictValue=Id）
+   * 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
    */
-  newsId?: string;
+  newsHeaderId?: string;
 
   /**
    * 行号（固定步长=10）
@@ -599,7 +599,7 @@ export interface NewsCommentImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -609,9 +609,9 @@ export interface NewsCommentImport {
   plantCode?: string;
 
   /**
-   * 新闻 ID（选项 TaktNews/options；DictValue=Id）
+   * 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
    */
-  newsId?: string;
+  newsHeaderId?: string;
 
   /**
    * 行号（固定步长=10）
@@ -718,14 +718,14 @@ export interface NewsCommentExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
   /**
-   * 新闻 ID（选项 TaktNews/options；DictValue=Id）
+   * 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
    */
-  newsId: string;
+  newsHeaderId: string;
 
   /**
    * 行号（固定步长=10）

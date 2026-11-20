@@ -31,20 +31,20 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
     /// </summary>
     private const int MaterialNameLookupBatchSize = 500;
 
-    private readonly ITaktCompanyRepository<TaktPurchaseCondition> _purchaseConditionRepository;
-    private readonly ITaktCompanyRepository<TaktPurchaseConditionItem> _purchaseConditionItemRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseConditionHeader> _purchaseConditionHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseConditionLine> _purchaseConditionLineRepository;
     private readonly ITaktCompanyRepository<TaktSupplier> _supplierRepository;
 
     public TaktPurchasePriceTrendMonthlyAnalysisBuilder(
-        ITaktCompanyRepository<TaktPurchaseCondition> purchaseConditionRepository,
-        ITaktCompanyRepository<TaktPurchaseConditionItem> purchaseConditionItemRepository,
+        ITaktCompanyRepository<TaktPurchaseConditionHeader> purchaseConditionHeaderRepository,
+        ITaktCompanyRepository<TaktPurchaseConditionLine> purchaseConditionLineRepository,
         ITaktCompanyRepository<TaktSupplier> supplierRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _purchaseConditionRepository = purchaseConditionRepository;
-        _purchaseConditionItemRepository = purchaseConditionItemRepository;
+        _purchaseConditionHeaderRepository = purchaseConditionHeaderRepository;
+        _purchaseConditionLineRepository = purchaseConditionLineRepository;
         _supplierRepository = supplierRepository;
     }
 
@@ -71,7 +71,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
             priceTypeFilter,
             rangeStart,
             rangeEndExclusive);
-        var masters = (await _purchaseConditionRepository.GetListAsync(masterExp))
+        var masters = (await _purchaseConditionHeaderRepository.GetListAsync(masterExp))
             .Where(m => string.Equals(m.PlantCode?.Trim(), plantCode, StringComparison.OrdinalIgnoreCase))
             .ToList();
         if (masters.Count == 0)
@@ -98,7 +98,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
             }
             if (!itemsByCode.TryGetValue(code, out var matched) || matched.Count == 0)
             {
-                allRows.Add(BuildPurchasePriceTrendHeaderLine(master));
+                allRows.Add(BuildPurchasePriceTrendLine(master));
                 continue;
             }
             foreach (var item in matched)
@@ -139,7 +139,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
     /// <param name="validFromStart">有效起始日区间起（含）</param>
     /// <param name="validFromEndExclusive">有效起始日区间止（不含）</param>
     /// <returns>表达式</returns>
-    private Expression<Func<TaktPurchaseCondition, bool>> BuildPurchasePriceTrendMasterExpression(
+    private Expression<Func<TaktPurchaseConditionHeader, bool>> BuildPurchasePriceTrendMasterExpression(
         string plantCode,
         string? supplierFilter,
         string? materialFilter,
@@ -147,7 +147,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
         DateTime validFromStart,
         DateTime validFromEndExclusive)
     {
-        var exp = Expressionable.Create<TaktPurchaseCondition>();
+        var exp = Expressionable.Create<TaktPurchaseConditionHeader>();
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
@@ -172,14 +172,14 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
     }
 
     /// <summary>
-    /// 按定价记录号分批加载明细（与采购条件头左连接键一致：purchase_condition_code）
+    /// 按定价条件编码分批加载明细（与采购条件头左连接键一致：purchase_condition_code）
     /// </summary>
-    /// <param name="purchaseConditionCodes">所选工厂采购条件头的定价记录号</param>
+    /// <param name="purchaseConditionCodes">所选工厂采购条件头的定价条件编码</param>
     /// <returns>价格明细</returns>
-    private async Task<List<TaktPurchaseConditionItem>> LoadPurchasePriceTrendItemsByCodeAsync(
+    private async Task<List<TaktPurchaseConditionLine>> LoadPurchasePriceTrendItemsByCodeAsync(
         IReadOnlyList<string> purchaseConditionCodes)
     {
-        var items = new List<TaktPurchaseConditionItem>();
+        var items = new List<TaktPurchaseConditionLine>();
         var codes = purchaseConditionCodes
             .Where(c => !string.IsNullOrWhiteSpace(c))
             .Select(c => c.Trim())
@@ -192,7 +192,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
         for (var offset = 0; offset < codes.Count; offset = checked(offset + MaterialNameLookupBatchSize))
         {
             var batch = codes.Skip(offset).Take(MaterialNameLookupBatchSize).ToList();
-            var batchItems = await _purchaseConditionItemRepository.GetListAsync(
+            var batchItems = await _purchaseConditionLineRepository.GetListAsync(
                 x => x.TenantCode == CurrentTenantCode
                     && x.CompanyCode == CurrentCompanyCode
                     && batch.Contains(x.PurchaseConditionCode));
@@ -210,7 +210,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
     private static (DateTime RangeStart, DateTime RangeEndExclusive) ResolvePurchasePriceTrendDateBounds(
         TaktPurchasePriceTrendQueryDto queryDto)
     {
-        var (periodStart, periodEnd) = NormalizePurchaseConditionPeriodBounds(
+        var (periodStart, periodEnd) = NormalizePurchaseConditionHeaderPeriodBounds(
             queryDto.PeriodDateStart,
             queryDto.PeriodDateEnd);
         if (periodStart.HasValue || periodEnd.HasValue)
@@ -238,7 +238,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
     /// <param name="periodDateStart">期间起</param>
     /// <param name="periodDateEnd">期间止</param>
     /// <returns>月初起止</returns>
-    private static (DateTime? Start, DateTime? End) NormalizePurchaseConditionPeriodBounds(
+    private static (DateTime? Start, DateTime? End) NormalizePurchaseConditionHeaderPeriodBounds(
         DateTime? periodDateStart,
         DateTime? periodDateEnd)
     {
@@ -322,7 +322,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
                 row.Unit = pair.Value.Unit;
             }
         }
-        ApplyPurchaseConditionValidFromTrend(row);
+        ApplyPurchaseConditionHeaderValidFromTrend(row);
         return row;
     }
 
@@ -445,7 +445,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
     /// 按该行第 n 笔有效起始日自早到晚：相邻逐比；期间涨跌=第 1 笔对末笔
     /// </summary>
     /// <param name="row">转置行</param>
-    private static void ApplyPurchaseConditionValidFromTrend(TaktPurchasePriceTrendDto row)
+    private static void ApplyPurchaseConditionHeaderValidFromTrend(TaktPurchasePriceTrendDto row)
     {
         var points = row.PeriodPoints ?? new List<TaktPurchasePriceTrendPointDto>();
         row.PeriodPoints = points;
@@ -459,7 +459,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
         {
             var previous = points[i - 1];
             var current = points[i];
-            var adjacent = ComputePurchaseConditionVariance(previous.UnitPrice, current.UnitPrice);
+            var adjacent = ComputePurchaseConditionHeaderVariance(previous.UnitPrice, current.UnitPrice);
             current.AdjacentTrend = adjacent.Trend;
             current.AdjacentVarianceAmount = adjacent.Amount;
             current.AdjacentVariancePercent = adjacent.Percent;
@@ -475,7 +475,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
         }
         var first = points[0];
         var last = points[^1];
-        var overall = ComputePurchaseConditionVariance(first.UnitPrice, last.UnitPrice);
+        var overall = ComputePurchaseConditionHeaderVariance(first.UnitPrice, last.UnitPrice);
         row.BasePeriod = first.ValidFrom;
         row.ComparePeriod = last.ValidFrom;
         row.VarianceAmount = overall.Amount;
@@ -489,7 +489,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
     /// <param name="basePrice">基准单价</param>
     /// <param name="comparePrice">对比单价</param>
     /// <returns>差额、变动率、涨跌码</returns>
-    private static (decimal Amount, decimal? Percent, string Trend) ComputePurchaseConditionVariance(
+    private static (decimal Amount, decimal? Percent, string Trend) ComputePurchaseConditionHeaderVariance(
         decimal basePrice,
         decimal comparePrice)
     {
@@ -565,14 +565,14 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
         Math.Round(value, 5, MidpointRounding.AwayFromZero);
 
     /// <summary>
-    /// 采购条件头左连接一条明细（工厂、物料、供应商、定价记录号取自头；单价取自明细）
+    /// 采购条件头左连接一条明细（工厂、物料、供应商、定价条件编码取自头；单价取自明细）
     /// </summary>
     /// <param name="master">所选工厂的采购条件头</param>
-    /// <param name="item">同一条定价记录号的明细</param>
+    /// <param name="item">同一条定价条件编码的明细</param>
     /// <returns>推移行</returns>
     private static TaktPurchasePriceTrendDto BuildPurchasePriceTrendJoinedLine(
-        TaktPurchaseCondition master,
-        TaktPurchaseConditionItem item)
+        TaktPurchaseConditionHeader master,
+        TaktPurchaseConditionLine item)
     {
         var validFrom = master.ValidFrom.ToString("yyyy-MM-dd");
         var unitPrice = RoundPurchasePriceUnitPrice(
@@ -610,7 +610,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
     /// </summary>
     /// <param name="master">所选工厂的采购条件头</param>
     /// <returns>推移行</returns>
-    private static TaktPurchasePriceTrendDto BuildPurchasePriceTrendHeaderLine(TaktPurchaseCondition master)
+    private static TaktPurchasePriceTrendDto BuildPurchasePriceTrendLine(TaktPurchaseConditionHeader master)
     {
         return new TaktPurchasePriceTrendDto
         {
@@ -646,7 +646,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
             {
                 var previous = priced[i - 1].PeriodPoints[0];
                 var current = priced[i].PeriodPoints[0];
-                var adjacent = ComputePurchaseConditionVariance(previous.UnitPrice, current.UnitPrice);
+                var adjacent = ComputePurchaseConditionHeaderVariance(previous.UnitPrice, current.UnitPrice);
                 current.AdjacentTrend = adjacent.Trend;
                 current.AdjacentVarianceAmount = adjacent.Amount;
                 current.AdjacentVariancePercent = adjacent.Percent;
@@ -658,7 +658,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
             }
             var first = priced[0].PeriodPoints[0];
             var last = priced[^1].PeriodPoints[0];
-            var overall = ComputePurchaseConditionVariance(first.UnitPrice, last.UnitPrice);
+            var overall = ComputePurchaseConditionHeaderVariance(first.UnitPrice, last.UnitPrice);
             foreach (var row in priced)
             {
                 row.BasePeriod = first.ValidFrom;
@@ -674,7 +674,7 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
     /// 采购价格推移行键（一笔定价记录的一行，不按物料合并）
     /// </summary>
     /// <param name="PlantCode">工厂代码</param>
-    /// <param name="PurchaseConditionCode">定价记录号</param>
+    /// <param name="PurchaseConditionCode">定价条件编码</param>
     /// <param name="PurchaseConditionSeq">定价序号</param>
     /// <param name="MaterialCode">物料编码</param>
     /// <param name="SupplierCode">供应商编码</param>
@@ -736,11 +736,11 @@ public class TaktPurchasePriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITa
         /// <summary>
         /// 采购价格主表
         /// </summary>
-        public TaktPurchaseCondition Master { get; init; } = null!;
+        public TaktPurchaseConditionHeader Master { get; init; } = null!;
 
         /// <summary>
         /// 采购条件行
         /// </summary>
-        public TaktPurchaseConditionItem Item { get; init; } = null!;
+        public TaktPurchaseConditionLine Item { get; init; } = null!;
     }
 }

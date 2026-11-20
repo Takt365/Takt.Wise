@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Shared.Helpers
-// 文件名称：TaktPurchaseConditionTaxHelper.cs
+// 文件名称：TaktPurchaseConditionHeaderTaxHelper.cs
 // 创建时间：2026-07-16
 // 创建人：Takt365(Cursor AI)
 // 功能描述：采购条件行含税/未税单价冗余换算（与主表税别、税率对齐）
@@ -15,14 +15,14 @@ namespace Takt.Shared.Helpers;
 /// <summary>
 /// 采购条件税务换算工具
 /// </summary>
-public static class TaktPurchaseConditionTaxHelper
+public static class TaktPurchaseConditionHeaderTaxHelper
 {
     /// <summary>
     /// 按主表税别/税率，由录入单价换算含税单价与未税单价（decimal 保留 5 位）
     /// </summary>
     /// <param name="unitPrice">录入单价</param>
     /// <param name="taxCategory">税别（字典 accounting_financial_tax_category；1=含税视为含税价，其余视为未税价）</param>
-    /// <param name="taxRate">税率（字典 accounting_financial_tax_rate_param；13 表示 13%）</param>
+    /// <param name="taxRate">税率（字典 accounting_tax_rate；13 表示 13%）</param>
     /// <returns>含税单价与未税单价</returns>
     /// <exception cref="ArgumentOutOfRangeException">税率为负</exception>
     public static (decimal TaxIncludedUnitPrice, decimal TaxExcludedUnitPrice) ResolveRedundantUnitPrices(

@@ -13,10 +13,10 @@
     :wrapper-col="{ span: 16 }"
   >
     <!-- 数据源：租户业务库 -->
-    <a-form-item :label="t('entity.gentable.datasource')">
+    <a-form-item :label="t('entity.genheader.datasource')">
       <a-select
         v-model:value="tenantCode"
-        :placeholder="t('common.page.form.placeholder.select', { field: t('entity.gentable.datasource') })"
+        :placeholder="t('common.page.form.placeholder.select', { field: t('entity.genheader.datasource') })"
         allow-clear
         style="width: 100%"
         @change="handleConfigChange"
@@ -34,7 +34,7 @@
     <a-form-item :label="t('code.generator.page.importtable.datatable')">
       <a-select
         v-model:value="tableName"
-        :placeholder="t('common.page.form.placeholder.selectfirst', { field: t('entity.gentable.datasource') })"
+        :placeholder="t('common.page.form.placeholder.selectfirst', { field: t('entity.genheader.datasource') })"
         :disabled="!tenantCode"
         :loading="databaseTablesLoading"
         allow-clear

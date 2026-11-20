@@ -4,7 +4,7 @@
 // 文件名称：TaktMenuLevel5SeedData.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt 五级菜单种子数据协调占位（产出/不良等已扁平至四级，无五级菜单种子项）
+// 功能描述： 五级菜单种子数据协调占位（产出/不良等已扁平至四级，无五级菜单种子项）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

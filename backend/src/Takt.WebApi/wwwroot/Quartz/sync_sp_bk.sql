@@ -30,8 +30,8 @@ DECLARE @desc_updated INT = 0;
 -- =============================================================================
 -- QT_SYNC_SP_BK：销售条件主表物料描述回填（❌ 仅空字段，禁止全局覆盖）
 -- 顺序：先回填子表外键，再回填主表空物料描述
---   1) sales_condition_item.sales_condition_id
---   2) sales_condition_scale_quantity / scale_value.sales_condition_item_id
+--   1) sales_condition_line.sales_condition_header_id
+--   2) sales_condition_scale_quantity / scale_value.sales_condition_line_id
 --   3) sales_condition.material_description（Length=40；仅空）
 -- 来源只读：takt_logistics_materials_material_description
 --   语言优先：zh-CN → Z1 → ja-JP（与原 sync_desc 销售段一致）
@@ -47,9 +47,9 @@ SET @dml_n = 1;
 WHILE @dml_n > 0
 BEGIN
   UPDATE TOP (@apply_chunk) I
-  SET I.[sales_condition_id] = H.[id], I.[updated_by] = @sync_user_id, I.[updated_at] = @now
-  FROM [dbo].[takt_logistics_sales_condition_item] AS I
-  INNER JOIN [dbo].[takt_logistics_sales_condition] AS H
+  SET I.[sales_condition_header_id] = H.[id], I.[updated_by] = @sync_user_id, I.[updated_at] = @now
+  FROM [dbo].[takt_logistics_sales_condition_line] AS I
+  INNER JOIN [dbo].[takt_logistics_sales_condition_header] AS H
     ON H.[tenant_code] = I.[tenant_code]
    AND H.[company_code] = I.[company_code]
    AND LTRIM(RTRIM(H.[plant_code])) = LTRIM(RTRIM(I.[plant_code]))
@@ -58,16 +58,16 @@ BEGIN
   WHERE I.[tenant_code] = @tenant_code
     AND I.[company_code] = @company_code
     AND I.[is_deleted] = 0
-    AND (I.[sales_condition_id] IS NULL OR I.[sales_condition_id] <> H.[id]);
+    AND (I.[sales_condition_header_id] IS NULL OR I.[sales_condition_header_id] <> H.[id]);
   SET @dml_n = @@ROWCOUNT;
 END
 SET @dml_n = 1;
 WHILE @dml_n > 0
 BEGIN
   UPDATE TOP (@apply_chunk) Q
-  SET Q.[sales_condition_item_id] = I.[id], Q.[updated_by] = @sync_user_id, Q.[updated_at] = @now
+  SET Q.[sales_condition_line_id] = I.[id], Q.[updated_by] = @sync_user_id, Q.[updated_at] = @now
   FROM [dbo].[takt_logistics_sales_condition_scale_quantity] AS Q
-  INNER JOIN [dbo].[takt_logistics_sales_condition_item] AS I
+  INNER JOIN [dbo].[takt_logistics_sales_condition_line] AS I
     ON I.[tenant_code] = Q.[tenant_code]
    AND I.[company_code] = Q.[company_code]
    AND LTRIM(RTRIM(I.[plant_code])) = LTRIM(RTRIM(Q.[plant_code]))
@@ -77,16 +77,16 @@ BEGIN
   WHERE Q.[tenant_code] = @tenant_code
     AND Q.[company_code] = @company_code
     AND Q.[is_deleted] = 0
-    AND (Q.[sales_condition_item_id] IS NULL OR Q.[sales_condition_item_id] <> I.[id]);
+    AND (Q.[sales_condition_line_id] IS NULL OR Q.[sales_condition_line_id] <> I.[id]);
   SET @dml_n = @@ROWCOUNT;
 END
 SET @dml_n = 1;
 WHILE @dml_n > 0
 BEGIN
   UPDATE TOP (@apply_chunk) V
-  SET V.[sales_condition_item_id] = I.[id], V.[updated_by] = @sync_user_id, V.[updated_at] = @now
+  SET V.[sales_condition_line_id] = I.[id], V.[updated_by] = @sync_user_id, V.[updated_at] = @now
   FROM [dbo].[takt_logistics_sales_condition_scale_value] AS V
-  INNER JOIN [dbo].[takt_logistics_sales_condition_item] AS I
+  INNER JOIN [dbo].[takt_logistics_sales_condition_line] AS I
     ON I.[tenant_code] = V.[tenant_code]
    AND I.[company_code] = V.[company_code]
    AND LTRIM(RTRIM(I.[plant_code])) = LTRIM(RTRIM(V.[plant_code]))
@@ -96,7 +96,7 @@ BEGIN
   WHERE V.[tenant_code] = @tenant_code
     AND V.[company_code] = @company_code
     AND V.[is_deleted] = 0
-    AND (V.[sales_condition_item_id] IS NULL OR V.[sales_condition_item_id] <> I.[id]);
+    AND (V.[sales_condition_line_id] IS NULL OR V.[sales_condition_line_id] <> I.[id]);
   SET @dml_n = @@ROWCOUNT;
 END
 
@@ -111,7 +111,7 @@ IF OBJECT_ID('tempdb..#mat_desc') IS NOT NULL DROP TABLE #mat_desc;
       THEN RIGHT(LTRIM(RTRIM(t.[material_code])), 10)
       ELSE LTRIM(RTRIM(t.[material_code]))
     END AS [mat_key]
-  FROM [dbo].[takt_logistics_sales_condition] AS t
+  FROM [dbo].[takt_logistics_sales_condition_header] AS t
   WHERE t.[tenant_code] = @tenant_code
     AND t.[company_code] = @company_code
     AND t.[is_deleted] = 0
@@ -165,7 +165,7 @@ SET
   t.[ext_field] = LEFT(x.[new_ext], 4000),
   t.[updated_by] = @sync_user_id,
   t.[updated_at] = @now
-FROM [dbo].[takt_logistics_sales_condition] AS t
+FROM [dbo].[takt_logistics_sales_condition_header] AS t
 INNER JOIN #mat_desc AS m
   ON m.[mat_key] = CASE
     WHEN LEN(LTRIM(RTRIM(t.[material_code]))) = 18

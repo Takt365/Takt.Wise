@@ -35,7 +35,7 @@ public class TaktStandardOperationTime : TaktApprovalEntityBase
     public string MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心（选项 TaktWorkCenters/options；DictValue=WorkCenterCode，ExtValue=PlantCode）
+    /// 工作中心（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode，ExtValue=PlantCode）
     /// </summary>
     [SugarColumn(ColumnName = "work_center", ColumnDescription = "工作中心", ColumnDataType = "nvarchar", Length = 10, IsNullable = false)]
     public string WorkCenter { get; set; } = string.Empty;

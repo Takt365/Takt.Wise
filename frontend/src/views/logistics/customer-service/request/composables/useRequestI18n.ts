@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/customer-service/request/composables
 // 文件名称：useRequestI18n.ts
-// 功能描述：服务请求实体字段清单 + useCustomerServiceRequestI18n（字段名映射一次，文案由 entity.customerservicerequest.* 种子动态解析）
+// 功能描述：服务请求实体字段清单 + useCustomerServiceRequestI18n（字段名映射一次，文案由 entity.customerservicecontractrequest.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -12,19 +12,18 @@ import type { CustomerServiceRequestQuery } from '@/types/logistics/customer-ser
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktCustomerServiceRequestI18nSeedData 一致的实体 slug */
-export const CUSTOMERSERVICEREQUEST_ENTITY_SLUG = 'customerservicerequest'
+/** 与 TaktCustomerServiceContractRequestI18nSeedData 一致的实体 slug */
+export const CUSTOMERSERVICEREQUEST_ENTITY_SLUG = 'customerservicecontractrequest'
 
-/** entity.customerservicerequest._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.customerservicecontractrequest._self 静态属性（导入组件 entity-i18n-key 等） */
 export const CUSTOMERSERVICEREQUEST_SELF_I18N_KEY = buildEntitySelfI18nKey(CUSTOMERSERVICEREQUEST_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
 export const CUSTOMERSERVICEREQUEST_LIST_FIELDS = [
   'serviceRequestCode',
-  'clientId',
   'clientCode',
   'clientName1',
-  'serviceContractId',
+  'customerServiceContractHeaderId',
   'serviceContractCode',
   'requestDate',
   'expectedServiceDate',
@@ -51,10 +50,9 @@ export const CUSTOMERSERVICEREQUEST_PLACEHOLDER = {
   cultureCode: 'optional',
   plantCode: 'optional',
   serviceRequestCode: 'required',
-  clientId: 'required',
   clientCode: 'optional',
   clientName1: 'optional',
-  serviceContractId: 'optional',
+  customerServiceContractHeaderId: 'required',
   serviceContractCode: 'optional',
   requestDate: 'select',
   expectedServiceDate: 'optional',
@@ -83,10 +81,9 @@ export type CustomerServiceRequestField = keyof typeof CUSTOMERSERVICEREQUEST_PL
 export const CUSTOMERSERVICEREQUEST_QUERY_STRING_FIELDS = [
   'cultureCode',
   'serviceRequestCode',
-  'clientId',
   'clientCode',
   'clientName1',
-  'serviceContractId',
+  'customerServiceContractHeaderId',
   'serviceContractCode',
   'requestDateStart',
   'requestDateEnd',

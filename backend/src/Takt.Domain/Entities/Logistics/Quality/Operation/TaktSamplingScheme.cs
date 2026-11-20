@@ -4,7 +4,7 @@
 // 文件名称：TaktSamplingScheme.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt抽样方案实体，定义抽样方案领域模型
+// 功能描述：抽样方案实体，定义抽样方案领域模型
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -111,6 +111,6 @@ public class TaktSamplingScheme : TaktCompanyEntityBase
     /// <summary>
     /// 检验标准列表（主子表关系）
     /// </summary>
-    [Navigate(NavigateType.OneToMany, nameof(TaktInspectionStandard.SamplingSchemeCode), nameof(SamplingSchemeCode))]
-    public List<TaktInspectionStandard>? InspectionStandards { get; set; }
+    [Navigate(NavigateType.OneToMany, nameof(TaktInspectionStandardHeader.SamplingSchemeCode), nameof(SamplingSchemeCode))]
+    public List<TaktInspectionStandardHeader>? InspectionStandards { get; set; }
 }

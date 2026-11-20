@@ -60,27 +60,13 @@
               >
                 <a-input
                   v-model:value="formState.serviceOrderCode"
-                  :placeholder="pi.ph('serviceOrderCode')"
-                  show-count
-                  :maxlength="50"
-                  allow-clear
-                  :disabled="!!formData?.customerServiceOrderId"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
-              <a-form-item
-                :label="pi.label('clientId')"
-                name="clientId"
-              >
-                <a-input
-                  v-model:value="formState.clientId"
-                  :placeholder="pi.ph('clientId')"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
-                />
-              </a-form-item>
+
             </a-col>
             <a-col :span="12">
               <a-form-item
@@ -112,15 +98,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('serviceContractId')"
-                name="serviceContractId"
+                :label="pi.label('customerServiceContractHeaderId')"
+                name="customerServiceContractHeaderId"
               >
-                <a-input
-                  v-model:value="formState.serviceContractId"
-                  :placeholder="pi.ph('serviceContractId')"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
+                <TaktSelect
+                  v-model:value="formState.customerServiceContractHeaderId"
+                  api-url="TaktCustomerServiceContractHeaders/options"
+                  :placeholder="pi.ph('customerServiceContractHeaderId')"
                 />
               </a-form-item>
             </a-col>
@@ -140,12 +124,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('serviceRequestId')"
-                name="serviceRequestId"
+                :label="pi.label('customerServiceContractRequestId')"
+                name="customerServiceContractRequestId"
               >
                 <a-input
-                  v-model:value="formState.serviceRequestId"
-                  :placeholder="pi.ph('serviceRequestId')"
+                  v-model:value="formState.customerServiceContractRequestId"
+                  :placeholder="pi.ph('customerServiceContractRequestId')"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -194,10 +178,11 @@
                 :label="pi.label('orderType')"
                 name="orderType"
               >
-                <a-input-number
+                <TaktSelect
                   v-model:value="formState.orderType"
+                  dict-type="logistics_order_type"
+                  dict-group="CS"
                   :placeholder="pi.ph('orderType')"
-                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -206,10 +191,11 @@
                 :label="pi.label('orderStatus')"
                 name="orderStatus"
               >
-                <a-input-number
+                <TaktSelect
                   v-model:value="formState.orderStatus"
+                  dict-type="logistics_order_status"
+                  dict-group="CS"
                   :placeholder="pi.ph('orderStatus')"
-                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -272,7 +258,7 @@
                   show-count
                   :maxlength="3"
                   allow-clear
-                  :disabled="!!formData?.customerServiceOrderId"
+                  :disabled="!!formData?.customerServiceContractOrderId"
                 />
               </a-form-item>
             </a-col>
@@ -345,7 +331,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.serviceEmployeeId"
-                  api-url="TaktEmployees/options"
+                  api-url="TaktEmployeeHeaders/options"
                   :placeholder="pi.ph('serviceEmployeeId')"
                 />
               </a-form-item>
@@ -460,11 +446,12 @@ import { useCustomerServiceOrderI18n } from '../composables/useOrderI18n'
 
 /** 实体字段 i18n */
 const pi = useCustomerServiceOrderI18n()
-import type { CustomerServiceOrderCreate } from '@/types/logistics/customer-service/order.types'
+import type { CustomerServiceContractOrderCreate } from '@/types/logistics/customer-service/order.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
+import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -503,7 +490,7 @@ const activeTab = ref('tab-0')
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<CustomerServiceOrderCreate & { customerServiceOrderId?: string }> | null
+  formData?: Partial<CustomerServiceContractOrderCreate & { customerServiceContractOrderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -519,22 +506,29 @@ const formRef = ref()
 const formState = reactive<Record<string, any>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  target.numberingRuleCode = 'LG-SVC-ORD'
 }
+/** 是否编辑已有服务订单 */
+const isServiceOrderEdit = computed(() => !!props.formData?.customerServiceContractOrderId)
+useTaktFormNumbering({
+  formState,
+  isEdit: isServiceOrderEdit,
+  businessCodeField: 'serviceOrderCode',
+})
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 customerServiceOrderId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 customerServiceContractOrderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.customerServiceOrderId) {
+    if (val?.customerServiceContractOrderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -558,7 +552,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.customerServiceOrderId) {
+    if (!props.formData?.customerServiceContractOrderId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -573,11 +567,11 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'blur'
     }
   ],
-  clientId: [
+  customerServiceContractHeaderId: [
     {
       required: true,
-      message: pi.ph('clientId'),
-      trigger: 'blur'
+      message: pi.ph('customerServiceContractHeaderId'),
+      trigger: 'change'
     }
   ],
   orderDate: [
@@ -750,9 +744,9 @@ function getValues(): Record<string, any> {
     if (scopedPlant) payload.plantCode = scopedPlant
   }
 
-  if (props.formData?.customerServiceOrderId) {
-    payload.customerServiceOrderId = props.formData.customerServiceOrderId
-    delete payload.numberingRuleCode
+  delete payload.numberingRuleCode
+  if (props.formData?.customerServiceContractOrderId) {
+    payload.customerServiceContractOrderId = props.formData.customerServiceContractOrderId
   }
   return payload
 }
@@ -764,7 +758,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.customerServiceOrderId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.customerServiceContractOrderId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

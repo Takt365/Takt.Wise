@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.EngineeringChange
-// 文件名称：TaktEcSourceEcMapper.cs
+// 文件名称：TaktEcSourceEcHeaderMapper.cs
 // 创建时间：2026-06-29
 // 创建人：Takt365(Cursor AI)
 // 功能描述：设变来源主/子表映射为设变主/明细创建 DTO
@@ -20,12 +20,12 @@ namespace Takt.Application.Services.Logistics.Manufacturing.EngineeringChange;
 /// <summary>
 /// 设变来源数据映射为设变创建 DTO
 /// </summary>
-public static class TaktEcSourceEcMapper
+public static class TaktEcSourceEcHeaderMapper
 {
     /// <summary>
     /// 将设变来源主表及明细映射为设变创建 DTO
     /// </summary>
-    /// <param name="sourceEc">设变来源主表</param>
+    /// <param name="sourceEcHeader">设变来源主表</param>
     /// <param name="sourceDetails">设变来源明细列表</param>
     /// <param name="plantCode">目标工厂代码</param>
     /// <param name="tenantCode">租户编码</param>
@@ -35,8 +35,8 @@ public static class TaktEcSourceEcMapper
     /// <param name="modelCodeByRootMaterial">根物料编码 → 机种编码（TaktModelDestination）；为空时 EcModelCode 回退来源主表 SourceModel</param>
     /// <returns>设变创建 DTO</returns>
     public static TaktEcTeCreateDto ToCreateDto(
-        TaktSourceEc sourceEc,
-        IReadOnlyList<TaktSourceEcDetail> sourceDetails,
+        TaktSourceEcHeader sourceEcHeader,
+        IReadOnlyList<TaktSourceEcLine> sourceDetails,
         string plantCode,
         string tenantCode,
         string companyCode,
@@ -44,14 +44,14 @@ public static class TaktEcSourceEcMapper
         IReadOnlyDictionary<string, TaktMaterialPlant>? materialsByCode = null,
         IReadOnlyDictionary<string, string>? modelCodeByRootMaterial = null)
     {
-        ArgumentNullException.ThrowIfNull(sourceEc);
+        ArgumentNullException.ThrowIfNull(sourceEcHeader);
         ArgumentException.ThrowIfNullOrWhiteSpace(plantCode);
         ArgumentException.ThrowIfNullOrWhiteSpace(tenantCode);
         ArgumentException.ThrowIfNullOrWhiteSpace(companyCode);
         var culture = companyDefaultCulture ?? string.Empty;
         var today = DateTime.Today;
-        var ecCode = sourceEc.SourceEcCode ?? string.Empty;
-        var fallbackModelCode = sourceEc.SourceModel?.Trim() ?? string.Empty;
+        var ecCode = sourceEcHeader.SourceEcCode ?? string.Empty;
+        var fallbackModelCode = sourceEcHeader.SourceModel?.Trim() ?? string.Empty;
         var createDto = new TaktEcTeCreateDto
         {
             TenantCode = tenantCode,
@@ -59,15 +59,15 @@ public static class TaktEcSourceEcMapper
             CultureCode = culture,
             PlantCode = plantCode,
             EcCode = ecCode,
-            EcIssueDate = sourceEc.SourceIssueDate,
-            EcTitle = sourceEc.SourceTitle ?? string.Empty,
-            EcContent = sourceEc.SourceEcContent ?? string.Empty,
+            EcIssueDate = sourceEcHeader.SourceIssueDate,
+            EcTitle = sourceEcHeader.SourceTitle ?? string.Empty,
+            EcContent = sourceEcHeader.SourceEcContent ?? string.Empty,
             EcLeader = string.Empty,
             EcLossAmount = 0,
             EcImplScope = TaktEcScopeConstants.AllDestination,
             EcControlScope = TaktEcControlScopeConstants.ByFinishedProduct,
             EcEntryDate = today,
-            ChangeStatus = TaktEcSourceStatusMapper.MapToChangeStatusOrThrow(sourceEc.SourceStatus),
+            ChangeStatus = TaktEcSourceStatusMapper.MapToChangeStatusOrThrow(sourceEcHeader.SourceStatus),
             EcStatus = 1,
             EcDetails = MapDetails(
                 sourceDetails,
@@ -99,7 +99,7 @@ public static class TaktEcSourceEcMapper
     /// <param name="modelCodeByRootMaterial">根物料编码 → 机种编码（TaktModelDestination）</param>
     /// <returns>设变明细创建 DTO 列表</returns>
     public static List<TaktEcDetailCreateDto> MapDetailCreateDtos(
-        IReadOnlyList<TaktSourceEcDetail> sourceDetails,
+        IReadOnlyList<TaktSourceEcLine> sourceDetails,
         string plantCode,
         string ecCode,
         string tenantCode,
@@ -154,7 +154,7 @@ public static class TaktEcSourceEcMapper
     /// <param name="lineNumber">行号</param>
     /// <returns>设变明细创建 DTO</returns>
     private static TaktEcDetailCreateDto MapDetailCreateDto(
-        TaktSourceEcDetail detail,
+        TaktSourceEcLine detail,
         string plantCode,
         string ecCode,
         string tenantCode,
@@ -209,7 +209,7 @@ public static class TaktEcSourceEcMapper
     /// <param name="modelCodeByRootMaterial">根物料编码 → 机种</param>
     /// <returns>设变明细创建 DTO 列表</returns>
     private static List<TaktEcDetailCreateDto> MapDetails(
-        IReadOnlyList<TaktSourceEcDetail> sourceDetails,
+        IReadOnlyList<TaktSourceEcLine> sourceDetails,
         string plantCode,
         string ecCode,
         string tenantCode,

@@ -4,7 +4,7 @@
 <!-- 文件名称：index.vue -->
 <!-- 创建时间：2025-01-20 -->
 <!-- 创建人：Takt365(Cursor AI) -->
-<!-- 功能描述：Takt 下拉；多选默认宽=基准×2 + maxTagCount responsive 溢出；≥3000 虚拟+远程搜索 -->
+<!-- 功能描述： 下拉；多选默认宽=基准×2 + maxTagCount responsive 溢出；≥3000 虚拟+远程搜索 -->
 <!--  -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
@@ -67,7 +67,7 @@ import type { TaktDictSelectFieldNames, TaktDictSelectOption, TaktSelectOption }
 import request from '@/api/request'
 import { createLogger } from '@/utils/logger'
 import { TAKT_LARGE_DATA_AUTO_THRESHOLD } from '@/utils/taktLargeData'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { isEmptyFormFieldValue } from '@/utils/taktDictDefault'
 import { translateLocaleMessage } from '@/utils/taktI18nMessage'
 import { useI18n } from 'vue-i18n'
@@ -80,7 +80,7 @@ type SelectOptionLike = { label?: string; value?: string | number; dictLabel?: s
 interface Props {
   /** 绑定值 */
   modelValue?: string | number | (string | number)[] | undefined
-  /** 字典类型编码(用于加载字典数据,优先级高于 apiUrl) */
+  /** 字典类型编码(模板属性 dict-type，对齐 DictHeaderCode；优先级高于 apiUrl) */
   dictType?: string | undefined
   /** API 端点(可选,如果提供了 dictType 或 options 则不需要) */
   apiUrl?: string | undefined
@@ -131,6 +131,10 @@ interface Props {
    * 未传时按 Accept-Language + eo 过滤
    */
   cultureCode?: string | undefined
+  /**
+   * 字典组（与 TaktDictLine.DictGroup 一致；dict-type 时按组过滤，如销售凭证订单=0、报价=2）
+   */
+  dictGroup?: string | undefined
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -158,6 +162,7 @@ const props = withDefaults(defineProps<Props>(), {
   }),
   applyDictDefault: true,
   cultureCode: undefined,
+  dictGroup: undefined,
   includeValues: undefined,
 })
 
@@ -240,7 +245,7 @@ const remoteSearchKeyword = ref('')
 let remoteSearchTimer: ReturnType<typeof setTimeout> | undefined
 /** apiUrl 首包（无 keyword）选项数 ≥ 阈值后自动远程搜索 */
 const autoLargeRemoteSearch = ref(false)
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 当前 dictType 是否已自动写入过 IsDefault（用户清空后不再自动回填） */
 const dictDefaultApplied = ref(false)
 
@@ -296,7 +301,12 @@ function tryApplyDictDefault(): void {
   }
 
   const dictValueField = resolveDictValueField()
-  const defaultValue = dictDataStore.getDictDefaultValue(props.dictType, dictValueField, props.cultureCode)
+  const defaultValue = dictLineStore.getDictDefaultValue(
+    props.dictType,
+    dictValueField,
+    props.cultureCode,
+    props.dictGroup,
+  )
   if (defaultValue === undefined) {
     return
   }
@@ -304,10 +314,10 @@ function tryApplyDictDefault(): void {
   const boundValue = resolveBoundValue()
   let expectedValueType = inferValueType(boundValue)
   if (expectedValueType === 'string' && boundValue == null) {
-    const dictOptions = dictDataStore.getDictOptionsForSelect(props.dictType, {
+    const dictOptions = dictLineStore.getDictOptionsForSelect(props.dictType, {
       valueField: dictValueField,
       labelField: props.fieldNames?.label === 'extLabel' ? 'extLabel' : 'dictLabel',
-    }, props.cultureCode)
+    }, props.cultureCode, props.dictGroup)
     if (dictOptions.every((option) => isNumericValue(option.value))) {
       expectedValueType = 'number'
     }
@@ -384,7 +394,7 @@ function convertValueType(value: string | number, expectedType: 'number' | 'stri
       })
       return 0
     }
-    
+
     if (!isNumericString(value)) {
       selectLogger.error('字典值不是数值字符串，无法转换为 number', {
         action: 'convertValueType',
@@ -393,7 +403,7 @@ function convertValueType(value: string | number, expectedType: 'number' | 'stri
       })
       throw new Error(`字典数据值类型转换失败：字典类型 ${dictType} 的值 "${value}" 不是数值字符串，无法转换为 number 类型`)
     }
-    
+
     const numValue = Number(value)
     if (isNaN(numValue)) {
       selectLogger.error('字典值无法转换为 number', {
@@ -403,7 +413,7 @@ function convertValueType(value: string | number, expectedType: 'number' | 'stri
       })
       throw new Error(`字典数据值类型转换失败：字典类型 ${dictType} 的值 "${value}" 无法转换为 number 类型`)
     }
-    
+
     return numValue
   }
   
@@ -527,10 +537,10 @@ const options = computed(() => {
             ? 'sortOrder'
             : 'dictValue'
 
-    const dictOptions = dictDataStore.getDictOptionsForSelect(props.dictType, {
+    const dictOptions = dictLineStore.getDictOptionsForSelect(props.dictType, {
       valueField: dictValueField,
       labelField: dictLabelField
-    }, props.cultureCode)
+    }, props.cultureCode, props.dictGroup)
 
     // 仅当绑定值已是 number 时选项转 number；空值保持 string，避免先 number 后 string「请选择」
     const expectedDictValueType: 'number' | 'string' =
@@ -676,7 +686,7 @@ const loadData = async () => {
   if (props.dictType) {
     try {
       loading.value = true
-      await dictDataStore.loadAllDictDataAsync()
+      await dictLineStore.loadAllDictLineAsync()
       tryApplyDictDefault()
     } catch (error) {
       selectLogger.warn('加载字典数据失败', { action: 'loadData', dictType: props.dictType }, error)
@@ -809,7 +819,7 @@ watch(() => props.cultureCode, () => {
 })
 
 // 监听 dictType、API URL、options、apiParams 与 disabled 变化
-watch(() => [props.dictType, props.apiUrl, props.options, props.apiParams, props.disabled, props.cultureCode], () => {
+watch(() => [props.dictType, props.apiUrl, props.options, props.apiParams, props.disabled, props.cultureCode, props.dictGroup], () => {
   autoLargeRemoteSearch.value = props.remoteSearch === true
   remoteSearchKeyword.value = ''
   if (props.options?.length) {

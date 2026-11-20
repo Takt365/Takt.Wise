@@ -52,7 +52,7 @@ DB（索引 + 条件在库内执行）
 |------|----------|----------|
 | 单表 | `GetXxxListAsync` 分页 | `TaktSingleTable` 默认 virtual |
 | 主子表 | 主表分页 + 子表按主表 Id 分页 | master/detail virtual 默认开 |
-| 树表 | `tree?parentId=` 一层 + 右表 list 分页 | 左树 virtual + loadData；右表 virtual |
+| 树表 | `tree?parentId=` 一层（左右均 lazy） | 左 `:load-data` + 右 `:load-children` + virtual |
 
 ---
 

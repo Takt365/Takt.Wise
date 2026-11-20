@@ -30,10 +30,10 @@ export interface QualityInspectionStat {
 }
 
 /** IQC 检验统计 */
-export type IqcOrderStat = QualityInspectionStat;
+export type IqcOrderHeaderStat = QualityInspectionStat;
 
 /** IPQC 检验统计 */
-export type IpqcOrderStat = QualityInspectionStat;
+export type IpqcOrderHeaderStat = QualityInspectionStat;
 
 /** FQC 检验统计 */
-export type FqcOrderStat = QualityInspectionStat;
+export type FqcOrderHeaderStat = QualityInspectionStat;

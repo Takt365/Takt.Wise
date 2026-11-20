@@ -29,9 +29,9 @@ export interface SopExecScan extends CompanyDtoBase {
   sopExecScanId: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId: string;
+  sopExecHeaderId: string;
 
   /**
    * 执行追溯 名称（填充字段）
@@ -49,9 +49,9 @@ export interface SopExecScan extends CompanyDtoBase {
   execStepName?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId: string;
+  sopDocStepId: string;
 
   /**
    * 工步 名称（填充字段）
@@ -84,9 +84,9 @@ export interface SopExecScan extends CompanyDtoBase {
   scannedAt: string;
 
   /**
-   * 执行追溯 （主表：TaktSopExec）
+   * 执行追溯 （主表：TaktSopExecHeader）
    */
-  exec?: SopExec;
+  exec?: SopExecHeader;
 
 }
 
@@ -109,7 +109,7 @@ export interface SopExecScanQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -119,9 +119,9 @@ export interface SopExecScanQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -129,9 +129,9 @@ export interface SopExecScanQuery extends TaktPagedQuery {
   execStepId?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId?: string;
+  sopDocStepId?: string;
 
   /**
    * 扫描条码
@@ -203,7 +203,7 @@ export interface SopExecScanCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -213,9 +213,9 @@ export interface SopExecScanCreate {
   plantCode: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId: string;
+  sopExecHeaderId: string;
 
   /**
    * 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -223,9 +223,9 @@ export interface SopExecScanCreate {
   execStepId?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId: string;
+  sopDocStepId: string;
 
   /**
    * 扫描条码
@@ -297,7 +297,7 @@ export interface SopExecScanTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -307,9 +307,9 @@ export interface SopExecScanTemplate {
   plantCode?: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -317,9 +317,9 @@ export interface SopExecScanTemplate {
   execStepId?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId?: string;
+  sopDocStepId?: string;
 
   /**
    * 扫描条码
@@ -376,7 +376,7 @@ export interface SopExecScanImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -386,9 +386,9 @@ export interface SopExecScanImport {
   plantCode?: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
    * 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -396,9 +396,9 @@ export interface SopExecScanImport {
   execStepId?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId?: string;
+  sopDocStepId?: string;
 
   /**
    * 扫描条码
@@ -460,9 +460,9 @@ export interface SopExecScanExport {
   plantCode: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId: string;
+  sopExecHeaderId: string;
 
   /**
    * 工步执行明细 ID（选项 TaktSopExecSteps/options；DictValue=Id）
@@ -470,9 +470,9 @@ export interface SopExecScanExport {
   execStepId?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId: string;
+  sopDocStepId: string;
 
   /**
    * 扫描条码

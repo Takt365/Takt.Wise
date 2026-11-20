@@ -13,7 +13,7 @@
 export default {
   page: {
     workflow: {
-      title: "Ticket Workflow",
+      title: "HelpTicketHeader Workflow",
     },
     ticket: {
       no: {

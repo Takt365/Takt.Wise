@@ -56,7 +56,7 @@
         <span v-if="!historyItems.length">{{ t('workflow.instance.page.no.history') }}</span>
       </a-descriptions-item>
     </a-descriptions>
-    <TaktFlowPendingAddApproversPanel
+    <TaktFlowAddSign
       :detail="detail"
       :allow-reduce="!!detail?.canVerify"
       @refresh="$emit('refresh')"

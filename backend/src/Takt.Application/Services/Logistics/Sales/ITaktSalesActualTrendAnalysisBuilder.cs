@@ -15,7 +15,7 @@ using Takt.Application.Dtos.Logistics.Procurement;
 namespace Takt.Application.Services.Logistics.Sales;
 
 /// <summary>
-/// 销售实绩推移转置分析构建器（读销售发票行；列=过账年月；因单价造成的入库金额浮动=单价差×当月数量）
+/// 销售实绩推移转置分析构建器（读销售开票行；列=过账年月；因单价造成的入库金额浮动=单价差×当月数量）
 /// </summary>
 public interface ITaktSalesActualTrendAnalysisBuilder
 {

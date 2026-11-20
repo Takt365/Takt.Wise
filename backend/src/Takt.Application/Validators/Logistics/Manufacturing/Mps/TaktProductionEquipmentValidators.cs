@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Manufacturing.Mps
 // 文件名称：TaktProductionEquipmentValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：ProductionEquipment 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktProductionEquipment 生成，请按需审阅）
 // 
@@ -36,10 +36,10 @@ public class TaktProductionEquipmentCreateValidator : AbstractValidator<TaktProd
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空")
+            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.EquipAdministratorId <= 0)
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空")
+            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.EquipAdministratorId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.ProdEquipCode)
             .NotEmpty().WithMessage("生产设备编码不能为空")
@@ -50,9 +50,11 @@ public class TaktProductionEquipmentCreateValidator : AbstractValidator<TaktProd
         RuleFor(x => x.MachineType)
             .NotEmpty().WithMessage("机型名称不能为空")
             .MaximumLength(40).WithMessage("机型名称长度不能超过40个字符");
-        RuleFor(x => x.StorageLocation)
-            .NotEmpty().WithMessage("存放位置不能为空")
-            .MaximumLength(40).WithMessage("存放位置长度不能超过40个字符");
+        RuleFor(x => x.PlacementLocation)
+            .NotEmpty().WithMessage("安置位置不能为空")
+            .MaximumLength(40).WithMessage("安置位置长度不能超过40个字符");
+        RuleFor(x => x.EquipAdministratorId)
+            .GreaterThanOrEqualTo(0).WithMessage("设备管理员不能为负数");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -83,10 +85,10 @@ public class TaktProductionEquipmentUpdateValidator : AbstractValidator<TaktProd
             .NotEmpty().WithMessage("公司代码不能为空")
             .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
         RuleFor(x => x.CultureCode)
-            .NotEmpty().WithMessage("区域文化编码不能为空")
+            .NotEmpty().WithMessage("区域文化编码不能为空").When(x => x.EquipAdministratorId <= 0)
             .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
         RuleFor(x => x.PlantCode)
-            .NotEmpty().WithMessage("工厂代码不能为空")
+            .NotEmpty().WithMessage("工厂代码不能为空").When(x => x.EquipAdministratorId <= 0)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.ProdEquipCode)
             .NotEmpty().WithMessage("生产设备编码不能为空")
@@ -97,9 +99,11 @@ public class TaktProductionEquipmentUpdateValidator : AbstractValidator<TaktProd
         RuleFor(x => x.MachineType)
             .NotEmpty().WithMessage("机型名称不能为空")
             .MaximumLength(40).WithMessage("机型名称长度不能超过40个字符");
-        RuleFor(x => x.StorageLocation)
-            .NotEmpty().WithMessage("存放位置不能为空")
-            .MaximumLength(40).WithMessage("存放位置长度不能超过40个字符");
+        RuleFor(x => x.PlacementLocation)
+            .NotEmpty().WithMessage("安置位置不能为空")
+            .MaximumLength(40).WithMessage("安置位置长度不能超过40个字符");
+        RuleFor(x => x.EquipAdministratorId)
+            .GreaterThanOrEqualTo(0).WithMessage("设备管理员不能为负数");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -138,9 +142,11 @@ public class TaktProductionEquipmentImportValidator : AbstractValidator<TaktProd
         RuleFor(x => x.MachineType)
             .NotEmpty().WithMessage("机型名称不能为空")
             .MaximumLength(40).WithMessage("机型名称长度不能超过40个字符");
-        RuleFor(x => x.StorageLocation)
-            .NotEmpty().WithMessage("存放位置不能为空")
-            .MaximumLength(40).WithMessage("存放位置长度不能超过40个字符");
+        RuleFor(x => x.PlacementLocation)
+            .NotEmpty().WithMessage("安置位置不能为空")
+            .MaximumLength(40).WithMessage("安置位置长度不能超过40个字符");
+        RuleFor(x => x.EquipAdministratorId)
+            .GreaterThanOrEqualTo(0).WithMessage("设备管理员不能为负数");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符").When(x => !string.IsNullOrWhiteSpace(x.ExtField));
         RuleFor(x => x.Remark)

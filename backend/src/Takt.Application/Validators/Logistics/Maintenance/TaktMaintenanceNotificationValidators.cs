@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Maintenance
 // 文件名称：TaktMaintenanceNotificationValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：MaintenanceNotification 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktMaintenanceNotification 生成，请按需审阅）
 // 
@@ -57,7 +57,7 @@ public class TaktMaintenanceNotificationCreateValidator : AbstractValidator<Takt
             .MaximumLength(2000).WithMessage("异常/故障描述长度不能超过2000个字符");
         RuleFor(x => x.CostCenterId)
             .GreaterThanOrEqualTo(0).WithMessage("责任成本中心ID不能为负数");
-        RuleFor(x => x.MaintenanceWorkOrderId)
+        RuleFor(x => x.MaintenanceTicketHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("关联维护工单ID不能为负数");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
@@ -110,7 +110,7 @@ public class TaktMaintenanceNotificationUpdateValidator : AbstractValidator<Takt
             .MaximumLength(2000).WithMessage("异常/故障描述长度不能超过2000个字符");
         RuleFor(x => x.CostCenterId)
             .GreaterThanOrEqualTo(0).WithMessage("责任成本中心ID不能为负数");
-        RuleFor(x => x.MaintenanceWorkOrderId)
+        RuleFor(x => x.MaintenanceTicketHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("关联维护工单ID不能为负数");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
@@ -157,7 +157,7 @@ public class TaktMaintenanceNotificationImportValidator : AbstractValidator<Takt
             .MaximumLength(2000).WithMessage("异常/故障描述长度不能超过2000个字符");
         RuleFor(x => x.CostCenterId)
             .GreaterThanOrEqualTo(0).WithMessage("责任成本中心ID不能为负数");
-        RuleFor(x => x.MaintenanceWorkOrderId)
+        RuleFor(x => x.MaintenanceTicketHeaderId)
             .GreaterThanOrEqualTo(0).WithMessage("关联维护工单ID不能为负数");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符").When(x => !string.IsNullOrWhiteSpace(x.ExtField));

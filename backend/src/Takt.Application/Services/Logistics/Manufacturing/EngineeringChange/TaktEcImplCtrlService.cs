@@ -121,18 +121,18 @@ public class TaktEcImplCtrlService : TaktServiceBase, ITaktEcImplCtrlService
     /// </summary>
     /// <typeparam name="T">部门执行实体</typeparam>
     /// <param name="repository">部门执行仓储</param>
-    /// <param name="execId">执行行主键</param>
+    /// <param name="sopExecHeaderId">执行行主键</param>
     /// <param name="controlScope">控制范围</param>
     /// <param name="map">列表行映射</param>
     /// <returns>列表行</returns>
     private async Task<TaktEcDetailDto> SaveImplCtrlRowAsync<T>(
         ITaktCompanyRepository<T> repository,
-        long execId,
+        long sopExecHeaderId,
         int controlScope,
         Func<T, TaktEcDetailDto> map)
         where T : TaktCompanyEntityBase, ITaktEcDeptExecEntity, new()
     {
-        var row = await repository.GetByIdAsync(execId);
+        var row = await repository.GetByIdAsync(sopExecHeaderId);
         if (row == null || row.TenantCode != CurrentTenantCode || row.CompanyCode != CurrentCompanyCode)
         {
             throw new TaktBusinessException("设变明细不存在");

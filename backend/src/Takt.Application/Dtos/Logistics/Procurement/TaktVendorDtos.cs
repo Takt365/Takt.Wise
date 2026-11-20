@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Procurement
 // 文件名称：TaktVendorDtos.cs
-// 创建时间：2026-10-14
+// 创建时间：2026-11-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：Vendor 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktVendor 生成，请按需审阅）
 // 
@@ -36,7 +36,7 @@ public class TaktVendorDto : TaktCompanyDtoBase
     public long VendorId { get; set; }
 
     /// <summary>
-    /// 经销商（与公司、采购组织共同唯一）
+    /// 经销商（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）
     /// </summary>
     public string VendorCode { get; set; } = string.Empty;
 
@@ -201,7 +201,7 @@ public class TaktVendorDto : TaktCompanyDtoBase
     public string? PlanningGroup { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
     public string PaymentTerms { get; set; } = string.Empty;
 
@@ -211,9 +211,9 @@ public class TaktVendorDto : TaktCompanyDtoBase
     public int DoubleInvoiceCheck { get; set; } = 0;
 
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    public int PaymentMethod { get; set; } = 0;
+    public string PaymentMethod { get; set; } = string.Empty;
 
     /// <summary>
     /// 付款冻结（字典 sys_yes_no；0=否 1=是）
@@ -336,12 +336,12 @@ public class TaktVendorDto : TaktCompanyDtoBase
     public string? TaxNumber3 { get; set; } = string.Empty;
 
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     public int CreditLevel { get; set; } = 0;
 
     /// <summary>
-    /// 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     public int VendorLevel { get; set; } = 0;
 
@@ -378,7 +378,7 @@ public class TaktVendorQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -388,7 +388,7 @@ public class TaktVendorQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 经销商（与公司、采购组织共同唯一）
+    /// 经销商（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）
     /// </summary>
     public string? VendorCode { get; set; } = string.Empty;
 
@@ -553,7 +553,7 @@ public class TaktVendorQueryDto : TaktPagedQuery
     public string? PlanningGroup { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
     public string? PaymentTerms { get; set; } = string.Empty;
 
@@ -563,9 +563,9 @@ public class TaktVendorQueryDto : TaktPagedQuery
     public int? DoubleInvoiceCheck { get; set; }
 
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    public int? PaymentMethod { get; set; }
+    public string? PaymentMethod { get; set; } = string.Empty;
 
     /// <summary>
     /// 付款冻结（字典 sys_yes_no；0=否 1=是）
@@ -688,12 +688,12 @@ public class TaktVendorQueryDto : TaktPagedQuery
     public string? TaxNumber3 { get; set; } = string.Empty;
 
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     public int? CreditLevel { get; set; }
 
     /// <summary>
-    /// 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     public int? VendorLevel { get; set; }
 
@@ -748,7 +748,7 @@ public class TaktVendorCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -758,10 +758,15 @@ public class TaktVendorCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 经销商（与公司、采购组织共同唯一）
+    /// 经销商（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）
     /// </summary>
-    [Required(ErrorMessage = "经销商（与公司、采购组织共同唯一）不能为空")]
+    [Required(ErrorMessage = "经销商（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）不能为空")]
     public string VendorCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+    /// </summary>
+    public string? NumberingRuleCode { get; set; }
 
     /// <summary>
     /// 账户组
@@ -929,9 +934,9 @@ public class TaktVendorCreateDto
     public string? PlanningGroup { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
-    [Required(ErrorMessage = "付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）不能为空")]
+    [Required(ErrorMessage = "付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）不能为空")]
     public string PaymentTerms { get; set; } = string.Empty;
 
     /// <summary>
@@ -940,9 +945,10 @@ public class TaktVendorCreateDto
     public int DoubleInvoiceCheck { get; set; } = 0;
 
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    public int PaymentMethod { get; set; } = 0;
+    [Required(ErrorMessage = "付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）不能为空")]
+    public string PaymentMethod { get; set; } = string.Empty;
 
     /// <summary>
     /// 付款冻结（字典 sys_yes_no；0=否 1=是）
@@ -1070,12 +1076,12 @@ public class TaktVendorCreateDto
     public string? TaxNumber3 { get; set; } = string.Empty;
 
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     public int CreditLevel { get; set; } = 0;
 
     /// <summary>
-    /// 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     public int VendorLevel { get; set; } = 0;
 
@@ -1184,7 +1190,7 @@ public class TaktVendorTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -1194,7 +1200,7 @@ public class TaktVendorTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 经销商（与公司、采购组织共同唯一）
+    /// 经销商（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）
     /// </summary>
     public string? VendorCode { get; set; } = string.Empty;
 
@@ -1359,7 +1365,7 @@ public class TaktVendorTemplateDto
     public string? PlanningGroup { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
     public string? PaymentTerms { get; set; } = string.Empty;
 
@@ -1369,9 +1375,9 @@ public class TaktVendorTemplateDto
     public int? DoubleInvoiceCheck { get; set; }
 
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    public int? PaymentMethod { get; set; }
+    public string? PaymentMethod { get; set; } = string.Empty;
 
     /// <summary>
     /// 付款冻结（字典 sys_yes_no；0=否 1=是）
@@ -1494,12 +1500,12 @@ public class TaktVendorTemplateDto
     public string? TaxNumber3 { get; set; } = string.Empty;
 
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     public int? CreditLevel { get; set; }
 
     /// <summary>
-    /// 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     public int? VendorLevel { get; set; }
 
@@ -1536,7 +1542,7 @@ public class TaktVendorImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -1546,7 +1552,7 @@ public class TaktVendorImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 经销商（与公司、采购组织共同唯一）
+    /// 经销商（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）
     /// </summary>
     public string? VendorCode { get; set; } = string.Empty;
 
@@ -1711,7 +1717,7 @@ public class TaktVendorImportDto
     public string? PlanningGroup { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
     public string? PaymentTerms { get; set; } = string.Empty;
 
@@ -1721,9 +1727,9 @@ public class TaktVendorImportDto
     public int? DoubleInvoiceCheck { get; set; }
 
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    public int? PaymentMethod { get; set; }
+    public string? PaymentMethod { get; set; } = string.Empty;
 
     /// <summary>
     /// 付款冻结（字典 sys_yes_no；0=否 1=是）
@@ -1846,12 +1852,12 @@ public class TaktVendorImportDto
     public string? TaxNumber3 { get; set; } = string.Empty;
 
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     public int? CreditLevel { get; set; }
 
     /// <summary>
-    /// 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     public int? VendorLevel { get; set; }
 
@@ -1899,12 +1905,12 @@ public class TaktVendorExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 经销商（与公司、采购组织共同唯一）
+    /// 经销商（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）
     /// </summary>
     public string VendorCode { get; set; } = string.Empty;
 
@@ -2069,7 +2075,7 @@ public class TaktVendorExportDto
     public string? PlanningGroup { get; set; } = string.Empty;
 
     /// <summary>
-    /// 付款条件（字典 accounting_financial_payment_terms_param；DictValue=PREPAYSHIP/COD/NET30 等）
+    /// 付款条件（字典 accounting_payment_terms；DictValue=PREPAYSHIP/COD/NET30 等）
     /// </summary>
     public string PaymentTerms { get; set; } = string.Empty;
 
@@ -2079,9 +2085,9 @@ public class TaktVendorExportDto
     public int DoubleInvoiceCheck { get; set; } = 0;
 
     /// <summary>
-    /// 付款方式（字典 accounting_financial_payment_method；0=现金 1=银行转账 2=支票 3=信用证 4=其他）
+    /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
     /// </summary>
-    public int PaymentMethod { get; set; } = 0;
+    public string PaymentMethod { get; set; } = string.Empty;
 
     /// <summary>
     /// 付款冻结（字典 sys_yes_no；0=否 1=是）
@@ -2204,12 +2210,12 @@ public class TaktVendorExportDto
     public string? TaxNumber3 { get; set; } = string.Empty;
 
     /// <summary>
-    /// 信用等级（字典 logistics_sales_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
+    /// 信用等级（字典 logistics_credit_rating；0=无 1=A级 2=AA级 3=AAA级 4=B级 5=C级）
     /// </summary>
     public int CreditLevel { get; set; } = 0;
 
     /// <summary>
-    /// 经销商等级（字典 logistics_sales_customer_level；0=普通 1=重要 2=VIP 3=战略）
+    /// 经销商等级（字典 logistics_customer_level；0=普通 1=重要 2=VIP 3=战略）
     /// </summary>
     public int VendorLevel { get; set; } = 0;
 

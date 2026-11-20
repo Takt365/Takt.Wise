@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Quality.Operation
 // 文件名称：TaktFqcDefectHandlingValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：FqcDefectHandling 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktFqcDefectHandling 生成，请按需审阅）
 // 
@@ -44,7 +44,7 @@ public class TaktFqcDefectHandlingCreateValidator : AbstractValidator<TaktFqcDef
         RuleFor(x => x.FqcDefectHandlingCode)
             .NotEmpty().WithMessage("FQC不良处理编码不能为空")
             .MaximumLength(20).WithMessage("FQC不良处理编码长度不能超过20个字符");
-        RuleFor(x => x.FqcOrderItemId)
+        RuleFor(x => x.FqcOrderLineId)
             .GreaterThanOrEqualTo(0).WithMessage("FQC检验单明细 ID不能为负数");
         RuleFor(x => x.FqcOrderCode)
             .NotEmpty().WithMessage("FQC检验单编码不能为空")
@@ -95,7 +95,7 @@ public class TaktFqcDefectHandlingUpdateValidator : AbstractValidator<TaktFqcDef
         RuleFor(x => x.FqcDefectHandlingCode)
             .NotEmpty().WithMessage("FQC不良处理编码不能为空")
             .MaximumLength(20).WithMessage("FQC不良处理编码长度不能超过20个字符");
-        RuleFor(x => x.FqcOrderItemId)
+        RuleFor(x => x.FqcOrderLineId)
             .GreaterThanOrEqualTo(0).WithMessage("FQC检验单明细 ID不能为负数");
         RuleFor(x => x.FqcOrderCode)
             .NotEmpty().WithMessage("FQC检验单编码不能为空")
@@ -140,7 +140,7 @@ public class TaktFqcDefectHandlingImportValidator : AbstractValidator<TaktFqcDef
         RuleFor(x => x.FqcDefectHandlingCode)
             .NotEmpty().WithMessage("FQC不良处理编码不能为空")
             .MaximumLength(20).WithMessage("FQC不良处理编码长度不能超过20个字符");
-        RuleFor(x => x.FqcOrderItemId)
+        RuleFor(x => x.FqcOrderLineId)
             .GreaterThanOrEqualTo(0).WithMessage("FQC检验单明细 ID不能为负数");
         RuleFor(x => x.FqcOrderCode)
             .NotEmpty().WithMessage("FQC检验单编码不能为空")

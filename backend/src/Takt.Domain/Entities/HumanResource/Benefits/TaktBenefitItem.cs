@@ -52,22 +52,22 @@ public class TaktBenefitItem : TaktCompanyEntityBase
     /// 默认金额或补贴标准（元）
     /// </summary>
     [SugarColumn(ColumnName = "default_amount", ColumnDescription = "默认金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal DefaultAmount { get; set; }
+    public decimal DefaultAmount { get; set; } = 0m;
     /// <summary>
     /// 金额上限（元，0 表示不限制）
     /// </summary>
     [SugarColumn(ColumnName = "max_amount", ColumnDescription = "金额上限", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal MaxAmount { get; set; }
+    public decimal MaxAmount { get; set; } = 0m;
     /// <summary>
     /// 公司承担比例（%，如公积金单位缴存比例）
     /// </summary>
     [SugarColumn(ColumnName = "employer_ratio", ColumnDescription = "公司承担比例", ColumnDataType = "decimal", Length = 8, DecimalDigits = 4, IsNullable = false, DefaultValue = "0")]
-    public decimal EmployerRatio { get; set; }
+    public decimal EmployerRatio { get; set; } = 0m;
     /// <summary>
     /// 个人承担比例（%，如公积金个人缴存比例）
     /// </summary>
     [SugarColumn(ColumnName = "employee_ratio", ColumnDescription = "个人承担比例", ColumnDataType = "decimal", Length = 8, DecimalDigits = 4, IsNullable = false, DefaultValue = "0")]
-    public decimal EmployeeRatio { get; set; }
+    public decimal EmployeeRatio { get; set; } = 0m;
     /// <summary>
     /// 是否强制福利（字典 sys_yes_no；0=否 1=是）
     /// </summary>
@@ -77,7 +77,7 @@ public class TaktBenefitItem : TaktCompanyEntityBase
     /// 排序号（回填）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
     /// <summary>
     /// 状态（字典 sys_normal_disable；0=禁用 1=启用 2=锁定）
     /// </summary>

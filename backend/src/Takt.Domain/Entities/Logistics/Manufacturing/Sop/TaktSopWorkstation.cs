@@ -40,7 +40,7 @@ public class TaktSopWorkstation : TaktCompanyEntityBase
     public string WorkstationName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心（选项 TaktWorkCenters/options；DictValue=WorkCenterCode）
+    /// 工作中心（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
     /// </summary>
     [SugarColumn(ColumnName = "work_center", ColumnDescription = "工作中心", ColumnDataType = "nvarchar", Length = 10, IsNullable = true)]
     public string? WorkCenter { get; set; }
@@ -52,7 +52,7 @@ public class TaktSopWorkstation : TaktCompanyEntityBase
     public string? ProductionLine { get; set; }
 
     /// <summary>
-    /// 工位类型（字典 sys_workstation_type；1=装配，2=检验，3=包装，4=测试，5=其他）
+    /// 工位类型（字典 sys_workstation_type；1=SMT，2=DIP，3=AI，4=后焊，5=修理，6=组装，7=检验，8=测试，9=包装，10=加工，11=其他）
     /// </summary>
     [SugarColumn(ColumnName = "workstation_type", ColumnDescription = "工位类型", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
     public int WorkstationType { get; set; } = 1;

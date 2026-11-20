@@ -110,7 +110,7 @@ public partial class TaktProductionMonthlyTrendService
         var model = Blank(query.ModelCode);
         var material = Blank(query.MaterialCode);
         var category = Blank(query.ProdCategory);
-        var headersQuery = _db.Queryable<TaktAssyOutput>()
+        var headersQuery = _db.Queryable<TaktAssyOutputHeader>()
             .Where(h => h.TenantCode == tenant && h.CompanyCode == company && h.IsDeleted == 0 && h.PlantCode == plant
                 && h.ProdDate >= start && h.ProdDate < endExclusive)
             .WhereIF(team != null, h => h.TeamCode == team)
@@ -179,13 +179,13 @@ public partial class TaktProductionMonthlyTrendService
         for (var offset = 0; offset < headerIds.Count; offset += batchSize)
         {
             var batch = headerIds.Skip(offset).Take(batchSize).ToList();
-            var sums = await _db.Queryable<TaktAssyOutputDetail>()
+            var sums = await _db.Queryable<TaktAssyOutputLine>()
                 .Where(d => d.TenantCode == tenant && d.CompanyCode == company && d.IsDeleted == 0 && d.IsObsolete == 0
-                    && batch.Contains(d.AssyOutputId))
-                .GroupBy(d => d.AssyOutputId)
+                    && batch.Contains(d.AssyOutputHeaderId))
+                .GroupBy(d => d.AssyOutputHeaderId)
                 .Select(d => new AssyDetailSum
                 {
-                    AssyOutputId = d.AssyOutputId,
+                    AssyOutputHeaderId = d.AssyOutputHeaderId,
                     PlanQty = SqlFunc.AggregateSum(d.StdCapacity),
                     ActualQty = SqlFunc.AggregateSum(d.ProdActualQty),
                     LaborMinutes = SqlFunc.AggregateSum(d.InputMinutes),
@@ -193,7 +193,7 @@ public partial class TaktProductionMonthlyTrendService
                 .ToListAsync();
             foreach (var sum in sums)
             {
-                result[sum.AssyOutputId] = sum;
+                result[sum.AssyOutputHeaderId] = sum;
             }
         }
         return result;
@@ -225,7 +225,7 @@ public partial class TaktProductionMonthlyTrendService
         var model = Blank(query.ModelCode);
         var material = Blank(query.MaterialCode);
         var category = Blank(query.ProdCategory);
-        var lineQuery = _db.Queryable<TaktPcbaOutputDetail, TaktPcbaOutput>((d, h) => d.PcbaOutputId == h.Id)
+        var lineQuery = _db.Queryable<TaktPcbaOutputLine, TaktPcbaOutputHeader>((d, h) => d.PcbaOutputHeaderId == h.Id)
             .Where((d, h) => d.TenantCode == tenant && d.CompanyCode == company && d.IsDeleted == 0 && d.IsObsolete == 0
                 && h.IsDeleted == 0 && h.PlantCode == plant
                 && h.ProdDate >= start && h.ProdDate < endExclusive)
@@ -350,7 +350,7 @@ public partial class TaktProductionMonthlyTrendService
         /// <summary>
         /// 组立日报主键
         /// </summary>
-        public long AssyOutputId { get; set; }
+        public long AssyOutputHeaderId { get; set; }
 
         /// <summary>
         /// 计划台数

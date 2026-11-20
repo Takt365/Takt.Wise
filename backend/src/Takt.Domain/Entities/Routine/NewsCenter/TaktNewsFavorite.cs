@@ -20,18 +20,18 @@ namespace Takt.Domain.Entities.Routine.NewsCenter;
 [SugarTable("takt_routine_news_center_favorite", "新闻中心收藏记录表")]
 [SugarIndex("ix_news_favorite_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_news_favorite_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_news_favorite_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(NewsId), OrderByType.Asc, nameof(UserId), OrderByType.Asc, true)]
-[SugarIndex("ix_news_favorite_news_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(NewsId), OrderByType.Asc, false)]
+[SugarIndex("ix_news_favorite_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(NewsHeaderId), OrderByType.Asc, nameof(UserId), OrderByType.Asc, true)]
+[SugarIndex("ix_news_favorite_news_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(NewsHeaderId), OrderByType.Asc, false)]
 [SugarIndex("ix_news_favorite_user_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(UserId), OrderByType.Asc, false)]
 [SugarIndex("ix_news_favorite_time", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(FavoriteTime), OrderByType.Desc, false)]
 public class TaktNewsFavorite : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 新闻 ID（选项 TaktNews/options；DictValue=Id）
+    /// 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "news_id", ColumnDescription = "新闻ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "news_header_id", ColumnDescription = "新闻ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long NewsId { get; set; }
+    public long NewsHeaderId { get; set; }
     /// <summary>
     /// 行号（固定步长=10）
     /// </summary>
@@ -61,6 +61,6 @@ public class TaktNewsFavorite : TaktCompanyEntityBase
     /// <summary>
     /// 新闻（主表）
     /// </summary>
-    [Navigate(NavigateType.ManyToOne, nameof(NewsId))]
-    public TaktNews? News { get; set; }
+    [Navigate(NavigateType.ManyToOne, nameof(NewsHeaderId))]
+    public TaktNewsHeader? NewsHeader { get; set; }
 }

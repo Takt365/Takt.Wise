@@ -36,7 +36,7 @@ export interface TaxCondition extends CompanyDtoBase {
   /**
    * 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
    */
-  conditionTypeCode: string;
+  conditionType: string;
 
   /**
    * 国家（字典 sys_country_code；DictValue=ISO alpha-2）
@@ -84,7 +84,7 @@ export interface TaxConditionQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -101,7 +101,7 @@ export interface TaxConditionQuery extends TaktPagedQuery {
   /**
    * 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
    */
-  conditionTypeCode?: string;
+  conditionType?: string;
 
   /**
    * 国家（字典 sys_country_code；DictValue=ISO alpha-2）
@@ -168,7 +168,7 @@ export interface TaxConditionCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -185,7 +185,7 @@ export interface TaxConditionCreate {
   /**
    * 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
    */
-  conditionTypeCode: string;
+  conditionType: string;
 
   /**
    * 国家（字典 sys_country_code；DictValue=ISO alpha-2）
@@ -290,7 +290,7 @@ export interface TaxConditionTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -307,7 +307,7 @@ export interface TaxConditionTemplate {
   /**
    * 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
    */
-  conditionTypeCode?: string;
+  conditionType?: string;
 
   /**
    * 国家（字典 sys_country_code；DictValue=ISO alpha-2）
@@ -359,7 +359,7 @@ export interface TaxConditionImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -376,7 +376,7 @@ export interface TaxConditionImport {
   /**
    * 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
    */
-  conditionTypeCode?: string;
+  conditionType?: string;
 
   /**
    * 国家（字典 sys_country_code；DictValue=ISO alpha-2）
@@ -433,7 +433,7 @@ export interface TaxConditionExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -445,7 +445,7 @@ export interface TaxConditionExport {
   /**
    * 条件类型（字典 accounting_financial_condition_type；DictValue=条件类型编码；ExtValue=应用程序）
    */
-  conditionTypeCode: string;
+  conditionType: string;
 
   /**
    * 国家（字典 sys_country_code；DictValue=ISO alpha-2）

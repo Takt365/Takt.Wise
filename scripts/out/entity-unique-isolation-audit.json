@@ -64,9 +64,9 @@
       "file": "HumanResource/Attendance/TaktShiftSchedule.cs"
     },
     {
-      "entityName": "TaktEmpBenefitPlan",
+      "entityName": "TaktBenefitPlan",
       "base": "TaktCompanyEntityBase",
-      "file": "HumanResource/Benefits/TaktEmpBenefitPlan.cs"
+      "file": "HumanResource/Benefits/TaktBenefitPlan.cs"
     },
     {
       "entityName": "TaktSocialInsurance",
@@ -74,9 +74,9 @@
       "file": "HumanResource/Benefits/TaktSocialInsurance.cs"
     },
     {
-      "entityName": "TaktEmpSalary",
+      "entityName": "TaktSalaryDetermination",
       "base": "TaktCompanyEntityBase",
-      "file": "HumanResource/Compensation/TaktEmpSalary.cs"
+      "file": "HumanResource/Compensation/TaktSalaryDetermination.cs"
     },
     {
       "entityName": "TaktPayslip",
@@ -144,9 +144,9 @@
       "file": "HumanResource/Personnel/TaktEmployeeSkill.cs"
     },
     {
-      "entityName": "TaktTalentOffer",
+      "entityName": "TaktTalentHiring",
       "base": "TaktApprovalEntityBase",
-      "file": "HumanResource/Talent/TaktTalentOffer.cs"
+      "file": "HumanResource/Talent/TaktTalentHiring.cs"
     },
     {
       "entityName": "TaktTrainingAttendee",
@@ -154,24 +154,24 @@
       "file": "HumanResource/Training/TaktTrainingAttendee.cs"
     },
     {
-      "entityName": "TaktRoutingItemArgument",
+      "entityName": "TaktRoutingLineArgument",
       "base": "TaktCompanyEntityBase",
-      "file": "Logistics/Manufacturing/Bom/TaktRoutingItemArgument.cs"
+      "file": "Logistics/Manufacturing/Bom/TaktRoutingLineArgument.cs"
     },
     {
-      "entityName": "TaktSourceEcDetail",
+      "entityName": "TaktSourceEcLine",
       "base": "TaktCompanyEntityBase",
-      "file": "Logistics/Manufacturing/EngineeringChange/TaktSourceEcDetail.cs"
+      "file": "Logistics/Manufacturing/EngineeringChange/TaktSourceEcLine.cs"
     },
     {
-      "entityName": "TaktSopAck",
+      "entityName": "TaktSopDocAck",
       "base": "TaktCompanyEntityBase",
-      "file": "Logistics/Manufacturing/Sop/TaktSopAck.cs"
+      "file": "Logistics/Manufacturing/Sop/TaktSopDocAck.cs"
     },
     {
-      "entityName": "TaktSopArgument",
+      "entityName": "TaktSopExecArgument",
       "base": "TaktCompanyEntityBase",
-      "file": "Logistics/Manufacturing/Sop/TaktSopArgument.cs"
+      "file": "Logistics/Manufacturing/Sop/TaktSopExecArgument.cs"
     },
     {
       "entityName": "TaktSopCall",
@@ -184,9 +184,9 @@
       "file": "Logistics/Manufacturing/Sop/TaktSopEsdCheck.cs"
     },
     {
-      "entityName": "TaktSopExec",
+      "entityName": "TaktSopExecHeader",
       "base": "TaktCompanyEntityBase",
-      "file": "Logistics/Manufacturing/Sop/TaktSopExec.cs"
+      "file": "Logistics/Manufacturing/Sop/TaktSopExecHeader.cs"
     },
     {
       "entityName": "TaktSopExecScan",
@@ -194,24 +194,24 @@
       "file": "Logistics/Manufacturing/Sop/TaktSopExecScan.cs"
     },
     {
-      "entityName": "TaktSopExecStep",
+      "entityName": "@@TaktSopExecStep@@",
       "base": "TaktCompanyEntityBase",
-      "file": "Logistics/Manufacturing/Sop/TaktSopExecStep.cs"
+      "file": "Logistics/Manufacturing/Sop/@@TaktSopExecStep@@.cs"
     },
     {
-      "entityName": "TaktSopStep",
+      "entityName": "TaktSopDocStep",
       "base": "TaktCompanyEntityBase",
-      "file": "Logistics/Manufacturing/Sop/TaktSopStep.cs"
+      "file": "Logistics/Manufacturing/Sop/TaktSopDocStep.cs"
     },
     {
-      "entityName": "TaktSopStepCheckItem",
+      "entityName": "TaktSopDocStepCheckItem",
       "base": "TaktCompanyEntityBase",
-      "file": "Logistics/Manufacturing/Sop/TaktSopStepCheckItem.cs"
+      "file": "Logistics/Manufacturing/Sop/TaktSopDocStepCheckItem.cs"
     },
     {
-      "entityName": "TaktSopStepMedia",
+      "entityName": "TaktSopDocStepMedia",
       "base": "TaktCompanyEntityBase",
-      "file": "Logistics/Manufacturing/Sop/TaktSopStepMedia.cs"
+      "file": "Logistics/Manufacturing/Sop/TaktSopDocStepMedia.cs"
     },
     {
       "entityName": "TaktConferenceAgenda",
@@ -229,14 +229,14 @@
       "file": "Routine/HelpDesk/TaktSelfService.cs"
     },
     {
-      "entityName": "TaktTicketCategoryAssign",
+      "entityName": "TaktHelpTicketCategoryAssign",
       "base": "TaktCompanyEntityBase",
-      "file": "Routine/HelpDesk/TaktTicketCategoryAssign.cs"
+      "file": "Routine/HelpDesk/TaktHelpTicketCategoryAssign.cs"
     },
     {
-      "entityName": "TaktTicketReply",
+      "entityName": "TaktHelpTicketReply",
       "base": "TaktCompanyEntityBase",
-      "file": "Routine/HelpDesk/TaktTicketReply.cs"
+      "file": "Routine/HelpDesk/TaktHelpTicketReply.cs"
     },
     {
       "entityName": "TaktNewsAttachment",
@@ -339,11 +339,11 @@
       "file": "Workflow/TaktFlowTransition.cs"
     }
   ],
-  "cultureRedundant": [
+  "cultureHeaderRedundant": [
     {
-      "entityName": "TaktSopContent",
+      "entityName": "TaktSopDocContent",
       "base": "TaktCompanyEntityBase",
-      "file": "Logistics/Manufacturing/Sop/TaktSopContent.cs"
+      "file": "Logistics/Manufacturing/Sop/TaktSopDocContent.cs"
     }
   ]
 }

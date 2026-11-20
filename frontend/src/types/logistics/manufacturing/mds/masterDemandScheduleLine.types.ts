@@ -24,19 +24,19 @@ import type {
  */
 export interface MasterDemandScheduleLine extends CompanyDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
   /**
    * MDS 头表 ID（主子表关系）
    */
-  masterDemandScheduleId?: string;
+  masterDemandScheduleHeaderId?: string;
 
   /**
    * MDS 编码（冗余）
@@ -51,20 +51,20 @@ export interface MasterDemandScheduleLine extends CompanyDtoBase {
   /**
    * 来源销售订单 ID（可选）
    */
-  salesOrderId?: string;
+  salesOrderHeaderId?: string;
 
   /**
-   * 来源销售订单行号（可选；与 SalesOrderId 成对）
+   * 来源销售订单行号（可选；与 SalesOrderHeaderId 成对）
    */
   salesOrderLineNumber?: number;
 
   /**
    * 来源销售预测 ID（可选；预测/计划类需求）
    */
-  salesForecastId?: string;
+  salesForecastHeaderId?: string;
 
   /**
-   * 来源销售预测行号（可选；与 SalesForecastId 成对）
+   * 来源销售预测行号（可选；与 SalesForecastHeaderId 成对）
    */
   salesForecastLineNumber?: number;
 
@@ -133,7 +133,7 @@ export interface MasterDemandScheduleLineExport {
   /**
    * MDS 头表 ID（主子表关系）
    */
-  masterDemandScheduleId: string;
+  masterDemandScheduleHeaderId: string;
 
   /**
    * MDS 编码（冗余）
@@ -148,20 +148,20 @@ export interface MasterDemandScheduleLineExport {
   /**
    * 来源销售订单 ID（可选）
    */
-  salesOrderId?: string;
+  salesOrderHeaderId?: string;
 
   /**
-   * 来源销售订单行号（可选；与 SalesOrderId 成对）
+   * 来源销售订单行号（可选；与 SalesOrderHeaderId 成对）
    */
   salesOrderLineNumber?: number;
 
   /**
    * 来源销售预测 ID（可选；预测/计划类需求）
    */
-  salesForecastId?: string;
+  salesForecastHeaderId?: string;
 
   /**
-   * 来源销售预测行号（可选；与 SalesForecastId 成对）
+   * 来源销售预测行号（可选；与 SalesForecastHeaderId 成对）
    */
   salesForecastLineNumber?: number;
 

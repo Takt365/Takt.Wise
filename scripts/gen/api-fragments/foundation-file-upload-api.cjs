@@ -4,7 +4,7 @@
 // 文件名称：foundation-file-upload-api.cjs
 // 创建时间：2026-06-14
 // 创建人：Takt365(Cursor AI)
-// 功能描述：TaktFiles 上传/分片 API 片段（generate-from-backend 合并进 foundation/file.ts）
+// 功能描述：Files 上传/分片 API 片段（generate-from-backend 合并进 foundation/file.ts）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

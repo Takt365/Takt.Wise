@@ -144,11 +144,11 @@ const RBAC_PARENT_NAVIGATIONS = {
       summary: '可访问该公司的用户关联',
     },
   ],
-  Employee: [
+  EmployeeHeader: [
     {
       navProp: 'EmployeeDepts',
       junction: 'EmployeeDept',
-      fkOnChild: 'EmployeeId',
+      fkOnChild: 'EmployeeHeaderId',
       table: 'takt_human_resource_organization_employeedept',
       summary: '员工部门关联',
       createIdsProp: 'EmployeeDeptIds',
@@ -160,7 +160,7 @@ const RBAC_PARENT_NAVIGATIONS = {
     {
       navProp: 'EmployeePosts',
       junction: 'EmployeePost',
-      fkOnChild: 'EmployeeId',
+      fkOnChild: 'EmployeeHeaderId',
       table: 'takt_human_resource_organization_employeepost',
       summary: '员工岗位关联',
       createIdsProp: 'EmployeePostIds',
@@ -275,7 +275,7 @@ const RBAC_PARENT_CONFIG = {
       },
     ],
   },
-  Employee: {
+  EmployeeHeader: {
     direct: [
       {
         assignIdsProp: 'EmployeeDeptIds',
@@ -528,15 +528,15 @@ function genInverseAssignBlock(inv) {
     return [
       `        if (dto.${inv.peerIdsProp} != null)`,
       '        {',
-      `            foreach (var employeeId in dto.${inv.peerIdsProp}.Distinct())`,
+      `            foreach (var employeeHeaderId in dto.${inv.peerIdsProp}.Distinct())`,
       '            {',
-      `                var links = await _rbacService.${inv.getListMethod}(employeeId);`,
+      `                var links = await _rbacService.${inv.getListMethod}(employeeHeaderId);`,
       `                var ids = links.Select(${linkIdSelector}).Distinct().ToList();`,
       `                if (!ids.Contains(${inv.linkIdExpr}))`,
       '                {',
       `                    ids.Add(${inv.linkIdExpr});`,
       '                }',
-      `                await _rbacService.${inv.assignMethod}(employeeId, ids.ToArray());`,
+      `                await _rbacService.${inv.assignMethod}(employeeHeaderId, ids.ToArray());`,
       '            }',
       '        }',
     ].join('\n');

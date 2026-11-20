@@ -1,10 +1,10 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.EntitySeedData.Workflow
-// 文件名称：TaktCountersignWorkflowSeedData.cs
+// 文件名称：TaktCountersignHeaderWorkflowSeedData.cs
 // 创建时间：2026-06-24
 // 创建人：Takt365(Cursor AI)
-// 功能描述：会签单工作流种子（countersign_form、Countersign 方案，关联 takt_accounting_financial_countersign）
+// 功能描述：会签单工作流种子（countersign_form、CountersignHeader 方案，关联 takt_accounting_financial_countersign_header）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -28,10 +28,10 @@ namespace Takt.Infrastructure.Data.Seeds.EntitySeedData.Workflow;
 /// <summary>
 /// 会签单工作流种子
 /// </summary>
-public class TaktCountersignWorkflowSeedData : ITaktSeedDataCoordinator
+public class TaktCountersignHeaderWorkflowSeedData : ITaktSeedDataCoordinator
 {
     private const string FormCode = "countersign_form";
-    private const string ProcessKey = "Countersign";
+    private const string ProcessKey = "CountersignHeader";
     private const string NodeStart = "countersign_start";
     private const string NodeFinance = "countersign_finance";
     private static readonly JsonSerializerSettings JsonSettings = new()
@@ -155,10 +155,10 @@ public class TaktCountersignWorkflowSeedData : ITaktSeedDataCoordinator
                 new { dbColumnName = "countersign_code", csharpColumnName = "countersignCode", columnDescription = "会签编码", dataType = "varchar", displayType = "input" },
                 new { dbColumnName = "countersign_title", csharpColumnName = "countersignTitle", columnDescription = "标题", dataType = "nvarchar", displayType = "input" },
                 new { dbColumnName = "application_amount", csharpColumnName = "applicationAmount", columnDescription = "申请金额", dataType = "decimal", displayType = "inputNumber" },
-                new { dbColumnName = "purchase_inquiry_id", csharpColumnName = "purchaseInquiryId", columnDescription = "来源采购询价ID", dataType = "bigint", displayType = "select", optionsSource = "purchaseInquiry" },
+                new { dbColumnName = "purchase_inquiry_header_id", csharpColumnName = "purchaseInquiryHeaderId", columnDescription = "来源采购询价ID", dataType = "bigint", displayType = "select", optionsSource = "purchaseInquiryHeader" },
                 new { dbColumnName = "purchase_inquiry_code", csharpColumnName = "purchaseInquiryCode", columnDescription = "来源采购询价编码", dataType = "varchar", displayType = "input" },
                 new { dbColumnName = "countersign_depts", csharpColumnName = "countersignDepts", columnDescription = "会签部门", dataType = "nvarchar", displayType = "treeSelect", optionsSource = "dept", multiSelect = true },
-                new { dbColumnName = "applicant_by", csharpColumnName = "applicantBy", columnDescription = "申请人ID", dataType = "bigint", displayType = "select", optionsSource = "employee" },
+                new { dbColumnName = "applicant_by", csharpColumnName = "applicantBy", columnDescription = "申请人ID", dataType = "bigint", displayType = "select", optionsSource = "employeeheader" },
                 new { dbColumnName = "applicant_name", csharpColumnName = "applicantName", columnDescription = "申请人名称", dataType = "nvarchar", displayType = "input" },
                 new { dbColumnName = "application_dept_id", csharpColumnName = "applicationDeptId", columnDescription = "申请部门ID", dataType = "bigint", displayType = "treeSelect", optionsSource = "dept" },
                 new { dbColumnName = "application_dept_name", csharpColumnName = "applicationDeptName", columnDescription = "申请部门名称", dataType = "nvarchar", displayType = "input" },
@@ -167,8 +167,8 @@ public class TaktCountersignWorkflowSeedData : ITaktSeedDataCoordinator
                 new { dbColumnName = "budget_item_id", csharpColumnName = "budgetItemId", columnDescription = "预算项目ID", dataType = "bigint", displayType = "select", optionsSource = "budgetActual" },
                 new { dbColumnName = "budget_item", csharpColumnName = "budgetItem", columnDescription = "预算项目名称", dataType = "nvarchar", displayType = "input" },
                 new { dbColumnName = "budget_amount", csharpColumnName = "budgetAmount", columnDescription = "预算金额", dataType = "decimal", displayType = "inputNumber" },
-                new { dbColumnName = "is_budget", csharpColumnName = "isBudget", columnDescription = "预算否", dataType = "int", displayType = "select", dictTypeCode = "sys_yes_no" },
-                new { dbColumnName = "countersign_status", csharpColumnName = "countersignStatus", columnDescription = "会签单状态", dataType = "int", displayType = "select", dictTypeCode = "sys_approval_status" },
+                new { dbColumnName = "is_budget", csharpColumnName = "isBudget", columnDescription = "预算否", dataType = "int", displayType = "select", dictHeaderCode = "sys_yes_no" },
+                new { dbColumnName = "countersign_status", csharpColumnName = "countersignStatus", columnDescription = "会签单状态", dataType = "int", displayType = "select", dictHeaderCode = "sys_approval_status" },
                 new { dbColumnName = "application_reason", csharpColumnName = "applicationReason", columnDescription = "申请原因", dataType = "nvarchar", displayType = "textarea" }
             },
             business = new
@@ -209,7 +209,7 @@ public class TaktCountersignWorkflowSeedData : ITaktSeedDataCoordinator
                 FormVersion = "v1.0.0",
                 IsDatasource = 1,
                 RelatedDataBaseName = tenantCode,
-                RelatedTableName = "takt_accounting_financial_countersign",
+                RelatedTableName = "takt_accounting_financial_countersign_header",
                 RelatedFormField = relatedField,
                 SortOrder = 12,
                 FormStatus = 1,
@@ -222,7 +222,7 @@ public class TaktCountersignWorkflowSeedData : ITaktSeedDataCoordinator
         form.FormName = "会签审批表";
         form.FormConfig = formConfig;
         form.RelatedDataBaseName = tenantCode;
-        form.RelatedTableName = "takt_accounting_financial_countersign";
+        form.RelatedTableName = "takt_accounting_financial_countersign_header";
         form.RelatedFormField = relatedField;
         form.IsDatasource = 1;
         form.FormStatus = 1;
@@ -262,7 +262,7 @@ public class TaktCountersignWorkflowSeedData : ITaktSeedDataCoordinator
                 ProcessStatus = 1,
                 SuspensionState = (int)TaktFlowSuspensionState.Active,
                 ProcessContent = processContent,
-                DeploymentId = "countersign-v1-seed",
+                DeploymentId = "countersignHeader-v1-seed",
                 FormId = form.Id,
                 FormCode = form.FormCode,
                 SortOrder = 12,

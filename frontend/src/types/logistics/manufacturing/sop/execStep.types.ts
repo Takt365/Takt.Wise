@@ -29,9 +29,9 @@ export interface SopExecStep extends CompanyDtoBase {
   sopExecStepId: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId: string;
+  sopExecHeaderId: string;
 
   /**
    * 执行追溯 名称（填充字段）
@@ -39,9 +39,9 @@ export interface SopExecStep extends CompanyDtoBase {
   execName?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId: string;
+  sopDocStepId: string;
 
   /**
    * 工步 名称（填充字段）
@@ -69,7 +69,7 @@ export interface SopExecStep extends CompanyDtoBase {
   stepResult?: number;
 
   /**
-   * 确认人 ID（选项 TaktEmployees/options；DictValue=Id）
+   * 确认人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   confirmedBy?: string;
 
@@ -84,9 +84,9 @@ export interface SopExecStep extends CompanyDtoBase {
   blockNextStep: number;
 
   /**
-   * 执行追溯 （主表：TaktSopExec）
+   * 执行追溯 （主表：TaktSopExecHeader）
    */
-  exec?: SopExec;
+  exec?: SopExecHeader;
 
 }
 
@@ -109,7 +109,7 @@ export interface SopExecStepQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -119,14 +119,14 @@ export interface SopExecStepQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId?: string;
+  sopDocStepId?: string;
 
   /**
    * 工步序号快照
@@ -159,7 +159,7 @@ export interface SopExecStepQuery extends TaktPagedQuery {
   stepResult?: number;
 
   /**
-   * 确认人 ID（选项 TaktEmployees/options；DictValue=Id）
+   * 确认人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   confirmedBy?: string;
 
@@ -218,7 +218,7 @@ export interface SopExecStepCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -228,14 +228,14 @@ export interface SopExecStepCreate {
   plantCode: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId: string;
+  sopExecHeaderId: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId: string;
+  sopDocStepId: string;
 
   /**
    * 工步序号快照
@@ -258,7 +258,7 @@ export interface SopExecStepCreate {
   stepResult?: number;
 
   /**
-   * 确认人 ID（选项 TaktEmployees/options；DictValue=Id）
+   * 确认人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   confirmedBy?: string;
 
@@ -317,7 +317,7 @@ export interface SopExecStepTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -327,14 +327,14 @@ export interface SopExecStepTemplate {
   plantCode?: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId?: string;
+  sopDocStepId?: string;
 
   /**
    * 工步序号快照
@@ -357,7 +357,7 @@ export interface SopExecStepTemplate {
   stepResult?: number;
 
   /**
-   * 确认人 ID（选项 TaktEmployees/options；DictValue=Id）
+   * 确认人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   confirmedBy?: string;
 
@@ -401,7 +401,7 @@ export interface SopExecStepImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -411,14 +411,14 @@ export interface SopExecStepImport {
   plantCode?: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId?: string;
+  sopExecHeaderId?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId?: string;
+  sopDocStepId?: string;
 
   /**
    * 工步序号快照
@@ -441,7 +441,7 @@ export interface SopExecStepImport {
   stepResult?: number;
 
   /**
-   * 确认人 ID（选项 TaktEmployees/options；DictValue=Id）
+   * 确认人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   confirmedBy?: string;
 
@@ -490,14 +490,14 @@ export interface SopExecStepExport {
   plantCode: string;
 
   /**
-   * 执行追溯 ID（选项 TaktSopExecs/options；DictValue=Id）
+   * 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id）
    */
-  execId: string;
+  sopExecHeaderId: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId: string;
+  sopDocStepId: string;
 
   /**
    * 工步序号快照
@@ -520,7 +520,7 @@ export interface SopExecStepExport {
   stepResult?: number;
 
   /**
-   * 确认人 ID（选项 TaktEmployees/options；DictValue=Id）
+   * 确认人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id）
    */
   confirmedBy?: string;
 

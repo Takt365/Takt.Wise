@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Quality.Complaint
-// 文件名称：TaktCustomerComplaintTrendService.cs
+// 文件名称：TaktCustomerComplaintHeaderTrendService.cs
 // 创建时间：2026-08-28
 // 创建人：Takt365(Cursor AI)
 // 功能描述：顾客投诉月度推移转置分析服务（与客诉 CRUD 分离）
@@ -22,40 +22,40 @@ using Takt.Shared.Models;
 namespace Takt.Application.Services.Logistics.Quality.Complaint;
 
 /// <summary>
-/// 顾客投诉月度推移转置分析服务（读客诉主表；与 TaktCustomerComplaintService 分离）
+/// 顾客投诉月度推移转置分析服务（读客诉主表；与 TaktCustomerComplaintHeaderService 分离）
 /// </summary>
-public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerComplaintTrendService
+public class TaktCustomerComplaintHeaderTrendService : TaktServiceBase, ITaktCustomerComplaintHeaderTrendService
 {
-    private readonly ITaktCompanyRepository<TaktCustomerComplaint> _customerComplaintRepository;
+    private readonly ITaktCompanyRepository<TaktCustomerComplaintHeader> _customerComplaintHeaderRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="customerComplaintRepository">客诉主仓储</param>
+    /// <param name="customerComplaintHeaderRepository">客诉主仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
-    public TaktCustomerComplaintTrendService(
-        ITaktCompanyRepository<TaktCustomerComplaint> customerComplaintRepository,
+    public TaktCustomerComplaintHeaderTrendService(
+        ITaktCompanyRepository<TaktCustomerComplaintHeader> customerComplaintHeaderRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _customerComplaintRepository = customerComplaintRepository;
+        _customerComplaintHeaderRepository = customerComplaintHeaderRepository;
     }
 
 /// <inheritdoc />
-    public async Task<TaktCustomerComplaintMonthlyTrendResultDto> GetCustomerComplaintMonthlyTrendAnalysisAsync(
-        TaktCustomerComplaintMonthlyTrendQueryDto queryDto)
+    public async Task<TaktCustomerComplaintHeaderMonthlyTrendResultDto> GetCustomerComplaintHeaderMonthlyTrendAnalysisAsync(
+        TaktCustomerComplaintHeaderMonthlyTrendQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
         var pageIndex = TaktPagedClamp.NormalizePageIndex(queryDto.PageIndex);
         var pageSize = TaktPagedClamp.NormalizePageSize(queryDto.PageSize);
         var skip = TaktPagedClamp.ComputeSkip(pageIndex, pageSize);
-        var built = await BuildCustomerComplaintMonthlyTrendAnalysisAsync(queryDto);
+        var built = await BuildCustomerComplaintHeaderMonthlyTrendAnalysisAsync(queryDto);
         var pageRows = built.OrderedRows.Skip(skip).Take(pageSize).ToList();
-        return new TaktCustomerComplaintMonthlyTrendResultDto
+        return new TaktCustomerComplaintHeaderMonthlyTrendResultDto
         {
-            Paged = TaktPagedResult<TaktCustomerComplaintMonthlyTrendDto>.Create(
+            Paged = TaktPagedResult<TaktCustomerComplaintHeaderMonthlyTrendDto>.Create(
                 pageRows, built.OrderedRows.Count, pageIndex, pageSize),
             PeriodOrder = built.PeriodOrder,
             CustomerCount = built.OrderedRows.Count,
@@ -69,13 +69,13 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
     }
 
     /// <inheritdoc />
-    public async Task<(string fileName, byte[] fileContent)> ExportCustomerComplaintMonthlyTrendAnalysisAsync(
-        TaktCustomerComplaintMonthlyTrendQueryDto query,
+    public async Task<(string fileName, byte[] fileContent)> ExportCustomerComplaintHeaderMonthlyTrendAnalysisAsync(
+        TaktCustomerComplaintHeaderMonthlyTrendQueryDto query,
         string? sheetName = null,
         string? fileName = null)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var built = await BuildCustomerComplaintMonthlyTrendAnalysisAsync(query);
+        var built = await BuildCustomerComplaintHeaderMonthlyTrendAnalysisAsync(query);
         var columnKeys = new List<string> { "plantCode", "customerCode", "customerName" };
         var columnLabels = new List<string> { "工厂代码", "客户编码", "客户名称" };
         foreach (var period in built.PeriodOrder)
@@ -119,27 +119,27 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
     /// <returns>分析构建结果</returns>
-    private async Task<CustomerComplaintMonthlyTrendAnalysisBuilt> BuildCustomerComplaintMonthlyTrendAnalysisAsync(
-        TaktCustomerComplaintMonthlyTrendQueryDto queryDto)
+    private async Task<CustomerComplaintHeaderMonthlyTrendAnalysisBuilt> BuildCustomerComplaintHeaderMonthlyTrendAnalysisAsync(
+        TaktCustomerComplaintHeaderMonthlyTrendQueryDto queryDto)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(queryDto.PlantCode);
         EnsureThreeLayerContext();
         var plantCode = queryDto.PlantCode.Trim();
-        var exp = BuildCustomerComplaintTrendExpression(queryDto, plantCode);
-        var complaints = await _customerComplaintRepository.GetListAsync(exp);
+        var exp = BuildCustomerComplaintHeaderTrendExpression(queryDto, plantCode);
+        var complaints = await _customerComplaintHeaderRepository.GetListAsync(exp);
         if (complaints.Count == 0)
         {
-            return CustomerComplaintMonthlyTrendAnalysisBuilt.Empty();
+            return CustomerComplaintHeaderMonthlyTrendAnalysisBuilt.Empty();
         }
-        var (rangeStart, rangeEnd, periodOrder) = ResolveCustomerComplaintTrendRange(queryDto);
-        var focusPeriod = ResolveCustomerComplaintFocusPeriod(queryDto.FocusPeriod, periodOrder);
+        var (rangeStart, rangeEnd, periodOrder) = ResolveCustomerComplaintHeaderTrendRange(queryDto);
+        var focusPeriod = ResolveCustomerComplaintHeaderFocusPeriod(queryDto.FocusPeriod, periodOrder);
         var allRows = complaints
             .GroupBy(
-                c => new CustomerComplaintTrendRowKey(
+                c => new CustomerComplaintHeaderTrendRowKey(
                     c.PlantCode.Trim(),
                     c.CustomerCode?.Trim() ?? string.Empty),
-                CustomerComplaintTrendRowKeyComparer.Instance)
-            .Select(g => BuildCustomerComplaintMonthlyTrendRow(
+                CustomerComplaintHeaderTrendRowKeyComparer.Instance)
+            .Select(g => BuildCustomerComplaintHeaderMonthlyTrendRow(
                 g.Key,
                 g.ToList(),
                 periodOrder,
@@ -147,9 +147,9 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
                 rangeStart,
                 rangeEnd))
             .ToList();
-        var filtered = FilterCustomerComplaintTrendRows(allRows, queryDto.TrendFilter);
-        var ordered = OrderCustomerComplaintTrendRows(filtered);
-        return new CustomerComplaintMonthlyTrendAnalysisBuilt
+        var filtered = FilterCustomerComplaintHeaderTrendRows(allRows, queryDto.TrendFilter);
+        var ordered = OrderCustomerComplaintHeaderTrendRows(filtered);
+        return new CustomerComplaintHeaderMonthlyTrendAnalysisBuilt
         {
             OrderedRows = ordered,
             PeriodOrder = periodOrder,
@@ -168,12 +168,12 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
     /// <param name="queryDto">查询 DTO</param>
     /// <param name="plantCode">工厂代码</param>
     /// <returns>表达式</returns>
-    private Expression<Func<TaktCustomerComplaint, bool>> BuildCustomerComplaintTrendExpression(
-        TaktCustomerComplaintMonthlyTrendQueryDto queryDto,
+    private Expression<Func<TaktCustomerComplaintHeader, bool>> BuildCustomerComplaintHeaderTrendExpression(
+        TaktCustomerComplaintHeaderMonthlyTrendQueryDto queryDto,
         string plantCode)
     {
-        var (rangeStart, rangeEnd, _) = ResolveCustomerComplaintTrendRange(queryDto);
-        var exp = Expressionable.Create<TaktCustomerComplaint>();
+        var (rangeStart, rangeEnd, _) = ResolveCustomerComplaintHeaderTrendRange(queryDto);
+        var exp = Expressionable.Create<TaktCustomerComplaintHeader>();
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
@@ -201,10 +201,10 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
     /// <returns>区间起止与期间列顺序</returns>
-    private static (DateTime RangeStart, DateTime RangeEnd, List<string> PeriodOrder) ResolveCustomerComplaintTrendRange(
-        TaktCustomerComplaintMonthlyTrendQueryDto queryDto)
+    private static (DateTime RangeStart, DateTime RangeEnd, List<string> PeriodOrder) ResolveCustomerComplaintHeaderTrendRange(
+        TaktCustomerComplaintHeaderMonthlyTrendQueryDto queryDto)
     {
-        var (periodStart, periodEnd) = NormalizeCustomerComplaintPeriodBounds(
+        var (periodStart, periodEnd) = NormalizeCustomerComplaintHeaderPeriodBounds(
             queryDto.PeriodDateStart,
             queryDto.PeriodDateEnd);
         if (periodStart.HasValue || periodEnd.HasValue)
@@ -222,13 +222,13 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
             }
             var rangeStart = startMonth;
             var rangeEnd = endMonth.AddMonths(1).AddDays(-1);
-            var periodOrder = BuildCustomerComplaintConsecutivePeriodOrder(startMonth, endMonth);
+            var periodOrder = BuildCustomerComplaintHeaderConsecutivePeriodOrder(startMonth, endMonth);
             return (rangeStart, rangeEnd, periodOrder);
         }
         var (resolvedStart, resolvedEnd) = TaktPriceTrendAnalysisHelper.ResolveTrendDateRange(null, null);
         var start = new DateTime(resolvedStart.Year, resolvedStart.Month, 1);
         var endMonthFirst = new DateTime(resolvedEnd.Year, resolvedEnd.Month, 1);
-        return (resolvedStart, resolvedEnd, BuildCustomerComplaintConsecutivePeriodOrder(start, endMonthFirst));
+        return (resolvedStart, resolvedEnd, BuildCustomerComplaintHeaderConsecutivePeriodOrder(start, endMonthFirst));
     }
 
     /// <summary>
@@ -237,7 +237,7 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
     /// <param name="periodDateStart">期间起</param>
     /// <param name="periodDateEnd">期间止</param>
     /// <returns>月初起止</returns>
-    private static (DateTime? Start, DateTime? End) NormalizeCustomerComplaintPeriodBounds(
+    private static (DateTime? Start, DateTime? End) NormalizeCustomerComplaintHeaderPeriodBounds(
         DateTime? periodDateStart,
         DateTime? periodDateEnd)
     {
@@ -260,7 +260,7 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
     /// <param name="periodStart">期间起（月初）</param>
     /// <param name="periodEnd">期间止（月初）</param>
     /// <returns>期间列顺序</returns>
-    private static List<string> BuildCustomerComplaintConsecutivePeriodOrder(DateTime periodStart, DateTime periodEnd)
+    private static List<string> BuildCustomerComplaintHeaderConsecutivePeriodOrder(DateTime periodStart, DateTime periodEnd)
     {
         var order = new List<string>();
         for (var cursor = periodStart; cursor <= periodEnd; cursor = cursor.AddMonths(1))
@@ -276,7 +276,7 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
     /// <param name="focusPeriod">关注期间</param>
     /// <param name="periodOrder">期间列</param>
     /// <returns>关注期间 yyyy-MM</returns>
-    private static string? ResolveCustomerComplaintFocusPeriod(string? focusPeriod, IReadOnlyList<string> periodOrder)
+    private static string? ResolveCustomerComplaintHeaderFocusPeriod(string? focusPeriod, IReadOnlyList<string> periodOrder)
     {
         if (!string.IsNullOrWhiteSpace(focusPeriod))
         {
@@ -295,15 +295,15 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
     /// <param name="rangeStart">分析区间起</param>
     /// <param name="rangeEnd">分析区间止</param>
     /// <returns>转置行</returns>
-    private static TaktCustomerComplaintMonthlyTrendDto BuildCustomerComplaintMonthlyTrendRow(
-        CustomerComplaintTrendRowKey key,
-        IReadOnlyList<TaktCustomerComplaint> groupRows,
+    private static TaktCustomerComplaintHeaderMonthlyTrendDto BuildCustomerComplaintHeaderMonthlyTrendRow(
+        CustomerComplaintHeaderTrendRowKey key,
+        IReadOnlyList<TaktCustomerComplaintHeader> groupRows,
         IReadOnlyList<string> periodOrder,
         string? focusPeriod,
         DateTime rangeStart,
         DateTime rangeEnd)
     {
-        var row = new TaktCustomerComplaintMonthlyTrendDto
+        var row = new TaktCustomerComplaintHeaderMonthlyTrendDto
         {
             PlantCode = key.PlantCode,
             CustomerCode = key.CustomerCode,
@@ -335,7 +335,7 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
                 row.PeriodValues[period] = count;
             }
         }
-        ApplyCustomerComplaintFocusTrend(row, focusPeriod);
+        ApplyCustomerComplaintHeaderFocusTrend(row, focusPeriod);
         return row;
     }
 
@@ -344,8 +344,8 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
     /// </summary>
     /// <param name="row">转置行</param>
     /// <param name="focusPeriod">关注期间 yyyy-MM</param>
-    private static void ApplyCustomerComplaintFocusTrend(
-        TaktCustomerComplaintMonthlyTrendDto row,
+    private static void ApplyCustomerComplaintHeaderFocusTrend(
+        TaktCustomerComplaintHeaderMonthlyTrendDto row,
         string? focusPeriod)
     {
         if (string.IsNullOrWhiteSpace(focusPeriod))
@@ -395,8 +395,8 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
     /// <param name="rows">全量行</param>
     /// <param name="trendFilter">筛选码</param>
     /// <returns>筛选后行</returns>
-    private static List<TaktCustomerComplaintMonthlyTrendDto> FilterCustomerComplaintTrendRows(
-        IReadOnlyList<TaktCustomerComplaintMonthlyTrendDto> rows,
+    private static List<TaktCustomerComplaintHeaderMonthlyTrendDto> FilterCustomerComplaintHeaderTrendRows(
+        IReadOnlyList<TaktCustomerComplaintHeaderMonthlyTrendDto> rows,
         string? trendFilter)
     {
         if (string.IsNullOrWhiteSpace(trendFilter))
@@ -416,8 +416,8 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
     /// </summary>
     /// <param name="rows">行集合</param>
     /// <returns>排序后行</returns>
-    private static List<TaktCustomerComplaintMonthlyTrendDto> OrderCustomerComplaintTrendRows(
-        IReadOnlyList<TaktCustomerComplaintMonthlyTrendDto> rows)
+    private static List<TaktCustomerComplaintHeaderMonthlyTrendDto> OrderCustomerComplaintHeaderTrendRows(
+        IReadOnlyList<TaktCustomerComplaintHeaderMonthlyTrendDto> rows)
     {
         static int TrendRank(string? trend) => trend switch
         {
@@ -438,18 +438,18 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
     /// </summary>
     /// <param name="PlantCode">工厂代码</param>
     /// <param name="CustomerCode">客户编码</param>
-    private sealed record CustomerComplaintTrendRowKey(string PlantCode, string CustomerCode);
+    private sealed record CustomerComplaintHeaderTrendRowKey(string PlantCode, string CustomerCode);
 
     /// <summary>
     /// 顾客投诉推移行键比较器
     /// </summary>
-    private sealed class CustomerComplaintTrendRowKeyComparer : IEqualityComparer<CustomerComplaintTrendRowKey>
+    private sealed class CustomerComplaintHeaderTrendRowKeyComparer : IEqualityComparer<CustomerComplaintHeaderTrendRowKey>
     {
         /// <summary>单例</summary>
-        public static CustomerComplaintTrendRowKeyComparer Instance { get; } = new();
+        public static CustomerComplaintHeaderTrendRowKeyComparer Instance { get; } = new();
 
         /// <inheritdoc />
-        public bool Equals(CustomerComplaintTrendRowKey? x, CustomerComplaintTrendRowKey? y)
+        public bool Equals(CustomerComplaintHeaderTrendRowKey? x, CustomerComplaintHeaderTrendRowKey? y)
         {
             if (x is null || y is null)
             {
@@ -460,17 +460,17 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
         }
 
         /// <inheritdoc />
-        public int GetHashCode(CustomerComplaintTrendRowKey obj) =>
+        public int GetHashCode(CustomerComplaintHeaderTrendRowKey obj) =>
             HashCode.Combine(obj.PlantCode, obj.CustomerCode);
     }
 
     /// <summary>
     /// 顾客投诉月度推移分析构建结果
     /// </summary>
-    private sealed class CustomerComplaintMonthlyTrendAnalysisBuilt
+    private sealed class CustomerComplaintHeaderMonthlyTrendAnalysisBuilt
     {
         /// <summary>过滤并排序后的全量行</summary>
-        public List<TaktCustomerComplaintMonthlyTrendDto> OrderedRows { get; init; } = new();
+        public List<TaktCustomerComplaintHeaderMonthlyTrendDto> OrderedRows { get; init; } = new();
 
         /// <summary>期间列顺序</summary>
         public List<string> PeriodOrder { get; init; } = new();
@@ -494,6 +494,6 @@ public class TaktCustomerComplaintTrendService : TaktServiceBase, ITaktCustomerC
         public int NoneCount { get; init; }
 
         /// <summary>空结果</summary>
-        public static CustomerComplaintMonthlyTrendAnalysisBuilt Empty() => new();
+        public static CustomerComplaintHeaderMonthlyTrendAnalysisBuilt Empty() => new();
     }
 }

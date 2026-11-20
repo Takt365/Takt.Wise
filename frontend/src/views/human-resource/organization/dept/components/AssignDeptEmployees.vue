@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控·TaktWise -->
 <!-- 命名空间：@/views/human-resource/organization/dept/components -->
 <!-- 文件名称：AssignDeptEmployees.vue -->
-<!-- 功能描述：分配部门员工弹窗；Transfer + getEmployeeOptions / getDeptEmployeeIds / assignDeptEmployees。 -->
+<!-- 功能描述：分配部门员工弹窗；Transfer + getEmployeeHeaderOptions / getDeptEmployeeIds / assignDeptEmployees。 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <a-modal
     v-model:open="visible"
-    :title="t('common.dialog.title.allocate', { entity: t('entity.employee._self') })"
+    :title="t('common.dialog.title.allocate', { entity: t('entity.employeeheader._self') })"
     :width="'33.333vw'"
     :confirm-loading="loading"
     :centered="true"
@@ -31,7 +31,7 @@
       <a-row :gutter="24">
         <a-col :span="24">
           <a-form-item
-            :label="t('entity.employee._self')"
+            :label="t('entity.employeeheader._self')"
             :label-col="{ span: 24 }"
             :wrapper-col="{ span: 24 }"
           >
@@ -50,11 +50,11 @@
 
 <script setup lang="ts">
 /**
- * 分配部门员工弹窗：员工 Transfer，提交 assignDeptEmployees（employeeId 列表）。
+ * 分配部门员工弹窗：员工 Transfer，提交 assignDeptEmployees（employeeHeaderId 列表）。
  */
 import { useI18n } from 'vue-i18n'
 import { message } from 'ant-design-vue'
-import { getEmployeeOptions } from '@/api/human-resource/personnel/employee.api'
+import { getEmployeeHeaderOptions } from '@/api/human-resource/personnel/employeeHeader.api'
 import { getDeptEmployeeIds, assignDeptEmployees } from '@/api/identity/rbac.api'
 import type { Dept } from '@/types/human-resource/organization/dept.types'
 import type { EmployeeDept } from '@/types/human-resource/organization/employeeDept.types'
@@ -101,7 +101,7 @@ const visible = ref(false)
 const loading = ref(false)
 /** 选项 loading */
 const optionsLoading = ref(false)
-/** 已选 employeeId */
+/** 已选 employeeHeaderId */
 const targetKeys = ref<string[]>([])
 /** 全量员工选项 */
 const allOptions = ref<TaktSelectOption[]>([])
@@ -131,7 +131,7 @@ watch(visible, (val) => {
 })
 
 /**
- * 加载员工选项与部门已绑 employeeId
+ * 加载员工选项与部门已绑 employeeHeaderId
  * @returns {Promise<void>}
  */
 async function loadDeptEmployees() {
@@ -143,16 +143,16 @@ async function loadDeptEmployees() {
     deptId.value = String(dept.deptId)
     deptInfo.value = `${dept.deptName1 ?? ''}${dept.deptCode ? `（${dept.deptCode}）` : ''}`
     const [allEmployees, employeeDepts] = await Promise.all([
-      getEmployeeOptions(),
+      getEmployeeHeaderOptions(),
       getDeptEmployeeIds(deptId.value)
     ])
     allOptions.value = allEmployees
     targetKeys.value = employeeDepts
-      .map((row: EmployeeDept) => String(row.employeeId || ''))
+      .map((row: EmployeeDept) => String(row.employeeHeaderId || ''))
       .filter((id: string) => id)
   } catch (error: unknown) {
     logger.error('[AssignDeptEmployees] 加载失败', undefined, error)
-    message.error(getErrorMessage(error) || t('common.feedback.load.failed', { target: t('entity.dept._self') + t('entity.employee._self') }))
+    message.error(getErrorMessage(error) || t('common.feedback.load.failed', { target: t('entity.dept._self') + t('entity.employeeheader._self') }))
   } finally {
     loading.value = false
     optionsLoading.value = false
@@ -171,12 +171,12 @@ async function handleSubmit() {
   try {
     loading.value = true
     await assignDeptEmployees(deptId.value, targetKeys.value)
-    message.success(t('common.feedback.assign.success', { target: t('entity.employee._self') }))
+    message.success(t('common.feedback.assign.success', { target: t('entity.employeeheader._self') }))
     emit('success')
     handleCancel()
   } catch (error: unknown) {
     logger.error('[AssignDeptEmployees] 分配失败', undefined, error)
-    message.error(getErrorMessage(error) || t('common.feedback.assign.failed', { target: t('entity.employee._self') }))
+    message.error(getErrorMessage(error) || t('common.feedback.assign.failed', { target: t('entity.employeeheader._self') }))
   } finally {
     loading.value = false
   }

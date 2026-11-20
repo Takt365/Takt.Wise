@@ -409,9 +409,9 @@ public class TaktTableArchiveService : TaktServiceBase, ITaktTableArchiveService
             {
                 PolicyId = policy.Id,
                 TableName = policy.TableName,
-                ArchiveTableName = TaktTableArchiveKeyKindHelper.BuildArchiveTableNameForYear(
+                ArchiveTableName = TaktTableArchiveKeyTypeHelper.BuildArchiveTableNameForYear(
                     policy.TableName,
-                    policy.ArchiveKeyKind,
+                    policy.ArchiveKeyType,
                     dto.ArchiveYear),
                 ArchiveYear = dto.ArchiveYear
             };
@@ -692,27 +692,27 @@ public class TaktTableArchiveService : TaktServiceBase, ITaktTableArchiveService
     private static void ApplyDerivedArchiveFields(TaktTableArchive entity)
     {
         entity.RetainHotYears = 1;
-        if (entity.ArchiveKeyKind is < 1 or > 3)
+        if (entity.ArchiveKeyType is < 1 or > 3)
         {
             throw new TaktBusinessException("归档键类型须为 1/2/3");
         }
         entity.TableName = entity.TableName?.Trim().ToLowerInvariant() ?? string.Empty;
-        entity.ArchiveName = BuildArchiveDisplayName(entity.TableName, entity.ArchiveKeyKind);
+        entity.ArchiveName = BuildArchiveDisplayName(entity.TableName, entity.ArchiveKeyType);
     }
 
     /// <summary>
     /// 生成归档显示名：{物理表名}_{yyyyMMddHHmmss|yyyyMM|yyyy}
     /// </summary>
     /// <param name="tableName">物理表名</param>
-    /// <param name="archiveKeyKind">归档键类型（字典 sys_archive_key_kind）</param>
+    /// <param name="archiveKeyType">归档键类型（字典 sys_archive_key_kind）</param>
     /// <returns>归档名称</returns>
-    private static string BuildArchiveDisplayName(string tableName, int archiveKeyKind)
+    private static string BuildArchiveDisplayName(string tableName, int archiveKeyType)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(tableName);
         string kindCode;
         try
         {
-            kindCode = TaktTableArchiveKeyKindHelper.ToFormatCode(archiveKeyKind);
+            kindCode = TaktTableArchiveKeyTypeHelper.ToFormatCode(archiveKeyType);
         }
         catch (ArgumentOutOfRangeException)
         {
@@ -735,7 +735,7 @@ public class TaktTableArchiveService : TaktServiceBase, ITaktTableArchiveService
             TargetDatabaseName = policy.TargetDatabaseName,
             TableName = policy.TableName,
             ArchiveKeyColumn = policy.ArchiveKeyColumn,
-            ArchiveKeyKind = policy.ArchiveKeyKind,
+            ArchiveKeyType = policy.ArchiveKeyType,
             ArchiveYear = archiveYear,
             CompanyCode = CurrentCompanyCode
         };
@@ -849,7 +849,7 @@ public class TaktTableArchiveService : TaktServiceBase, ITaktTableArchiveService
                 || (x.TargetDatabaseName != null && x.TargetDatabaseName.Contains(keywords))
                 || (x.TableName != null && x.TableName.Contains(keywords))
                 || (x.ArchiveKeyColumn != null && x.ArchiveKeyColumn.Contains(keywords))
-                || SqlFunc.ToString(x.ArchiveKeyKind).Contains(keywords)
+                || SqlFunc.ToString(x.ArchiveKeyType).Contains(keywords)
                 || SqlFunc.ToString(x.RetainHotYears).Contains(keywords)
                 || (x.ArchiveName != null && x.ArchiveName.Contains(keywords))
                 || SqlFunc.ToString(x.SortOrder).Contains(keywords)
@@ -881,9 +881,9 @@ public class TaktTableArchiveService : TaktServiceBase, ITaktTableArchiveService
             exp = exp.And(x => x.ArchiveKeyColumn != null && x.ArchiveKeyColumn.Contains(queryDto.ArchiveKeyColumn));
         }
 
-        if (queryDto?.ArchiveKeyKind.HasValue == true)
+        if (queryDto?.ArchiveKeyType.HasValue == true)
         {
-            exp = exp.And(x => x.ArchiveKeyKind == queryDto.ArchiveKeyKind);
+            exp = exp.And(x => x.ArchiveKeyType == queryDto.ArchiveKeyType);
         }
 
         if (queryDto?.RetainHotYears.HasValue == true)

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Logistics.Procurement
 // 文件名称：TaktManufacturerMaterialsController.cs
-// 创建时间：2026-08-06
+// 创建时间：2026-11-10
 // 创建人：Takt365(Cursor AI)
 // 功能描述：制造商物料控制器
 // 
@@ -62,7 +62,7 @@ public class TaktManufacturerMaterialsController : TaktControllerBase
     /// <param name="id">制造商物料ID</param>
     /// <returns>制造商物料DTO</returns>
     [TaktPermission("logistics:procurement:manufacturer:material:query", "制造商物料详情")]
-    [HttpGet("{id}")]
+    [HttpGet("{id:long}")]
     public async Task<IActionResult> GetManufacturerMaterialByIdAsync(long id)
     {
         try
@@ -83,6 +83,8 @@ public class TaktManufacturerMaterialsController : TaktControllerBase
     /// <summary>
     /// 获取制造商物料选项列表
     /// </summary>
+    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
+    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
     /// <returns>下拉选项</returns>
     [TaktPermission("logistics:procurement:manufacturer:material:query", "制造商物料选项")]
     [HttpGet("options")]

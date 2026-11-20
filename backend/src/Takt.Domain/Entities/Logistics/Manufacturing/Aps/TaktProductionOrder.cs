@@ -88,7 +88,7 @@ public class TaktProductionOrder : TaktCompanyEntityBase
     public int Priority { get; set; } = 3;
 
     /// <summary>
-    /// 工作中心（表单可选单码 TaktWorkCenters/options，故 Length=140，非单码 10）
+    /// 工作中心（表单可选单码 TaktWorkCenterHeaders/options，故 Length=140，非单码 10）
     /// </summary>
     [SugarColumn(ColumnName = "work_center", ColumnDescription = "工作中心", ColumnDataType = "nvarchar", Length = 140, IsNullable = true)]
     public string? WorkCenter { get; set; }
@@ -137,6 +137,16 @@ public class TaktProductionOrder : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "planned_end_time", ColumnDescription = "计划完工时间", ColumnDataType = "datetime", IsNullable = true)]
     public DateTime? PlannedEndTime { get; set; }
 
+    /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    [SugarColumn(ColumnName = "planned_production_time", ColumnDescription = "计划生产时间", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int PlannedProductionTime { get; set; } = 0;
+    /// <summary>
+    /// 最小起订量（基本单位数量，整数）
+    /// </summary>
+    [SugarColumn(ColumnName = "min_order_quantity", ColumnDescription = "最小起订量", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int MinOrderQuantity { get; set; } = 0;
     /// <summary>
     /// 状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）
     /// </summary>

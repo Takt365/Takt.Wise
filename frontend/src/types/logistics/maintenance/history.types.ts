@@ -16,7 +16,7 @@ import type {
 } from '@/types/common.types';
 
 /**
- * 设备维护履历实体（TaktEquipment 子表；数据来源于 TaktMaintenanceWorkOrder 完工归档，只读展示）
+ * 设备维护履历实体（TaktEquipment 子表；数据来源于 TaktMaintenanceTicketHeader 完工归档，只读展示）
  * 对应前端 TaktMaintenanceHistoryDto
  * 继承 TaktCompanyDtoBase
  * 对应前端 MaintenanceHistory
@@ -24,24 +24,24 @@ import type {
  */
 export interface MaintenanceHistory extends CompanyDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
   /**
    * 来源维护工单ID（一工单一条履历，序列化为string以避免Javascript精度问题）
    */
-  maintenanceWorkOrderId?: string;
+  maintenanceTicketHeaderId?: string;
 
   /**
    * 来源维护工单号（冗余）
    */
-  workOrderCode?: string;
+  ticketCode?: string;
 
   /**
    * 设备ID（序列化为string以避免Javascript精度问题）
@@ -194,12 +194,12 @@ export interface MaintenanceHistoryExport {
   /**
    * 来源维护工单ID（一工单一条履历，序列化为string以避免Javascript精度问题）
    */
-  maintenanceWorkOrderId: string;
+  maintenanceTicketHeaderId: string;
 
   /**
    * 来源维护工单号（冗余）
    */
-  workOrderCode: string;
+  ticketCode: string;
 
   /**
    * 设备ID（序列化为string以避免Javascript精度问题）

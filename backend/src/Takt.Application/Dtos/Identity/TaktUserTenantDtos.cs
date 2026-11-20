@@ -4,7 +4,7 @@
 // 文件名称：TaktUserTenantDtos.cs
 // 创建时间：2026-05-28
 // 创建人：Takt365(Cursor AI)
-// 功能描述：TaktUserTenant RBAC 关联 DTO（仅列表，分配走 TaktRbacsController）
+// 功能描述：UserTenant RBAC 关联 DTO（仅列表，分配走 TaktRbacsController）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

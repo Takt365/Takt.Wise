@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/maintenance/history/components -->
 <!-- 文件名称：HistoryPanel.vue -->
-<!-- 功能描述：Takt工厂设备实体主表实体右侧明细 maintenanceHistory 独立 CRUD（按主表选中 equipmentId 分页） -->
+<!-- 功能描述：工厂设备实体主表实体右侧明细 maintenanceHistory 独立 CRUD（按主表选中 equipmentId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -72,7 +72,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="single"
         :show-row-selection="true"
         @change="handleTableChange"
@@ -106,10 +106,10 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('maintenanceWorkOrderId')">
+      <div v-show="isFieldVisible('maintenanceTicketHeaderId')">
       <a-form-item :label="t('entity.maintenancehistory.maintenanceworkorderid')">
         <a-input
-          v-model:value="advancedQueryForm.maintenanceWorkOrderId"
+          v-model:value="advancedQueryForm.maintenanceTicketHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.maintenancehistory.maintenanceworkorderid') })"
           show-count
           :maxlength="20"
@@ -117,10 +117,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('workOrderCode')">
+      <div v-show="isFieldVisible('ticketCode')">
       <a-form-item :label="t('entity.maintenancehistory.workordercode')">
         <a-input
-          v-model:value="advancedQueryForm.workOrderCode"
+          v-model:value="advancedQueryForm.ticketCode"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.maintenancehistory.workordercode') })"
           show-count
           :maxlength="20"
@@ -585,8 +585,8 @@ const formModalWidthPx = useTaktContentModalWidth()
 
 const advancedQueryVisible = ref(false)
 const advancedQueryForm = ref({
-  maintenanceWorkOrderId: '',
-  workOrderCode: '',
+  maintenanceTicketHeaderId: '',
+  ticketCode: '',
   EquipCode: '',
   maintenanceType: undefined as number | undefined,
   maintenanceCategory: undefined as number | undefined,
@@ -625,8 +625,8 @@ const visibleQueryFieldKeys = ref<string[]>([])
 
 /** 高级查询字段元数据 */
 const queryFieldsMeta = computed(() => [
-  { key: 'maintenanceWorkOrderId', label: t('entity.maintenancehistory.maintenanceworkorderid') },
-  { key: 'workOrderCode', label: t('entity.maintenancehistory.workordercode') },
+  { key: 'maintenanceTicketHeaderId', label: t('entity.maintenancehistory.maintenanceworkorderid') },
+  { key: 'ticketCode', label: t('entity.maintenancehistory.workordercode') },
   { key: 'EquipCode', label: t('entity.maintenancehistory.EquipCode') },
   { key: 'maintenanceType', label: t('entity.maintenancehistory.maintenancetype') },
   { key: 'maintenanceCategory', label: t('entity.maintenancehistory.maintenancecategory') },
@@ -681,8 +681,8 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  maintenanceWorkOrderId: '',
-  workOrderCode: '',
+  maintenanceTicketHeaderId: '',
+  ticketCode: '',
   EquipCode: '',
   maintenanceType: undefined as number | undefined,
   maintenanceCategory: undefined as number | undefined,
@@ -762,23 +762,23 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.maintenancehistory.maintenanceworkorderid'),
-    dataIndex: 'maintenanceWorkOrderId',
-    key: 'maintenanceWorkOrderId',
+    dataIndex: 'maintenanceTicketHeaderId',
+    key: 'maintenanceTicketHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: MaintenanceHistory }) =>
-      String(getMaintenanceHistoryField(record, 'maintenanceWorkOrderId') ?? ''),
+      String(getMaintenanceHistoryField(record, 'maintenanceTicketHeaderId') ?? ''),
   },
   {
     title: t('entity.maintenancehistory.workordercode'),
-    dataIndex: 'workOrderCode',
-    key: 'workOrderCode',
+    dataIndex: 'ticketCode',
+    key: 'ticketCode',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: MaintenanceHistory }) =>
-      String(getMaintenanceHistoryField(record, 'workOrderCode') ?? ''),
+      String(getMaintenanceHistoryField(record, 'ticketCode') ?? ''),
   },
   {
     title: t('entity.maintenancehistory.EquipCode'),
@@ -892,7 +892,7 @@ function onClickRow(record: MaintenanceHistory) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -920,8 +920,8 @@ function buildListQuery(overrides?: Partial<MaintenanceHistoryQuery>): Maintenan
       query[key] = v as never
     }
   }
-  assignTrimmed('maintenanceWorkOrderId', form.maintenanceWorkOrderId)
-  assignTrimmed('workOrderCode', form.workOrderCode)
+  assignTrimmed('maintenanceTicketHeaderId', form.maintenanceTicketHeaderId)
+  assignTrimmed('ticketCode', form.ticketCode)
   assignTrimmed('EquipCode', form.EquipCode)
   if (form.maintenanceType !== undefined && form.maintenanceType !== null) {
     query.maintenanceType = form.maintenanceType
@@ -1002,7 +1002,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterEquipmentId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

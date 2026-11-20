@@ -123,14 +123,14 @@ public class TaktSalesConditionScaleQuantityService : TaktServiceBase, ITaktSale
         entity.IsObsolete = 0;
         var isUnique_ix_takt_logistics_sales_condition_scale_quantity_unique = await _uniqueValidator.IsUniqueAsync(
             _salesConditionScaleQuantityRepository,
-            x => x.SalesConditionItemId == entity.SalesConditionItemId
+            x => x.SalesConditionLineId == entity.SalesConditionLineId
                 && x.SalesConditionCode == entity.SalesConditionCode
                 && x.SalesConditionSeq == entity.SalesConditionSeq
                 && x.SalesScaleSeq == entity.SalesScaleSeq
                 && x.ScaleQuantity == entity.ScaleQuantity);
         if (!isUnique_ix_takt_logistics_sales_condition_scale_quantity_unique)
         {
-            throw new TaktBusinessException("销售阶梯数量的SalesConditionItemId、SalesConditionCode、SalesConditionSeq、SalesScaleSeq、ScaleQuantity已存在");
+            throw new TaktBusinessException("销售阶梯数量的SalesConditionLineId、SalesConditionCode、SalesConditionSeq、SalesScaleSeq、ScaleQuantity已存在");
         }
         entity = await _salesConditionScaleQuantityRepository.CreateAsync(entity);
         return await GetSalesConditionScaleQuantityByIdAsync(entity.Id) ?? entity.Adapt<TaktSalesConditionScaleQuantityDto>();
@@ -152,7 +152,7 @@ public class TaktSalesConditionScaleQuantityService : TaktServiceBase, ITaktSale
         dto.Adapt(entity);
         var isUnique_ix_takt_logistics_sales_condition_scale_quantity_unique = await _uniqueValidator.IsUniqueAsync(
             _salesConditionScaleQuantityRepository,
-            x => x.SalesConditionItemId == entity.SalesConditionItemId
+            x => x.SalesConditionLineId == entity.SalesConditionLineId
                 && x.SalesConditionCode == entity.SalesConditionCode
                 && x.SalesConditionSeq == entity.SalesConditionSeq
                 && x.SalesScaleSeq == entity.SalesScaleSeq
@@ -160,7 +160,7 @@ public class TaktSalesConditionScaleQuantityService : TaktServiceBase, ITaktSale
             id);
         if (!isUnique_ix_takt_logistics_sales_condition_scale_quantity_unique)
         {
-            throw new TaktBusinessException("销售阶梯数量的SalesConditionItemId、SalesConditionCode、SalesConditionSeq、SalesScaleSeq、ScaleQuantity已存在");
+            throw new TaktBusinessException("销售阶梯数量的SalesConditionLineId、SalesConditionCode、SalesConditionSeq、SalesScaleSeq、ScaleQuantity已存在");
         }
         await _salesConditionScaleQuantityRepository.UpdateAsync(entity);
         return await GetSalesConditionScaleQuantityByIdAsync(id) ?? throw new TaktBusinessException("销售阶梯数量不存在");
@@ -265,21 +265,21 @@ public class TaktSalesConditionScaleQuantityService : TaktServiceBase, ITaktSale
             try
             {
                 var entity = rows[i].Adapt<TaktSalesConditionScaleQuantity>();
-                var importKey = $"{entity.SalesConditionItemId}|{entity.SalesConditionCode}|{entity.SalesConditionSeq}|{entity.SalesScaleSeq}|{entity.ScaleQuantity}";
+                var importKey = $"{entity.SalesConditionLineId}|{entity.SalesConditionCode}|{entity.SalesConditionSeq}|{entity.SalesScaleSeq}|{entity.ScaleQuantity}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（SalesConditionItemId、SalesConditionCode、SalesConditionSeq、SalesScaleSeq、ScaleQuantity）");
+                    throw new TaktBusinessException("与Excel中其他行重复（SalesConditionLineId、SalesConditionCode、SalesConditionSeq、SalesScaleSeq、ScaleQuantity）");
                 }
                 var isUnique_ix_takt_logistics_sales_condition_scale_quantity_unique = await _uniqueValidator.IsUniqueAsync(
                     _salesConditionScaleQuantityRepository,
-                    x => x.SalesConditionItemId == entity.SalesConditionItemId
+                    x => x.SalesConditionLineId == entity.SalesConditionLineId
                         && x.SalesConditionCode == entity.SalesConditionCode
                         && x.SalesConditionSeq == entity.SalesConditionSeq
                         && x.SalesScaleSeq == entity.SalesScaleSeq
                         && x.ScaleQuantity == entity.ScaleQuantity);
                 if (!isUnique_ix_takt_logistics_sales_condition_scale_quantity_unique)
                 {
-                    throw new TaktBusinessException("销售阶梯数量的SalesConditionItemId、SalesConditionCode、SalesConditionSeq、SalesScaleSeq、ScaleQuantity已存在");
+                    throw new TaktBusinessException("销售阶梯数量的SalesConditionLineId、SalesConditionCode、SalesConditionSeq、SalesScaleSeq、ScaleQuantity已存在");
                 }
                 await _salesConditionScaleQuantityRepository.CreateAsync(entity);
                 success += 1;
@@ -372,10 +372,10 @@ public class TaktSalesConditionScaleQuantityService : TaktServiceBase, ITaktSale
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.SalesConditionItemId.HasValue == true)
+        if (queryDto?.SalesConditionLineId.HasValue == true)
         {
-            var salesConditionItemId = queryDto.SalesConditionItemId.Value;
-            exp = exp.And(x => x.SalesConditionItemId == salesConditionItemId);
+            var salesConditionLineId = queryDto.SalesConditionLineId.Value;
+            exp = exp.And(x => x.SalesConditionLineId == salesConditionLineId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.SalesConditionCode))
@@ -476,7 +476,7 @@ public class TaktSalesConditionScaleQuantityService : TaktServiceBase, ITaktSale
         {
             return true;
         }
-        if (queryDto.SalesConditionItemId.HasValue)
+        if (queryDto.SalesConditionLineId.HasValue)
         {
             return true;
         }

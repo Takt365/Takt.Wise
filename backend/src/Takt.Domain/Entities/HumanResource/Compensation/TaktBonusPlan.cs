@@ -53,7 +53,7 @@ public class TaktBonusPlan : TaktCompanyEntityBase
     /// 默认奖金金额或基数（元）
     /// </summary>
     [SugarColumn(ColumnName = "default_amount", ColumnDescription = "默认金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal DefaultAmount { get; set; }
+    public decimal DefaultAmount { get; set; } = 0m;
     /// <summary>
     /// 生效日期
     /// </summary>

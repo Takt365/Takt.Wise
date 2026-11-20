@@ -14,7 +14,7 @@ import type { Ref } from 'vue'
 import { message } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import {
   getConfigurableRuntimeScreen,
   executeConfigurableQuery,
@@ -63,7 +63,7 @@ export function useConfigurableRun(
   configurableName: Ref<string | undefined>
 ) {
   const { t } = useI18n()
-  const dictDataStore = useDictDataStore()
+  const dictLineStore = useDictLineStore()
   const excelNames = taktExcelEntityNames('TaktConfigurableData')
   /** 页面标题 */
   const pageTitle = computed(() => {
@@ -96,7 +96,7 @@ export function useConfigurableRun(
 
   /** 筛选项比较符下拉（code_generator_query_type，value 为 SortOrder 1～8） */
   const filterOperatorOptions = computed(() => {
-    const opts = dictDataStore.getDictOptionsForSelect('code_generator_query_type', {
+    const opts = dictLineStore.getDictOptionsForSelect('code_generator_query_type', {
       labelField: 'dictLabel',
       valueField: 'sortOrder',
     })
@@ -252,7 +252,7 @@ export function useConfigurableRun(
     }
     screenLoading.value = true
     try {
-      await dictDataStore.loadAllDictDataAsync()
+      await dictLineStore.loadAllDictLineAsync()
       const data = await getConfigurableRuntimeScreen(id)
       runtimeSelectionRows.value = data.selections?.length
         ? buildRuntimeSelectionRows(data.selections)

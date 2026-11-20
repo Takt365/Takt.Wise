@@ -305,7 +305,7 @@ public class TaktSopCallService : TaktServiceBase, ITaktSopCallService
             exp = exp.And(x =>
                 (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || SqlFunc.ToString(x.WorkstationId).Contains(keywords)
-                || SqlFunc.ToString(x.ExecId).Contains(keywords)
+                || SqlFunc.ToString(x.SopExecHeaderId).Contains(keywords)
                 || SqlFunc.ToString(x.CallType).Contains(keywords)
                 || SqlFunc.ToString(x.CallerId).Contains(keywords)
                 || SqlFunc.ToString(x.RespondedBy).Contains(keywords)
@@ -330,9 +330,9 @@ public class TaktSopCallService : TaktServiceBase, ITaktSopCallService
             exp = exp.And(x => x.WorkstationId == queryDto.WorkstationId);
         }
 
-        if (queryDto?.ExecId.HasValue == true)
+        if (queryDto?.SopExecHeaderId.HasValue == true)
         {
-            exp = exp.And(x => x.ExecId == queryDto.ExecId);
+            exp = exp.And(x => x.SopExecHeaderId == queryDto.SopExecHeaderId);
         }
 
         if (queryDto?.CallType.HasValue == true)

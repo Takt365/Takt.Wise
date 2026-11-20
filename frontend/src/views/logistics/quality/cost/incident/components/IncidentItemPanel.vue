@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/incident/components -->
 <!-- 文件名称：IncidentItemPanel.vue -->
-<!-- 功能描述：品质事故主表主表实体右侧明细 qualityIncidentItem 独立 CRUD（按主表选中 qualityIncidentId 分页） -->
+<!-- 功能描述：品质事故主表主表实体右侧明细 qualityIncidentLine 独立 CRUD（按主表选中 qualityIncidentHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -64,16 +64,16 @@
         :loading="loading"
         :stripe="true"
         :virtual="true"
-        :row-key="getQualityIncidentItemId"
+        :row-key="getQualityIncidentLineId"
         :row-selection="rowSelection"
         :custom-row="onClickRow"
         :visible-column-keys="visibleColumnKeys"
-        id-column-key="qualityIncidentItemId"
+        id-column-key="qualityIncidentLineId"
         :show-pagination="true"
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -105,10 +105,10 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <QualityIncidentItemForm
+      <QualityIncidentLineForm
         ref="formRef"
         :form-data="formData"
-        :master-id="masterQualityIncidentId"
+        :master-id="masterQualityIncidentHeaderId"
         :master-row="selecmedMasterRow"
         :loading="formLoading"
       />
@@ -355,7 +355,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      id-column-key="qualityIncidentItemId"
+      id-column-key="qualityIncidentLineId"
       action-column-key="action"
       entity-scope="company"
       table-mode="masterDetailDetail"
@@ -367,14 +367,14 @@
 
 <script setup lang="ts">
 /**
- * 品质事故主表子表 qualityIncidentItem 右栏面板
+ * 品质事故主表子表 qualityIncidentLine 右栏面板
  * @module views/logistics/quality/cost/incident/components
  */
 import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -389,23 +389,23 @@ import {
 import { formatSummaryValue } from '@/components/business/TaktEditableTable/editableTableUtils'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
-import QualityIncidentItemForm from './IncidentItemForm.vue'
-import { useQualityIncidentMasterContext } from '../composables/useIncidentMasterContext'
+import QualityIncidentLineForm from './IncidentItemForm.vue'
+import { useQualityIncidentHeaderMasterContext } from '../composables/useIncidentMasterContext'
 import {
-  getQualityIncidentItemList,
-  getQualityIncidentItemById,
-  createQualityIncidentItem,
-  updateQualityIncidentItem,
-  deleteQualityIncidentItemById,
-  deleteQualityIncidentItemBatch,
-  getQualityIncidentItemTemplate,
-  importQualityIncidentItem,
-  exportQualityIncidentItem,
+  getQualityIncidentLineList,
+  getQualityIncidentLineById,
+  createQualityIncidentLine,
+  updateQualityIncidentLine,
+  deleteQualityIncidentLineById,
+  deleteQualityIncidentLineBatch,
+  getQualityIncidentLineTemplate,
+  importQualityIncidentLine,
+  exportQualityIncidentLine,
 } from '@/api/logistics/quality/cost/incidentItem.api'
-import type { QualityIncidentItem, QualityIncidentItemQuery } from '@/types/logistics/quality/cost/incidentItem.types'
+import type { QualityIncidentLine, QualityIncidentLineQuery } from '@/types/logistics/quality/cost/incidentItem.types'
 
 import {
-  useQualityIncidentItemI18n,
+  useQualityIncidentLineI18n,
   QUALITYINCIDENTITEM_DEFAULT_VISIBLE_COLUMN_KEYS,
   QUALITYINCIDENTITEM_SUMMARY_SUM_FIELDS,
   QUALITYINCIDENTITEM_QUERY_STRING_FIELDS,
@@ -414,13 +414,13 @@ import {
 } from '../composables/useIncidentItemI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useQualityIncidentItemI18n()
+const pi = useQualityIncidentLineI18n()
 
 const { t } = useI18n()
-const { selecmedMasterRow } = useQualityIncidentMasterContext()
+const { selecmedMasterRow } = useQualityIncidentHeaderMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktQualityIncidentItem')
+const excelNames = taktExcelEntityNames('TaktQualityIncidentLine')
 /** 快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() }),
@@ -440,7 +440,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -462,17 +462,17 @@ function stopDetailTableScrollObserve(): void {
   detailTableScrollResizeObserver?.disconnect()
   detailTableScrollResizeObserver = null
 }
-const dataSource = ref<QualityIncidentItem[]>([])
+const dataSource = ref<QualityIncidentLine[]>([])
 const currentPage = ref(getTaktDefaultPageIndex())
 const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
 const queryKeyword = ref('')
-const selecmedRow = ref<QualityIncidentItem | null>(null)
-const selecmedRows = ref<QualityIncidentItem[]>([])
+const selecmedRow = ref<QualityIncidentLine | null>(null)
+const selecmedRows = ref<QualityIncidentLine[]>([])
 const selecmedRowKeys = ref<(string | number)[]>([])
 const formVisible = ref(false)
 const formTitle = ref('')
-const formData = ref<Partial<QualityIncidentItem>>({})
+const formData = ref<Partial<QualityIncidentLine>>({})
 const formLoading = ref(false)
 const formRef = ref()
 /** 表单弹窗宽度：（视口 − 左侧菜单）× 80% */
@@ -591,44 +591,44 @@ function handleColumnSettingReset() {
 }
 const importVisible = ref(false)
 
-const entityIdName = 'qualityIncidentItemId'
-const masterQualityIncidentId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['qualityIncidentId']
+const entityIdName = 'qualityIncidentLineId'
+const masterQualityIncidentHeaderId = computed((): string => {
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['qualityIncidentHeaderId']
   return id != null ? String(id) : ''
 })
-const hasMasterSelection = computed(() => masterQualityIncidentId.value !== '')
+const hasMasterSelection = computed(() => masterQualityIncidentHeaderId.value !== '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
-function getQualityIncidentItemId(record: QualityIncidentItem | Record<string, unknown>): string {
-  return String((record as QualityIncidentItem)?.[entityIdName] ?? '')
+function getQualityIncidentLineId(record: QualityIncidentLine | Record<string, unknown>): string {
+  return String((record as QualityIncidentLine)?.[entityIdName] ?? '')
 }
 
-function getQualityIncidentItemField(record: QualityIncidentItem | Record<string, unknown>, field: string): unknown {
-  return (record as QualityIncidentItem)?.[field as keyof QualityIncidentItem]
+function getQualityIncidentLineField(record: QualityIncidentLine | Record<string, unknown>, field: string): unknown {
+  return (record as QualityIncidentLine)?.[field as keyof QualityIncidentLine]
 }
 
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'qualityIncidentItemId',
-    key: 'qualityIncidentItemId',
+    dataIndex: 'qualityIncidentLineId',
+    key: 'qualityIncidentLineId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'qualityIncidentItemId') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'qualityIncidentLineId') ?? ''),
   },
   {
-    title: pi.label('qualityIncidentId'),
-    dataIndex: 'qualityIncidentId',
-    key: 'qualityIncidentId',
+    title: pi.label('qualityIncidentHeaderId'),
+    dataIndex: 'qualityIncidentHeaderId',
+    key: 'qualityIncidentHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'qualityIncidentId') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'qualityIncidentHeaderId') ?? ''),
   },
   {
     title: pi.label('qualityIncidentCode'),
@@ -637,8 +637,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'qualityIncidentCode') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'qualityIncidentCode') ?? ''),
   },
   {
     title: pi.label('lineNumber'),
@@ -647,8 +647,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'lineNumber') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'lineNumber') ?? ''),
   },
   {
     title: pi.label('materialCode'),
@@ -657,8 +657,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'materialCode') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'materialCode') ?? ''),
   },
   {
     title: pi.label('materialDescription'),
@@ -667,8 +667,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'materialDescription') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'materialDescription') ?? ''),
   },
   {
     title: pi.label('scrapCost'),
@@ -677,8 +677,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'scrapCost') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'scrapCost') ?? ''),
   },
   {
     title: pi.label('scrapSize'),
@@ -687,8 +687,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'scrapSize') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'scrapSize') ?? ''),
   },
   {
     title: pi.label('partPrice'),
@@ -697,8 +697,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'partPrice') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'partPrice') ?? ''),
   },
   {
     title: pi.label('scrapReasonCost'),
@@ -707,8 +707,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'scrapReasonCost') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'scrapReasonCost') ?? ''),
   },
   {
     title: pi.label('freightCharges'),
@@ -717,8 +717,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'freightCharges') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'freightCharges') ?? ''),
   },
   {
     title: pi.label('otherExpenses'),
@@ -727,8 +727,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'otherExpenses') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'otherExpenses') ?? ''),
   },
   {
     title: pi.label('reasonWorkTimeMinutes'),
@@ -737,8 +737,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'reasonWorkTimeMinutes') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'reasonWorkTimeMinutes') ?? ''),
   },
   {
     title: pi.label('tax'),
@@ -747,8 +747,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'tax') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'tax') ?? ''),
   },
   {
     title: pi.label('reasonOtherExpenses'),
@@ -757,8 +757,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'reasonOtherExpenses') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'reasonOtherExpenses') ?? ''),
   },
   {
     title: pi.label('scrapNote'),
@@ -767,8 +767,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'scrapNote') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'scrapNote') ?? ''),
   },
   {
     title: pi.label('isObsolete'),
@@ -777,8 +777,8 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'isObsolete') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'isObsolete') ?? ''),
   },
   CreateActionColumn({
     actions: [
@@ -788,7 +788,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:quality:cost:incident:update',
-        onClick: (record: QualityIncidentItem) => void handleEdit(record),
+        onClick: (record: QualityIncidentLine) => void handleEdit(record),
       },
       {
         key: 'delete',
@@ -796,7 +796,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:quality:cost:incident:delete',
-        onClick: (record: QualityIncidentItem) => void handleDeleteOne(record),
+        onClick: (record: QualityIncidentLine) => void handleDeleteOne(record),
       },
     ],
   }),
@@ -811,7 +811,7 @@ const resolvedSummaryColumns = computed(() => {
     return filterTableColumnsByVisibleKeys(merged, keys, merged)
   }
   return filterMergedColumnsByDefaultVisible(merged, userCols, {
-    idColumnKey: 'qualityIncidentItemId',
+    idColumnKey: 'qualityIncidentLineId',
     actionColumnKey: 'action',
     tableMode: 'masterDetailDetail',
     entityScope: 'company',
@@ -855,7 +855,7 @@ const summaryFieldTotals = computed(() => {
   ) as Record<(typeof QUALITYINCIDENTITEM_SUMMARY_SUM_FIELDS)[number], number>
   for (const row of dataSource.value) {
     for (const field of QUALITYINCIDENTITEM_SUMMARY_SUM_FIELDS) {
-      const num = Number(getQualityIncidentItemField(row, field))
+      const num = Number(getQualityIncidentLineField(row, field))
       if (Number.isFinite(num)) {
         totals[field] += num
       }
@@ -873,19 +873,19 @@ function formatSummaryFieldTotal(field: string): string {
 }
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: QualityIncidentItem[]) => {
+  onChange: (keys: (string | number)[], rows: QualityIncidentLine[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: QualityIncidentItem, selecmed: boolean) => {
+  onSelect: (record: QualityIncidentLine, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
-    } else if (selecmedRow.value && getQualityIncidentItemId(selecmedRow.value) === getQualityIncidentItemId(record)) {
+    } else if (selecmedRow.value && getQualityIncidentLineId(selecmedRow.value) === getQualityIncidentLineId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: QualityIncidentItem[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: QualityIncidentLine[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   },
 }))
@@ -894,8 +894,8 @@ const rowSelection = computed(() => ({
  * 行点击选中（与左主表 masterCustomRow 一致，联动 rowSelection）
  * @param record 行数据
  */
-function onClickRow(record: QualityIncidentItem) {
-  const key = getQualityIncidentItemId(record)
+function onClickRow(record: QualityIncidentLine) {
+  const key = getQualityIncidentLineId(record)
   return {
     onClick: () => {
       selecmedRowKeys.value = [key]
@@ -903,7 +903,7 @@ function onClickRow(record: QualityIncidentItem) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -911,21 +911,21 @@ function onClickRow(record: QualityIncidentItem) {
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {QualityIncidentItemQuery} 查询 DTO
+ * @returns {QualityIncidentLineQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<QualityIncidentItemQuery>): QualityIncidentItemQuery {
+function buildListQuery(overrides?: Partial<QualityIncidentLineQuery>): QualityIncidentLineQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: QualityIncidentItemQuery = {
+  const query: QualityIncidentLineQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    qualityIncidentId: masterQualityIncidentId.value,
+    qualityIncidentHeaderId: masterQualityIncidentHeaderId.value,
     ...overrides,
   }
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof QualityIncidentItemQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof QualityIncidentLineQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -981,7 +981,7 @@ async function loadData() {
   }
   loading.value = true
   try {
-    const res = await getQualityIncidentItemList(buildListQuery())
+    const res = await getQualityIncidentLineList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: unknown) {
@@ -1000,9 +1000,9 @@ function reload() {
 }
 
 /** 主表选中变更时自动加载子表 */
-watch(masterQualityIncidentId, () => {
+watch(masterQualityIncidentHeaderId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)
@@ -1058,11 +1058,11 @@ function handleCreate() {
   formVisible.value = true
 }
 
-async function handleEdit(record: QualityIncidentItem) {
+async function handleEdit(record: QualityIncidentLine) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await getQualityIncidentItemById(getQualityIncidentItemId(record))
+    const detail = await getQualityIncidentLineById(getQualityIncidentLineId(record))
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -1092,12 +1092,12 @@ async function handleFormSubmit() {
   formLoading.value = true
   try {
     const payload = refInst.getValues?.()
-    const id = formData.value?.qualityIncidentItemId
+    const id = formData.value?.qualityIncidentLineId
     if (id) {
-      await updateQualityIncidentItem(id, payload)
+      await updateQualityIncidentLine(id, payload)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createQualityIncidentItem(payload)
+      await createQualityIncidentLine(payload)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1111,7 +1111,7 @@ function handleFormCancel() {
   formVisible.value = false
 }
 
-async function handleDeleteOne(record: QualityIncidentItem) {
+async function handleDeleteOne(record: QualityIncidentLine) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', {
@@ -1121,7 +1121,7 @@ async function handleDeleteOne(record: QualityIncidentItem) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteQualityIncidentItemById(getQualityIncidentItemId(record))
+      await deleteQualityIncidentLineById(getQualityIncidentLineId(record))
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       await loadData()
     },
@@ -1145,8 +1145,8 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r) => getQualityIncidentItemId(r)).filter(Boolean)
-      await deleteQualityIncidentItemBatch(ids)
+      const ids = selecmedRows.value.map((r) => getQualityIncidentLineId(r)).filter(Boolean)
+      await deleteQualityIncidentLineBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       await loadData()
     },
@@ -1168,13 +1168,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getQualityIncidentItemTemplate(sheetName, fileName)
+  const res = await getQualityIncidentLineTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importQualityIncidentItem(file, sheetName)
+  const raw = await importQualityIncidentLine(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1200,7 +1200,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportQualityIncidentItem(
+    const exportMeta = await exportQualityIncidentLine(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase

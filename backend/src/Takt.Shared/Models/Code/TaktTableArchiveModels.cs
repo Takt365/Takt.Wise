@@ -40,7 +40,7 @@ public class TaktTableArchiveOptions
     /// <summary>
     /// 归档键类型（字典 sys_archive_key_kind；yyyyMMddHHmmss/yyyyMM/yyyy 等；默认 3）
     /// </summary>
-    public int ArchiveKeyKind { get; set; } = 3;
+    public int ArchiveKeyType { get; set; } = 3;
 
     /// <summary>
     /// 归档年份

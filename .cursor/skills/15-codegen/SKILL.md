@@ -77,10 +77,10 @@ node scripts/generate-all.cjs --Holiday --dry-run
 
 | 类别 | 示例 |
 |------|------|
-| 手工 CRUD | User、Online、Message、DictType、DictData |
+| 手工 CRUD | User、Online、Message、DictHeader、DictLine |
 | RBAC 八表 | UserRole、RoleMenu、EmployeeDept… |
 | 独立服务 | TaktAuth、TaktRbac、TaktFlowEngine |
-| Vue 排除 | User、Menu、Dept、Dict*、Culture、Translation、workflow/** |
+| Vue 排除 | User、Menu、Dept、Dict*、CultureHeader、CultureLine、workflow/** |
 
 树表 **Dept**：后端可生成，Vue 须参照 `dept/index.vue` 手工。
 
@@ -133,7 +133,7 @@ node scripts/generate-all.cjs --Holiday --dry-run
 | 场景 | 规则 / Skill |
 |------|----------------|
 | CRUD 基线 | `12-crud` |
-| 主子表 | `10-master-detail` |
+| 主子表 | `10-header-line` |
 | 树表 | `11-tree-table` |
 | Vue 视图/表单 | `13-vue-view`、`14-vue-form` |
 | 权限/翻译键 | `16-permission-i18n` |

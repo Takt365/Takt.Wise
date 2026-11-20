@@ -57,7 +57,7 @@ export interface LoginRequest {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -275,7 +275,7 @@ export interface UserInfoResponse {
   /**
    * 关联的员工 ID（序列化为 string 以避免 Javascript 精度问题）
    */
-  employeeId: string;
+  employeeHeaderId: string;
 
   /**
    * 员工姓名（从员工表 name 关联）
@@ -328,9 +328,9 @@ export interface UserInfoResponse {
   defaultCulture: string;
 
   /**
-   * 用户区域文化本地化名称（TaktCulture.NativeName）
+   * 用户区域文化本地化名称（TaktCultureHeader.NativeName）
    */
-  cultureName?: string;
+  cultureHeaderName?: string;
 
   /**
    * 当前公司区域文化 BCP47（takt_company.default_culture）

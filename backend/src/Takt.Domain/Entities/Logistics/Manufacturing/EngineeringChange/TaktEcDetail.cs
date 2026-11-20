@@ -100,8 +100,8 @@ public class TaktEcDetail : TaktCompanyEntityBase
     /// <summary>
     /// 旧用量
     /// </summary>
-    [SugarColumn(ColumnName = "ec_old_usage_quantity", ColumnDescription = "旧用量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = true)]
-    public decimal? EcOldUsageQuantity { get; set; }
+    [SugarColumn(ColumnName = "ec_old_usage_quantity", ColumnDescription = "旧用量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? EcOldUsageQuantity { get; set; } = 0m;
 
     /// <summary>
     /// 旧位置
@@ -112,8 +112,8 @@ public class TaktEcDetail : TaktCompanyEntityBase
     /// <summary>
     /// 旧品在库（按旧物料编码 EcOldMaterialCode 查询工厂物料回填）
     /// </summary>
-    [SugarColumn(ColumnName = "ec_old_stock", ColumnDescription = "旧品在库", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = true)]
-    public decimal? EcOldStock { get; set; }
+    [SugarColumn(ColumnName = "ec_old_stock", ColumnDescription = "旧品在库", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? EcOldStock { get; set; } = 0m;
 
     /// <summary>
     /// 旧品仓库（按旧物料编码 EcOldMaterialCode 查询工厂物料回填）
@@ -148,8 +148,8 @@ public class TaktEcDetail : TaktCompanyEntityBase
     /// <summary>
     /// 新用量
     /// </summary>
-    [SugarColumn(ColumnName = "ec_new_usage_quantity", ColumnDescription = "新用量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = true)]
-    public decimal? EcNewUsageQuantity { get; set; }
+    [SugarColumn(ColumnName = "ec_new_usage_quantity", ColumnDescription = "新用量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? EcNewUsageQuantity { get; set; } = 0m;
 
     /// <summary>
     /// 新位置
@@ -160,8 +160,8 @@ public class TaktEcDetail : TaktCompanyEntityBase
     /// <summary>
     /// 新品在库（按新物料编码 EcNewMaterialCode 查询工厂物料回填）
     /// </summary>
-    [SugarColumn(ColumnName = "ec_new_stock", ColumnDescription = "新品在库", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = true)]
-    public decimal? EcNewStock { get; set; }
+    [SugarColumn(ColumnName = "ec_new_stock", ColumnDescription = "新品在库", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? EcNewStock { get; set; } = 0m;
 
     /// <summary>
     /// 新品仓库（按新物料编码 EcNewMaterialCode 查询工厂物料回填）
@@ -214,8 +214,8 @@ public class TaktEcDetail : TaktCompanyEntityBase
     /// <summary>
     /// 实施范围（冗余：来自 TaktEcTe.EcImplScope）
     /// </summary>
-    [SugarColumn(ColumnName = "ec_impl_scope", ColumnDescription = "实施范围", ColumnDataType = "int", IsNullable = false)]
-    public int EcImplScope { get; set; }
+    [SugarColumn(ColumnName = "ec_impl_scope", ColumnDescription = "实施范围", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int EcImplScope { get; set; } = 0;
 
     /// <summary>
     /// 技术课主表 ID（TaktEcTe 主键；序列化为 string 避免 Javascript 精度问题）

@@ -16,16 +16,16 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SopContent,
+  SopDocContent,
   SopContentCreate,
   SopContentUpdate
 } from '@/types/logistics/manufacturing/sop/content.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktSopContents
+ * @description TaktSopDocContents
  */
-const SOP_CONTENT_API_BASE = 'TaktSopContents';
+const SOP_CONTENT_API_BASE = 'TaktSopDocContents';
 
 // ========================================
 // 基础 CRUD
@@ -34,10 +34,10 @@ const SOP_CONTENT_API_BASE = 'TaktSopContents';
 /**
  * 获取SOP多语言正文列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<SopContent>>} 分页结果
+ * @returns {Promise<TaktPagedResult<SopDocContent>>} 分页结果
  */
-export function getSopContentList(queryDto: any): Promise<TaktPagedResult<SopContent>> {
-  return request<TaktPagedResult<SopContent>>({
+export function getSopContentList(queryDto: any): Promise<TaktPagedResult<SopDocContent>> {
+  return request<TaktPagedResult<SopDocContent>>({
     url: `${SOP_CONTENT_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -47,10 +47,10 @@ export function getSopContentList(queryDto: any): Promise<TaktPagedResult<SopCon
 /**
  * 根据ID获取SOP多语言正文
  * @param {string} id SOP多语言正文ID
- * @returns {Promise<SopContent>} SOP多语言正文DTO
+ * @returns {Promise<SopDocContent>} SOP多语言正文DTO
  */
-export function getSopContentById(id: string): Promise<SopContent> {
-  return request<SopContent>({
+export function getSopContentById(id: string): Promise<SopDocContent> {
+  return request<SopDocContent>({
     url: `${SOP_CONTENT_API_BASE}/${id}`,
     method: 'get',
   });
@@ -59,10 +59,10 @@ export function getSopContentById(id: string): Promise<SopContent> {
 /**
  * 创建SOP多语言正文
  * @param {SopContentCreate} dto 创建DTO
- * @returns {Promise<SopContent>} SOP多语言正文DTO
+ * @returns {Promise<SopDocContent>} SOP多语言正文DTO
  */
-export function createSopContent(dto: SopContentCreate): Promise<SopContent> {
-  return request<SopContent>({
+export function createSopDocContent(dto: SopContentCreate): Promise<SopDocContent> {
+  return request<SopDocContent>({
     url: `${SOP_CONTENT_API_BASE}`,
     method: 'post',
     data: dto,
@@ -73,10 +73,10 @@ export function createSopContent(dto: SopContentCreate): Promise<SopContent> {
  * 更新SOP多语言正文
  * @param {string} id SOP多语言正文ID
  * @param {SopContentUpdate} dto 更新DTO
- * @returns {Promise<SopContent>} SOP多语言正文DTO
+ * @returns {Promise<SopDocContent>} SOP多语言正文DTO
  */
-export function updateSopContent(id: string, dto: SopContentUpdate): Promise<SopContent> {
-  return request<SopContent>({
+export function updateSopDocContent(id: string, dto: SopContentUpdate): Promise<SopDocContent> {
+  return request<SopDocContent>({
     url: `${SOP_CONTENT_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -161,7 +161,7 @@ export function getSopContentTemplate(sheetName?: string, templateName?: string)
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importSopContent(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importSopDocContent(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -185,7 +185,7 @@ export function importSopContent(file: globalThis.File, sheetName?: string): Pro
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportSopContent(
+export function exportSopDocContent(
   query?: any,
   sheetName?: string,
   exportName?: string

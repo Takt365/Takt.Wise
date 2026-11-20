@@ -7,10 +7,10 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { Culture } from '@/types/foundation/culture.types'
+import type { CultureHeader } from '@/types/foundation/cultureHeader.types'
 
 /** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
-export type CultureRowRecord = Culture | Record<string, unknown>
+export type CultureRowRecord = CultureHeader | Record<string, unknown>
 
 /** 主表选中行上下文 */
 export interface CultureMasterContext {
@@ -18,7 +18,7 @@ export interface CultureMasterContext {
   selecmedMasterRow: Ref<CultureRowRecord | null>
 }
 
-const cultureMasterContextKey: InjectionKey<CultureMasterContext> = Symbol('cultureMasterContext')
+const cultureHeaderMasterContextKey: InjectionKey<CultureMasterContext> = Symbol('cultureHeaderMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
@@ -27,7 +27,7 @@ const cultureMasterContextKey: InjectionKey<CultureMasterContext> = Symbol('cult
 export function provideCultureMasterContext(): CultureMasterContext {
   const selecmedMasterRow = ref<CultureRowRecord | null>(null)
   const ctx: CultureMasterContext = { selecmedMasterRow }
-  provide(cultureMasterContextKey, ctx)
+  provide(cultureHeaderMasterContextKey, ctx)
   return ctx
 }
 
@@ -36,7 +36,7 @@ export function provideCultureMasterContext(): CultureMasterContext {
  * @returns {CultureMasterContext} 主表上下文
  */
 export function useCultureMasterContext(): CultureMasterContext {
-  const ctx = inject(cultureMasterContextKey)
+  const ctx = inject(cultureHeaderMasterContextKey)
   if (!ctx) {
     throw new Error('useCultureMasterContext must be used within culture index')
   }

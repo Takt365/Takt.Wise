@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Procurement
 // 文件名称：TaktManufacturerMaterialService.cs
-// 创建时间：2026-08-06
+// 创建时间：2026-11-10
 // 创建人：Takt365(Cursor AI)
 // 功能描述：制造商物料应用服务实现
 // 
@@ -30,23 +30,27 @@ namespace Takt.Application.Services.Logistics.Procurement;
 public class TaktManufacturerMaterialService : TaktServiceBase, ITaktManufacturerMaterialService
 {
     private readonly ITaktTenantRepository<TaktManufacturerMaterial> _manufacturerMaterialRepository;
+    private readonly ITaktNumberingGenerator _numberingGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
     /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="manufacturerMaterialRepository">制造商物料仓储</param>
+    /// <param name="numberingGenerator">编码生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktManufacturerMaterialService(
         ITaktTenantRepository<TaktManufacturerMaterial> manufacturerMaterialRepository,
+        ITaktNumberingGenerator numberingGenerator,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
         _manufacturerMaterialRepository = manufacturerMaterialRepository;
+        _numberingGenerator = numberingGenerator;
         _uniqueValidator = uniqueValidator;
     }
 
@@ -119,6 +123,19 @@ public class TaktManufacturerMaterialService : TaktServiceBase, ITaktManufacture
     public async Task<TaktManufacturerMaterialDto> CreateManufacturerMaterialAsync(TaktManufacturerMaterialCreateDto dto)
     {
         var entity = dto.Adapt<TaktManufacturerMaterial>();
+        if (!string.IsNullOrWhiteSpace(dto.NumberingRuleCode))
+        {
+            var generated = await _numberingGenerator.GenerateNextAsync(dto.NumberingRuleCode.Trim());
+            if (string.IsNullOrWhiteSpace(generated.BusinessCode))
+            {
+                throw new TaktBusinessException("业务编码生成失败");
+            }
+            entity.ManufacturerMaterialCode = generated.BusinessCode;
+        }
+        else if (string.IsNullOrWhiteSpace(entity.ManufacturerMaterialCode))
+        {
+            throw new TaktBusinessException("制造商物料编码不能为空");
+        }
         var isUnique_ix_takt_logistics_procurement_manufacturer_material_unique = await _uniqueValidator.IsUniqueAsync(
             _manufacturerMaterialRepository,
             x => x.InternalMaterialCode == entity.InternalMaterialCode

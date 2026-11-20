@@ -61,6 +61,6 @@ export interface DefectStat {
   teams: DefectStatTeamItem[];
 }
 
-export type AssyDefectStat = DefectStat;
-export type PcbaInspectionStat = DefectStat;
-export type PcbaRepairStat = DefectStat;
+export type AssyDefectHeaderStat = DefectStat;
+export type PcbaInspectionHeaderStat = DefectStat;
+export type PcbaRepairHeaderStat = DefectStat;

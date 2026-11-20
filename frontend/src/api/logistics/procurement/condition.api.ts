@@ -16,16 +16,16 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  PurchaseCondition,
-  PurchaseConditionCreate,
-  PurchaseConditionUpdate
+  PurchaseConditionHeader,
+  PurchaseConditionHeaderCreate,
+  PurchaseConditionHeaderUpdate
 } from '@/types/logistics/procurement/condition.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
- * @description TaktPurchaseConditions
+ * @description TaktPurchaseConditionHeaders
  */
-const PURCHASE_CONDITION_API_BASE = 'TaktPurchaseConditions';
+const PURCHASE_CONDITION_API_BASE = 'TaktPurchaseConditionHeaders';
 
 // ========================================
 // 基础 CRUD
@@ -34,10 +34,10 @@ const PURCHASE_CONDITION_API_BASE = 'TaktPurchaseConditions';
 /**
  * 获取采购条件列表（分页）
  * @param {any} queryDto 查询DTO
- * @returns {Promise<TaktPagedResult<PurchaseCondition>>} 分页结果
+ * @returns {Promise<TaktPagedResult<PurchaseConditionHeader>>} 分页结果
  */
-export function getPurchaseConditionList(queryDto: any): Promise<TaktPagedResult<PurchaseCondition>> {
-  return request<TaktPagedResult<PurchaseCondition>>({
+export function getPurchaseConditionHeaderList(queryDto: any): Promise<TaktPagedResult<PurchaseConditionHeader>> {
+  return request<TaktPagedResult<PurchaseConditionHeader>>({
     url: `${PURCHASE_CONDITION_API_BASE}/list`,
     method: 'get',
     params: queryDto,
@@ -47,10 +47,10 @@ export function getPurchaseConditionList(queryDto: any): Promise<TaktPagedResult
 /**
  * 根据ID获取采购条件
  * @param {string} id 采购条件ID
- * @returns {Promise<PurchaseCondition>} 采购条件DTO
+ * @returns {Promise<PurchaseConditionHeader>} 采购条件DTO
  */
-export function getPurchaseConditionById(id: string): Promise<PurchaseCondition> {
-  return request<PurchaseCondition>({
+export function getPurchaseConditionHeaderById(id: string): Promise<PurchaseConditionHeader> {
+  return request<PurchaseConditionHeader>({
     url: `${PURCHASE_CONDITION_API_BASE}/{id:long}`,
     method: 'get',
     params: {
@@ -61,11 +61,11 @@ export function getPurchaseConditionById(id: string): Promise<PurchaseCondition>
 
 /**
  * 创建采购条件
- * @param {PurchaseConditionCreate} dto 创建DTO
- * @returns {Promise<PurchaseCondition>} 采购条件DTO
+ * @param {PurchaseConditionHeaderCreate} dto 创建DTO
+ * @returns {Promise<PurchaseConditionHeader>} 采购条件DTO
  */
-export function createPurchaseCondition(dto: PurchaseConditionCreate): Promise<PurchaseCondition> {
-  return request<PurchaseCondition>({
+export function createPurchaseConditionHeader(dto: PurchaseConditionHeaderCreate): Promise<PurchaseConditionHeader> {
+  return request<PurchaseConditionHeader>({
     url: `${PURCHASE_CONDITION_API_BASE}`,
     method: 'post',
     data: dto,
@@ -75,11 +75,11 @@ export function createPurchaseCondition(dto: PurchaseConditionCreate): Promise<P
 /**
  * 更新采购条件
  * @param {string} id 采购条件ID
- * @param {PurchaseConditionUpdate} dto 更新DTO
- * @returns {Promise<PurchaseCondition>} 采购条件DTO
+ * @param {PurchaseConditionHeaderUpdate} dto 更新DTO
+ * @returns {Promise<PurchaseConditionHeader>} 采购条件DTO
  */
-export function updatePurchaseCondition(id: string, dto: PurchaseConditionUpdate): Promise<PurchaseCondition> {
-  return request<PurchaseCondition>({
+export function updatePurchaseConditionHeader(id: string, dto: PurchaseConditionHeaderUpdate): Promise<PurchaseConditionHeader> {
+  return request<PurchaseConditionHeader>({
     url: `${PURCHASE_CONDITION_API_BASE}/${id}`,
     method: 'put',
     data: dto,
@@ -91,7 +91,7 @@ export function updatePurchaseCondition(id: string, dto: PurchaseConditionUpdate
  * @param {string} id 采购条件ID
  * @returns {Promise<void>} 操作结果
  */
-export function deletePurchaseConditionById(id: string): Promise<void> {
+export function deletePurchaseConditionHeaderById(id: string): Promise<void> {
   return request({
     url: `${PURCHASE_CONDITION_API_BASE}/${id}`,
     method: 'delete',
@@ -103,7 +103,7 @@ export function deletePurchaseConditionById(id: string): Promise<void> {
  * @param {string[]} ids ID列表
  * @returns {Promise<void>} 操作结果
  */
-export function deletePurchaseConditionBatch(ids: string[]): Promise<void> {
+export function deletePurchaseConditionHeaderBatch(ids: string[]): Promise<void> {
   return request({
     url: `${PURCHASE_CONDITION_API_BASE}/batch`,
     method: 'delete',
@@ -121,7 +121,7 @@ export function deletePurchaseConditionBatch(ids: string[]): Promise<void> {
  * @param {string} keyword 搜索关键字（可选，模糊匹配）
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getPurchaseConditionOptions(plantCode?: string, keyword?: string): Promise<TaktSelectOption[]> {
+export function getPurchaseConditionHeaderOptions(plantCode?: string, keyword?: string): Promise<TaktSelectOption[]> {
   return request<TaktSelectOption[]>({
     url: `${PURCHASE_CONDITION_API_BASE}/options`,
     method: 'get',
@@ -142,7 +142,7 @@ export function getPurchaseConditionOptions(plantCode?: string, keyword?: string
  * @param {string} templateName templateName
  * @returns {Promise<Blob>} Excel文件
  */
-export function getPurchaseConditionTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
+export function getPurchaseConditionHeaderTemplate(sheetName?: string, templateName?: string): Promise<Blob> {
   return request<Blob>({
     url: `${PURCHASE_CONDITION_API_BASE}/template`,
     method: 'get',
@@ -160,7 +160,7 @@ export function getPurchaseConditionTemplate(sheetName?: string, templateName?: 
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
  */
-export function importPurchaseCondition(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
+export function importPurchaseConditionHeader(file: globalThis.File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
   const formData = new FormData();
   formData.append('file', file);
   
@@ -184,7 +184,7 @@ export function importPurchaseCondition(file: globalThis.File, sheetName?: strin
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
-export function exportPurchaseCondition(
+export function exportPurchaseConditionHeader(
   query?: any,
   sheetName?: string,
   exportName?: string

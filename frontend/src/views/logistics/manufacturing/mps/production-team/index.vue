@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mps/production-team -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：生产班组实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：生产班组实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -23,7 +23,7 @@
       master-id-column-key="productionTeamId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -100,7 +100,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -173,7 +173,7 @@
 
 <script setup lang="ts">
 /**
- * 生产班组实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 生产班组实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/mps/production-team
  */
 import { message, Modal } from 'ant-design-vue'
@@ -187,7 +187,7 @@ import ProductionTeamEquipmentPanel from './components/ProductionTeamEquipmentPa
 import { provideProductionTeamMasterContext, type ProductionTeamRowRecord } from './composables/useProductionTeamMasterContext'
 import { getProductionTeamList, getProductionTeamById, createProductionTeam, updateProductionTeam, deleteProductionTeamById, deleteProductionTeamBatch, getProductionTeamTemplate, importProductionTeam, exportProductionTeam, updateProductionTeamStatus } from '@/api/logistics/manufacturing/mps/productionTeam.api'
 import type { ProductionTeam, ProductionTeamQuery } from '@/types/logistics/manufacturing/mps/productionTeam.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -301,7 +301,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
 const { selecmedMasterRow } = provideProductionTeamMasterContext()
 const productionTeamEquipmentPanelRef = ref<InstanceType<typeof ProductionTeamEquipmentPanel> | null>(null)
@@ -336,7 +336,7 @@ function buildListQuery(overrides?: Partial<ProductionTeamQuery>): ProductionTea
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 

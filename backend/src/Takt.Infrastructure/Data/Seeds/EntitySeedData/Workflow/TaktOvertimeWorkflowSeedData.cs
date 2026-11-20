@@ -1,10 +1,10 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.EntitySeedData.Workflow
-// 文件名称：TaktOvertimeWorkflowSeedData.cs
+// 文件名称：TaktOvertimeHeaderWorkflowSeedData.cs
 // 创建时间：2026-06-11
 // 创建人：Takt365(Cursor AI)
-// 功能描述：加班工作流种子（overtime_form 表单、Overtime 流程方案）
+// 功能描述：加班工作流种子（overtime_form 表单、OvertimeHeader 流程方案）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -30,10 +30,10 @@ namespace Takt.Infrastructure.Data.Seeds.EntitySeedData.Workflow;
 /// <summary>
 /// 加班工作流种子：流程表单与已发布方案
 /// </summary>
-public class TaktOvertimeWorkflowSeedData : ITaktSeedDataCoordinator
+public class TaktOvertimeHeaderWorkflowSeedData : ITaktSeedDataCoordinator
 {
     private const string FormCode = "overtime_form";
-    private const string ProcessKey = "Overtime";
+    private const string ProcessKey = "OvertimeHeader";
     private const string NodeStart = "overtime_start";
     private const string NodeDeptManager = "overtime_dept_manager";
     private const string NodeHrConfirm = "overtime_hr_confirm";
@@ -161,7 +161,7 @@ public class TaktOvertimeWorkflowSeedData : ITaktSeedDataCoordinator
             new { field = "overtimeDate", title = "加班日期", type = "datePicker", props = new { valueFormat = "YYYY-MM-DD" } },
             new { field = "plannedStartTime", title = "计划开始", type = "input" },
             new { field = "plannedEndTime", title = "计划结束", type = "input" },
-            new { field = "overtimeType", title = "加班类型", type = "select", props = new { dictType = "humanresource_attendance_overtime_type" } },
+            new { field = "overtimeType", title = "加班类型", type = "select", props = new { dictHeader = "humanresource_attendance_overtime_type" } },
             new { field = "totalEmployees", title = "总人数", type = "input" },
             new { field = "totalPlannedHours", title = "计划总小时", type = "input" },
             new { field = "reason", title = "加班原因", type = "textarea", props = new { rows = 3 } }
@@ -180,7 +180,7 @@ public class TaktOvertimeWorkflowSeedData : ITaktSeedDataCoordinator
                 new { dbColumnName = "overtime_date", csharpColumnName = "overtimeDate", columnDescription = "加班日期", dataType = "date", displayType = "date" },
                 new { dbColumnName = "planned_start_time", csharpColumnName = "plannedStartTime", columnDescription = "计划开始", dataType = "datetime", displayType = "input" },
                 new { dbColumnName = "planned_end_time", csharpColumnName = "plannedEndTime", columnDescription = "计划结束", dataType = "datetime", displayType = "input" },
-                new { dbColumnName = "overtime_type", csharpColumnName = "overtimeType", columnDescription = "加班类型", dataType = "int", displayType = "select", dictTypeCode = "humanresource_attendance_overtime_type" },
+                new { dbColumnName = "overtime_type", csharpColumnName = "overtimeType", columnDescription = "加班类型", dataType = "int", displayType = "select", dictHeaderCode = "humanresource_attendance_overtime_type" },
                 new { dbColumnName = "total_employees", csharpColumnName = "totalEmployees", columnDescription = "总人数", dataType = "int", displayType = "input" },
                 new { dbColumnName = "total_planned_hours", csharpColumnName = "totalPlannedHours", columnDescription = "计划总小时", dataType = "decimal", displayType = "input" },
                 new { dbColumnName = "reason", csharpColumnName = "reason", columnDescription = "加班原因", dataType = "nvarchar", displayType = "textarea" }
@@ -223,7 +223,7 @@ public class TaktOvertimeWorkflowSeedData : ITaktSeedDataCoordinator
                 FormVersion = "v1.0.0",
                 IsDatasource = 1,
                 RelatedDataBaseName = tenantCode,
-                RelatedTableName = "takt_human_resource_attendance_overtime",
+                RelatedTableName = "takt_human_resource_attendance_overtime_header",
                 RelatedFormField = relatedField,
                 SortOrder = 11,
                 FormStatus = 1,
@@ -236,7 +236,7 @@ public class TaktOvertimeWorkflowSeedData : ITaktSeedDataCoordinator
         form.FormName = "加班申请表";
         form.FormConfig = formConfig;
         form.RelatedDataBaseName = tenantCode;
-        form.RelatedTableName = "takt_human_resource_attendance_overtime";
+        form.RelatedTableName = "takt_human_resource_attendance_overtime_header";
         form.RelatedFormField = relatedField;
         form.IsDatasource = 1;
         form.FormStatus = 1;
@@ -276,7 +276,7 @@ public class TaktOvertimeWorkflowSeedData : ITaktSeedDataCoordinator
                 ProcessStatus = 1,
                 SuspensionState = (int)TaktFlowSuspensionState.Active,
                 ProcessContent = processContent,
-                DeploymentId = "overtime-v1-seed",
+                DeploymentId = "overtimeHeader-v1-seed",
                 FormId = form.Id,
                 FormCode = form.FormCode,
                 SortOrder = 11,

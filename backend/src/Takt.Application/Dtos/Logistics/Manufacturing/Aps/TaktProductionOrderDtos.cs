@@ -87,7 +87,7 @@ public class TaktProductionOrderDto : TaktCompanyDtoBase
     public int Priority { get; set; } = 0;
 
     /// <summary>
- /// 工作中心（表单可选单码 TaktWorkCenters/options，故 Length=140，非单码 10）
+ /// 工作中心（表单可选单码 TaktWorkCenterHeaders/options，故 Length=140，非单码 10）
     /// </summary>
     public string? WorkCenter { get; set; } = string.Empty;
 
@@ -139,6 +139,16 @@ public class TaktProductionOrderDto : TaktCompanyDtoBase
     public DateTime? PlannedEndTime { get; set; }
 
     /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    public int PlannedProductionTime { get; set; } = 0;
+
+    /// <summary>
+    /// 最小起订量（基本单位数量，整数）
+    /// </summary>
+    public int MinOrderQuantity { get; set; } = 0;
+
+    /// <summary>
     /// 状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）
     /// </summary>
     public int OrderStatus { get; set; } = 0;
@@ -166,7 +176,7 @@ public class TaktProductionOrderQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -236,7 +246,7 @@ public class TaktProductionOrderQueryDto : TaktPagedQuery
     public int? Priority { get; set; }
 
     /// <summary>
- /// 工作中心（表单可选单码 TaktWorkCenters/options，故 Length=140，非单码 10）
+ /// 工作中心（表单可选单码 TaktWorkCenterHeaders/options，故 Length=140，非单码 10）
     /// </summary>
     public string? WorkCenter { get; set; } = string.Empty;
 
@@ -288,6 +298,16 @@ public class TaktProductionOrderQueryDto : TaktPagedQuery
     public DateTime? PlannedEndTimeEnd { get; set; }
 
     /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    public int? PlannedProductionTime { get; set; }
+
+    /// <summary>
+    /// 最小起订量（基本单位数量）
+    /// </summary>
+    public decimal? MinOrderQuantity { get; set; }
+
+    /// <summary>
     /// 状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）
     /// </summary>
     public int? OrderStatus { get; set; }
@@ -333,7 +353,7 @@ public class TaktProductionOrderCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -399,7 +419,7 @@ public class TaktProductionOrderCreateDto
     public int Priority { get; set; } = 0;
 
     /// <summary>
- /// 工作中心（表单可选单码 TaktWorkCenters/options，故 Length=140，非单码 10）
+ /// 工作中心（表单可选单码 TaktWorkCenterHeaders/options，故 Length=140，非单码 10）
     /// </summary>
     public string? WorkCenter { get; set; } = string.Empty;
 
@@ -439,6 +459,16 @@ public class TaktProductionOrderCreateDto
     /// 计划完工时间
     /// </summary>
     public DateTime? PlannedEndTime { get; set; }
+
+    /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    public int PlannedProductionTime { get; set; } = 0;
+
+    /// <summary>
+    /// 最小起订量（基本单位数量，整数）
+    /// </summary>
+    public int MinOrderQuantity { get; set; } = 0;
 
     /// <summary>
     /// 状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）
@@ -521,7 +551,7 @@ public class TaktProductionOrderTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -581,7 +611,7 @@ public class TaktProductionOrderTemplateDto
     public int? Priority { get; set; }
 
     /// <summary>
- /// 工作中心（表单可选单码 TaktWorkCenters/options，故 Length=140，非单码 10）
+ /// 工作中心（表单可选单码 TaktWorkCenterHeaders/options，故 Length=140，非单码 10）
     /// </summary>
     public string? WorkCenter { get; set; } = string.Empty;
 
@@ -621,6 +651,16 @@ public class TaktProductionOrderTemplateDto
     /// 计划完工时间
     /// </summary>
     public DateTime? PlannedEndTime { get; set; }
+
+    /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    public int? PlannedProductionTime { get; set; }
+
+    /// <summary>
+    /// 最小起订量（基本单位数量）
+    /// </summary>
+    public decimal? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）
@@ -655,7 +695,7 @@ public class TaktProductionOrderImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -715,7 +755,7 @@ public class TaktProductionOrderImportDto
     public int? Priority { get; set; }
 
     /// <summary>
- /// 工作中心（表单可选单码 TaktWorkCenters/options，故 Length=140，非单码 10）
+ /// 工作中心（表单可选单码 TaktWorkCenterHeaders/options，故 Length=140，非单码 10）
     /// </summary>
     public string? WorkCenter { get; set; } = string.Empty;
 
@@ -755,6 +795,16 @@ public class TaktProductionOrderImportDto
     /// 计划完工时间
     /// </summary>
     public DateTime? PlannedEndTime { get; set; }
+
+    /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    public int? PlannedProductionTime { get; set; }
+
+    /// <summary>
+    /// 最小起订量（基本单位数量）
+    /// </summary>
+    public decimal? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）
@@ -850,7 +900,7 @@ public class TaktProductionOrderExportDto
     public int Priority { get; set; } = 0;
 
     /// <summary>
- /// 工作中心（表单可选单码 TaktWorkCenters/options，故 Length=140，非单码 10）
+ /// 工作中心（表单可选单码 TaktWorkCenterHeaders/options，故 Length=140，非单码 10）
     /// </summary>
     public string? WorkCenter { get; set; } = string.Empty;
 
@@ -890,6 +940,16 @@ public class TaktProductionOrderExportDto
     /// 计划完工时间
     /// </summary>
     public DateTime? PlannedEndTime { get; set; }
+
+    /// <summary>
+    /// 计划生产时间（天数，整数）
+    /// </summary>
+    public int PlannedProductionTime { get; set; } = 0;
+
+    /// <summary>
+    /// 最小起订量（基本单位数量，整数）
+    /// </summary>
+    public int MinOrderQuantity { get; set; } = 0;
 
     /// <summary>
     /// 状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）

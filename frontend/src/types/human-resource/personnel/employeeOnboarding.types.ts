@@ -29,12 +29,12 @@ export interface EmployeeOnboarding extends CompanyDtoBase {
   employeeOnboardingId: string;
 
   /**
-   * 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+   * 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
    */
-  offerId: string;
+  hiringId: string;
 
   /**
-   * 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+   * 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
    */
   offerName?: string;
 
@@ -59,17 +59,17 @@ export interface EmployeeOnboarding extends CompanyDtoBase {
   mobile?: string;
 
   /**
-   * 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+   * 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
    */
   employeeCode?: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
    */
   employeeName?: string;
 
@@ -94,14 +94,14 @@ export interface EmployeeOnboarding extends CompanyDtoBase {
   todoStatus: number;
 
   /**
-   * 员工主档（多对一；建档回填后可有值） （主表：TaktEmployee）
+   * 员工主档（多对一；建档回填后可有值） （主表：TaktEmployeeHeader）
    */
-  employee?: Employee;
+  employee?: EmployeeHeader;
 
   /**
-   * 录用信息 （主表：TaktTalentOffer）
+   * 正式录用 （主表：TaktTalentHiring）
    */
-  offer?: TalentOffer;
+  offer?: TalentHiring;
 
   /**
    * 入职上岗单 （主表：TaktEmployeeJoined）
@@ -129,7 +129,7 @@ export interface EmployeeOnboardingQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -139,9 +139,9 @@ export interface EmployeeOnboardingQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+   * 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
    */
-  offerId?: string;
+  hiringId?: string;
 
   /**
    * 待办单号（租户+公司内业务编码）
@@ -169,17 +169,17 @@ export interface EmployeeOnboardingQuery extends TaktPagedQuery {
   mobile?: string;
 
   /**
-   * 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+   * 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
    */
   employeeCode?: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
    */
   employeeName?: string;
 
@@ -238,7 +238,7 @@ export interface EmployeeOnboardingCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -248,9 +248,9 @@ export interface EmployeeOnboardingCreate {
   plantCode: string;
 
   /**
-   * 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+   * 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
    */
-  offerId: string;
+  hiringId: string;
 
   /**
    * 待办单号（租户+公司内业务编码）
@@ -273,17 +273,17 @@ export interface EmployeeOnboardingCreate {
   mobile?: string;
 
   /**
-   * 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+   * 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
    */
   employeeCode?: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
    */
   employeeName?: string;
 
@@ -366,7 +366,7 @@ export interface EmployeeOnboardingTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -376,9 +376,9 @@ export interface EmployeeOnboardingTemplate {
   plantCode?: string;
 
   /**
-   * 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+   * 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
    */
-  offerId?: string;
+  hiringId?: string;
 
   /**
    * 待办单号（租户+公司内业务编码）
@@ -401,17 +401,17 @@ export interface EmployeeOnboardingTemplate {
   mobile?: string;
 
   /**
-   * 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+   * 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
    */
   employeeCode?: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
    */
   employeeName?: string;
 
@@ -460,7 +460,7 @@ export interface EmployeeOnboardingImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -470,9 +470,9 @@ export interface EmployeeOnboardingImport {
   plantCode?: string;
 
   /**
-   * 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+   * 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
    */
-  offerId?: string;
+  hiringId?: string;
 
   /**
    * 待办单号（租户+公司内业务编码）
@@ -495,17 +495,17 @@ export interface EmployeeOnboardingImport {
   mobile?: string;
 
   /**
-   * 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+   * 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
    */
   employeeCode?: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
    */
   employeeName?: string;
 
@@ -559,14 +559,14 @@ export interface EmployeeOnboardingExport {
   plantCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
   /**
-   * 录用信息（选项 TaktTalentOffers/options；DictValue=Id）
+   * 正式录用（选项 TaktTalentHirings/options；DictValue=Id）
    */
-  offerId: string;
+  hiringId: string;
 
   /**
    * 待办单号（租户+公司内业务编码）
@@ -589,17 +589,17 @@ export interface EmployeeOnboardingExport {
   mobile?: string;
 
   /**
-   * 关联员工（选项 TaktEmployees/options；建档后回填，可空，DictValue=Id）
+   * 关联员工（选项 TaktEmployeeHeaders/options；建档后回填，可空，DictValue=Id）
    */
-  employeeId?: string;
+  employeeHeaderId?: string;
 
   /**
-   * 员工编码（冗余，与 TaktEmployee.EmployeeCode 对齐；建档回填后可写，建档前可空）
+   * 员工编码（冗余，与 TaktEmployeeHeader.EmployeeCode 对齐；建档回填后可写，建档前可空）
    */
   employeeCode?: string;
 
   /**
-   * 员工姓名（冗余，与 TaktEmployee.EmployeeName 对齐；建档回填后可写，建档前可空）
+   * 员工姓名（冗余，与 TaktEmployeeHeader.EmployeeName 对齐；建档回填后可写，建档前可空）
    */
   employeeName?: string;
 

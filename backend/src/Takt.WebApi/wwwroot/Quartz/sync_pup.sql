@@ -32,7 +32,7 @@ DECLARE @now DATETIME = GETDATE();
 DECLARE @base_id BIGINT = DATEDIFF_BIG(MICROSECOND, '1970-01-01', @now) * 1000;
 
 -- 源表 / 目标表：同名 + 列与实体一致（TaktPurchaseCondition / Item / ScaleQuantity / ScaleValue）
--- {{SourceDatabase}}.dbo.takt_logistics_procurement_purchase_condition* → 当前租户库同名表
+-- {{SourceDatabase}}.dbo.takt_logistics_procurement_purchase_condition_header* → 当前租户库同名表
 -- 业务唯一键：CompanyCode + PlantCode + PurchaseConditionCode（与租户库唯一索引对齐）
 -- company_code / plant_code 取自源表（主表/明细/数量等级/价值等级各自表均有 plant_code；源=目标列一致）；tenant/company/plant/culture 取自源表本列；空值丢弃，不回退任务参数
 -- 源/目标币种列与实体一致：scale_currency_code / condition_currency_code
@@ -55,14 +55,14 @@ CREATE TABLE #hdr (
   [purchase_group] NVARCHAR(3), [tax_code] NVARCHAR(4),
   [gr_based_invoice_inspection] INT, [pricing_date_control] INT,
   [valid_from] DATETIME, [valid_to] DATETIME,
-  [purchase_inquiry_id] BIGINT, [purchase_inquiry_code] NVARCHAR(40), [variable_key] NVARCHAR(40),
+  [purchase_inquiry_header_id] BIGINT, [purchase_inquiry_code] NVARCHAR(40), [variable_key] NVARCHAR(40),
   [ext_field] NVARCHAR(MAX), [remark] NVARCHAR(MAX),
   [created_by] BIGINT, [created_at] DATETIME, [updated_by] BIGINT, [updated_at] DATETIME, [deleted_by] BIGINT, [deleted_at] DATETIME,
   [is_deleted] INT
 );
 
 CREATE TABLE #item (
-  [rn] INT, [id] BIGINT, [purchase_condition_id] BIGINT,
+  [rn] INT, [id] BIGINT, [purchase_condition_header_id] BIGINT,
   [company_code] NVARCHAR(4), [plant_code] NVARCHAR(4), [tenant_code] NVARCHAR(3), [culture_code] NVARCHAR(5),
   [purchase_condition_code] NVARCHAR(20), [purchase_condition_seq] INT, [price_type] NVARCHAR(4),
   [scale_type] NVARCHAR(1), [scale_basis] NVARCHAR(1),
@@ -78,7 +78,7 @@ CREATE TABLE #item (
 );
 
 CREATE TABLE #sq (
-  [rn] INT, [id] BIGINT, [purchase_condition_item_id] BIGINT,
+  [rn] INT, [id] BIGINT, [purchase_condition_line_id] BIGINT,
   [company_code] NVARCHAR(4), [plant_code] NVARCHAR(4), [tenant_code] NVARCHAR(3), [culture_code] NVARCHAR(5),
   [purchase_condition_code] NVARCHAR(20), [purchase_condition_seq] INT, [purchase_scale_seq] INT,
   [scale_quantity] DECIMAL(18,4), [price] DECIMAL(18,5),
@@ -89,7 +89,7 @@ CREATE TABLE #sq (
 );
 
 CREATE TABLE #sv (
-  [rn] INT, [id] BIGINT, [purchase_condition_item_id] BIGINT,
+  [rn] INT, [id] BIGINT, [purchase_condition_line_id] BIGINT,
   [company_code] NVARCHAR(4), [plant_code] NVARCHAR(4), [tenant_code] NVARCHAR(3), [culture_code] NVARCHAR(5),
   [purchase_condition_code] NVARCHAR(20), [purchase_condition_seq] INT, [purchase_scale_seq] INT,
   [scale_value] DECIMAL(18,5), [price] DECIMAL(18,5),
@@ -111,7 +111,7 @@ SELECT S.rn, @base_id + S.rn,
   S.[plant_code], S.[purchase_condition_code], S.[price_type], S.[supplier_code], S.[material_code], S.[material_description],
   S.[purchase_group], S.[tax_code],
   S.[gr_based_invoice_inspection], S.[pricing_date_control],
-  S.[valid_from], S.[valid_to], S.[purchase_inquiry_id], S.[purchase_inquiry_code], S.[variable_key], S.[ext_field], S.[remark],
+  S.[valid_from], S.[valid_to], S.[purchase_inquiry_header_id], S.[purchase_inquiry_code], S.[variable_key], S.[ext_field], S.[remark],
   S.[created_by], S.[created_at], S.[updated_by], S.[updated_at], S.[deleted_by], S.[deleted_at], S.[is_deleted]
 FROM (
   SELECT
@@ -139,7 +139,7 @@ FROM (
       COALESCE(TRY_CAST(R.[pricing_date_control] AS INT), 1) AS [pricing_date_control],
       COALESCE(TRY_CAST(R.[valid_from] AS DATETIME), CAST(CONVERT(DATE, @now) AS DATETIME)) AS [valid_from],
       COALESCE(TRY_CAST(R.[valid_to] AS DATETIME), CAST('9999-12-31 23:59:59' AS DATETIME)) AS [valid_to],
-      TRY_CAST(R.[purchase_inquiry_id] AS BIGINT) AS [purchase_inquiry_id],
+      TRY_CAST(R.[purchase_inquiry_header_id] AS BIGINT) AS [purchase_inquiry_header_id],
       NULLIF(LTRIM(RTRIM(R.[purchase_inquiry_code])), N'') AS [purchase_inquiry_code],
       NULLIF(LTRIM(RTRIM(R.[variable_key])), N'') AS [variable_key],
       ISNULL(R.[ext_field], N'{}') AS [ext_field],
@@ -158,7 +158,7 @@ FROM (
           LTRIM(RTRIM(R.[purchase_condition_code]))
         ORDER BY LEN(ISNULL(LTRIM(RTRIM(R.[material_code])), N'')) DESC
       ) AS dup_rn
-    FROM [{{SourceDatabase}}].[dbo].[takt_logistics_procurement_purchase_condition] R
+    FROM [{{SourceDatabase}}].[dbo].[takt_logistics_procurement_purchase_condition_header] R
     WHERE LTRIM(RTRIM(ISNULL(R.[purchase_condition_code], N''))) <> N''
       AND LTRIM(RTRIM(ISNULL(R.[plant_code], N''))) <> N''
       AND LTRIM(RTRIM(ISNULL(R.[tenant_code], N''))) <> N''
@@ -192,7 +192,7 @@ SET @progress_msg = CONCAT(
   N'');
 RAISERROR(@progress_msg, 10, 1) WITH NOWAIT;
 DECLARE @hdr_sap_raw INT = (
-  SELECT COUNT(*) FROM [{{SourceDatabase}}].[dbo].[takt_logistics_procurement_purchase_condition] R
+  SELECT COUNT(*) FROM [{{SourceDatabase}}].[dbo].[takt_logistics_procurement_purchase_condition_header] R
   WHERE LTRIM(RTRIM(ISNULL(R.[purchase_condition_code], N''))) <> N''
     AND LTRIM(RTRIM(ISNULL(R.[plant_code], N''))) <> N''
 );
@@ -261,7 +261,7 @@ FROM (
         LTRIM(RTRIM(R.[purchase_condition_code])),
         COALESCE(TRY_CAST(R.[purchase_condition_seq] AS INT), 10)
     ) AS rn
-  FROM [{{SourceDatabase}}].[dbo].[takt_logistics_procurement_purchase_condition_item] R
+  FROM [{{SourceDatabase}}].[dbo].[takt_logistics_procurement_purchase_condition_line] R
   WHERE LTRIM(RTRIM(ISNULL(R.[purchase_condition_code], N''))) <> N''
     AND LTRIM(RTRIM(ISNULL(R.[plant_code], N''))) <> N''
     AND EXISTS (
@@ -290,7 +290,7 @@ SET @progress_msg = CONCAT(
   N'');
 RAISERROR(@progress_msg, 10, 1) WITH NOWAIT;
 DECLARE @item_sap_raw INT = (
-  SELECT COUNT(*) FROM [{{SourceDatabase}}].[dbo].[takt_logistics_procurement_purchase_condition_item] R
+  SELECT COUNT(*) FROM [{{SourceDatabase}}].[dbo].[takt_logistics_procurement_purchase_condition_line] R
   WHERE LTRIM(RTRIM(ISNULL(R.[purchase_condition_code], N''))) <> N''
     AND LTRIM(RTRIM(ISNULL(R.[plant_code], N''))) <> N''
     AND EXISTS (
@@ -482,12 +482,12 @@ BEGIN
 END;
 
 DECLARE @hdr_before INT = (
-  SELECT COUNT(*) FROM [takt_logistics_procurement_purchase_condition] T
+  SELECT COUNT(*) FROM [takt_logistics_procurement_purchase_condition_header] T
   WHERE T.[tenant_code]=@tenant_code AND T.[is_deleted]=0
     AND EXISTS (SELECT 1 FROM #hdr H WHERE H.[company_code] = T.[company_code])
 );
 DECLARE @item_before INT = (
-  SELECT COUNT(*) FROM [takt_logistics_procurement_purchase_condition_item] I
+  SELECT COUNT(*) FROM [takt_logistics_procurement_purchase_condition_line] I
   WHERE I.[tenant_code]=@tenant_code AND I.[is_deleted]=0
     AND EXISTS (SELECT 1 FROM #hdr H WHERE H.[company_code] = I.[company_code])
 );
@@ -504,7 +504,7 @@ DECLARE @sv_before INT = (
 
 UPDATE S SET S.[id] = COALESCE(T.[id], S.[id])
 FROM #hdr S
-LEFT JOIN [takt_logistics_procurement_purchase_condition] T
+LEFT JOIN [takt_logistics_procurement_purchase_condition_header] T
   ON T.[tenant_code]=S.[tenant_code]
  AND T.[company_code]=S.[company_code]
  AND LTRIM(RTRIM(T.[plant_code])) = S.[plant_code]
@@ -515,7 +515,7 @@ SET @merge_max_rn = ISNULL((SELECT MAX([rn]) FROM #hdr), 0);
 WHILE @merge_from_rn <= @merge_max_rn
 BEGIN
   SET @merge_to_rn = @merge_from_rn + @apply_chunk - 1;
-MERGE INTO [takt_logistics_procurement_purchase_condition] AS T
+MERGE INTO [takt_logistics_procurement_purchase_condition_header] AS T
 USING (SELECT * FROM #hdr WHERE [rn] >= @merge_from_rn AND [rn] <= @merge_to_rn) AS S
 ON T.[tenant_code]=S.[tenant_code] AND T.[company_code]=S.[company_code]
  AND LTRIM(RTRIM(T.[plant_code]))=S.[plant_code]
@@ -531,7 +531,7 @@ WHEN MATCHED AND (
   OR T.[gr_based_invoice_inspection]<>S.[gr_based_invoice_inspection]
   OR T.[pricing_date_control]<>S.[pricing_date_control]
   OR T.[valid_from]<>S.[valid_from] OR T.[valid_to]<>S.[valid_to]
-  OR ISNULL(T.[purchase_inquiry_id],0)<>ISNULL(S.[purchase_inquiry_id],0)
+  OR ISNULL(T.[purchase_inquiry_header_id],0)<>ISNULL(S.[purchase_inquiry_header_id],0)
   OR LTRIM(RTRIM(ISNULL(T.[purchase_inquiry_code],N'')))<>LTRIM(RTRIM(ISNULL(S.[purchase_inquiry_code],N'')))
   OR LTRIM(RTRIM(ISNULL(T.[variable_key],N'')))<>LTRIM(RTRIM(ISNULL(S.[variable_key],N'')))
   OR ISNULL(T.[ext_field], N'') <> ISNULL(S.[ext_field], N'')
@@ -553,7 +553,7 @@ WHEN MATCHED AND (
   T.[pricing_date_control]=S.[pricing_date_control],
   T.[valid_from]=S.[valid_from],
   T.[valid_to]=S.[valid_to],
-  T.[purchase_inquiry_id]=S.[purchase_inquiry_id],
+  T.[purchase_inquiry_header_id]=S.[purchase_inquiry_header_id],
   T.[purchase_inquiry_code]=S.[purchase_inquiry_code],
   T.[variable_key]=S.[variable_key],
   T.[culture_code]=S.[culture_code],
@@ -569,12 +569,12 @@ WHEN MATCHED AND (
 WHEN NOT MATCHED THEN INSERT (
   [id],[plant_code],[purchase_condition_code],[price_type],[supplier_code],[material_code],[material_description],
   [purchase_group],[tax_code],[gr_based_invoice_inspection],[pricing_date_control],
-  [valid_from],[valid_to],[purchase_inquiry_id],[purchase_inquiry_code],[variable_key],[tenant_code],[company_code],[culture_code],[ext_field],[remark],
+  [valid_from],[valid_to],[purchase_inquiry_header_id],[purchase_inquiry_code],[variable_key],[tenant_code],[company_code],[culture_code],[ext_field],[remark],
   [created_by],[created_at],[updated_by],[updated_at],[is_deleted],[deleted_by],[deleted_at]
 ) VALUES (
   S.[id],S.[plant_code],S.[purchase_condition_code],S.[price_type],S.[supplier_code],S.[material_code],S.[material_description],
   S.[purchase_group],S.[tax_code],S.[gr_based_invoice_inspection],S.[pricing_date_control],
-  S.[valid_from],S.[valid_to],S.[purchase_inquiry_id],S.[purchase_inquiry_code],S.[variable_key],S.[tenant_code],S.[company_code],S.[culture_code],S.[ext_field],S.[remark],
+  S.[valid_from],S.[valid_to],S.[purchase_inquiry_header_id],S.[purchase_inquiry_code],S.[variable_key],S.[tenant_code],S.[company_code],S.[culture_code],S.[ext_field],S.[remark],
   COALESCE(S.[created_by],@sync_user_id),COALESCE(S.[created_at],@now),S.[updated_by],S.[updated_at],S.[is_deleted],S.[deleted_by],S.[deleted_at]
 )
 OUTPUT S.rn, $action, INSERTED.[id], INSERTED.[plant_code], INSERTED.[purchase_condition_code]
@@ -601,12 +601,12 @@ END
 
 UPDATE S SET S.[id]=T.[id]
 FROM #hdr S
-INNER JOIN [takt_logistics_procurement_purchase_condition] T
+INNER JOIN [takt_logistics_procurement_purchase_condition_header] T
   ON T.[tenant_code]=S.[tenant_code] AND T.[company_code]=S.[company_code] AND T.[is_deleted]=0
  AND LTRIM(RTRIM(T.[plant_code]))=S.[plant_code] AND LTRIM(RTRIM(T.[purchase_condition_code]))=S.[purchase_condition_code];
 
 UPDATE T SET T.[is_deleted]=1, T.[deleted_by]=@sync_user_id, T.[deleted_at]=@now, T.[updated_by]=@sync_user_id, T.[updated_at]=@now
-FROM [takt_logistics_procurement_purchase_condition] T
+FROM [takt_logistics_procurement_purchase_condition_header] T
 WHERE T.[tenant_code]=@tenant_code AND T.[is_deleted]=0
   AND EXISTS (SELECT 1 FROM #hdr S0 WHERE S0.[company_code] = T.[company_code])
   AND NOT EXISTS (
@@ -617,22 +617,22 @@ WHERE T.[tenant_code]=@tenant_code AND T.[is_deleted]=0
   );
 DECLARE @hdr_del INT = @@ROWCOUNT;
 
-UPDATE I SET I.[purchase_condition_id]=H.[id]
+UPDATE I SET I.[purchase_condition_header_id]=H.[id]
 FROM #item I
 INNER JOIN #hdr H
   ON H.[company_code]=I.[company_code]
  AND H.[plant_code]=I.[plant_code]
  AND H.[purchase_condition_code]=I.[purchase_condition_code];
-DELETE FROM #item WHERE [purchase_condition_id]=0 OR [purchase_condition_id] IS NULL;
+DELETE FROM #item WHERE [purchase_condition_header_id]=0 OR [purchase_condition_header_id] IS NULL;
 
--- 先回填目标明细外键，再按 purchase_condition_id + seq 同步
+-- 先回填目标明细外键，再按 purchase_condition_header_id + seq 同步
 SET @dml_n = 1;
 WHILE @dml_n > 0
 BEGIN
   UPDATE TOP (@apply_chunk) I
-  SET I.[purchase_condition_id] = H.[id], I.[updated_by] = @sync_user_id, I.[updated_at] = @now
-  FROM [takt_logistics_procurement_purchase_condition_item] AS I
-  INNER JOIN [takt_logistics_procurement_purchase_condition] AS H
+  SET I.[purchase_condition_header_id] = H.[id], I.[updated_by] = @sync_user_id, I.[updated_at] = @now
+  FROM [takt_logistics_procurement_purchase_condition_line] AS I
+  INNER JOIN [takt_logistics_procurement_purchase_condition_header] AS H
     ON H.[tenant_code] = I.[tenant_code]
    AND H.[company_code] = I.[company_code]
    AND LTRIM(RTRIM(H.[plant_code])) = LTRIM(RTRIM(I.[plant_code]))
@@ -641,7 +641,7 @@ BEGIN
   WHERE I.[tenant_code] = @tenant_code
     AND I.[is_deleted] = 0
     AND EXISTS (SELECT 1 FROM #hdr S0 WHERE S0.[company_code] = I.[company_code])
-    AND (I.[purchase_condition_id] IS NULL OR I.[purchase_condition_id] <> H.[id]);
+    AND (I.[purchase_condition_header_id] IS NULL OR I.[purchase_condition_header_id] <> H.[id]);
   SET @dml_n = @@ROWCOUNT;
 END
 
@@ -650,10 +650,10 @@ SET @merge_max_rn = ISNULL((SELECT MAX([rn]) FROM #item), 0);
 WHILE @merge_from_rn <= @merge_max_rn
 BEGIN
   SET @merge_to_rn = @merge_from_rn + @apply_chunk - 1;
-MERGE INTO [takt_logistics_procurement_purchase_condition_item] AS T
+MERGE INTO [takt_logistics_procurement_purchase_condition_line] AS T
 USING (SELECT * FROM #item WHERE [rn] >= @merge_from_rn AND [rn] <= @merge_to_rn) AS S
 ON T.[tenant_code]=S.[tenant_code] AND T.[company_code]=S.[company_code]
- AND T.[purchase_condition_id]=S.[purchase_condition_id] AND T.[purchase_condition_seq]=S.[purchase_condition_seq]
+ AND T.[purchase_condition_header_id]=S.[purchase_condition_header_id] AND T.[purchase_condition_seq]=S.[purchase_condition_seq]
 WHEN MATCHED AND (
   ISNULL(T.[is_deleted],0)<>S.[is_deleted]
   OR LTRIM(RTRIM(ISNULL(T.[plant_code],N'')))<>S.[plant_code]
@@ -718,14 +718,14 @@ WHEN MATCHED AND (
   T.[deleted_by]=S.[deleted_by],
   T.[deleted_at]=S.[deleted_at]
 WHEN NOT MATCHED THEN INSERT (
-  [id],[purchase_condition_id],[plant_code],[purchase_condition_code],[purchase_condition_seq],[price_type],
+  [id],[purchase_condition_header_id],[plant_code],[purchase_condition_code],[purchase_condition_seq],[price_type],
   [scale_type],[scale_basis],[scale_quantity],[scale_unit],[scale_value],[scale_currency_code],
   [calculation_type],[price],[untaxed_price],[tax_included_price],[tax_amount],
   [condition_currency_code],[price_unit],[unit_of_measure],
   [min_order_quantity],[rounding_value],[planned_delivery_time_days],[is_obsolete],[tenant_code],[company_code],[culture_code],[ext_field],[remark],
   [created_by],[created_at],[updated_by],[updated_at],[is_deleted],[deleted_by],[deleted_at]
 ) VALUES (
-  S.[id],S.[purchase_condition_id],S.[plant_code],S.[purchase_condition_code],S.[purchase_condition_seq],S.[price_type],
+  S.[id],S.[purchase_condition_header_id],S.[plant_code],S.[purchase_condition_code],S.[purchase_condition_seq],S.[price_type],
   S.[scale_type],S.[scale_basis],S.[scale_quantity],S.[scale_unit],S.[scale_value],S.[scale_currency_code],
   S.[calculation_type],S.[price],S.[untaxed_price],S.[tax_included_price],S.[tax_amount],
   S.[condition_currency_code],S.[price_unit],S.[unit_of_measure],
@@ -756,39 +756,39 @@ END
 
 UPDATE S SET S.[id]=T.[id]
 FROM #item S
-INNER JOIN [takt_logistics_procurement_purchase_condition_item] T
+INNER JOIN [takt_logistics_procurement_purchase_condition_line] T
   ON T.[tenant_code]=S.[tenant_code] AND T.[company_code]=S.[company_code] AND T.[is_deleted]=0
- AND T.[purchase_condition_id]=S.[purchase_condition_id] AND T.[purchase_condition_seq]=S.[purchase_condition_seq];
+ AND T.[purchase_condition_header_id]=S.[purchase_condition_header_id] AND T.[purchase_condition_seq]=S.[purchase_condition_seq];
 
 UPDATE T SET T.[is_deleted]=1, T.[deleted_by]=@sync_user_id, T.[deleted_at]=@now, T.[updated_by]=@sync_user_id, T.[updated_at]=@now
-FROM [takt_logistics_procurement_purchase_condition_item] T
+FROM [takt_logistics_procurement_purchase_condition_line] T
 WHERE T.[tenant_code]=@tenant_code AND T.[is_deleted]=0
   AND EXISTS (SELECT 1 FROM #hdr S0 WHERE S0.[company_code] = T.[company_code])
   AND EXISTS (
-    SELECT 1 FROM [takt_logistics_procurement_purchase_condition] H
-    WHERE H.[id]=T.[purchase_condition_id] AND H.[tenant_code]=@tenant_code
+    SELECT 1 FROM [takt_logistics_procurement_purchase_condition_header] H
+    WHERE H.[id]=T.[purchase_condition_header_id] AND H.[tenant_code]=@tenant_code
       AND H.[company_code]=T.[company_code]
   )
-  AND NOT EXISTS (SELECT 1 FROM #item S WHERE S.[purchase_condition_id]=T.[purchase_condition_id] AND S.[purchase_condition_seq]=T.[purchase_condition_seq]);
+  AND NOT EXISTS (SELECT 1 FROM #item S WHERE S.[purchase_condition_header_id]=T.[purchase_condition_header_id] AND S.[purchase_condition_seq]=T.[purchase_condition_seq]);
 DECLARE @item_del INT = @@ROWCOUNT;
 
-UPDATE Q SET Q.[purchase_condition_item_id]=I.[id]
+UPDATE Q SET Q.[purchase_condition_line_id]=I.[id]
 FROM #sq Q
 INNER JOIN #item I
   ON I.[company_code]=Q.[company_code]
  AND I.[plant_code]=Q.[plant_code]
  AND I.[purchase_condition_code]=Q.[purchase_condition_code]
  AND I.[purchase_condition_seq]=Q.[purchase_condition_seq];
-DELETE FROM #sq WHERE [purchase_condition_item_id]=0 OR [purchase_condition_item_id] IS NULL;
+DELETE FROM #sq WHERE [purchase_condition_line_id]=0 OR [purchase_condition_line_id] IS NULL;
 
 -- 先回填目标数量等级外键，再同步
 SET @dml_n = 1;
 WHILE @dml_n > 0
 BEGIN
   UPDATE TOP (@apply_chunk) Q
-  SET Q.[purchase_condition_item_id] = I.[id], Q.[updated_by] = @sync_user_id, Q.[updated_at] = @now
+  SET Q.[purchase_condition_line_id] = I.[id], Q.[updated_by] = @sync_user_id, Q.[updated_at] = @now
   FROM [takt_logistics_procurement_purchase_condition_scale_quantity] AS Q
-  INNER JOIN [takt_logistics_procurement_purchase_condition_item] AS I
+  INNER JOIN [takt_logistics_procurement_purchase_condition_line] AS I
     ON I.[tenant_code] = Q.[tenant_code]
    AND I.[company_code] = Q.[company_code]
    AND LTRIM(RTRIM(I.[plant_code])) = LTRIM(RTRIM(Q.[plant_code]))
@@ -798,27 +798,27 @@ BEGIN
   WHERE Q.[tenant_code] = @tenant_code
     AND Q.[is_deleted] = 0
     AND EXISTS (SELECT 1 FROM #hdr S0 WHERE S0.[company_code] = Q.[company_code])
-    AND (Q.[purchase_condition_item_id] IS NULL OR Q.[purchase_condition_item_id] <> I.[id]);
+    AND (Q.[purchase_condition_line_id] IS NULL OR Q.[purchase_condition_line_id] <> I.[id]);
   SET @dml_n = @@ROWCOUNT;
 END
 
-UPDATE V SET V.[purchase_condition_item_id]=I.[id]
+UPDATE V SET V.[purchase_condition_line_id]=I.[id]
 FROM #sv V
 INNER JOIN #item I
   ON I.[company_code]=V.[company_code]
  AND I.[plant_code]=V.[plant_code]
  AND I.[purchase_condition_code]=V.[purchase_condition_code]
  AND I.[purchase_condition_seq]=V.[purchase_condition_seq];
-DELETE FROM #sv WHERE [purchase_condition_item_id]=0 OR [purchase_condition_item_id] IS NULL;
+DELETE FROM #sv WHERE [purchase_condition_line_id]=0 OR [purchase_condition_line_id] IS NULL;
 
 -- 先回填目标价值等级外键，再同步
 SET @dml_n = 1;
 WHILE @dml_n > 0
 BEGIN
   UPDATE TOP (@apply_chunk) V
-  SET V.[purchase_condition_item_id] = I.[id], V.[updated_by] = @sync_user_id, V.[updated_at] = @now
+  SET V.[purchase_condition_line_id] = I.[id], V.[updated_by] = @sync_user_id, V.[updated_at] = @now
   FROM [takt_logistics_procurement_purchase_condition_scale_value] AS V
-  INNER JOIN [takt_logistics_procurement_purchase_condition_item] AS I
+  INNER JOIN [takt_logistics_procurement_purchase_condition_line] AS I
     ON I.[tenant_code] = V.[tenant_code]
    AND I.[company_code] = V.[company_code]
    AND LTRIM(RTRIM(I.[plant_code])) = LTRIM(RTRIM(V.[plant_code]))
@@ -828,7 +828,7 @@ BEGIN
   WHERE V.[tenant_code] = @tenant_code
     AND V.[is_deleted] = 0
     AND EXISTS (SELECT 1 FROM #hdr S0 WHERE S0.[company_code] = V.[company_code])
-    AND (V.[purchase_condition_item_id] IS NULL OR V.[purchase_condition_item_id] <> I.[id]);
+    AND (V.[purchase_condition_line_id] IS NULL OR V.[purchase_condition_line_id] <> I.[id]);
   SET @dml_n = @@ROWCOUNT;
 END
 
@@ -840,7 +840,7 @@ BEGIN
 MERGE INTO [takt_logistics_procurement_purchase_condition_scale_quantity] AS T
 USING (SELECT * FROM #sq WHERE [rn] >= @merge_from_rn AND [rn] <= @merge_to_rn) AS S
 ON T.[tenant_code]=S.[tenant_code] AND T.[company_code]=S.[company_code]
- AND T.[purchase_condition_item_id]=S.[purchase_condition_item_id] AND T.[purchase_condition_seq]=S.[purchase_condition_seq]
+ AND T.[purchase_condition_line_id]=S.[purchase_condition_line_id] AND T.[purchase_condition_seq]=S.[purchase_condition_seq]
  AND T.[purchase_scale_seq]=S.[purchase_scale_seq] AND ROUND(T.[scale_quantity],4)=ROUND(S.[scale_quantity],4)
 WHEN MATCHED AND (
   ISNULL(T.[is_deleted],0)<>S.[is_deleted]
@@ -876,11 +876,11 @@ WHEN MATCHED AND (
   T.[deleted_by]=S.[deleted_by],
   T.[deleted_at]=S.[deleted_at]
 WHEN NOT MATCHED THEN INSERT (
-  [id],[purchase_condition_item_id],[plant_code],[purchase_condition_code],[purchase_condition_seq],[purchase_scale_seq],
+  [id],[purchase_condition_line_id],[plant_code],[purchase_condition_code],[purchase_condition_seq],[purchase_scale_seq],
   [scale_quantity],[price],[untaxed_price],[tax_included_price],[tax_amount],[is_obsolete],[tenant_code],[company_code],[culture_code],[ext_field],[remark],
   [created_by],[created_at],[updated_by],[updated_at],[is_deleted],[deleted_by],[deleted_at]
 ) VALUES (
-  S.[id],S.[purchase_condition_item_id],S.[plant_code],S.[purchase_condition_code],S.[purchase_condition_seq],S.[purchase_scale_seq],
+  S.[id],S.[purchase_condition_line_id],S.[plant_code],S.[purchase_condition_code],S.[purchase_condition_seq],S.[purchase_scale_seq],
   S.[scale_quantity],S.[price],S.[untaxed_price],S.[tax_included_price],S.[tax_amount],S.[is_obsolete],S.[tenant_code],S.[company_code],S.[culture_code],S.[ext_field],S.[remark],
   COALESCE(S.[created_by],@sync_user_id),COALESCE(S.[created_at],@now),S.[updated_by],S.[updated_at],S.[is_deleted],S.[deleted_by],S.[deleted_at]
 )
@@ -911,15 +911,15 @@ FROM [takt_logistics_procurement_purchase_condition_scale_quantity] T
 WHERE T.[tenant_code]=@tenant_code AND T.[is_deleted]=0
   AND EXISTS (SELECT 1 FROM #hdr S0 WHERE S0.[company_code] = T.[company_code])
   AND EXISTS (
-    SELECT 1 FROM [takt_logistics_procurement_purchase_condition_item] I
-    INNER JOIN [takt_logistics_procurement_purchase_condition] H ON H.[id]=I.[purchase_condition_id]
-    WHERE I.[id]=T.[purchase_condition_item_id] AND I.[tenant_code]=@tenant_code
+    SELECT 1 FROM [takt_logistics_procurement_purchase_condition_line] I
+    INNER JOIN [takt_logistics_procurement_purchase_condition_header] H ON H.[id]=I.[purchase_condition_header_id]
+    WHERE I.[id]=T.[purchase_condition_line_id] AND I.[tenant_code]=@tenant_code
       AND I.[company_code]=T.[company_code] AND H.[tenant_code]=@tenant_code
       AND H.[company_code]=I.[company_code]
   )
   AND NOT EXISTS (
     SELECT 1 FROM #sq S
-    WHERE S.[purchase_condition_item_id]=T.[purchase_condition_item_id] AND S.[purchase_condition_seq]=T.[purchase_condition_seq]
+    WHERE S.[purchase_condition_line_id]=T.[purchase_condition_line_id] AND S.[purchase_condition_seq]=T.[purchase_condition_seq]
       AND S.[purchase_scale_seq]=T.[purchase_scale_seq] AND ROUND(S.[scale_quantity],4)=ROUND(T.[scale_quantity],4)
   );
 DECLARE @sq_del INT = @@ROWCOUNT;
@@ -932,7 +932,7 @@ BEGIN
 MERGE INTO [takt_logistics_procurement_purchase_condition_scale_value] AS T
 USING (SELECT * FROM #sv WHERE [rn] >= @merge_from_rn AND [rn] <= @merge_to_rn) AS S
 ON T.[tenant_code]=S.[tenant_code] AND T.[company_code]=S.[company_code]
- AND T.[purchase_condition_item_id]=S.[purchase_condition_item_id] AND T.[purchase_condition_seq]=S.[purchase_condition_seq]
+ AND T.[purchase_condition_line_id]=S.[purchase_condition_line_id] AND T.[purchase_condition_seq]=S.[purchase_condition_seq]
  AND T.[purchase_scale_seq]=S.[purchase_scale_seq] AND ROUND(T.[scale_value],5)=ROUND(S.[scale_value],5)
 WHEN MATCHED AND (
   ISNULL(T.[is_deleted],0)<>S.[is_deleted]
@@ -968,11 +968,11 @@ WHEN MATCHED AND (
   T.[deleted_by]=S.[deleted_by],
   T.[deleted_at]=S.[deleted_at]
 WHEN NOT MATCHED THEN INSERT (
-  [id],[purchase_condition_item_id],[plant_code],[purchase_condition_code],[purchase_condition_seq],[purchase_scale_seq],
+  [id],[purchase_condition_line_id],[plant_code],[purchase_condition_code],[purchase_condition_seq],[purchase_scale_seq],
   [scale_value],[price],[untaxed_price],[tax_included_price],[tax_amount],[is_obsolete],[tenant_code],[company_code],[culture_code],[ext_field],[remark],
   [created_by],[created_at],[updated_by],[updated_at],[is_deleted],[deleted_by],[deleted_at]
 ) VALUES (
-  S.[id],S.[purchase_condition_item_id],S.[plant_code],S.[purchase_condition_code],S.[purchase_condition_seq],S.[purchase_scale_seq],
+  S.[id],S.[purchase_condition_line_id],S.[plant_code],S.[purchase_condition_code],S.[purchase_condition_seq],S.[purchase_scale_seq],
   S.[scale_value],S.[price],S.[untaxed_price],S.[tax_included_price],S.[tax_amount],S.[is_obsolete],S.[tenant_code],S.[company_code],S.[culture_code],S.[ext_field],S.[remark],
   COALESCE(S.[created_by],@sync_user_id),COALESCE(S.[created_at],@now),S.[updated_by],S.[updated_at],S.[is_deleted],S.[deleted_by],S.[deleted_at]
 )
@@ -1003,26 +1003,26 @@ FROM [takt_logistics_procurement_purchase_condition_scale_value] T
 WHERE T.[tenant_code]=@tenant_code AND T.[is_deleted]=0
   AND EXISTS (SELECT 1 FROM #hdr S0 WHERE S0.[company_code] = T.[company_code])
   AND EXISTS (
-    SELECT 1 FROM [takt_logistics_procurement_purchase_condition_item] I
-    INNER JOIN [takt_logistics_procurement_purchase_condition] H ON H.[id]=I.[purchase_condition_id]
-    WHERE I.[id]=T.[purchase_condition_item_id] AND I.[tenant_code]=@tenant_code
+    SELECT 1 FROM [takt_logistics_procurement_purchase_condition_line] I
+    INNER JOIN [takt_logistics_procurement_purchase_condition_header] H ON H.[id]=I.[purchase_condition_header_id]
+    WHERE I.[id]=T.[purchase_condition_line_id] AND I.[tenant_code]=@tenant_code
       AND I.[company_code]=T.[company_code] AND H.[tenant_code]=@tenant_code
       AND H.[company_code]=I.[company_code]
   )
   AND NOT EXISTS (
     SELECT 1 FROM #sv S
-    WHERE S.[purchase_condition_item_id]=T.[purchase_condition_item_id] AND S.[purchase_condition_seq]=T.[purchase_condition_seq]
+    WHERE S.[purchase_condition_line_id]=T.[purchase_condition_line_id] AND S.[purchase_condition_seq]=T.[purchase_condition_seq]
       AND S.[purchase_scale_seq]=T.[purchase_scale_seq] AND ROUND(S.[scale_value],5)=ROUND(T.[scale_value],5)
   );
 DECLARE @sv_del INT = @@ROWCOUNT;
 
 DECLARE @hdr_after INT = (
-  SELECT COUNT(*) FROM [takt_logistics_procurement_purchase_condition] T
+  SELECT COUNT(*) FROM [takt_logistics_procurement_purchase_condition_header] T
   WHERE T.[tenant_code]=@tenant_code AND T.[is_deleted]=0
     AND EXISTS (SELECT 1 FROM #hdr H WHERE H.[company_code] = T.[company_code])
 );
 DECLARE @item_after INT = (
-  SELECT COUNT(*) FROM [takt_logistics_procurement_purchase_condition_item] I
+  SELECT COUNT(*) FROM [takt_logistics_procurement_purchase_condition_line] I
   WHERE I.[tenant_code]=@tenant_code AND I.[is_deleted]=0
     AND EXISTS (SELECT 1 FROM #hdr H WHERE H.[company_code] = I.[company_code])
 );
@@ -1093,7 +1093,7 @@ INSERT INTO [takt_statistics_logging_oper_log] (
 )
 SELECT
   @base_id + 2000000000 + ROW_NUMBER() OVER (ORDER BY P.[company_code], P.[plant_code], P.[culture_code]),
-  N'SYSTEM_SYNC', N'SYNC', N'采购条件',
+  N'SYSTEM_SYNC', N'SYNC', N'采购条件(HEADER/LINE)',
   N'exec_sql_merge', 'SQL', N'/sync/condition', CONCAT('batch_size=', @batch_size),
   @json_result, '127.0.0.1','Server','SQLCMD','Server','Windows','Server',
   @now, DATEDIFF(MILLISECOND,@now,GETDATE()), 1, '',

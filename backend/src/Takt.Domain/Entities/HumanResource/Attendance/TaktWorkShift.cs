@@ -47,10 +47,10 @@ public class TaktWorkShift : TaktCompanyEntityBase
     /// 是否跨自然日（字典 sys_yes_no；0=否 1=是）
     /// </summary>
     [SugarColumn(ColumnName = "cross_midnight", ColumnDescription = "是否跨日", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int CrossMidnight { get; set; }
+    public int CrossMidnight { get; set; } = 0;
     /// <summary>
     /// 排序号（回填）
     /// </summary>
     [SugarColumn(ColumnName = "sort_order", ColumnDescription = "排序号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SortOrder { get; set; }
+    public int SortOrder { get; set; } = 0;
 }

@@ -87,13 +87,13 @@ public class TaktPost : TaktCompanyEntityBase
     /// <summary>
     /// 薪资范围（最低）
     /// </summary>
-    [SugarColumn(ColumnName = "salary_min", ColumnDescription = "薪资范围（最低）", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true)]
-    public decimal? SalaryMin { get; set; }
+    [SugarColumn(ColumnName = "salary_min", ColumnDescription = "薪资范围（最低）", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? SalaryMin { get; set; } = 0m;
     /// <summary>
     /// 薪资范围（最高）
     /// </summary>
-    [SugarColumn(ColumnName = "salary_max", ColumnDescription = "薪资范围（最高）", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true)]
-    public decimal? SalaryMax { get; set; }
+    [SugarColumn(ColumnName = "salary_max", ColumnDescription = "薪资范围（最高）", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? SalaryMax { get; set; } = 0m;
     /// <summary>
     /// 内置（字典 sys_yes_no；0=否 1=是；种子岗位为内置，不允许删除）
     /// </summary>

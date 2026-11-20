@@ -79,4 +79,12 @@ public interface ITaktBomMaterialZeroPriceService
     /// <returns>回填统计；无工厂数据时 null</returns>
     Task<TaktBomMaterialZeroPriceMovingBackfillResultDto?> RunScheduledBomMaterialZeroPriceMovingBackfillAsync(
         DateTime? asOfDate = null);
+
+    /// <summary>
+    /// 按工厂+核算月把物料评估标准价/价格单位/币种写入标准价为 0 的展开行
+    /// </summary>
+    /// <param name="dto">工厂+核算月；机种可选</param>
+    /// <returns>回填统计</returns>
+    Task<TaktBomMaterialZeroPriceStandardBackfillResultDto> BackfillBomMaterialZeroPriceStandardAsync(
+        TaktBomMaterialZeroPriceStandardBackfillDto dto);
 }

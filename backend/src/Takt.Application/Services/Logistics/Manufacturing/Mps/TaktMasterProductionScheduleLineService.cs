@@ -127,28 +127,28 @@ public class TaktMasterProductionScheduleLineService : TaktServiceBase, ITaktMas
         entity.IsObsolete = 0;
         var isUnique_ix_takt_logistics_manufacturing_mps_master_production_schedule_line_bucket_unique = await _uniqueValidator.IsUniqueAsync(
             _masterProductionScheduleLineRepository,
-            x => x.MasterProductionScheduleId == entity.MasterProductionScheduleId
+            x => x.MasterProductionScheduleHeaderId == entity.MasterProductionScheduleHeaderId
                 && x.MaterialCode == entity.MaterialCode
                 && x.BucketStart == entity.BucketStart);
         if (!isUnique_ix_takt_logistics_manufacturing_mps_master_production_schedule_line_bucket_unique)
         {
-            throw new TaktBusinessException("主生产计划MPS行的MasterProductionScheduleId、MaterialCode、BucketStart已存在");
+            throw new TaktBusinessException("主生产计划MPS行的MasterProductionScheduleHeaderId、MaterialCode、BucketStart已存在");
         }
         var isUnique_ix_takt_logistics_manufacturing_mps_master_production_schedule_line_line_unique = await _uniqueValidator.IsUniqueAsync(
             _masterProductionScheduleLineRepository,
-            x => x.MasterProductionScheduleId == entity.MasterProductionScheduleId
+            x => x.MasterProductionScheduleHeaderId == entity.MasterProductionScheduleHeaderId
                 && x.LineNumber == entity.LineNumber
                 && x.MaterialCode == entity.MaterialCode);
         if (!isUnique_ix_takt_logistics_manufacturing_mps_master_production_schedule_line_line_unique)
         {
-            throw new TaktBusinessException("主生产计划MPS行的MasterProductionScheduleId、LineNumber、MaterialCode已存在");
+            throw new TaktBusinessException("主生产计划MPS行的MasterProductionScheduleHeaderId、LineNumber、MaterialCode已存在");
         }
         if (entity.LineNumber <= 0)
         {
             var maxLine = await _masterProductionScheduleLineRepository.GetMaxIntAsync(
-                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.MasterProductionScheduleId == entity.MasterProductionScheduleId,
+                x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.MasterProductionScheduleHeaderId == entity.MasterProductionScheduleHeaderId,
                 x => x.LineNumber);
-            var businessCode = entity.MasterProductionScheduleId.ToString();
+            var businessCode = entity.MasterProductionScheduleHeaderId.ToString();
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
         entity = await _masterProductionScheduleLineRepository.CreateAsync(entity);
@@ -171,23 +171,23 @@ public class TaktMasterProductionScheduleLineService : TaktServiceBase, ITaktMas
         dto.Adapt(entity);
         var isUnique_ix_takt_logistics_manufacturing_mps_master_production_schedule_line_bucket_unique = await _uniqueValidator.IsUniqueAsync(
             _masterProductionScheduleLineRepository,
-            x => x.MasterProductionScheduleId == entity.MasterProductionScheduleId
+            x => x.MasterProductionScheduleHeaderId == entity.MasterProductionScheduleHeaderId
                 && x.MaterialCode == entity.MaterialCode
                 && x.BucketStart == entity.BucketStart,
             id);
         if (!isUnique_ix_takt_logistics_manufacturing_mps_master_production_schedule_line_bucket_unique)
         {
-            throw new TaktBusinessException("主生产计划MPS行的MasterProductionScheduleId、MaterialCode、BucketStart已存在");
+            throw new TaktBusinessException("主生产计划MPS行的MasterProductionScheduleHeaderId、MaterialCode、BucketStart已存在");
         }
         var isUnique_ix_takt_logistics_manufacturing_mps_master_production_schedule_line_line_unique = await _uniqueValidator.IsUniqueAsync(
             _masterProductionScheduleLineRepository,
-            x => x.MasterProductionScheduleId == entity.MasterProductionScheduleId
+            x => x.MasterProductionScheduleHeaderId == entity.MasterProductionScheduleHeaderId
                 && x.LineNumber == entity.LineNumber
                 && x.MaterialCode == entity.MaterialCode,
             id);
         if (!isUnique_ix_takt_logistics_manufacturing_mps_master_production_schedule_line_line_unique)
         {
-            throw new TaktBusinessException("主生产计划MPS行的MasterProductionScheduleId、LineNumber、MaterialCode已存在");
+            throw new TaktBusinessException("主生产计划MPS行的MasterProductionScheduleHeaderId、LineNumber、MaterialCode已存在");
         }
         await _masterProductionScheduleLineRepository.UpdateAsync(entity);
         return await GetMasterProductionScheduleLineByIdAsync(id) ?? throw new TaktBusinessException("主生产计划MPS行不存在");
@@ -292,35 +292,35 @@ public class TaktMasterProductionScheduleLineService : TaktServiceBase, ITaktMas
             try
             {
                 var entity = rows[i].Adapt<TaktMasterProductionScheduleLine>();
-                var importKey = $"{entity.MasterProductionScheduleId}|{entity.MaterialCode}|{entity.BucketStart}";
+                var importKey = $"{entity.MasterProductionScheduleHeaderId}|{entity.MaterialCode}|{entity.BucketStart}";
                 if (!importSeenKeys.Add(importKey))
                 {
-                    throw new TaktBusinessException("与Excel中其他行重复（MasterProductionScheduleId、MaterialCode、BucketStart）");
+                    throw new TaktBusinessException("与Excel中其他行重复（MasterProductionScheduleHeaderId、MaterialCode、BucketStart）");
                 }
                 var isUnique_ix_takt_logistics_manufacturing_mps_master_production_schedule_line_bucket_unique = await _uniqueValidator.IsUniqueAsync(
                     _masterProductionScheduleLineRepository,
-                    x => x.MasterProductionScheduleId == entity.MasterProductionScheduleId
+                    x => x.MasterProductionScheduleHeaderId == entity.MasterProductionScheduleHeaderId
                         && x.MaterialCode == entity.MaterialCode
                         && x.BucketStart == entity.BucketStart);
                 if (!isUnique_ix_takt_logistics_manufacturing_mps_master_production_schedule_line_bucket_unique)
                 {
-                    throw new TaktBusinessException("主生产计划MPS行的MasterProductionScheduleId、MaterialCode、BucketStart已存在");
+                    throw new TaktBusinessException("主生产计划MPS行的MasterProductionScheduleHeaderId、MaterialCode、BucketStart已存在");
                 }
                 var isUnique_ix_takt_logistics_manufacturing_mps_master_production_schedule_line_line_unique = await _uniqueValidator.IsUniqueAsync(
                     _masterProductionScheduleLineRepository,
-                    x => x.MasterProductionScheduleId == entity.MasterProductionScheduleId
+                    x => x.MasterProductionScheduleHeaderId == entity.MasterProductionScheduleHeaderId
                         && x.LineNumber == entity.LineNumber
                         && x.MaterialCode == entity.MaterialCode);
                 if (!isUnique_ix_takt_logistics_manufacturing_mps_master_production_schedule_line_line_unique)
                 {
-                    throw new TaktBusinessException("主生产计划MPS行的MasterProductionScheduleId、LineNumber、MaterialCode已存在");
+                    throw new TaktBusinessException("主生产计划MPS行的MasterProductionScheduleHeaderId、LineNumber、MaterialCode已存在");
                 }
                 if (entity.LineNumber <= 0)
                 {
                     var maxLine = await _masterProductionScheduleLineRepository.GetMaxIntAsync(
-                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.MasterProductionScheduleId == entity.MasterProductionScheduleId,
+                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.MasterProductionScheduleHeaderId == entity.MasterProductionScheduleHeaderId,
                         x => x.LineNumber);
-                    var businessCode = entity.MasterProductionScheduleId.ToString();
+                    var businessCode = entity.MasterProductionScheduleHeaderId.ToString();
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
                 await _masterProductionScheduleLineRepository.CreateAsync(entity);
@@ -416,10 +416,10 @@ public class TaktMasterProductionScheduleLineService : TaktServiceBase, ITaktMas
             exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
         }
 
-        if (queryDto?.MasterProductionScheduleId.HasValue == true)
+        if (queryDto?.MasterProductionScheduleHeaderId.HasValue == true)
         {
-            var masterProductionScheduleId = queryDto.MasterProductionScheduleId.Value;
-            exp = exp.And(x => x.MasterProductionScheduleId == masterProductionScheduleId);
+            var masterProductionScheduleHeaderId = queryDto.MasterProductionScheduleHeaderId.Value;
+            exp = exp.And(x => x.MasterProductionScheduleHeaderId == masterProductionScheduleHeaderId);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.MpsCode))
@@ -562,7 +562,7 @@ public class TaktMasterProductionScheduleLineService : TaktServiceBase, ITaktMas
         {
             return true;
         }
-        if (queryDto.MasterProductionScheduleId.HasValue)
+        if (queryDto.MasterProductionScheduleHeaderId.HasValue)
         {
             return true;
         }

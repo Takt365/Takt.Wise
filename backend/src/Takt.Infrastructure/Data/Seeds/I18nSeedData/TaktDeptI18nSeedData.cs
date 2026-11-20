@@ -4,7 +4,7 @@
 // 文件名称：TaktDeptI18nSeedData.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：TaktDept 实体国际化翻译种子（键前缀 org.dept.*；含 2300/DTA 与 1000/日本本社）
+// 功能描述：Dept 实体国际化翻译种子（键前缀 org.dept.*；含 2300/DTA 与 1000/日本本社）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -23,7 +23,7 @@ namespace Takt.Infrastructure.Data.Seeds.I18nSeedData;
 /// <summary>
 /// 部门国际化翻译种子（键前缀 org.dept.*）
 /// 幂等性：存在则更新，不存在则创建
-/// TranslationText 为部门名称；ContextNote 为 TaktDeptSeedData.DeptDescription
+/// CultureLineText 为部门名称；ContextNote 为 TaktDeptSeedData.DeptDescription
 /// </summary>
 public class TaktDeptI18nSeedData : ITaktSeedDataCoordinator
 {
@@ -49,9 +49,9 @@ public class TaktDeptI18nSeedData : ITaktSeedDataCoordinator
             return (0, 0);    // 返回插入和更新的记录数（插入数, 更新数）
         }
 
-        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktTranslation>>();
-        var cultureRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCulture>>();
-        var cultureIdByCode = (await cultureRepository.GetListAsync(c => c.TenantCode == tenantCode))
+        var repository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureLine>>();
+        var cultureHeaderRepository = serviceProvider.GetRequiredService<ITaktTenantSeedRepository<TaktCultureHeader>>();
+        var cultureHeaderIdByCode = (await cultureHeaderRepository.GetListAsync(c => c.TenantCode == tenantCode))
             .ToDictionary(c => c.CultureCode, c => c.Id);
         int insertCount = 0;
         int updateCount = 0;
@@ -60,14 +60,14 @@ public class TaktDeptI18nSeedData : ITaktSeedDataCoordinator
 
         foreach (var row in GetStandardDeptTranslations())
         {
-            if (!cultureIdByCode.TryGetValue(row.CultureCode, out var cultureId))
+            if (!cultureHeaderIdByCode.TryGetValue(row.CultureCode, out var cultureHeaderId))
             {
                 TaktLogger.Warning("未找到区域 {CultureCode}，跳过国际化翻译 {I18nKey}", row.CultureCode, row.I18nKey);
                 continue;
             }
 
-            var item = new TranslationSeedItem(row.I18nKey, row.CultureCode, row.TranslationText, row.ContextNote);
-            var (_, i, u) = await CreateOrUpdateTranslationAsync(repository, tenantCode, cultureId, item);
+            var item = new CultureLineSeedItem(row.I18nKey, row.CultureCode, row.CultureLineText, row.ContextNote);
+            var (_, i, u) = await CreateOrUpdateCultureLineAsync(repository, tenantCode, cultureHeaderId, item);
             insertCount += i;
             updateCount += u;
         }
@@ -82,7 +82,7 @@ public class TaktDeptI18nSeedData : ITaktSeedDataCoordinator
     /// 包含 TaktDeptSeedData.cs 组织的部门国际化翻译
     /// 包含公司 DTA 组织的部门国际化翻译
     /// </summary>
-    private static List<(string I18nKey, string CultureCode, string TranslationText, string? ContextNote)> GetStandardDeptTranslations()
+    private static List<(string I18nKey, string CultureCode, string CultureLineText, string? ContextNote)> GetStandardDeptTranslations()
     {
         return new List<(string, string, string, string?)>
         {
@@ -318,7 +318,7 @@ public class TaktDeptI18nSeedData : ITaktSeedDataCoordinator
             ("org.dept.1100", "ja-JP", "総務人事部", "日本本社"),
             ("org.dept.1100", "zh-HK", "總務人事部", "日本本社"),
             ("org.dept.1110", "zh-CN", "人事劳政课", "日本本社"),
-            ("org.dept.1110", "en-US", "Human Resources and Employee Relations Section", "Japan HQ"),
+            ("org.dept.1110", "en-US", "Human Resources and EmployeeHeader Relations Section", "Japan HQ"),
             ("org.dept.1110", "ja-JP", "人事労政課", "日本本社"),
             ("org.dept.1110", "zh-HK", "人事勞政課", "日本本社"),
             ("org.dept.1120", "zh-CN", "总务课", "日本本社"),
@@ -609,59 +609,59 @@ public class TaktDeptI18nSeedData : ITaktSeedDataCoordinator
     }
 
     /// <summary>
-    /// 更新 TaktTranslation 所有字段（CultureId 为 SeedAsync 参数）
+    /// 更新 TaktCultureLine 所有字段（CultureHeaderId 为 SeedAsync 参数）
     /// </summary>
-    private static void ApplyTranslationFields(
-        TaktTranslation translation,
+    private static void ApplyCultureLineFields(
+        TaktCultureLine cultureLine,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        translation.TenantCode = tenantCode;
-        translation.CultureId = cultureId;
-        translation.CultureCode = item.CultureCode;
-        translation.I18nKey = item.I18nKey;
-        translation.TranslationText = item.TranslationText;
-        translation.ResourceGroup = "Foundation";
-        translation.ResourceType = "frontend";
-        translation.ContextNote = item.ContextNote;
-        translation.ExtField = null;
-        translation.Remark = null;
-        translation.IsDeleted = 0;
-        translation.DeletedBy = null;
-        translation.DeletedAt = null;
+        cultureLine.TenantCode = tenantCode;
+        cultureLine.CultureHeaderId = cultureHeaderId;
+        cultureLine.CultureCode = item.CultureCode;
+        cultureLine.I18nKey = item.I18nKey;
+        cultureLine.CultureLineText = item.CultureLineText;
+        cultureLine.ResourceGroup = "Foundation";
+        cultureLine.ResourceType = "frontend";
+        cultureLine.ContextNote = item.ContextNote;
+        cultureLine.ExtField = null;
+        cultureLine.Remark = null;
+        cultureLine.IsDeleted = 0;
+        cultureLine.DeletedBy = null;
+        cultureLine.DeletedAt = null;
     }
 
-    private static async Task<(TaktTranslation Translation, int InsertCount, int UpdateCount)> CreateOrUpdateTranslationAsync(
-        ITaktTenantSeedRepository<TaktTranslation> repository,
+    private static async Task<(TaktCultureLine CultureLine, int InsertCount, int UpdateCount)> CreateOrUpdateCultureLineAsync(
+        ITaktTenantSeedRepository<TaktCultureLine> repository,
         string tenantCode,
-        long cultureId,
-        TranslationSeedItem item)
+        long cultureHeaderId,
+        CultureLineSeedItem item)
     {
-        var translation = await repository.FirstAsync(t =>
+        var cultureLine = await repository.FirstAsync(t =>
             t.TenantCode == tenantCode &&
             t.I18nKey == item.I18nKey &&
             t.CultureCode == item.CultureCode);
 
-        if (translation == null)
+        if (cultureLine == null)
         {
-            translation = new TaktTranslation();
-            ApplyTranslationFields(translation, tenantCode, cultureId, item);
-            translation = await repository.CreateAsync(translation);
-            return (translation, 1, 0);
+            cultureLine = new TaktCultureLine();
+            ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+            cultureLine = await repository.CreateAsync(cultureLine);
+            return (cultureLine, 1, 0);
         }
 
-        ApplyTranslationFields(translation, tenantCode, cultureId, item);
-        await repository.UpdateAsync(translation);
-        return (translation, 0, 1);
+        ApplyCultureLineFields(cultureLine, tenantCode, cultureHeaderId, item);
+        await repository.UpdateAsync(cultureLine);
+        return (cultureLine, 0, 1);
     }
 
     /// <summary>
-    /// 记录翻译项（对应 TaktTranslation 所有字段，CultureId 为 SeedAsync 参数）
+    /// 记录翻译项（对应 TaktCultureLine 所有字段，CultureHeaderId 为 SeedAsync 参数）
     /// </summary>
-    private sealed record TranslationSeedItem(
+    private sealed record CultureLineSeedItem(
         string I18nKey,
         string CultureCode,
-        string TranslationText,
+        string CultureLineText,
         string? ContextNote);
 }

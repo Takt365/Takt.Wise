@@ -60,27 +60,13 @@
               >
                 <a-input
                   v-model:value="formState.serviceTicketCode"
-                  :placeholder="pi.ph('serviceTicketCode')"
-                  show-count
-                  :maxlength="50"
-                  allow-clear
-                  :disabled="!!formData?.customerServiceTicketId"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
-              <a-form-item
-                :label="pi.label('clientId')"
-                name="clientId"
-              >
-                <a-input
-                  v-model:value="formState.clientId"
-                  :placeholder="pi.ph('clientId')"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
-                />
-              </a-form-item>
+
             </a-col>
             <a-col :span="12">
               <a-form-item
@@ -178,15 +164,13 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('serviceContractId')"
-                name="serviceContractId"
+                :label="pi.label('customerServiceContractHeaderId')"
+                name="customerServiceContractHeaderId"
               >
-                <a-input
-                  v-model:value="formState.serviceContractId"
-                  :placeholder="pi.ph('serviceContractId')"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
+                <TaktSelect
+                  v-model:value="formState.customerServiceContractHeaderId"
+                  api-url="TaktCustomerServiceContractHeaders/options"
+                  :placeholder="pi.ph('customerServiceContractHeaderId')"
                 />
               </a-form-item>
             </a-col>
@@ -209,10 +193,11 @@
                 :label="pi.label('ticketType')"
                 name="ticketType"
               >
-                <a-input-number
+                <TaktSelect
                   v-model:value="formState.ticketType"
+                  dict-type="logistics_ticket_type"
+                  dict-group="CS"
                   :placeholder="pi.ph('ticketType')"
-                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -401,7 +386,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.acceptedByEmployeeId"
-                  api-url="TaktEmployees/options"
+                  api-url="TaktEmployeeHeaders/options"
                   :placeholder="pi.ph('acceptedByEmployeeId')"
                 />
               </a-form-item>
@@ -529,11 +514,12 @@ import { useCustomerServiceTicketI18n } from '../composables/useTicketI18n'
 
 /** 实体字段 i18n */
 const pi = useCustomerServiceTicketI18n()
-import type { CustomerServiceTicketCreate } from '@/types/logistics/customer-service/ticket.types'
+import type { CustomerServiceContractTicketCreate } from '@/types/logistics/customer-service/ticket.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
+import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -572,7 +558,7 @@ const activeTab = ref('tab-0')
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<CustomerServiceTicketCreate & { customerServiceTicketId?: string }> | null
+  formData?: Partial<CustomerServiceContractTicketCreate & { customerServiceContractTicketId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -586,7 +572,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   priority: 3,
   ticketStatus: 0
@@ -595,21 +581,29 @@ const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
 /** 写入表单默认值（新增 / resetFields / 弹窗再次打开时） */
 function applyFormDefaults(target: Record<string, unknown>) {
   Object.assign(target, FORM_FIELD_DEFAULTS)
+  target.numberingRuleCode = 'LG-SVC-TKT'
 }
+/** 是否编辑已有服务工单 */
+const isTicketEdit = computed(() => !!props.formData?.customerServiceContractTicketId)
+useTaktFormNumbering({
+  formState,
+  isEdit: isTicketEdit,
+  businessCodeField: 'serviceTicketCode',
+})
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 customerServiceTicketId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 customerServiceContractTicketId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.customerServiceTicketId) {
+    if (val?.customerServiceContractTicketId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -633,7 +627,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.customerServiceTicketId) {
+    if (!props.formData?.customerServiceContractTicketId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -648,11 +642,11 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'blur'
     }
   ],
-  clientId: [
+  customerServiceContractHeaderId: [
     {
       required: true,
-      message: pi.ph('clientId'),
-      trigger: 'blur'
+      message: pi.ph('customerServiceContractHeaderId'),
+      trigger: 'change'
     }
   ],
   ticketType: [{
@@ -759,9 +753,9 @@ function getValues(): Record<string, any> {
     if (scopedPlant) payload.plantCode = scopedPlant
   }
 
-  if (props.formData?.customerServiceTicketId) {
-    payload.customerServiceTicketId = props.formData.customerServiceTicketId
-    delete payload.numberingRuleCode
+  delete payload.numberingRuleCode
+  if (props.formData?.customerServiceContractTicketId) {
+    payload.customerServiceContractTicketId = props.formData.customerServiceContractTicketId
   }
   return payload
 }
@@ -773,7 +767,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.customerServiceTicketId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.customerServiceContractTicketId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

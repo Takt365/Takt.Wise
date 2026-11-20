@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/human-resource/personnel/employee-address/components -->
 <!-- 文件名称：EmployeeAddressPanel.vue -->
-<!-- 功能描述：员工实体主表实体右侧明细 employeeAddress 独立 CRUD（按主表选中 employeeId 分页） -->
+<!-- 功能描述：员工实体主表实体右侧明细 employeeAddress 独立 CRUD（按主表选中 employeeHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -73,7 +73,7 @@
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="masterDetailDetail"
         :scroll="{ y: detailTableScrollY }"
         :show-row-selection="true"
@@ -338,7 +338,7 @@ import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { measureMasterDetailLrTableScrollY } from '@/composables/useTaktMasterDetailLrScrollY'
+import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -354,7 +354,7 @@ import { formatSummaryValue } from '@/components/business/TaktEditableTable/edit
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 import EmployeeAddressForm from './EmployeeAddressForm.vue'
-import { useEmployeeMasterContext } from '../composables/useEmployeeMasterContext'
+import { useEmployeeHeaderMasterContext } from '../composables/useEmployeeHeaderMasterContext'
 import {
   getEmployeeAddressList,
   getEmployeeAddressById,
@@ -381,7 +381,7 @@ import {
 const pi = useEmployeeAddressI18n()
 
 const { t } = useI18n()
-const { selecmedMasterRow } = useEmployeeMasterContext()
+const { selecmedMasterRow } = useEmployeeHeaderMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktEmployeeAddress')
@@ -404,7 +404,7 @@ function recalcDetailTableScrollY(): void {
   if (!wrap) {
     return
   }
-  detailTableScrollY.value = measureMasterDetailLrTableScrollY(wrap, { reserveSummaryRow: true })
+  detailTableScrollY.value = measureHeaderLineLrTableScrollY(wrap, { reserveSummaryRow: true })
 }
 
 /** 监听子表容器尺寸变化 */
@@ -517,7 +517,7 @@ const importVisible = ref(false)
 
 const entityIdName = 'employeeAddressId'
 const masterEmployeeId = computed((): string => {
-  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['employeeId']
+  const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['employeeHeaderId']
   return id != null ? String(id) : ''
 })
 const hasMasterSelection = computed(() => masterEmployeeId.value !== '')
@@ -545,14 +545,14 @@ const columns = computed<TableColumnsType>(() => [
       String(getEmployeeAddressField(record, 'employeeAddressId') ?? ''),
   },
   {
-    title: pi.label('employeeId'),
-    dataIndex: 'employeeId',
-    key: 'employeeId',
+    title: pi.label('employeeHeaderId'),
+    dataIndex: 'employeeHeaderId',
+    key: 'employeeHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: EmployeeAddress }) =>
-      String(getEmployeeAddressField(record, 'employeeId') ?? ''),
+      String(getEmployeeAddressField(record, 'employeeHeaderId') ?? ''),
   },
   {
     title: pi.label('employeeCode'),
@@ -767,7 +767,7 @@ function onClickRow(record: EmployeeAddress) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -783,7 +783,7 @@ function buildListQuery(overrides?: Partial<EmployeeAddressQuery>): EmployeeAddr
   const query: EmployeeAddressQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    employeeId: masterEmployeeId.value,
+    employeeHeaderId: masterEmployeeId.value,
     ...overrides,
   }
   if (kw.length > 0) {
@@ -836,7 +836,7 @@ function reload() {
 /** 主表选中变更时自动加载子表 */
 watch(masterEmployeeId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)

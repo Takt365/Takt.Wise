@@ -41,7 +41,7 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
     private readonly ITaktCompanyRepository<TaktRoleCompany> _roleCompanyRepository;
     private readonly ITaktCompanyRepository<TaktRoleDept> _roleDeptRepository;
     private readonly ITaktTenantRepository<TaktMenu> _menuRepository;
-    private readonly ITaktCompanyRepository<TaktEmployee> _employeeRepository;
+    private readonly ITaktCompanyRepository<TaktEmployeeHeader> _employeeRepository;
     private readonly ITaktCompanyRepository<TaktEmployeeDept> _employeeDeptRepository;
     private readonly ITaktCompanyRepository<TaktEmployeePost> _employeePostRepository;
     private readonly ITaktCompanyRepository<TaktDept> _deptRepository;
@@ -80,7 +80,7 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
         ITaktCompanyRepository<TaktRoleCompany> roleCompanyRepository,
         ITaktCompanyRepository<TaktRoleDept> roleDeptRepository,
         ITaktTenantRepository<TaktMenu> menuRepository,
-        ITaktCompanyRepository<TaktEmployee> employeeRepository,
+        ITaktCompanyRepository<TaktEmployeeHeader> employeeRepository,
         ITaktCompanyRepository<TaktEmployeeDept> employeeDeptRepository,
         ITaktCompanyRepository<TaktEmployeePost> employeePostRepository,
         ITaktCompanyRepository<TaktDept> deptRepository,
@@ -775,15 +775,15 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
     /// <summary>
     /// 【查询】获取员工部门关联列表（仅未软删除记录）
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <returns>员工-部门关联 DTO 列表</returns>
-    public async Task<List<TaktEmployeeDeptDto>> GetEmployeeDeptIdsAsync(long employeeId)
+    public async Task<List<TaktEmployeeDeptDto>> GetEmployeeDeptIdsAsync(long employeeHeaderId)
     {
         // 【校验】员工存在且属于当前租户与公司
-        var employee = await EnsureEmployeeAccessibleAsync(employeeId);
+        var employee = await EnsureEmployeeAccessibleAsync(employeeHeaderId);
 
         // 【查询】员工-部门关联表
-        var list = await _employeeDeptRepository.GetListAsync(x => x.EmployeeId == employeeId);
+        var list = await _employeeDeptRepository.GetListAsync(x => x.EmployeeHeaderId == employeeHeaderId);
         var dtos = list.Adapt<List<TaktEmployeeDeptDto>>();
 
         if (dtos.Count == 0)
@@ -811,15 +811,15 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
     /// <summary>
     /// 【查询】获取员工岗位关联列表（仅未软删除记录）
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <returns>员工-岗位关联 DTO 列表</returns>
-    public async Task<List<TaktEmployeePostDto>> GetEmployeePostIdsAsync(long employeeId)
+    public async Task<List<TaktEmployeePostDto>> GetEmployeePostIdsAsync(long employeeHeaderId)
     {
         // 【校验】员工存在且属于当前租户与公司
-        var employee = await EnsureEmployeeAccessibleAsync(employeeId);
+        var employee = await EnsureEmployeeAccessibleAsync(employeeHeaderId);
 
         // 【查询】员工-岗位关联表
-        var list = await _employeePostRepository.GetListAsync(x => x.EmployeeId == employeeId);
+        var list = await _employeePostRepository.GetListAsync(x => x.EmployeeHeaderId == employeeHeaderId);
         var dtos = list.Adapt<List<TaktEmployeePostDto>>();
 
         if (dtos.Count == 0)
@@ -847,13 +847,13 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
     /// <summary>
     /// 【分配】员工部门全量覆盖（【查询】旧关联 → 【删除】软删除 → 【新增】批量插入）
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <param name="deptIds">部门ID列表</param>
     /// <returns>是否成功</returns>
-    public async Task<bool> AssignEmployeeDeptsAsync(long employeeId, long[] deptIds)
+    public async Task<bool> AssignEmployeeDeptsAsync(long employeeHeaderId, long[] deptIds)
     {
         // 【校验】员工存在且属于当前租户与公司
-        await EnsureEmployeeAccessibleAsync(employeeId);
+        await EnsureEmployeeAccessibleAsync(employeeHeaderId);
 
         var deptIdList = deptIds?.Distinct().ToList() ?? [];
 
@@ -870,7 +870,7 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
         // 【新增】构建待插入的关联实体
         var entities = deptIdList.Select(deptId => new TaktEmployeeDept
         {
-            EmployeeId = employeeId,
+            EmployeeHeaderId = employeeHeaderId,
             DeptId = deptId,
             TenantCode = CurrentTenantCode,
             CompanyCode = CurrentCompanyCode,
@@ -879,9 +879,9 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
         // 【分配】查询 → 删除 → 新增
         await ReplaceCompanyAssociationsAsync(
             _employeeDeptRepository,
-            x => x.EmployeeId == employeeId,
+            x => x.EmployeeHeaderId == employeeHeaderId,
             entities,
-            $"员工部门 EmployeeId={employeeId}");
+            $"员工部门 EmployeeHeaderId={employeeHeaderId}");
         return true;
     }
 
@@ -899,13 +899,13 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
         {
             return dtos;
         }
-        var employeeIds = dtos.Select(d => d.EmployeeId).Distinct().ToList();
+        var employeeIds = dtos.Select(d => d.EmployeeHeaderId).Distinct().ToList();
         var employees = await _employeeRepository.GetListAsync(e => employeeIds.Contains(e.Id));
         var employeeNameMap = employees.ToDictionary(e => e.Id, e => e.EmployeeName);
         foreach (var dto in dtos)
         {
             dto.DeptName = dept.DeptName1;
-            if (employeeNameMap.TryGetValue(dto.EmployeeId, out var employeeName))
+            if (employeeNameMap.TryGetValue(dto.EmployeeHeaderId, out var employeeName))
             {
                 dto.EmployeeName = employeeName;
             }
@@ -931,9 +931,9 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
                 ThrowBusinessException("部分员工不存在或不可用");
             }
         }
-        var entities = employeeIdList.Select(employeeId => new TaktEmployeeDept
+        var entities = employeeIdList.Select(employeeHeaderId => new TaktEmployeeDept
         {
-            EmployeeId = employeeId,
+            EmployeeHeaderId = employeeHeaderId,
             DeptId = deptId,
             TenantCode = CurrentTenantCode,
             CompanyCode = CurrentCompanyCode,
@@ -949,13 +949,13 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
     /// <summary>
     /// 【分配】员工岗位全量覆盖（【查询】旧关联 → 【删除】软删除 → 【新增】批量插入）
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <param name="postIds">岗位ID列表</param>
     /// <returns>是否成功</returns>
-    public async Task<bool> AssignEmployeePostsAsync(long employeeId, long[] postIds)
+    public async Task<bool> AssignEmployeePostsAsync(long employeeHeaderId, long[] postIds)
     {
         // 【校验】员工存在且属于当前租户与公司
-        await EnsureEmployeeAccessibleAsync(employeeId);
+        await EnsureEmployeeAccessibleAsync(employeeHeaderId);
 
         var postIdList = postIds?.Distinct().ToList() ?? [];
 
@@ -972,7 +972,7 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
         // 【新增】构建待插入的关联实体
         var entities = postIdList.Select(postId => new TaktEmployeePost
         {
-            EmployeeId = employeeId,
+            EmployeeHeaderId = employeeHeaderId,
             PostId = postId,
             TenantCode = CurrentTenantCode,
             CompanyCode = CurrentCompanyCode,
@@ -981,9 +981,9 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
         // 【分配】查询 → 删除 → 新增
         await ReplaceCompanyAssociationsAsync(
             _employeePostRepository,
-            x => x.EmployeeId == employeeId,
+            x => x.EmployeeHeaderId == employeeHeaderId,
             entities,
-            $"员工岗位 EmployeeId={employeeId}");
+            $"员工岗位 EmployeeHeaderId={employeeHeaderId}");
         return true;
     }
 
@@ -1001,13 +1001,13 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
         {
             return dtos;
         }
-        var employeeIds = dtos.Select(d => d.EmployeeId).Distinct().ToList();
+        var employeeIds = dtos.Select(d => d.EmployeeHeaderId).Distinct().ToList();
         var employees = await _employeeRepository.GetListAsync(e => employeeIds.Contains(e.Id));
         var employeeNameMap = employees.ToDictionary(e => e.Id, e => e.EmployeeName);
         foreach (var dto in dtos)
         {
             dto.PostName = post.PostName;
-            if (employeeNameMap.TryGetValue(dto.EmployeeId, out var employeeName))
+            if (employeeNameMap.TryGetValue(dto.EmployeeHeaderId, out var employeeName))
             {
                 dto.EmployeeName = employeeName;
             }
@@ -1033,9 +1033,9 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
                 ThrowBusinessException("部分员工不存在或不可用");
             }
         }
-        var entities = employeeIdList.Select(employeeId => new TaktEmployeePost
+        var entities = employeeIdList.Select(employeeHeaderId => new TaktEmployeePost
         {
-            EmployeeId = employeeId,
+            EmployeeHeaderId = employeeHeaderId,
             PostId = postId,
             TenantCode = CurrentTenantCode,
             CompanyCode = CurrentCompanyCode,
@@ -1057,7 +1057,7 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
     /// </summary>
     /// <typeparam name="TEntity">公司级关联实体</typeparam>
     /// <param name="repository">关联仓储</param>
-    /// <param name="scopePredicate">作用域条件（如 UserId、RoleId、EmployeeId；须含 CompanyCode 当仓储关闭会话公司过滤）</param>
+    /// <param name="scopePredicate">作用域条件（如 UserId、RoleId、EmployeeHeaderId；须含 CompanyCode 当仓储关闭会话公司过滤）</param>
     /// <param name="newEntities">【新增】待插入的关联实体列表</param>
     /// <param name="logContext">日志上下文</param>
     /// <returns>异步任务</returns>
@@ -1123,12 +1123,12 @@ public class TaktRbacService : TaktServiceBase, ITaktRbacService
     /// <summary>
     /// 【校验】员工存在且属于当前租户与公司（分配/查询前调用）
     /// </summary>
-    /// <param name="employeeId">员工ID</param>
+    /// <param name="employeeHeaderId">员工ID</param>
     /// <returns>员工实体</returns>
-    private async Task<TaktEmployee> EnsureEmployeeAccessibleAsync(long employeeId)
+    private async Task<TaktEmployeeHeader> EnsureEmployeeAccessibleAsync(long employeeHeaderId)
     {
         // 【查询】员工主数据
-        var employee = await _employeeRepository.GetByIdAsync(employeeId);
+        var employee = await _employeeRepository.GetByIdAsync(employeeHeaderId);
         EnsureExists(employee, "员工不存在");
 
         if (employee!.TenantCode != CurrentTenantCode

@@ -369,8 +369,8 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.user.employeeid'),
-    dataIndex: 'employeeId',
-    key: 'employeeId',
+    dataIndex: 'employeeHeaderId',
+    key: 'employeeHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true
@@ -1099,7 +1099,7 @@ const handleFormSubmit = async () => {
       const fv = formValues as UserFormValues
       const updateData: UpdateUser = {
         userId: formData.value.userId,
-        employeeId: fv.employeeId ? String(fv.employeeId) : '',
+        employeeHeaderId: fv.employeeHeaderId ? String(fv.employeeHeaderId) : '',
         userName: fv.userName ?? '',
         nickName: fv.nickName?.trim() ?? '',
         userType: fv.userType ?? 0,
@@ -1115,7 +1115,7 @@ const handleFormSubmit = async () => {
     } else {
       const fv = formValues as UserFormValues
       const createData: CreateUser = {
-        employeeId: String(fv.employeeId || ''),
+        employeeHeaderId: String(fv.employeeHeaderId || ''),
         userName: fv.userName ?? '',
         nickName: fv.nickName?.trim() ?? '',
         userType: fv.userType ?? 0,

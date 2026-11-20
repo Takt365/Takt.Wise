@@ -18,13 +18,13 @@
     <a-spin :spinning="loading">
       <template v-if="ticket">
         <a-descriptions :column="2" size="small" bordered class="mb-4">
-          <a-descriptions-item :label="t('entity.ticket.no')">{{ ticket.ticketCode }}</a-descriptions-item>
-          <a-descriptions-item :label="t('entity.ticket.status')">
+          <a-descriptions-item :label="t('entity.helpticketheader.no')">{{ ticket.ticketCode }}</a-descriptions-item>
+          <a-descriptions-item :label="t('entity.helpticketheader.status')">
             <a-tag :color="statusColor(ticket.ticketStatus)">{{ statusLabel(ticket.ticketStatus) }}</a-tag>
           </a-descriptions-item>
-          <a-descriptions-item :label="t('entity.ticket.title')" :span="2">{{ ticket.title }}</a-descriptions-item>
-          <a-descriptions-item :label="t('entity.ticket.submittername')">{{ ticket.submitterName }}</a-descriptions-item>
-          <a-descriptions-item :label="t('entity.ticket.assigneename')">{{ ticket.assigneeName || '—' }}</a-descriptions-item>
+          <a-descriptions-item :label="t('entity.helpticketheader.title')" :span="2">{{ ticket.title }}</a-descriptions-item>
+          <a-descriptions-item :label="t('entity.helpticketheader.submittername')">{{ ticket.submitterName }}</a-descriptions-item>
+          <a-descriptions-item :label="t('entity.helpticketheader.assigneename')">{{ ticket.assigneeName || '—' }}</a-descriptions-item>
         </a-descriptions>
 
         <!-- 工作流操作 -->
@@ -132,8 +132,8 @@
  */
 import { message } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
+import { getHelpTicketHeaderById } from '@/api/routine/help-desk/ticketHeader.api'
 import {
-  getTicketById,
   getTicketReplyList,
   getMyTicketById,
   getMyTicketReplyList,
@@ -145,9 +145,9 @@ import {
   reopenTicket,
   replyTicket,
   replyMyTicket,
-} from '@/api/routine/help-desk/ticket.api'
-import type { Ticket } from '@/types/routine/help-desk/ticket.types'
-import type { TicketReply } from '@/types/routine/help-desk/ticketReply.types'
+} from '@/api/routine/help-desk/ticketWorkflow.api'
+import type { HelpTicketHeader } from '@/types/routine/help-desk/ticketHeader.types'
+import type { HelpTicketReply } from '@/types/routine/help-desk/helpTicketReply.types'
 
 /** 抽屉 open（v-model） */
 const visible = defineModel<boolean>('open', { default: false })
@@ -155,7 +155,7 @@ const visible = defineModel<boolean>('open', { default: false })
 /** 工单 ID */
 const props = withDefaults(
   defineProps<{
-    ticketId?: string | null
+    helpTicketHeaderId?: string | null
     /** 工作流/回复按钮权限码（门户页传 routine:help:desk:my:ticket:list） */
     workflowPermission?: string
     /** 是否显示内部备注勾选项（客服端 true，门户 false） */
@@ -182,9 +182,9 @@ const loading = ref(false)
 /** 动作 loading */
 const actionLoading = ref(false)
 /** 当前工单 */
-const ticket = ref<Ticket | null>(null)
+const ticket = ref<HelpTicketHeader | null>(null)
 /** 回复列表 */
-const replies = ref<TicketReply[]>([])
+const replies = ref<HelpTicketReply[]>([])
 /** 回复输入 */
 const replyContent = ref('')
 /** 内部备注 */
@@ -265,7 +265,7 @@ const canReopen = computed(() => ticket.value && [4, 5].includes(ticket.value.ti
  * @returns {Promise<void>}
  */
 async function loadDetail(): Promise<void> {
-  if (!props.ticketId) {
+  if (!props.helpTicketHeaderId) {
     ticket.value = null
     replies.value = []
     return
@@ -273,16 +273,16 @@ async function loadDetail(): Promise<void> {
   loading.value = true
   try {
     if (props.portalMode) {
-      ticket.value = await getMyTicketById(props.ticketId)
-      const page = await getMyTicketReplyList(props.ticketId, {
+      ticket.value = await getMyTicketById(props.helpTicketHeaderId)
+      const page = await getMyTicketReplyList(props.helpTicketHeaderId, {
         pageIndex: 1,
         pageSize: 50,
       })
       replies.value = page.data ?? []
     } else {
-      ticket.value = await getTicketById(props.ticketId)
+      ticket.value = await getHelpTicketHeaderById(props.helpTicketHeaderId)
       const page = await getTicketReplyList({
-        ticketId: props.ticketId,
+        helpTicketHeaderId: props.helpTicketHeaderId,
         pageIndex: 1,
         pageSize: 50,
         includeInternal: true,
@@ -317,10 +317,10 @@ async function runAction(fn: () => Promise<void>): Promise<void> {
  * @returns {Promise<void>}
  */
 async function handlePick(startImmediately: boolean): Promise<void> {
-  if (!props.ticketId) return
+  if (!props.helpTicketHeaderId) return
   await runAction(async () => {
     await assignTicket({
-      ticketId: props.ticketId!,
+      helpTicketHeaderId: props.helpTicketHeaderId!,
       startImmediately,
     })
   })
@@ -328,55 +328,55 @@ async function handlePick(startImmediately: boolean): Promise<void> {
 
 /** 开始处理 */
 async function handleStart(): Promise<void> {
-  if (!props.ticketId) return
+  if (!props.helpTicketHeaderId) return
   await runAction(async () => {
-    await startTicketProgress({ ticketId: props.ticketId! })
+    await startTicketProgress({ helpTicketHeaderId: props.helpTicketHeaderId! })
   })
 }
 
 /** 等待用户 */
 async function handleWait(): Promise<void> {
-  if (!props.ticketId) return
+  if (!props.helpTicketHeaderId) return
   await runAction(async () => {
-    await waitForRequester({ ticketId: props.ticketId! })
+    await waitForRequester({ helpTicketHeaderId: props.helpTicketHeaderId! })
   })
 }
 
 /** 标记解决 */
 async function handleResolve(): Promise<void> {
-  if (!props.ticketId) return
+  if (!props.helpTicketHeaderId) return
   await runAction(async () => {
-    await resolveTicket({ ticketId: props.ticketId! })
+    await resolveTicket({ helpTicketHeaderId: props.helpTicketHeaderId! })
   })
 }
 
 /** 确认关闭 */
 async function handleConfirmClose(): Promise<void> {
-  if (!props.ticketId) return
+  if (!props.helpTicketHeaderId) return
   await runAction(async () => {
-    await confirmCloseTicket({ ticketId: props.ticketId! })
+    await confirmCloseTicket({ helpTicketHeaderId: props.helpTicketHeaderId! })
   })
 }
 
 /** 重新打开 */
 async function handleReopen(): Promise<void> {
-  if (!props.ticketId) return
+  if (!props.helpTicketHeaderId) return
   await runAction(async () => {
-    await reopenTicket({ ticketId: props.ticketId! })
+    await reopenTicket({ helpTicketHeaderId: props.helpTicketHeaderId! })
   })
 }
 
 /** 发送回复 */
 async function handleReply(): Promise<void> {
-  if (!props.ticketId || !replyContent.value.trim()) return
+  if (!props.helpTicketHeaderId || !replyContent.value.trim()) return
   await runAction(async () => {
     if (props.portalMode) {
-      await replyMyTicket(props.ticketId!, {
+      await replyMyTicket(props.helpTicketHeaderId!, {
         content: replyContent.value.trim(),
       })
     } else {
       await replyTicket({
-        ticketId: props.ticketId!,
+        helpTicketHeaderId: props.helpTicketHeaderId!,
         content: replyContent.value.trim(),
         isInternal: isInternal.value ? 1 : 0,
       })
@@ -393,7 +393,7 @@ function handleClose(): void {
 }
 
 watch(
-  () => [visible.value, props.ticketId] as const,
+  () => [visible.value, props.helpTicketHeaderId] as const,
   ([open, id]) => {
     if (open && id) {
       loadDetail()

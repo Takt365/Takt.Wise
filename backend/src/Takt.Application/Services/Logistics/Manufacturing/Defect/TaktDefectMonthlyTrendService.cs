@@ -27,29 +27,29 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
   private const string CategoryAssy = "assy";
   private const string CategoryPcba = "pcba";
 
-  private readonly ITaktCompanyRepository<TaktAssyDefect> _assyDefectRepository;
-  private readonly ITaktCompanyRepository<TaktPcbaInspection> _pcbaInspectionRepository;
-  private readonly ITaktCompanyRepository<TaktPcbaInspectionDetail> _pcbaInspectionDetailRepository;
+  private readonly ITaktCompanyRepository<TaktAssyDefectHeader> _assyDefectHeaderRepository;
+  private readonly ITaktCompanyRepository<TaktPcbaInspectionHeader> _pcbaInspectionHeaderRepository;
+  private readonly ITaktCompanyRepository<TaktPcbaInspectionLine> _pcbaInspectionLineRepository;
 
   /// <summary>
   /// 构造函数
   /// </summary>
-  /// <param name="assyDefectRepository">组立不良仓储</param>
-  /// <param name="pcbaInspectionRepository">PCBA检查仓储</param>
-  /// <param name="pcbaInspectionDetailRepository">PCBA检查明细仓储</param>
+  /// <param name="assyDefectHeaderRepository">组立不良仓储</param>
+  /// <param name="pcbaInspectionHeaderRepository">PCBA检查仓储</param>
+  /// <param name="pcbaInspectionLineRepository">PCBA检查明细仓储</param>
   /// <param name="userContext">用户上下文</param>
   /// <param name="localizationService">本地化服务</param>
   public TaktDefectMonthlyTrendService(
-      ITaktCompanyRepository<TaktAssyDefect> assyDefectRepository,
-      ITaktCompanyRepository<TaktPcbaInspection> pcbaInspectionRepository,
-      ITaktCompanyRepository<TaktPcbaInspectionDetail> pcbaInspectionDetailRepository,
+      ITaktCompanyRepository<TaktAssyDefectHeader> assyDefectHeaderRepository,
+      ITaktCompanyRepository<TaktPcbaInspectionHeader> pcbaInspectionHeaderRepository,
+      ITaktCompanyRepository<TaktPcbaInspectionLine> pcbaInspectionLineRepository,
       ITaktUserContext? userContext = null,
       ITaktLocalizationService? localizationService = null)
       : base(userContext, localizationService)
   {
-    _assyDefectRepository = assyDefectRepository;
-    _pcbaInspectionRepository = pcbaInspectionRepository;
-    _pcbaInspectionDetailRepository = pcbaInspectionDetailRepository;
+    _assyDefectHeaderRepository = assyDefectHeaderRepository;
+    _pcbaInspectionHeaderRepository = pcbaInspectionHeaderRepository;
+    _pcbaInspectionLineRepository = pcbaInspectionLineRepository;
   }
 
   /// <summary>
@@ -68,7 +68,7 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
     var codes = new List<string>();
     if (includeAssy)
     {
-      var assyList = await _assyDefectRepository.GetListAsync(
+      var assyList = await _assyDefectHeaderRepository.GetListAsync(
           x => x.TenantCode == CurrentTenantCode
               && x.CompanyCode == CurrentCompanyCode
               && x.PlantCode != null
@@ -77,7 +77,7 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
     }
     if (includePcba)
     {
-      var pcbaList = await _pcbaInspectionRepository.GetListAsync(
+      var pcbaList = await _pcbaInspectionHeaderRepository.GetListAsync(
           x => x.TenantCode == CurrentTenantCode
               && x.CompanyCode == CurrentCompanyCode
               && x.PlantCode != null
@@ -111,7 +111,7 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
       return new List<TaktSelectOption>();
     }
     var options = new List<TaktSelectOption>();
-    var assyHit = await _assyDefectRepository.FirstAsync(
+    var assyHit = await _assyDefectHeaderRepository.FirstAsync(
         x => x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
             && x.PlantCode == plant);
@@ -123,7 +123,7 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
         DictLabel = ResolveCategoryName(CategoryAssy) ?? CategoryAssy,
       });
     }
-    var pcbaHit = await _pcbaInspectionRepository.FirstAsync(
+    var pcbaHit = await _pcbaInspectionHeaderRepository.FirstAsync(
         x => x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
             && x.PlantCode == plant);
@@ -159,7 +159,7 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
     var models = new List<string>();
     if (ShouldIncludeCategory(categoryFilter, CategoryAssy))
     {
-      var assyList = await _assyDefectRepository.GetListAsync(
+      var assyList = await _assyDefectHeaderRepository.GetListAsync(
           x => x.TenantCode == CurrentTenantCode
               && x.CompanyCode == CurrentCompanyCode
               && x.PlantCode == plant
@@ -169,7 +169,7 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
     }
     if (ShouldIncludeCategory(categoryFilter, CategoryPcba))
     {
-      var pcbaList = await _pcbaInspectionRepository.GetListAsync(
+      var pcbaList = await _pcbaInspectionHeaderRepository.GetListAsync(
           x => x.TenantCode == CurrentTenantCode
               && x.CompanyCode == CurrentCompanyCode
               && x.PlantCode == plant
@@ -350,7 +350,7 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
     var rows = new List<DefectMonthlyTrendSourceRow>();
     if (ShouldIncludeCategory(categoryFilter, CategoryAssy))
     {
-      var assyRows = await _assyDefectRepository.GetListAsync(
+      var assyRows = await _assyDefectHeaderRepository.GetListAsync(
           BuildAssyExpression(plantCode, modelFilter, rangeStart, rangeEndExclusive));
       rows.AddRange(assyRows.Select(MapAssySourceRow));
     }
@@ -376,8 +376,8 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
       DateTime rangeStart,
       DateTime rangeEndExclusive)
   {
-    var inspections = await _pcbaInspectionRepository.GetListAsync(
-        BuildPcbaInspectionExpression(plantCode, modelFilter));
+    var inspections = await _pcbaInspectionHeaderRepository.GetListAsync(
+        BuildPcbaInspectionHeaderExpression(plantCode, modelFilter));
     if (inspections.Count == 0)
     {
       return new List<DefectMonthlyTrendSourceRow>();
@@ -386,15 +386,15 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
         x => x.Id,
         x => new { x.PlantCode, x.ModelCode });
     var inspectionIds = inspectionMap.Keys.ToList();
-    var details = await _pcbaInspectionDetailRepository.GetListAsync(
+    var details = await _pcbaInspectionLineRepository.GetListAsync(
         d => d.TenantCode == CurrentTenantCode
             && d.CompanyCode == CurrentCompanyCode
-            && inspectionIds.Contains(d.PcbaInspectionId)
+            && inspectionIds.Contains(d.PcbaInspectionHeaderId)
             && d.IsObsolete == 0);
     var rows = new List<DefectMonthlyTrendSourceRow>();
     foreach (var detail in details)
     {
-      if (!inspectionMap.TryGetValue(detail.PcbaInspectionId, out var master))
+      if (!inspectionMap.TryGetValue(detail.PcbaInspectionHeaderId, out var master))
       {
         continue;
       }
@@ -457,13 +457,13 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
   /// <param name="rangeStart">期间起</param>
   /// <param name="rangeEndExclusive">期间止（不含）</param>
   /// <returns>表达式</returns>
-  private Expression<Func<TaktAssyDefect, bool>> BuildAssyExpression(
+  private Expression<Func<TaktAssyDefectHeader, bool>> BuildAssyExpression(
       string plantCode,
       string? modelFilter,
       DateTime rangeStart,
       DateTime rangeEndExclusive)
   {
-    var exp = Expressionable.Create<TaktAssyDefect>();
+    var exp = Expressionable.Create<TaktAssyDefectHeader>();
     exp = exp.And(x =>
         x.TenantCode == CurrentTenantCode
         && x.CompanyCode == CurrentCompanyCode
@@ -483,11 +483,11 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
   /// <param name="plantCode">工厂代码</param>
   /// <param name="modelFilter">机种</param>
   /// <returns>表达式</returns>
-  private Expression<Func<TaktPcbaInspection, bool>> BuildPcbaInspectionExpression(
+  private Expression<Func<TaktPcbaInspectionHeader, bool>> BuildPcbaInspectionHeaderExpression(
       string plantCode,
       string? modelFilter)
   {
-    var exp = Expressionable.Create<TaktPcbaInspection>();
+    var exp = Expressionable.Create<TaktPcbaInspectionHeader>();
     exp = exp.And(x =>
         x.TenantCode == CurrentTenantCode
         && x.CompanyCode == CurrentCompanyCode
@@ -504,7 +504,7 @@ public class TaktDefectMonthlyTrendService : TaktServiceBase, ITaktDefectMonthly
   /// </summary>
   /// <param name="entity">实体</param>
   /// <returns>源行</returns>
-  private static DefectMonthlyTrendSourceRow MapAssySourceRow(TaktAssyDefect entity)
+  private static DefectMonthlyTrendSourceRow MapAssySourceRow(TaktAssyDefectHeader entity)
   {
     var actual = entity.ProdActualQty;
     var defect = actual > 0m ? actual - entity.GoodQuantity : 0m;

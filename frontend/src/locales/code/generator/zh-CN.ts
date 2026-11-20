@@ -86,7 +86,7 @@ export default {
         tablenamenew: "请选择或输入表名（小写下划线）",
         tablenameedit: "表名（编辑不可改）",
         tablecomment: "请输入表描述",
-        gentemplatecategory: "请选择生成模板类型",
+        gentemplatetype: "请选择生成模板类型",
         indatabase: "是否在数据库中",
         subtablename: "请选择关联父表",
         subtablefkname: "请选择本表外键列",
@@ -125,7 +125,7 @@ export default {
       },
       rules: {
         tablecomment: "请输入表描述",
-        gentemplatecategory: "请选择生成模板类型",
+        gentemplatetype: "请选择生成模板类型",
         permsprefix: "请输入权限前缀",
         menubuttongroup: "请选择菜单按钮组",
         genmodulename: "请选择模块名称",

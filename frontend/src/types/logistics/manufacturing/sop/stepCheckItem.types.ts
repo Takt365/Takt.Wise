@@ -17,21 +17,21 @@ import type {
 
 /**
  * SOP 工步检验项目实体
- * 对应前端 TaktSopStepCheckItemDto
+ * 对应前端 TaktSopDocStepCheckItemDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 SopStepCheckItem
- * @description 对应后端 TaktSopStepCheckItemDto
+ * 对应前端 SopDocStepCheckItem
+ * @description 对应后端 TaktSopDocStepCheckItemDto
  */
-export interface SopStepCheckItem extends CompanyDtoBase {
+export interface SopDocStepCheckItem extends CompanyDtoBase {
   /**
    * SopStepCheckItemID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
    */
-  sopStepCheckItemId: string;
+  sopDocStepCheckItemId: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId: string;
+  sopDocStepId: string;
 
   /**
    * 工步 名称（填充字段）
@@ -64,18 +64,18 @@ export interface SopStepCheckItem extends CompanyDtoBase {
   sortOrder: number;
 
   /**
-   * 工步 （主表：TaktSopStep）
+   * 工步 （主表：TaktSopDocStep）
    */
-  step?: SopStep;
+  step?: SopDocStep;
 
 }
 
 
 /**
- * SopStepCheckItem 分页查询 DTO
+ * SopDocStepCheckItem 分页查询 DTO
  * 继承 TaktPagedQuery
  * 对应前端 SopStepCheckItemQuery
- * @description 对应后端 TaktSopStepCheckItemQueryDto
+ * @description 对应后端 TaktSopDocStepCheckItemQueryDto
  */
 export interface SopStepCheckItemQuery extends TaktPagedQuery {
   /**
@@ -89,7 +89,7 @@ export interface SopStepCheckItemQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -99,9 +99,9 @@ export interface SopStepCheckItemQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId?: string;
+  sopDocStepId?: string;
 
   /**
    * 检验项目名称
@@ -152,9 +152,9 @@ export interface SopStepCheckItemQuery extends TaktPagedQuery {
 
 
 /**
- * 创建SopStepCheckItem DTO
+ * 创建SopDocStepCheckItem DTO
  * 对应前端 SopStepCheckItemCreate
- * @description 对应后端 TaktSopStepCheckItemCreateDto
+ * @description 对应后端 TaktSopDocStepCheckItemCreateDto
  */
 export interface SopStepCheckItemCreate {
   /**
@@ -168,7 +168,7 @@ export interface SopStepCheckItemCreate {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -178,9 +178,9 @@ export interface SopStepCheckItemCreate {
   plantCode: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId: string;
+  sopDocStepId: string;
 
   /**
    * 检验项目名称
@@ -216,22 +216,22 @@ export interface SopStepCheckItemCreate {
 
 
 /**
- * 更新SopStepCheckItem DTO
- * 继承 TaktSopStepCheckItemCreateDto，添加 SopStepCheckItemId 字段
+ * 更新SopDocStepCheckItem DTO
+ * 继承 TaktSopDocStepCheckItemCreateDto，添加 SopDocStepCheckItemId 字段
  * 对应前端 SopStepCheckItemUpdate
- * @description 对应后端 TaktSopStepCheckItemUpdateDto
+ * @description 对应后端 TaktSopDocStepCheckItemUpdateDto
  */
 export interface SopStepCheckItemUpdate extends SopStepCheckItemCreate {
   /**
    * SopStepCheckItemID（标识要更新的实体）
    */
-  sopStepCheckItemId: string;
+  sopDocStepCheckItemId: string;
 
 }
 
 
 /**
- * SopStepCheckItem 排序更新 DTO
+ * SopDocStepCheckItem 排序更新 DTO
  * 对应前端 SopStepCheckItemSort
  * @description 对应后端 TaktSopStepCheckItemSortDto
  */
@@ -239,7 +239,7 @@ export interface SopStepCheckItemSort {
   /**
    * SopStepCheckItemID
    */
-  sopStepCheckItemId: string;
+  sopDocStepCheckItemId: string;
 
   /**
    * 排序号
@@ -250,9 +250,9 @@ export interface SopStepCheckItemSort {
 
 
 /**
- * SopStepCheckItem 导入模板行 DTO
+ * SopDocStepCheckItem 导入模板行 DTO
  * 对应前端 SopStepCheckItemTemplate
- * @description 对应后端 TaktSopStepCheckItemTemplateDto
+ * @description 对应后端 TaktSopDocStepCheckItemTemplateDto
  */
 export interface SopStepCheckItemTemplate {
   /**
@@ -266,7 +266,7 @@ export interface SopStepCheckItemTemplate {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -276,9 +276,9 @@ export interface SopStepCheckItemTemplate {
   plantCode?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId?: string;
+  sopDocStepId?: string;
 
   /**
    * 检验项目名称
@@ -314,9 +314,9 @@ export interface SopStepCheckItemTemplate {
 
 
 /**
- * SopStepCheckItem 导入 DTO（独立实现，不继承 TemplateDto）
+ * SopDocStepCheckItem 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SopStepCheckItemImport
- * @description 对应后端 TaktSopStepCheckItemImportDto
+ * @description 对应后端 TaktSopDocStepCheckItemImportDto
  */
 export interface SopStepCheckItemImport {
   /**
@@ -330,7 +330,7 @@ export interface SopStepCheckItemImport {
   companyCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -340,9 +340,9 @@ export interface SopStepCheckItemImport {
   plantCode?: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId?: string;
+  sopDocStepId?: string;
 
   /**
    * 检验项目名称
@@ -378,15 +378,15 @@ export interface SopStepCheckItemImport {
 
 
 /**
- * SopStepCheckItem 导出 DTO（独立实现，不继承响应 Dto）
+ * SopDocStepCheckItem 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 SopStepCheckItemExport
- * @description 对应后端 TaktSopStepCheckItemExportDto
+ * @description 对应后端 TaktSopDocStepCheckItemExportDto
  */
 export interface SopStepCheckItemExport {
   /**
    * SopStepCheckItemID
    */
-  sopStepCheckItemId: string;
+  sopDocStepCheckItemId: string;
 
   /**
    * 公司代码
@@ -399,9 +399,9 @@ export interface SopStepCheckItemExport {
   plantCode: string;
 
   /**
-   * 工步 ID（选项 TaktSopSteps/options；DictValue=Id）
+   * 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id）
    */
-  stepId: string;
+  sopDocStepId: string;
 
   /**
    * 检验项目名称

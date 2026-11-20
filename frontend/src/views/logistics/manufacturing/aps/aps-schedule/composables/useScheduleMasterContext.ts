@@ -7,38 +7,38 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { ApsSchedule } from '@/types/logistics/manufacturing/aps/schedule.types'
+import type { ApsScheduleHeader } from '@/types/logistics/manufacturing/aps/schedule.types'
 
 /** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
-export type ApsScheduleRowRecord = ApsSchedule | Record<string, unknown>
+export type ApsScheduleHeaderRowRecord = ApsScheduleHeader | Record<string, unknown>
 
 /** 主表选中行上下文 */
-export interface ApsScheduleMasterContext {
+export interface ApsScheduleHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
-  selecmedMasterRow: Ref<ApsScheduleRowRecord | null>
+  selecmedMasterRow: Ref<ApsScheduleHeaderRowRecord | null>
 }
 
-const apsScheduleMasterContextKey: InjectionKey<ApsScheduleMasterContext> = Symbol('scheduleMasterContext')
+const apsScheduleHeaderMasterContextKey: InjectionKey<ApsScheduleHeaderMasterContext> = Symbol('scheduleMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
- * @returns {ApsScheduleMasterContext} 主表上下文
+ * @returns {ApsScheduleHeaderMasterContext} 主表上下文
  */
-export function provideApsScheduleMasterContext(): ApsScheduleMasterContext {
-  const selecmedMasterRow = ref<ApsScheduleRowRecord | null>(null)
-  const ctx: ApsScheduleMasterContext = { selecmedMasterRow }
-  provide(apsScheduleMasterContextKey, ctx)
+export function provideApsScheduleHeaderMasterContext(): ApsScheduleHeaderMasterContext {
+  const selecmedMasterRow = ref<ApsScheduleHeaderRowRecord | null>(null)
+  const ctx: ApsScheduleHeaderMasterContext = { selecmedMasterRow }
+  provide(apsScheduleHeaderMasterContextKey, ctx)
   return ctx
 }
 
 /**
  * 在明细面板 inject 主表选中行
- * @returns {ApsScheduleMasterContext} 主表上下文
+ * @returns {ApsScheduleHeaderMasterContext} 主表上下文
  */
-export function useApsScheduleMasterContext(): ApsScheduleMasterContext {
-  const ctx = inject(apsScheduleMasterContextKey)
+export function useApsScheduleHeaderMasterContext(): ApsScheduleHeaderMasterContext {
+  const ctx = inject(apsScheduleHeaderMasterContextKey)
   if (!ctx) {
-    throw new Error('useApsScheduleMasterContext must be used within schedule index')
+    throw new Error('useApsScheduleHeaderMasterContext must be used within schedule index')
   }
   return ctx
 }

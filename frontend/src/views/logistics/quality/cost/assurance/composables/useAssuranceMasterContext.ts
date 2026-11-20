@@ -7,15 +7,15 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { QualityAssurance } from '@/types/logistics/quality/cost/assurance.types'
+import type { QualityAssuranceHeader } from '@/types/logistics/quality/cost/assuranceHeader.types'
 
 /** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
-export type QualityAssuranceRowRecord = QualityAssurance | Record<string, unknown>
+export type QualityAssuranceHeaderRowRecord = QualityAssuranceHeader | Record<string, unknown>
 
 /** 主表选中行上下文 */
 export interface QualityAssuranceMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
-  selecmedMasterRow: Ref<QualityAssuranceRowRecord | null>
+  selecmedMasterRow: Ref<QualityAssuranceHeaderRowRecord | null>
 }
 
 const qualityAssuranceMasterContextKey: InjectionKey<QualityAssuranceMasterContext> = Symbol('assuranceMasterContext')
@@ -25,7 +25,7 @@ const qualityAssuranceMasterContextKey: InjectionKey<QualityAssuranceMasterConte
  * @returns {QualityAssuranceMasterContext} 主表上下文
  */
 export function provideQualityAssuranceMasterContext(): QualityAssuranceMasterContext {
-  const selecmedMasterRow = ref<QualityAssuranceRowRecord | null>(null)
+  const selecmedMasterRow = ref<QualityAssuranceHeaderRowRecord | null>(null)
   const ctx: QualityAssuranceMasterContext = { selecmedMasterRow }
   provide(qualityAssuranceMasterContextKey, ctx)
   return ctx

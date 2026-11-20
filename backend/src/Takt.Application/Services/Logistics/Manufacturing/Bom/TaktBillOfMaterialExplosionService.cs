@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Bom
-// 文件名称：TaktBillOfMaterialExplosionService.cs
+// 文件名称：TaktBillOfMaterialHeaderExplosionService.cs
 // 创建时间：2026-08-28
 // 创建人：Takt365(Cursor AI)
 // 功能描述：BOM 递归展开服务（与物料清单 CRUD 分离）
@@ -19,61 +19,61 @@ using Takt.Shared.Exceptions;
 namespace Takt.Application.Services.Logistics.Manufacturing.Bom;
 
 /// <summary>
-/// BOM 递归展开服务（读 BOM/明细；与 TaktBillOfMaterialService 分离）
+/// BOM 递归展开服务（读 BOM/明细；与 TaktBillOfMaterialHeaderService 分离）
 /// </summary>
-public class TaktBillOfMaterialExplosionService : TaktServiceBase, ITaktBillOfMaterialExplosionService
+public class TaktBillOfMaterialHeaderExplosionService : TaktServiceBase, ITaktBillOfMaterialHeaderExplosionService
 {
-    private readonly ITaktCompanyRepository<TaktBillOfMaterial> _billOfMaterialRepository;
-    private readonly ITaktCompanyRepository<TaktBillOfMaterialItem> _billOfMaterialItemRepository;
+    private readonly ITaktCompanyRepository<TaktBillOfMaterialHeader> _billOfMaterialHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktBillOfMaterialLine> _billOfMaterialLineRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="billOfMaterialRepository">物料清单仓储</param>
-    /// <param name="billOfMaterialItemRepository">物料清单明细仓储</param>
+    /// <param name="billOfMaterialHeaderRepository">物料清单仓储</param>
+    /// <param name="billOfMaterialLineRepository">物料清单明细仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
-    public TaktBillOfMaterialExplosionService(
-        ITaktCompanyRepository<TaktBillOfMaterial> billOfMaterialRepository,
-        ITaktCompanyRepository<TaktBillOfMaterialItem> billOfMaterialItemRepository,
+    public TaktBillOfMaterialHeaderExplosionService(
+        ITaktCompanyRepository<TaktBillOfMaterialHeader> billOfMaterialHeaderRepository,
+        ITaktCompanyRepository<TaktBillOfMaterialLine> billOfMaterialLineRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _billOfMaterialRepository = billOfMaterialRepository;
-        _billOfMaterialItemRepository = billOfMaterialItemRepository;
+        _billOfMaterialHeaderRepository = billOfMaterialHeaderRepository;
+        _billOfMaterialLineRepository = billOfMaterialLineRepository;
     }
 
     /// <inheritdoc />
-    public async Task<TaktBillOfMaterialExplosionDto?> GetBillOfMaterialExplosionAsync(TaktBillOfMaterialExplosionQueryDto query)
+    public async Task<TaktBillOfMaterialHeaderExplosionDto?> GetBillOfMaterialHeaderExplosionAsync(TaktBillOfMaterialHeaderExplosionQueryDto query)
     {
         ArgumentNullException.ThrowIfNull(query);
-        if (query.BillOfMaterialId <= 0)
+        if (query.BillOfMaterialHeaderId <= 0)
         {
             throw new TaktBusinessException("物料清单 ID 无效");
         }
-        var root = await _billOfMaterialRepository.GetByIdAsync(query.BillOfMaterialId);
+        var root = await _billOfMaterialHeaderRepository.GetByIdAsync(query.BillOfMaterialHeaderId);
         if (root == null || root.TenantCode != CurrentTenantCode || root.CompanyCode != CurrentCompanyCode)
         {
             return null;
         }
         var quantity = query.Quantity <= 0 ? 1 : query.Quantity;
-        var result = new TaktBillOfMaterialExplosionDto
+        var result = new TaktBillOfMaterialHeaderExplosionDto
         {
-            BillOfMaterialId = root.Id,
+            BillOfMaterialHeaderId = root.Id,
             BomCode = root.BomCode,
             ParentMaterialCode = root.ParentMaterialCode,
             ParentMaterialName = root.BomName,
             ParentMaterialDescription = root.ParentMaterialDescription,
             Quantity = quantity,
-            Lines = new List<TaktBillOfMaterialExplosionLineDto>()
+            Lines = new List<TaktBillOfMaterialHeaderExplosionLineDto>()
         };
         if (query.IncludeLevelZero)
         {
             result.Lines.Add(BuildExplosionLevelZeroLine(root, quantity));
         }
         var pathStack = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { root.ParentMaterialCode };
-        await ExplodeBillOfMaterialAsync(root, quantity, 1, query.MaxLevel, root.ParentMaterialCode, pathStack, result.Lines);
+        await ExplodeBillOfMaterialHeaderAsync(root, quantity, 1, query.MaxLevel, root.ParentMaterialCode, pathStack, result.Lines);
         return result;
     }
 
@@ -83,13 +83,13 @@ public class TaktBillOfMaterialExplosionService : TaktServiceBase, ITaktBillOfMa
     /// <param name="bom">BOM 头</param>
     /// <param name="quantity">需求数量</param>
     /// <returns>层级 0 行</returns>
-    private static TaktBillOfMaterialExplosionLineDto BuildExplosionLevelZeroLine(TaktBillOfMaterial bom, decimal quantity)
+    private static TaktBillOfMaterialHeaderExplosionLineDto BuildExplosionLevelZeroLine(TaktBillOfMaterialHeader bom, decimal quantity)
     {
-        return new TaktBillOfMaterialExplosionLineDto
+        return new TaktBillOfMaterialHeaderExplosionLineDto
         {
             HierarchyLevel = 0,
             LevelPrefix = string.Empty,
-            SourceBillOfMaterialId = bom.Id,
+            SourceBillOfMaterialHeaderId = bom.Id,
             LineNumber = 0,
             MaterialId = 0,
             MaterialCode = bom.ParentMaterialCode,
@@ -115,35 +115,35 @@ public class TaktBillOfMaterialExplosionService : TaktServiceBase, ITaktBillOfMa
     /// <param name="immediateParentMaterialCode">直接父件物料编码</param>
     /// <param name="pathStack">展开路径（环检测）</param>
     /// <param name="lines">输出行</param>
-    private async Task ExplodeBillOfMaterialAsync(
-        TaktBillOfMaterial bom,
+    private async Task ExplodeBillOfMaterialHeaderAsync(
+        TaktBillOfMaterialHeader bom,
         decimal parentQuantity,
         int level,
         int maxLevel,
         string immediateParentMaterialCode,
         HashSet<string> pathStack,
-        List<TaktBillOfMaterialExplosionLineDto> lines)
+        List<TaktBillOfMaterialHeaderExplosionLineDto> lines)
     {
         if (level > maxLevel)
         {
             return;
         }
-        var items = await _billOfMaterialItemRepository.GetListAsync(x =>
+        var items = await _billOfMaterialLineRepository.GetListAsync(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
-            && x.BillOfMaterialId == bom.Id
+            && x.BillOfMaterialHeaderId == bom.Id
             && x.IsObsolete == 0);
         foreach (var item in items.OrderBy(x => x.LineNumber))
         {
             var cumulativeQuantity = CalcExplosionComponentQuantity(parentQuantity, bom, item);
             var childBom = await FindPublishedChildBomAsync(bom.PlantCode, item.MaterialCode, bom.BomType);
             var isCircular = pathStack.Contains(item.MaterialCode);
-            lines.Add(new TaktBillOfMaterialExplosionLineDto
+            lines.Add(new TaktBillOfMaterialHeaderExplosionLineDto
             {
                 HierarchyLevel = level,
                 LevelPrefix = new string('.', level),
-                SourceBillOfMaterialId = bom.Id,
-                SourceBillOfMaterialItemId = item.Id,
+                SourceBillOfMaterialHeaderId = bom.Id,
+                SourceBillOfMaterialLineId = item.Id,
                 LineNumber = item.LineNumber,
                 MaterialId = item.Id,
                 MaterialCode = item.MaterialCode,
@@ -168,7 +168,7 @@ public class TaktBillOfMaterialExplosionService : TaktServiceBase, ITaktBillOfMa
                 continue;
             }
             pathStack.Add(item.MaterialCode);
-            await ExplodeBillOfMaterialAsync(
+            await ExplodeBillOfMaterialHeaderAsync(
                 childBom,
                 cumulativeQuantity,
                 level + 1,
@@ -187,7 +187,7 @@ public class TaktBillOfMaterialExplosionService : TaktServiceBase, ITaktBillOfMa
     /// <param name="bom">BOM 头</param>
     /// <param name="item">明细行</param>
     /// <returns>累计需求量</returns>
-    private static decimal CalcExplosionComponentQuantity(decimal parentQuantity, TaktBillOfMaterial bom, TaktBillOfMaterialItem item)
+    private static decimal CalcExplosionComponentQuantity(decimal parentQuantity, TaktBillOfMaterialHeader bom, TaktBillOfMaterialLine item)
     {
         var baseQty = bom.ParentMaterialQuantity <= 0 ? 1 : bom.ParentMaterialQuantity;
         var usage = item.ActualUsageQuantity > 0
@@ -203,10 +203,10 @@ public class TaktBillOfMaterialExplosionService : TaktServiceBase, ITaktBillOfMa
     /// <param name="materialCode">物料编码</param>
     /// <param name="bomType">BOM 类型</param>
     /// <returns>已发布 BOM；无则 null</returns>
-    private async Task<TaktBillOfMaterial?> FindPublishedChildBomAsync(string plantCode, string materialCode, int bomType)
+    private async Task<TaktBillOfMaterialHeader?> FindPublishedChildBomAsync(string plantCode, string materialCode, int bomType)
     {
         var now = DateTime.Now;
-        var candidates = await _billOfMaterialRepository.GetListAsync(x =>
+        var candidates = await _billOfMaterialHeaderRepository.GetListAsync(x =>
             x.PlantCode == plantCode
             && x.ParentMaterialCode == materialCode
             && x.BomStatus == 1

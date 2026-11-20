@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Output
-// 文件名称：TaktPcbaOutputDetailSeedHelper.cs
+// 文件名称：TaktPcbaOutputLineSeedHelper.cs
 // 创建时间：2026-07-06
 // 创建人：Takt365(Cursor AI)
 // 功能描述：PCBA日报新增时按物料标准工时生成子表明细（生产时段=工作中心）
@@ -18,14 +18,14 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Output;
 /// <summary>
 /// PCBA日报明细默认子表行生成辅助
 /// </summary>
-internal static class TaktPcbaOutputDetailSeedHelper
+internal static class TaktPcbaOutputLineSeedHelper
 {
     /// <summary>
     /// 按标准工时工作中心构建默认明细预览列表
     /// </summary>
     /// <param name="operationTimes">标准工时列表</param>
     /// <returns>默认明细预览</returns>
-    public static List<TaktPcbaOutputDefaultDetailDto> BuildDefaultDetailPreview(
+    public static List<TaktPcbaOutputHeaderDefaultDetailDto> BuildDefaultDetailPreview(
         IReadOnlyList<TaktStandardOperationTime> operationTimes)
     {
         ArgumentNullException.ThrowIfNull(operationTimes);
@@ -33,7 +33,7 @@ internal static class TaktPcbaOutputDetailSeedHelper
         {
             return [];
         }
-        var details = new List<TaktPcbaOutputDefaultDetailDto>(operationTimes.Count);
+        var details = new List<TaktPcbaOutputHeaderDefaultDetailDto>(operationTimes.Count);
         var lineNumber = 10;
         foreach (var operationTime in operationTimes.OrderBy(x => x.WorkCenter, StringComparer.Ordinal))
         {
@@ -42,7 +42,7 @@ internal static class TaktPcbaOutputDetailSeedHelper
             {
                 continue;
             }
-            details.Add(new TaktPcbaOutputDefaultDetailDto
+            details.Add(new TaktPcbaOutputHeaderDefaultDetailDto
             {
                 LineNumber = lineNumber,
                 WorkCenter = workCenter,
@@ -63,7 +63,7 @@ internal static class TaktPcbaOutputDetailSeedHelper
     /// <param name="dto">创建 DTO</param>
     /// <param name="operationTimes">标准工时列表</param>
     public static void EnsureDefaultDetailsOnCreate(
-        TaktPcbaOutputCreateDto dto,
+        TaktPcbaOutputHeaderCreateDto dto,
         IReadOnlyList<TaktStandardOperationTime> operationTimes)
     {
         ArgumentNullException.ThrowIfNull(dto);
@@ -72,11 +72,11 @@ internal static class TaktPcbaOutputDetailSeedHelper
         {
             return;
         }
-        var submittedByWorkCenter = (dto.PcbaOutputDetails ?? new List<TaktPcbaOutputDetailCreateDto>())
+        var submittedByWorkCenter = (dto.Lines ?? new List<TaktPcbaOutputLineCreateDto>())
             .Where(d => !string.IsNullOrWhiteSpace(d.TimePeriod))
             .GroupBy(d => d.TimePeriod.Trim(), StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
-        var details = new List<TaktPcbaOutputDetailCreateDto>();
+        var details = new List<TaktPcbaOutputLineCreateDto>();
         var lineNumber = 10;
         foreach (var operationTime in operationTimes.OrderBy(x => x.WorkCenter, StringComparer.Ordinal))
         {
@@ -113,12 +113,12 @@ internal static class TaktPcbaOutputDetailSeedHelper
             }
             else
             {
-                details.Add(new TaktPcbaOutputDetailCreateDto
+                details.Add(new TaktPcbaOutputLineCreateDto
                 {
                     TenantCode = dto.TenantCode,
                     CompanyCode = dto.CompanyCode,
                     CultureCode = dto.CultureCode,
-                    PcbaOutputId = 0,
+                    PcbaOutputHeaderId = 0,
                     ProdOrderCode = dto.ProdOrderCode,
                     LineNumber = lineNumber,
                     TimePeriod = workCenter,
@@ -127,6 +127,6 @@ internal static class TaktPcbaOutputDetailSeedHelper
             }
             lineNumber += 10;
         }
-        dto.PcbaOutputDetails = details;
+        dto.Lines = details;
     }
 }

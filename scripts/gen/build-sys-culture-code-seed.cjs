@@ -2,8 +2,8 @@
 
 /**
  * 生成项目 UI 支持的 sys_culture_code 种子行
- * 当前仅：EN-US / JA-JP / ZH-CN / ZH-HK（与 TaktCultureSeedData 对齐）
- * 其余区域文化由 TaktDictDataSeedData 播种后软删除（IsDeleted=1）
+ * 当前仅：EN-US / JA-JP / ZH-CN / ZH-HK（与 TaktCultureHeaderSeedData 对齐）
+ * 其余区域文化由 TaktDictLineSeedData 播种后软删除（IsDeleted=1）
  * 约定：
  * - DictLabel = 本族语语言名
  * - DictValue = BCP47 大写（如 JA-JP）
@@ -19,16 +19,16 @@ const {
   escapeCs,
   resolveLanguage,
   resolveCultureRemarkZh,
-  cultureLabelOverride,
+  cultureHeaderLabelOverride,
 } = require('./data/country-locale-common.cjs');
 
 const languages = require(path.join(__dirname, 'data/languages-annexare.min.json'));
 const seedFile = path.join(
   __dirname,
-  '../../backend/src/Takt.Infrastructure/Data/Seeds/EntitySeedData/TaktDictDataSeedData.cs',
+  '../../backend/src/Takt.Infrastructure/Data/Seeds/EntitySeedData/TaktDictLineSeedData.cs',
 );
 
-/** 与 TaktCultureSeedData / 前端 UI 语言一致 */
+/** 与 TaktCultureHeaderSeedData / 前端 UI 语言一致 */
 const UI_SUPPORTED_COUNTRY_CODES = ['US', 'JP', 'HK', 'CN'];
 
 function resolveLangKey(bcp47) {
@@ -37,7 +37,7 @@ function resolveLangKey(bcp47) {
 }
 
 function resolveCultureLabel(code, bcp47) {
-  if (cultureLabelOverride[code]) return cultureLabelOverride[code];
+  if (cultureHeaderLabelOverride[code]) return cultureHeaderLabelOverride[code];
   const langKey = resolveLangKey(bcp47);
   const lang = languages[langKey];
   const native = (lang && lang.native) || (lang && lang.name) || langKey;
@@ -60,7 +60,7 @@ for (const code of UI_SUPPORTED_COUNTRY_CODES) {
   const bcp47 = resolveLanguage(code, row.languages);
   const dictValue = bcp47.toUpperCase();
   if (dictValue.length > 5) {
-    throw new Error(`Culture DictValue too long (>5): ${dictValue} for ${code}`);
+    throw new Error(`CultureHeader DictValue too long (>5): ${dictValue} for ${code}`);
   }
   rows.push({
     code,
@@ -100,7 +100,7 @@ if (marked.test(text)) {
   const re2 =
     /(\s*)\("sys_culture_code",[\s\S]*?(?=\s*\("sys_data_scope")/;
   if (!re2.test(text)) {
-    throw new Error('Cannot locate sys_culture_code block in TaktDictDataSeedData.cs');
+    throw new Error('Cannot locate sys_culture_code block in TaktDictLineSeedData.cs');
   }
   text = text.replace(
     re2,
@@ -110,5 +110,5 @@ if (marked.test(text)) {
 
 fs.writeFileSync(seedFile, text);
 console.log(
-  `Generated ${rows.length} UI-supported sys_culture_code rows (${rows.map((r) => r.dictValue).join(', ')}) -> TaktDictDataSeedData.cs`,
+  `Generated ${rows.length} UI-supported sys_culture_code rows (${rows.map((r) => r.dictValue).join(', ')}) -> TaktDictLineSeedData.cs`,
 );

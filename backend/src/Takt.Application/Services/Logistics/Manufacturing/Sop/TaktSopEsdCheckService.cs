@@ -288,8 +288,8 @@ public class TaktSopEsdCheckService : TaktServiceBase, ITaktSopEsdCheckService
             exp = exp.And(x =>
                 (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || SqlFunc.ToString(x.WorkstationId).Contains(keywords)
-                || SqlFunc.ToString(x.ExecId).Contains(keywords)
-                || SqlFunc.ToString(x.EmployeeId).Contains(keywords)
+                || SqlFunc.ToString(x.SopExecHeaderId).Contains(keywords)
+                || SqlFunc.ToString(x.EmployeeHeaderId).Contains(keywords)
                 || (x.DeviceCode != null && x.DeviceCode.Contains(keywords))
                 || SqlFunc.ToString(x.ResistanceValue).Contains(keywords)
                 || SqlFunc.ToString(x.IsCompliant).Contains(keywords)
@@ -312,14 +312,14 @@ public class TaktSopEsdCheckService : TaktServiceBase, ITaktSopEsdCheckService
             exp = exp.And(x => x.WorkstationId == queryDto.WorkstationId);
         }
 
-        if (queryDto?.ExecId.HasValue == true)
+        if (queryDto?.SopExecHeaderId.HasValue == true)
         {
-            exp = exp.And(x => x.ExecId == queryDto.ExecId);
+            exp = exp.And(x => x.SopExecHeaderId == queryDto.SopExecHeaderId);
         }
 
-        if (queryDto?.EmployeeId.HasValue == true)
+        if (queryDto?.EmployeeHeaderId.HasValue == true)
         {
-            exp = exp.And(x => x.EmployeeId == queryDto.EmployeeId);
+            exp = exp.And(x => x.EmployeeHeaderId == queryDto.EmployeeHeaderId);
         }
 
         if (!string.IsNullOrEmpty(queryDto?.DeviceCode))

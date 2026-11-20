@@ -39,7 +39,7 @@ export interface FinancialPeriod extends TenantCoreDtoBase {
   financialYearCode: string;
 
   /**
-   * 会计期间编码（YYYYMM，如 201101、202704）
+   * 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
    */
   periodCode: string;
 
@@ -88,7 +88,7 @@ export interface FinancialPeriodQuery extends TaktPagedQuery {
   financialYearCode?: string;
 
   /**
-   * 会计期间编码（YYYYMM，如 201101、202704）
+   * 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
    */
   periodCode?: string;
 
@@ -156,7 +156,7 @@ export interface FinancialPeriodCreate {
   financialYearCode: string;
 
   /**
-   * 会计期间编码（YYYYMM，如 201101、202704）
+   * 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
    */
   periodCode: string;
 
@@ -228,7 +228,7 @@ export interface FinancialPeriodTemplate {
   financialYearCode?: string;
 
   /**
-   * 会计期间编码（YYYYMM，如 201101、202704）
+   * 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
    */
   periodCode?: string;
 
@@ -286,7 +286,7 @@ export interface FinancialPeriodImport {
   financialYearCode?: string;
 
   /**
-   * 会计期间编码（YYYYMM，如 201101、202704）
+   * 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
    */
   periodCode?: string;
 
@@ -344,7 +344,7 @@ export interface FinancialPeriodExport {
   financialYearCode: string;
 
   /**
-   * 会计期间编码（YYYYMM，如 201101、202704）
+   * 会计期间（YYYY-MM；Length=7，如 2011-01、2027-04）
    */
   periodCode: string;
 

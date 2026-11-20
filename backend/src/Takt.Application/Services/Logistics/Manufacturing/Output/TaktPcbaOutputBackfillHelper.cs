@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Output
-// 文件名称：TaktPcbaOutputBackfillHelper.cs
+// 文件名称：TaktPcbaOutputHeaderBackfillHelper.cs
 // 创建时间：2026-07-13
 // 创建人：Takt365(Cursor AI)
 // 功能描述：PCBA日报主表按生产工单回填 PlantCode/物料/批次等字段
@@ -20,7 +20,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Output;
 /// <summary>
 /// PCBA日报主表工单回填辅助
 /// </summary>
-internal static class TaktPcbaOutputBackfillHelper
+internal static class TaktPcbaOutputHeaderBackfillHelper
 {
     /// <summary>
     /// 按工单号回填 PCBA 日报主表（PlantCode、工单类别、机种、物料、批次、数量、序列号）
@@ -38,7 +38,7 @@ internal static class TaktPcbaOutputBackfillHelper
         string tenantCode,
         string companyCode,
         string prodOrderCode,
-        TaktPcbaOutput entity)
+        TaktPcbaOutputHeader entity)
     {
         ArgumentNullException.ThrowIfNull(productionOrderRepository);
         ArgumentNullException.ThrowIfNull(modelDestinationRepository);

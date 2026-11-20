@@ -147,7 +147,7 @@ public sealed class TaktNumberingGenerator : ITaktNumberingGenerator
     /// <returns>预览模型</returns>
     private async Task<TaktNumberingModel> BuildPreviewAsync(
         TaktNumbering rule,
-        int businessMaxSequence,
+        long businessMaxSequence,
         CancellationToken cancellationToken)
     {
         var now = DateTime.Now;
@@ -170,7 +170,7 @@ public sealed class TaktNumberingGenerator : ITaktNumberingGenerator
     /// <returns>生成结果</returns>
     private async Task<TaktNumberingModel> PersistNextCodeAsync(
         TaktNumbering rule,
-        int businessMaxSequence,
+        long businessMaxSequence,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

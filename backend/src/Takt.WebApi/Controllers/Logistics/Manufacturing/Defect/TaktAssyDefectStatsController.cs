@@ -1,10 +1,10 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Logistics.Manufacturing.Defect
-// 文件名称：TaktAssyDefectStatsController.cs
+// 文件名称：TaktAssyDefectHeaderStatsController.cs
 // 创建时间：2026-08-31
 // 创建人：Takt365(Cursor AI)
-// 功能描述：组立不良看板统计控制器（与 TaktAssyDefects CRUD 分离）
+// 功能描述：组立不良看板统计控制器（与 TaktAssyDefectHeaders CRUD 分离）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -22,17 +22,17 @@ namespace Takt.WebApi.Controllers.Logistics.Manufacturing.Defect;
 /// </summary>
 [ApiModule(4, "后勤管理")]
 [Route("api/[controller]", Name = "组立不良统计")]
-public class TaktAssyDefectStatsController : TaktControllerBase
+public class TaktAssyDefectHeaderStatsController : TaktControllerBase
 {
-    private readonly ITaktAssyDefectStatService _assyDefectStatService;
+    private readonly ITaktAssyDefectHeaderStatService _assyDefectHeaderStatService;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="assyDefectStatService">组立不良统计服务</param>
-    public TaktAssyDefectStatsController(ITaktAssyDefectStatService assyDefectStatService)
+    /// <param name="assyDefectHeaderStatService">组立不良统计服务</param>
+    public TaktAssyDefectHeaderStatsController(ITaktAssyDefectHeaderStatService assyDefectHeaderStatService)
     {
-        _assyDefectStatService = assyDefectStatService;
+        _assyDefectHeaderStatService = assyDefectHeaderStatService;
     }
 
     /// <summary>
@@ -42,11 +42,11 @@ public class TaktAssyDefectStatsController : TaktControllerBase
     /// <returns>组立不良统计</returns>
     [TaktPermission("logistics:manufacturing:defect:mfg1:list", "组立不良统计")]
     [HttpGet("defect-stat")]
-    public async Task<IActionResult> GetAssyDefectStatAsync([FromQuery] TaktDefectStatQueryDto queryDto)
+    public async Task<IActionResult> GetAssyDefectHeaderStatAsync([FromQuery] TaktDefectStatQueryDto queryDto)
     {
         try
         {
-            var result = await _assyDefectStatService.GetAssyDefectStatAsync(queryDto);
+            var result = await _assyDefectHeaderStatService.GetAssyDefectHeaderStatAsync(queryDto);
             return Success(result, "查询成功");
         }
         catch (Exception ex)

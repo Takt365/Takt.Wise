@@ -50,16 +50,16 @@ INSERT INTO {{ tenant_db }}.dbo.takt_identity_menu (
 {{~ end ~}}
 {{~ if table.is_gen_translation == 1 ~}}
 -- ---------- 翻译 SQL（IsGenTranslation = 1 时生成） ----------
--- 表：{{ tenant_db }}.dbo.takt_foundation_translation（tenant_code={{ tenant_code }}）
-INSERT INTO {{ tenant_db }}.dbo.takt_foundation_translation (
-  id, tenant_code, culture_id, culture_code, i18n_key, translation_text, resource_group, resource_type, created_by, created_at, is_deleted
+-- 表：{{ tenant_db }}.dbo.takt_foundation_culture_line（tenant_code={{ tenant_code }}）
+INSERT INTO {{ tenant_db }}.dbo.takt_foundation_culture_line (
+  id, tenant_code, culture_header_id, culture_code, i18n_key, culture_line_text, resource_group, resource_type, created_by, created_at, is_deleted
 ) VALUES
-{{~ for row in table.sql_translation_rows ~}}
+{{~ for row in table.sql_cultureLine_rows ~}}
 {{~ row_group = (row.resource_group == "menu" ? module_group : 10) ~}}
 {{~ if for.first ~}}
-  ({{ row.id }}, N'{{ tenant_code }}', (SELECT TOP 1 id FROM {{ tenant_db }}.dbo.takt_foundation_culture WHERE culture_code = N'{{ row.culture }}' AND tenant_code = N'{{ tenant_code }}' AND is_deleted = 0), N'{{ row.culture }}', N'{{ row.resource_key | string.replace "'" "''" }}', N'{{ row.translation_value | string.replace "'" "''" }}', {{ row_group }}, 0, 0, GETDATE(), 0)
+  ({{ row.id }}, N'{{ tenant_code }}', (SELECT TOP 1 id FROM {{ tenant_db }}.dbo.takt_foundation_culture WHERE culture_code = N'{{ row.culture }}' AND tenant_code = N'{{ tenant_code }}' AND is_deleted = 0), N'{{ row.culture }}', N'{{ row.resource_key | string.replace "'" "''" }}', N'{{ row.cultureLine_value | string.replace "'" "''" }}', {{ row_group }}, 0, 0, GETDATE(), 0)
 {{~ else ~}}
-  ,({{ row.id }}, N'{{ tenant_code }}', (SELECT TOP 1 id FROM {{ tenant_db }}.dbo.takt_foundation_culture WHERE culture_code = N'{{ row.culture }}' AND tenant_code = N'{{ tenant_code }}' AND is_deleted = 0), N'{{ row.culture }}', N'{{ row.resource_key | string.replace "'" "''" }}', N'{{ row.translation_value | string.replace "'" "''" }}', {{ row_group }}, 0, 0, GETDATE(), 0)
+  ,({{ row.id }}, N'{{ tenant_code }}', (SELECT TOP 1 id FROM {{ tenant_db }}.dbo.takt_foundation_culture WHERE culture_code = N'{{ row.culture }}' AND tenant_code = N'{{ tenant_code }}' AND is_deleted = 0), N'{{ row.culture }}', N'{{ row.resource_key | string.replace "'" "''" }}', N'{{ row.cultureLine_value | string.replace "'" "''" }}', {{ row_group }}, 0, 0, GETDATE(), 0)
 {{~ end ~}}
 {{~ end ~}}
 ;

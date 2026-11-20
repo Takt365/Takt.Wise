@@ -35,9 +35,9 @@ export type TaktTableScrollLayout =
   | 'pageWithInnerTabs'
   | 'treeRight'
   | 'treeLeft'
-  | 'masterDetailLr'
-  | 'masterDetailTbMaster'
-  | 'masterDetailTbDetail'
+  | 'headerLineLr'
+  | 'lineTbMaster'
+  | 'lineTbDetail'
   | 'editable';
 
 /**
@@ -282,7 +282,7 @@ export function measureConstrainedTableScrollY(
  * @param options.tableHeaderPx 表头高度回退
  * @returns 共享 scroll.y（px）
  */
-export function computeMasterDetailLrSharedScrollYPx(
+export function computeHeaderLineLrSharedScrollYPx(
   paneHeight: number,
   options: {
     masterChromePx?: number;
@@ -338,13 +338,13 @@ export function computeTableScrollYPx(
   const vh = resolveTableViewportHeight(viewportHeight);
   let raw: number;
   switch (layout) {
-    case 'masterDetailTbMaster':
+    case 'lineTbMaster':
       raw = Math.floor(vh * 0.4 - 72);
       break;
-    case 'masterDetailTbDetail':
+    case 'lineTbDetail':
       raw = Math.floor(vh * 0.55 - 96);
       break;
-    case 'masterDetailLr':
+    case 'headerLineLr':
       // 左右主子表：扣除页壳与右栏明细标题/工具栏/分页，避免 scroll.y 过大导致表头表体横向错位
       raw = vh - TAKT_TABLE_VIEWPORT_CHROME_RESERVE - TAKT_TABLE_MASTER_DETAIL_LR_DETAIL_CHROME_PX;
       break;

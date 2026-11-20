@@ -16,6 +16,8 @@ import type {
   BomMaterialZeroPriceResult,
   BomMaterialZeroPriceMovingBackfillDto,
   BomMaterialZeroPriceMovingBackfillResult,
+  BomMaterialZeroPriceStandardBackfillDto,
+  BomMaterialZeroPriceStandardBackfillResult,
   BomMaterialZeroPriceManualMovingDto,
   BomMaterialZeroPricePcbSectMarkDto,
   BomMaterialZeroPricePcbSectMarkResult,
@@ -76,6 +78,22 @@ export function backfillBomMaterialZeroPriceMoving(
 ): Promise<BomMaterialZeroPriceMovingBackfillResult> {
   return request<BomMaterialZeroPriceMovingBackfillResult>({
     url: `${BOM_MATERIAL_ZERO_PRICE_API_BASE}/backfill-moving-price`,
+    method: 'post',
+    data: dto,
+    timeout: 600000,
+  })
+}
+
+/**
+ * 回填标准价格/单位/货币（物料评估同工厂同会计期间；仅标准价为 0 的展开行）
+ * @param dto 工厂+核算月；机种可选
+ * @returns {Promise<BomMaterialZeroPriceStandardBackfillResult>} 回填统计
+ */
+export function backfillBomMaterialZeroPriceStandard(
+  dto: BomMaterialZeroPriceStandardBackfillDto,
+): Promise<BomMaterialZeroPriceStandardBackfillResult> {
+  return request<BomMaterialZeroPriceStandardBackfillResult>({
+    url: `${BOM_MATERIAL_ZERO_PRICE_API_BASE}/backfill-standard-price`,
     method: 'post',
     data: dto,
     timeout: 600000,

@@ -16,7 +16,7 @@
     layout="horizontal"
     label-align="right"
   >
-    <a-tabs
+    <TaktFormTabs
       v-model:active-key="activeTab"
       class="production-equipment-form-tabs"
     >
@@ -27,18 +27,988 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
-              <a-col :span="12">
-                <a-form-item
-                  :label="t('common.page.entity.culturecode')"
-                  name="cultureCode"
-                >
-                  <a-input
-                    v-model:value="formState.cultureCode"
-                    disabled
-                    :placeholder="t('common.page.form.placeholder.input')"
-                  />
-                </a-form-item>
-              </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('plantCode')"
+                name="plantCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.plantCode"
+                  api-url="TaktPlants/options"
+                  :placeholder="pi.ph('plantCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('equipCategory')"
+                name="equipCategory"
+              >
+                <TaktSelect
+                  v-model:value="formState.equipCategory"
+                  dict-type="logistics_maintenance_equip_category"
+                  :placeholder="pi.ph('equipCategory')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="t('common.page.form.numberingRule')"
+                name="numberingRuleCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.numberingRuleCode"
+                  api-url="TaktNumberings/options"
+                  :api-params="{ documentType: '生产设备' }"
+                  :placeholder="t('common.page.form.placeholder.selectonly')"
+                  :disabled="!!formData?.productionEquipmentId || loading"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('prodEquipCode')"
+                name="prodEquipCode"
+              >
+                <a-input
+                  v-model:value="formState.prodEquipCode"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('prodEquipName')"
+                name="prodEquipName"
+              >
+                <a-input
+                  v-model:value="formState.prodEquipName"
+                  :placeholder="pi.ph('prodEquipName')"
+                  show-count
+                  :maxlength="40"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('manufacturer')"
+                name="manufacturer"
+              >
+                <a-input
+                  v-model:value="formState.manufacturer"
+                  :placeholder="pi.ph('manufacturer')"
+                  show-count
+                  :maxlength="40"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('equipBrand')"
+                name="equipBrand"
+              >
+                <a-input
+                  v-model:value="formState.equipBrand"
+                  :placeholder="pi.ph('equipBrand')"
+                  show-count
+                  :maxlength="40"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('machineType')"
+                name="machineType"
+              >
+                <a-input
+                  v-model:value="formState.machineType"
+                  :placeholder="pi.ph('machineType')"
+                  show-count
+                  :maxlength="40"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('modelCode')"
+                name="modelCode"
+              >
+                <a-input
+                  v-model:value="formState.modelCode"
+                  :placeholder="pi.ph('modelCode')"
+                  show-count
+                  :maxlength="40"
+                  allow-clear
+                  :disabled="!!formData?.productionEquipmentId"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-1"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (2/8)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('serialCode')"
+                name="serialCode"
+              >
+                <a-input
+                  v-model:value="formState.serialCode"
+                  :placeholder="pi.ph('serialCode')"
+                  show-count
+                  :maxlength="40"
+                  allow-clear
+                  :disabled="!!formData?.productionEquipmentId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('manufacturingDate')"
+                name="manufacturingDate"
+              >
+                <a-date-picker
+                  v-model:value="formState.manufacturingDate"
+                  :placeholder="pi.ph('manufacturingDate')"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('equipSpecification')"
+                name="equipSpecification"
+              >
+                <a-input
+                  v-model:value="formState.equipSpecification"
+                  :placeholder="pi.ph('equipSpecification')"
+                  show-count
+                  :maxlength="200"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('stdCycleTimeSeconds')"
+                name="stdCycleTimeSeconds"
+              >
+                <a-input-number
+                  v-model:value="formState.stdCycleTimeSeconds"
+                  :placeholder="pi.ph('stdCycleTimeSeconds')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('stdMinutesPerUnit')"
+                name="stdMinutesPerUnit"
+              >
+                <a-input-number
+                  v-model:value="formState.stdMinutesPerUnit"
+                  :placeholder="pi.ph('stdMinutesPerUnit')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('stdMinutesPerCycle')"
+                name="stdMinutesPerCycle"
+              >
+                <a-input-number
+                  v-model:value="formState.stdMinutesPerCycle"
+                  :placeholder="pi.ph('stdMinutesPerCycle')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('theoreticalSpm')"
+                name="theoreticalSpm"
+              >
+                <a-input-number
+                  v-model:value="formState.theoreticalSpm"
+                  :placeholder="pi.ph('theoreticalSpm')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('theoreticalCycleTimeSeconds')"
+                name="theoreticalCycleTimeSeconds"
+              >
+                <a-input-number
+                  v-model:value="formState.theoreticalCycleTimeSeconds"
+                  :placeholder="pi.ph('theoreticalCycleTimeSeconds')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('stdEquipHourlyCapacity')"
+                name="stdEquipHourlyCapacity"
+              >
+                <a-input-number
+                  v-model:value="formState.stdEquipHourlyCapacity"
+                  :placeholder="pi.ph('stdEquipHourlyCapacity')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('availabilityRate')"
+                name="availabilityRate"
+              >
+                <a-input-number
+                  v-model:value="formState.availabilityRate"
+                  :placeholder="pi.ph('availabilityRate')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-2"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (3/8)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('performanceRate')"
+                name="performanceRate"
+              >
+                <a-input-number
+                  v-model:value="formState.performanceRate"
+                  :placeholder="pi.ph('performanceRate')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('setupMinutes')"
+                name="setupMinutes"
+              >
+                <a-input-number
+                  v-model:value="formState.setupMinutes"
+                  :placeholder="pi.ph('setupMinutes')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('moldChangeMinutes')"
+                name="moldChangeMinutes"
+              >
+                <a-input-number
+                  v-model:value="formState.moldChangeMinutes"
+                  :placeholder="pi.ph('moldChangeMinutes')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('materialChangeMinutes')"
+                name="materialChangeMinutes"
+              >
+                <a-input-number
+                  v-model:value="formState.materialChangeMinutes"
+                  :placeholder="pi.ph('materialChangeMinutes')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('mtbfHours')"
+                name="mtbfHours"
+              >
+                <a-input-number
+                  v-model:value="formState.mtbfHours"
+                  :placeholder="pi.ph('mtbfHours')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('mttrHours')"
+                name="mttrHours"
+              >
+                <a-input-number
+                  v-model:value="formState.mttrHours"
+                  :placeholder="pi.ph('mttrHours')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('repeatabilityAccuracy')"
+                name="repeatabilityAccuracy"
+              >
+                <a-input-number
+                  v-model:value="formState.repeatabilityAccuracy"
+                  :placeholder="pi.ph('repeatabilityAccuracy')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('shutHeightAccuracy')"
+                name="shutHeightAccuracy"
+              >
+                <a-input-number
+                  v-model:value="formState.shutHeightAccuracy"
+                  :placeholder="pi.ph('shutHeightAccuracy')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('injectionAccuracy')"
+                name="injectionAccuracy"
+              >
+                <a-input-number
+                  v-model:value="formState.injectionAccuracy"
+                  :placeholder="pi.ph('injectionAccuracy')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('temperatureControlAccuracy')"
+                name="temperatureControlAccuracy"
+              >
+                <a-input-number
+                  v-model:value="formState.temperatureControlAccuracy"
+                  :placeholder="pi.ph('temperatureControlAccuracy')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-3"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (4/8)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('pressureControlAccuracy')"
+                name="pressureControlAccuracy"
+              >
+                <a-input-number
+                  v-model:value="formState.pressureControlAccuracy"
+                  :placeholder="pi.ph('pressureControlAccuracy')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('processCapabilityCpk')"
+                name="processCapabilityCpk"
+              >
+                <a-input-number
+                  v-model:value="formState.processCapabilityCpk"
+                  :placeholder="pi.ph('processCapabilityCpk')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('maxDimensionalTolerance')"
+                name="maxDimensionalTolerance"
+              >
+                <a-input-number
+                  v-model:value="formState.maxDimensionalTolerance"
+                  :placeholder="pi.ph('maxDimensionalTolerance')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('maxMoldDimension')"
+                name="maxMoldDimension"
+              >
+                <a-input
+                  v-model:value="formState.maxMoldDimension"
+                  :placeholder="pi.ph('maxMoldDimension')"
+                  show-count
+                  :maxlength="100"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('minMoldDimension')"
+                name="minMoldDimension"
+              >
+                <a-input
+                  v-model:value="formState.minMoldDimension"
+                  :placeholder="pi.ph('minMoldDimension')"
+                  show-count
+                  :maxlength="100"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('maxMoldWeightTon')"
+                name="maxMoldWeightTon"
+              >
+                <a-input-number
+                  v-model:value="formState.maxMoldWeightTon"
+                  :placeholder="pi.ph('maxMoldWeightTon')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('moldHeightRange')"
+                name="moldHeightRange"
+              >
+                <a-input
+                  v-model:value="formState.moldHeightRange"
+                  :placeholder="pi.ph('moldHeightRange')"
+                  show-count
+                  :maxlength="100"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('ejectionType')"
+                name="ejectionType"
+              >
+                <TaktSelect
+                  v-model:value="formState.ejectionType"
+                  dict-type="logistics_ejection_type"
+                  :placeholder="pi.ph('ejectionType')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('ejectionStrokeMm')"
+                name="ejectionStrokeMm"
+              >
+                <a-input-number
+                  v-model:value="formState.ejectionStrokeMm"
+                  :placeholder="pi.ph('ejectionStrokeMm')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cavityCount')"
+                name="cavityCount"
+              >
+                <a-input-number
+                  v-model:value="formState.cavityCount"
+                  :placeholder="pi.ph('cavityCount')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-4"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (5/8)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('quickMoldChange')"
+                name="quickMoldChange"
+              >
+                <TaktSelect
+                  v-model:value="formState.quickMoldChange"
+                  dict-type="sys_yes_no"
+                  :placeholder="pi.ph('quickMoldChange')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('moldCode')"
+                name="moldCode"
+              >
+                <a-input
+                  v-model:value="formState.moldCode"
+                  :placeholder="pi.ph('moldCode')"
+                  show-count
+                  :maxlength="40"
+                  allow-clear
+                  :disabled="!!formData?.productionEquipmentId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('ratedTonnage')"
+                name="ratedTonnage"
+              >
+                <a-input-number
+                  v-model:value="formState.ratedTonnage"
+                  :placeholder="pi.ph('ratedTonnage')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('clampingForceKn')"
+                name="clampingForceKn"
+              >
+                <a-input-number
+                  v-model:value="formState.clampingForceKn"
+                  :placeholder="pi.ph('clampingForceKn')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('maxStrokeMm')"
+                name="maxStrokeMm"
+              >
+                <a-input-number
+                  v-model:value="formState.maxStrokeMm"
+                  :placeholder="pi.ph('maxStrokeMm')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('openStrokeMm')"
+                name="openStrokeMm"
+              >
+                <a-input-number
+                  v-model:value="formState.openStrokeMm"
+                  :placeholder="pi.ph('openStrokeMm')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('platenSize')"
+                name="platenSize"
+              >
+                <a-input
+                  v-model:value="formState.platenSize"
+                  :placeholder="pi.ph('platenSize')"
+                  show-count
+                  :maxlength="100"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('ratedVoltage')"
+                name="ratedVoltage"
+              >
+                <a-input-number
+                  v-model:value="formState.ratedVoltage"
+                  :placeholder="pi.ph('ratedVoltage')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('ratedPowerKw')"
+                name="ratedPowerKw"
+              >
+                <a-input-number
+                  v-model:value="formState.ratedPowerKw"
+                  :placeholder="pi.ph('ratedPowerKw')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('airConsumptionLpm')"
+                name="airConsumptionLpm"
+              >
+                <a-input-number
+                  v-model:value="formState.airConsumptionLpm"
+                  :placeholder="pi.ph('airConsumptionLpm')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-5"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (6/8)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('coolingWaterFlowLpm')"
+                name="coolingWaterFlowLpm"
+              >
+                <a-input-number
+                  v-model:value="formState.coolingWaterFlowLpm"
+                  :placeholder="pi.ph('coolingWaterFlowLpm')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('operatorCount')"
+                name="operatorCount"
+              >
+                <a-input-number
+                  v-model:value="formState.operatorCount"
+                  :placeholder="pi.ph('operatorCount')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('isCriticalResource')"
+                name="isCriticalResource"
+              >
+                <TaktSelect
+                  v-model:value="formState.isCriticalResource"
+                  dict-type="sys_yes_no"
+                  :placeholder="pi.ph('isCriticalResource')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('parallelCapacity')"
+                name="parallelCapacity"
+              >
+                <a-input-number
+                  v-model:value="formState.parallelCapacity"
+                  :placeholder="pi.ph('parallelCapacity')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('allowRushOrder')"
+                name="allowRushOrder"
+              >
+                <TaktSelect
+                  v-model:value="formState.allowRushOrder"
+                  dict-type="sys_yes_no"
+                  :placeholder="pi.ph('allowRushOrder')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('warmupMinutes')"
+                name="warmupMinutes"
+              >
+                <a-input-number
+                  v-model:value="formState.warmupMinutes"
+                  :placeholder="pi.ph('warmupMinutes')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('operatingTempRange')"
+                name="operatingTempRange"
+              >
+                <a-input
+                  v-model:value="formState.operatingTempRange"
+                  :placeholder="pi.ph('operatingTempRange')"
+                  show-count
+                  :maxlength="40"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('operatingHumidityRange')"
+                name="operatingHumidityRange"
+              >
+                <a-input
+                  v-model:value="formState.operatingHumidityRange"
+                  :placeholder="pi.ph('operatingHumidityRange')"
+                  show-count
+                  :maxlength="40"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('noiseLevelDb')"
+                name="noiseLevelDb"
+              >
+                <a-input-number
+                  v-model:value="formState.noiseLevelDb"
+                  :placeholder="pi.ph('noiseLevelDb')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('equipmentRunStatus')"
+                name="equipmentRunStatus"
+              >
+                <TaktSelect
+                  v-model:value="formState.equipmentRunStatus"
+                  dict-type="logistics_equipment_run_status"
+                  :placeholder="pi.ph('equipmentRunStatus')"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-6"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (7/8)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('maintenanceIntervalHours')"
+                name="maintenanceIntervalHours"
+              >
+                <a-input-number
+                  v-model:value="formState.maintenanceIntervalHours"
+                  :placeholder="pi.ph('maintenanceIntervalHours')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cumulativeRunHours')"
+                name="cumulativeRunHours"
+              >
+                <a-input-number
+                  v-model:value="formState.cumulativeRunHours"
+                  :placeholder="pi.ph('cumulativeRunHours')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('interfaceType')"
+                name="interfaceType"
+              >
+                <a-input
+                  v-model:value="formState.interfaceType"
+                  :placeholder="pi.ph('interfaceType')"
+                  show-count
+                  :maxlength="40"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('commissioningDate')"
+                name="commissioningDate"
+              >
+                <a-date-picker
+                  v-model:value="formState.commissioningDate"
+                  :placeholder="pi.ph('commissioningDate')"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('decommissioningDate')"
+                name="decommissioningDate"
+              >
+                <a-date-picker
+                  v-model:value="formState.decommissioningDate"
+                  :placeholder="pi.ph('decommissioningDate')"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('scrapDate')"
+                name="scrapDate"
+              >
+                <a-date-picker
+                  v-model:value="formState.scrapDate"
+                  :placeholder="pi.ph('scrapDate')"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('placementLocation')"
+                name="placementLocation"
+              >
+                <a-input
+                  v-model:value="formState.placementLocation"
+                  :placeholder="pi.ph('placementLocation')"
+                  show-count
+                  :maxlength="40"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('equipAdministratorId')"
+                name="equipAdministratorId"
+              >
+                <TaktSelect
+                  v-model:value="formState.equipAdministratorId"
+                  api-url="TaktEmployeeHeaders/options"
+                  :placeholder="pi.ph('equipAdministratorId')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('equipAdministratorName')"
+                name="equipAdministratorName"
+              >
+                <a-input
+                  v-model:value="formState.equipAdministratorName"
+                  :placeholder="pi.ph('equipAdministratorName')"
+                  show-count
+                  :maxlength="80"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('prodEquipStatus')"
+                name="prodEquipStatus"
+              >
+                <TaktSelect
+                  v-model:value="formState.prodEquipStatus"
+                  dict-type="sys_normal_disable"
+                  :placeholder="pi.ph('prodEquipStatus')"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-7"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (8/8)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('tenantCode')"
+                name="tenantCode"
+              >
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="pi.ph('tenantCode')"
+                  show-count
+                  :maxlength="20"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('companyCode')"
+                name="companyCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.companyCode"
+                  api-url="TaktCompanies/options"
+                  :placeholder="pi.ph('companyCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="24">
               <a-form-item
                 name="extField"
@@ -83,7 +1053,7 @@
           </a-row>
         </div>
       </a-tab-pane>
-    </a-tabs>
+    </TaktFormTabs>
   </a-form>
 </template>
 
@@ -92,6 +1062,7 @@
  * 生产设备主数据维护表单 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/mps/production-equipment/components
  */
+
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useProductionEquipmentI18n } from '../composables/useProductionEquipmentI18n'
@@ -100,7 +1071,8 @@ import { useProductionEquipmentI18n } from '../composables/useProductionEquipmen
 const pi = useProductionEquipmentI18n()
 import type { ProductionEquipmentCreate } from '@/types/logistics/manufacturing/mps/productionEquipment.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
+import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -109,11 +1081,11 @@ const { t } = useI18n()
 
 /** Pinia：租户上下文 */
 const tenantStore = useTenantStore()
-/** Pinia：用户上下文 */
+/** Pinia：用户上下文（当前公司 CultureCode 注入源） */
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / 公司默认语言（登录或公司切换注入，表单只读）
+ * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -128,14 +1100,17 @@ function applyScopeDefaults(target: Record<string, unknown>, force = false) {
     target.cultureCode = userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? ''
   }
   if (force || !target.plantCode) {
-    target.plantCode = tenantStore.currentCompanyRelatedPlant || ''
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) {
+      target.plantCode = nextPlant
+    }
   }
-
 }
 /** 表单内容区高度 class（多 Tab 大表单固定 10 行高度） */
 const formContentClass = 'takt-form-content-rows-10'
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
+
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -153,7 +1128,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   prodEquipStatus: 1
 }
@@ -164,11 +1139,21 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
+})
+
+
+/** 是否编辑态（编码规则取号仅新增） */
+const isEditMode = computed(() => !!props.formData?.productionEquipmentId)
+
+useTaktFormNumbering({
+  formState,
+  isEdit: isEditMode,
+  businessCodeField: 'prodEquipCode',
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 productionEquipmentId 才视为编辑） */
@@ -197,7 +1182,7 @@ watch(
 
 /** 公司/租户切换时，新增态表单同步隔离字段 */
 watch(
-  () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
+  () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
     if (!props.formData?.productionEquipmentId) {
       applyScopeDefaults(formState, true)
@@ -207,13 +1192,6 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  plantCode: [
-    {
-      required: true,
-      message: pi.ph('plantCode'),
-      trigger: 'change'
-    }
-  ],
   equipCategory: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
@@ -227,13 +1205,30 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  prodEquipCode: [
-    {
-      required: true,
-      message: pi.ph('prodEquipCode'),
-      trigger: 'blur'
-    }
-  ],
+  numberingRuleCode: [{
+    validator: async (_rule, value) => {
+      if (isEditMode.value) {
+        return Promise.resolve()
+      }
+      if (!String(value ?? '').trim()) {
+        return Promise.reject(t('common.page.form.numberingRuleRequired'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change',
+  }],
+  prodEquipCode: [{
+    validator: async (_rule, value) => {
+      if (isEditMode.value) {
+        return Promise.resolve()
+      }
+      if (!String(value ?? '').trim()) {
+        return Promise.reject(t('common.page.form.numberingCodePreview'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change',
+  }],
   prodEquipName: [
     {
       required: true,
@@ -547,10 +1542,10 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  storageLocation: [
+  placementLocation: [
     {
       required: true,
-      message: pi.ph('storageLocation'),
+      message: pi.ph('placementLocation'),
       trigger: 'blur'
     }
   ],
@@ -580,181 +1575,455 @@ function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('equipCategory' in payload) {
     const rawequipCategory = payload.equipCategory
-    payload.equipCategory = typeof rawequipCategory === 'number' ? rawequipCategory : Number(rawequipCategory)
+    if (rawequipCategory === undefined || rawequipCategory === null || rawequipCategory === '') {
+      delete payload.equipCategory
+    } else {
+      const numequipCategory = typeof rawequipCategory === 'number' ? rawequipCategory : Number(rawequipCategory)
+      if (Number.isFinite(numequipCategory)) payload.equipCategory = numequipCategory
+      else delete payload.equipCategory
+    }
   }
   if ('stdCycleTimeSeconds' in payload) {
     const rawstdCycleTimeSeconds = payload.stdCycleTimeSeconds
-    payload.stdCycleTimeSeconds = typeof rawstdCycleTimeSeconds === 'number' ? rawstdCycleTimeSeconds : Number(rawstdCycleTimeSeconds)
+    if (rawstdCycleTimeSeconds === undefined || rawstdCycleTimeSeconds === null || rawstdCycleTimeSeconds === '') {
+      delete payload.stdCycleTimeSeconds
+    } else {
+      const numstdCycleTimeSeconds = typeof rawstdCycleTimeSeconds === 'number' ? rawstdCycleTimeSeconds : Number(rawstdCycleTimeSeconds)
+      if (Number.isFinite(numstdCycleTimeSeconds)) payload.stdCycleTimeSeconds = numstdCycleTimeSeconds
+      else delete payload.stdCycleTimeSeconds
+    }
   }
   if ('stdMinutesPerUnit' in payload) {
     const rawstdMinutesPerUnit = payload.stdMinutesPerUnit
-    payload.stdMinutesPerUnit = typeof rawstdMinutesPerUnit === 'number' ? rawstdMinutesPerUnit : Number(rawstdMinutesPerUnit)
+    if (rawstdMinutesPerUnit === undefined || rawstdMinutesPerUnit === null || rawstdMinutesPerUnit === '') {
+      delete payload.stdMinutesPerUnit
+    } else {
+      const numstdMinutesPerUnit = typeof rawstdMinutesPerUnit === 'number' ? rawstdMinutesPerUnit : Number(rawstdMinutesPerUnit)
+      if (Number.isFinite(numstdMinutesPerUnit)) payload.stdMinutesPerUnit = numstdMinutesPerUnit
+      else delete payload.stdMinutesPerUnit
+    }
   }
   if ('stdMinutesPerCycle' in payload) {
     const rawstdMinutesPerCycle = payload.stdMinutesPerCycle
-    payload.stdMinutesPerCycle = typeof rawstdMinutesPerCycle === 'number' ? rawstdMinutesPerCycle : Number(rawstdMinutesPerCycle)
+    if (rawstdMinutesPerCycle === undefined || rawstdMinutesPerCycle === null || rawstdMinutesPerCycle === '') {
+      delete payload.stdMinutesPerCycle
+    } else {
+      const numstdMinutesPerCycle = typeof rawstdMinutesPerCycle === 'number' ? rawstdMinutesPerCycle : Number(rawstdMinutesPerCycle)
+      if (Number.isFinite(numstdMinutesPerCycle)) payload.stdMinutesPerCycle = numstdMinutesPerCycle
+      else delete payload.stdMinutesPerCycle
+    }
   }
   if ('theoreticalSpm' in payload) {
     const rawtheoreticalSpm = payload.theoreticalSpm
-    payload.theoreticalSpm = typeof rawtheoreticalSpm === 'number' ? rawtheoreticalSpm : Number(rawtheoreticalSpm)
+    if (rawtheoreticalSpm === undefined || rawtheoreticalSpm === null || rawtheoreticalSpm === '') {
+      delete payload.theoreticalSpm
+    } else {
+      const numtheoreticalSpm = typeof rawtheoreticalSpm === 'number' ? rawtheoreticalSpm : Number(rawtheoreticalSpm)
+      if (Number.isFinite(numtheoreticalSpm)) payload.theoreticalSpm = numtheoreticalSpm
+      else delete payload.theoreticalSpm
+    }
   }
   if ('theoreticalCycleTimeSeconds' in payload) {
     const rawtheoreticalCycleTimeSeconds = payload.theoreticalCycleTimeSeconds
-    payload.theoreticalCycleTimeSeconds = typeof rawtheoreticalCycleTimeSeconds === 'number' ? rawtheoreticalCycleTimeSeconds : Number(rawtheoreticalCycleTimeSeconds)
+    if (rawtheoreticalCycleTimeSeconds === undefined || rawtheoreticalCycleTimeSeconds === null || rawtheoreticalCycleTimeSeconds === '') {
+      delete payload.theoreticalCycleTimeSeconds
+    } else {
+      const numtheoreticalCycleTimeSeconds = typeof rawtheoreticalCycleTimeSeconds === 'number' ? rawtheoreticalCycleTimeSeconds : Number(rawtheoreticalCycleTimeSeconds)
+      if (Number.isFinite(numtheoreticalCycleTimeSeconds)) payload.theoreticalCycleTimeSeconds = numtheoreticalCycleTimeSeconds
+      else delete payload.theoreticalCycleTimeSeconds
+    }
   }
   if ('stdEquipHourlyCapacity' in payload) {
     const rawstdEquipHourlyCapacity = payload.stdEquipHourlyCapacity
-    payload.stdEquipHourlyCapacity = typeof rawstdEquipHourlyCapacity === 'number' ? rawstdEquipHourlyCapacity : Number(rawstdEquipHourlyCapacity)
+    if (rawstdEquipHourlyCapacity === undefined || rawstdEquipHourlyCapacity === null || rawstdEquipHourlyCapacity === '') {
+      delete payload.stdEquipHourlyCapacity
+    } else {
+      const numstdEquipHourlyCapacity = typeof rawstdEquipHourlyCapacity === 'number' ? rawstdEquipHourlyCapacity : Number(rawstdEquipHourlyCapacity)
+      if (Number.isFinite(numstdEquipHourlyCapacity)) payload.stdEquipHourlyCapacity = numstdEquipHourlyCapacity
+      else delete payload.stdEquipHourlyCapacity
+    }
   }
   if ('availabilityRate' in payload) {
     const rawavailabilityRate = payload.availabilityRate
-    payload.availabilityRate = typeof rawavailabilityRate === 'number' ? rawavailabilityRate : Number(rawavailabilityRate)
+    if (rawavailabilityRate === undefined || rawavailabilityRate === null || rawavailabilityRate === '') {
+      delete payload.availabilityRate
+    } else {
+      const numavailabilityRate = typeof rawavailabilityRate === 'number' ? rawavailabilityRate : Number(rawavailabilityRate)
+      if (Number.isFinite(numavailabilityRate)) payload.availabilityRate = numavailabilityRate
+      else delete payload.availabilityRate
+    }
   }
   if ('performanceRate' in payload) {
     const rawperformanceRate = payload.performanceRate
-    payload.performanceRate = typeof rawperformanceRate === 'number' ? rawperformanceRate : Number(rawperformanceRate)
+    if (rawperformanceRate === undefined || rawperformanceRate === null || rawperformanceRate === '') {
+      delete payload.performanceRate
+    } else {
+      const numperformanceRate = typeof rawperformanceRate === 'number' ? rawperformanceRate : Number(rawperformanceRate)
+      if (Number.isFinite(numperformanceRate)) payload.performanceRate = numperformanceRate
+      else delete payload.performanceRate
+    }
   }
   if ('setupMinutes' in payload) {
     const rawsetupMinutes = payload.setupMinutes
-    payload.setupMinutes = typeof rawsetupMinutes === 'number' ? rawsetupMinutes : Number(rawsetupMinutes)
+    if (rawsetupMinutes === undefined || rawsetupMinutes === null || rawsetupMinutes === '') {
+      delete payload.setupMinutes
+    } else {
+      const numsetupMinutes = typeof rawsetupMinutes === 'number' ? rawsetupMinutes : Number(rawsetupMinutes)
+      if (Number.isFinite(numsetupMinutes)) payload.setupMinutes = numsetupMinutes
+      else delete payload.setupMinutes
+    }
   }
   if ('moldChangeMinutes' in payload) {
     const rawmoldChangeMinutes = payload.moldChangeMinutes
-    payload.moldChangeMinutes = typeof rawmoldChangeMinutes === 'number' ? rawmoldChangeMinutes : Number(rawmoldChangeMinutes)
+    if (rawmoldChangeMinutes === undefined || rawmoldChangeMinutes === null || rawmoldChangeMinutes === '') {
+      delete payload.moldChangeMinutes
+    } else {
+      const nummoldChangeMinutes = typeof rawmoldChangeMinutes === 'number' ? rawmoldChangeMinutes : Number(rawmoldChangeMinutes)
+      if (Number.isFinite(nummoldChangeMinutes)) payload.moldChangeMinutes = nummoldChangeMinutes
+      else delete payload.moldChangeMinutes
+    }
   }
   if ('materialChangeMinutes' in payload) {
     const rawmaterialChangeMinutes = payload.materialChangeMinutes
-    payload.materialChangeMinutes = typeof rawmaterialChangeMinutes === 'number' ? rawmaterialChangeMinutes : Number(rawmaterialChangeMinutes)
+    if (rawmaterialChangeMinutes === undefined || rawmaterialChangeMinutes === null || rawmaterialChangeMinutes === '') {
+      delete payload.materialChangeMinutes
+    } else {
+      const nummaterialChangeMinutes = typeof rawmaterialChangeMinutes === 'number' ? rawmaterialChangeMinutes : Number(rawmaterialChangeMinutes)
+      if (Number.isFinite(nummaterialChangeMinutes)) payload.materialChangeMinutes = nummaterialChangeMinutes
+      else delete payload.materialChangeMinutes
+    }
   }
   if ('mtbfHours' in payload) {
     const rawmtbfHours = payload.mtbfHours
-    payload.mtbfHours = typeof rawmtbfHours === 'number' ? rawmtbfHours : Number(rawmtbfHours)
+    if (rawmtbfHours === undefined || rawmtbfHours === null || rawmtbfHours === '') {
+      delete payload.mtbfHours
+    } else {
+      const nummtbfHours = typeof rawmtbfHours === 'number' ? rawmtbfHours : Number(rawmtbfHours)
+      if (Number.isFinite(nummtbfHours)) payload.mtbfHours = nummtbfHours
+      else delete payload.mtbfHours
+    }
   }
   if ('mttrHours' in payload) {
     const rawmttrHours = payload.mttrHours
-    payload.mttrHours = typeof rawmttrHours === 'number' ? rawmttrHours : Number(rawmttrHours)
+    if (rawmttrHours === undefined || rawmttrHours === null || rawmttrHours === '') {
+      delete payload.mttrHours
+    } else {
+      const nummttrHours = typeof rawmttrHours === 'number' ? rawmttrHours : Number(rawmttrHours)
+      if (Number.isFinite(nummttrHours)) payload.mttrHours = nummttrHours
+      else delete payload.mttrHours
+    }
   }
   if ('repeatabilityAccuracy' in payload) {
     const rawrepeatabilityAccuracy = payload.repeatabilityAccuracy
-    payload.repeatabilityAccuracy = typeof rawrepeatabilityAccuracy === 'number' ? rawrepeatabilityAccuracy : Number(rawrepeatabilityAccuracy)
+    if (rawrepeatabilityAccuracy === undefined || rawrepeatabilityAccuracy === null || rawrepeatabilityAccuracy === '') {
+      delete payload.repeatabilityAccuracy
+    } else {
+      const numrepeatabilityAccuracy = typeof rawrepeatabilityAccuracy === 'number' ? rawrepeatabilityAccuracy : Number(rawrepeatabilityAccuracy)
+      if (Number.isFinite(numrepeatabilityAccuracy)) payload.repeatabilityAccuracy = numrepeatabilityAccuracy
+      else delete payload.repeatabilityAccuracy
+    }
   }
   if ('shutHeightAccuracy' in payload) {
     const rawshutHeightAccuracy = payload.shutHeightAccuracy
-    payload.shutHeightAccuracy = typeof rawshutHeightAccuracy === 'number' ? rawshutHeightAccuracy : Number(rawshutHeightAccuracy)
+    if (rawshutHeightAccuracy === undefined || rawshutHeightAccuracy === null || rawshutHeightAccuracy === '') {
+      delete payload.shutHeightAccuracy
+    } else {
+      const numshutHeightAccuracy = typeof rawshutHeightAccuracy === 'number' ? rawshutHeightAccuracy : Number(rawshutHeightAccuracy)
+      if (Number.isFinite(numshutHeightAccuracy)) payload.shutHeightAccuracy = numshutHeightAccuracy
+      else delete payload.shutHeightAccuracy
+    }
   }
   if ('injectionAccuracy' in payload) {
     const rawinjectionAccuracy = payload.injectionAccuracy
-    payload.injectionAccuracy = typeof rawinjectionAccuracy === 'number' ? rawinjectionAccuracy : Number(rawinjectionAccuracy)
+    if (rawinjectionAccuracy === undefined || rawinjectionAccuracy === null || rawinjectionAccuracy === '') {
+      delete payload.injectionAccuracy
+    } else {
+      const numinjectionAccuracy = typeof rawinjectionAccuracy === 'number' ? rawinjectionAccuracy : Number(rawinjectionAccuracy)
+      if (Number.isFinite(numinjectionAccuracy)) payload.injectionAccuracy = numinjectionAccuracy
+      else delete payload.injectionAccuracy
+    }
   }
   if ('temperatureControlAccuracy' in payload) {
     const rawtemperatureControlAccuracy = payload.temperatureControlAccuracy
-    payload.temperatureControlAccuracy = typeof rawtemperatureControlAccuracy === 'number' ? rawtemperatureControlAccuracy : Number(rawtemperatureControlAccuracy)
+    if (rawtemperatureControlAccuracy === undefined || rawtemperatureControlAccuracy === null || rawtemperatureControlAccuracy === '') {
+      delete payload.temperatureControlAccuracy
+    } else {
+      const numtemperatureControlAccuracy = typeof rawtemperatureControlAccuracy === 'number' ? rawtemperatureControlAccuracy : Number(rawtemperatureControlAccuracy)
+      if (Number.isFinite(numtemperatureControlAccuracy)) payload.temperatureControlAccuracy = numtemperatureControlAccuracy
+      else delete payload.temperatureControlAccuracy
+    }
   }
   if ('pressureControlAccuracy' in payload) {
     const rawpressureControlAccuracy = payload.pressureControlAccuracy
-    payload.pressureControlAccuracy = typeof rawpressureControlAccuracy === 'number' ? rawpressureControlAccuracy : Number(rawpressureControlAccuracy)
+    if (rawpressureControlAccuracy === undefined || rawpressureControlAccuracy === null || rawpressureControlAccuracy === '') {
+      delete payload.pressureControlAccuracy
+    } else {
+      const numpressureControlAccuracy = typeof rawpressureControlAccuracy === 'number' ? rawpressureControlAccuracy : Number(rawpressureControlAccuracy)
+      if (Number.isFinite(numpressureControlAccuracy)) payload.pressureControlAccuracy = numpressureControlAccuracy
+      else delete payload.pressureControlAccuracy
+    }
   }
   if ('processCapabilityCpk' in payload) {
     const rawprocessCapabilityCpk = payload.processCapabilityCpk
-    payload.processCapabilityCpk = typeof rawprocessCapabilityCpk === 'number' ? rawprocessCapabilityCpk : Number(rawprocessCapabilityCpk)
+    if (rawprocessCapabilityCpk === undefined || rawprocessCapabilityCpk === null || rawprocessCapabilityCpk === '') {
+      delete payload.processCapabilityCpk
+    } else {
+      const numprocessCapabilityCpk = typeof rawprocessCapabilityCpk === 'number' ? rawprocessCapabilityCpk : Number(rawprocessCapabilityCpk)
+      if (Number.isFinite(numprocessCapabilityCpk)) payload.processCapabilityCpk = numprocessCapabilityCpk
+      else delete payload.processCapabilityCpk
+    }
   }
   if ('maxDimensionalTolerance' in payload) {
     const rawmaxDimensionalTolerance = payload.maxDimensionalTolerance
-    payload.maxDimensionalTolerance = typeof rawmaxDimensionalTolerance === 'number' ? rawmaxDimensionalTolerance : Number(rawmaxDimensionalTolerance)
+    if (rawmaxDimensionalTolerance === undefined || rawmaxDimensionalTolerance === null || rawmaxDimensionalTolerance === '') {
+      delete payload.maxDimensionalTolerance
+    } else {
+      const nummaxDimensionalTolerance = typeof rawmaxDimensionalTolerance === 'number' ? rawmaxDimensionalTolerance : Number(rawmaxDimensionalTolerance)
+      if (Number.isFinite(nummaxDimensionalTolerance)) payload.maxDimensionalTolerance = nummaxDimensionalTolerance
+      else delete payload.maxDimensionalTolerance
+    }
   }
   if ('maxMoldWeightTon' in payload) {
     const rawmaxMoldWeightTon = payload.maxMoldWeightTon
-    payload.maxMoldWeightTon = typeof rawmaxMoldWeightTon === 'number' ? rawmaxMoldWeightTon : Number(rawmaxMoldWeightTon)
+    if (rawmaxMoldWeightTon === undefined || rawmaxMoldWeightTon === null || rawmaxMoldWeightTon === '') {
+      delete payload.maxMoldWeightTon
+    } else {
+      const nummaxMoldWeightTon = typeof rawmaxMoldWeightTon === 'number' ? rawmaxMoldWeightTon : Number(rawmaxMoldWeightTon)
+      if (Number.isFinite(nummaxMoldWeightTon)) payload.maxMoldWeightTon = nummaxMoldWeightTon
+      else delete payload.maxMoldWeightTon
+    }
   }
   if ('ejectionType' in payload) {
     const rawejectionType = payload.ejectionType
-    payload.ejectionType = typeof rawejectionType === 'number' ? rawejectionType : Number(rawejectionType)
+    if (rawejectionType === undefined || rawejectionType === null || rawejectionType === '') {
+      delete payload.ejectionType
+    } else {
+      const numejectionType = typeof rawejectionType === 'number' ? rawejectionType : Number(rawejectionType)
+      if (Number.isFinite(numejectionType)) payload.ejectionType = numejectionType
+      else delete payload.ejectionType
+    }
   }
   if ('ejectionStrokeMm' in payload) {
     const rawejectionStrokeMm = payload.ejectionStrokeMm
-    payload.ejectionStrokeMm = typeof rawejectionStrokeMm === 'number' ? rawejectionStrokeMm : Number(rawejectionStrokeMm)
+    if (rawejectionStrokeMm === undefined || rawejectionStrokeMm === null || rawejectionStrokeMm === '') {
+      delete payload.ejectionStrokeMm
+    } else {
+      const numejectionStrokeMm = typeof rawejectionStrokeMm === 'number' ? rawejectionStrokeMm : Number(rawejectionStrokeMm)
+      if (Number.isFinite(numejectionStrokeMm)) payload.ejectionStrokeMm = numejectionStrokeMm
+      else delete payload.ejectionStrokeMm
+    }
   }
   if ('cavityCount' in payload) {
     const rawcavityCount = payload.cavityCount
-    payload.cavityCount = typeof rawcavityCount === 'number' ? rawcavityCount : Number(rawcavityCount)
+    if (rawcavityCount === undefined || rawcavityCount === null || rawcavityCount === '') {
+      delete payload.cavityCount
+    } else {
+      const numcavityCount = typeof rawcavityCount === 'number' ? rawcavityCount : Number(rawcavityCount)
+      if (Number.isFinite(numcavityCount)) payload.cavityCount = numcavityCount
+      else delete payload.cavityCount
+    }
   }
   if ('quickMoldChange' in payload) {
     const rawquickMoldChange = payload.quickMoldChange
-    payload.quickMoldChange = typeof rawquickMoldChange === 'number' ? rawquickMoldChange : Number(rawquickMoldChange)
+    if (rawquickMoldChange === undefined || rawquickMoldChange === null || rawquickMoldChange === '') {
+      delete payload.quickMoldChange
+    } else {
+      const numquickMoldChange = typeof rawquickMoldChange === 'number' ? rawquickMoldChange : Number(rawquickMoldChange)
+      if (Number.isFinite(numquickMoldChange)) payload.quickMoldChange = numquickMoldChange
+      else delete payload.quickMoldChange
+    }
   }
   if ('ratedTonnage' in payload) {
     const rawratedTonnage = payload.ratedTonnage
-    payload.ratedTonnage = typeof rawratedTonnage === 'number' ? rawratedTonnage : Number(rawratedTonnage)
+    if (rawratedTonnage === undefined || rawratedTonnage === null || rawratedTonnage === '') {
+      delete payload.ratedTonnage
+    } else {
+      const numratedTonnage = typeof rawratedTonnage === 'number' ? rawratedTonnage : Number(rawratedTonnage)
+      if (Number.isFinite(numratedTonnage)) payload.ratedTonnage = numratedTonnage
+      else delete payload.ratedTonnage
+    }
   }
   if ('clampingForceKn' in payload) {
     const rawclampingForceKn = payload.clampingForceKn
-    payload.clampingForceKn = typeof rawclampingForceKn === 'number' ? rawclampingForceKn : Number(rawclampingForceKn)
+    if (rawclampingForceKn === undefined || rawclampingForceKn === null || rawclampingForceKn === '') {
+      delete payload.clampingForceKn
+    } else {
+      const numclampingForceKn = typeof rawclampingForceKn === 'number' ? rawclampingForceKn : Number(rawclampingForceKn)
+      if (Number.isFinite(numclampingForceKn)) payload.clampingForceKn = numclampingForceKn
+      else delete payload.clampingForceKn
+    }
   }
   if ('maxStrokeMm' in payload) {
     const rawmaxStrokeMm = payload.maxStrokeMm
-    payload.maxStrokeMm = typeof rawmaxStrokeMm === 'number' ? rawmaxStrokeMm : Number(rawmaxStrokeMm)
+    if (rawmaxStrokeMm === undefined || rawmaxStrokeMm === null || rawmaxStrokeMm === '') {
+      delete payload.maxStrokeMm
+    } else {
+      const nummaxStrokeMm = typeof rawmaxStrokeMm === 'number' ? rawmaxStrokeMm : Number(rawmaxStrokeMm)
+      if (Number.isFinite(nummaxStrokeMm)) payload.maxStrokeMm = nummaxStrokeMm
+      else delete payload.maxStrokeMm
+    }
   }
   if ('openStrokeMm' in payload) {
     const rawopenStrokeMm = payload.openStrokeMm
-    payload.openStrokeMm = typeof rawopenStrokeMm === 'number' ? rawopenStrokeMm : Number(rawopenStrokeMm)
+    if (rawopenStrokeMm === undefined || rawopenStrokeMm === null || rawopenStrokeMm === '') {
+      delete payload.openStrokeMm
+    } else {
+      const numopenStrokeMm = typeof rawopenStrokeMm === 'number' ? rawopenStrokeMm : Number(rawopenStrokeMm)
+      if (Number.isFinite(numopenStrokeMm)) payload.openStrokeMm = numopenStrokeMm
+      else delete payload.openStrokeMm
+    }
   }
   if ('ratedVoltage' in payload) {
     const rawratedVoltage = payload.ratedVoltage
-    payload.ratedVoltage = typeof rawratedVoltage === 'number' ? rawratedVoltage : Number(rawratedVoltage)
+    if (rawratedVoltage === undefined || rawratedVoltage === null || rawratedVoltage === '') {
+      delete payload.ratedVoltage
+    } else {
+      const numratedVoltage = typeof rawratedVoltage === 'number' ? rawratedVoltage : Number(rawratedVoltage)
+      if (Number.isFinite(numratedVoltage)) payload.ratedVoltage = numratedVoltage
+      else delete payload.ratedVoltage
+    }
   }
   if ('ratedPowerKw' in payload) {
     const rawratedPowerKw = payload.ratedPowerKw
-    payload.ratedPowerKw = typeof rawratedPowerKw === 'number' ? rawratedPowerKw : Number(rawratedPowerKw)
+    if (rawratedPowerKw === undefined || rawratedPowerKw === null || rawratedPowerKw === '') {
+      delete payload.ratedPowerKw
+    } else {
+      const numratedPowerKw = typeof rawratedPowerKw === 'number' ? rawratedPowerKw : Number(rawratedPowerKw)
+      if (Number.isFinite(numratedPowerKw)) payload.ratedPowerKw = numratedPowerKw
+      else delete payload.ratedPowerKw
+    }
   }
   if ('airConsumptionLpm' in payload) {
     const rawairConsumptionLpm = payload.airConsumptionLpm
-    payload.airConsumptionLpm = typeof rawairConsumptionLpm === 'number' ? rawairConsumptionLpm : Number(rawairConsumptionLpm)
+    if (rawairConsumptionLpm === undefined || rawairConsumptionLpm === null || rawairConsumptionLpm === '') {
+      delete payload.airConsumptionLpm
+    } else {
+      const numairConsumptionLpm = typeof rawairConsumptionLpm === 'number' ? rawairConsumptionLpm : Number(rawairConsumptionLpm)
+      if (Number.isFinite(numairConsumptionLpm)) payload.airConsumptionLpm = numairConsumptionLpm
+      else delete payload.airConsumptionLpm
+    }
   }
   if ('coolingWaterFlowLpm' in payload) {
     const rawcoolingWaterFlowLpm = payload.coolingWaterFlowLpm
-    payload.coolingWaterFlowLpm = typeof rawcoolingWaterFlowLpm === 'number' ? rawcoolingWaterFlowLpm : Number(rawcoolingWaterFlowLpm)
+    if (rawcoolingWaterFlowLpm === undefined || rawcoolingWaterFlowLpm === null || rawcoolingWaterFlowLpm === '') {
+      delete payload.coolingWaterFlowLpm
+    } else {
+      const numcoolingWaterFlowLpm = typeof rawcoolingWaterFlowLpm === 'number' ? rawcoolingWaterFlowLpm : Number(rawcoolingWaterFlowLpm)
+      if (Number.isFinite(numcoolingWaterFlowLpm)) payload.coolingWaterFlowLpm = numcoolingWaterFlowLpm
+      else delete payload.coolingWaterFlowLpm
+    }
   }
   if ('operatorCount' in payload) {
     const rawoperatorCount = payload.operatorCount
-    payload.operatorCount = typeof rawoperatorCount === 'number' ? rawoperatorCount : Number(rawoperatorCount)
+    if (rawoperatorCount === undefined || rawoperatorCount === null || rawoperatorCount === '') {
+      delete payload.operatorCount
+    } else {
+      const numoperatorCount = typeof rawoperatorCount === 'number' ? rawoperatorCount : Number(rawoperatorCount)
+      if (Number.isFinite(numoperatorCount)) payload.operatorCount = numoperatorCount
+      else delete payload.operatorCount
+    }
   }
   if ('isCriticalResource' in payload) {
     const rawisCriticalResource = payload.isCriticalResource
-    payload.isCriticalResource = typeof rawisCriticalResource === 'number' ? rawisCriticalResource : Number(rawisCriticalResource)
+    if (rawisCriticalResource === undefined || rawisCriticalResource === null || rawisCriticalResource === '') {
+      delete payload.isCriticalResource
+    } else {
+      const numisCriticalResource = typeof rawisCriticalResource === 'number' ? rawisCriticalResource : Number(rawisCriticalResource)
+      if (Number.isFinite(numisCriticalResource)) payload.isCriticalResource = numisCriticalResource
+      else delete payload.isCriticalResource
+    }
   }
   if ('parallelCapacity' in payload) {
     const rawparallelCapacity = payload.parallelCapacity
-    payload.parallelCapacity = typeof rawparallelCapacity === 'number' ? rawparallelCapacity : Number(rawparallelCapacity)
+    if (rawparallelCapacity === undefined || rawparallelCapacity === null || rawparallelCapacity === '') {
+      delete payload.parallelCapacity
+    } else {
+      const numparallelCapacity = typeof rawparallelCapacity === 'number' ? rawparallelCapacity : Number(rawparallelCapacity)
+      if (Number.isFinite(numparallelCapacity)) payload.parallelCapacity = numparallelCapacity
+      else delete payload.parallelCapacity
+    }
   }
   if ('allowRushOrder' in payload) {
     const rawallowRushOrder = payload.allowRushOrder
-    payload.allowRushOrder = typeof rawallowRushOrder === 'number' ? rawallowRushOrder : Number(rawallowRushOrder)
+    if (rawallowRushOrder === undefined || rawallowRushOrder === null || rawallowRushOrder === '') {
+      delete payload.allowRushOrder
+    } else {
+      const numallowRushOrder = typeof rawallowRushOrder === 'number' ? rawallowRushOrder : Number(rawallowRushOrder)
+      if (Number.isFinite(numallowRushOrder)) payload.allowRushOrder = numallowRushOrder
+      else delete payload.allowRushOrder
+    }
   }
   if ('warmupMinutes' in payload) {
     const rawwarmupMinutes = payload.warmupMinutes
-    payload.warmupMinutes = typeof rawwarmupMinutes === 'number' ? rawwarmupMinutes : Number(rawwarmupMinutes)
+    if (rawwarmupMinutes === undefined || rawwarmupMinutes === null || rawwarmupMinutes === '') {
+      delete payload.warmupMinutes
+    } else {
+      const numwarmupMinutes = typeof rawwarmupMinutes === 'number' ? rawwarmupMinutes : Number(rawwarmupMinutes)
+      if (Number.isFinite(numwarmupMinutes)) payload.warmupMinutes = numwarmupMinutes
+      else delete payload.warmupMinutes
+    }
   }
   if ('noiseLevelDb' in payload) {
     const rawnoiseLevelDb = payload.noiseLevelDb
-    payload.noiseLevelDb = typeof rawnoiseLevelDb === 'number' ? rawnoiseLevelDb : Number(rawnoiseLevelDb)
+    if (rawnoiseLevelDb === undefined || rawnoiseLevelDb === null || rawnoiseLevelDb === '') {
+      delete payload.noiseLevelDb
+    } else {
+      const numnoiseLevelDb = typeof rawnoiseLevelDb === 'number' ? rawnoiseLevelDb : Number(rawnoiseLevelDb)
+      if (Number.isFinite(numnoiseLevelDb)) payload.noiseLevelDb = numnoiseLevelDb
+      else delete payload.noiseLevelDb
+    }
   }
   if ('equipmentRunStatus' in payload) {
     const rawequipmentRunStatus = payload.equipmentRunStatus
-    payload.equipmentRunStatus = typeof rawequipmentRunStatus === 'number' ? rawequipmentRunStatus : Number(rawequipmentRunStatus)
+    if (rawequipmentRunStatus === undefined || rawequipmentRunStatus === null || rawequipmentRunStatus === '') {
+      delete payload.equipmentRunStatus
+    } else {
+      const numequipmentRunStatus = typeof rawequipmentRunStatus === 'number' ? rawequipmentRunStatus : Number(rawequipmentRunStatus)
+      if (Number.isFinite(numequipmentRunStatus)) payload.equipmentRunStatus = numequipmentRunStatus
+      else delete payload.equipmentRunStatus
+    }
   }
   if ('maintenanceIntervalHours' in payload) {
     const rawmaintenanceIntervalHours = payload.maintenanceIntervalHours
-    payload.maintenanceIntervalHours = typeof rawmaintenanceIntervalHours === 'number' ? rawmaintenanceIntervalHours : Number(rawmaintenanceIntervalHours)
+    if (rawmaintenanceIntervalHours === undefined || rawmaintenanceIntervalHours === null || rawmaintenanceIntervalHours === '') {
+      delete payload.maintenanceIntervalHours
+    } else {
+      const nummaintenanceIntervalHours = typeof rawmaintenanceIntervalHours === 'number' ? rawmaintenanceIntervalHours : Number(rawmaintenanceIntervalHours)
+      if (Number.isFinite(nummaintenanceIntervalHours)) payload.maintenanceIntervalHours = nummaintenanceIntervalHours
+      else delete payload.maintenanceIntervalHours
+    }
   }
   if ('cumulativeRunHours' in payload) {
     const rawcumulativeRunHours = payload.cumulativeRunHours
-    payload.cumulativeRunHours = typeof rawcumulativeRunHours === 'number' ? rawcumulativeRunHours : Number(rawcumulativeRunHours)
+    if (rawcumulativeRunHours === undefined || rawcumulativeRunHours === null || rawcumulativeRunHours === '') {
+      delete payload.cumulativeRunHours
+    } else {
+      const numcumulativeRunHours = typeof rawcumulativeRunHours === 'number' ? rawcumulativeRunHours : Number(rawcumulativeRunHours)
+      if (Number.isFinite(numcumulativeRunHours)) payload.cumulativeRunHours = numcumulativeRunHours
+      else delete payload.cumulativeRunHours
+    }
   }
   if ('prodEquipStatus' in payload) {
     const rawprodEquipStatus = payload.prodEquipStatus
-    payload.prodEquipStatus = typeof rawprodEquipStatus === 'number' ? rawprodEquipStatus : Number(rawprodEquipStatus)
+    if (rawprodEquipStatus === undefined || rawprodEquipStatus === null || rawprodEquipStatus === '') {
+      delete payload.prodEquipStatus
+    } else {
+      const numprodEquipStatus = typeof rawprodEquipStatus === 'number' ? rawprodEquipStatus : Number(rawprodEquipStatus)
+      if (Number.isFinite(numprodEquipStatus)) payload.prodEquipStatus = numprodEquipStatus
+      else delete payload.prodEquipStatus
+    }
   }
   if ('sortOrder' in payload) delete payload.sortOrder
+  if (!payload.plantCode) {
+    // 只读工厂：未注入时勿提交空串触发 FluentValidation
+    const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
+    if (scopedPlant) payload.plantCode = scopedPlant
+  }
+
+  if (props.formData?.productionEquipmentId) {
+    payload.productionEquipmentId = props.formData.productionEquipmentId
+    delete payload.numberingRuleCode
+  }
   return payload
 }
 

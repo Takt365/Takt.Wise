@@ -62,7 +62,7 @@ public class TaktSerialSummary : TaktCompanyEntityBase
     /// 入库数量
     /// </summary>
     [SugarColumn(ColumnName = "inbound_quantity", ColumnDescription = "入库数量", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int InboundQuantity { get; set; }
+    public int InboundQuantity { get; set; } = 0;
 
     /// <summary>
     /// 产品入库序列号（原始扫描号码）
@@ -116,7 +116,7 @@ public class TaktSerialSummary : TaktCompanyEntityBase
     /// 出库数量
     /// </summary>
     [SugarColumn(ColumnName = "outbound_quantity", ColumnDescription = "出库数量", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int OutboundQuantity { get; set; }
+    public int OutboundQuantity { get; set; } = 0;
 
     /// <summary>
     /// 产品出库序列号（原始扫描号码；未出库时为空）

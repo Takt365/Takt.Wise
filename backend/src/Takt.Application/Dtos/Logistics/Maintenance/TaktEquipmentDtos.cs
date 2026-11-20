@@ -46,6 +46,27 @@ public class TaktEquipmentDto : TaktCompanyDtoBase
     public string EquipmentName { get; set; } = string.Empty;
 
     /// <summary>
+    /// 是否固定资产（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int IsFixedAsset { get; set; } = 0;
+
+    /// <summary>
+    /// 固定资产 ID（选项 TaktAssets/options；DictValue=Id）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? AssetId { get; set; }
+
+    /// <summary>
+    /// 资产代码（冗余：按 AssetId 取 TaktAsset.AssetCode 联动）
+    /// </summary>
+    public string? AssetCode { get; set; }
+
+    /// <summary>
+    /// 资产名称（冗余：按 AssetId 取 TaktAsset.AssetName 联动）
+    /// </summary>
+    public string? AssetName { get; set; }
+
+    /// <summary>
     /// 登录设备（0=生产设备，1=检测设备，2=辅助设备，3=办公设备，4=其他设备）
     /// </summary>
     public int EquipmentType { get; set; } = 0;
@@ -101,9 +122,9 @@ public class TaktEquipmentDto : TaktCompanyDtoBase
     public string? DeptName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备位置（详细位置描述）
+    /// 安置位置（物理场所 Placement Location；详细位置描述；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? EquipmentLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 负责人
@@ -139,6 +160,51 @@ public class TaktEquipmentDto : TaktCompanyDtoBase
     /// 保修结束日期
     /// </summary>
     public DateTime? WarrantyEndDate { get; set; }
+
+    /// <summary>
+    /// 保修类型（字典 sys_warranty_type）
+    /// </summary>
+    public int WarrantyType { get; set; } = 0;
+
+    /// <summary>
+    /// 保修服务商/厂商
+    /// </summary>
+    public string? WarrantyProvider { get; set; }
+
+    /// <summary>
+    /// 保修合同编码
+    /// </summary>
+    public string? WarrantyContractCode { get; set; }
+
+    /// <summary>
+    /// 服务电话
+    /// </summary>
+    public string? ServiceHotline { get; set; }
+
+    /// <summary>
+    /// 服务邮箱
+    /// </summary>
+    public string? ServiceEmail { get; set; }
+
+    /// <summary>
+    /// 维保到期日
+    /// </summary>
+    public DateTime? MaintenanceExpiryDate { get; set; }
+
+    /// <summary>
+    /// 上次维保日期
+    /// </summary>
+    public DateTime? LastMaintenanceDate { get; set; }
+
+    /// <summary>
+    /// 下次维保日期
+    /// </summary>
+    public DateTime? NextMaintenanceDate { get; set; }
+
+    /// <summary>
+    /// 保修/维保说明
+    /// </summary>
+    public string? WarrantyRemark { get; set; }
 
     /// <summary>
     /// 设备原值（精确到分，存储为整数，单位为分）
@@ -183,9 +249,9 @@ public class TaktEquipmentDto : TaktCompanyDtoBase
 
     /// <summary>
     /// 维护工单列表
-    /// （子表：TaktMaintenanceWorkOrder）
+    /// （子表：TaktMaintenanceTicketHeader）
     /// </summary>
-    public List<TaktMaintenanceWorkOrderDto>? MaintenanceWorkOrders { get; set; }
+    public List<TaktMaintenanceTicketHeaderDto>? MaintenanceTicketHeaders { get; set; }
 
     /// <summary>
     /// 维护履历列表（由维护工单完工归档生成，只读）
@@ -216,7 +282,7 @@ public class TaktEquipmentQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -234,6 +300,27 @@ public class TaktEquipmentQueryDto : TaktPagedQuery
     /// 设备名称
     /// </summary>
     public string? EquipmentName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 是否固定资产（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int? IsFixedAsset { get; set; }
+
+    /// <summary>
+    /// 固定资产 ID（选项 TaktAssets/options；DictValue=Id）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? AssetId { get; set; }
+
+    /// <summary>
+    /// 资产代码（冗余：按 AssetId 取 TaktAsset.AssetCode 联动）
+    /// </summary>
+    public string? AssetCode { get; set; }
+
+    /// <summary>
+    /// 资产名称（冗余：按 AssetId 取 TaktAsset.AssetName 联动）
+    /// </summary>
+    public string? AssetName { get; set; }
 
     /// <summary>
     /// 登录设备（0=生产设备，1=检测设备，2=辅助设备，3=办公设备，4=其他设备）
@@ -291,9 +378,9 @@ public class TaktEquipmentQueryDto : TaktPagedQuery
     public string? DeptName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备位置（详细位置描述）
+    /// 安置位置（物理场所 Placement Location；详细位置描述；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? EquipmentLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 负责人
@@ -431,7 +518,7 @@ public class TaktEquipmentCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -451,6 +538,27 @@ public class TaktEquipmentCreateDto
     /// </summary>
     [Required(ErrorMessage = "设备名称不能为空")]
     public string EquipmentName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 是否固定资产（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int IsFixedAsset { get; set; } = 0;
+
+    /// <summary>
+    /// 固定资产 ID（选项 TaktAssets/options；DictValue=Id）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? AssetId { get; set; }
+
+    /// <summary>
+    /// 资产代码（冗余：按 AssetId 取 TaktAsset.AssetCode 联动）
+    /// </summary>
+    public string? AssetCode { get; set; }
+
+    /// <summary>
+    /// 资产名称（冗余：按 AssetId 取 TaktAsset.AssetName 联动）
+    /// </summary>
+    public string? AssetName { get; set; }
 
     /// <summary>
     /// 登录设备（0=生产设备，1=检测设备，2=辅助设备，3=办公设备，4=其他设备）
@@ -508,9 +616,9 @@ public class TaktEquipmentCreateDto
     public string? DeptName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备位置（详细位置描述）
+    /// 安置位置（物理场所 Placement Location；详细位置描述；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? EquipmentLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 负责人
@@ -546,6 +654,51 @@ public class TaktEquipmentCreateDto
     /// 保修结束日期
     /// </summary>
     public DateTime? WarrantyEndDate { get; set; }
+
+    /// <summary>
+    /// 保修类型（字典 sys_warranty_type）
+    /// </summary>
+    public int WarrantyType { get; set; } = 0;
+
+    /// <summary>
+    /// 保修服务商/厂商
+    /// </summary>
+    public string? WarrantyProvider { get; set; }
+
+    /// <summary>
+    /// 保修合同编码
+    /// </summary>
+    public string? WarrantyContractCode { get; set; }
+
+    /// <summary>
+    /// 服务电话
+    /// </summary>
+    public string? ServiceHotline { get; set; }
+
+    /// <summary>
+    /// 服务邮箱
+    /// </summary>
+    public string? ServiceEmail { get; set; }
+
+    /// <summary>
+    /// 维保到期日
+    /// </summary>
+    public DateTime? MaintenanceExpiryDate { get; set; }
+
+    /// <summary>
+    /// 上次维保日期
+    /// </summary>
+    public DateTime? LastMaintenanceDate { get; set; }
+
+    /// <summary>
+    /// 下次维保日期
+    /// </summary>
+    public DateTime? NextMaintenanceDate { get; set; }
+
+    /// <summary>
+    /// 保修/维保说明
+    /// </summary>
+    public string? WarrantyRemark { get; set; }
 
     /// <summary>
     /// 设备原值（精确到分，存储为整数，单位为分）
@@ -590,7 +743,7 @@ public class TaktEquipmentCreateDto
     /// <summary>
     /// 维护工单列表（子表，级联保存）
     /// </summary>
-    public List<TaktMaintenanceWorkOrderCreateDto>? MaintenanceWorkOrders { get; set; }
+    public List<TaktMaintenanceTicketHeaderCreateDto>? MaintenanceTicketHeaders { get; set; }
 
     /// <summary>
     /// 维护履历列表（由维护工单完工归档生成，只读）（子表，级联保存）
@@ -635,7 +788,7 @@ public class TaktEquipmentUpdateDto : TaktEquipmentCreateDto
     /// <summary>
     /// 维护工单列表（子表，级联保存）
     /// </summary>
-    public new List<TaktMaintenanceWorkOrderUpdateDto>? MaintenanceWorkOrders { get; set; }
+    public new List<TaktMaintenanceTicketHeaderUpdateDto>? MaintenanceTicketHeaders { get; set; }
 
     /// <summary>
     /// 维护履历列表（由维护工单完工归档生成，只读）（子表，级联保存）
@@ -688,7 +841,7 @@ public class TaktEquipmentTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -706,6 +859,27 @@ public class TaktEquipmentTemplateDto
     /// 设备名称
     /// </summary>
     public string? EquipmentName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 是否固定资产（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int IsFixedAsset { get; set; } = 0;
+
+    /// <summary>
+    /// 固定资产 ID（选项 TaktAssets/options；DictValue=Id）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? AssetId { get; set; }
+
+    /// <summary>
+    /// 资产代码（冗余：按 AssetId 取 TaktAsset.AssetCode 联动）
+    /// </summary>
+    public string? AssetCode { get; set; }
+
+    /// <summary>
+    /// 资产名称（冗余：按 AssetId 取 TaktAsset.AssetName 联动）
+    /// </summary>
+    public string? AssetName { get; set; }
 
     /// <summary>
     /// 登录设备（0=生产设备，1=检测设备，2=辅助设备，3=办公设备，4=其他设备）
@@ -763,9 +937,9 @@ public class TaktEquipmentTemplateDto
     public string? DeptName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备位置（详细位置描述）
+    /// 安置位置（物理场所 Placement Location；详细位置描述；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? EquipmentLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 负责人
@@ -801,6 +975,51 @@ public class TaktEquipmentTemplateDto
     /// 保修结束日期
     /// </summary>
     public DateTime? WarrantyEndDate { get; set; }
+
+    /// <summary>
+    /// 保修类型（字典 sys_warranty_type）
+    /// </summary>
+    public int? WarrantyType { get; set; }
+
+    /// <summary>
+    /// 保修服务商/厂商
+    /// </summary>
+    public string? WarrantyProvider { get; set; }
+
+    /// <summary>
+    /// 保修合同编码
+    /// </summary>
+    public string? WarrantyContractCode { get; set; }
+
+    /// <summary>
+    /// 服务电话
+    /// </summary>
+    public string? ServiceHotline { get; set; }
+
+    /// <summary>
+    /// 服务邮箱
+    /// </summary>
+    public string? ServiceEmail { get; set; }
+
+    /// <summary>
+    /// 维保到期日
+    /// </summary>
+    public DateTime? MaintenanceExpiryDate { get; set; }
+
+    /// <summary>
+    /// 上次维保日期
+    /// </summary>
+    public DateTime? LastMaintenanceDate { get; set; }
+
+    /// <summary>
+    /// 下次维保日期
+    /// </summary>
+    public DateTime? NextMaintenanceDate { get; set; }
+
+    /// <summary>
+    /// 保修/维保说明
+    /// </summary>
+    public string? WarrantyRemark { get; set; }
 
     /// <summary>
     /// 设备原值（精确到分，存储为整数，单位为分）
@@ -845,7 +1064,7 @@ public class TaktEquipmentTemplateDto
     /// <summary>
     /// 维护工单列表（子表，级联保存）
     /// </summary>
-    public List<TaktMaintenanceWorkOrderCreateDto>? MaintenanceWorkOrders { get; set; }
+    public List<TaktMaintenanceTicketHeaderCreateDto>? MaintenanceTicketHeaders { get; set; }
 
     /// <summary>
     /// 维护履历列表（由维护工单完工归档生成，只读）（子表，级联保存）
@@ -880,7 +1099,7 @@ public class TaktEquipmentImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -898,6 +1117,27 @@ public class TaktEquipmentImportDto
     /// 设备名称
     /// </summary>
     public string? EquipmentName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 是否固定资产（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int IsFixedAsset { get; set; } = 0;
+
+    /// <summary>
+    /// 固定资产 ID（选项 TaktAssets/options；DictValue=Id）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? AssetId { get; set; }
+
+    /// <summary>
+    /// 资产代码（冗余：按 AssetId 取 TaktAsset.AssetCode 联动）
+    /// </summary>
+    public string? AssetCode { get; set; }
+
+    /// <summary>
+    /// 资产名称（冗余：按 AssetId 取 TaktAsset.AssetName 联动）
+    /// </summary>
+    public string? AssetName { get; set; }
 
     /// <summary>
     /// 登录设备（0=生产设备，1=检测设备，2=辅助设备，3=办公设备，4=其他设备）
@@ -955,9 +1195,9 @@ public class TaktEquipmentImportDto
     public string? DeptName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备位置（详细位置描述）
+    /// 安置位置（物理场所 Placement Location；详细位置描述；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? EquipmentLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 负责人
@@ -993,6 +1233,51 @@ public class TaktEquipmentImportDto
     /// 保修结束日期
     /// </summary>
     public DateTime? WarrantyEndDate { get; set; }
+
+    /// <summary>
+    /// 保修类型（字典 sys_warranty_type）
+    /// </summary>
+    public int? WarrantyType { get; set; }
+
+    /// <summary>
+    /// 保修服务商/厂商
+    /// </summary>
+    public string? WarrantyProvider { get; set; }
+
+    /// <summary>
+    /// 保修合同编码
+    /// </summary>
+    public string? WarrantyContractCode { get; set; }
+
+    /// <summary>
+    /// 服务电话
+    /// </summary>
+    public string? ServiceHotline { get; set; }
+
+    /// <summary>
+    /// 服务邮箱
+    /// </summary>
+    public string? ServiceEmail { get; set; }
+
+    /// <summary>
+    /// 维保到期日
+    /// </summary>
+    public DateTime? MaintenanceExpiryDate { get; set; }
+
+    /// <summary>
+    /// 上次维保日期
+    /// </summary>
+    public DateTime? LastMaintenanceDate { get; set; }
+
+    /// <summary>
+    /// 下次维保日期
+    /// </summary>
+    public DateTime? NextMaintenanceDate { get; set; }
+
+    /// <summary>
+    /// 保修/维保说明
+    /// </summary>
+    public string? WarrantyRemark { get; set; }
 
     /// <summary>
     /// 设备原值（精确到分，存储为整数，单位为分）
@@ -1037,7 +1322,7 @@ public class TaktEquipmentImportDto
     /// <summary>
     /// 维护工单列表（子表，级联保存）
     /// </summary>
-    public List<TaktMaintenanceWorkOrderCreateDto>? MaintenanceWorkOrders { get; set; }
+    public List<TaktMaintenanceTicketHeaderCreateDto>? MaintenanceTicketHeaders { get; set; }
 
     /// <summary>
     /// 维护履历列表（由维护工单完工归档生成，只读）（子表，级联保存）
@@ -1083,7 +1368,7 @@ public class TaktEquipmentExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -1096,6 +1381,27 @@ public class TaktEquipmentExportDto
     /// 设备名称
     /// </summary>
     public string EquipmentName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 是否固定资产（字典 sys_yes_no；0=否 1=是）
+    /// </summary>
+    public int IsFixedAsset { get; set; } = 0;
+
+    /// <summary>
+    /// 固定资产 ID（选项 TaktAssets/options；DictValue=Id）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? AssetId { get; set; }
+
+    /// <summary>
+    /// 资产代码（冗余：按 AssetId 取 TaktAsset.AssetCode 联动）
+    /// </summary>
+    public string? AssetCode { get; set; }
+
+    /// <summary>
+    /// 资产名称（冗余：按 AssetId 取 TaktAsset.AssetName 联动）
+    /// </summary>
+    public string? AssetName { get; set; }
 
     /// <summary>
     /// 登录设备（0=生产设备，1=检测设备，2=辅助设备，3=办公设备，4=其他设备）
@@ -1153,9 +1459,9 @@ public class TaktEquipmentExportDto
     public string? DeptName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 设备位置（详细位置描述）
+    /// 安置位置（物理场所 Placement Location；详细位置描述；≠ 物料库位 BinLocation）
     /// </summary>
-    public string? EquipmentLocation { get; set; } = string.Empty;
+    public string? PlacementLocation { get; set; } = string.Empty;
 
     /// <summary>
     /// 负责人
@@ -1191,6 +1497,51 @@ public class TaktEquipmentExportDto
     /// 保修结束日期
     /// </summary>
     public DateTime? WarrantyEndDate { get; set; }
+
+    /// <summary>
+    /// 保修类型（字典 sys_warranty_type）
+    /// </summary>
+    public int WarrantyType { get; set; } = 0;
+
+    /// <summary>
+    /// 保修服务商/厂商
+    /// </summary>
+    public string? WarrantyProvider { get; set; }
+
+    /// <summary>
+    /// 保修合同编码
+    /// </summary>
+    public string? WarrantyContractCode { get; set; }
+
+    /// <summary>
+    /// 服务电话
+    /// </summary>
+    public string? ServiceHotline { get; set; }
+
+    /// <summary>
+    /// 服务邮箱
+    /// </summary>
+    public string? ServiceEmail { get; set; }
+
+    /// <summary>
+    /// 维保到期日
+    /// </summary>
+    public DateTime? MaintenanceExpiryDate { get; set; }
+
+    /// <summary>
+    /// 上次维保日期
+    /// </summary>
+    public DateTime? LastMaintenanceDate { get; set; }
+
+    /// <summary>
+    /// 下次维保日期
+    /// </summary>
+    public DateTime? NextMaintenanceDate { get; set; }
+
+    /// <summary>
+    /// 保修/维保说明
+    /// </summary>
+    public string? WarrantyRemark { get; set; }
 
     /// <summary>
     /// 设备原值（精确到分，存储为整数，单位为分）

@@ -4,7 +4,7 @@
 // 文件名称：TaktSalesConditionScaleQuantity.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt销售阶梯数量实体
+// 功能描述：销售阶梯数量实体
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -16,26 +16,26 @@ using Takt.Domain.Entities;
 namespace Takt.Domain.Entities.Logistics.Sales;
 
 /// <summary>
-/// Takt销售阶梯数量实体（主子表：TaktSalesConditionItem → ScaleQuantities；与价值等级仅差 ScaleQuantity↔ScaleValue）
+/// Takt销售阶梯数量实体（主子表：TaktSalesConditionLine → ScaleQuantities；与价值等级仅差 ScaleQuantity↔ScaleValue）
 /// </summary>
 [SugarTable("takt_logistics_sales_condition_scale_quantity", "销售阶梯数量表")]
 [SugarIndex("ix_sales_condition_scale_quantity_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_sales_condition_scale_quantity_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_sales_condition_scale_quantity_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(SalesConditionItemId), OrderByType.Asc, nameof(SalesConditionCode), OrderByType.Asc, nameof(SalesConditionSeq), OrderByType.Asc, nameof(SalesScaleSeq), OrderByType.Asc, nameof(ScaleQuantity), OrderByType.Asc, true)]
+[SugarIndex("ix_takt_logistics_sales_condition_scale_quantity_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(SalesConditionLineId), OrderByType.Asc, nameof(SalesConditionCode), OrderByType.Asc, nameof(SalesConditionSeq), OrderByType.Asc, nameof(SalesScaleSeq), OrderByType.Asc, nameof(ScaleQuantity), OrderByType.Asc, true)]
 [SugarIndex("ix_takt_logistics_sales_condition_scale_quantity_code_seq", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(SalesConditionCode), OrderByType.Asc, nameof(SalesConditionSeq), OrderByType.Asc, false)]
 public class TaktSalesConditionScaleQuantity : TaktCompanyEntityBase
 {
     /// <summary>
-    /// 销售条件行 ID（主子表关系；选项 TaktSalesConditionItems/options，DictValue=Id）
+    /// 销售条件行 ID（主子表关系；选项 TaktSalesConditionLines/options，DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "sales_condition_item_id", ColumnDescription = "销售条件行ID", ColumnDataType = "bigint", IsNullable = false)]
+    [SugarColumn(ColumnName = "sales_condition_line_id", ColumnDescription = "销售条件行ID", ColumnDataType = "bigint", IsNullable = false)]
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long SalesConditionItemId { get; set; }
+    public long SalesConditionLineId { get; set; }
 
     /// <summary>
-    /// 定价记录号（冗余：与明细 SalesConditionCode 一致）
+    /// 定价条件编码（冗余：与明细 SalesConditionCode 一致）
     /// </summary>
-    [SugarColumn(ColumnName = "sales_condition_code", ColumnDescription = "定价记录号", ColumnDataType = "nvarchar", Length = 20, IsNullable = false)]
+    [SugarColumn(ColumnName = "sales_condition_code", ColumnDescription = "定价条件编码", ColumnDataType = "nvarchar", Length = 20, IsNullable = false)]
     public string SalesConditionCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -84,4 +84,10 @@ public class TaktSalesConditionScaleQuantity : TaktCompanyEntityBase
     /// </summary>
     [SugarColumn(ColumnName = "is_obsolete", ColumnDescription = "是否作废", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int IsObsolete { get; set; } = 0;
+
+    /// <summary>
+    /// 所属销售条件行（多对一）
+    /// </summary>
+    [Navigate(NavigateType.ManyToOne, nameof(SalesConditionLineId))]
+    public TaktSalesConditionLine? SalesConditionLine { get; set; }
 }

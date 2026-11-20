@@ -32,6 +32,7 @@ const SAP_DATA_SYNC_JOB_NAMES = new Set([
 const TARGET_ONLY_BACKFILL_JOB_NAMES = new Set([
   'sync_pup_bk',
   'sync_sp_bk',
+  'sync_bom_header_bk',
   'sync_bv_bk',
   'sync_pph_bk',
   'sync_pph',
@@ -42,18 +43,34 @@ const TARGET_ONLY_SYNC_SCRIPTS = new Set([
   ...SAP_DATA_SYNC_SCRIPTS,
   'quartz/sync_pup_bk.sql',
   'quartz/sync_sp_bk.sql',
+  'quartz/sync_bom_header_bk.sql',
   'quartz/sync_bv_bk.sql',
   'quartz/sync_pph_bk.sql',
 ])
 
 /** BOM 立即执行须选目标库+核算月的 JobName（小写） */
 const BOM_DB_AND_MONTH_JOB_NAMES = new Set([
+  'bom_cost_sum',
   'bom_material_cost_sum',
+  'bom_pur_cost_sum',
+  'bom_pur_cost',
+  'bom_std_cost_sum',
+  'bom_std_cost',
+  'bom_standard_cost',
+  'bom_pur_cost_recalc',
+  'bom_std_cost_recalc',
+  'bom_cost_recalc',
   'bom_material_cost_recalc',
+  'bom_model_avg_cost_sum',
   'bom_model_avg_cost',
   'bom_zero_price_mp_bk',
   'bom_pcb_sect',
+  'sync_bom_pcb_sect_bk',
+  'sync_bom_pc_bk',
+  'sync_bom_std_bk',
   'sync_bc_pcb_sect_bk',
+  'sync_bc_pc_bk',
+  'sync_bc_std_bk',
   'sync_bc_bk',
 ])
 
@@ -118,6 +135,7 @@ export function needsSyncTargetOnlyFromTask(record: {
   if (
     taskCode === 'QT_SYNC_PUP_BK'
     || taskCode === 'QT_SYNC_SP_BK'
+    || taskCode === 'QT_SYNC_BOM_HEADER_BK'
     || taskCode === 'QT_SYNC_BV_BK'
     || taskCode === 'QT_SYNC_PPH_BK'
   ) {
@@ -134,7 +152,7 @@ export function needsSyncTargetOnlyFromTask(record: {
 export function needsSyncSourceTargetPicker(sqlScript: string | null | undefined): boolean {
   const path = normalizeQuartzSqlScriptPath(sqlScript)
   // pcb_sect / bc_bk 由 BOM 合并窗处理，勿当源+目标
-  if (path === 'quartz/sync_bc_pcb_sect_bk.sql' || path === 'quartz/sync_bc_bk.sql') {
+  if (path === 'quartz/sync_bom_pcb_sect_bk.sql' || path === 'quartz/sync_bom_pc_bk.sql' || path === 'quartz/sync_bom_std_bk.sql' || path === 'quartz/sync_bc_pcb_sect_bk.sql' || path === 'quartz/sync_bc_pc_bk.sql' || path === 'quartz/sync_bc_std_bk.sql' || path === 'quartz/sync_bc_bk.sql') {
     return false
   }
   return isQuartzSyncSqlScript(sqlScript) && !needsSyncTargetOnlyPicker(sqlScript)
@@ -217,7 +235,12 @@ export function needsBomDbAndMonthPicker(record: {
   const taskCode = String(record.taskCode ?? '').toUpperCase()
   if (
     taskCode.startsWith('QT_BOM')
+    || taskCode === 'QT_SYNC_BOM_PCB_SECT_BK'
+    || taskCode === 'QT_SYNC_BOM_PC_BK'
+    || taskCode === 'QT_SYNC_BOM_STD_BK'
     || taskCode === 'QT_SYNC_BC_PCB_SECT_BK'
+    || taskCode === 'QT_SYNC_BC_PC_BK'
+    || taskCode === 'QT_SYNC_BC_STD_BK'
     || taskCode === 'QT_SYNC_BC_BK'
   ) {
     return true
@@ -227,7 +250,7 @@ export function needsBomDbAndMonthPicker(record: {
     return true
   }
   const path = normalizeQuartzSqlScriptPath(record.sqlScript)
-  return path === 'quartz/sync_bc_pcb_sect_bk.sql' || path === 'quartz/sync_bc_bk.sql'
+  return path === 'quartz/sync_bom_pcb_sect_bk.sql' || path === 'quartz/sync_bom_pc_bk.sql' || path === 'quartz/sync_bom_std_bk.sql' || path === 'quartz/sync_bc_pcb_sect_bk.sql' || path === 'quartz/sync_bc_pc_bk.sql' || path === 'quartz/sync_bc_std_bk.sql' || path === 'quartz/sync_bc_bk.sql'
 }
 
 /**

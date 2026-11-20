@@ -31,7 +31,7 @@ public class TaktEcIqc : TaktCompanyEntityBase, ITaktEcDeptExecEntity
     [SugarColumn(ColumnName = "line_number", ColumnDescription = "行号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int LineNumber { get; set; } = 0;
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status）。同设变下任意成品未停产时为 Z0，全部停产时取保留明细状态。
+    /// 停产状态（字典 logistics_discontinued_status）。同设变下任意成品未停产时为 Z0，全部停产时取保留明细状态。
     /// </summary>
     [SugarColumn(ColumnName = "discontinued_status", ColumnDescription = "停产状态", ColumnDataType = "nvarchar", Length = 4, IsNullable = false)]
     public string DiscontinuedStatus { get; set; } = string.Empty;
@@ -58,8 +58,8 @@ public class TaktEcIqc : TaktCompanyEntityBase, ITaktEcDeptExecEntity
     /// <summary>
     /// 新品检验（检查；冗余：来自保留明细；落行为 1）
     /// </summary>
-    [SugarColumn(ColumnName = "ec_new_requires_inspection", ColumnDescription = "新品检验", ColumnDataType = "int", IsNullable = false)]
-    public int EcNewRequiresInspection { get; set; }
+    [SugarColumn(ColumnName = "ec_new_requires_inspection", ColumnDescription = "新品检验", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int EcNewRequiresInspection { get; set; } = 0;
     /// <summary>
     /// 是否实施（0=否 1=是，字典 sys_yes_no）
     /// </summary>
@@ -88,21 +88,21 @@ public class TaktEcIqc : TaktCompanyEntityBase, ITaktEcDeptExecEntity
     /// <summary>
     /// 实施范围（冗余：来自 TaktEcDetail.EcImplScope）
     /// </summary>
-    [SugarColumn(ColumnName = "ec_impl_scope", ColumnDescription = "实施范围", ColumnDataType = "int", IsNullable = false)]
-    public int EcImplScope { get; set; }
+    [SugarColumn(ColumnName = "ec_impl_scope", ColumnDescription = "实施范围", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int EcImplScope { get; set; } = 0;
     /// <summary>
     /// 控制范围（字典 logistics_manufacturing_ec_control_scope_category；受检固定按设变 DictValue=3）
     /// </summary>
     [SugarColumn(ColumnName = "ec_control_scope", ColumnDescription = "控制范围", ColumnDataType = "int", IsNullable = false, DefaultValue = "3")]
     public int EcControlScope { get; set; } = 3;
     /// <summary>
-    /// 执行行去重键（受检为设变单号；同一键的明细共用本行。ntext）
+    /// 执行行去重键（受检为设变单号；同一键的明细共用本行。ntext；禁止进索引）
     /// </summary>
     [SugarColumn(ColumnName = "ec_grain_key", ColumnDescription = "执行去重键", ColumnDataType = "ntext", IsNullable = false)]
     public string EcGrainKey { get; set; } = string.Empty;
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是）
     /// </summary>
-    [SugarColumn(ColumnName = "is_obsolete", ColumnDescription = "是否作废", ColumnDataType = "int", IsNullable = false)]
+    [SugarColumn(ColumnName = "is_obsolete", ColumnDescription = "是否作废", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int IsObsolete { get; set; } = 0;
 }

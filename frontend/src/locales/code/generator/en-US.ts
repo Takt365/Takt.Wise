@@ -62,7 +62,7 @@ export default {
           other: "Other",
         },
         script: {
-          translationsql: "Translation SQL",
+          translationsql: "CultureLine SQL",
           menusql: "Menu SQL",
           other: "Other",
         },
@@ -86,7 +86,7 @@ export default {
         tablenamenew: "Select or enter table name (snake_case)",
         tablenameedit: "Table name (read-only in edit mode)",
         tablecomment: "Enter table description",
-        gentemplatecategory: "Select template type",
+        gentemplatetype: "Select template type",
         indatabase: "In database",
         subtablename: "Select parent table",
         subtablefkname: "Select foreign key column",
@@ -125,7 +125,7 @@ export default {
       },
       rules: {
         tablecomment: "Table description is required",
-        gentemplatecategory: "Template type is required",
+        gentemplatetype: "Template type is required",
         permsprefix: "Permission prefix is required",
         menubuttongroup: "Menu button group is required",
         genmodulename: "Module name is required",

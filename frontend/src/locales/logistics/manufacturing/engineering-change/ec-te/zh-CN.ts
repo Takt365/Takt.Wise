@@ -12,7 +12,7 @@
 
 export default {
   page: {
-    sourceEcInput: {
+    sourceEcHeaderInput: {
       title: '来源设变录入',
       openButton: '来源录入',
       searchPlaceholder: '设变号码 / 标题 / 机种',

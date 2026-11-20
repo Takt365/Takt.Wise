@@ -35,6 +35,26 @@ export interface Equipment extends CompanyDtoBase {
   equipmentName?: string;
 
   /**
+   * 是否固定资产（字典 sys_yes_no；0=否 1=是）
+   */
+  isFixedAsset?: number;
+
+  /**
+   * 固定资产 ID（选项 TaktAssets/options；DictValue=Id）
+   */
+  assetId?: string;
+
+  /**
+   * 资产代码（冗余）
+   */
+  assetCode?: string;
+
+  /**
+   * 资产名称（冗余）
+   */
+  assetName?: string;
+
+  /**
    * 登录设备（0=生产设备，1=检测设备，2=辅助设备，3=办公设备，4=其他设备）
    */
   equipmentType?: number;
@@ -90,9 +110,9 @@ export interface Equipment extends CompanyDtoBase {
   deptBy?: string;
 
   /**
-   * 设备位置（详细位置描述）
+   * 安置位置（物理场所 Placement Location；详细位置描述；≠ 物料库位 BinLocation）
    */
-  equipmentLocation?: string;
+  placementLocation?: string;
 
   /**
    * 负责人
@@ -128,6 +148,51 @@ export interface Equipment extends CompanyDtoBase {
    * 保修结束日期
    */
   warrantyEndDate?: string;
+
+  /**
+   * 保修类型（字典 sys_warranty_type）
+   */
+  warrantyType?: number;
+
+  /**
+   * 保修服务商/厂商
+   */
+  warrantyProvider?: string;
+
+  /**
+   * 保修合同编码
+   */
+  warrantyContractCode?: string;
+
+  /**
+   * 服务电话
+   */
+  serviceHotline?: string;
+
+  /**
+   * 服务邮箱
+   */
+  serviceEmail?: string;
+
+  /**
+   * 维保到期日
+   */
+  maintenanceExpiryDate?: string;
+
+  /**
+   * 上次维保日期
+   */
+  lastMaintenanceDate?: string;
+
+  /**
+   * 下次维保日期
+   */
+  nextMaintenanceDate?: string;
+
+  /**
+   * 保修/维保说明
+   */
+  warrantyRemark?: string;
 
   /**
    * 设备原值（精确到分，存储为整数，单位为分）
@@ -172,7 +237,7 @@ export interface Equipment extends CompanyDtoBase {
   /**
    * 维护工单列表（子表，级联保存）
    */
-  maintenanceWorkOrders?: MaintenanceWorkOrderCreate[];
+  maintenanceTicketHeaders?: MaintenanceTicketHeaderCreate[];
 
   /**
    * 维护履历列表（由维护工单完工归档生成，只读）（子表，级联保存）
@@ -221,6 +286,26 @@ export interface EquipmentExport {
    * 设备名称
    */
   equipmentName: string;
+
+  /**
+   * 是否固定资产（字典 sys_yes_no；0=否 1=是）
+   */
+  isFixedAsset?: number;
+
+  /**
+   * 固定资产 ID（选项 TaktAssets/options；DictValue=Id）
+   */
+  assetId?: string;
+
+  /**
+   * 资产代码（冗余）
+   */
+  assetCode?: string;
+
+  /**
+   * 资产名称（冗余）
+   */
+  assetName?: string;
 
   /**
    * 登录设备（0=生产设备，1=检测设备，2=辅助设备，3=办公设备，4=其他设备）
@@ -278,9 +363,9 @@ export interface EquipmentExport {
   deptBy?: string;
 
   /**
-   * 设备位置（详细位置描述）
+   * 安置位置（物理场所 Placement Location；详细位置描述；≠ 物料库位 BinLocation）
    */
-  equipmentLocation?: string;
+  placementLocation?: string;
 
   /**
    * 负责人
@@ -316,6 +401,51 @@ export interface EquipmentExport {
    * 保修结束日期
    */
   warrantyEndDate?: string;
+
+  /**
+   * 保修类型（字典 sys_warranty_type）
+   */
+  warrantyType?: number;
+
+  /**
+   * 保修服务商/厂商
+   */
+  warrantyProvider?: string;
+
+  /**
+   * 保修合同编码
+   */
+  warrantyContractCode?: string;
+
+  /**
+   * 服务电话
+   */
+  serviceHotline?: string;
+
+  /**
+   * 服务邮箱
+   */
+  serviceEmail?: string;
+
+  /**
+   * 维保到期日
+   */
+  maintenanceExpiryDate?: string;
+
+  /**
+   * 上次维保日期
+   */
+  lastMaintenanceDate?: string;
+
+  /**
+   * 下次维保日期
+   */
+  nextMaintenanceDate?: string;
+
+  /**
+   * 保修/维保说明
+   */
+  warrantyRemark?: string;
 
   /**
    * 设备原值（精确到分，存储为整数，单位为分）

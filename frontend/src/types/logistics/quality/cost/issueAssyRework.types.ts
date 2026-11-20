@@ -24,19 +24,19 @@ import type {
  */
 export interface QualityIssueAssyRework extends CompanyDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
   /**
-   * 品质问题主表 ID（选项 TaktQualityIssues/options；DictValue=Id）
+   * 品质问题主表 ID（选项 TaktQualityIssueHeaders/options；DictValue=Id）
    */
-  qualityIssueId?: string;
+  qualityIssueHeaderId?: string;
 
   /**
    * 品质问题编码（冗余字段，便于查询）
@@ -157,9 +157,9 @@ export interface QualityIssueAssyReworkExport {
   companyCode: string;
 
   /**
-   * 品质问题主表 ID（选项 TaktQualityIssues/options；DictValue=Id）
+   * 品质问题主表 ID（选项 TaktQualityIssueHeaders/options；DictValue=Id）
    */
-  qualityIssueId: string;
+  qualityIssueHeaderId: string;
 
   /**
    * 品质问题编码（冗余字段，便于查询）

@@ -120,10 +120,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('complaintId')">
+      <div v-show="isFieldVisible('customerComplaintHeaderId')">
       <a-form-item :label="t('entity.customercomplainthandling.complaintid')">
         <a-input
-          v-model:value="advancedQueryForm.complaintId"
+          v-model:value="advancedQueryForm.customerComplaintHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.customercomplainthandling.complaintid') })"
           show-count
           :maxlength="20"
@@ -534,7 +534,7 @@ const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
   complaintHandlingCode: '',
-  complaintId: '',
+  customerComplaintHeaderId: '',
   complaintCode: '',
   complaintItemId: '',
   handlingStage: undefined as number | undefined,
@@ -566,7 +566,7 @@ const advancedQueryForm = ref({
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
   { key: 'complaintHandlingCode', label: t('entity.customercomplainthandling.complainthandlingcode') },
-  { key: 'complaintId', label: t('entity.customercomplainthandling.complaintid') },
+  { key: 'customerComplaintHeaderId', label: t('entity.customercomplainthandling.complaintid') },
   { key: 'complaintCode', label: t('entity.customercomplainthandling.complaintCode') },
   { key: 'complaintItemId', label: t('entity.customercomplainthandling.complaintitemid') },
   { key: 'handlingStage', label: t('entity.customercomplainthandling.handlingstage') },
@@ -632,7 +632,7 @@ function buildListQuery(overrides?: Partial<CustomerComplaintHandlingQuery>): Cu
     }
   }
   assignTrimmed('complaintHandlingCode', form.complaintHandlingCode)
-  assignTrimmed('complaintId', form.complaintId)
+  assignTrimmed('customerComplaintHeaderId', form.customerComplaintHeaderId)
   assignTrimmed('complaintCode', form.complaintCode)
   assignTrimmed('complaintItemId', form.complaintItemId)
   if (form.handlingStage !== undefined && form.handlingStage !== null) {
@@ -701,12 +701,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.customercomplainthandling.complaintid'),
-    dataIndex: 'complaintId',
-    key: 'complaintId',
+    dataIndex: 'customerComplaintHeaderId',
+    key: 'customerComplaintHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCustomerComplaintHandlingField(record, 'complaintId') ?? ''
+    customRender: ({ record }: { record: any }) => getCustomerComplaintHandlingField(record, 'customerComplaintHeaderId') ?? ''
   },
   {
     title: t('entity.customercomplainthandling.complaintCode'),
@@ -997,7 +997,7 @@ function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
   complaintHandlingCode: '',
-  complaintId: '',
+  customerComplaintHeaderId: '',
   complaintCode: '',
   complaintItemId: '',
   handlingStage: undefined as number | undefined,
@@ -1196,7 +1196,7 @@ function handleAdvancedQuerySubmit() {
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
   complaintHandlingCode: '',
-  complaintId: '',
+  customerComplaintHeaderId: '',
   complaintCode: '',
   complaintItemId: '',
   handlingStage: undefined as number | undefined,

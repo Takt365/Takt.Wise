@@ -109,10 +109,10 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('meetingId')">
+      <div v-show="isFieldVisible('meetingHeaderId')">
       <a-form-item :label="t('entity.meetingminutes.meetingid')">
         <a-input
-          v-model:value="advancedQueryForm.meetingId"
+          v-model:value="advancedQueryForm.meetingHeaderId"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.meetingminutes.meetingid') })"
           show-count
           :maxlength="20"
@@ -416,7 +416,7 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  meetingId: '',
+  meetingHeaderId: '',
   recordType: undefined as number | undefined,
   lineNumber: undefined as number | undefined,
   title: '',
@@ -437,7 +437,7 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'meetingId', label: t('entity.meetingminutes.meetingid') },
+  { key: 'meetingHeaderId', label: t('entity.meetingminutes.meetingid') },
   { key: 'recordType', label: t('entity.meetingminutes.recordtype') },
   { key: 'lineNumber', label: t('entity.meetingminutes.linenumber') },
   { key: 'title', label: t('entity.meetingminutes.title') },
@@ -492,7 +492,7 @@ function buildListQuery(overrides?: Partial<MeetingMinutesQuery>): MeetingMinute
       query[key] = v as never
     }
   }
-  assignTrimmed('meetingId', form.meetingId)
+  assignTrimmed('meetingHeaderId', form.meetingHeaderId)
   if (form.recordType !== undefined && form.recordType !== null) {
     query.recordType = form.recordType
   }
@@ -538,12 +538,12 @@ const columns = computed<TableColumnsType>(() => [
   },
   {
     title: t('entity.meetingminutes.meetingid'),
-    dataIndex: 'meetingId',
-    key: 'meetingId',
+    dataIndex: 'meetingHeaderId',
+    key: 'meetingHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingMinutesField(record, 'meetingId') ?? ''
+    customRender: ({ record }: { record: any }) => getMeetingMinutesField(record, 'meetingHeaderId') ?? ''
   },
   {
     title: t('entity.meetingminutes.recordtype'),
@@ -761,7 +761,7 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  meetingId: '',
+  meetingHeaderId: '',
   recordType: undefined as number | undefined,
   lineNumber: undefined as number | undefined,
   title: '',
@@ -949,7 +949,7 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  meetingId: '',
+  meetingHeaderId: '',
   recordType: undefined as number | undefined,
   lineNumber: undefined as number | undefined,
   title: '',

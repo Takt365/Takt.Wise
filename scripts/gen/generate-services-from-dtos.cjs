@@ -54,7 +54,7 @@ const { extractPreservedExtraServiceMethods } = require('./service-method-preser
 
 /** 扩展方法块可能引用的额外 using（按实体/内容推断） */
 const EXTRA_SERVICE_USING_BY_ENTITY = {
-  DictData: ['Takt.Shared.Models.Foundation'],
+  DictLine: ['Takt.Shared.Models.Foundation'],
 };
 
 /**
@@ -1142,10 +1142,10 @@ function parseOneToManyNavigations(entityFile) {
  * 全库主子表通用（不限人事）：同名字符串属性 + `{FkPrefix}Code/Name` ← `{MasterShort}Code/Name`
  * 隔离列按子表实体基类写入（禁止给 TenantCulture 子表 Stamp CompanyCode/PlantCode）
  * @param {string} childEntityFile
- * @param {string} foreignKeyOnChild 如 DictTypeId / OriginalEmployeeId
+ * @param {string} foreignKeyOnChild 如 DictHeaderId / OriginalEmployeeHeaderId
  * @param {string|null} masterIdField
  * @param {string|null} masterEntityFile
- * @param {string|null} masterShort 如 DictType / Employee
+ * @param {string|null} masterShort 如 DictHeader / EmployeeHeader
  * @returns {Array<{ childField: string, masterField: string }>}
  */
 function getChildStampFieldMappings(
@@ -1192,7 +1192,7 @@ function getChildStampFieldMappings(
     seenChild.add(childField);
     mappings.push({ childField, masterField });
   };
-  // 隔离列：主子表基类交集（例：DictData 有 CultureCode，DictType 主表无 → 禁止 master.CultureCode）
+  // 隔离列：主子表基类交集（例：DictLine 有 CultureCode，DictHeader 主表无 → 禁止 master.CultureCode）
   const masterBase = masterEntityFile ? parseEntityBase(masterEntityFile) : childBase;
   const childIsolation = new Set(getIsolationStampFieldNamesForEntityBase(childBase));
   const masterIsolation = new Set(getIsolationStampFieldNamesForEntityBase(masterBase));
@@ -1232,7 +1232,7 @@ function getChildStampFieldMappings(
       add(propName, propName);
     }
   }
-  // OriginalEmployeeId → OriginalEmployeeCode/Name ← Employee.EmployeeCode/Name
+  // OriginalEmployeeHeaderId → OriginalEmployeeCode/Name ← EmployeeHeader.EmployeeCode/Name
   if (foreignKeyOnChild && /Id$/i.test(foreignKeyOnChild) && masterShort) {
     const prefix = foreignKeyOnChild.replace(/Id$/i, '');
     const masterCode = masterProps.has(`${masterShort}Code`) || masterStringProps.has(`${masterShort}Code`)
@@ -1267,7 +1267,7 @@ function getChildStampFields(childEntityFile, foreignKeyOnChild, masterIdField, 
     .map((m) => m.childField);
 }
 
-/** 子表上的主表 Id 外键字段名（如 DictData.DictTypeId、SalesOrderItem.SalesOrderId） */
+/** 子表上的主表 Id 外键字段名（如 DictLine.DictHeaderId、SalesOrderLine.SalesOrderHeaderId） */
 function resolveChildMasterIdField(childEntityFile, foreignKeyOnChild, entityShort) {
   const props = extractEntityPropertyNames(childEntityFile);
   if (foreignKeyOnChild?.endsWith('Code')) {
@@ -4752,12 +4752,12 @@ function printUsage() {
   - 扫描 Takt.Application/Dtos/**/*Dtos.cs
   - 仅处理同时具备 TaktXxxDto / QueryDto / CreateDto / UpdateDto 的聚合模块
   - 隔离与仓储由主 DTO / Domain 实体三基类决定（不一致时隔离以实体为准）：
-      TaktTenant*EntityBase / TaktTenant*DtoBase（四组合 Core/Culture/Plant/默认）→ ITaktTenantRepository，仅 TenantCode；Options 禁止 CompanyCode / EnsureThreeLayerContext
-      RelatedPlant 仅组合 1·3；CultureCode 注入 Create 仅组合 2（Culture）与公司/审批
+      TaktTenant*EntityBase / TaktTenant*DtoBase（四组合 Core/CultureHeader/Plant/默认）→ ITaktTenantRepository，仅 TenantCode；Options 禁止 CompanyCode / EnsureThreeLayerContext
+      RelatedPlant 仅组合 1·3；CultureCode 注入 Create 仅组合 2（CultureHeader）与公司/审批
       TaktCompanyEntityBase / TaktCompanyDtoBase → ITaktCompanyRepository，TenantCode + CompanyCode；Options 必须含 CompanyCode 过滤
       TaktApprovalEntityBase / TaktApprovalDtoBase → ITaktApprovalRepository，TenantCode + CompanyCode；Options 同公司级
   - 排除 User（与 generate-dtos-from-entity.cjs 一致，禁止生成/覆盖）
-  - Translation：额外生成转置查询/批量保存（多语言表格）
+  - CultureLine：额外生成转置查询/批量保存（多语言表格）
   - 输出策略：文件不存在则创建，已存在则覆盖更新（无需 --force）
   - 主子表（OneToMany）：Create/Update 含子表 List，Fill*DetailsAsync / Save*ChildrenAsync 级联
   - 子表明细含 IsObsolete：Fill 含作废行、不生成 Max*LineNumber；Save 行号 existingList.Max；未提交行 IsObsolete=1

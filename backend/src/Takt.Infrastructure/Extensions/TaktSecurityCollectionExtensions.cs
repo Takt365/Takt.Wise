@@ -160,7 +160,7 @@ public static class TaktSecurityCollectionExtensions
                 })
                 .AllowAnonymous()
                 .WithName("GetCsrfToken")
-                .WithOpenApi();
+                .WithSummary("获取 CSRF 令牌");
 
             app.UseMiddleware<TaktCsrfProtectionMiddleware>();
         }

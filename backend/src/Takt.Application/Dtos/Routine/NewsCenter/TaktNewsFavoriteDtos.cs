@@ -36,10 +36,10 @@ public class TaktNewsFavoriteDto : TaktCompanyDtoBase
     public long NewsFavoriteId { get; set; }
 
     /// <summary>
-    /// 新闻 ID（选项 TaktNews/options；DictValue=Id）
+    /// 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long NewsId { get; set; }
+    public long NewsHeaderId { get; set; }
 
     /// <summary>
     /// 新闻 名称（填充字段）
@@ -74,9 +74,9 @@ public class TaktNewsFavoriteDto : TaktCompanyDtoBase
 
     /// <summary>
     /// 新闻（主表）
-    /// （主表：TaktNews）
+    /// （主表：TaktNewsHeader）
     /// </summary>
-    public TaktNewsDto? News { get; set; }
+    public TaktNewsHeaderDto? NewsHeader { get; set; }
 
 }
 
@@ -101,7 +101,7 @@ public class TaktNewsFavoriteQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -111,10 +111,10 @@ public class TaktNewsFavoriteQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 新闻 ID（选项 TaktNews/options；DictValue=Id）
+    /// 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? NewsId { get; set; }
+    public long? NewsHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）
@@ -188,7 +188,7 @@ public class TaktNewsFavoriteCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -198,10 +198,10 @@ public class TaktNewsFavoriteCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 新闻 ID（选项 TaktNews/options；DictValue=Id）
+    /// 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long NewsId { get; set; }
+    public long NewsHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）
@@ -304,7 +304,7 @@ public class TaktNewsFavoriteTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -314,10 +314,10 @@ public class TaktNewsFavoriteTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 新闻 ID（选项 TaktNews/options；DictValue=Id）
+    /// 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? NewsId { get; set; }
+    public long? NewsHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）
@@ -373,7 +373,7 @@ public class TaktNewsFavoriteImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -383,10 +383,10 @@ public class TaktNewsFavoriteImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 新闻 ID（选项 TaktNews/options；DictValue=Id）
+    /// 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? NewsId { get; set; }
+    public long? NewsHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）
@@ -453,15 +453,15 @@ public class TaktNewsFavoriteExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 新闻 ID（选项 TaktNews/options；DictValue=Id）
+    /// 新闻 ID（选项 TaktNewsHeader/options；DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long NewsId { get; set; }
+    public long NewsHeaderId { get; set; }
 
     /// <summary>
     /// 行号（固定步长=10）

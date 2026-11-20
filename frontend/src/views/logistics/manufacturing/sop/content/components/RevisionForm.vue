@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/sop/content/components -->
 <!-- 文件名称：RevisionForm.vue -->
-<!-- 功能描述：SOP 版本实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：SOP 版本实体维护弹窗内嵌表单（上主下从级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -41,12 +41,12 @@
               </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.soprevision.sopid')"
-                name="sopId"
+                :label="t('entity.sopdocrevision.sopid')"
+                name="sopDocHeaderId"
               >
                 <a-input
-                  v-model:value="formState.sopId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.soprevision.sopid') })"
+                  v-model:value="formState.sopDocHeaderId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocrevision.sopid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -55,12 +55,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.soprevision.revision')"
+                :label="t('entity.sopdocrevision.revision')"
                 name="revision"
               >
                 <a-input
                   v-model:value="formState.revision"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.soprevision.revision') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocrevision.revision') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -69,12 +69,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.soprevision.fileurl')"
+                :label="t('entity.sopdocrevision.fileurl')"
                 name="fileUrl"
               >
                 <a-input
                   v-model:value="formState.fileUrl"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.soprevision.fileurl') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocrevision.fileurl') })"
                   show-count
                   :maxlength="500"
                   allow-clear
@@ -83,12 +83,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.soprevision.changedesc')"
+                :label="t('entity.sopdocrevision.changedesc')"
                 name="changeDesc"
               >
                 <a-input
                   v-model:value="formState.changeDesc"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.soprevision.changedesc') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocrevision.changedesc') })"
                   show-count
                   :maxlength="1000"
                   allow-clear
@@ -97,12 +97,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.soprevision.ecnid')"
+                :label="t('entity.sopdocrevision.ecnid')"
                 name="ecnId"
               >
                 <a-input
                   v-model:value="formState.ecnId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.soprevision.ecnid') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.sopdocrevision.ecnid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -111,25 +111,25 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.soprevision.islocked')"
+                :label="t('entity.sopdocrevision.islocked')"
                 name="isLocked"
               >
                 <TaktSelect
                   v-model:value="formState.isLocked"
                   dict-type="sys_yes_no"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.soprevision.islocked') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.islocked') })"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.soprevision.forceleaderack')"
+                :label="t('entity.sopdocrevision.forceleaderack')"
                 name="forceLeaderAck"
               >
                 <TaktSelect
                   v-model:value="formState.forceLeaderAck"
                   dict-type="sys_yes_no"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.soprevision.forceleaderack') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.forceleaderack') })"
                 />
               </a-form-item>
             </a-col>
@@ -145,25 +145,25 @@
           <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.soprevision.revisionstatus')"
+                :label="t('entity.sopdocrevision.revisionstatus')"
                 name="revisionStatus"
               >
                 <TaktSelect
                   v-model:value="formState.revisionStatus"
                   dict-type="sys_lifecycle_status"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.soprevision.revisionstatus') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.revisionstatus') })"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.soprevision.effectiverule')"
+                :label="t('entity.sopdocrevision.effectiverule')"
                 name="effectiveRule"
               >
                 <TaktSelect
                   v-model:value="formState.effectiveRule"
                   dict-type="logistics_sop_effective_rule"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.soprevision.effectiverule') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.effectiverule') })"
                 />
               </a-form-item>
             </a-col>
@@ -217,9 +217,9 @@
       ref="sopContentTableRef"
       v-model="childSopContentRows"
       :columns="sopContentFormColumns"
-      :title="t('entity.sopcontent._self')"
-      :add-button-entity="t('entity.sopcontent._self')"
-      id-field="sopContentId"
+      :title="t('entity.sopdoccontent._self')"
+      :add-button-entity="t('entity.sopdoccontent._self')"
+      id-field="sopDocContentId"
       :default-row="createDefaultSopContentRow"
       :disabled="loading"
       section-border
@@ -229,14 +229,14 @@
 
 <script setup lang="ts">
 /**
- * SOP 版本实体维护表单 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * SOP 版本实体维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/sop/content/components
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { SopRevisionCreate } from '@/types/logistics/manufacturing/sop/revision.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -269,7 +269,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","sopId","revision","fileUrl","changeDesc","ecnId","isLocked","forceLeaderAck","revisionStatus","effectiveRule","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","sopDocHeaderId","revision","fileUrl","changeDesc","ecnId","isLocked","forceLeaderAck","revisionStatus","effectiveRule","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 
@@ -280,41 +280,41 @@ const sopContentTableRef = ref<{
   resetRows: () => void
 } | null>(null)
 
-/** 子表 sopContent 可编辑列 */
+/** 子表 sopDocContent 可编辑列 */
 const sopContentFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
-    key: 'revisionId',
-    title: t('entity.sopcontent.revisionid'),
+    key: 'sopDocRevisionId',
+    title: t('entity.sopdoccontent.revisionid'),
     editor: 'input',
     width: 140,
   },
   {
-    key: 'sopId',
-    title: t('entity.sopcontent.sopid'),
+    key: 'sopDocHeaderId',
+    title: t('entity.sopdoccontent.sopid'),
     editor: 'input',
     width: 140,
   },
   {
     key: 'cultureCode',
-    title: t('entity.sopcontent.culturecode'),
+    title: t('entity.sopdoccontent.culturecode'),
     editor: 'textarea',
     rows: 1,
-    placeholder: t('common.page.form.placeholder.required', { field: t('entity.sopcontent.culturecode') }),
+    placeholder: t('common.page.form.placeholder.required', { field: t('entity.sopdoccontent.culturecode') }),
     width: 140,
   },
   {
     key: 'contentTitle',
-    title: t('entity.sopcontent.contenttitle'),
+    title: t('entity.sopdoccontent.contenttitle'),
     editor: 'textarea',
     rows: 1,
-    placeholder: t('common.page.form.placeholder.optional', { field: t('entity.sopcontent.contenttitle') }),
+    placeholder: t('common.page.form.placeholder.optional', { field: t('entity.sopdoccontent.contenttitle') }),
     width: 140,
   },
   {
     key: 'steps',
-    title: t('entity.sopcontent.steps'),
+    title: t('entity.sopdoccontent.steps'),
     editor: 'input',
-    width: 140, allowClear: true, placeholder: t('common.page.form.placeholder.optional', { field: t('entity.sopcontent.steps') }),
+    width: 140, allowClear: true, placeholder: t('common.page.form.placeholder.optional', { field: t('entity.sopdoccontent.steps') }),
   },
   {
     key: 'extField',
@@ -334,14 +334,14 @@ const sopContentFormColumns = computed<TaktEditableTableColumn[]>(() => [
   }])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<SopRevisionCreate & { sopRevisionId?: string }> | null | undefined) {
+function syncChildRowsFromFormData(val: Partial<SopRevisionCreate & { sopDocRevisionId?: string }> | null | undefined) {
   childSopContentRows.value = ((val as any)?.contents ?? []) as Record<string, unknown>[]
 }
 
 function createDefaultSopContentRow(): Record<string, unknown> {
   return {
-    revisionId: '',
-    sopId: '',
+    sopDocRevisionId: '',
+    sopDocHeaderId: '',
     cultureCode: '',
     contentTitle: '',
     steps: '',
@@ -352,7 +352,7 @@ function createDefaultSopContentRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.sopRevisionId ?? ''
+  const masterId = props.formData?.sopDocRevisionId ?? ''
   return {
     ...formState,
     contents: sopContentTableRef.value?.getRows?.() ?? childSopContentRows.value.map((rest) => ({
@@ -360,14 +360,14 @@ function buildSubmitPayload() {
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-      sopRevisionId: masterId,
+      sopDocRevisionId: masterId,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SopRevisionCreate & { sopRevisionId?: string }> | null
+  formData?: Partial<SopRevisionCreate & { sopDocRevisionId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -381,7 +381,7 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   revisionStatus: 1
 }
@@ -392,18 +392,18 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 sopRevisionId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 sopDocRevisionId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.sopRevisionId) {
+    if (val?.sopDocRevisionId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
     delete (next as any).contents
@@ -428,7 +428,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
   () => {
-    const isCreate = !props.formData?.sopRevisionId
+    const isCreate = !props.formData?.sopDocRevisionId
     if (isCreate) {
       applyScopeDefaults(formState, true)
     }
@@ -437,28 +437,28 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  sopId: [
+  sopDocHeaderId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.soprevision.sopid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopdocrevision.sopid') }),
       trigger: 'blur'
     }
   ],
   revision: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.soprevision.revision') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.sopdocrevision.revision') }),
       trigger: 'blur'
     }
   ],
   isLocked: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.soprevision.islocked') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.islocked') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.soprevision.islocked') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.islocked') }))
       }
       return Promise.resolve()
     },
@@ -467,11 +467,11 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   forceLeaderAck: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.soprevision.forceleaderack') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.forceleaderack') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.soprevision.forceleaderack') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.forceleaderack') }))
       }
       return Promise.resolve()
     },
@@ -480,11 +480,11 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   revisionStatus: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.soprevision.revisionstatus') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.revisionstatus') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.soprevision.revisionstatus') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.revisionstatus') }))
       }
       return Promise.resolve()
     },
@@ -493,11 +493,11 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   effectiveRule: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.soprevision.effectiverule') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.effectiverule') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.soprevision.effectiverule') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.sopdocrevision.effectiverule') }))
       }
       return Promise.resolve()
     },
@@ -542,7 +542,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopRevisionId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopDocRevisionId)
   childSopContentRows.value = []
   sopContentTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

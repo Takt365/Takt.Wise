@@ -17,19 +17,19 @@ import type {
 
 /**
  * 品质事故主表,用于记录废弃单的基础信息(年月日、机种)及汇总数据
- * 对应前端 TaktQualityIncidentDto
+ * 对应前端 TaktQualityIncidentHeaderDto
  * 继承 TaktCompanyDtoBase
- * 对应前端 QualityIncident
- * @description 对应后端 TaktQualityIncidentDto
+ * 对应前端 QualityIncidentHeader
+ * @description 对应后端 TaktQualityIncidentHeaderDto
  */
-export interface QualityIncident extends CompanyDtoBase {
+export interface QualityIncidentHeader extends CompanyDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -91,7 +91,7 @@ export interface QualityIncident extends CompanyDtoBase {
   /**
    * 事故明细列表（子表，级联保存）
    */
-  incidentItems?: QualityIncidentItemCreate[];
+  incidentItems?: QualityIncidentLineCreate[];
 
   /**
    * 扩展字段JSON
@@ -106,15 +106,15 @@ export interface QualityIncident extends CompanyDtoBase {
 }
 
 /**
- * QualityIncident 导出 DTO（独立实现，不继承响应 Dto）
- * 对应前端 QualityIncidentExport
- * @description 对应后端 TaktQualityIncidentExportDto
+ * QualityIncidentHeader 导出 DTO（独立实现，不继承响应 Dto）
+ * 对应前端 QualityIncidentHeaderExport
+ * @description 对应后端 TaktQualityIncidentHeaderExportDto
  */
-export interface QualityIncidentExport {
+export interface QualityIncidentHeaderExport {
   /**
-   * QualityIncidentID
+   * QualityIncidentHeaderID
    */
-  qualityIncidentId: string;
+  qualityIncidentHeaderId: string;
 
   /**
    * 公司代码
@@ -195,9 +195,9 @@ export interface QualityIncidentExport {
 
 /**
  * 品质事故列表查询
- * 对应后端 TaktQualityIncidentQueryDto
+ * 对应后端 TaktQualityIncidentHeaderQueryDto
  */
-export interface QualityIncidentQuery extends TaktPagedQuery {
+export interface QualityIncidentHeaderQuery extends TaktPagedQuery {
   /**
    * 事故日期（范围查询-开始）
    */

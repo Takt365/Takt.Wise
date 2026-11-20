@@ -21,7 +21,7 @@ namespace Takt.Domain.Entities.Logistics.Manufacturing.Mps;
 [SugarTable("takt_logistics_manufacturing_mps_production_equipment", "生产设备表")]
 [SugarIndex("ix_production_equipment_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_production_equipment_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_manufacturing_mps_production_equipment_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, nameof(StorageLocation), OrderByType.Asc, nameof(ProdEquipCode), OrderByType.Asc, true)]
+[SugarIndex("ix_takt_logistics_manufacturing_mps_production_equipment_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, nameof(PlacementLocation), OrderByType.Asc, nameof(ProdEquipCode), OrderByType.Asc, true)]
 public class TaktProductionEquipment : TaktCompanyEntityBase
 {
     // ---- 基础标识 ----
@@ -31,7 +31,7 @@ public class TaktProductionEquipment : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "equip_category", ColumnDescription = "设备类别", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
     public int EquipCategory { get; set; } = 1;
     /// <summary>
-    /// 生产设备编码（同一工厂+存放位置内不可重复；EquipCode / 资产MES编码；前端表单选择编码规则后自动通过 TaktNumbering 生产设备编码规则生成并展示，非手输；单据类型菜单：生产设备）
+    /// 生产设备编码（同一工厂+安置位置内不可重复；EquipCode / 资产MES编码；前端表单选择编码规则后自动通过 TaktNumbering 生产设备编码规则生成并展示，非手输；单据类型菜单：生产设备）
     /// </summary>
     [SugarColumn(ColumnName = "prod_equip_code", ColumnDescription = "生产设备编码", ColumnDataType = "nvarchar", Length = 18, IsNullable = false)]
     public string ProdEquipCode { get; set; } = string.Empty;
@@ -147,38 +147,38 @@ public class TaktProductionEquipment : TaktCompanyEntityBase
     /// <summary>
     /// 重复定位精度（mm；滑块/模板 ±0.01~0.05）
     /// </summary>
-    [SugarColumn(ColumnName = "repeatability_accuracy", ColumnDescription = "重复定位精度", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true)]
-    public decimal? RepeatabilityAccuracy { get; set; }
+    [SugarColumn(ColumnName = "repeatability_accuracy", ColumnDescription = "重复定位精度", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? RepeatabilityAccuracy { get; set; } = 0m;
     /// <summary>
     /// 闭合高度精度（mm；冲压）
     /// </summary>
-    [SugarColumn(ColumnName = "shut_height_accuracy", ColumnDescription = "闭合高度精度", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true)]
-    public decimal? ShutHeightAccuracy { get; set; }
+    [SugarColumn(ColumnName = "shut_height_accuracy", ColumnDescription = "闭合高度精度", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? ShutHeightAccuracy { get; set; } = 0m;
     /// <summary>
     /// 注射精度（%；注塑计量 ±0.5%）
     /// </summary>
-    [SugarColumn(ColumnName = "injection_accuracy", ColumnDescription = "注射精度", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true)]
-    public decimal? InjectionAccuracy { get; set; }
+    [SugarColumn(ColumnName = "injection_accuracy", ColumnDescription = "注射精度", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? InjectionAccuracy { get; set; } = 0m;
     /// <summary>
     /// 温控精度（℃；注塑 ±1℃）
     /// </summary>
-    [SugarColumn(ColumnName = "temperature_control_accuracy", ColumnDescription = "温控精度", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true)]
-    public decimal? TemperatureControlAccuracy { get; set; }
+    [SugarColumn(ColumnName = "temperature_control_accuracy", ColumnDescription = "温控精度", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? TemperatureControlAccuracy { get; set; } = 0m;
     /// <summary>
     /// 压力控制精度（%；冲压/注塑 ±1–2%）
     /// </summary>
-    [SugarColumn(ColumnName = "pressure_control_accuracy", ColumnDescription = "压力控制精度", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true)]
-    public decimal? PressureControlAccuracy { get; set; }
+    [SugarColumn(ColumnName = "pressure_control_accuracy", ColumnDescription = "压力控制精度", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? PressureControlAccuracy { get; set; } = 0m;
     /// <summary>
     /// 工艺能力 Cpk（关键尺寸）
     /// </summary>
-    [SugarColumn(ColumnName = "process_capability_cpk", ColumnDescription = "工艺能力Cpk", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true)]
-    public decimal? ProcessCapabilityCpk { get; set; }
+    [SugarColumn(ColumnName = "process_capability_cpk", ColumnDescription = "工艺能力Cpk", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? ProcessCapabilityCpk { get; set; } = 0m;
     /// <summary>
     /// 最大成型公差（mm）
     /// </summary>
-    [SugarColumn(ColumnName = "max_dimensional_tolerance", ColumnDescription = "最大成型公差", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true)]
-    public decimal? MaxDimensionalTolerance { get; set; }
+    [SugarColumn(ColumnName = "max_dimensional_tolerance", ColumnDescription = "最大成型公差", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? MaxDimensionalTolerance { get; set; } = 0m;
 
     // ---- 模具/工装 ----
     /// <summary>
@@ -194,8 +194,8 @@ public class TaktProductionEquipment : TaktCompanyEntityBase
     /// <summary>
     /// 模具重量上限（ton）
     /// </summary>
-    [SugarColumn(ColumnName = "max_mold_weight_ton", ColumnDescription = "模具重量上限吨", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true)]
-    public decimal? MaxMoldWeightTon { get; set; }
+    [SugarColumn(ColumnName = "max_mold_weight_ton", ColumnDescription = "模具重量上限吨", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? MaxMoldWeightTon { get; set; } = 0m;
     /// <summary>
     /// 模具厚度范围（冲压闭合高度/注塑模板间距）
     /// </summary>
@@ -204,13 +204,13 @@ public class TaktProductionEquipment : TaktCompanyEntityBase
     /// <summary>
     /// 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
     /// </summary>
-    [SugarColumn(ColumnName = "ejection_type", ColumnDescription = "顶出方式", ColumnDataType = "int", IsNullable = true)]
-    public int? EjectionType { get; set; }
+    [SugarColumn(ColumnName = "ejection_type", ColumnDescription = "顶出方式", ColumnDataType = "int", IsNullable = true, DefaultValue = "0")]
+    public int? EjectionType { get; set; } = 0;
     /// <summary>
     /// 顶出行程（mm）
     /// </summary>
-    [SugarColumn(ColumnName = "ejection_stroke_mm", ColumnDescription = "顶出行程毫米", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true)]
-    public decimal? EjectionStrokeMm { get; set; }
+    [SugarColumn(ColumnName = "ejection_stroke_mm", ColumnDescription = "顶出行程毫米", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? EjectionStrokeMm { get; set; } = 0m;
     /// <summary>
     /// 工位数/穴数（CavityCount；一出几，产能折算关键）
     /// </summary>
@@ -231,23 +231,23 @@ public class TaktProductionEquipment : TaktCompanyEntityBase
     /// <summary>
     /// 额定吨位（ton；冲压）
     /// </summary>
-    [SugarColumn(ColumnName = "rated_tonnage", ColumnDescription = "额定吨位", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true)]
-    public decimal? RatedTonnage { get; set; }
+    [SugarColumn(ColumnName = "rated_tonnage", ColumnDescription = "额定吨位", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? RatedTonnage { get; set; } = 0m;
     /// <summary>
     /// 锁模力（kN；注塑）
     /// </summary>
-    [SugarColumn(ColumnName = "clamping_force_kn", ColumnDescription = "锁模力千牛", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true)]
-    public decimal? ClampingForceKn { get; set; }
+    [SugarColumn(ColumnName = "clamping_force_kn", ColumnDescription = "锁模力千牛", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? ClampingForceKn { get; set; } = 0m;
     /// <summary>
     /// 最大行程（mm）
     /// </summary>
-    [SugarColumn(ColumnName = "max_stroke_mm", ColumnDescription = "最大行程毫米", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true)]
-    public decimal? MaxStrokeMm { get; set; }
+    [SugarColumn(ColumnName = "max_stroke_mm", ColumnDescription = "最大行程毫米", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? MaxStrokeMm { get; set; } = 0m;
     /// <summary>
     /// 开模行程（mm；注塑）
     /// </summary>
-    [SugarColumn(ColumnName = "open_stroke_mm", ColumnDescription = "开模行程毫米", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true)]
-    public decimal? OpenStrokeMm { get; set; }
+    [SugarColumn(ColumnName = "open_stroke_mm", ColumnDescription = "开模行程毫米", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? OpenStrokeMm { get; set; } = 0m;
     /// <summary>
     /// 模板尺寸（mm）
     /// </summary>
@@ -256,23 +256,23 @@ public class TaktProductionEquipment : TaktCompanyEntityBase
     /// <summary>
     /// 使用电压（V）
     /// </summary>
-    [SugarColumn(ColumnName = "rated_voltage", ColumnDescription = "额定电压", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true)]
-    public decimal? RatedVoltage { get; set; }
+    [SugarColumn(ColumnName = "rated_voltage", ColumnDescription = "额定电压", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? RatedVoltage { get; set; } = 0m;
     /// <summary>
     /// 额定功率（kW）
     /// </summary>
-    [SugarColumn(ColumnName = "rated_power_kw", ColumnDescription = "额定功率千瓦", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true)]
-    public decimal? RatedPowerKw { get; set; }
+    [SugarColumn(ColumnName = "rated_power_kw", ColumnDescription = "额定功率千瓦", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? RatedPowerKw { get; set; } = 0m;
     /// <summary>
     /// 耗气量（L/min）
     /// </summary>
-    [SugarColumn(ColumnName = "air_consumption_lpm", ColumnDescription = "耗气量升每分钟", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true)]
-    public decimal? AirConsumptionLpm { get; set; }
+    [SugarColumn(ColumnName = "air_consumption_lpm", ColumnDescription = "耗气量升每分钟", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? AirConsumptionLpm { get; set; } = 0m;
     /// <summary>
     /// 冷却水流量（L/min）
     /// </summary>
-    [SugarColumn(ColumnName = "cooling_water_flow_lpm", ColumnDescription = "冷却水流量升每分钟", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true)]
-    public decimal? CoolingWaterFlowLpm { get; set; }
+    [SugarColumn(ColumnName = "cooling_water_flow_lpm", ColumnDescription = "冷却水流量升每分钟", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? CoolingWaterFlowLpm { get; set; } = 0m;
     /// <summary>
     /// 操作人员数（标准配人）
     /// </summary>
@@ -313,8 +313,8 @@ public class TaktProductionEquipment : TaktCompanyEntityBase
     /// <summary>
     /// 噪音水平（dB）
     /// </summary>
-    [SugarColumn(ColumnName = "noise_level_db", ColumnDescription = "噪音水平分贝", ColumnDataType = "decimal", Length = 8, DecimalDigits = 2, IsNullable = true)]
-    public decimal? NoiseLevelDb { get; set; }
+    [SugarColumn(ColumnName = "noise_level_db", ColumnDescription = "噪音水平分贝", ColumnDataType = "decimal", Length = 8, DecimalDigits = 2, IsNullable = true, DefaultValue = "0")]
+    public decimal? NoiseLevelDb { get; set; } = 0m;
     /// <summary>
     /// 设备运行状态（字典 logistics_equipment_run_status；0=RUN 1=IDLE 2=DOWN 3=SETUP）
     /// </summary>
@@ -351,18 +351,18 @@ public class TaktProductionEquipment : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "scrap_date", ColumnDescription = "报废日期", ColumnDataType = "datetime", IsNullable = true)]
     public DateTime? ScrapDate { get; set; }
     /// <summary>
-    /// 存放位置（车间/线体/工位等物理位置；与设备编码组合唯一）
+    /// 安置位置（车间/线体/工位等物理场所 Placement Location；与设备编码组合唯一；≠ 物料库位 BinLocation）
     /// </summary>
-    [SugarColumn(ColumnName = "storage_location", ColumnDescription = "存放位置", ColumnDataType = "nvarchar", Length = 40, IsNullable = false)]
-    public string StorageLocation { get; set; } = string.Empty;
+    [SugarColumn(ColumnName = "placement_location", ColumnDescription = "安置位置", ColumnDataType = "nvarchar", Length = 40, IsNullable = false)]
+    public string PlacementLocation { get; set; } = string.Empty;
     /// <summary>
-    /// 设备管理员（选项 TaktEmployees/options；DictValue=Id）
+    /// 设备管理员（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "equip_administrator_id", ColumnDescription = "设备管理员ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? EquipAdministratorId { get; set; }
     /// <summary>
-    /// 设备管理员名称（冗余：按 EquipAdministratorId 取 TaktEmployee.EmployeeName 联动）
+    /// 设备管理员名称（冗余：按 EquipAdministratorId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     [SugarColumn(ColumnName = "equip_administrator_name", ColumnDescription = "设备管理员名称", ColumnDataType = "nvarchar", Length = 80, IsNullable = true)]
     public string? EquipAdministratorName { get; set; }

@@ -30,7 +30,7 @@ description: >-
 - [ ] 1. 读参照：TaktLeaveWorkflowSeedData、TaktFlowEngineService、taktFlowTree.ts
 - [ ] 2. 方案：TaktFlowScheme（ProcessKey、ProcessContent 树）
 - [ ] 3. 表单：TaktFlowForm（FormContent）
-- [ ] 4. 设计器：TaktFlowAntDesigner 编辑 → taktFlowDesignValidate.ts 通过
+- [ ] 4. 设计器：TaktFlowDesigner 编辑 → taktFlowDesignValidate.ts 通过
 - [ ] 5. 发布：SchemeStatus=Published；启动用 ProcessContentSnapshot
 - [ ] 6. 菜单/权限：workflow:{page}:{action}，与 TaktFlowEngineController 一致
 - [ ] 7. i18n：entity.flow*、menu.workflow.*、locales/workflow/*.page.*

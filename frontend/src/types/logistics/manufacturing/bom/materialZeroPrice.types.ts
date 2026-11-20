@@ -41,7 +41,7 @@ export interface BomMaterialZeroPrice {
   movingAveragePrice: number
   suggestedComponentCode?: string | null
   suggestedMovingPrice?: number | null
-  costingPeriod: string
+  periodCode: string
 }
 
 /**
@@ -51,7 +51,7 @@ export interface BomMaterialZeroPriceResult {
   paged: TaktPagedResult<BomMaterialZeroPrice>
   productCodes: string[]
   componentCount: number
-  costingPeriod: string
+  periodCode: string
 }
 
 /**
@@ -102,6 +102,30 @@ export interface BomMaterialZeroPriceMovingBackfillResult {
   productMonthlyCostUpdatedCount: number
   modelMonthlyAverageUpdatedCount: number
   processedMonth: string
+}
+
+/**
+ * 标准价格回填请求（工厂+核算月；机种可选）
+ */
+export interface BomMaterialZeroPriceStandardBackfillDto {
+  plantCode: string
+  modelCode?: string
+  modelCodes?: string
+  costingDateStart?: string
+  costingDateEnd?: string
+}
+
+/**
+ * 标准价格回填结果
+ */
+export interface BomMaterialZeroPriceStandardBackfillResult {
+  scannedRowCount: number
+  updatedRowCount: number
+  skippedNoPriceCount: number
+  unchangedRowCount: number
+  processedPlants: string
+  processedMonth: string
+  itemPhysicalTable?: string | null
 }
 
 /**

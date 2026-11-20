@@ -40,13 +40,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('routingItemId')"
-                name="routingItemId"
+                :label="pi.label('routingLineId')"
+                name="routingLineId"
               >
                 <TaktSelect
-                  v-model:value="formState.routingItemId"
-                  api-url="TaktRoutingItems/options"
-                  :placeholder="pi.ph('routingItemId')"
+                  v-model:value="formState.routingLineId"
+                  api-url="TaktRoutingLines/options"
+                  :placeholder="pi.ph('routingLineId')"
                 />
               </a-form-item>
             </a-col>
@@ -86,7 +86,7 @@
               >
                 <TaktSelect
                   v-model:value="formState.workCenterCode"
-                  api-url="TaktWorkCenters/options"
+                  api-url="TaktWorkCenterHeaders/options"
                   :placeholder="pi.ph('workCenterCode')"
                   :disabled="!!formData?.apsOperationId"
                 />
@@ -94,13 +94,13 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('workCenterResourceId')"
-                name="workCenterResourceId"
+                :label="pi.label('workCenterLineId')"
+                name="workCenterLineId"
               >
                 <TaktSelect
-                  v-model:value="formState.workCenterResourceId"
-                  api-url="TaktWorkCenterResources/options"
-                  :placeholder="pi.ph('workCenterResourceId')"
+                  v-model:value="formState.workCenterLineId"
+                  api-url="TaktWorkCenterLines/options"
+                  :placeholder="pi.ph('workCenterLineId')"
                 />
               </a-form-item>
             </a-col>
@@ -208,7 +208,7 @@ import { useApsOperationI18n } from '../composables/useOperationI18n'
 const pi = useApsOperationI18n()
 
 import type { ApsOperationCreate } from '@/types/logistics/manufacturing/aps/operation.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -217,7 +217,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["lineNumber","routingItemId","processCode","processName","workCenterCode","workCenterResourceId","plannedStartTime","plannedEndTime","plannedDurationMinutes","changeoverMinutes","operationStatus","isObsolete"]
+const formFields = ["lineNumber","routingLineId","processCode","processName","workCenterCode","workCenterLineId","plannedStartTime","plannedEndTime","plannedDurationMinutes","changeoverMinutes","operationStatus","isObsolete"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -244,11 +244,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 apsOperationId 才视为编辑） */

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/aps/aps-order/components -->
 <!-- 文件名称：ApsOperationForm.vue -->
-<!-- 功能描述：APS 排程订单子表 apsOperation 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：APS 排程订单子表 apsOperation 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -41,10 +41,10 @@
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.apsoperation.routingitemid')"
-                name="routingItemId"
+                name="routingLineId"
               >
                 <a-input
-                  v-model:value="formState.routingItemId"
+                  v-model:value="formState.routingLineId"
                   :placeholder="t('common.page.form.placeholder.required', { field: t('entity.apsoperation.routingitemid') })"
                   show-count
                   :maxlength="20"
@@ -99,10 +99,10 @@
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.apsoperation.workcenterresourceid')"
-                name="workCenterResourceId"
+                name="workCenterLineId"
               >
                 <a-input
-                  v-model:value="formState.workCenterResourceId"
+                  v-model:value="formState.workCenterLineId"
                   :placeholder="t('common.page.form.placeholder.required', { field: t('entity.apsoperation.workcenterresourceid') })"
                   show-count
                   :maxlength="20"
@@ -145,7 +145,7 @@
 
 <script setup lang="ts">
 /**
- * APS 排程订单子表 apsOperation 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * APS 排程订单子表 apsOperation 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/aps/aps-order/components
  */
 import { useI18n } from 'vue-i18n'
@@ -159,7 +159,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["lineNumber","routingItemId","processCode","processName","workCenterCode","workCenterResourceId","plannedStartTime","plannedEndTime"]
+const formFields = ["lineNumber","routingLineId","processCode","processName","workCenterCode","workCenterLineId","plannedStartTime","plannedEndTime"]
 
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */

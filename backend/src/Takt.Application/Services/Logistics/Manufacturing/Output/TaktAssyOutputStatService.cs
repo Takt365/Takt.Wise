@@ -1,10 +1,10 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Output
-// 文件名称：TaktAssyOutputStatService.cs
+// 文件名称：TaktAssyOutputHeaderStatService.cs
 // 创建时间：2026-08-31
 // 创建人：Takt365(Cursor AI)
-// 功能描述：组立产出看板统计服务（与 TaktAssyOutput CRUD 分离）
+// 功能描述：组立产出看板统计服务（与 TaktAssyOutputHeader CRUD 分离）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -22,31 +22,31 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Output;
 /// <summary>
 /// 组立产出看板统计服务（读产出主从表；与 CRUD 分离）
 /// </summary>
-public class TaktAssyOutputStatService : TaktServiceBase, ITaktAssyOutputStatService
+public class TaktAssyOutputHeaderStatService : TaktServiceBase, ITaktAssyOutputHeaderStatService
 {
-    private readonly ITaktCompanyRepository<TaktAssyOutput> _assyOutputRepository;
-    private readonly ITaktCompanyRepository<TaktAssyOutputDetail> _assyOutputDetailRepository;
+    private readonly ITaktCompanyRepository<TaktAssyOutputHeader> _assyOutputHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktAssyOutputLine> _assyOutputLineRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="assyOutputRepository">组立产出主表仓储</param>
-    /// <param name="assyOutputDetailRepository">组立产出明细仓储</param>
+    /// <param name="assyOutputHeaderRepository">组立产出主表仓储</param>
+    /// <param name="assyOutputLineRepository">组立产出明细仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
-    public TaktAssyOutputStatService(
-        ITaktCompanyRepository<TaktAssyOutput> assyOutputRepository,
-        ITaktCompanyRepository<TaktAssyOutputDetail> assyOutputDetailRepository,
+    public TaktAssyOutputHeaderStatService(
+        ITaktCompanyRepository<TaktAssyOutputHeader> assyOutputHeaderRepository,
+        ITaktCompanyRepository<TaktAssyOutputLine> assyOutputLineRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
-        _assyOutputRepository = assyOutputRepository;
-        _assyOutputDetailRepository = assyOutputDetailRepository;
+        _assyOutputHeaderRepository = assyOutputHeaderRepository;
+        _assyOutputLineRepository = assyOutputLineRepository;
     }
 
     /// <inheritdoc />
-    public async Task<TaktAssyOutputProductionStatDto> GetAssyOutputProductionStatAsync(TaktOutputProductionStatQueryDto queryDto)
+    public async Task<TaktAssyOutputHeaderProductionStatDto> GetAssyOutputHeaderProductionStatAsync(TaktOutputProductionStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
         EnsureThreeLayerContext();
@@ -55,22 +55,22 @@ public class TaktAssyOutputStatService : TaktServiceBase, ITaktAssyOutputStatSer
             queryDto.ProdDateEnd);
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
-        Expression<Func<TaktAssyOutput, bool>> headerPredicate = x =>
+        Expression<Func<TaktAssyOutputHeader, bool>> headerPredicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
             && x.ProdDate >= start
             && x.ProdDate <= end;
-        var headers = await _assyOutputRepository.GetListAsync(headerPredicate);
+        var headers = await _assyOutputHeaderRepository.GetListAsync(headerPredicate);
         var outputIds = headers.Select(h => h.Id).ToList();
         var details = outputIds.Count == 0
-            ? new List<TaktAssyOutputDetail>()
-            : await _assyOutputDetailRepository.GetListAsync(x =>
+            ? new List<TaktAssyOutputLine>()
+            : await _assyOutputLineRepository.GetListAsync(x =>
                 x.TenantCode == tenantCode
                 && x.CompanyCode == companyCode
                 && x.IsObsolete == 0
-                && outputIds.Contains(x.AssyOutputId));
+                && outputIds.Contains(x.AssyOutputHeaderId));
         var qtyByOutputId = details
-            .GroupBy(d => d.AssyOutputId)
+            .GroupBy(d => d.AssyOutputHeaderId)
             .ToDictionary(g => g.Key, g => g.Sum(d => d.ProdActualQty));
         var teams = headers
             .GroupBy(h => h.TeamCode ?? string.Empty, StringComparer.Ordinal)
@@ -94,7 +94,7 @@ public class TaktAssyOutputStatService : TaktServiceBase, ITaktAssyOutputStatSer
         var monthInputMinutes = details.Sum(d => d.InputMinutes);
         var monthProdMinutes = details.Sum(d => d.ConfirmMinutes);
         var monthActualMinutes = details.Sum(d => d.ActualMinutes);
-        return new TaktAssyOutputProductionStatDto
+        return new TaktAssyOutputHeaderProductionStatDto
         {
             StatMonth = statMonth,
             MonthStdCapacity = monthStdCapacity,

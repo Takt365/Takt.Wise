@@ -1,0 +1,169 @@
+// ========================================
+// 项目名称：节拍智控·TaktWise
+// 命名空间：@/views/logistics/procurement/purchase-request/composables
+// 文件名称：usePurchaseRequestHeaderI18n.ts
+// 功能描述：采购申请实体字段清单 + usePurchaseRequestHeaderI18n（字段名映射一次，文案由 entity.purchaserequestheader.* 种子动态解析）
+//
+// 版权信息：Copyright (c) 2025 Takt  All rights reserved.
+// 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+// ========================================
+
+import type { PurchaseRequestHeaderQuery } from '@/types/logistics/procurement/purchaseRequestHeader.types'
+import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
+import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
+
+/** 与 TaktPurchaseRequestHeaderI18nSeedData 一致的实体 slug */
+export const PURCHASEREQUEST_ENTITY_SLUG = 'purchaserequestheader'
+
+/** entity.purchaserequestheader._self 静态属性（导入组件 entity-i18n-key 等） */
+export const PURCHASEREQUEST_SELF_I18N_KEY = buildEntitySelfI18nKey(PURCHASEREQUEST_ENTITY_SLUG)
+
+/** 列表业务列（不含主键） */
+export const PURCHASEREQUEST_LIST_FIELDS = [
+  'purchaseRequestCode',
+  'chainScheme',
+  'poDecision',
+  'countersignHeaderId',
+  'countersignCode',
+  'requestDate',
+  'requiredArrivalDate',
+  'requestEmployeeId',
+  'requestEmployeeName',
+  'supplierCode',
+  'supplierName1',
+  'purchaseRequestType',
+  'pricingProcedure',
+  'pricingConditionCode',
+  'currencyCode',
+  'taxCode',
+  'taxRate',
+  'taxAmount',
+  'totalQuantity',
+  'totalAmount',
+  'convertedQuantity',
+  'convertedAmount',
+  'requestReason',
+  'plannedDeliveryTime',
+  'minOrderQuantity',
+  'requestStatus',
+  'convertedStatus',
+] as const
+
+/** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
+export const PURCHASEREQUEST_PLACEHOLDER = {
+  tenantCode: 'optional',
+  companyCode: 'optional',
+  cultureCode: 'optional',
+  plantCode: 'optional',
+  purchaseRequestCode: 'required',
+  chainScheme: 'select',
+  poDecision: 'optional',
+  countersignHeaderId: 'optional',
+  countersignCode: 'optional',
+  requestDate: 'select',
+  requiredArrivalDate: 'optional',
+  requestEmployeeId: 'optional',
+  requestEmployeeName: 'optional',
+  supplierCode: 'select',
+  supplierName1: 'optional',
+  purchaseRequestType: 'optional',
+  pricingProcedure: 'optional',
+  pricingConditionCode: 'optional',
+  currencyCode: 'select',
+  taxCode: 'optional',
+  taxRate: 'select',
+  taxAmount: 'select',
+  totalQuantity: 'select',
+  totalAmount: 'select',
+  convertedQuantity: 'select',
+  convertedAmount: 'select',
+  requestReason: 'optional',
+  plannedDeliveryTime: 'optional',
+  minOrderQuantity: 'optional',
+  requestStatus: 'select',
+  convertedStatus: 'select',
+  extField: 'optional',
+  remark: 'optional',
+} as const satisfies Record<string, EntityFieldPlaceholderKind>
+
+/** 表单 ph() 可接受的字段（与 PLACEHOLDER 键一致，避免与 LIST_FIELDS 导航列混用） */
+export type PurchaseRequestHeaderField = keyof typeof PURCHASEREQUEST_PLACEHOLDER
+
+/** 高级查询可 trim 的字符串字段 */
+export const PURCHASEREQUEST_QUERY_STRING_FIELDS = [
+  'cultureCode',
+  'purchaseRequestCode',
+  'countersignHeaderId',
+  'countersignCode',
+  'requestDateStart',
+  'requestDateEnd',
+  'requiredArrivalDateStart',
+  'requiredArrivalDateEnd',
+  'requestEmployeeId',
+  'requestEmployeeName',
+  'supplierCode',
+  'supplierName1',
+  'purchaseRequestType',
+  'pricingProcedure',
+  'pricingConditionCode',
+  'currencyCode',
+  'taxCode',
+  'requestReason',
+  'initiatorId',
+  'initiatedAtStart',
+  'initiatedAtEnd',
+  'approvedBy',
+  'approvedAtStart',
+  'approvedAtEnd',
+  'flowInstanceId',
+  'createdAtStart',
+  'createdAtEnd',
+  'extField',
+  'remark',
+] as const satisfies readonly (keyof PurchaseRequestHeaderQuery)[]
+
+export type PurchaseRequestHeaderQueryField =
+  | (typeof PURCHASEREQUEST_QUERY_STRING_FIELDS)[number]
+  | 'chainScheme' | 'poDecision' | 'taxRate' | 'taxAmount' | 'totalQuantity' | 'totalAmount' | 'convertedQuantity' | 'convertedAmount' | 'plannedDeliveryTime' | 'minOrderQuantity' | 'requestStatus' | 'convertedStatus' | 'approvalStatus'
+
+/** 高级查询抽屉全部字段（含数值） */
+export const PURCHASEREQUEST_QUERY_FIELDS: readonly PurchaseRequestHeaderQueryField[] = [
+  ...PURCHASEREQUEST_QUERY_STRING_FIELDS,
+  'chainScheme',
+  'poDecision',
+  'taxRate',
+  'taxAmount',
+  'totalQuantity',
+  'totalAmount',
+  'convertedQuantity',
+  'convertedAmount',
+  'plannedDeliveryTime',
+  'minOrderQuantity',
+  'requestStatus',
+  'convertedStatus',
+  'approvalStatus',
+]
+
+/**
+ * Takt采购申请实体字段 i18n：index / purchase-request-form 统一入口
+ */
+export function usePurchaseRequestHeaderI18n() {
+  const ef = useEntityFieldI18n(PURCHASEREQUEST_ENTITY_SLUG)
+
+  function ph(field: PurchaseRequestHeaderField): string {
+    return ef.placeholder(field, PURCHASEREQUEST_PLACEHOLDER[field])
+  }
+
+  function queryPh(field: PurchaseRequestHeaderQueryField, kind: EntityFieldPlaceholderKind): string {
+    return ef.queryPlaceholder(field, kind)
+  }
+
+  return {
+    t: ef.t,
+    label: ef.label,
+    queryLabel: ef.queryLabel,
+    queryPh,
+    self: ef.self,
+    ph,
+  }
+}

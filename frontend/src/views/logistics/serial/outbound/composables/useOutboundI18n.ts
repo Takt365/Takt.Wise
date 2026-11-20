@@ -2,20 +2,20 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/serial/outbound/composables
 // 文件名称：useOutboundI18n.ts
-// 功能描述：序列号出库主表实体字段清单 + useSerialOutboundI18n（字段名映射一次，文案由 entity.serialoutbound.* 种子动态解析）
+// 功能描述：序列号出库主表实体字段清单 + useSerialOutboundHeaderI18n（字段名映射一次，文案由 entity.serialoutboundheader.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import type { SerialOutboundQuery } from '@/types/logistics/serial/outbound.types'
+import type { SerialOutboundHeaderQuery } from '@/types/logistics/serial/outbound.types'
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
-/** 与 TaktSerialOutboundI18nSeedData 一致的实体 slug */
-export const SERIALOUTBOUND_ENTITY_SLUG = 'serialoutbound'
+/** 与 TaktSerialOutboundHeaderI18nSeedData 一致的实体 slug */
+export const SERIALOUTBOUND_ENTITY_SLUG = 'serialoutboundheader'
 
-/** entity.serialoutbound._self 静态属性（导入组件 entity-i18n-key 等） */
+/** entity.serialoutboundheader._self 静态属性（导入组件 entity-i18n-key 等） */
 export const SERIALOUTBOUND_SELF_I18N_KEY = buildEntitySelfI18nKey(SERIALOUTBOUND_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
@@ -51,7 +51,7 @@ export const SERIALOUTBOUND_PLACEHOLDER = {
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
 /** 表单 ph() 可接受的字段（与 PLACEHOLDER 键一致，避免与 LIST_FIELDS 导航列混用） */
-export type SerialOutboundField = keyof typeof SERIALOUTBOUND_PLACEHOLDER
+export type SerialOutboundHeaderField = keyof typeof SERIALOUTBOUND_PLACEHOLDER
 
 /** 高级查询可 trim 的字符串字段 */
 export const SERIALOUTBOUND_QUERY_STRING_FIELDS = [
@@ -67,14 +67,14 @@ export const SERIALOUTBOUND_QUERY_STRING_FIELDS = [
   'createdAtEnd',
   'extField',
   'remark',
-] as const satisfies readonly (keyof SerialOutboundQuery)[]
+] as const satisfies readonly (keyof SerialOutboundHeaderQuery)[]
 
-export type SerialOutboundQueryField =
+export type SerialOutboundHeaderQueryField =
   | (typeof SERIALOUTBOUND_QUERY_STRING_FIELDS)[number]
   | 'outboundType' | 'totalQuantity'
 
 /** 高级查询抽屉全部字段（含数值） */
-export const SERIALOUTBOUND_QUERY_FIELDS: readonly SerialOutboundQueryField[] = [
+export const SERIALOUTBOUND_QUERY_FIELDS: readonly SerialOutboundHeaderQueryField[] = [
   ...SERIALOUTBOUND_QUERY_STRING_FIELDS,
   'outboundType',
   'totalQuantity',
@@ -83,14 +83,14 @@ export const SERIALOUTBOUND_QUERY_FIELDS: readonly SerialOutboundQueryField[] = 
 /**
  * 序列号出库主表实体字段 i18n：index / outbound-form 统一入口
  */
-export function useSerialOutboundI18n() {
+export function useSerialOutboundHeaderI18n() {
   const ef = useEntityFieldI18n(SERIALOUTBOUND_ENTITY_SLUG)
 
-  function ph(field: SerialOutboundField): string {
+  function ph(field: SerialOutboundHeaderField): string {
     return ef.placeholder(field, SERIALOUTBOUND_PLACEHOLDER[field])
   }
 
-  function queryPh(field: SerialOutboundQueryField, kind: EntityFieldPlaceholderKind): string {
+  function queryPh(field: SerialOutboundHeaderQueryField, kind: EntityFieldPlaceholderKind): string {
     return ef.queryPlaceholder(field, kind)
   }
 

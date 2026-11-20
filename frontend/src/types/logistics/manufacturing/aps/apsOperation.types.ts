@@ -16,7 +16,7 @@ import type {
 } from '@/types/common.types';
 
 /**
- * APS 工序排程（APS_Order → Operation，关联 RoutingItem 与 WC/Resource）
+ * APS 工序排程（APS_Order → Operation，关联 RoutingLine 与 WC/Resource）
  * 对应前端 TaktApsOperationDto
  * 继承 TaktCompanyDtoBase
  * 对应前端 ApsOperation
@@ -49,14 +49,14 @@ export interface ApsOperation extends CompanyDtoBase {
   lineNumber: number;
 
   /**
-   * 工艺路线工序 ID（关联 TaktRoutingItem.Id，选项 TaktRoutingItems/options）
+   * 工艺路线工序 ID（关联 TaktRoutingLine.Id，选项 TaktRoutingLines/options）
    */
-  routingItemId?: string;
+  routingLineId?: string;
 
   /**
    * 工艺路线工序 名称（填充字段）
    */
-  routingItemName?: string;
+  routingLineName?: string;
 
   /**
    * 工序编码
@@ -69,19 +69,19 @@ export interface ApsOperation extends CompanyDtoBase {
   processName?: string;
 
   /**
-   * 工作中心编码（关联 TaktWorkCenter.WorkCenterCode，选项 TaktWorkCenters/options，DictValue=WorkCenterCode）
+   * 工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）
    */
   workCenterCode?: string;
 
   /**
-   * 工作中心资源 ID（关联 TaktWorkCenterResource.Id，选项 TaktWorkCenterResources/options）
+   * 工作中心资源 ID（关联 TaktWorkCenterLine.Id，选项 TaktWorkCenterLines/options）
    */
-  workCenterResourceId?: string;
+  workCenterLineId?: string;
 
   /**
    * 工作中心资源 名称（填充字段）
    */
-  workCenterResourceName?: string;
+  workCenterLineName?: string;
 
   /**
    * 计划开始时间
@@ -154,9 +154,9 @@ export interface ApsOperationQuery extends TaktPagedQuery {
   lineNumber?: number;
 
   /**
-   * 工艺路线工序 ID（关联 TaktRoutingItem.Id，选项 TaktRoutingItems/options）
+   * 工艺路线工序 ID（关联 TaktRoutingLine.Id，选项 TaktRoutingLines/options）
    */
-  routingItemId?: string;
+  routingLineId?: string;
 
   /**
    * 工序编码
@@ -169,14 +169,14 @@ export interface ApsOperationQuery extends TaktPagedQuery {
   processName?: string;
 
   /**
-   * 工作中心编码（关联 TaktWorkCenter.WorkCenterCode，选项 TaktWorkCenters/options，DictValue=WorkCenterCode）
+   * 工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）
    */
   workCenterCode?: string;
 
   /**
-   * 工作中心资源 ID（关联 TaktWorkCenterResource.Id，选项 TaktWorkCenterResources/options）
+   * 工作中心资源 ID（关联 TaktWorkCenterLine.Id，选项 TaktWorkCenterLines/options）
    */
-  workCenterResourceId?: string;
+  workCenterLineId?: string;
 
   /**
    * 计划开始时间（范围查询-开始）
@@ -266,7 +266,7 @@ export interface ApsOperationCreate {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
@@ -286,9 +286,9 @@ export interface ApsOperationCreate {
   lineNumber: number;
 
   /**
-   * 工艺路线工序 ID（关联 TaktRoutingItem.Id，选项 TaktRoutingItems/options）
+   * 工艺路线工序 ID（关联 TaktRoutingLine.Id，选项 TaktRoutingLines/options）
    */
-  routingItemId?: string;
+  routingLineId?: string;
 
   /**
    * 工序编码
@@ -301,14 +301,14 @@ export interface ApsOperationCreate {
   processName?: string;
 
   /**
-   * 工作中心编码（关联 TaktWorkCenter.WorkCenterCode，选项 TaktWorkCenters/options，DictValue=WorkCenterCode）
+   * 工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）
    */
   workCenterCode?: string;
 
   /**
-   * 工作中心资源 ID（关联 TaktWorkCenterResource.Id，选项 TaktWorkCenterResources/options）
+   * 工作中心资源 ID（关联 TaktWorkCenterLine.Id，选项 TaktWorkCenterLines/options）
    */
-  workCenterResourceId?: string;
+  workCenterLineId?: string;
 
   /**
    * 计划开始时间
@@ -443,9 +443,9 @@ export interface ApsOperationTemplate {
   lineNumber?: number;
 
   /**
-   * 工艺路线工序 ID（关联 TaktRoutingItem.Id，选项 TaktRoutingItems/options）
+   * 工艺路线工序 ID（关联 TaktRoutingLine.Id，选项 TaktRoutingLines/options）
    */
-  routingItemId?: string;
+  routingLineId?: string;
 
   /**
    * 工序编码
@@ -458,14 +458,14 @@ export interface ApsOperationTemplate {
   processName?: string;
 
   /**
-   * 工作中心编码（关联 TaktWorkCenter.WorkCenterCode，选项 TaktWorkCenters/options，DictValue=WorkCenterCode）
+   * 工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）
    */
   workCenterCode?: string;
 
   /**
-   * 工作中心资源 ID（关联 TaktWorkCenterResource.Id，选项 TaktWorkCenterResources/options）
+   * 工作中心资源 ID（关联 TaktWorkCenterLine.Id，选项 TaktWorkCenterLines/options）
    */
-  workCenterResourceId?: string;
+  workCenterLineId?: string;
 
   /**
    * 计划开始时间
@@ -535,7 +535,7 @@ export interface ApsOperationImport {
    * 当前公司区域文化 BCP47（登录或公司切换注入，须与 takt_company.default_culture 一致，用于写入校验）
    */
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -555,9 +555,9 @@ export interface ApsOperationImport {
   lineNumber?: number;
 
   /**
-   * 工艺路线工序 ID（关联 TaktRoutingItem.Id，选项 TaktRoutingItems/options）
+   * 工艺路线工序 ID（关联 TaktRoutingLine.Id，选项 TaktRoutingLines/options）
    */
-  routingItemId?: string;
+  routingLineId?: string;
 
   /**
    * 工序编码
@@ -570,14 +570,14 @@ export interface ApsOperationImport {
   processName?: string;
 
   /**
-   * 工作中心编码（关联 TaktWorkCenter.WorkCenterCode，选项 TaktWorkCenters/options，DictValue=WorkCenterCode）
+   * 工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）
    */
   workCenterCode?: string;
 
   /**
-   * 工作中心资源 ID（关联 TaktWorkCenterResource.Id，选项 TaktWorkCenterResources/options）
+   * 工作中心资源 ID（关联 TaktWorkCenterLine.Id，选项 TaktWorkCenterLines/options）
    */
-  workCenterResourceId?: string;
+  workCenterLineId?: string;
 
   /**
    * 计划开始时间
@@ -654,9 +654,9 @@ export interface ApsOperationExport {
   lineNumber: number;
 
   /**
-   * 工艺路线工序 ID（关联 TaktRoutingItem.Id，选项 TaktRoutingItems/options）
+   * 工艺路线工序 ID（关联 TaktRoutingLine.Id，选项 TaktRoutingLines/options）
    */
-  routingItemId?: string;
+  routingLineId?: string;
 
   /**
    * 工序编码
@@ -669,14 +669,14 @@ export interface ApsOperationExport {
   processName?: string;
 
   /**
-   * 工作中心编码（关联 TaktWorkCenter.WorkCenterCode，选项 TaktWorkCenters/options，DictValue=WorkCenterCode）
+   * 工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）
    */
   workCenterCode?: string;
 
   /**
-   * 工作中心资源 ID（关联 TaktWorkCenterResource.Id，选项 TaktWorkCenterResources/options）
+   * 工作中心资源 ID（关联 TaktWorkCenterLine.Id，选项 TaktWorkCenterLines/options）
    */
-  workCenterResourceId?: string;
+  workCenterLineId?: string;
 
   /**
    * 计划开始时间

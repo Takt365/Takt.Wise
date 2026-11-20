@@ -41,12 +41,12 @@
               </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ticketreply.ticketid')"
-                name="ticketId"
+                :label="t('entity.helpticketreply.ticketid')"
+                name="helpTicketHeaderId"
               >
                 <a-input
-                  v-model:value="formState.ticketId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketreply.ticketid') })"
+                  v-model:value="formState.helpTicketHeaderId"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.ticketid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -55,24 +55,24 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ticketreply.authortype')"
+                :label="t('entity.helpticketreply.authortype')"
                 name="authorType"
               >
                 <a-input-number
                   v-model:value="formState.authorType"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketreply.authortype') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.authortype') })"
                   style="width: 100%"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ticketreply.authorid')"
+                :label="t('entity.helpticketreply.authorid')"
                 name="authorId"
               >
                 <a-input
                   v-model:value="formState.authorId"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketreply.authorid') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.authorid') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -81,12 +81,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ticketreply.authorname')"
+                :label="t('entity.helpticketreply.authorname')"
                 name="authorName"
               >
                 <a-input
                   v-model:value="formState.authorName"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketreply.authorname') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.authorname') })"
                   show-count
                   :maxlength="40"
                   allow-clear
@@ -95,24 +95,24 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.ticketreply.content')"
+                :label="t('entity.helpticketreply.content')"
                 name="content"
               >
                 <a-textarea
                   v-model:value="formState.content"
-                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.ticketreply.content') })"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.helpticketreply.content') })"
                   :rows="2"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ticketreply.attachments')"
+                :label="t('entity.helpticketreply.attachments')"
                 name="attachments"
               >
                 <a-input
                   v-model:value="formState.attachments"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketreply.attachments') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.attachments') })"
                   show-count
                   :maxlength="20"
                   allow-clear
@@ -121,12 +121,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ticketreply.isinternal')"
+                :label="t('entity.helpticketreply.isinternal')"
                 name="isInternal"
               >
                 <a-input-number
                   v-model:value="formState.isInternal"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ticketreply.isinternal') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.isinternal') })"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -196,7 +196,7 @@
  */
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
-import type { TicketReplyCreate } from '@/types/routine/help-desk/ticketReply.types'
+import type { TicketReplyCreate } from '@/types/routine/help-desk/helpTicketReply.types'
 import { RiQuestionLine } from '@remixicon/vue'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -234,11 +234,11 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","ticketId","authorType","authorId","authorName","content","attachments","isInternal","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","helpTicketHeaderId","authorType","authorId","authorName","content","attachments","isInternal","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<TicketReplyCreate & { ticketReplyId?: string }> | null
+  formData?: Partial<TicketReplyCreate & { helpTicketReplyId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -257,11 +257,11 @@ function applyFormDefaults(target: Record<string, unknown>) {
   void target
 }
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 ticketReplyId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 helpTicketReplyId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.ticketReplyId) {
+    if (val?.helpTicketReplyId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
 
@@ -285,7 +285,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture] as const,
   () => {
-    const isCreate = !props.formData?.ticketReplyId
+    const isCreate = !props.formData?.helpTicketReplyId
     if (isCreate) {
       applyScopeDefaults(formState, true)
     }
@@ -294,21 +294,21 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  ticketId: [
+  helpTicketHeaderId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.ticketreply.ticketid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.ticketid') }),
       trigger: 'blur'
     }
   ],
   authorType: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.ticketreply.authortype') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.helpticketreply.authortype') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.ticketreply.authortype') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.helpticketreply.authortype') }))
       }
       return Promise.resolve()
     },
@@ -317,25 +317,25 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   authorId: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.ticketreply.authorid') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.authorid') }),
       trigger: 'blur'
     }
   ],
   content: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.ticketreply.content') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.helpticketreply.content') }),
       trigger: 'blur'
     }
   ],
   isInternal: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.ticketreply.isinternal') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.helpticketreply.isinternal') }))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.ticketreply.isinternal') }))
+        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.helpticketreply.isinternal') }))
       }
       return Promise.resolve()
     },
@@ -371,7 +371,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.ticketReplyId)
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.helpTicketReplyId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

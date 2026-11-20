@@ -135,11 +135,11 @@ public class TaktOperLog : TaktCompanyEntityBase
     /// 执行耗时（毫秒）
     /// </summary>
     [SugarColumn(ColumnName = "elapsed_time", ColumnDescription = "执行耗时毫秒", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int ElapsedTime { get; set; }
+    public int ElapsedTime { get; set; } = 0;
 
     /// <summary>
     /// 操作状态（字典 sys_success_fail_status；0=失败 1=成功）
     /// </summary>
     [SugarColumn(ColumnName = "oper_status", ColumnDescription = "操作状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int OperStatus { get; set; } = 1;
+    public int OperStatus { get; set; } = 0;
 }

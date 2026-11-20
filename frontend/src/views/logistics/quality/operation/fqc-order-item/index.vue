@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/operation/fqc-order-item -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：FQC出货检验单明细实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：FQC出货检验单明细实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getFqcOrderItemId"
+      :master-row-key="getFqcOrderLineId"
       :master-row-selection="rowSelection"
-      master-id-column-key="fqcOrderItemId"
+      master-id-column-key="fqcOrderLineId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -76,19 +76,19 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'inspectionMethod'">
           <TaktDictTag
-            :value="getFqcOrderItemDictValue(record, 'inspectionMethod')"
+            :value="getFqcOrderLineDictValue(record, 'inspectionMethod')"
             dict-type="logistics_quality_inspection_method"
           />
         </template>
         <template v-else-if="column.key === 'judgeStatus'">
           <TaktDictTag
-            :value="getFqcOrderItemDictValue(record, 'judgeStatus')"
+            :value="getFqcOrderLineDictValue(record, 'judgeStatus')"
             dict-type="logistics_quality_judge_status"
           />
         </template>
         <template v-else-if="column.key === 'isObsolete'">
           <TaktDictTag
-            :value="getFqcOrderItemDictValue(record, 'isObsolete')"
+            :value="getFqcOrderLineDictValue(record, 'isObsolete')"
             dict-type="sys_yes_no"
           />
         </template>
@@ -99,7 +99,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -111,8 +111,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <FqcOrderItemForm
-        :key="formData?.fqcOrderItemId ?? 'create'"
+      <FqcOrderLineForm
+        :key="formData?.fqcOrderLineId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -129,12 +129,12 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('fqcOrderId')">
-      <a-form-item :label="pi.queryLabel('fqcOrderId')">
+      <div v-show="isFieldVisible('fqcOrderHeaderId')">
+      <a-form-item :label="pi.queryLabel('fqcOrderHeaderId')">
         <TaktSelect
-          v-model:value="advancedQueryForm.fqcOrderId"
-          api-url="TaktFqcOrders/options"
-          :placeholder="pi.queryPh('fqcOrderId', 'select')"
+          v-model:value="advancedQueryForm.fqcOrderHeaderId"
+          api-url="TaktFqcOrderHeaders/options"
+          :placeholder="pi.queryPh('fqcOrderHeaderId', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -204,7 +204,7 @@
       <a-form-item :label="pi.queryLabel('standardCode')">
         <TaktSelect
           v-model:value="advancedQueryForm.standardCode"
-          api-url="TaktInspectionStandards/options"
+          api-url="TaktInspectionStandardHeaders/options"
           :placeholder="pi.queryPh('standardCode', 'select')"
           allow-clear
         />
@@ -291,7 +291,7 @@
       <a-form-item :label="pi.queryLabel('inspectorBy')">
         <TaktSelect
           v-model:value="advancedQueryForm.inspectorBy"
-          api-url="TaktEmployees/options"
+          api-url="TaktEmployeeHeaders/options"
           :placeholder="pi.queryPh('inspectorBy', 'select')"
           allow-clear
         />
@@ -429,7 +429,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'fqcOrderItemId'"
+      :id-column-key="'fqcOrderLineId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -441,7 +441,7 @@
 
 <script setup lang="ts">
 /**
- * FQC出货检验单明细实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * FQC出货检验单明细实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/quality/operation/fqc-order-item
  */
 import { message, Modal } from 'ant-design-vue'
@@ -450,32 +450,32 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import FqcOrderItemForm from './components/FqcOrderItemForm.vue'
+import FqcOrderLineForm from './components/FqcOrderLineForm.vue'
 import FqcDefectHandlingPanel from './components/FqcDefectHandlingPanel.vue'
-import { provideFqcOrderItemMasterContext, type FqcOrderItemRowRecord } from './composables/useFqcOrderItemMasterContext'
-import { getFqcOrderItemList, getFqcOrderItemById, createFqcOrderItem, updateFqcOrderItem, deleteFqcOrderItemById, deleteFqcOrderItemBatch, getFqcOrderItemTemplate, importFqcOrderItem, exportFqcOrderItem, updateFqcOrderItemStatus } from '@/api/logistics/quality/operation/fqcOrderItem.api'
-import type { FqcOrderItem, FqcOrderItemQuery } from '@/types/logistics/quality/operation/fqcOrderItem.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { provideFqcOrderLineMasterContext, type FqcOrderLineRowRecord } from './composables/useFqcOrderLineMasterContext'
+import { getFqcOrderLineList, getFqcOrderLineById, createFqcOrderLine, updateFqcOrderLine, deleteFqcOrderLineById, deleteFqcOrderLineBatch, getFqcOrderLineTemplate, importFqcOrderLine, exportFqcOrderLine, updateFqcOrderLineStatus } from '@/api/logistics/quality/operation/fqcOrderLine.api'
+import type { FqcOrderLine, FqcOrderLineQuery } from '@/types/logistics/quality/operation/fqcOrderLine.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useFqcOrderItemI18n,
+  useFqcOrderLineI18n,
   FQCORDERITEM_LIST_FIELDS,
   FQCORDERITEM_QUERY_STRING_FIELDS,
   FQCORDERITEM_QUERY_FIELDS,
   FQCORDERITEM_SELF_I18N_KEY,
-} from './composables/useFqcOrderItemI18n'
+} from './composables/useFqcOrderLineI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useFqcOrderItemI18n()
+const pi = useFqcOrderLineI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktFqcOrderItem')
+const excelNames = taktExcelEntityNames('TaktFqcOrderLine')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -486,7 +486,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<FqcOrderItem[]>([])
+const dataSource = ref<FqcOrderLine[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -494,9 +494,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<FqcOrderItemRowRecord | null>(null)
+const selecmedRow = ref<FqcOrderLineRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<FqcOrderItemRowRecord[]>([])
+const selecmedRows = ref<FqcOrderLineRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -505,7 +505,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<FqcOrderItem> | null>(null)
+const formData = ref<Partial<FqcOrderLine> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -552,27 +552,27 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'fqcOrderItemId'
+const entityIdName = 'fqcOrderLineId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideFqcOrderItemMasterContext()
+const { selecmedMasterRow } = provideFqcOrderLineMasterContext()
 const fqcDefectHandlingPanelRef = ref<InstanceType<typeof FqcDefectHandlingPanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {FqcOrderItemQuery} 查询 DTO
+ * @returns {FqcOrderLineQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<FqcOrderItemQuery>): FqcOrderItemQuery {
+function buildListQuery(overrides?: Partial<FqcOrderLineQuery>): FqcOrderLineQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: FqcOrderItemQuery = {
+  const query: FqcOrderLineQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -580,7 +580,7 @@ function buildListQuery(overrides?: Partial<FqcOrderItemQuery>): FqcOrderItemQue
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof FqcOrderItemQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof FqcOrderLineQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -621,7 +621,7 @@ function buildListQuery(overrides?: Partial<FqcOrderItemQuery>): FqcOrderItemQue
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -629,9 +629,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: FqcOrderItemRowRecord | null) {
+function syncMasterSelection(record: FqcOrderLineRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getFqcOrderItemId(record) : ''
+  selecmedMasterKey.value = record ? getFqcOrderLineId(record) : ''
 }
 
 /**
@@ -639,8 +639,8 @@ function syncMasterSelection(record: FqcOrderItemRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as FqcOrderItemRowRecord
-  const key = getFqcOrderItemId(row)
+  const row = record as unknown as FqcOrderLineRowRecord
+  const key = getFqcOrderLineId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -657,16 +657,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadFqcOrderItemDetail(record: FqcOrderItemRowRecord): Promise<FqcOrderItem | null> {
-  const id = getFqcOrderItemId(record)
+async function loadFqcOrderLineDetail(record: FqcOrderLineRowRecord): Promise<FqcOrderLine | null> {
+  const id = getFqcOrderLineId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getFqcOrderItemById(id)
-    const index = dataSource.value.findIndex((row) => getFqcOrderItemId(row) === id)
+    const detail = await getFqcOrderLineById(id)
+    const index = dataSource.value.findIndex((row) => getFqcOrderLineId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as FqcOrderItem
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as FqcOrderLine
     }
     return detail
   } catch (error: any) {
@@ -679,22 +679,22 @@ async function loadFqcOrderItemDetail(record: FqcOrderItemRowRecord): Promise<Fq
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'fqcOrderItemId',
-    key: 'fqcOrderItemId',
+    dataIndex: 'fqcOrderLineId',
+    key: 'fqcOrderLineId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'fqcOrderItemId') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'fqcOrderLineId') ?? ''
   },
   {
-    title: pi.label('fqcOrderId'),
-    dataIndex: 'fqcOrderId',
-    key: 'fqcOrderId',
+    title: pi.label('fqcOrderHeaderId'),
+    dataIndex: 'fqcOrderHeaderId',
+    key: 'fqcOrderHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'fqcOrderId') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'fqcOrderHeaderId') ?? ''
   },
   {
     title: pi.label('fqcOrderCode'),
@@ -703,7 +703,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'fqcOrderCode') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'fqcOrderCode') ?? ''
   },
   {
     title: pi.label('lineNumber'),
@@ -712,7 +712,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'lineNumber') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'lineNumber') ?? ''
   },
   {
     title: pi.label('materialCode'),
@@ -721,7 +721,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'materialCode') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'materialCode') ?? ''
   },
   {
     title: pi.label('materialDescription'),
@@ -730,7 +730,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'materialDescription') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'materialDescription') ?? ''
   },
   {
     title: pi.label('prodBatch'),
@@ -739,7 +739,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'prodBatch') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'prodBatch') ?? ''
   },
   {
     title: pi.label('warehouseQuantity'),
@@ -748,7 +748,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'warehouseQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'warehouseQuantity') ?? ''
   },
   {
     title: pi.label('standardCode'),
@@ -757,7 +757,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'standardCode') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'standardCode') ?? ''
   },
   {
     title: pi.label('samplingSchemeCode'),
@@ -766,7 +766,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'samplingSchemeCode') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'samplingSchemeCode') ?? ''
   },
   {
     title: pi.label('inspectionMethod'),
@@ -783,7 +783,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'sampleQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'sampleQuantity') ?? ''
   },
   {
     title: pi.label('qualifiedQuantity'),
@@ -792,7 +792,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'qualifiedQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'qualifiedQuantity') ?? ''
   },
   {
     title: pi.label('unqualifiedQuantity'),
@@ -801,7 +801,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'unqualifiedQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'unqualifiedQuantity') ?? ''
   },
   {
     title: pi.label('inspectionReturnQuantity'),
@@ -810,7 +810,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'inspectionReturnQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'inspectionReturnQuantity') ?? ''
   },
   {
     title: pi.label('sampleSerialCode'),
@@ -819,7 +819,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'sampleSerialCode') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'sampleSerialCode') ?? ''
   },
   {
     title: pi.label('inspectionDescription'),
@@ -828,7 +828,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'inspectionDescription') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'inspectionDescription') ?? ''
   },
   {
     title: pi.label('inspectorBy'),
@@ -837,7 +837,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'inspectorBy') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'inspectorBy') ?? ''
   },
   {
     title: pi.label('inspectionDate'),
@@ -846,7 +846,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderItemField(record, 'inspectionDate') ?? ''
+    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'inspectionDate') ?? ''
   },
   {
     title: pi.label('judgeStatus'),
@@ -872,7 +872,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:quality:operation:fqc:order:update',
-        onClick: (record: FqcOrderItemRowRecord) => handleEdit(record)
+        onClick: (record: FqcOrderLineRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -880,14 +880,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:quality:operation:fqc:order:delete',
-        onClick: (record: FqcOrderItemRowRecord) => handleDeleteOne(record)
+        onClick: (record: FqcOrderLineRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getFqcOrderItemId = (record: FqcOrderItemRowRecord): string => {
+const getFqcOrderLineId = (record: FqcOrderLineRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -896,14 +896,14 @@ const getFqcOrderItemId = (record: FqcOrderItemRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getFqcOrderItemField = (record: any, field: string): any => record?.[field]
+const getFqcOrderLineField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getFqcOrderItemDictValue = (
-  record: FqcOrderItemRowRecord,
+const getFqcOrderLineDictValue = (
+  record: FqcOrderLineRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -915,7 +915,7 @@ const getFqcOrderItemDictValue = (
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: FqcOrderItemRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: FqcOrderLineRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -925,16 +925,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: FqcOrderItemRowRecord, selecmed: boolean) => {
+  onSelect: (record: FqcOrderLineRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getFqcOrderItemId(selecmedRow.value) === getFqcOrderItemId(record)) {
+    } else if (selecmedRow.value && getFqcOrderLineId(selecmedRow.value) === getFqcOrderLineId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: FqcOrderItemRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: FqcOrderLineRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -944,11 +944,11 @@ const rowSelection = computed(() => ({
 async function loadData() {
   loading.value = true
   try {
-    const res = await getFqcOrderItemList(buildListQuery())
+    const res = await getFqcOrderLineList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[FqcOrderItem] 加载数据失败', { error })
+    logger.error('[FqcOrderLine] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -970,7 +970,7 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  fqcOrderId: '',
+  fqcOrderHeaderId: '',
   fqcOrderCode: '',
   lineNumber: undefined as number | undefined,
   materialCode: '',
@@ -1008,11 +1008,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: FqcOrderItemRowRecord) {
+async function handleEdit(record: FqcOrderLineRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadFqcOrderItemDetail(record)
+    const detail = await loadFqcOrderLineDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -1042,10 +1042,10 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateFqcOrderItem(id, payload as any)
+      await updateFqcOrderLine(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createFqcOrderItem(payload as any)
+      await createFqcOrderLine(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1073,13 +1073,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getFqcOrderItemTemplate(sheetName, fileName)
+  const res = await getFqcOrderLineTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importFqcOrderItem(file, sheetName)
+  const raw = await importFqcOrderLine(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1103,7 +1103,7 @@ function handleImportCancel() {
 async function handleExport() {
   try {
     loading.value = true
-    const exportMeta = await exportFqcOrderItem(
+    const exportMeta = await exportFqcOrderLine(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1128,21 +1128,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[FqcOrderItem] 导出失败', { error })
+    logger.error('[FqcOrderLine] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: FqcOrderItemRowRecord) {
+async function handleDeleteOne(record: FqcOrderLineRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteFqcOrderItemById((record as any)[entityIdName])
+      await deleteFqcOrderLineById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1165,7 +1165,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteFqcOrderItemBatch(ids)
+      await deleteFqcOrderLineBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1189,7 +1189,7 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  fqcOrderId: '',
+  fqcOrderHeaderId: '',
   fqcOrderCode: '',
   lineNumber: undefined as number | undefined,
   materialCode: '',

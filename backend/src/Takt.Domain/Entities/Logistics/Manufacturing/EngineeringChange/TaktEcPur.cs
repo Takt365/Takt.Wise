@@ -32,7 +32,7 @@ public class TaktEcPur : TaktCompanyEntityBase, ITaktEcDeptExecEntity
     public int LineNumber { get; set; } = 0;
 
     /// <summary>
-    /// 停产状态（字典 logistics_materials_material_discontinued_status；DictValue=Z0/ZQ 等）。同设变下任意成品不是停产（空或 Z0）时为 Z0，全部停产时取保留明细状态。
+    /// 停产状态（字典 logistics_discontinued_status；DictValue=Z0/ZQ 等）。同设变下任意成品不是停产（空或 Z0）时为 Z0，全部停产时取保留明细状态。
     /// </summary>
     [SugarColumn(ColumnName = "discontinued_status", ColumnDescription = "停产状态", ColumnDataType = "nvarchar", Length = 4, IsNullable = false)]
     public string DiscontinuedStatus { get; set; } = string.Empty;
@@ -112,8 +112,8 @@ public class TaktEcPur : TaktCompanyEntityBase, ITaktEcDeptExecEntity
     /// <summary>
     /// 实施范围（冗余：来自 TaktEcDetail.EcImplScope）
     /// </summary>
-    [SugarColumn(ColumnName = "ec_impl_scope", ColumnDescription = "实施范围", ColumnDataType = "int", IsNullable = false)]
-    public int EcImplScope { get; set; }
+    [SugarColumn(ColumnName = "ec_impl_scope", ColumnDescription = "实施范围", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int EcImplScope { get; set; } = 0;
 
     /// <summary>
     /// 控制范围（字典 logistics_manufacturing_ec_control_scope_category；1=按成品，2=按机种，3=按设变，4=不管理）。采购固定按设变（DictValue=3）
@@ -122,7 +122,7 @@ public class TaktEcPur : TaktCompanyEntityBase, ITaktEcDeptExecEntity
     public int EcControlScope { get; set; } = 3;
 
     /// <summary>
-    /// 执行行去重键（采购为设变单号；同一键的明细共用本行。ntext）
+    /// 执行行去重键（采购为设变单号；同一键的明细共用本行。ntext；禁止进索引）
     /// </summary>
     [SugarColumn(ColumnName = "ec_grain_key", ColumnDescription = "执行去重键", ColumnDataType = "ntext", IsNullable = false)]
     public string EcGrainKey { get; set; } = string.Empty;
@@ -130,6 +130,6 @@ public class TaktEcPur : TaktCompanyEntityBase, ITaktEcDeptExecEntity
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
     /// </summary>
-    [SugarColumn(ColumnName = "is_obsolete", ColumnDescription = "是否作废", ColumnDataType = "int", IsNullable = false)]
+    [SugarColumn(ColumnName = "is_obsolete", ColumnDescription = "是否作废", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int IsObsolete { get; set; } = 0;
 }

@@ -220,19 +220,19 @@ const tableRows = computed(() => [
     'iqc',
     t('dashboard.data-board.page.qualityoperation.typeIqc'),
     iqcStat.value,
-    DASHBOARD_STATS_ROUTE.iqcOrder,
+    DASHBOARD_STATS_ROUTE.iqcOrderHeader,
   ),
   mapStatToRow(
     'ipqc',
     t('dashboard.data-board.page.qualityoperation.typeIpqc'),
     ipqcStat.value,
-    DASHBOARD_STATS_ROUTE.ipqcOrder,
+    DASHBOARD_STATS_ROUTE.ipqcOrderHeader,
   ),
   mapStatToRow(
     'fqc',
     t('dashboard.data-board.page.qualityoperation.typeFqc'),
     fqcStat.value,
-    DASHBOARD_STATS_ROUTE.fqcOrder,
+    DASHBOARD_STATS_ROUTE.fqcOrderHeader,
   ),
 ])
 
@@ -255,28 +255,28 @@ async function loadInspectionStat(path: string): Promise<QualityInspectionStat> 
  * @returns {Promise<void>}
  */
 async function loadData(): Promise<void> {
-  const canIqc = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.iqcOrderList)
-  const canIpqc = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.ipqcOrderList)
-  const canFqc = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.fqcOrderList)
+  const canIqc = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.iqcOrderHeaderList)
+  const canIpqc = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.ipqcOrderHeaderList)
+  const canFqc = permissionStore.hasPermission(DASHBOARD_STATS_PERMISSION.fqcOrderHeaderList)
   loading.value = true
   try {
     const [iqc, ipqc, fqc] = await Promise.all([
       fetchDashboardMetricIfPermitted(
         canIqc,
-        'iqcOrderStat',
-        () => loadInspectionStat(DASHBOARD_STATS_API.iqcOrderStat),
+        'iqcOrderHeaderStat',
+        () => loadInspectionStat(DASHBOARD_STATS_API.iqcOrderHeaderStat),
         { ...EMPTY_INSPECTION_STAT },
       ),
       fetchDashboardMetricIfPermitted(
         canIpqc,
-        'ipqcOrderStat',
-        () => loadInspectionStat(DASHBOARD_STATS_API.ipqcOrderStat),
+        'ipqcOrderHeaderStat',
+        () => loadInspectionStat(DASHBOARD_STATS_API.ipqcOrderHeaderStat),
         { ...EMPTY_INSPECTION_STAT },
       ),
       fetchDashboardMetricIfPermitted(
         canFqc,
-        'fqcOrderStat',
-        () => loadInspectionStat(DASHBOARD_STATS_API.fqcOrderStat),
+        'fqcOrderHeaderStat',
+        () => loadInspectionStat(DASHBOARD_STATS_API.fqcOrderHeaderStat),
         { ...EMPTY_INSPECTION_STAT },
       ),
     ])

@@ -22,7 +22,7 @@ namespace Takt.Application.Dtos.Logistics.Procurement;
 // ========================================
 
 /// <summary>
-/// Takt采购阶梯价格实体（主子表：TaktPurchaseConditionItem → ScaleValues；与数量等级仅差 ScaleValue↔ScaleQuantity）
+/// Takt采购阶梯价格实体（主子表：TaktPurchaseConditionLine → ScaleValues；与数量等级仅差 ScaleValue↔ScaleQuantity）
 /// 对应前端 TaktPurchaseConditionScaleValueDto
 /// 继承 TaktCompanyDtoBase
 /// </summary>
@@ -36,18 +36,18 @@ public class TaktPurchaseConditionScaleValueDto : TaktCompanyDtoBase
     public long PurchaseConditionScaleValueId { get; set; }
 
     /// <summary>
-    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long PurchaseConditionItemId { get; set; }
+    public long PurchaseConditionLineId { get; set; }
 
     /// <summary>
     /// 采购条件行 名称（填充字段）
     /// </summary>
-    public string? PurchaseConditionItemName { get; set; }
+    public string? PurchaseConditionLineName { get; set; }
 
     /// <summary>
-    /// 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+    /// 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
     /// </summary>
     public string PurchaseConditionCode { get; set; } = string.Empty;
 
@@ -114,7 +114,7 @@ public class TaktPurchaseConditionScaleValueQueryDto : TaktPagedQuery
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -124,13 +124,13 @@ public class TaktPurchaseConditionScaleValueQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? PurchaseConditionItemId { get; set; }
+    public long? PurchaseConditionLineId { get; set; }
 
     /// <summary>
-    /// 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+    /// 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
     /// </summary>
     public string? PurchaseConditionCode { get; set; } = string.Empty;
 
@@ -215,7 +215,7 @@ public class TaktPurchaseConditionScaleValueCreateDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
@@ -225,15 +225,15 @@ public class TaktPurchaseConditionScaleValueCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long PurchaseConditionItemId { get; set; }
+    public long PurchaseConditionLineId { get; set; }
 
     /// <summary>
-    /// 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+    /// 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
     /// </summary>
-    [Required(ErrorMessage = "定价记录号（冗余：与明细 PurchaseConditionCode 一致）不能为空")]
+    [Required(ErrorMessage = "定价条件编码（冗余：与明细 PurchaseConditionCode 一致）不能为空")]
     public string PurchaseConditionCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -351,7 +351,7 @@ public class TaktPurchaseConditionScaleValueTemplateDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -361,13 +361,13 @@ public class TaktPurchaseConditionScaleValueTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? PurchaseConditionItemId { get; set; }
+    public long? PurchaseConditionLineId { get; set; }
 
     /// <summary>
-    /// 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+    /// 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
     /// </summary>
     public string? PurchaseConditionCode { get; set; } = string.Empty;
 
@@ -439,7 +439,7 @@ public class TaktPurchaseConditionScaleValueImportDto
     public string? CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string? CultureCode { get; set; } = string.Empty;
 
@@ -449,13 +449,13 @@ public class TaktPurchaseConditionScaleValueImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long? PurchaseConditionItemId { get; set; }
+    public long? PurchaseConditionLineId { get; set; }
 
     /// <summary>
-    /// 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+    /// 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
     /// </summary>
     public string? PurchaseConditionCode { get; set; } = string.Empty;
 
@@ -538,18 +538,18 @@ public class TaktPurchaseConditionScaleValueExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionItems/options，DictValue=Id）
+    /// 采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
-    public long PurchaseConditionItemId { get; set; }
+    public long PurchaseConditionLineId { get; set; }
 
     /// <summary>
-    /// 定价记录号（冗余：与明细 PurchaseConditionCode 一致）
+    /// 定价条件编码（冗余：与明细 PurchaseConditionCode 一致）
     /// </summary>
     public string PurchaseConditionCode { get; set; } = string.Empty;
 

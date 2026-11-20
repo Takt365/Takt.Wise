@@ -73,7 +73,7 @@ export function setRuntimeSupportedCultureCodes(codes: readonly string[]): void 
 
 /**
  * 读取租户运行时可选 CultureCode
- * @returns 与 cultureOptions 一致的编码列表
+ * @returns 与 cultureHeaderOptions 一致的编码列表
  */
 export function getRuntimeSupportedCultureCodes(): readonly string[] {
   return runtimeSupportedCultureCodes;
@@ -128,7 +128,7 @@ export function readStoredLocale(): string {
 /**
  * 规范化为租户可选或构建期静态包中的 CultureCode
  * @param cultureCode 区域文化编码
- * @param availableCultureCodes 租户可选列表；省略时用运行时 cultureOptions
+ * @param availableCultureCodes 租户可选列表；省略时用运行时 cultureHeaderOptions
  * @returns 规范后的编码
  */
 export function resolveTaktCultureCode(
@@ -172,7 +172,7 @@ interface AvailableCultureIndex {
 
 /**
  * 构建租户可选 CultureCode 索引
- * @param availableCultureCodes 租户会话可选 CultureCode 列表（来自 cultureOptions / GetCultureOptionsAsync）
+ * @param availableCultureCodes 租户会话可选 CultureCode 列表（来自 cultureHeaderOptions / GetCultureOptionsAsync）
  */
 function buildAvailableCultureIndex(availableCultureCodes: readonly string[]): AvailableCultureIndex {
   const order: string[] = [];
@@ -587,7 +587,7 @@ export function getEchartsInitLocaleOption(cultureCode?: string): { locale: Takt
 
 /**
  * 同步第三方组件库语言（dayjs 全局 + ECharts 注册表）
- * @param cultureCode 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+ * @param cultureCode 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
  */
 export function syncTaktComponentLocales(cultureCode: string): void {
   const normalized = resolveTaktCultureCode(cultureCode);

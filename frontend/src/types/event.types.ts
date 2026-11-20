@@ -124,7 +124,7 @@ export interface Events {
   /**
    * BOM 物料成本机种月平均重算完成（SignalR）
    */
-  'logistics:bom-material-cost-item:recalculate-completed': import('@/types/logistics/manufacturing/bom/materialCostItemSignalR.types').BomMaterialCostItemRecalculateCompletedEvent;
+  'logistics:bom-material-cost-item:recalculate-completed': import('@/types/logistics/manufacturing/bom/materialCostItemSignalR.types').BomMaterialCostLineRecalculateCompletedEvent;
 
   /**
    * 设变技术课主表后台保存完成（SignalR）

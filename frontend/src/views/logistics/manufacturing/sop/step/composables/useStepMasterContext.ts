@@ -7,10 +7,10 @@
 // ========================================
 
 import type { InjectionKey, Ref } from 'vue'
-import type { SopStep } from '@/types/logistics/manufacturing/sop/step.types'
+import type { SopDocStep } from '@/types/logistics/manufacturing/sop/step.types'
 
 /** 表格行类型（与 index 列表行、TaktSingleTable slot record 一致） */
-export type SopStepRowRecord = SopStep | Record<string, unknown>
+export type SopStepRowRecord = SopDocStep | Record<string, unknown>
 
 /** 主表选中行上下文 */
 export interface SopStepMasterContext {

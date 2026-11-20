@@ -4,7 +4,7 @@
 // 文件名称：TaktEquipment.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：Takt工厂设备实体，定义工厂设备领域模型
+// 功能描述：工厂设备实体，定义工厂设备领域模型
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -12,16 +12,18 @@
 
 using SqlSugar;
 using Takt.Domain.Entities;
+using Takt.Domain.Entities.Accounting.Financial;
 
 namespace Takt.Domain.Entities.Logistics.Maintenance;
 
 /// <summary>
-/// Takt工厂设备实体
+/// Takt工厂设备实体（可关联财务固定资产 TaktAsset；非固定资产时 AssetId 为空）
 /// </summary>
 [SugarTable("takt_logistics_maintenance_equipment", "工厂设备表")]
 [SugarIndex("ix_equipment_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_equipment_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
 [SugarIndex("ix_equipment_code_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, nameof(EquipCode), OrderByType.Asc, true)]
+[SugarIndex("ix_equipment_asset_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(AssetId), OrderByType.Asc, false)]
 public class TaktEquipment : TaktCompanyEntityBase
 {
 
@@ -36,6 +38,31 @@ public class TaktEquipment : TaktCompanyEntityBase
     /// </summary>
     [SugarColumn(ColumnName = "equipment_name", ColumnDescription = "设备名称", ColumnDataType = "nvarchar", Length = 200, IsNullable = false)]
     public string EquipmentName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 是否固定资产（字典 sys_yes_no；0=否 1=是；为 1 时应关联 TaktAsset）
+    /// </summary>
+    [SugarColumn(ColumnName = "is_fixed_asset", ColumnDescription = "是否固定资产", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int IsFixedAsset { get; set; } = 0;
+
+    /// <summary>
+    /// 固定资产 ID（选项 TaktAssets/options；DictValue=Id；非固定资产可空）
+    /// </summary>
+    [SugarColumn(ColumnName = "asset_id", ColumnDescription = "固定资产ID", ColumnDataType = "bigint", IsNullable = true)]
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? AssetId { get; set; }
+
+    /// <summary>
+    /// 资产代码（冗余：按 AssetId 取 TaktAsset.AssetCode 联动；Length 与 TaktAsset.AssetCode 对齐）
+    /// </summary>
+    [SugarColumn(ColumnName = "asset_code", ColumnDescription = "资产代码", ColumnDataType = "varchar", Length = 50, IsNullable = true)]
+    public string? AssetCode { get; set; }
+
+    /// <summary>
+    /// 资产名称（冗余：按 AssetId 取 TaktAsset.AssetName 联动）
+    /// </summary>
+    [SugarColumn(ColumnName = "asset_name", ColumnDescription = "资产名称", ColumnDataType = "nvarchar", Length = 200, IsNullable = true)]
+    public string? AssetName { get; set; }
 
     /// <summary>
     /// 登录设备（0=生产设备，1=检测设备，2=辅助设备，3=办公设备，4=其他设备）
@@ -110,10 +137,10 @@ public class TaktEquipment : TaktCompanyEntityBase
     public string? DeptName { get; set; }
 
     /// <summary>
-    /// 设备位置（详细位置描述）
+    /// 安置位置（物理场所 Placement Location；详细位置描述；≠ 物料库位 BinLocation）
     /// </summary>
-    [SugarColumn(ColumnName = "equipment_location", ColumnDescription = "设备位置", ColumnDataType = "nvarchar", Length = 200, IsNullable = true)]
-    public string? EquipmentLocation { get; set; }
+    [SugarColumn(ColumnName = "placement_location", ColumnDescription = "安置位置", ColumnDataType = "nvarchar", Length = 200, IsNullable = true)]
+    public string? PlacementLocation { get; set; }
 
     /// <summary>
     /// 负责人（选项 TaktUsers/options；DictValue=Id）
@@ -128,13 +155,13 @@ public class TaktEquipment : TaktCompanyEntityBase
     public string? ResponsibleUserName { get; set; }
 
     /// <summary>
-    /// 操作人（选项 TaktEmployees/options；DictValue=Id）
+    /// 操作人（选项 TaktEmployeeHeaders/options；DictValue=Id）
     /// </summary>
     [SugarColumn(ColumnName = "operator_employee_id", ColumnDescription = "操作人员工ID", ColumnDataType = "bigint", IsNullable = true)]
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? OperatorEmployeeId { get; set; }
     /// <summary>
-    /// 操作人名称（冗余：按 OperatorEmployeeId 取 TaktEmployee.EmployeeName 联动）
+    /// 操作人名称（冗余：按 OperatorEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）
     /// </summary>
     [SugarColumn(ColumnName = "operator_employee_name", ColumnDescription = "操作人名称", ColumnDataType = "nvarchar", Length = 80, IsNullable = true)]
     public string? OperatorEmployeeName { get; set; }
@@ -168,6 +195,60 @@ public class TaktEquipment : TaktCompanyEntityBase
     /// </summary>
     [SugarColumn(ColumnName = "warranty_end_date", ColumnDescription = "保修结束日期", ColumnDataType = "datetime", IsNullable = true)]
     public DateTime? WarrantyEndDate { get; set; }
+
+    /// <summary>
+    /// 保修类型（字典 sys_warranty_type；0=原厂保修 1=延长保修 2=上门保修 3=寄修保修 4=维保合同 5=付费保养）
+    /// </summary>
+    [SugarColumn(ColumnName = "warranty_type", ColumnDescription = "保修类型", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int WarrantyType { get; set; } = 0;
+
+    /// <summary>
+    /// 保修服务商/厂商（Length=200：服务商全称）
+    /// </summary>
+    [SugarColumn(ColumnName = "warranty_provider", ColumnDescription = "保修服务商", ColumnDataType = "nvarchar", Length = 200, IsNullable = true)]
+    public string? WarrantyProvider { get; set; }
+
+    /// <summary>
+    /// 保修合同编码
+    /// </summary>
+    [SugarColumn(ColumnName = "warranty_contract_code", ColumnDescription = "保修合同编码", ColumnDataType = "varchar", Length = 40, IsNullable = true)]
+    public string? WarrantyContractCode { get; set; }
+
+    /// <summary>
+    /// 服务电话
+    /// </summary>
+    [SugarColumn(ColumnName = "service_hotline", ColumnDescription = "服务电话", ColumnDataType = "varchar", Length = 40, IsNullable = true)]
+    public string? ServiceHotline { get; set; }
+
+    /// <summary>
+    /// 服务邮箱（Length=100：邮箱地址）
+    /// </summary>
+    [SugarColumn(ColumnName = "service_email", ColumnDescription = "服务邮箱", ColumnDataType = "varchar", Length = 100, IsNullable = true)]
+    public string? ServiceEmail { get; set; }
+
+    /// <summary>
+    /// 维保到期日
+    /// </summary>
+    [SugarColumn(ColumnName = "maintenance_expiry_date", ColumnDescription = "维保到期日", ColumnDataType = "datetime", IsNullable = true)]
+    public DateTime? MaintenanceExpiryDate { get; set; }
+
+    /// <summary>
+    /// 上次维保日期
+    /// </summary>
+    [SugarColumn(ColumnName = "last_maintenance_date", ColumnDescription = "上次维保日期", ColumnDataType = "datetime", IsNullable = true)]
+    public DateTime? LastMaintenanceDate { get; set; }
+
+    /// <summary>
+    /// 下次维保日期
+    /// </summary>
+    [SugarColumn(ColumnName = "next_maintenance_date", ColumnDescription = "下次维保日期", ColumnDataType = "datetime", IsNullable = true)]
+    public DateTime? NextMaintenanceDate { get; set; }
+
+    /// <summary>
+    /// 保修/维保说明（Length=1000：长说明）
+    /// </summary>
+    [SugarColumn(ColumnName = "warranty_remark", ColumnDescription = "保修说明", ColumnDataType = "nvarchar", Length = 1000, IsNullable = true)]
+    public string? WarrantyRemark { get; set; }
 
     /// <summary>
     /// 设备原值（精确到分，存储为整数，单位为分）
@@ -212,6 +293,12 @@ public class TaktEquipment : TaktCompanyEntityBase
     public int EquipmentStatus { get; set; } = 0;
 
     /// <summary>
+    /// 关联固定资产（非固定资产时为空）
+    /// </summary>
+    [Navigate(NavigateType.ManyToOne, nameof(AssetId))]
+    public TaktAsset? Asset { get; set; }
+
+    /// <summary>
     /// 维护通知单列表
     /// </summary>
     [Navigate(NavigateType.OneToMany, nameof(TaktMaintenanceNotification.EquipmentId))]
@@ -220,8 +307,8 @@ public class TaktEquipment : TaktCompanyEntityBase
     /// <summary>
     /// 维护工单列表
     /// </summary>
-    [Navigate(NavigateType.OneToMany, nameof(TaktMaintenanceWorkOrder.EquipmentId))]
-    public List<TaktMaintenanceWorkOrder>? MaintenanceWorkOrders { get; set; }
+    [Navigate(NavigateType.OneToMany, nameof(TaktMaintenanceTicketHeader.EquipmentId))]
+    public List<TaktMaintenanceTicketHeader>? MaintenanceTicketHeaders { get; set; }
 
     /// <summary>
     /// 维护履历列表（由维护工单完工归档生成，只读）

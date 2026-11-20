@@ -83,7 +83,7 @@ import { useAnalysisQueryDefaults } from '@/composables/useAnalysisQueryDefaults
 import {
   TAKT_ANALYSIS_PERIOD_MAX_MONTHS,
   buildDefaultThroughCurrentPeriodRange,
-} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostPeriod'
+} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 
 const { t } = useI18n()
 

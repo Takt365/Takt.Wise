@@ -2,14 +2,14 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/cost/incident-item/components -->
 <!-- 文件名称：IncidentItemPanel.vue -->
-<!-- 功能描述：品质事故主表主表实体右侧明细 qualityIncidentItem 独立 CRUD（按主表选中 qualityIncidentId 分页） -->
+<!-- 功能描述：品质事故主表主表实体右侧明细 qualityIncidentLine 独立 CRUD（按主表选中 qualityIncidentHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
 <template>
   <div class="incident-item-panel flex h-full min-h-0 flex-col overflow-hidden">
     <div class="mb-2 text-sm font-medium text-text">
-      {{ t('entity.qualityincidentitem._self') }}
+      {{ t('entity.qualityincidentline._self') }}
     </div>
     <TaktQueryBar
       v-model="queryKeyword"
@@ -63,16 +63,16 @@
         :data-source="dataSource"
         :loading="loading"
         :stripe="true"
-        :row-key="getQualityIncidentItemId"
+        :row-key="getQualityIncidentLineId"
         :row-selection="rowSelection"
         :custom-row="onClickRow"
         :visible-column-keys="visibleColumnKeys"
-        id-column-key="qualityIncidentItemId"
+        id-column-key="qualityIncidentLineId"
         :show-pagination="true"
         v-model:current="currentPage"
         v-model:page-size="pageSize"
         :total="total"
-        scroll-layout="masterDetailLr"
+        scroll-layout="headerLineLr"
         table-mode="single"
         :show-row-selection="true"
         @change="handleTableChange"
@@ -88,10 +88,10 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <QualityIncidentItemForm
+      <QualityIncidentLineForm
         ref="formRef"
         :form-data="formData"
-        :master-id="masterQualityIncidentId"
+        :master-id="masterQualityIncidentHeaderId"
         :loading="formLoading"
       />
     </TaktModal>
@@ -107,10 +107,10 @@
     >
       <template #default="{ isFieldVisible }">
       <div v-show="isFieldVisible('qualityIncidentCode')">
-      <a-form-item :label="t('entity.qualityincidentitem.qualityincidentcode')">
+      <a-form-item :label="t('entity.qualityincidentline.qualityincidentcode')">
         <a-input
           v-model:value="advancedQueryForm.qualityIncidentCode"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.qualityincidentcode') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.qualityincidentcode') })"
           show-count
           :maxlength="30"
           allow-clear
@@ -118,19 +118,19 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('lineNumber')">
-      <a-form-item :label="t('entity.qualityincidentitem.linenumber')">
+      <a-form-item :label="t('entity.qualityincidentline.linenumber')">
         <a-input-number
           v-model:value="advancedQueryForm.lineNumber"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.linenumber') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.linenumber') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('materialCode')">
-      <a-form-item :label="t('entity.qualityincidentitem.materialcode')">
+      <a-form-item :label="t('entity.qualityincidentline.materialcode')">
         <a-input
           v-model:value="advancedQueryForm.materialCode"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.materialcode') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.materialcode') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -138,10 +138,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('materialDescription')">
-      <a-form-item :label="t('entity.qualityincidentitem.materialdescription')">
+      <a-form-item :label="t('entity.qualityincidentline.materialdescription')">
         <a-input
           v-model:value="advancedQueryForm.materialDescription"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.materialdescription') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.materialdescription') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -149,91 +149,91 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('scrapCost')">
-      <a-form-item :label="t('entity.qualityincidentitem.scrapcost')">
+      <a-form-item :label="t('entity.qualityincidentline.scrapcost')">
         <a-input-number
           v-model:value="advancedQueryForm.scrapCost"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.scrapcost') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.scrapcost') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('scrapSize')">
-      <a-form-item :label="t('entity.qualityincidentitem.scrapsize')">
+      <a-form-item :label="t('entity.qualityincidentline.scrapsize')">
         <a-input-number
           v-model:value="advancedQueryForm.scrapSize"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.scrapsize') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.scrapsize') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('partPrice')">
-      <a-form-item :label="t('entity.qualityincidentitem.partprice')">
+      <a-form-item :label="t('entity.qualityincidentline.partprice')">
         <a-input-number
           v-model:value="advancedQueryForm.partPrice"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.partprice') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.partprice') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('scrapReasonCost')">
-      <a-form-item :label="t('entity.qualityincidentitem.scrapreasoncost')">
+      <a-form-item :label="t('entity.qualityincidentline.scrapreasoncost')">
         <a-input-number
           v-model:value="advancedQueryForm.scrapReasonCost"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.scrapreasoncost') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.scrapreasoncost') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('freightCharges')">
-      <a-form-item :label="t('entity.qualityincidentitem.freightcharges')">
+      <a-form-item :label="t('entity.qualityincidentline.freightcharges')">
         <a-input-number
           v-model:value="advancedQueryForm.freightCharges"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.freightcharges') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.freightcharges') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('otherExpenses')">
-      <a-form-item :label="t('entity.qualityincidentitem.otherexpenses')">
+      <a-form-item :label="t('entity.qualityincidentline.otherexpenses')">
         <a-input-number
           v-model:value="advancedQueryForm.otherExpenses"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.otherexpenses') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.otherexpenses') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('reasonWorkTimeMinutes')">
-      <a-form-item :label="t('entity.qualityincidentitem.reasonworktimeminutes')">
+      <a-form-item :label="t('entity.qualityincidentline.reasonworktimeminutes')">
         <a-input-number
           v-model:value="advancedQueryForm.reasonWorkTimeMinutes"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.reasonworktimeminutes') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.reasonworktimeminutes') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('tax')">
-      <a-form-item :label="t('entity.qualityincidentitem.tax')">
+      <a-form-item :label="t('entity.qualityincidentline.tax')">
         <a-input-number
           v-model:value="advancedQueryForm.tax"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.tax') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.tax') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('reasonOtherExpenses')">
-      <a-form-item :label="t('entity.qualityincidentitem.reasonotherexpenses')">
+      <a-form-item :label="t('entity.qualityincidentline.reasonotherexpenses')">
         <a-input-number
           v-model:value="advancedQueryForm.reasonOtherExpenses"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentitem.reasonotherexpenses') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.qualityincidentline.reasonotherexpenses') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('scrapNote')">
-      <a-form-item :label="t('entity.qualityincidentitem.scrapnote')">
+      <a-form-item :label="t('entity.qualityincidentline.scrapnote')">
         <a-textarea
           v-model:value="advancedQueryForm.scrapNote"
-          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.qualityincidentitem.scrapnote') })"
+          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.qualityincidentline.scrapnote') })"
           :rows="2"
           allow-clear
         />
@@ -305,14 +305,14 @@
     </TaktQueryDrawer>
     <TaktModal
       v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: t('entity.qualityincidentitem._self') })"
+      :title="t('common.dialog.title.import', { entity: t('entity.qualityincidentline._self') })"
       :width="600"
       :footer="null"
       :cancel-text="t('common.page.button.close')"
       @cancel="handleImportCancel"
     >
       <TaktImportFile
-        entity-i18n-key="entity.qualityincidentitem._self"
+        entity-i18n-key="entity.qualityincidentline._self"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -327,7 +327,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      id-column-key="qualityIncidentItemId"
+      id-column-key="qualityIncidentLineId"
       action-column-key="action"
       entity-scope="company"
       table-mode="single"
@@ -339,7 +339,7 @@
 
 <script setup lang="ts">
 /**
- * 品质事故主表子表 qualityIncidentItem 右栏面板
+ * 品质事故主表子表 qualityIncidentLine 右栏面板
  * @module views/logistics/quality/cost/incident-item/components
  */
 import { message, Modal } from 'ant-design-vue'
@@ -351,43 +351,43 @@ import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
-import QualityIncidentItemForm from './IncidentItemForm.vue'
-import { useQualityIncidentMasterContext } from '../composables/useIncidentMasterContext'
+import QualityIncidentLineForm from './IncidentItemForm.vue'
+import { useQualityIncidentHeaderMasterContext } from '../composables/useIncidentMasterContext'
 import {
-  getQualityIncidentItemList,
-  getQualityIncidentItemById,
-  createQualityIncidentItem,
-  updateQualityIncidentItem,
-  deleteQualityIncidentItemById,
-  deleteQualityIncidentItemBatch,
-  getQualityIncidentItemTemplate,
-  importQualityIncidentItem,
-  exportQualityIncidentItem,
+  getQualityIncidentLineList,
+  getQualityIncidentLineById,
+  createQualityIncidentLine,
+  updateQualityIncidentLine,
+  deleteQualityIncidentLineById,
+  deleteQualityIncidentLineBatch,
+  getQualityIncidentLineTemplate,
+  importQualityIncidentLine,
+  exportQualityIncidentLine,
 } from '@/api/logistics/quality/cost/incidentItem.api'
-import type { QualityIncidentItem, QualityIncidentItemQuery } from '@/types/logistics/quality/cost/incidentItem.types'
+import type { QualityIncidentLine, QualityIncidentLineQuery } from '@/types/logistics/quality/cost/incidentItem.types'
 
 const { t } = useI18n()
-const { selecmedMasterRow } = useQualityIncidentMasterContext()
+const { selecmedMasterRow } = useQualityIncidentHeaderMasterContext()
 
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktQualityIncidentItem')
+const excelNames = taktExcelEntityNames('TaktQualityIncidentLine')
 /** 快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.qualityincidentitem._self') }),
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.qualityincidentline._self') }),
 )
 
 const loading = ref(false)
-const dataSource = ref<QualityIncidentItem[]>([])
+const dataSource = ref<QualityIncidentLine[]>([])
 const currentPage = ref(getTaktDefaultPageIndex())
 const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
 const queryKeyword = ref('')
-const selecmedRow = ref<QualityIncidentItem | null>(null)
-const selecmedRows = ref<QualityIncidentItem[]>([])
+const selecmedRow = ref<QualityIncidentLine | null>(null)
+const selecmedRows = ref<QualityIncidentLine[]>([])
 const selecmedRowKeys = ref<(string | number)[]>([])
 const formVisible = ref(false)
 const formTitle = ref('')
-const formData = ref<Partial<QualityIncidentItem>>({})
+const formData = ref<Partial<QualityIncidentLine>>({})
 const formLoading = ref(false)
 const formRef = ref()
 /** 表单弹窗宽度：（视口 − 左侧菜单）× 80% */
@@ -418,20 +418,20 @@ const visibleQueryFieldKeys = ref<string[]>([])
 
 /** 高级查询字段元数据 */
 const queryFieldsMeta = computed(() => [
-  { key: 'qualityIncidentCode', label: t('entity.qualityincidentitem.qualityincidentcode') },
-  { key: 'lineNumber', label: t('entity.qualityincidentitem.linenumber') },
-  { key: 'materialCode', label: t('entity.qualityincidentitem.materialcode') },
-  { key: 'materialDescription', label: t('entity.qualityincidentitem.materialdescription') },
-  { key: 'scrapCost', label: t('entity.qualityincidentitem.scrapcost') },
-  { key: 'scrapSize', label: t('entity.qualityincidentitem.scrapsize') },
-  { key: 'partPrice', label: t('entity.qualityincidentitem.partprice') },
-  { key: 'scrapReasonCost', label: t('entity.qualityincidentitem.scrapreasoncost') },
-  { key: 'freightCharges', label: t('entity.qualityincidentitem.freightcharges') },
-  { key: 'otherExpenses', label: t('entity.qualityincidentitem.otherexpenses') },
-  { key: 'reasonWorkTimeMinutes', label: t('entity.qualityincidentitem.reasonworktimeminutes') },
-  { key: 'tax', label: t('entity.qualityincidentitem.tax') },
-  { key: 'reasonOtherExpenses', label: t('entity.qualityincidentitem.reasonotherexpenses') },
-  { key: 'scrapNote', label: t('entity.qualityincidentitem.scrapnote') },
+  { key: 'qualityIncidentCode', label: t('entity.qualityincidentline.qualityincidentcode') },
+  { key: 'lineNumber', label: t('entity.qualityincidentline.linenumber') },
+  { key: 'materialCode', label: t('entity.qualityincidentline.materialcode') },
+  { key: 'materialDescription', label: t('entity.qualityincidentline.materialdescription') },
+  { key: 'scrapCost', label: t('entity.qualityincidentline.scrapcost') },
+  { key: 'scrapSize', label: t('entity.qualityincidentline.scrapsize') },
+  { key: 'partPrice', label: t('entity.qualityincidentline.partprice') },
+  { key: 'scrapReasonCost', label: t('entity.qualityincidentline.scrapreasoncost') },
+  { key: 'freightCharges', label: t('entity.qualityincidentline.freightcharges') },
+  { key: 'otherExpenses', label: t('entity.qualityincidentline.otherexpenses') },
+  { key: 'reasonWorkTimeMinutes', label: t('entity.qualityincidentline.reasonworktimeminutes') },
+  { key: 'tax', label: t('entity.qualityincidentline.tax') },
+  { key: 'reasonOtherExpenses', label: t('entity.qualityincidentline.reasonotherexpenses') },
+  { key: 'scrapNote', label: t('entity.qualityincidentline.scrapnote') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -493,111 +493,111 @@ function handleColumnSettingReset() {
 }
 const importVisible = ref(false)
 
-const entityIdName = 'qualityIncidentItemId'
-const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.qualityIncidentId)
-const masterQualityIncidentId = computed(() => selecmedMasterRow.value?.qualityIncidentId ?? '')
+const entityIdName = 'qualityIncidentLineId'
+const hasMasterSelection = computed(() => !!selecmedMasterRow.value?.qualityIncidentHeaderId)
+const masterQualityIncidentHeaderId = computed(() => selecmedMasterRow.value?.qualityIncidentHeaderId ?? '')
 const updateDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => !hasMasterSelection.value || selecmedRows.value.length === 0)
 
-function getQualityIncidentItemId(record: QualityIncidentItem | Record<string, unknown>): string {
-  return String((record as QualityIncidentItem)?.[entityIdName] ?? '')
+function getQualityIncidentLineId(record: QualityIncidentLine | Record<string, unknown>): string {
+  return String((record as QualityIncidentLine)?.[entityIdName] ?? '')
 }
 
-function getQualityIncidentItemField(record: QualityIncidentItem | Record<string, unknown>, field: string): unknown {
-  return (record as QualityIncidentItem)?.[field as keyof QualityIncidentItem]
+function getQualityIncidentLineField(record: QualityIncidentLine | Record<string, unknown>, field: string): unknown {
+  return (record as QualityIncidentLine)?.[field as keyof QualityIncidentLine]
 }
 
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'qualityIncidentItemId',
-    key: 'qualityIncidentItemId',
+    dataIndex: 'qualityIncidentLineId',
+    key: 'qualityIncidentLineId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'qualityIncidentItemId') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'qualityIncidentLineId') ?? ''),
   },
   {
-    title: t('entity.qualityincidentitem.qualityincidentcode'),
+    title: t('entity.qualityincidentline.qualityincidentcode'),
     dataIndex: 'qualityIncidentCode',
     key: 'qualityIncidentCode',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'qualityIncidentCode') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'qualityIncidentCode') ?? ''),
   },
   {
-    title: t('entity.qualityincidentitem.linenumber'),
+    title: t('entity.qualityincidentline.linenumber'),
     dataIndex: 'lineNumber',
     key: 'lineNumber',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'lineNumber') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'lineNumber') ?? ''),
   },
   {
-    title: t('entity.qualityincidentitem.materialcode'),
+    title: t('entity.qualityincidentline.materialcode'),
     dataIndex: 'materialCode',
     key: 'materialCode',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'materialCode') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'materialCode') ?? ''),
   },
   {
-    title: t('entity.qualityincidentitem.materialdescription'),
+    title: t('entity.qualityincidentline.materialdescription'),
     dataIndex: 'materialDescription',
     key: 'materialDescription',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'materialDescription') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'materialDescription') ?? ''),
   },
   {
-    title: t('entity.qualityincidentitem.scrapcost'),
+    title: t('entity.qualityincidentline.scrapcost'),
     dataIndex: 'scrapCost',
     key: 'scrapCost',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'scrapCost') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'scrapCost') ?? ''),
   },
   {
-    title: t('entity.qualityincidentitem.scrapsize'),
+    title: t('entity.qualityincidentline.scrapsize'),
     dataIndex: 'scrapSize',
     key: 'scrapSize',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'scrapSize') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'scrapSize') ?? ''),
   },
   {
-    title: t('entity.qualityincidentitem.partprice'),
+    title: t('entity.qualityincidentline.partprice'),
     dataIndex: 'partPrice',
     key: 'partPrice',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'partPrice') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'partPrice') ?? ''),
   },
   {
-    title: t('entity.qualityincidentitem.scrapreasoncost'),
+    title: t('entity.qualityincidentline.scrapreasoncost'),
     dataIndex: 'scrapReasonCost',
     key: 'scrapReasonCost',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: QualityIncidentItem }) =>
-      String(getQualityIncidentItemField(record, 'scrapReasonCost') ?? ''),
+    customRender: ({ record }: { record: QualityIncidentLine }) =>
+      String(getQualityIncidentLineField(record, 'scrapReasonCost') ?? ''),
   },
   CreateActionColumn({
     actions: [
@@ -607,7 +607,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:quality:cost:incident:update',
-        onClick: (record: QualityIncidentItem) => void handleEdit(record),
+        onClick: (record: QualityIncidentLine) => void handleEdit(record),
       },
       {
         key: 'delete',
@@ -615,25 +615,25 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:quality:cost:incident:delete',
-        onClick: (record: QualityIncidentItem) => void handleDeleteOne(record),
+        onClick: (record: QualityIncidentLine) => void handleDeleteOne(record),
       }],
   })])
 
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: QualityIncidentItem[]) => {
+  onChange: (keys: (string | number)[], rows: QualityIncidentLine[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
   },
-  onSelect: (record: QualityIncidentItem, selecmed: boolean) => {
+  onSelect: (record: QualityIncidentLine, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
-    } else if (getQualityIncidentItemId(selecmedRow.value) === getQualityIncidentItemId(record)) {
+    } else if (getQualityIncidentLineId(selecmedRow.value) === getQualityIncidentLineId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: QualityIncidentItem[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: QualityIncidentLine[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   },
 }))
@@ -642,8 +642,8 @@ const rowSelection = computed(() => ({
  * 行点击选中（与左主表 masterCustomRow 一致，联动 rowSelection）
  * @param record 行数据
  */
-function onClickRow(record: QualityIncidentItem) {
-  const key = getQualityIncidentItemId(record)
+function onClickRow(record: QualityIncidentLine) {
+  const key = getQualityIncidentLineId(record)
   return {
     onClick: () => {
       selecmedRowKeys.value = [key]
@@ -651,7 +651,7 @@ function onClickRow(record: QualityIncidentItem) {
       selecmedRow.value = record
     },
     class: selecmedRowKeys.value.includes(key)
-      ? 'takt-master-detail-table-row-selecmed cursor-pointer'
+      ? 'takt-header-line-table-row-selecmed cursor-pointer'
       : 'cursor-pointer',
   }
 }
@@ -659,21 +659,21 @@ function onClickRow(record: QualityIncidentItem) {
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {QualityIncidentItemQuery} 查询 DTO
+ * @returns {QualityIncidentLineQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<QualityIncidentItemQuery>): QualityIncidentItemQuery {
+function buildListQuery(overrides?: Partial<QualityIncidentLineQuery>): QualityIncidentLineQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: QualityIncidentItemQuery = {
+  const query: QualityIncidentLineQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
-    qualityIncidentId: masterQualityIncidentId.value,
+    qualityIncidentHeaderId: masterQualityIncidentHeaderId.value,
     ...overrides,
   }
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof QualityIncidentItemQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof QualityIncidentLineQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -731,7 +731,7 @@ async function loadData() {
   }
   loading.value = true
   try {
-    const res = await getQualityIncidentItemList(buildListQuery())
+    const res = await getQualityIncidentLineList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: unknown) {
@@ -750,9 +750,9 @@ function reload() {
 }
 
 /** 主表选中变更时自动加载子表 */
-watch(masterQualityIncidentId, () => {
+watch(masterQualityIncidentHeaderId, () => {
   reload()
-})
+}, { immediate: true })
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)
@@ -773,16 +773,16 @@ function handleCreate() {
     message.warning(t('common.status.empty'))
     return
   }
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.qualityincidentitem._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.qualityincidentline._self') })
   formData.value = {}
   formVisible.value = true
 }
 
-async function handleEdit(record: QualityIncidentItem) {
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.qualityincidentitem._self') })
+async function handleEdit(record: QualityIncidentLine) {
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.qualityincidentline._self') })
   formLoading.value = true
   try {
-    const detail = await getQualityIncidentItemById(getQualityIncidentItemId(record))
+    const detail = await getQualityIncidentLineById(getQualityIncidentLineId(record))
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -796,7 +796,7 @@ function handleUpdate() {
   } else {
     message.warning(t('common.tip.select.to.action', {
       action: t('common.page.button.edit'),
-      entity: t('entity.qualityincidentitem._self'),
+      entity: t('entity.qualityincidentline._self'),
     }))
   }
 }
@@ -812,13 +812,13 @@ async function handleFormSubmit() {
   formLoading.value = true
   try {
     const payload = refInst.getValues?.()
-    const id = formData.value?.qualityIncidentItemId
+    const id = formData.value?.qualityIncidentLineId
     if (id) {
-      await updateQualityIncidentItem(id, payload)
-      message.success(t('common.feedback.updated', { target: t('entity.qualityincidentitem._self') }))
+      await updateQualityIncidentLine(id, payload)
+      message.success(t('common.feedback.updated', { target: t('entity.qualityincidentline._self') }))
     } else {
-      await createQualityIncidentItem(payload)
-      message.success(t('common.feedback.created', { target: t('entity.qualityincidentitem._self') }))
+      await createQualityIncidentLine(payload)
+      message.success(t('common.feedback.created', { target: t('entity.qualityincidentline._self') }))
     }
     formVisible.value = false
     await loadData()
@@ -831,18 +831,18 @@ function handleFormCancel() {
   formVisible.value = false
 }
 
-async function handleDeleteOne(record: QualityIncidentItem) {
+async function handleDeleteOne(record: QualityIncidentLine) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', {
-      entity: t('entity.qualityincidentitem._self'),
-      name: t('common.tip.this.target', { target: t('entity.qualityincidentitem._self') }),
+      entity: t('entity.qualityincidentline._self'),
+      name: t('common.tip.this.target', { target: t('entity.qualityincidentline._self') }),
     }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteQualityIncidentItemById(getQualityIncidentItemId(record))
-      message.success(t('common.feedback.deleted', { target: t('entity.qualityincidentitem._self') }))
+      await deleteQualityIncidentLineById(getQualityIncidentLineId(record))
+      message.success(t('common.feedback.deleted', { target: t('entity.qualityincidentline._self') }))
       await loadData()
     },
   })
@@ -852,22 +852,22 @@ async function handleDelete() {
   if (!hasMasterSelection.value || selecmedRows.value.length === 0) {
     message.warning(t('common.tip.select.to.action', {
       action: t('common.page.button.delete'),
-      entity: t('entity.qualityincidentitem._self'),
+      entity: t('entity.qualityincidentline._self'),
     }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.count', {
-      entity: t('entity.qualityincidentitem._self'),
+      entity: t('entity.qualityincidentline._self'),
       count: selecmedRows.value.length,
     }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r) => getQualityIncidentItemId(r)).filter(Boolean)
-      await deleteQualityIncidentItemBatch(ids)
-      message.success(t('common.feedback.deleted', { target: t('entity.qualityincidentitem._self') }))
+      const ids = selecmedRows.value.map((r) => getQualityIncidentLineId(r)).filter(Boolean)
+      await deleteQualityIncidentLineBatch(ids)
+      message.success(t('common.feedback.deleted', { target: t('entity.qualityincidentline._self') }))
       await loadData()
     },
   })
@@ -886,7 +886,7 @@ function handleImport() {
 }
 
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getQualityIncidentItemTemplate(sheetName, fileName)
+  const res = await getQualityIncidentLineTemplate(sheetName, fileName)
   return (res as { data?: Blob }).data ?? (res as Blob)
 }
 
@@ -894,7 +894,7 @@ async function handleImportFile(
   file: File,
   sheetName?: string,
 ): Promise<{ success: number; fail: number; errors: string[] }> {
-  return await importQualityIncidentItem(file, sheetName)
+  return await importQualityIncidentLine(file, sheetName)
 }
 
 function handleImportSuccess(result: { success: number; fail: number; errors: string[] }) {
@@ -916,7 +916,7 @@ async function handleExport() {
   }
   try {
     loading.value = true
-    const exportMeta = await exportQualityIncidentItem(
+    const exportMeta = await exportQualityIncidentLine(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -939,10 +939,10 @@ async function handleExport() {
     link.click()
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
-    message.success(t('common.feedback.export.success', { target: t('entity.qualityincidentitem._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.qualityincidentline._self') }))
   } catch (error: unknown) {
     const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.export.failed', { target: t('entity.qualityincidentitem._self') }))
+    message.error(err?.message || t('common.feedback.export.failed', { target: t('entity.qualityincidentline._self') }))
   } finally {
     loading.value = false
   }

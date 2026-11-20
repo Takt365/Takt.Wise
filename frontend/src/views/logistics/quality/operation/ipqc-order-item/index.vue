@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/operation/ipqc-order-item -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：IPQC制程检验单明细实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：IPQC制程检验单明细实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -53,7 +53,7 @@
     />
 
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -61,12 +61,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getIpqcOrderItemId"
+      :master-row-key="getIpqcOrderLineId"
       :master-row-selection="rowSelection"
-      master-id-column-key="ipqcOrderItemId"
+      master-id-column-key="ipqcOrderLineId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -80,7 +80,7 @@
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -92,8 +92,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <IpqcOrderItemForm
-        :key="formData?.ipqcOrderItemId ?? 'create'"
+      <IpqcOrderLineForm
+        :key="formData?.ipqcOrderLineId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -110,11 +110,11 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('ipqcOrderId')">
-      <a-form-item :label="t('entity.ipqcorderitem.ipqcorderid')">
+      <div v-show="isFieldVisible('ipqcOrderHeaderId')">
+      <a-form-item :label="t('entity.ipqcorderline.ipqcorderid')">
         <a-input
-          v-model:value="advancedQueryForm.ipqcOrderId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.ipqcorderid') })"
+          v-model:value="advancedQueryForm.ipqcOrderHeaderId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.ipqcorderid') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -122,10 +122,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('ipqcOrderCode')">
-      <a-form-item :label="t('entity.ipqcorderitem.ipqcordercode')">
+      <a-form-item :label="t('entity.ipqcorderline.ipqcordercode')">
         <a-input
           v-model:value="advancedQueryForm.ipqcOrderCode"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.ipqcordercode') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.ipqcordercode') })"
           show-count
           :maxlength="50"
           allow-clear
@@ -133,19 +133,19 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('lineNumber')">
-      <a-form-item :label="t('entity.ipqcorderitem.linenumber')">
+      <a-form-item :label="t('entity.ipqcorderline.linenumber')">
         <a-input-number
           v-model:value="advancedQueryForm.lineNumber"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.linenumber') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.linenumber') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('materialCode')">
-      <a-form-item :label="t('entity.ipqcorderitem.materialcode')">
+      <a-form-item :label="t('entity.ipqcorderline.materialcode')">
         <a-input
           v-model:value="advancedQueryForm.materialCode"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.materialcode') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.materialcode') })"
           show-count
           :maxlength="20"
           allow-clear
@@ -153,10 +153,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('materialDescription')">
-      <a-form-item :label="t('entity.ipqcorderitem.materialdescription')">
+      <a-form-item :label="t('entity.ipqcorderline.materialdescription')">
         <a-input
           v-model:value="advancedQueryForm.materialDescription"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.materialdescription') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.materialdescription') })"
           show-count
           :maxlength="40"
           allow-clear
@@ -164,10 +164,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('prodBatch')">
-      <a-form-item :label="t('entity.ipqcorderitem.prodBatch')">
+      <a-form-item :label="t('entity.ipqcorderline.prodBatch')">
         <a-input
           v-model:value="advancedQueryForm.prodBatch"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.prodBatch') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.prodBatch') })"
           show-count
           :maxlength="50"
           allow-clear
@@ -175,19 +175,19 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('productionQuantity')">
-      <a-form-item :label="t('entity.ipqcorderitem.productionquantity')">
+      <a-form-item :label="t('entity.ipqcorderline.productionquantity')">
         <a-input-number
           v-model:value="advancedQueryForm.productionQuantity"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.productionquantity') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.productionquantity') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('standardCode')">
-      <a-form-item :label="t('entity.ipqcorderitem.standardcode')">
+      <a-form-item :label="t('entity.ipqcorderline.standardcode')">
         <a-input
           v-model:value="advancedQueryForm.standardCode"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.standardcode') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.standardcode') })"
           show-count
           :maxlength="50"
           allow-clear
@@ -195,10 +195,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('samplingSchemeCode')">
-      <a-form-item :label="t('entity.ipqcorderitem.samplingschemecode')">
+      <a-form-item :label="t('entity.ipqcorderline.samplingschemecode')">
         <a-input
           v-model:value="advancedQueryForm.samplingSchemeCode"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.samplingschemecode') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.samplingschemecode') })"
           show-count
           :maxlength="50"
           allow-clear
@@ -206,55 +206,55 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('inspectionMethod')">
-      <a-form-item :label="t('entity.ipqcorderitem.inspectionmethod')">
+      <a-form-item :label="t('entity.ipqcorderline.inspectionmethod')">
         <a-input-number
           v-model:value="advancedQueryForm.inspectionMethod"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.inspectionmethod') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.inspectionmethod') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('sampleQuantity')">
-      <a-form-item :label="t('entity.ipqcorderitem.samplequantity')">
+      <a-form-item :label="t('entity.ipqcorderline.samplequantity')">
         <a-input-number
           v-model:value="advancedQueryForm.sampleQuantity"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.samplequantity') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.samplequantity') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('qualifiedQuantity')">
-      <a-form-item :label="t('entity.ipqcorderitem.qualifiedquantity')">
+      <a-form-item :label="t('entity.ipqcorderline.qualifiedquantity')">
         <a-input-number
           v-model:value="advancedQueryForm.qualifiedQuantity"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.qualifiedquantity') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.qualifiedquantity') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('unqualifiedQuantity')">
-      <a-form-item :label="t('entity.ipqcorderitem.unqualifiedquantity')">
+      <a-form-item :label="t('entity.ipqcorderline.unqualifiedquantity')">
         <a-input-number
           v-model:value="advancedQueryForm.unqualifiedQuantity"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.unqualifiedquantity') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.unqualifiedquantity') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('inspectionReturnQuantity')">
-      <a-form-item :label="t('entity.ipqcorderitem.inspectionreturnquantity')">
+      <a-form-item :label="t('entity.ipqcorderline.inspectionreturnquantity')">
         <a-input-number
           v-model:value="advancedQueryForm.inspectionReturnQuantity"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.inspectionreturnquantity') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.inspectionreturnquantity') })"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('sampleSerialCode')">
-      <a-form-item :label="t('entity.ipqcorderitem.sampleserialCode')">
+      <a-form-item :label="t('entity.ipqcorderline.sampleserialCode')">
         <a-input
           v-model:value="advancedQueryForm.sampleSerialCode"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.sampleserialCode') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.sampleserialCode') })"
           show-count
           :maxlength="100"
           allow-clear
@@ -262,20 +262,20 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('inspectionDescription')">
-      <a-form-item :label="t('entity.ipqcorderitem.inspectiondescription')">
+      <a-form-item :label="t('entity.ipqcorderline.inspectiondescription')">
         <a-textarea
           v-model:value="advancedQueryForm.inspectionDescription"
-          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.ipqcorderitem.inspectiondescription') })"
+          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.ipqcorderline.inspectiondescription') })"
           :rows="2"
           allow-clear
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('inspectorBy')">
-      <a-form-item :label="t('entity.ipqcorderitem.inspectorby')">
+      <a-form-item :label="t('entity.ipqcorderline.inspectorby')">
         <a-input
           v-model:value="advancedQueryForm.inspectorBy"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.inspectorby') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.inspectorby') })"
           show-count
           :maxlength="50"
           allow-clear
@@ -283,30 +283,30 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('inspectionDateStart')">
-      <a-form-item :label="t('entity.ipqcorderitem.inspectiondatestart')">
+      <a-form-item :label="t('entity.ipqcorderline.inspectiondatestart')">
         <a-date-picker
           v-model:value="advancedQueryForm.inspectionDateStart"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.ipqcorderitem.inspectiondatestart') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.ipqcorderline.inspectiondatestart') })"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('inspectionDateEnd')">
-      <a-form-item :label="t('entity.ipqcorderitem.inspectiondateend')">
+      <a-form-item :label="t('entity.ipqcorderline.inspectiondateend')">
         <a-date-picker
           v-model:value="advancedQueryForm.inspectionDateEnd"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.ipqcorderitem.inspectiondateend') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.ipqcorderline.inspectiondateend') })"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('judgeStatus')">
-      <a-form-item :label="t('entity.ipqcorderitem.judgestatus')">
+      <a-form-item :label="t('entity.ipqcorderline.judgestatus')">
         <a-input-number
           v-model:value="advancedQueryForm.judgeStatus"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderitem.judgestatus') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.judgestatus') })"
           style="width: 100%"
         />
       </a-form-item>
@@ -379,7 +379,7 @@
     <!-- 导入对话框 -->
     <TaktModal
       v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: t('entity.ipqcorderitem._self') })"
+      :title="t('common.dialog.title.import', { entity: t('entity.ipqcorderline._self') })"
       :width="600"
       :footer="null"
       :cancel-text="t('common.page.button.close')"
@@ -387,7 +387,7 @@
     >
       <TaktImportFile
         v-if="importVisible"
-        entity-i18n-key="entity.ipqcorderitem._self"
+        entity-i18n-key="entity.ipqcorderline._self"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -403,7 +403,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'ipqcOrderItemId'"
+      :id-column-key="'ipqcOrderLineId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -415,7 +415,7 @@
 
 <script setup lang="ts">
 /**
- * IPQC制程检验单明细实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * IPQC制程检验单明细实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/quality/operation/ipqc-order-item
  */
 import { message, Modal } from 'ant-design-vue'
@@ -424,11 +424,11 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import IpqcOrderItemForm from './components/IpqcOrderItemForm.vue'
+import IpqcOrderLineForm from './components/IpqcOrderLineForm.vue'
 import IpqcDefectHandlingPanel from './components/IpqcDefectHandlingPanel.vue'
-import { provideIpqcOrderItemMasterContext } from './composables/useIpqcOrderItemMasterContext'
-import { getIpqcOrderItemList, getIpqcOrderItemById, createIpqcOrderItem, updateIpqcOrderItem, deleteIpqcOrderItemById, deleteIpqcOrderItemBatch, getIpqcOrderItemTemplate, importIpqcOrderItem, exportIpqcOrderItem, updateIpqcOrderItemStatus } from '@/api/logistics/quality/operation/ipqcOrderItem.api'
-import type { IpqcOrderItem, IpqcOrderItemQuery } from '@/types/logistics/quality/operation/ipqcOrderItem.types'
+import { provideIpqcOrderLineMasterContext } from './composables/useIpqcOrderLineMasterContext'
+import { getIpqcOrderLineList, getIpqcOrderLineById, createIpqcOrderLine, updateIpqcOrderLine, deleteIpqcOrderLineById, deleteIpqcOrderLineBatch, getIpqcOrderLineTemplate, importIpqcOrderLine, exportIpqcOrderLine, updateIpqcOrderLineStatus } from '@/api/logistics/quality/operation/ipqcOrderLine.api'
+import type { IpqcOrderLine, IpqcOrderLineQuery } from '@/types/logistics/quality/operation/ipqcOrderLine.types'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -437,10 +437,10 @@ import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktIpqcOrderItem')
+const excelNames = taktExcelEntityNames('TaktIpqcOrderLine')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
-  () => t('common.page.form.placeholder.search', { keyword: t('entity.ipqcorderitem._self') })
+  () => t('common.page.form.placeholder.search', { keyword: t('entity.ipqcorderline._self') })
 )
 
 /** 快捷查询关键字 */
@@ -448,7 +448,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<IpqcOrderItem[]>([])
+const dataSource = ref<IpqcOrderLine[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -456,9 +456,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<IpqcOrderItem | null>(null)
+const selecmedRow = ref<IpqcOrderLine | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<IpqcOrderItem[]>([])
+const selecmedRows = ref<IpqcOrderLine[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -467,7 +467,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<IpqcOrderItem> | null>(null)
+const formData = ref<Partial<IpqcOrderLine> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -479,7 +479,7 @@ const formModalWidthPx = useTaktContentModalWidth()
 const advancedQueryVisible = ref(false)
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
-  ipqcOrderId: '',
+  ipqcOrderHeaderId: '',
   ipqcOrderCode: '',
   lineNumber: undefined as number | undefined,
   materialCode: '',
@@ -506,26 +506,26 @@ const advancedQueryForm = ref({
 })
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() => [
-  { key: 'ipqcOrderId', label: t('entity.ipqcorderitem.ipqcorderid') },
-  { key: 'ipqcOrderCode', label: t('entity.ipqcorderitem.ipqcordercode') },
-  { key: 'lineNumber', label: t('entity.ipqcorderitem.linenumber') },
-  { key: 'materialCode', label: t('entity.ipqcorderitem.materialcode') },
-  { key: 'materialDescription', label: t('entity.ipqcorderitem.materialdescription') },
-  { key: 'prodBatch', label: t('entity.ipqcorderitem.prodBatch') },
-  { key: 'productionQuantity', label: t('entity.ipqcorderitem.productionquantity') },
-  { key: 'standardCode', label: t('entity.ipqcorderitem.standardcode') },
-  { key: 'samplingSchemeCode', label: t('entity.ipqcorderitem.samplingschemecode') },
-  { key: 'inspectionMethod', label: t('entity.ipqcorderitem.inspectionmethod') },
-  { key: 'sampleQuantity', label: t('entity.ipqcorderitem.samplequantity') },
-  { key: 'qualifiedQuantity', label: t('entity.ipqcorderitem.qualifiedquantity') },
-  { key: 'unqualifiedQuantity', label: t('entity.ipqcorderitem.unqualifiedquantity') },
-  { key: 'inspectionReturnQuantity', label: t('entity.ipqcorderitem.inspectionreturnquantity') },
-  { key: 'sampleSerialCode', label: t('entity.ipqcorderitem.sampleserialCode') },
-  { key: 'inspectionDescription', label: t('entity.ipqcorderitem.inspectiondescription') },
-  { key: 'inspectorBy', label: t('entity.ipqcorderitem.inspectorby') },
-  { key: 'inspectionDateStart', label: t('common.page.entity.createdatstart').replace(t('common.page.entity.createdat'), t('entity.ipqcorderitem.inspectiondate')) },
-  { key: 'inspectionDateEnd', label: t('common.page.entity.createdatend').replace(t('common.page.entity.createdat'), t('entity.ipqcorderitem.inspectiondate')) },
-  { key: 'judgeStatus', label: t('entity.ipqcorderitem.judgestatus') },
+  { key: 'ipqcOrderHeaderId', label: t('entity.ipqcorderline.ipqcorderid') },
+  { key: 'ipqcOrderCode', label: t('entity.ipqcorderline.ipqcordercode') },
+  { key: 'lineNumber', label: t('entity.ipqcorderline.linenumber') },
+  { key: 'materialCode', label: t('entity.ipqcorderline.materialcode') },
+  { key: 'materialDescription', label: t('entity.ipqcorderline.materialdescription') },
+  { key: 'prodBatch', label: t('entity.ipqcorderline.prodBatch') },
+  { key: 'productionQuantity', label: t('entity.ipqcorderline.productionquantity') },
+  { key: 'standardCode', label: t('entity.ipqcorderline.standardcode') },
+  { key: 'samplingSchemeCode', label: t('entity.ipqcorderline.samplingschemecode') },
+  { key: 'inspectionMethod', label: t('entity.ipqcorderline.inspectionmethod') },
+  { key: 'sampleQuantity', label: t('entity.ipqcorderline.samplequantity') },
+  { key: 'qualifiedQuantity', label: t('entity.ipqcorderline.qualifiedquantity') },
+  { key: 'unqualifiedQuantity', label: t('entity.ipqcorderline.unqualifiedquantity') },
+  { key: 'inspectionReturnQuantity', label: t('entity.ipqcorderline.inspectionreturnquantity') },
+  { key: 'sampleSerialCode', label: t('entity.ipqcorderline.sampleserialCode') },
+  { key: 'inspectionDescription', label: t('entity.ipqcorderline.inspectiondescription') },
+  { key: 'inspectorBy', label: t('entity.ipqcorderline.inspectorby') },
+  { key: 'inspectionDateStart', label: t('common.page.entity.createdatstart').replace(t('common.page.entity.createdat'), t('entity.ipqcorderline.inspectiondate')) },
+  { key: 'inspectionDateEnd', label: t('common.page.entity.createdatend').replace(t('common.page.entity.createdat'), t('entity.ipqcorderline.inspectiondate')) },
+  { key: 'judgeStatus', label: t('entity.ipqcorderline.judgestatus') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
   { key: 'extField', label: t('common.page.entity.extfield') },
@@ -539,25 +539,25 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'ipqcOrderItemId'
+const entityIdName = 'ipqcOrderLineId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideIpqcOrderItemMasterContext()
+const { selecmedMasterRow } = provideIpqcOrderLineMasterContext()
 const ipqcDefectHandlingPanelRef = ref<InstanceType<typeof IpqcDefectHandlingPanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {IpqcOrderItemQuery} 查询 DTO
+ * @returns {IpqcOrderLineQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<IpqcOrderItemQuery>): IpqcOrderItemQuery {
+function buildListQuery(overrides?: Partial<IpqcOrderLineQuery>): IpqcOrderLineQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: IpqcOrderItemQuery = {
+  const query: IpqcOrderLineQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -565,13 +565,13 @@ function buildListQuery(overrides?: Partial<IpqcOrderItemQuery>): IpqcOrderItemQ
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof IpqcOrderItemQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof IpqcOrderLineQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
     }
   }
-  assignTrimmed('ipqcOrderId', form.ipqcOrderId)
+  assignTrimmed('ipqcOrderHeaderId', form.ipqcOrderHeaderId)
   assignTrimmed('ipqcOrderCode', form.ipqcOrderCode)
   if (form.lineNumber !== undefined && form.lineNumber !== null) {
     query.lineNumber = form.lineNumber
@@ -623,9 +623,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: IpqcOrderItem | null) {
+function syncMasterSelection(record: IpqcOrderLine | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getIpqcOrderItemId(record) : ''
+  selecmedMasterKey.value = record ? getIpqcOrderLineId(record) : ''
 }
 
 /**
@@ -633,8 +633,8 @@ function syncMasterSelection(record: IpqcOrderItem | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as IpqcOrderItem
-  const key = getIpqcOrderItemId(row)
+  const row = record as unknown as IpqcOrderLine
+  const key = getIpqcOrderLineId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -651,16 +651,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadIpqcOrderItemDetail(record: IpqcOrderItem): Promise<IpqcOrderItem | null> {
-  const id = getIpqcOrderItemId(record)
+async function loadIpqcOrderLineDetail(record: IpqcOrderLine): Promise<IpqcOrderLine | null> {
+  const id = getIpqcOrderLineId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getIpqcOrderItemById(id)
-    const index = dataSource.value.findIndex((row) => getIpqcOrderItemId(row) === id)
+    const detail = await getIpqcOrderLineById(id)
+    const index = dataSource.value.findIndex((row) => getIpqcOrderLineId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as IpqcOrderItem
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as IpqcOrderLine
     }
     return detail
   } catch (error: any) {
@@ -673,193 +673,193 @@ async function loadIpqcOrderItemDetail(record: IpqcOrderItem): Promise<IpqcOrder
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'ipqcOrderItemId',
-    key: 'ipqcOrderItemId',
+    dataIndex: 'ipqcOrderLineId',
+    key: 'ipqcOrderLineId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'ipqcOrderItemId') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'ipqcOrderLineId') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.ipqcorderid'),
-    dataIndex: 'ipqcOrderId',
-    key: 'ipqcOrderId',
+    title: t('entity.ipqcorderline.ipqcorderid'),
+    dataIndex: 'ipqcOrderHeaderId',
+    key: 'ipqcOrderHeaderId',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'ipqcOrderId') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'ipqcOrderHeaderId') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.ipqcordercode'),
+    title: t('entity.ipqcorderline.ipqcordercode'),
     dataIndex: 'ipqcOrderCode',
     key: 'ipqcOrderCode',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'ipqcOrderCode') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'ipqcOrderCode') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.linenumber'),
+    title: t('entity.ipqcorderline.linenumber'),
     dataIndex: 'lineNumber',
     key: 'lineNumber',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'lineNumber') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'lineNumber') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.materialcode'),
+    title: t('entity.ipqcorderline.materialcode'),
     dataIndex: 'materialCode',
     key: 'materialCode',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'materialCode') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'materialCode') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.materialdescription'),
+    title: t('entity.ipqcorderline.materialdescription'),
     dataIndex: 'materialDescription',
     key: 'materialDescription',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'materialDescription') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'materialDescription') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.prodBatch'),
+    title: t('entity.ipqcorderline.prodBatch'),
     dataIndex: 'prodBatch',
     key: 'prodBatch',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'prodBatch') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'prodBatch') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.productionquantity'),
+    title: t('entity.ipqcorderline.productionquantity'),
     dataIndex: 'productionQuantity',
     key: 'productionQuantity',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'productionQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'productionQuantity') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.standardcode'),
+    title: t('entity.ipqcorderline.standardcode'),
     dataIndex: 'standardCode',
     key: 'standardCode',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'standardCode') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'standardCode') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.samplingschemecode'),
+    title: t('entity.ipqcorderline.samplingschemecode'),
     dataIndex: 'samplingSchemeCode',
     key: 'samplingSchemeCode',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'samplingSchemeCode') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'samplingSchemeCode') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.inspectionmethod'),
+    title: t('entity.ipqcorderline.inspectionmethod'),
     dataIndex: 'inspectionMethod',
     key: 'inspectionMethod',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'inspectionMethod') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'inspectionMethod') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.samplequantity'),
+    title: t('entity.ipqcorderline.samplequantity'),
     dataIndex: 'sampleQuantity',
     key: 'sampleQuantity',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'sampleQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'sampleQuantity') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.qualifiedquantity'),
+    title: t('entity.ipqcorderline.qualifiedquantity'),
     dataIndex: 'qualifiedQuantity',
     key: 'qualifiedQuantity',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'qualifiedQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'qualifiedQuantity') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.unqualifiedquantity'),
+    title: t('entity.ipqcorderline.unqualifiedquantity'),
     dataIndex: 'unqualifiedQuantity',
     key: 'unqualifiedQuantity',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'unqualifiedQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'unqualifiedQuantity') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.inspectionreturnquantity'),
+    title: t('entity.ipqcorderline.inspectionreturnquantity'),
     dataIndex: 'inspectionReturnQuantity',
     key: 'inspectionReturnQuantity',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'inspectionReturnQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'inspectionReturnQuantity') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.sampleserialCode'),
+    title: t('entity.ipqcorderline.sampleserialCode'),
     dataIndex: 'sampleSerialCode',
     key: 'sampleSerialCode',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'sampleSerialCode') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'sampleSerialCode') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.inspectiondescription'),
+    title: t('entity.ipqcorderline.inspectiondescription'),
     dataIndex: 'inspectionDescription',
     key: 'inspectionDescription',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'inspectionDescription') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'inspectionDescription') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.inspectorby'),
+    title: t('entity.ipqcorderline.inspectorby'),
     dataIndex: 'inspectorBy',
     key: 'inspectorBy',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'inspectorBy') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'inspectorBy') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.inspectiondate'),
+    title: t('entity.ipqcorderline.inspectiondate'),
     dataIndex: 'inspectionDate',
     key: 'inspectionDate',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'inspectionDate') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'inspectionDate') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.judgestatus'),
+    title: t('entity.ipqcorderline.judgestatus'),
     dataIndex: 'judgeStatus',
     key: 'judgeStatus',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'judgeStatus') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'judgeStatus') ?? ''
   },
   {
-    title: t('entity.ipqcorderitem.order'),
+    title: t('entity.ipqcorderline.order'),
     dataIndex: 'order',
     key: 'order',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderItemField(record, 'order') ?? ''
+    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'order') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -869,7 +869,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:quality:operation:ipqc:order:update',
-        onClick: (record: IpqcOrderItem) => handleEdit(record)
+        onClick: (record: IpqcOrderLine) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -877,25 +877,25 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:quality:operation:ipqc:order:delete',
-        onClick: (record: IpqcOrderItem) => handleDeleteOne(record)
+        onClick: (record: IpqcOrderLine) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getIpqcOrderItemId = (record: any): string => record?.[entityIdName] ?? ''
+const getIpqcOrderLineId = (record: any): string => record?.[entityIdName] ?? ''
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getIpqcOrderItemField = (record: any, field: string): any => record?.[field]
+const getIpqcOrderLineField = (record: any, field: string): any => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: IpqcOrderItem[]) => {
+  onChange: (keys: (string | number)[], rows: IpqcOrderLine[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -905,16 +905,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: IpqcOrderItem, selecmed: boolean) => {
+  onSelect: (record: IpqcOrderLine, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getIpqcOrderItemId(selecmedRow.value) === getIpqcOrderItemId(record)) {
+    } else if (selecmedRow.value && getIpqcOrderLineId(selecmedRow.value) === getIpqcOrderLineId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: IpqcOrderItem[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: IpqcOrderLine[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -924,11 +924,11 @@ const rowSelection = computed(() => ({
 async function loadData() {
   loading.value = true
   try {
-    const res = await getIpqcOrderItemList(buildListQuery())
+    const res = await getIpqcOrderLineList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[IpqcOrderItem] 加载数据失败', { error })
+    logger.error('[IpqcOrderLine] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -950,7 +950,7 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = {
-  ipqcOrderId: '',
+  ipqcOrderHeaderId: '',
   ipqcOrderCode: '',
   lineNumber: undefined as number | undefined,
   materialCode: '',
@@ -981,17 +981,17 @@ function handleReset() {
 
 /** 打开新增弹窗 */
 function handleCreate() {
-  formTitle.value = t('common.dialog.title.create', { entity: t('entity.ipqcorderitem._self') })
+  formTitle.value = t('common.dialog.title.create', { entity: t('entity.ipqcorderline._self') })
   formData.value = null
   formVisible.value = true
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: IpqcOrderItem) {
-  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.ipqcorderitem._self') })
+async function handleEdit(record: IpqcOrderLine) {
+  formTitle.value = t('common.dialog.title.edit', { entity: t('entity.ipqcorderline._self') })
   formLoading.value = true
   try {
-    const detail = await loadIpqcOrderItemDetail(record)
+    const detail = await loadIpqcOrderLineDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -1004,7 +1004,7 @@ function handleUpdate() {
   if (selecmedRow.value) {
     void handleEdit(selecmedRow.value)
   } else {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.ipqcorderitem._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.ipqcorderline._self') }))
   }
 }
 /** 提交新增/编辑表单 */
@@ -1021,11 +1021,11 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateIpqcOrderItem(id, payload as any)
-      message.success(t('common.feedback.updated', { target: t('entity.ipqcorderitem._self') }))
+      await updateIpqcOrderLine(id, payload as any)
+      message.success(t('common.feedback.updated', { target: t('entity.ipqcorderline._self') }))
     } else {
-      await createIpqcOrderItem(payload as any)
-      message.success(t('common.feedback.created', { target: t('entity.ipqcorderitem._self') }))
+      await createIpqcOrderLine(payload as any)
+      message.success(t('common.feedback.created', { target: t('entity.ipqcorderline._self') }))
     }
     formVisible.value = false
     formData.value = null
@@ -1052,13 +1052,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getIpqcOrderItemTemplate(sheetName, fileName)
+  const res = await getIpqcOrderLineTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importIpqcOrderItem(file, sheetName)
+  const raw = await importIpqcOrderLine(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1082,7 +1082,7 @@ function handleImportCancel() {
 async function handleExport() {
   try {
     loading.value = true
-    const exportMeta = await exportIpqcOrderItem(
+    const exportMeta = await exportIpqcOrderLine(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1105,24 +1105,24 @@ async function handleExport() {
     link.click()
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
-    message.success(t('common.feedback.export.success', { target: t('entity.ipqcorderitem._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.ipqcorderline._self') }))
   } catch (error: any) {
-    logger.error('[IpqcOrderItem] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.ipqcorderitem._self') }))
+    logger.error('[IpqcOrderLine] 导出失败', { error })
+    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.ipqcorderline._self') }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: IpqcOrderItem) {
+async function handleDeleteOne(record: IpqcOrderLine) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.entity', { entity: t('entity.ipqcorderitem._self'), name: t('common.tip.this.target', { target: t('entity.ipqcorderitem._self') }) }),
+    content: t('common.tip.confirm.delete.entity', { entity: t('entity.ipqcorderline._self'), name: t('common.tip.this.target', { target: t('entity.ipqcorderline._self') }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteIpqcOrderItemById((record as any)[entityIdName])
-      message.success(t('common.feedback.deleted', { target: t('entity.ipqcorderitem._self') }))
+      await deleteIpqcOrderLineById((record as any)[entityIdName])
+      message.success(t('common.feedback.deleted', { target: t('entity.ipqcorderline._self') }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
       selecmedRow.value = null
@@ -1134,18 +1134,18 @@ async function handleDeleteOne(record: IpqcOrderItem) {
 /** 批量删除选中行 */
 async function handleDelete() {
   if (selecmedRows.value.length === 0) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.ipqcorderitem._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.ipqcorderline._self') }))
     return
   }
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
-    content: t('common.tip.confirm.delete.count', { entity: t('entity.ipqcorderitem._self'), count: selecmedRows.value.length }),
+    content: t('common.tip.confirm.delete.count', { entity: t('entity.ipqcorderline._self'), count: selecmedRows.value.length }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteIpqcOrderItemBatch(ids)
-      message.success(t('common.feedback.deleted', { target: t('entity.ipqcorderitem._self') }))
+      await deleteIpqcOrderLineBatch(ids)
+      message.success(t('common.feedback.deleted', { target: t('entity.ipqcorderline._self') }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
       selecmedRow.value = null
@@ -1168,7 +1168,7 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  ipqcOrderId: '',
+  ipqcOrderHeaderId: '',
   ipqcOrderCode: '',
   lineNumber: undefined as number | undefined,
   materialCode: '',

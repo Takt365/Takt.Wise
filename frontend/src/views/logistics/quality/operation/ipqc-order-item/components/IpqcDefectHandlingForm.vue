@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/quality/operation/ipqc-order-item/components -->
 <!-- 文件名称：IpqcDefectHandlingForm.vue -->
-<!-- 功能描述：IPQC制程检验单明细实体子表 ipqcDefectHandling 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-master-detail-from-api.cjs 生成，风格与主表 *-form 一致 -->
+<!-- 功能描述：IPQC制程检验单明细实体子表 ipqcDefectHandling 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *-form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -33,11 +33,8 @@
               >
                 <a-input
                   v-model:value="formState.ipqcDefectHandlingCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcdefecthandling.code') })"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
-                  :disabled="!!formData?.ipqcDefectHandlingId"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -140,10 +137,11 @@
 
 <script setup lang="ts">
 /**
- * IPQC制程检验单明细实体子表 ipqcDefectHandling 维护表单 · 由 generate-vue-master-detail-from-api.cjs 生成
+ * IPQC制程检验单明细实体子表 ipqcDefectHandling 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/quality/operation/ipqc-order-item/components
  */
 import { useI18n } from 'vue-i18n'
+import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { IpqcDefectHandlingCreate } from '@/types/logistics/quality/operation/ipqcDefectHandling.types'
 
@@ -175,10 +173,19 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（无字典默认项） */
+/** 表单字段默认值：IPQC 不良处理编码规则 LG-QLT-IPQC-DEF（前缀 22 + 8 位） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  target.numberingRuleCode = 'LG-QLT-IPQC-DEF'
 }
+
+/** 是否编辑态 */
+const isEditMode = computed(() => !!props.formData?.ipqcDefectHandlingId)
+
+useTaktFormNumbering({
+  formState,
+  isEdit: isEditMode,
+  businessCodeField: 'ipqcDefectHandlingCode',
+})
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 ipqcDefectHandlingId 才视为编辑） */
 watch(
@@ -292,7 +299,7 @@ async function validate() {
   return formState
 }
 
-/** 映射为 Create/Update DTO（含主表外键 ipqcOrderItemId） */
+/** 映射为 Create/Update DTO（含主表外键 ipqcOrderLineId） */
 function getValues(): Record<string, any> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
@@ -312,7 +319,7 @@ function getValues(): Record<string, any> {
     payload.handlingMethod = typeof rawhandlingMethod === 'number' ? rawhandlingMethod : Number(rawhandlingMethod)
   }
   if ('sortOrder' in payload) delete payload.sortOrder
-  payload.ipqcOrderItemId = props.masterId
+  payload.ipqcOrderLineId = props.masterId
   return payload
 }
 

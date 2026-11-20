@@ -59,7 +59,7 @@ public class TaktPurchasePriceDeviationQueryDto : TaktPagedQuery
 public class TaktPurchasePricePeriodPriceDto
 {
     /// <summary>
-    /// 定价记录号
+    /// 定价条件编码
     /// </summary>
     public string PurchaseConditionCode { get; set; } = string.Empty;
 
@@ -220,7 +220,7 @@ public class TaktPurchasePriceDeviationDto
     public string PirPricesText { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代表 PIR 定价记录号（多条时用分号拼接编码）
+    /// 代表 PIR 定价条件编码（多条时用分号拼接编码）
     /// </summary>
     public string PirPurchaseConditionCodes { get; set; } = string.Empty;
 
@@ -414,7 +414,7 @@ public class TaktMiroPricePcrDeviationDto
     public string PirPricesText { get; set; } = string.Empty;
 
     /// <summary>
-    /// 代表 PCR 定价记录号（多条时用分号拼接）
+    /// 代表 PCR 定价条件编码（多条时用分号拼接）
     /// </summary>
     public string PirPurchaseConditionCodes { get; set; } = string.Empty;
 

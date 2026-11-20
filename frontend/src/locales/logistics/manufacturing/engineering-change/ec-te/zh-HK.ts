@@ -12,7 +12,7 @@
 
 export default {
   page: {
-    sourceEcInput: {
+    sourceEcHeaderInput: {
       title: '來源設變錄入',
       openButton: '來源錄入',
       searchPlaceholder: '設變號碼 / 標題 / 機種',

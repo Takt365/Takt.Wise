@@ -35,17 +35,17 @@ alwaysApply: true
 | 公司简称 | `company_short_name` | **20** |
 | 工厂代码 / 关联工厂 | `plant_code`、`related_plant` | **4** |
 | 区域文化 | `culture_code` | **5** |
-| **字典类型编码** | `dict_type_code`（TaktDictType / TaktDictData 冗余） | **140**（`{领域}_{业务}_{项}`，如 `accounting_controlling_cost_center_type`） |
-| **国际化键** | `i18n_key`（TaktDictData / TaktTranslation / TaktMenu） | **140** |
+| **字典类型编码** | `dict_header_code`（TaktDictHeader / TaktDictLine 冗余） | **140**（`{领域}_{业务}_{项}`，如 `accounting_controlling_cost_center_type`） |
+| **国际化键** | `i18n_key`（TaktDictLine / TaktCultureLine / TaktMenu） | **140** |
 | **字典项标签 / 字典项值** | `dict_label` / `dict_value` | **40** |
 | **字典扩展标签 / 扩展值** | `ext_label` / `ext_value` | **140** |
-| **本地化名称** | `native_name`（TaktCulture） | **40** |
+| **本地化名称** | `native_name`（TaktCultureHeader） | **40** |
 | 币种（ISO 4217） | `currency_code`；角色前缀如 `from_currency_code`、`to_currency_code`、`scale_currency_code`、`condition_currency_code`、`moving_price_currency_code`、`purchase_currency_code` | **3** |
 | 部门编码 | `dept_code`（组织部门；≠ 编码规则字典短码） | **6** |
 | 部门简称 / ISO 编码 | `dept_short_name` / `iso_code`（二者一致） | **6** / **6** |
 | 部门名称1 / 部门名称2 | `dept_name1` / `dept_name2` | **40** / **70** |
 | 成本中心编码 | `cost_center_code`、费用单 `cost_center`（与部门编码同长） | **6** |
-| **员工姓名** | `employee_name`；冗余列（`*employee_name`、与 `TaktEmployee.EmployeeName` 联动的责任人/验收人等） | **80**（校验 **2–80**） |
+| **员工姓名** | `employee_name`；冗余列（`*employee_name`、与 `TaktEmployeeHeader.EmployeeName` 联动的责任人/验收人等） | **80**（校验 **2–80**） |
 
 属性名：单表结算/报告币种一律 **`CurrencyCode`**；多角色保留前缀且以 **`CurrencyCode` 结尾**（如 `ScaleCurrencyCode`）。❌ 禁止 `Currency`、`CostCurrency`、`ConditionCurrency` 等无 `Code` 后缀。
 
@@ -100,10 +100,10 @@ alwaysApply: true
 | **生产批次** | `prod_batch`（生产工单、组立/PCBA 日报与不良；属性 `ProdBatch`）、`production_batch`（设变制一/制二/品管） | **40** |
 | **计划批次** | `planned_batch`（销售预测、MDS/MPS/MRP 行、生产计划行、计划订单、APS 订单；属性 `PlannedBatch`；释放正式工单时写入 `ProdBatch`） | **40** |
 | **出库批次（设变部管/物料）** | `outbound_batch`（TaktEcMc / TaktEcMtl） | **40** |
-| **批次（字符串标识）** | `scheduled_batch`、`implementation_batch`、`inspection_batch`、`lot`（批次号）；品质/物料凭证/销售发票的 `prod_batch` | **20** |
+| **批次（字符串标识）** | `scheduled_batch`、`implementation_batch`、`inspection_batch`、`lot`（批次号）；品质/物料凭证/销售开票的 `prod_batch` | **20** |
 
-❌ 维护工单 `work_order_code`（维护）、班组**名称**、机种**名称**不套用上表班组/机种长度，除非另有专项约定。
-❌ 批次数量、批次状态、是否批次、`batch_indicator` / `batch_management_required` 等标志列不套用批次标识长度 20。制造生产批次属性一律 `ProdBatch` / `prod_batch`（Length=40）。计划批次属性一律 `PlannedBatch` / `planned_batch`（Length=40）。设变 `production_batch` 仍为 40。设变部管/物料 `outbound_batch` 为 40。品质/物料凭证/销售发票的 `prod_batch` 仍为 20。
+❌ 维护工单 `ticket_code`（`TaktMaintenanceTicketHeader.TicketCode`；维护）、班组**名称**、机种**名称**不套用上表班组/机种长度，除非另有专项约定。
+❌ 批次数量、批次状态、是否批次、`batch_indicator` / `batch_management_required` 等标志列不套用批次标识长度 20。制造生产批次属性一律 `ProdBatch` / `prod_batch`（Length=40）。计划批次属性一律 `PlannedBatch` / `planned_batch`（Length=40）。设变 `production_batch` 仍为 40。设变部管/物料 `outbound_batch` 为 40。品质/物料凭证/销售开票的 `prod_batch` 仍为 20。
 
 ---
 
@@ -115,9 +115,11 @@ alwaysApply: true
 | 采购订单 / 请购（采购申请）编码 | `purchase_order_code`、`purchase_request_code`、`request_code`（请购） | **20** |
 | 采购预测编码 | `purchase_forecast_code` | **20** |
 | 销售报价 / 采购询价编码 | `sales_quotation_code`、`purchase_inquiry_code` | **20** |
-| 销售价格 / 采购价格编码（定价记录号） | `sales_condition_code`、`purchase_condition_code` | **20** |
+| 销售价格 / 采购价格编码（定价条件编码） | `sales_condition_code`、`purchase_condition_code` | **20** |
 | 客户编码 | `customer_code` | **10** |
 | 供应商编码 | `supplier_code` | **10** |
+| **付款条件** | `payment_terms`（属性 `PaymentTerms`） | **40**（string；字典 `accounting_payment_terms`） |
+| **付款方式** | `payment_method`（属性 `PaymentMethod`；询价列可 `payment_mode`/`PaymentMode`） | **40**（`varchar`/`string`；字典 `accounting_payment_method`：H/U/I/J/K/L/O；❌ 勿用 int） |
 
 ❌ `client_code`（客户端）、`vendor_code`（经销商）不视为上表客户/供应商。
 
@@ -128,7 +130,7 @@ alwaysApply: true
 | 字段语义 | 典型列名 | Length |
 |----------|----------|--------|
 | 设备编码 / 生产设备编码 | `equipment_code`、`prod_equip_code`、`device_code`（监测设备） | **18** |
-| 仓库 / 存货地点编码 | `warehouse_code`、`ec_old_warehouse`、`ec_new_warehouse`、`production_location`、`purchasing_location`（仓储码语义） | **4** |
+| 仓库 / 存货地点编码 | `warehouse_code`、`ec_old_warehouse`、`ec_new_warehouse`、`production_warehouse_code`、`purchasing_warehouse_code`（仓储码语义） | **4** |
 | 入库单编码 | `inbound_code`、`reference_inbound_code` | **10** |
 | 出库单编码 | `outbound_code`、`outbound_order_code` | **10** |
 
@@ -159,8 +161,8 @@ alwaysApply: true
 
 - 新建实体字段：先查本章专项表，再套默认 40
 - 字符串业务编码：**必须** `XxxCode` / `xxx_code`；❌ 禁止 `XxxNo` / `xxx_no`
-- **字典类型编码** `dict_type_code`：**140**；命名 `{领域}_{业务}_{项}`（如 `accounting_controlling_cost_center_type`）；TaktDictType 与 TaktDictData 冗余列同长
-- **国际化键** `i18n_key`：**140**（TaktDictData / TaktTranslation / TaktMenu 同长）
+- **字典类型编码** `dict_header_code`：**140**；命名 `{领域}_{业务}_{项}`（如 `accounting_controlling_cost_center_type`）；TaktDictHeader 与 TaktDictLine 冗余列同长
+- **国际化键** `i18n_key`：**140**（TaktDictLine / TaktCultureLine / TaktMenu 同长）
 - **字典项标签/值** `dict_label` / `dict_value`：**40**；**扩展标签/值** `ext_label` / `ext_value`：**140**
 - **本地化名称** `native_name`：**40**
 - **员工姓名** `employee_name`（及同义冗余）：**80**（校验 2–80）

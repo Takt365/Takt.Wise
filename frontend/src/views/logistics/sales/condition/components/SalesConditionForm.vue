@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/sales/condition/components -->
 <!-- 文件名称：SalesConditionForm.vue -->
-<!-- 功能描述：Takt销售条件实体维护弹窗内嵌表单（上主下从各占约 1/2 级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：销售条件实体维护弹窗内嵌表单（上主下从各占约 1/2 级联保存）。由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -57,20 +57,6 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('common.page.form.numberingRule')"
-                name="numberingRuleCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.numberingRuleCode"
-                  api-url="TaktNumberings/options"
-                  :api-params="{ documentType: '销售条件' }"
-                  :placeholder="t('common.page.form.placeholder.selectonly')"
-                  :disabled="!!formData?.salesConditionId || loading"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('salesConditionCode')"
                 name="salesConditionCode"
               >
@@ -102,7 +88,7 @@
                   v-model:value="formState.customerCode"
                   api-url="TaktCustomers/options"
                   :placeholder="pi.ph('customerCode')"
-                  :disabled="!!formData?.salesConditionId"
+                  :disabled="!!formData?.salesConditionHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -115,7 +101,7 @@
                   v-model:value="formState.materialCode"
                   api-url="TaktMaterialPlants/options"
                   :placeholder="pi.ph('materialCode')"
-                  :disabled="!!formData?.salesConditionId"
+                  :disabled="!!formData?.salesConditionHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -153,7 +139,7 @@
                   v-model:value="formState.taxCode"
                   api-url="TaktTaxCodes/options"
                   :placeholder="pi.ph('taxCode')"
-                  :disabled="!!formData?.salesConditionId"
+                  :disabled="!!formData?.salesConditionHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -219,13 +205,13 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('salesQuotationId')"
-                name="salesQuotationId"
+                :label="pi.label('salesQuotationHeaderId')"
+                name="salesQuotationHeaderId"
               >
                 <TaktSelect
-                  v-model:value="formState.salesQuotationId"
-                  api-url="TaktSalesQuotations/options"
-                  :placeholder="pi.ph('salesQuotationId')"
+                  v-model:value="formState.salesQuotationHeaderId"
+                  api-url="TaktSalesQuotationHeaders/options"
+                  :placeholder="pi.ph('salesQuotationHeaderId')"
                 />
               </a-form-item>
             </a-col>
@@ -346,13 +332,13 @@
       class="condition-form__detail flex min-h-0 flex-1 flex-col overflow-hidden"
     >
     <TaktEditableTable
-      ref="salesConditionItemTableRef"
-      v-model="childSalesConditionItemRows"
-      :columns="salesConditionItemFormColumns"
-      :title="salesConditionItemPi.self()"
-      :add-button-entity="salesConditionItemPi.self()"
-      id-field="salesConditionItemId"
-      :default-row="createDefaultSalesConditionItemRow"
+      ref="salesConditionLineTableRef"
+      v-model="childSalesConditionLineRows"
+      :columns="salesConditionLineFormColumns"
+      :title="salesConditionLinePi.self()"
+      :add-button-entity="salesConditionLinePi.self()"
+      id-field="salesConditionLineId"
+      :default-row="createDefaultSalesConditionLineRow"
       :disabled="loading"
       :enable-vertical-scroll="true"
       :virtual="false"
@@ -366,7 +352,7 @@
           dict-type="logistics_procurement_scale"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesConditionItemPi.ph('scaleType')"
+          :placeholder="salesConditionLinePi.ph('scaleType')"
           :disabled="loading"
           allow-clear
         />
@@ -377,7 +363,7 @@
           dict-type="logistics_procurement_scale_basis"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesConditionItemPi.ph('scaleBasis')"
+          :placeholder="salesConditionLinePi.ph('scaleBasis')"
           :disabled="loading"
           allow-clear
         />
@@ -388,7 +374,7 @@
           dict-type="logistics_materials_unit_of_measure_code"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesConditionItemPi.ph('scaleUnit')"
+          :placeholder="salesConditionLinePi.ph('scaleUnit')"
           :disabled="loading"
           allow-clear
         />
@@ -399,7 +385,7 @@
           dict-type="accounting_financial_currency_code"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesConditionItemPi.ph('scaleCurrencyCode')"
+          :placeholder="salesConditionLinePi.ph('scaleCurrencyCode')"
           :disabled="loading"
           allow-clear
         />
@@ -410,7 +396,7 @@
           dict-type="logistics_procurement_calculation_type"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesConditionItemPi.ph('calculationType')"
+          :placeholder="salesConditionLinePi.ph('calculationType')"
           :disabled="loading"
           allow-clear
         />
@@ -421,7 +407,7 @@
           dict-type="accounting_financial_currency_code"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesConditionItemPi.ph('conditionCurrencyCode')"
+          :placeholder="salesConditionLinePi.ph('conditionCurrencyCode')"
           :disabled="loading"
           allow-clear
         />
@@ -432,7 +418,7 @@
           dict-type="logistics_materials_price_unit_param"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesConditionItemPi.ph('priceUnit')"
+          :placeholder="salesConditionLinePi.ph('priceUnit')"
           :disabled="loading"
           allow-clear
         />
@@ -443,7 +429,7 @@
           dict-type="logistics_materials_unit_of_measure_code"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesConditionItemPi.ph('unitOfMeasure')"
+          :placeholder="salesConditionLinePi.ph('unitOfMeasure')"
           :disabled="loading"
           allow-clear
         />
@@ -454,7 +440,7 @@
           dict-type="sys_yes_no"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesConditionItemPi.ph('isObsolete')"
+          :placeholder="salesConditionLinePi.ph('isObsolete')"
           :disabled="loading"
           allow-clear
         />
@@ -478,9 +464,9 @@ import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 /** 实体字段 i18n */
 const pi = useSalesConditionI18n()
 
-import type { SalesConditionCreate } from '@/types/logistics/sales/condition.types'
+import type { SalesConditionHeaderCreate } from '@/types/logistics/sales/conditionHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -519,129 +505,117 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","salesConditionCode","priceType","customerCode","materialCode","materialDescription","salesGroup","taxCode","grBasedInvoiceInspection","pricingDateControl","validFrom","validTo","salesQuotationId","salesQuotationCode","variableKey","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","salesConditionCode","priceType","customerCode","materialCode","materialDescription","salesGroup","taxCode","grBasedInvoiceInspection","pricingDateControl","validFrom","validTo","salesQuotationHeaderId","salesQuotationCode","variableKey","extField","remark"]
 
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
-import { useSalesConditionItemI18n } from '../composables/useConditionItemI18n'
+import { useSalesConditionLineI18n } from '../composables/useConditionLineI18n'
 
-const salesConditionItemPi = useSalesConditionItemI18n()
+const salesConditionLinePi = useSalesConditionLineI18n()
 
 /** 弹窗/表格内 TaktSelect 下拉挂载容器（避免 overflow 裁剪与表头列错位） */
 function getSelectPopupContainer(triggerNode?: HTMLElement): HTMLElement {
   return triggerNode?.ownerDocument?.body ?? document.body
 }
 
-const childSalesConditionItemRows = ref<Record<string, unknown>[]>([])
-const salesConditionItemTableRef = ref<{
+const childSalesConditionLineRows = ref<Record<string, unknown>[]>([])
+const salesConditionLineTableRef = ref<{
   getRows: () => Record<string, unknown>[]
   validate: () => Promise<unknown>
   resetRows: () => void
 } | null>(null)
 
-/** 子表 salesConditionItem 可编辑列 */
-const salesConditionItemFormColumns = computed<TaktEditableTableColumn[]>(() => [
+/** 子表 salesConditionLine 可编辑列 */
+const salesConditionLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
     key: 'salesConditionSeq',
-    title: salesConditionItemPi.label('salesConditionSeq'),
+    title: salesConditionLinePi.label('salesConditionSeq'),
     width: 140,
   },
   {
     key: 'scaleType',
-    title: salesConditionItemPi.label('scaleType'),
+    title: salesConditionLinePi.label('scaleType'),
     width: 140,
   },
   {
     key: 'scaleBasis',
-    title: salesConditionItemPi.label('scaleBasis'),
+    title: salesConditionLinePi.label('scaleBasis'),
     width: 140,
   },
   {
     key: 'scaleQuantity',
-    title: salesConditionItemPi.label('scaleQuantity'),
+    title: salesConditionLinePi.label('scaleQuantity'),
     width: 140,
   },
   {
     key: 'scaleUnit',
-    title: salesConditionItemPi.label('scaleUnit'),
+    title: salesConditionLinePi.label('scaleUnit'),
     width: 140,
   },
   {
     key: 'scaleValue',
-    title: salesConditionItemPi.label('scaleValue'),
+    title: salesConditionLinePi.label('scaleValue'),
     width: 140,
   },
   {
     key: 'scaleCurrencyCode',
-    title: salesConditionItemPi.label('scaleCurrencyCode'),
+    title: salesConditionLinePi.label('scaleCurrencyCode'),
     width: 140,
   },
   {
     key: 'calculationType',
-    title: salesConditionItemPi.label('calculationType'),
+    title: salesConditionLinePi.label('calculationType'),
     width: 140,
   },
   {
     key: 'price',
-    title: salesConditionItemPi.label('price'),
+    title: salesConditionLinePi.label('price'),
     width: 140,
   },
   {
     key: 'conditionCurrencyCode',
-    title: salesConditionItemPi.label('conditionCurrencyCode'),
+    title: salesConditionLinePi.label('conditionCurrencyCode'),
     width: 140,
   },
   {
     key: 'priceUnit',
-    title: salesConditionItemPi.label('priceUnit'),
+    title: salesConditionLinePi.label('priceUnit'),
     width: 140,
   },
   {
     key: 'unitOfMeasure',
-    title: salesConditionItemPi.label('unitOfMeasure'),
+    title: salesConditionLinePi.label('unitOfMeasure'),
     width: 140,
   },
   {
     key: 'minOrderQuantity',
-    title: salesConditionItemPi.label('minOrderQuantity'),
+    title: salesConditionLinePi.label('minOrderQuantity'),
     width: 140,
   },
   {
     key: 'roundingValue',
-    title: salesConditionItemPi.label('roundingValue'),
+    title: salesConditionLinePi.label('roundingValue'),
     width: 140,
   },
   {
     key: 'plannedDeliveryTimeDays',
-    title: salesConditionItemPi.label('plannedDeliveryTimeDays'),
+    title: salesConditionLinePi.label('plannedDeliveryTimeDays'),
     width: 140,
   },
   {
     key: 'isObsolete',
-    title: salesConditionItemPi.label('isObsolete'),
+    title: salesConditionLinePi.label('isObsolete'),
     width: 140,
-  },
-  {
-    key: 'scaleQuantities',
-    title: salesConditionItemPi.label('scaleQuantities'),
-    editor: 'input',
-    width: 140, allowClear: true, placeholder: salesConditionItemPi.ph('scaleQuantities'),
-  },
-  {
-    key: 'scaleValues',
-    title: salesConditionItemPi.label('scaleValues'),
-    editor: 'input',
-    width: 140, allowClear: true, placeholder: salesConditionItemPi.ph('scaleValues'),
   },
 ])
 
 /** 编辑态从 formData 同步各子表行 */
-function syncChildRowsFromFormData(val: Partial<SalesConditionCreate & { salesConditionId?: string }> | null | undefined) {
-  const rows_salesConditionItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
-  childSalesConditionItemRows.value = rows_salesConditionItem
+function syncChildRowsFromFormData(val: Partial<SalesConditionHeaderCreate & { salesConditionHeaderId?: string }> | null | undefined) {
+  const rows_salesConditionLine = ((val as any)?.lines ?? []) as Record<string, unknown>[]
+  childSalesConditionLineRows.value = rows_salesConditionLine
 }
 
-function createDefaultSalesConditionItemRow(): Record<string, unknown> {
+function createDefaultSalesConditionLineRow(): Record<string, unknown> {
   return {
     salesConditionSeq: 0,
     scaleType: '',
@@ -659,31 +633,29 @@ function createDefaultSalesConditionItemRow(): Record<string, unknown> {
     roundingValue: 0,
     plannedDeliveryTimeDays: 0,
     isObsolete: 0,
-    scaleQuantities: '',
-    scaleValues: '',
   }
 }
 
-/** 组装 Create/Update 载荷（主表 + 子表数组） */
+/** 组装 Create/Update 载荷（主表 + 子表 Lines；阶梯 Scale* 挂在 Line 下由独立 API 或嵌套集合维护，禁止字符串列） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.salesConditionId ?? ''
+  const masterId = props.formData?.salesConditionHeaderId ?? ''
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
-    items: salesConditionItemTableRef.value?.getRows?.() ?? childSalesConditionItemRows.value.map((rest) => ({
+    lines: salesConditionLineTableRef.value?.getRows?.() ?? childSalesConditionLineRows.value.map((rest) => ({
       ...rest,
       tenantCode: tenantStore.tenantCode,
       companyCode: tenantStore.companyCode,
       cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
       plantCode: String(formState.plantCode ?? '').trim() || tenantStore.currentCompanyRelatedPlant || userStore.userInfo?.relatedPlant || '',
-      salesConditionId: isUpdate ? masterId : 0,
+      salesConditionHeaderId: isUpdate ? masterId : 0,
     })),
   }
 }
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
-  formData?: Partial<SalesConditionCreate & { salesConditionId?: string }> | null
+  formData?: Partial<SalesConditionHeaderCreate & { salesConditionHeaderId?: string }> | null
   /** 父级提交 loading，禁用表单项 */
   loading?: boolean
 }
@@ -769,7 +741,7 @@ onBeforeUnmount(() => {
   }
 })
 
-/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictDataSeedData） */
+/** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   priceType: "PB00",
   taxCode: "J2",
@@ -779,26 +751,27 @@ const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
 /** 写入表单默认值（新增 / resetFields / 弹窗再次打开时） */
 function applyFormDefaults(target: Record<string, unknown>) {
   Object.assign(target, FORM_FIELD_DEFAULTS)
+  target.numberingRuleCode = 'LG-SLS-PRC'
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 表单挂载时预加载全量字典 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
 })
 
 
 
-/** 编辑态灌入 formData；新增态恢复默认值（须含 salesConditionId 才视为编辑） */
+/** 编辑态灌入 formData；新增态恢复默认值（须含 salesConditionHeaderId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
-    if (val?.salesConditionId) {
+    if (val?.salesConditionHeaderId) {
       const next = { ...val } as Record<string, unknown>
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).items
+    delete (next as any).lines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -831,20 +804,24 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    if (!props.formData?.salesConditionId) {
+    if (!props.formData?.salesConditionHeaderId) {
       applyScopeDefaults(formState, true)
     }
   },
 )
 
 /** 是否编辑态 */
-const isEditMode = computed(() => !!props.formData?.salesConditionId)
+const isEditMode = computed(() => !!props.formData?.salesConditionHeaderId)
 
 useTaktFormNumbering({
   formState,
   isEdit: isEditMode,
   businessCodeField: 'salesConditionCode',
 })
+if (!isEditMode.value) {
+  formState.numberingRuleCode = ''
+  formState.numberingRuleCode = 'LG-SLS-PRC'
+}
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
@@ -938,7 +915,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
 async function validate() {
   await formRef.value?.validate()
-  await salesConditionItemTableRef.value?.validate?.()
+  await salesConditionLineTableRef.value?.validate?.()
   return formState
 }
 
@@ -972,8 +949,8 @@ function getValues(): Record<string, any> {
     if (scopedPlant) payload.plantCode = scopedPlant
   }
 
-  if (props.formData?.salesConditionId) {
-    payload.salesConditionId = props.formData.salesConditionId
+  if (props.formData?.salesConditionHeaderId) {
+    payload.salesConditionHeaderId = props.formData.salesConditionHeaderId
     delete payload.numberingRuleCode
   }
   return payload
@@ -986,9 +963,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesConditionId)
-  childSalesConditionItemRows.value = []
-  salesConditionItemTableRef.value?.resetRows?.()
+  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesConditionHeaderId)
+  childSalesConditionLineRows.value = []
+  salesConditionLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

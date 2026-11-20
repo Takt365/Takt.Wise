@@ -32,8 +32,8 @@ public class TaktSalesPriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITaktS
     /// </summary>
     private const int MaterialNameLookupBatchSize = 500;
 
-    private readonly ITaktCompanyRepository<TaktSalesCondition> _salesConditionRepository;
-    private readonly ITaktCompanyRepository<TaktSalesConditionItem> _salesConditionItemRepository;
+    private readonly ITaktCompanyRepository<TaktSalesConditionHeader> _salesConditionRepository;
+    private readonly ITaktCompanyRepository<TaktSalesConditionLine> _salesConditionLineRepository;
     private readonly ITaktCompanyRepository<TaktMaterialPlant> _materialPlantRepository;
     private readonly ITaktCompanyRepository<TaktCustomer> _customerRepository;
 
@@ -41,14 +41,14 @@ public class TaktSalesPriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITaktS
     /// 构造函数
     /// </summary>
     /// <param name="salesConditionRepository">销售价格仓储</param>
-    /// <param name="salesConditionItemRepository">销售条件行仓储</param>
+    /// <param name="salesConditionLineRepository">销售条件行仓储</param>
     /// <param name="materialPlantRepository">工厂物料仓储</param>
     /// <param name="customerRepository">客户仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktSalesPriceTrendMonthlyAnalysisBuilder(
-        ITaktCompanyRepository<TaktSalesCondition> salesConditionRepository,
-        ITaktCompanyRepository<TaktSalesConditionItem> salesConditionItemRepository,
+        ITaktCompanyRepository<TaktSalesConditionHeader> salesConditionRepository,
+        ITaktCompanyRepository<TaktSalesConditionLine> salesConditionLineRepository,
         ITaktCompanyRepository<TaktMaterialPlant> materialPlantRepository,
         ITaktCompanyRepository<TaktCustomer> customerRepository,
         ITaktUserContext? userContext = null,
@@ -56,7 +56,7 @@ public class TaktSalesPriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITaktS
         : base(userContext, localizationService)
     {
         _salesConditionRepository = salesConditionRepository;
-        _salesConditionItemRepository = salesConditionItemRepository;
+        _salesConditionLineRepository = salesConditionLineRepository;
         _materialPlantRepository = materialPlantRepository;
         _customerRepository = customerRepository;
     }
@@ -94,17 +94,17 @@ public class TaktSalesPriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITaktS
         var masterById = masters.ToDictionary(m => m.Id);
         var masterIds = masters.Select(m => m.Id).ToList();
         var itemExp = BuildSalesPriceTrendItemExpression(plantCode, masterIds);
-        var items = await _salesConditionItemRepository.GetListAsync(itemExp);
+        var items = await _salesConditionLineRepository.GetListAsync(itemExp);
         if (items.Count == 0)
         {
             return TaktSalesPriceTrendAnalysisBuilt.Empty();
         }
         var sourceRows = items
-            .Where(i => masterById.ContainsKey(i.SalesConditionId)
+            .Where(i => masterById.ContainsKey(i.SalesConditionHeaderId)
                 && string.Equals(i.PlantCode?.Trim(), plantCode, StringComparison.OrdinalIgnoreCase))
             .Select(i => new SalesPriceTrendSourceRow
             {
-                Master = masterById[i.SalesConditionId],
+                Master = masterById[i.SalesConditionHeaderId],
                 Item = i,
             })
             .ToList();
@@ -153,7 +153,7 @@ public class TaktSalesPriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITaktS
     /// <param name="validFromStart">有效起始日区间起（含）</param>
     /// <param name="validFromEndExclusive">有效起始日区间止（不含）</param>
     /// <returns>表达式</returns>
-    private Expression<Func<TaktSalesCondition, bool>> BuildSalesPriceTrendMasterExpression(
+    private Expression<Func<TaktSalesConditionHeader, bool>> BuildSalesPriceTrendMasterExpression(
         string plantCode,
         string? customerFilter,
         string? materialFilter,
@@ -161,7 +161,7 @@ public class TaktSalesPriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITaktS
         DateTime validFromStart,
         DateTime validFromEndExclusive)
     {
-        var exp = Expressionable.Create<TaktSalesCondition>();
+        var exp = Expressionable.Create<TaktSalesConditionHeader>();
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
@@ -191,16 +191,16 @@ public class TaktSalesPriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITaktS
     /// <param name="plantCode">工厂代码</param>
     /// <param name="masterIds">主表 ID 列表</param>
     /// <returns>表达式</returns>
-    private Expression<Func<TaktSalesConditionItem, bool>> BuildSalesPriceTrendItemExpression(
+    private Expression<Func<TaktSalesConditionLine, bool>> BuildSalesPriceTrendItemExpression(
         string plantCode,
         IReadOnlyList<long> masterIds)
     {
-        var exp = Expressionable.Create<TaktSalesConditionItem>();
+        var exp = Expressionable.Create<TaktSalesConditionLine>();
         exp = exp.And(x =>
             x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
             && x.PlantCode == plantCode
-            && masterIds.Contains(x.SalesConditionId)
+            && masterIds.Contains(x.SalesConditionHeaderId)
             && x.IsObsolete == 0);
         return exp.ToExpression();
     }
@@ -597,11 +597,11 @@ public class TaktSalesPriceTrendMonthlyAnalysisBuilder : TaktServiceBase, ITaktS
         /// <summary>
         /// 销售价格主表
         /// </summary>
-        public TaktSalesCondition Master { get; init; } = null!;
+        public TaktSalesConditionHeader Master { get; init; } = null!;
 
         /// <summary>
         /// 销售条件行
         /// </summary>
-        public TaktSalesConditionItem Item { get; init; } = null!;
+        public TaktSalesConditionLine Item { get; init; } = null!;
     }
 }

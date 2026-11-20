@@ -20,7 +20,7 @@
     <a-tabs v-model:active-key="activeTab">
       <!-- 标签1：员工信息（编辑=已绑定员工只读+描述；新增=下拉选员工，可跳转人事员工页建档，变更时带出默认 userName） -->
       <a-tab-pane
-        key="employee"
+        key="employeeheader"
         :tab="t('identity.user.page.tabs.employee.info')"
         force-render
       >
@@ -31,10 +31,10 @@
               <a-col :span="24">
                 <a-form-item
                   :label="t('entity.user.employeeid')"
-                  name="employeeId"
+                  name="employeeHeaderId"
                 >
                   <TaktSelect
-                    v-model:value="formState.employeeId"
+                    v-model:value="formState.employeeHeaderId"
                     :options="employeeOptions"
                     disabled
                   />
@@ -47,10 +47,10 @@
               size="middle"
               :column="1"
             >
-              <a-descriptions-item :label="t('entity.employee.code')">
+              <a-descriptions-item :label="t('entity.employeeheader.code')">
                 {{ displayStr(boundEmployeeOption.extLabel) }}
               </a-descriptions-item>
-              <a-descriptions-item :label="t('entity.employee.name')">
+              <a-descriptions-item :label="t('entity.employeeheader.name')">
                 {{ displayStr(boundEmployeeOption.dictLabel) }}
               </a-descriptions-item>
             </a-descriptions>
@@ -67,10 +67,10 @@
               <a-col :span="24">
                 <a-form-item
                   :label="t('entity.user.employeeid')"
-                  name="employeeId"
+                  name="employeeHeaderId"
                 >
                   <TaktSelect
-                    v-model:value="formState.employeeId"
+                    v-model:value="formState.employeeHeaderId"
                     :options="employeeOptions"
                     :placeholder="t('common.page.form.placeholder.select', { field: t('entity.user.employeeid') })"
                     show-search
@@ -92,7 +92,7 @@
                 type="link"
                 @click="goToEmployeeCreate"
               >
-                {{ t('common.page.button.create') }}{{ t('entity.employee._self') }}
+                {{ t('common.page.button.create') }}{{ t('entity.employeeheader._self') }}
               </a-button>
             </a-space>
             <a-descriptions
@@ -101,15 +101,15 @@
               size="middle"
               :column="1"
             >
-              <a-descriptions-item :label="t('entity.employee.code')">
+              <a-descriptions-item :label="t('entity.employeeheader.code')">
                 {{ displayStr(selecmedEmployeeOption.extLabel) }}
               </a-descriptions-item>
-              <a-descriptions-item :label="t('entity.employee.name')">
+              <a-descriptions-item :label="t('entity.employeeheader.name')">
                 {{ displayStr(selecmedEmployeeOption.dictLabel) }}
               </a-descriptions-item>
             </a-descriptions>
             <a-alert
-              v-else-if="formState.employeeId"
+              v-else-if="formState.employeeHeaderId"
               type="warning"
               show-icon
               :message="t('identity.user.page.tip.employee.option.missing')"
@@ -268,8 +268,8 @@ import type {
 } from '@/types/identity/userFormView.types'
 import type { TaktSelectOption } from '@/types/common.types'
 import { getRoleOptions } from '@/api/identity/role.api'
-import { getEmployeeOptions } from '@/api/human-resource/personnel/employee.api'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { getEmployeeHeaderOptions } from '@/api/human-resource/personnel/employeeHeader.api'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 import {
   isValidUserName,
@@ -291,10 +291,10 @@ const UserName_MAX_LENGTH = 20
 const userFormLogger = createLogger('identity.user.form')
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 当前激活 Tab：employee | user | permission */
-const activeTab = ref('employee')
+const activeTab = ref('employeeheader')
 /** 表单内容区纵向布局类名（与弹窗内其他表单一致） */
 const formContentClass = 'takt-form-content-rows-10'
 
@@ -319,7 +319,7 @@ const formRef = ref()
 /** 与 `UserFormModel` 一致的初始值 */
 function createEmptyUserFormModel(): UserFormModel {
   return {
-    employeeId: '',
+    employeeHeaderId: '',
     userName: '',
     nickName: '',
     userType: 0,
@@ -353,9 +353,9 @@ const isAdmin = computed(() => {
   return ut === 1 || ut === 2
 })
 
-/** 根据 formState.employeeId 在员工选项中解析当前项 */
+/** 根据 formState.employeeHeaderId 在员工选项中解析当前项 */
 const selecmedEmployeeOption = computed(() => {
-  const id = formState.employeeId
+  const id = formState.employeeHeaderId
   if (id === undefined || id === null || String(id).trim() === '') return undefined
   return employeeOptions.value.find((o) => String(o.dictValue) === String(id))
 })
@@ -398,7 +398,7 @@ const loadBusinessOptions = async () => {
   try {
     const [roles, employees] = await Promise.all([
       getRoleOptions(),
-      getEmployeeOptions()
+      getEmployeeHeaderOptions()
     ])
     roleOptions.value = roles
     employeeOptions.value = employees
@@ -418,7 +418,7 @@ const loadBusinessOptions = async () => {
 
 /** 挂载时预加载字典并拉取角色、员工选项 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadBusinessOptions()
 })
 
@@ -441,7 +441,7 @@ function dictIntRule(fieldLabelKey: string): Rule {
 
 /** 校验规则：`name` 与 `a-form-item` 的 `name` 一致 */
 const rules = computed<Record<string, Rule[]>>(() => {
-  /** 对应 name=employeeId：新增必填；编辑已绑定则跳过 */
+  /** 对应 name=employeeHeaderId：新增必填；编辑已绑定则跳过 */
   const employeeIdRules: Rule[] = [
     {
       validator: (_rule: any, value: string) => {
@@ -477,7 +477,7 @@ const rules = computed<Record<string, Rule[]>>(() => {
   ]
 
   return {
-    employeeId: employeeIdRules,
+    employeeHeaderId: employeeIdRules,
     userName: UserNameRules,
     nickName: [
       {
@@ -526,7 +526,7 @@ watch(
   (newData) => {
     if (newData?.userId) {
       Object.assign(formState, {
-        employeeId: newData.employeeId != null ? String(newData.employeeId) : '',
+        employeeHeaderId: newData.employeeHeaderId != null ? String(newData.employeeHeaderId) : '',
         userName: newData.userName ?? newData.userName ?? '',
         nickName: newData.nickName ?? '',
         userType: newData.userType !== undefined && newData.userType !== null ? newData.userType : 0,
@@ -559,7 +559,7 @@ const validate = async () => {
 /** 合并基础字段与权限 ID，供父级组装 UserCreate / 更新 DTO */
 const getValues = (): UserFormValues => {
   return {
-    employeeId: formState.employeeId ? String(formState.employeeId) : '',
+    employeeHeaderId: formState.employeeHeaderId ? String(formState.employeeHeaderId) : '',
     userName: formState.userName || '',
     nickName: formState.nickName?.trim() ?? '',
     userType: formState.userType ?? 0,
@@ -575,7 +575,7 @@ const resetFields = () => {
   formRef.value?.resetFields()
   Object.assign(formState, createEmptyUserFormModel())
   Object.assign(permissionState, createEmptyUserFormPermission())
-  activeTab.value = 'employee'
+  activeTab.value = 'employeeheader'
 }
 
 /** 将后端校验错误写入对应表单项 */

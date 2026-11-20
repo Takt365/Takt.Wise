@@ -62,7 +62,7 @@ export type TaktDictSelectOption = TaktSelectOption & {
 export type SignalRMessageWithId = SignalRMessage & { messageId?: string | number };
 
 /**
- * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+ * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
  */
 export type TaktCultureCode = string;
 
@@ -260,7 +260,7 @@ export interface TaktPagedResult<T> {
 }
 
 /**
- * Takt 下拉选择框选项（对应后端 TaktSelectOption，与 TaktDictData 一致）
+ * Takt 下拉选择框选项（对应后端 TaktSelectOption，与 TaktDictLine 一致）
  */
 export interface TaktSelectOption {
   /**
@@ -274,17 +274,17 @@ export interface TaktSelectOption {
   dictValue: string | number;
 
   /**
-   * 国际化键（用于多语言翻译，与 TaktDictData.i18nKey 一致）
+   * 国际化键（用于多语言翻译，与 TaktDictLine.i18nKey 一致）
    */
   i18nKey?: string;
 
   /**
    * 字典类型编码（用于批量加载时前端分组，单个查询时通常为空）
    */
-  dictTypeCode?: string;
+  dictHeaderCode?: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
 
@@ -297,6 +297,11 @@ export interface TaktSelectOption {
    * 扩展键值
    */
   extValue?: string | number;
+
+  /**
+   * 字典组（与 TaktDictLine.DictGroup 一致；同字典类型下按内部分类过滤；空=无字典组）
+   */
+  dictGroup?: string;
 
   /**
    * CSS类名
@@ -314,7 +319,7 @@ export interface TaktSelectOption {
   sortOrder: number;
 
   /**
-   * 是否默认项（1=是，0=否；与 TaktDictData.IsDefault / sys_yes_no 一致）
+   * 是否默认项（1=是，0=否；与 TaktDictLine.IsDefault / sys_yes_no 一致）
    */
   isDefault?: number;
 }
@@ -353,7 +358,7 @@ export interface TaktTenantEntityBase {
   relatedPlant: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -436,7 +441,7 @@ export interface TaktCompanyEntityBase {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -514,7 +519,7 @@ export interface TaktApprovalEntityBase {
   companyCode: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 
@@ -618,7 +623,7 @@ export type TenantCultureDtoBase = {
    */
   tenantCode: string;
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string;
 } & Omit<TaktTenantEntityBase, 'id' | 'relatedPlant' | 'cultureCode' | 'tenantCode'>;

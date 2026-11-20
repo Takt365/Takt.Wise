@@ -13,14 +13,14 @@
 namespace Takt.Application.Dtos.Logistics.Materials;
 
 /// <summary>
-/// 在库金额统计查询 DTO（按评估期间 yyyy-MM）
+/// 在库金额统计查询 DTO（按会计期间 YYYY-MM）
 /// </summary>
 public class TaktMaterialMovingPriceStatQueryDto
 {
     /// <summary>
-    /// 评估期间（yyyy-MM；必填）
+    /// 会计期间（YYYY-MM；Length=7）
     /// </summary>
-    public string? ValuationPeriod { get; set; }
+    public string? PeriodCode { get; set; }
 }
 
 /// <summary>

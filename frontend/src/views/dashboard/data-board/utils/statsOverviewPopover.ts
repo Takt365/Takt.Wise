@@ -15,8 +15,8 @@ import type { StatsMetricPopoverRow } from '../components/StatsMetricPopoverPane
 import type { Message } from '@/types/foundation/message.types';
 import type { Online } from '@/types/foundation/online.types';
 import type { Announcement } from '@/types/routine/announcement.types';
-import type { Ticket } from '@/types/routine/help-desk/ticket.types';
-import type { Meeting } from '@/types/routine/meeting-center/meeting.types';
+import type { HelpTicketHeader } from '@/types/routine/help-desk/ticketHeader.types';
+import type { MeetingHeader } from '@/types/routine/meeting-center/meeting.types';
 import type { MeetingNotification } from '@/types/routine/meeting-center/meetingNotification.types';
 import type { FlowTodoItem } from '@/types/workflow/flowEngine.types';
 import {
@@ -120,7 +120,7 @@ export async function loadOverviewPopoverPreview(
       if (!hasPermission(DASHBOARD_STATS_PERMISSION.meetingList)) {
         return { rows: [], total: 0 };
       }
-      const res = await fetchDashboardListPreview<Meeting>(DASHBOARD_STATS_API.meetingList);
+      const res = await fetchDashboardListPreview<MeetingHeader>(DASHBOARD_STATS_API.meetingList);
       return {
         total: res.total,
         rows: res.rows.map((item) => ({
@@ -169,7 +169,7 @@ export async function loadOverviewPopoverPreview(
       if (!hasPermission(DASHBOARD_STATS_PERMISSION.helpDeskTicketList)) {
         return { rows: [], total: 0 };
       }
-      const res = await fetchDashboardListPreview<Ticket>(DASHBOARD_STATS_API.helpDeskTicketList);
+      const res = await fetchDashboardListPreview<HelpTicketHeader>(DASHBOARD_STATS_API.helpDeskTicketList);
       return {
         total: res.total,
         rows: res.rows.map((item) => ({

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/materials/material-group/composables
 // 文件名称：useMaterialGroupI18n.ts
-// 功能描述：Takt物料组主数据实体字段清单 + useMaterialGroupI18n（字段名映射一次，文案由 entity.materialgroup.* 种子动态解析）
+// 功能描述：物料组主数据实体字段清单 + useMaterialGroupI18n（字段名映射一次，文案由 entity.materialgroup.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -23,14 +23,17 @@ export const MATERIALGROUP_LIST_FIELDS = [
   'materialGroupCode',
   'materialGroupName',
   'materialGroupDescription',
+  'materialGroupCategory',
 ] as const
 
 /** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
 export const MATERIALGROUP_PLACEHOLDER = {
   tenantCode: 'optional',
-  materialGroupCode: 'required',
+  numberingRuleCode: 'select',
+  materialGroupCode: 'optional',
   materialGroupName: 'required',
   materialGroupDescription: 'optional',
+  materialGroupCategory: 'select',
   extField: 'optional',
   remark: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
@@ -49,13 +52,18 @@ export const MATERIALGROUP_QUERY_STRING_FIELDS = [
   'remark',
 ] as const satisfies readonly (keyof MaterialGroupQuery)[]
 
-export type MaterialGroupQueryField = (typeof MATERIALGROUP_QUERY_STRING_FIELDS)[number]
+export type MaterialGroupQueryField =
+  | (typeof MATERIALGROUP_QUERY_STRING_FIELDS)[number]
+  | 'materialGroupCategory'
 
 /** 高级查询抽屉全部字段（含数值） */
-export const MATERIALGROUP_QUERY_FIELDS: readonly MaterialGroupQueryField[] = [...MATERIALGROUP_QUERY_STRING_FIELDS]
+export const MATERIALGROUP_QUERY_FIELDS: readonly MaterialGroupQueryField[] = [
+  ...MATERIALGROUP_QUERY_STRING_FIELDS,
+  'materialGroupCategory',
+]
 
 /**
- * Takt物料组主数据实体字段 i18n：index / material-group-form 统一入口
+ * Takt物料组主数据实体字段 i18n：index / MaterialGroupForm 统一入口
  */
 export function useMaterialGroupI18n() {
   const ef = useEntityFieldI18n(MATERIALGROUP_ENTITY_SLUG)

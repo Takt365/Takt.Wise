@@ -28,8 +28,8 @@ import type {
   EcTeDraftFromSource,
   EcTeImportFromSource,
   EcTeImportFromSourceResult,
-  EcTeSourceEcInputItem,
-  EcTeSourceEcInputQuery,
+  EcTeSourceEcHeaderInputItem,
+  EcTeSourceEcHeaderInputQuery,
   EcTeSourcePlantCode,
 } from '@/types/logistics/manufacturing/engineering-change/ecTeSourceInput.types';
 
@@ -256,11 +256,11 @@ export function getEcTeSourcePlantCode(): Promise<EcTeSourcePlantCode> {
 
 /**
  * 获取尚未导入的来源设变列表（分页）
- * @param {EcTeSourceEcInputQuery} queryDto 查询参数
- * @returns {Promise<TaktPagedResult<EcTeSourceEcInputItem>>} 分页结果
+ * @param {EcTeSourceEcHeaderInputQuery} queryDto 查询参数
+ * @returns {Promise<TaktPagedResult<EcTeSourceEcHeaderInputItem>>} 分页结果
  */
-export function getUnimportedSourceEcTeList(queryDto: EcTeSourceEcInputQuery): Promise<TaktPagedResult<EcTeSourceEcInputItem>> {
-  return request<TaktPagedResult<EcTeSourceEcInputItem>>({
+export function getUnimportedSourceEcHeaderTeList(queryDto: EcTeSourceEcHeaderInputQuery): Promise<TaktPagedResult<EcTeSourceEcHeaderInputItem>> {
+  return request<TaktPagedResult<EcTeSourceEcHeaderInputItem>>({
     url: `${EC_ENG_API_BASE}/source-ec/unimported-list`,
     method: 'get',
     params: queryDto,

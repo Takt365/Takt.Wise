@@ -260,25 +260,25 @@ export function assignRoleDepts(roleId: string, deptIds: string[]): Promise<bool
 
 /**
  * 获取员工部门关联列表
- * @param {string} employeeId 员工ID
+ * @param {string} employeeHeaderId 员工ID
  * @returns {Promise<EmployeeDept[]>} 员工-部门关联列表
  */
-export function getEmployeeDeptIds(employeeId: string): Promise<EmployeeDept[]> {
+export function getEmployeeDeptIds(employeeHeaderId: string): Promise<EmployeeDept[]> {
   return request<EmployeeDept[]>({
-    url: `${RBAC_API_BASE}/employees/${employeeId}/depts`,
+    url: `${RBAC_API_BASE}/employees/${employeeHeaderId}/depts`,
     method: 'get',
   });
 }
 
 /**
  * 分配员工部门
- * @param {string} employeeId 员工ID
+ * @param {string} employeeHeaderId 员工ID
  * @param {string[]} deptIds 部门ID列表
  * @returns {Promise<boolean>} 是否成功
  */
-export function assignEmployeeDepts(employeeId: string, deptIds: string[]): Promise<boolean> {
+export function assignEmployeeDepts(employeeHeaderId: string, deptIds: string[]): Promise<boolean> {
   return request<boolean>({
-    url: `${RBAC_API_BASE}/employees/${employeeId}/depts`,
+    url: `${RBAC_API_BASE}/employees/${employeeHeaderId}/depts`,
     method: 'put',
     data: deptIds,
   });
@@ -286,25 +286,25 @@ export function assignEmployeeDepts(employeeId: string, deptIds: string[]): Prom
 
 /**
  * 获取员工岗位关联列表
- * @param {string} employeeId 员工ID
+ * @param {string} employeeHeaderId 员工ID
  * @returns {Promise<EmployeePost[]>} 员工-岗位关联列表
  */
-export function getEmployeePostIds(employeeId: string): Promise<EmployeePost[]> {
+export function getEmployeePostIds(employeeHeaderId: string): Promise<EmployeePost[]> {
   return request<EmployeePost[]>({
-    url: `${RBAC_API_BASE}/employees/${employeeId}/posts`,
+    url: `${RBAC_API_BASE}/employees/${employeeHeaderId}/posts`,
     method: 'get',
   });
 }
 
 /**
  * 分配员工岗位
- * @param {string} employeeId 员工ID
+ * @param {string} employeeHeaderId 员工ID
  * @param {string[]} postIds 岗位ID列表
  * @returns {Promise<boolean>} 是否成功
  */
-export function assignEmployeePosts(employeeId: string, postIds: string[]): Promise<boolean> {
+export function assignEmployeePosts(employeeHeaderId: string, postIds: string[]): Promise<boolean> {
   return request<boolean>({
-    url: `${RBAC_API_BASE}/employees/${employeeId}/posts`,
+    url: `${RBAC_API_BASE}/employees/${employeeHeaderId}/posts`,
     method: 'put',
     data: postIds,
   });

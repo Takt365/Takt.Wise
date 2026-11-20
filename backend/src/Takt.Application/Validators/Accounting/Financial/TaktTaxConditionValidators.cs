@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Accounting.Financial
 // 文件名称：TaktTaxConditionValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：TaxCondition 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktTaxCondition 生成，请按需审阅）
 // 
@@ -44,7 +44,7 @@ public class TaktTaxConditionCreateValidator : AbstractValidator<TaktTaxConditio
         RuleFor(x => x.ApplicationCode)
             .NotEmpty().WithMessage("应用程序不能为空")
             .MaximumLength(2).WithMessage("应用程序长度不能超过2个字符");
-        RuleFor(x => x.ConditionTypeCode)
+        RuleFor(x => x.ConditionType)
             .NotEmpty().WithMessage("条件类型不能为空")
             .MaximumLength(4).WithMessage("条件类型长度不能超过4个字符");
         RuleFor(x => x.CountryCode)
@@ -94,7 +94,7 @@ public class TaktTaxConditionUpdateValidator : AbstractValidator<TaktTaxConditio
         RuleFor(x => x.ApplicationCode)
             .NotEmpty().WithMessage("应用程序不能为空")
             .MaximumLength(2).WithMessage("应用程序长度不能超过2个字符");
-        RuleFor(x => x.ConditionTypeCode)
+        RuleFor(x => x.ConditionType)
             .NotEmpty().WithMessage("条件类型不能为空")
             .MaximumLength(4).WithMessage("条件类型长度不能超过4个字符");
         RuleFor(x => x.CountryCode)
@@ -138,7 +138,7 @@ public class TaktTaxConditionImportValidator : AbstractValidator<TaktTaxConditio
         RuleFor(x => x.ApplicationCode)
             .NotEmpty().WithMessage("应用程序不能为空")
             .MaximumLength(2).WithMessage("应用程序长度不能超过2个字符");
-        RuleFor(x => x.ConditionTypeCode)
+        RuleFor(x => x.ConditionType)
             .NotEmpty().WithMessage("条件类型不能为空")
             .MaximumLength(4).WithMessage("条件类型长度不能超过4个字符");
         RuleFor(x => x.CountryCode)

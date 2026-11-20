@@ -433,7 +433,7 @@ import AdminDivisionForm from './components/AdminDivisionForm.vue'
 import { getAdminDivisionTree, getAdminDivisionById, createAdminDivision, updateAdminDivision, deleteAdminDivisionById, deleteAdminDivisionBatch, getAdminDivisionTemplate, importAdminDivision, exportAdminDivision, updateAdminDivisionStatus, updateAdminDivisionSort } from '@/api/foundation/adminDivision.api'
 import type { AdminDivision, AdminDivisionTree, AdminDivisionUpdate } from '@/types/foundation/adminDivision.types'
 import type { TreeDropPayload } from '@/components/business/TaktTreeLeftTable/index.vue'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -572,7 +572,7 @@ const entityIdName = 'adminDivisionId'
 const treeTitleField = 'divisionName'
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /** 右侧查询条件过滤（仅影响表格展示，不重建左侧树） */
 function matchesAdminDivisionRightQuery(record: Record<string, unknown>): boolean {
@@ -1494,7 +1494,7 @@ function handleResizeColumn() {}
 
 /** 页面挂载：仅拉左树根（tree API）；右表待选中 */
 onMounted(() => {
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   void loadData()
 })
 useTableRefresh(loadData)

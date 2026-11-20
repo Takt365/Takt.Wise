@@ -98,7 +98,7 @@ public partial class TaktCodeGenPreviewResultDto
 
 /// <summary>
 /// 从数据库导入表请求（有表导入）：TenantCode、表名，可选表配置覆盖。
-/// 注意：无表配置请直接使用 TaktGenTable 标准 CRUD 接口创建。
+/// 注意：无表配置请直接使用 TaktGenHeader 标准 CRUD 接口创建。
 /// </summary>
 public partial class TaktImportTableFromDatabaseRequestDto
 {
@@ -115,7 +115,7 @@ public partial class TaktImportTableFromDatabaseRequestDto
     /// <summary>
     /// 表配置覆盖（可选，用于补充实体类名、业务名等）
     /// </summary>
-    public TaktGenTableCreateDto? TableOverrides { get; set; }
+    public TaktGenHeaderCreateDto? TableOverrides { get; set; }
 }
 
 /// <summary>
@@ -135,7 +135,7 @@ public partial class TaktIsGenCodeDto
     /// </summary>
     [AdaptMember("Id")]
     [JsonConverter(typeof(SqlSugar.ValueToStringConverter))]
-    public long GenTableId { get; set; }
+    public long GenHeaderId { get; set; }
 
     /// <summary>
     /// 是否生成代码（0=否，1=是）
@@ -154,7 +154,7 @@ public partial class TaktInitializeTableFromEntityRequestDto
     public string TenantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 实体类型全名（如 Takt.Domain.Entities.Code.Generator.TaktGenTable）
+    /// 实体类型全名（如 Takt.Domain.Entities.Code.Generator.TaktGenHeader）
     /// </summary>
     public string EntityTypeFullName { get; set; } = string.Empty;
 }
@@ -229,7 +229,7 @@ public partial class TaktPreviewCodeRequestDto
 
     /// <summary>
     /// 路径映射：模板键 → 目标相对路径
-    /// 例如：{ "Backend/Crud/Csharp/Entity.cs": "src/Takt.Domain/Entities/TaktGenTable.cs" }
+    /// 例如：{ "Backend/Crud/Csharp/Entity.cs": "src/Takt.Domain/Entities/TaktGenHeader.cs" }
     /// </summary>
     public Dictionary<string, string>? PathMappings { get; set; }
 

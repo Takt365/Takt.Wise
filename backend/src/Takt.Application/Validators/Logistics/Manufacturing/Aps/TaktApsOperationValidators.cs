@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Manufacturing.Aps
 // 文件名称：TaktApsOperationValidators.cs
-// 创建时间：2026-11-06
+// 创建时间：2026-11-16
 // 创建人：Takt365(Auto Generated)
 // 功能描述：ApsOperation 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktApsOperation 生成，请按需审阅）
 // 
@@ -46,12 +46,12 @@ public class TaktApsOperationCreateValidator : AbstractValidator<TaktApsOperatio
         RuleFor(x => x.ApsOrderCode)
             .NotEmpty().WithMessage("APS 订单编码不能为空").When(x => x.ApsOrderId <= 0)
             .MaximumLength(12).WithMessage("APS 订单编码长度不能超过12个字符");
-        RuleFor(x => x.RoutingItemId)
+        RuleFor(x => x.RoutingLineId)
             .GreaterThanOrEqualTo(0).WithMessage("工艺路线工序 ID不能为负数");
         RuleFor(x => x.ProcessCode)
             .NotEmpty().WithMessage("工序编码不能为空")
             .MaximumLength(4).WithMessage("工序编码长度不能超过4个字符");
-        RuleFor(x => x.WorkCenterResourceId)
+        RuleFor(x => x.WorkCenterLineId)
             .GreaterThanOrEqualTo(0).WithMessage("工作中心资源 ID不能为负数");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
@@ -93,12 +93,12 @@ public class TaktApsOperationUpdateValidator : AbstractValidator<TaktApsOperatio
         RuleFor(x => x.ApsOrderCode)
             .NotEmpty().WithMessage("APS 订单编码不能为空").When(x => x.ApsOrderId <= 0)
             .MaximumLength(12).WithMessage("APS 订单编码长度不能超过12个字符");
-        RuleFor(x => x.RoutingItemId)
+        RuleFor(x => x.RoutingLineId)
             .GreaterThanOrEqualTo(0).WithMessage("工艺路线工序 ID不能为负数");
         RuleFor(x => x.ProcessCode)
             .NotEmpty().WithMessage("工序编码不能为空")
             .MaximumLength(4).WithMessage("工序编码长度不能超过4个字符");
-        RuleFor(x => x.WorkCenterResourceId)
+        RuleFor(x => x.WorkCenterLineId)
             .GreaterThanOrEqualTo(0).WithMessage("工作中心资源 ID不能为负数");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
@@ -134,12 +134,12 @@ public class TaktApsOperationImportValidator : AbstractValidator<TaktApsOperatio
         RuleFor(x => x.ApsOrderCode)
             .NotEmpty().WithMessage("APS 订单编码不能为空")
             .MaximumLength(12).WithMessage("APS 订单编码长度不能超过12个字符");
-        RuleFor(x => x.RoutingItemId)
+        RuleFor(x => x.RoutingLineId)
             .GreaterThanOrEqualTo(0).WithMessage("工艺路线工序 ID不能为负数");
         RuleFor(x => x.ProcessCode)
             .NotEmpty().WithMessage("工序编码不能为空")
             .MaximumLength(4).WithMessage("工序编码长度不能超过4个字符");
-        RuleFor(x => x.WorkCenterResourceId)
+        RuleFor(x => x.WorkCenterLineId)
             .GreaterThanOrEqualTo(0).WithMessage("工作中心资源 ID不能为负数");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符").When(x => !string.IsNullOrWhiteSpace(x.ExtField));

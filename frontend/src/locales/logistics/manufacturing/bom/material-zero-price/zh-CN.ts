@@ -29,13 +29,24 @@ export default {
     exportFailed: '零材料成本导出失败',
     costSum: '计算成本',
     costRecalculate: '重算成本',
-    costAverage: '计算机种平均成本',
-    purchaseConditionBackfill: '回填采购价',
-    purchaseConditionBackfillSuccess:
+    costAverage: '机种成本',
+    costAverageTooltip: '计算机种的平均成本',
+    purchaseConditionHeaderBackfill: '采购',
+    purchaseConditionHeaderBackfillTooltip: '使用最近采购价格回填',
+    purchaseConditionHeaderBackfillSuccess:
       '{month} 回填采购价完成：扫描 {scanned} 行，更新 {updated}，无价格 {skipped}，未变化 {unchanged}',
-    purchaseConditionBackfillFailed: '回填采购价失败',
+    purchaseConditionHeaderBackfillFailed: '回填采购价失败',
+    standardPriceBackfill: '标准',
+    standardPriceBackfillTooltip: '使用标准价格回填',
+    standardPriceBackfillConfirmTitle: '确认回填标准价格？',
+    standardPriceBackfillConfirmContent:
+      '将按当前工厂与核算月 {month}（及机种条件），用物料评估同期间标准价格、价格单位、币种，写入标准价为 0 的展开行。已有标准价不覆盖。',
+    standardPriceBackfillSuccess:
+      '{month} 回填标准价格完成：扫描 {scanned} 行，更新 {updated}，无标准价 {skipped}，未变化 {unchanged}',
+    standardPriceBackfillFailed: '回填标准价格失败',
     movingPriceBackfill: '回填移动价格',
-    movingPriceBackfillBatch: '批量回填替代价格',
+    movingPriceBackfillBatch: '替代',
+    movingPriceBackfillBatchTooltip: '批量回填当前月移动价格为0，且有替代组件的价格',
     movingPriceBackfillRow: '回填移动价格',
     movingPriceBackfillNoSuggested: '无建议代替组件，无法回填移动价格',
     movingPriceBackfillConfirmTitle: '确认回填移动价格？',
@@ -64,10 +75,16 @@ export default {
     movingPriceManualSuccess:
       '{month} 手工替换完成：原组件 {component} ← 新组件 {source}，明细扫描 {scanned}、更新 {updated}、未变化 {unchanged}；产品月成本 {productCost}、机种月成本 {modelAverage}；{priceInfo}',
     movingPriceManualFailed: '手工替换更新移动价格失败',
-    latestPurchaseCost: '计算最近采购成本',
+    latestPurchaseCost: '采购成本',
+    latestPurchaseCostTooltip: '利用最近采购价格计算采购成本',
     latestPurchaseCostSuccess:
       '{month} 计算最近采购成本完成：扫描 {scanned} 行，刷新 {refreshed} 组，跳过 {skipped} 组',
     latestPurchaseCostFailed: '计算最近采购成本失败',
+    standardCost: '标准成本',
+    standardCostTooltip: '利用标准价格计算标准成本',
+    standardCostSuccess:
+      '{month} 计算标准成本完成：扫描 {scanned} 行，刷新 {refreshed} 组，跳过 {skipped} 组',
+    standardCostFailed: '计算标准成本失败',
     costSumSubmitted: '已提交 {month} 后台计算成本（全部物料类型），完成后将通知您',
     costRecalculateSubmitted: '已提交 {month} 后台重算（全部物料类型；先归零再汇总），完成后将通知您',
     costRecalculateCompleted: '{month} 处理完成（耗时 {duration}，刷新 {refreshed} 组，跳过 {skipped} 组）',
@@ -77,7 +94,8 @@ export default {
     costAverageSuccess:
       '{month} 计算平均成本完成：扫描 {scanned} 行（产品月成本>0共 {positiveCostRows}），机种更新 {modelUpdated}，类型更新 {typeUpdated}，月均更新 {averageUpdated}（有成本组 {groupsWithCost}/{groups}，无成本组 {groupsNoCost}）',
     costAverageFailed: '计算平均成本失败',
-    pcbSectMark: 'PCB SECT标识',
+    pcbSectMark: '标识',
+    pcbSectMarkTooltip: 'BOM中排除PCB SECT项',
     pcbSectMarkConfirmTitle: '确认标记 PCB SECT 整树？',
     pcbSectMarkConfirmContent:
       '将按当前工厂与核算月 {month}（及机种条件）识别组件描述含「PCB SECT」的节点及其子层级整树，在明细 pcb_sect_indicator 写入 X（已有标识跳过）。',
@@ -85,6 +103,7 @@ export default {
       '{month} PCB SECT 打标完成：扫描 {scanned}，整树 {pcbSect}，新标 {updated}，已有 {unchanged}',
     pcbSectMarkFailed: 'PCB SECT 打标失败',
     stripLeadingZeros: '前导0',
+    stripLeadingZerosTooltip: '删除纯数值物料编码的前导0',
     stripLeadingZerosConfirmTitle: '确认去掉前导 0？',
     stripLeadingZerosConfirmContent:
       '将当前工厂 {plant} 的成本汇总表产品编码，以及明细表（含各年分表）的产品编码、组件编码中，纯数字且带前导 0 的值去掉前导 0。例如 000000001918610130 变为 1918610130。含字母的编码（如 0919MH8G93）不改。去掉后与已有唯一键冲突的行会跳过。',

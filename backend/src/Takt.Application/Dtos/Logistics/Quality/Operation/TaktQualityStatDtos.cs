@@ -67,20 +67,20 @@ public class TaktQualityInspectionStatDto
 /// <summary>
 /// IQC 检验统计 DTO
 /// </summary>
-public class TaktIqcOrderStatDto : TaktQualityInspectionStatDto
+public class TaktIqcOrderHeaderStatDto : TaktQualityInspectionStatDto
 {
 }
 
 /// <summary>
 /// FQC 检验统计 DTO
 /// </summary>
-public class TaktFqcOrderStatDto : TaktQualityInspectionStatDto
+public class TaktFqcOrderHeaderStatDto : TaktQualityInspectionStatDto
 {
 }
 
 /// <summary>
 /// IPQC 检验统计 DTO
 /// </summary>
-public class TaktIpqcOrderStatDto : TaktQualityInspectionStatDto
+public class TaktIpqcOrderHeaderStatDto : TaktQualityInspectionStatDto
 {
 }

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Materials
 // 文件名称：TaktMaterialGroupDtos.cs
-// 创建时间：2026-08-13
+// 创建时间：2026-11-11
 // 创建人：Takt365(Auto Generated)
 // 功能描述：MaterialGroup 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktMaterialGroup 生成，请按需审阅）
 // 
@@ -36,7 +36,7 @@ public class TaktMaterialGroupDto : TaktTenantCoreDtoBase
     public long MaterialGroupId { get; set; }
 
     /// <summary>
-    /// 物料组编码（group_code；租户内唯一；与物料 material_group 对齐）
+    /// 物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）
     /// </summary>
     public string MaterialGroupCode { get; set; } = string.Empty;
 
@@ -46,14 +46,19 @@ public class TaktMaterialGroupDto : TaktTenantCoreDtoBase
     public string MaterialGroupName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 排序号（回填）（sort；越小越靠前）
-    /// </summary>
-    public int SortOrder { get; set; } = 0;
-
-    /// <summary>
     /// 物料组描述（description）
     /// </summary>
     public string? MaterialGroupDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+    /// </summary>
+    public int MaterialGroupCategory { get; set; } = 0;
+
+    /// <summary>
+    /// 排序号（回填）（sort；越小越靠前）
+    /// </summary>
+    public int SortOrder { get; set; } = 0;
 
 }
 
@@ -73,7 +78,7 @@ public class TaktMaterialGroupQueryDto : TaktPagedQuery
     public string? TenantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料组编码（group_code；租户内唯一；与物料 material_group 对齐）
+    /// 物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）
     /// </summary>
     public string? MaterialGroupCode { get; set; } = string.Empty;
 
@@ -83,14 +88,19 @@ public class TaktMaterialGroupQueryDto : TaktPagedQuery
     public string? MaterialGroupName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 排序号（回填）（sort；越小越靠前）
-    /// </summary>
-    public int? SortOrder { get; set; }
-
-    /// <summary>
     /// 物料组描述（description）
     /// </summary>
     public string? MaterialGroupDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+    /// </summary>
+    public int? MaterialGroupCategory { get; set; }
+
+    /// <summary>
+    /// 排序号（回填）（sort；越小越靠前）
+    /// </summary>
+    public int? SortOrder { get; set; }
 
     /// <summary>
     /// 创建时间（范围查询-开始）
@@ -128,10 +138,15 @@ public class TaktMaterialGroupCreateDto
     public string TenantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料组编码（group_code；租户内唯一；与物料 material_group 对齐）
+    /// 物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）
     /// </summary>
-    [Required(ErrorMessage = "物料组编码（group_code；租户内唯一；与物料 material_group 对齐）不能为空")]
+    [Required(ErrorMessage = "物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）不能为空")]
     public string MaterialGroupCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+    /// </summary>
+    public string? NumberingRuleCode { get; set; }
 
     /// <summary>
     /// 物料组名称（group_name）
@@ -143,6 +158,11 @@ public class TaktMaterialGroupCreateDto
     /// 物料组描述（description）
     /// </summary>
     public string? MaterialGroupDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+    /// </summary>
+    public int MaterialGroupCategory { get; set; } = 0;
 
     /// <summary>
     /// 扩展字段JSON
@@ -196,7 +216,7 @@ public class TaktMaterialGroupSortDto
     /// <summary>
     /// 排序号（回填）（sort；越小越靠前）
     /// </summary>
-    [Required(ErrorMessage = "排序号（sort；越小越靠前）不能为空")]
+    [Required(ErrorMessage = "排序号（回填）（sort；越小越靠前）不能为空")]
     public int SortOrder { get; set; } = 0;
 }
 
@@ -215,7 +235,7 @@ public class TaktMaterialGroupTemplateDto
     public string? TenantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料组编码（group_code；租户内唯一；与物料 material_group 对齐）
+    /// 物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）
     /// </summary>
     public string? MaterialGroupCode { get; set; } = string.Empty;
 
@@ -228,6 +248,11 @@ public class TaktMaterialGroupTemplateDto
     /// 物料组描述（description）
     /// </summary>
     public string? MaterialGroupDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+    /// </summary>
+    public int? MaterialGroupCategory { get; set; }
 
     /// <summary>
     /// 扩展字段JSON
@@ -252,7 +277,7 @@ public class TaktMaterialGroupImportDto
     public string? TenantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料组编码（group_code；租户内唯一；与物料 material_group 对齐）
+    /// 物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）
     /// </summary>
     public string? MaterialGroupCode { get; set; } = string.Empty;
 
@@ -265,6 +290,11 @@ public class TaktMaterialGroupImportDto
     /// 物料组描述（description）
     /// </summary>
     public string? MaterialGroupDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+    /// </summary>
+    public int? MaterialGroupCategory { get; set; }
 
     /// <summary>
     /// 扩展字段JSON
@@ -295,7 +325,7 @@ public class TaktMaterialGroupExportDto
     public long MaterialGroupId { get; set; }
 
     /// <summary>
-    /// 物料组编码（group_code；租户内唯一；与物料 material_group 对齐）
+    /// 物料组编码（与员工编码同长 6；租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料组编码规则生成并展示，非手输；单据类型菜单：物料组）
     /// </summary>
     public string MaterialGroupCode { get; set; } = string.Empty;
 
@@ -305,14 +335,19 @@ public class TaktMaterialGroupExportDto
     public string MaterialGroupName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 排序号（回填）（sort；越小越靠前）
-    /// </summary>
-    public int SortOrder { get; set; } = 0;
-
-    /// <summary>
     /// 物料组描述（description）
     /// </summary>
     public string? MaterialGroupDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料组类别（字典 logistics_materials_material_group_category；DictValue=1000～1900 物料组编码档；1000=原材料 1100=金属原材料 … 1900=其他原材料）
+    /// </summary>
+    public int MaterialGroupCategory { get; set; } = 0;
+
+    /// <summary>
+    /// 排序号（回填）（sort；越小越靠前）
+    /// </summary>
+    public int SortOrder { get; set; } = 0;
 
     /// <summary>
     /// 扩展字段JSON

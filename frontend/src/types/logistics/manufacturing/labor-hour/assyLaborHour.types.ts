@@ -24,12 +24,12 @@ import type {
  */
 export interface AssyLaborHour extends CompanyDtoBase {
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode: string
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictData 另可用 mul=多种语言内容）
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string
 
@@ -49,32 +49,32 @@ export interface AssyLaborHour extends CompanyDtoBase {
   shiftNo?: number;
 
   /**
-   * 标准产能（统计：TaktAssyOutput.StdCapacity 合计）
+   * 标准产能（统计：TaktAssyOutputHeader.StdCapacity 合计）
    */
   stdCapacity?: number;
 
   /**
-   * 实际生产数量（统计：TaktAssyOutputDetail.ProdActualQty 合计）
+   * 实际生产数量（统计：TaktAssyOutputLine.ProdActualQty 合计）
    */
   prodActualQty?: number;
 
   /**
-   * 投入工时(分钟)（统计：TaktAssyOutputDetail.InputMinutes 合计）
+   * 投入工时(分钟)（统计：TaktAssyOutputLine.InputMinutes 合计）
    */
   inputMinutes?: number;
 
   /**
-   * 停线损失工时(分钟)（统计：TaktAssyOutputDetail.DowntimeMinutes 合计）
+   * 停线损失工时(分钟)（统计：TaktAssyOutputLine.DowntimeMinutes 合计）
    */
   downtimeMinutes?: number;
 
   /**
-   * 报工工时(分钟)（统计：TaktAssyOutputDetail.ConfirmMinutes 合计）
+   * 报工工时(分钟)（统计：TaktAssyOutputLine.ConfirmMinutes 合计）
    */
   confirmMinutes?: number;
 
   /**
-   * 实际工时(分钟)（统计：TaktAssyOutputDetail.ActualMinutes 合计）
+   * 实际工时(分钟)（统计：TaktAssyOutputLine.ActualMinutes 合计）
    */
   actualMinutes?: number;
 
@@ -122,32 +122,32 @@ export interface AssyLaborHourExport {
   shiftNo: number;
 
   /**
-   * 标准产能（统计：TaktAssyOutput.StdCapacity 合计）
+   * 标准产能（统计：TaktAssyOutputHeader.StdCapacity 合计）
    */
   stdCapacity: number;
 
   /**
-   * 实际生产数量（统计：TaktAssyOutputDetail.ProdActualQty 合计）
+   * 实际生产数量（统计：TaktAssyOutputLine.ProdActualQty 合计）
    */
   prodActualQty: number;
 
   /**
-   * 投入工时(分钟)（统计：TaktAssyOutputDetail.InputMinutes 合计）
+   * 投入工时(分钟)（统计：TaktAssyOutputLine.InputMinutes 合计）
    */
   inputMinutes: number;
 
   /**
-   * 停线损失工时(分钟)（统计：TaktAssyOutputDetail.DowntimeMinutes 合计）
+   * 停线损失工时(分钟)（统计：TaktAssyOutputLine.DowntimeMinutes 合计）
    */
   downtimeMinutes: number;
 
   /**
-   * 报工工时(分钟)（统计：TaktAssyOutputDetail.ConfirmMinutes 合计）
+   * 报工工时(分钟)（统计：TaktAssyOutputLine.ConfirmMinutes 合计）
    */
   confirmMinutes: number;
 
   /**
-   * 实际工时(分钟)（统计：TaktAssyOutputDetail.ActualMinutes 合计）
+   * 实际工时(分钟)（统计：TaktAssyOutputLine.ActualMinutes 合计）
    */
   actualMinutes: number;
 

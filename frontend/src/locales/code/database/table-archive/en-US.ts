@@ -40,7 +40,7 @@ export default {
     tip: {
       archivekeycolumn:
         'Archive key column: the physical column that decides which year a row belongs to (e.g. costing_date). Preview/archive filters by this column and moves matching rows into archive tables named by key kind. Pick a column that matches your business year.',
-      archivekeykind:
+      archivekeytype:
         'Archive key kind (dict sys_archive_key_kind): standard date formats. 1=yyyyMMddHHmmss → …_20251010101000; 2=yyyyMM → …_202510; 3=yyyy (default) → …_2025. Archive name is {table}_{formatCode}. Suggested from column type after you pick a column; you may override.',
       retainhotyears:
         'Hot retain years: fixed to 1 (not editable). Current-year data stays in the hot table; only years ≤ currentYear−1 may be archived (e.g. in 2026, only ≤2025).',

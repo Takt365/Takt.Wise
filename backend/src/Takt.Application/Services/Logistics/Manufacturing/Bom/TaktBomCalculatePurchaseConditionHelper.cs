@@ -1,7 +1,7 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Bom
-// 文件名称：TaktBomCalculatePurchaseConditionHelper.cs
+// 文件名称：TaktBomCalculatePurchaseConditionHeaderHelper.cs
 // 创建时间：2026-08-14
 // 创建人：Takt365(Cursor AI)
 // 功能描述：BOM 明细采购价回填：ValidFrom≤核算日最近主表；仅空字段写入；快照合并 ExtField._bk
@@ -20,10 +20,10 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Bom;
 /// <summary>
 /// BOM 明细采购价回填解析（无 I/O）
 /// </summary>
-public static class TaktBomCalculatePurchaseConditionHelper
+public static class TaktBomCalculatePurchaseConditionHeaderHelper
 {
     /// <summary>
-    /// 采购总价条件类型（与 TaktPurchaseCondition.PriceType 默认 PB00 一致）
+    /// 采购总价条件类型（与 TaktPurchaseConditionHeader.PriceType 默认 PB00 一致）
     /// </summary>
     public const string GrossPriceType = "PB00";
     /// <summary>
@@ -54,8 +54,8 @@ public static class TaktBomCalculatePurchaseConditionHelper
     /// <param name="headers">同组件物料的采购价格主表（不按工厂过滤）</param>
     /// <param name="costingDate">核算日期</param>
     /// <returns>主表；无 ≤核算日 的有效起始则 null</returns>
-    public static TaktPurchaseCondition? ResolveNearestHeader(
-        IReadOnlyList<TaktPurchaseCondition> headers,
+    public static TaktPurchaseConditionHeader? ResolveNearestHeader(
+        IReadOnlyList<TaktPurchaseConditionHeader> headers,
         DateTime costingDate)
     {
         ArgumentNullException.ThrowIfNull(headers);
@@ -63,16 +63,16 @@ public static class TaktBomCalculatePurchaseConditionHelper
         {
             return null;
         }
-        var day = TaktBomMaterialCostItemLineCostHelper.NormalizeCostingDate(costingDate);
+        var day = TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(costingDate);
         var pastOrOn = headers
-            .Where(h => TaktBomMaterialCostItemLineCostHelper.NormalizeCostingDate(h.ValidFrom) <= day)
+            .Where(h => TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(h.ValidFrom) <= day)
             .ToList();
         if (pastOrOn.Count == 0)
         {
             return null;
         }
         return pastOrOn
-            .OrderByDescending(h => TaktBomMaterialCostItemLineCostHelper.NormalizeCostingDate(h.ValidFrom))
+            .OrderByDescending(h => TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(h.ValidFrom))
             .ThenBy(h => PreferGrossPriceRank(h.PriceType))
             .ThenByDescending(h => h.Id)
             .First();
@@ -83,7 +83,7 @@ public static class TaktBomCalculatePurchaseConditionHelper
     /// </summary>
     /// <param name="items">同一主表下条件行</param>
     /// <returns>条件行；全作废或空则 null</returns>
-    public static TaktPurchaseConditionItem? ResolveActiveItem(IReadOnlyList<TaktPurchaseConditionItem> items)
+    public static TaktPurchaseConditionLine? ResolveActiveItem(IReadOnlyList<TaktPurchaseConditionLine> items)
     {
         ArgumentNullException.ThrowIfNull(items);
         return items
@@ -103,7 +103,7 @@ public static class TaktBomCalculatePurchaseConditionHelper
     /// <param name="componentQuantity">组件数量</param>
     /// <returns>净价（5 位小数）</returns>
     public static decimal ResolveNetPrice(
-        TaktPurchaseConditionItem item,
+        TaktPurchaseConditionLine item,
         IReadOnlyList<TaktPurchaseConditionScaleQuantity> quantityScales,
         IReadOnlyList<TaktPurchaseConditionScaleValue> valueScales,
         decimal componentQuantity)
@@ -118,15 +118,15 @@ public static class TaktBomCalculatePurchaseConditionHelper
             || (!string.Equals(basis, ValueScaleBasis, StringComparison.OrdinalIgnoreCase) && qtyRows.Count > 0);
         if (preferQuantity && qtyRows.Count > 0)
         {
-            return TaktBomMaterialCostItemLineCostHelper.RoundCost(
+            return TaktBomMaterialCostLineCostHelper.RoundCost(
                 PickScalePrice(qtyRows, s => s.ScaleQuantity, s => s.Price, componentQuantity));
         }
         if (valueRows.Count > 0)
         {
-            return TaktBomMaterialCostItemLineCostHelper.RoundCost(
+            return TaktBomMaterialCostLineCostHelper.RoundCost(
                 PickScalePrice(valueRows, s => s.ScaleValue, s => s.Price, componentQuantity));
         }
-        return TaktBomMaterialCostItemLineCostHelper.RoundCost(item.Price);
+        return TaktBomMaterialCostLineCostHelper.RoundCost(item.Price);
     }
 
     /// <summary>
@@ -138,9 +138,9 @@ public static class TaktBomCalculatePurchaseConditionHelper
     /// <param name="netPrice">净价</param>
     /// <returns>任一空字段被写入则为 true</returns>
     public static bool ApplyPurchaseFields(
-        TaktBomMaterialCostItem row,
-        TaktPurchaseCondition header,
-        TaktPurchaseConditionItem item,
+        TaktBomMaterialCostLine row,
+        TaktPurchaseConditionHeader header,
+        TaktPurchaseConditionLine item,
         decimal netPrice)
     {
         ArgumentNullException.ThrowIfNull(row);
@@ -193,35 +193,35 @@ public static class TaktBomCalculatePurchaseConditionHelper
         {
             return false;
         }
-        var validFrom = TaktBomMaterialCostItemLineCostHelper.NormalizeCostingDate(header.ValidFrom);
+        var validFrom = TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(header.ValidFrom);
         var priceCode = header.PurchaseConditionCode?.Trim() ?? string.Empty;
         filled["at"] = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
         filled["purchase_condition_code"] = priceCode;
         filled["valid_from"] = validFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         filled["price"] = netPrice;
-        filled["price_info"] = FormatPurchaseConditionInfo(priceCode, supplier, validFrom, netPrice);
+        filled["price_info"] = FormatPurchaseConditionHeaderInfo(priceCode, supplier, validFrom, netPrice);
         row.ExtField = MergeBkExtField(row.ExtField, ExtFieldBackfillBcKey, filled);
         return true;
     }
 
     /// <summary>
-    /// 可读采购价标识：定价记录号：供应商：有效起始日：价格
+    /// 可读采购价标识：定价条件编码：供应商：有效起始日：价格
     /// </summary>
-    /// <param name="purchaseConditionCode">定价记录号</param>
+    /// <param name="purchaseConditionCode">定价条件编码</param>
     /// <param name="supplierCode">供应商</param>
     /// <param name="validFrom">有效起始日</param>
     /// <param name="price">价格</param>
     /// <returns>可读字符串</returns>
-    public static string FormatPurchaseConditionInfo(
+    public static string FormatPurchaseConditionHeaderInfo(
         string purchaseConditionCode,
         string supplierCode,
         DateTime validFrom,
         decimal price)
     {
-        var day = TaktBomMaterialCostItemLineCostHelper.NormalizeCostingDate(validFrom)
+        var day = TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(validFrom)
             .ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         return string.Concat(
-            "定价记录号：",
+            "定价条件编码：",
             purchaseConditionCode?.Trim() ?? string.Empty,
             "：供应商：",
             supplierCode?.Trim() ?? string.Empty,

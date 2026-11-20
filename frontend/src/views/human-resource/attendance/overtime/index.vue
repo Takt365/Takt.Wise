@@ -1,8 +1,8 @@
 <!-- ======================================== -->
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
-<!-- 命名空间：@/views/human-resource/attendance/overtime -->
+<!-- 命名空间：@/views/human-resource/attendance/overtimeHeader -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：加班申请管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：加班申请管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getOvertimeId"
+      :master-row-key="getOvertimeHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="overtimeId"
+      master-id-column-key="overtimeHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="approval"
       @master-change="handleTableChange"
@@ -40,11 +40,11 @@
           @reset="handleReset"
         />
         <TaktToolsBar
-      create-permission="human:resource:attendance:overtime:create"
-      update-permission="human:resource:attendance:overtime:update"
-      delete-permission="human:resource:attendance:overtime:delete"
-      import-permission="human:resource:attendance:overtime:import"
-      export-permission="human:resource:attendance:overtime:export"
+      create-permission="human:resource:attendance:overtimeHeader:create"
+      update-permission="human:resource:attendance:overtimeHeader:update"
+      delete-permission="human:resource:attendance:overtimeHeader:delete"
+      import-permission="human:resource:attendance:overtimeHeader:import"
+      export-permission="human:resource:attendance:overtimeHeader:export"
       :show-create="true"
       :show-update="true"
       :show-delete="true"
@@ -76,18 +76,18 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'overtimeStatus'">
           <TaktDictTag
-            :value="getOvertimeDictValue(record, 'overtimeStatus')"
+            :value="getOvertimeHeaderDictValue(record, 'overtimeStatus')"
             dict-type="sys_approval_status"
           />
         </template>
       </template>
       <template #detail>
-        <OvertimeItemPanel
-          ref="overtimeItemPanelRef"
+        <OvertimeLinePanel
+          ref="overtimeLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -99,8 +99,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <OvertimeForm
-        :key="formData?.overtimeId ?? 'create'"
+      <OvertimeHeaderForm
+        :key="formData?.overtimeHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -111,7 +111,7 @@
       v-model:open="advancedQueryVisible"
       v-model:visible-field-keys="visibleQueryFieldKeys"
       :fields="queryFieldsMeta"
-      :storage-key="'takt-query-fields-human-resource-attendance-overtime'"
+      :storage-key="'takt-query-fields-human-resource-attendance-overtimeHeader'"
       :form-model="advancedQueryForm"
       @submit="handleAdvancedQuerySubmit"
       @reset="handleAdvancedQueryReset"
@@ -250,7 +250,7 @@
       <a-form-item :label="pi.queryLabel('handlingBy')">
         <TaktSelect
           v-model:value="advancedQueryForm.handlingBy"
-          api-url="TaktEmployees/options"
+          api-url="TaktEmployeeHeaders/options"
           :placeholder="pi.queryPh('handlingBy', 'select')"
           allow-clear
         />
@@ -476,7 +476,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'overtimeId'"
+      :id-column-key="'overtimeHeaderId'"
       :action-column-key="'action'"
       entity-scope="approval"
       table-mode="masterDetailMaster"
@@ -488,8 +488,8 @@
 
 <script setup lang="ts">
 /**
- * 加班申请管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
- * @module views/human-resource/attendance/overtime
+ * 加班申请管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
+ * @module views/human-resource/attendance/overtimeHeader
  */
 import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
@@ -497,32 +497,32 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import OvertimeForm from './components/OvertimeForm.vue'
-import OvertimeItemPanel from './components/OvertimeItemPanel.vue'
-import { provideOvertimeMasterContext, type OvertimeRowRecord } from './composables/useOvertimeMasterContext'
-import { getOvertimeList, getOvertimeById, createOvertime, updateOvertime, deleteOvertimeById, deleteOvertimeBatch, getOvertimeTemplate, importOvertime, exportOvertime, updateOvertimeStatus } from '@/api/human-resource/attendance/overtime.api'
-import type { Overtime, OvertimeQuery } from '@/types/human-resource/attendance/overtime.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import OvertimeHeaderForm from './components/OvertimeHeaderForm.vue'
+import OvertimeLinePanel from './components/OvertimeLinePanel.vue'
+import { provideOvertimeHeaderMasterContext, type OvertimeHeaderRowRecord } from './composables/useOvertimeHeaderMasterContext'
+import { getOvertimeHeaderList, getOvertimeHeaderById, createOvertimeHeader, updateOvertimeHeader, deleteOvertimeHeaderById, deleteOvertimeHeaderBatch, getOvertimeHeaderTemplate, importOvertimeHeader, exportOvertimeHeader, updateOvertimeStatus } from '@/api/human-resource/attendance/overtimeHeader.api'
+import type { OvertimeHeader, OvertimeHeaderQuery } from '@/types/human-resource/attendance/overtimeHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useOvertimeI18n,
+  useOvertimeHeaderI18n,
   OVERTIME_LIST_FIELDS,
   OVERTIME_QUERY_STRING_FIELDS,
   OVERTIME_QUERY_FIELDS,
   OVERTIME_SELF_I18N_KEY,
-} from './composables/useOvertimeI18n'
+} from './composables/useOvertimeHeaderI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useOvertimeI18n()
+const pi = useOvertimeHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktOvertime')
+const excelNames = taktExcelEntityNames('TaktOvertimeHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -533,7 +533,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<Overtime[]>([])
+const dataSource = ref<OvertimeHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -541,9 +541,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<OvertimeRowRecord | null>(null)
+const selecmedRow = ref<OvertimeHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<OvertimeRowRecord[]>([])
+const selecmedRows = ref<OvertimeHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -552,7 +552,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<Overtime> | null>(null)
+const formData = ref<Partial<OvertimeHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -631,27 +631,27 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'overtimeId'
+const entityIdName = 'overtimeHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideOvertimeMasterContext()
-const overtimeItemPanelRef = ref<InstanceType<typeof OvertimeItemPanel> | null>(null)
+const { selecmedMasterRow } = provideOvertimeHeaderMasterContext()
+const overtimeLinePanelRef = ref<InstanceType<typeof OvertimeLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {OvertimeQuery} 查询 DTO
+ * @returns {OvertimeHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<OvertimeQuery>): OvertimeQuery {
+function buildListQuery(overrides?: Partial<OvertimeHeaderQuery>): OvertimeHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: OvertimeQuery = {
+  const query: OvertimeHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -659,7 +659,7 @@ function buildListQuery(overrides?: Partial<OvertimeQuery>): OvertimeQuery {
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof OvertimeQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof OvertimeHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -691,7 +691,7 @@ function buildListQuery(overrides?: Partial<OvertimeQuery>): OvertimeQuery {
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -699,9 +699,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: OvertimeRowRecord | null) {
+function syncMasterSelection(record: OvertimeHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getOvertimeId(record) : ''
+  selecmedMasterKey.value = record ? getOvertimeHeaderId(record) : ''
 }
 
 /**
@@ -709,8 +709,8 @@ function syncMasterSelection(record: OvertimeRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as OvertimeRowRecord
-  const key = getOvertimeId(row)
+  const row = record as unknown as OvertimeHeaderRowRecord
+  const key = getOvertimeHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -727,16 +727,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadOvertimeDetail(record: OvertimeRowRecord): Promise<Overtime | null> {
-  const id = getOvertimeId(record)
+async function loadOvertimeHeaderDetail(record: OvertimeHeaderRowRecord): Promise<OvertimeHeader | null> {
+  const id = getOvertimeHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getOvertimeById(id)
-    const index = dataSource.value.findIndex((row) => getOvertimeId(row) === id)
+    const detail = await getOvertimeHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getOvertimeHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as Overtime
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as OvertimeHeader
     }
     return detail
   } catch (error: any) {
@@ -749,13 +749,13 @@ async function loadOvertimeDetail(record: OvertimeRowRecord): Promise<Overtime |
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'overtimeId',
-    key: 'overtimeId',
+    dataIndex: 'overtimeHeaderId',
+    key: 'overtimeHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getOvertimeField(record, 'overtimeId') ?? ''
+    customRender: ({ record }: { record: any }) => getOvertimeHeaderField(record, 'overtimeHeaderId') ?? ''
   },
   {
     title: pi.label('handlingBy'),
@@ -764,7 +764,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeField(record, 'handlingBy') ?? ''
+    customRender: ({ record }: { record: any }) => getOvertimeHeaderField(record, 'handlingBy') ?? ''
   },
   {
     title: pi.label('handlingAt'),
@@ -773,7 +773,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeField(record, 'handlingAt') ?? ''
+    customRender: ({ record }: { record: any }) => getOvertimeHeaderField(record, 'handlingAt') ?? ''
   },
   {
     title: pi.label('handlingComment'),
@@ -782,7 +782,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeField(record, 'handlingComment') ?? ''
+    customRender: ({ record }: { record: any }) => getOvertimeHeaderField(record, 'handlingComment') ?? ''
   },
   {
     title: pi.label('overtimeStatus'),
@@ -799,23 +799,23 @@ const columns = computed<TableColumnsType>(() => [
         label: t('common.page.button.edit'),
         shape: 'plain',
         icon: RiEditLine,
-        permission: 'human:resource:attendance:overtime:update',
-        onClick: (record: OvertimeRowRecord) => handleEdit(record)
+        permission: 'human:resource:attendance:overtimeHeader:update',
+        onClick: (record: OvertimeHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
         label: t('common.page.button.delete'),
         shape: 'plain',
         icon: RiDeleteBinLine,
-        permission: 'human:resource:attendance:overtime:delete',
-        onClick: (record: OvertimeRowRecord) => handleDeleteOne(record)
+        permission: 'human:resource:attendance:overtimeHeader:delete',
+        onClick: (record: OvertimeHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getOvertimeId = (record: OvertimeRowRecord): string => {
+const getOvertimeHeaderId = (record: OvertimeHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -824,14 +824,14 @@ const getOvertimeId = (record: OvertimeRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getOvertimeField = (record: any, field: string): any => record?.[field]
+const getOvertimeHeaderField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getOvertimeDictValue = (
-  record: OvertimeRowRecord,
+const getOvertimeHeaderDictValue = (
+  record: OvertimeHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -843,7 +843,7 @@ const getOvertimeDictValue = (
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: OvertimeRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: OvertimeHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -853,16 +853,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: OvertimeRowRecord, selecmed: boolean) => {
+  onSelect: (record: OvertimeHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getOvertimeId(selecmedRow.value) === getOvertimeId(record)) {
+    } else if (selecmedRow.value && getOvertimeHeaderId(selecmedRow.value) === getOvertimeHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: OvertimeRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: OvertimeHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -877,11 +877,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getOvertimeList(buildListQuery())
+    const res = await getOvertimeHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[Overtime] 加载数据失败', { error })
+    logger.error('[OvertimeHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -947,11 +947,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: OvertimeRowRecord) {
+async function handleEdit(record: OvertimeHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadOvertimeDetail(record)
+    const detail = await loadOvertimeHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -981,17 +981,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateOvertime(id, payload as any)
+      await updateOvertimeHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createOvertime(payload as any)
+      await createOvertimeHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  overtimeItemPanelRef.value?.reload?.()
+  overtimeLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -1012,13 +1012,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getOvertimeTemplate(sheetName, fileName)
+  const res = await getOvertimeHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importOvertime(file, sheetName)
+  const raw = await importOvertimeHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -1027,7 +1027,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    overtimeItemPanelRef.value?.reload?.()
+    overtimeLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -1045,7 +1045,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportOvertime(
+    const exportMeta = await exportOvertimeHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -1070,21 +1070,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[Overtime] 导出失败', { error })
+    logger.error('[OvertimeHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: OvertimeRowRecord) {
+async function handleDeleteOne(record: OvertimeHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteOvertimeById((record as any)[entityIdName])
+      await deleteOvertimeHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1107,7 +1107,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteOvertimeBatch(ids)
+      await deleteOvertimeHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []

@@ -82,13 +82,13 @@ export interface QualityInspectionMonthlyTrendResult<TRow extends QualityInspect
 }
 
 /** IQC 检验月推移查询 */
-export interface IqcOrderMonthlyTrendQuery extends QualityInspectionMonthlyTrendQuery {
+export interface IqcOrderHeaderMonthlyTrendQuery extends QualityInspectionMonthlyTrendQuery {
   /** 供应商编码 */
   supplierCode?: string;
 }
 
 /** IQC 检验月推移行 */
-export interface IqcOrderMonthlyTrend extends QualityInspectionMonthlyTrend {
+export interface IqcOrderHeaderMonthlyTrend extends QualityInspectionMonthlyTrend {
   /** 供应商编码 */
   supplierCode: string;
   /** 供应商名称 */
@@ -96,13 +96,13 @@ export interface IqcOrderMonthlyTrend extends QualityInspectionMonthlyTrend {
 }
 
 /** IPQC 检验月推移查询 */
-export interface IpqcOrderMonthlyTrendQuery extends QualityInspectionMonthlyTrendQuery {
+export interface IpqcOrderHeaderMonthlyTrendQuery extends QualityInspectionMonthlyTrendQuery {
   /** 工序编码 */
   processCode?: string;
 }
 
 /** IPQC 检验月推移行 */
-export interface IpqcOrderMonthlyTrend extends QualityInspectionMonthlyTrend {
+export interface IpqcOrderHeaderMonthlyTrend extends QualityInspectionMonthlyTrend {
   /** 工序编码 */
   processCode: string;
   /** 工序名称 */
@@ -110,13 +110,13 @@ export interface IpqcOrderMonthlyTrend extends QualityInspectionMonthlyTrend {
 }
 
 /** FQC 检验月推移查询 */
-export interface FqcOrderMonthlyTrendQuery extends QualityInspectionMonthlyTrendQuery {
+export interface FqcOrderHeaderMonthlyTrendQuery extends QualityInspectionMonthlyTrendQuery {
   /** 客户编码 */
   customerCode?: string;
 }
 
 /** FQC 检验月推移行 */
-export interface FqcOrderMonthlyTrend extends QualityInspectionMonthlyTrend {
+export interface FqcOrderHeaderMonthlyTrend extends QualityInspectionMonthlyTrend {
   /** 客户编码 */
   customerCode: string;
   /** 客户名称 */

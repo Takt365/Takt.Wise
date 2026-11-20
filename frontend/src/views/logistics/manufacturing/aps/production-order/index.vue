@@ -249,7 +249,7 @@
       <a-form-item :label="pi.queryLabel('workCenter')">
         <TaktSelect
           v-model:value="advancedQueryForm.workCenter"
-          api-url="TaktWorkCenters/options"
+          api-url="TaktWorkCenterHeaders/options"
           :placeholder="pi.queryPh('workCenter', 'select')"
           allow-clear
         />
@@ -348,7 +348,29 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('orderStatus')">
+            <div v-show="isFieldVisible('plannedProductionTime')">
+      <a-form-item :label="pi.queryLabel('plannedProductionTime')">
+        <a-input-number
+          v-model:value="advancedQueryForm.plannedProductionTime"
+          :placeholder="pi.queryPh('plannedProductionTime', 'optional')"
+          :min="0"
+          :precision="0"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('minOrderQuantity')">
+      <a-form-item :label="pi.queryLabel('minOrderQuantity')">
+        <a-input-number
+          v-model:value="advancedQueryForm.minOrderQuantity"
+          :placeholder="pi.queryPh('minOrderQuantity', 'optional')"
+          :min="0"
+          :precision="4"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+<div v-show="isFieldVisible('orderStatus')">
       <a-form-item :label="pi.queryLabel('orderStatus')">
         <TaktSelect
           v-model:value="advancedQueryForm.orderStatus"
@@ -474,7 +496,7 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import ProductionOrderForm from './components/ProductionOrderForm.vue'
 import { getProductionOrderList, getProductionOrderById, createProductionOrder, updateProductionOrder, deleteProductionOrderById, deleteProductionOrderBatch, getProductionOrderTemplate, importProductionOrder, exportProductionOrder, updateProductionOrderStatus } from '@/api/logistics/manufacturing/aps/productionOrder.api'
 import type { ProductionOrder, ProductionOrderQuery } from '@/types/logistics/manufacturing/aps/productionOrder.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
@@ -549,7 +571,9 @@ function createEmptyAdvancedQueryForm() {
     prodOrderQty: undefined as number | undefined,
     producedQty: undefined as number | undefined,
     priority: undefined as number | undefined,
-    orderStatus: undefined as number | undefined,
+    plannedProductionTime: undefined as number | undefined,
+  minOrderQuantity: undefined as number | undefined,
+  orderStatus: undefined as number | undefined,
   }
 }
 /** 高级查询表单模型 */
@@ -574,7 +598,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400）
@@ -610,6 +634,12 @@ function buildListQuery(overrides?: Partial<ProductionOrderQuery>): ProductionOr
   if (form.priority !== undefined && form.priority !== null) {
     query.priority = form.priority
   }
+  if (form.plannedProductionTime !== undefined && form.plannedProductionTime !== null) {
+    query.plannedProductionTime = form.plannedProductionTime
+  }
+  if (form.minOrderQuantity !== undefined && form.minOrderQuantity !== null) {
+    query.minOrderQuantity = form.minOrderQuantity
+  }
   if (form.orderStatus !== undefined && form.orderStatus !== null) {
     query.orderStatus = form.orderStatus
   }
@@ -618,7 +648,7 @@ function buildListQuery(overrides?: Partial<ProductionOrderQuery>): ProductionOr
 /** 页面挂载：租户上下文就绪后加载分页配置，再拉列表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 

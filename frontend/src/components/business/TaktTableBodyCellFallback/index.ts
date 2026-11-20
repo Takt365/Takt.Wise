@@ -4,7 +4,7 @@
 // 文件名称：index.ts
 // 创建时间：2026-07-18
 // 创建人：Takt365(Cursor AI)
-// 功能描述：TaktSingleTable / TaktTreeRightTable 在已占用 #bodyCell 时回退渲染列 customRender
+// 功能描述：SingleTable / TaktTreeRightTable 在已占用 #bodyCell 时回退渲染列 customRender
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

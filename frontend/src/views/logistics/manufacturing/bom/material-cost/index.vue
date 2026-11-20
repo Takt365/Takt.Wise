@@ -2,14 +2,14 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/bom/material-cost -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：材料成本左主右从（主表产品月成本，右侧明细 TaktBomMaterialCostItem） -->
+<!-- 功能描述：材料成本左主右从（主表产品月成本，右侧明细 TaktBomMaterialCostLine） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
 
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -17,12 +17,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getBomMaterialCostId"
+      :master-row-key="getBomMaterialCostHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="bomMaterialCostId"
+      master-id-column-key="bomMaterialCostHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -87,19 +87,19 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'materialType'">
           <TaktDictTag
-            :value="getBomMaterialCostDictValue(record, 'materialType')"
+            :value="getBomMaterialCostHeaderDictValue(record, 'materialType')"
             dict-type="logistics_materials_material_type"
           />
         </template>
         <template v-else-if="column.key === 'productCode'">
           <TaktDictTag
-            :value="getBomMaterialCostDictValue(record, 'productCode')"
+            :value="getBomMaterialCostHeaderDictValue(record, 'productCode')"
             dict-type="logistics_materials_material_type"
           />
         </template>
         <template v-else-if="column.key === 'currencyCode'">
           <TaktDictTag
-            :value="getBomMaterialCostDictValue(record, 'currencyCode')"
+            :value="getBomMaterialCostHeaderDictValue(record, 'currencyCode')"
             dict-type="accounting_financial_currency_code"
           />
         </template>
@@ -107,7 +107,7 @@
       <template #detail>
         <MaterialCostItemPanel class="h-full min-h-0 flex-1" />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -119,8 +119,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <BomMaterialCostForm
-        :key="formData?.bomMaterialCostId ?? 'create'"
+      <BomMaterialCostHeaderForm
+        :key="formData?.bomMaterialCostHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -220,6 +220,15 @@
         <a-input-number
           v-model:value="advancedQueryForm.latestPurchaseCost"
           :placeholder="pi.queryPh('latestPurchaseCost', 'required')"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('standardCost')">
+      <a-form-item :label="pi.queryLabel('standardCost')">
+        <a-input-number
+          v-model:value="advancedQueryForm.standardCost"
+          :placeholder="pi.queryPh('standardCost', 'required')"
           style="width: 100%"
         />
       </a-form-item>
@@ -356,7 +365,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'bomMaterialCostId'"
+      :id-column-key="'bomMaterialCostHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="single"
@@ -378,19 +387,19 @@ import { useI18n } from 'vue-i18n'
 import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import BomMaterialCostForm from './components/BomMaterialCostForm.vue'
+import BomMaterialCostHeaderForm from './components/BomMaterialCostHeaderForm.vue'
 import MaterialCostItemPanel from './components/MaterialCostItemPanel.vue'
-import { provideBomMaterialCostMasterContext } from './composables/useMaterialCostMasterContext'
-import { getBomMaterialCostList, getBomMaterialCostById, createBomMaterialCost, updateBomMaterialCost, deleteBomMaterialCostById, deleteBomMaterialCostBatch, getBomMaterialCostTemplate, importBomMaterialCost, exportBomMaterialCost } from '@/api/logistics/manufacturing/bom/materialCost.api'
-import type { BomMaterialCost, BomMaterialCostQuery } from '@/types/logistics/manufacturing/bom/materialCost.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import { provideBomMaterialCostHeaderMasterContext } from './composables/useMaterialCostMasterContext'
+import { getBomMaterialCostHeaderList, getBomMaterialCostHeaderById, createBomMaterialCostHeader, updateBomMaterialCostHeader, deleteBomMaterialCostHeaderById, deleteBomMaterialCostHeaderBatch, getBomMaterialCostHeaderTemplate, importBomMaterialCostHeader, exportBomMaterialCostHeader } from '@/api/logistics/manufacturing/bom/materialCost.api'
+import type { BomMaterialCostHeader, BomMaterialCostHeaderQuery } from '@/types/logistics/manufacturing/bom/materialCost.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useBomMaterialCostI18n,
+  useBomMaterialCostHeaderI18n,
   BOMMATERIALCOST_LIST_FIELDS,
   BOMMATERIALCOST_QUERY_STRING_FIELDS,
   BOMMATERIALCOST_QUERY_FIELDS,
@@ -398,13 +407,13 @@ import {
 } from './composables/useMaterialCostI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useBomMaterialCostI18n()
+const pi = useBomMaterialCostHeaderI18n()
 /** 表格行类型（TaktSingleTable slot record 与 dataSource 行兼容） */
-type BomMaterialCostRowRecord = BomMaterialCost | Record<string, unknown>
+type BomMaterialCostHeaderRowRecord = BomMaterialCostHeader | Record<string, unknown>
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktBomMaterialCost')
+const excelNames = taktExcelEntityNames('TaktBomMaterialCostHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -415,7 +424,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<BomMaterialCost[]>([])
+const dataSource = ref<BomMaterialCostHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -423,22 +432,22 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<BomMaterialCostRowRecord | null>(null)
+const selecmedRow = ref<BomMaterialCostHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<BomMaterialCostRowRecord[]>([])
+const selecmedRows = ref<BomMaterialCostHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 /** 左主右从当前主表行 key */
 const selecmedMasterKey = ref('')
 /** 右侧明细读取的主表选中行 */
-const masterCtx = provideBomMaterialCostMasterContext()
+const masterCtx = provideBomMaterialCostHeaderMasterContext()
 
 /** 新增/编辑弹窗是否打开 */
 const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<BomMaterialCost> | null>(null)
+const formData = ref<Partial<BomMaterialCostHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -478,6 +487,9 @@ function hasAnyListQueryFilter(): boolean {
   if (form.latestPurchaseCost !== undefined && form.latestPurchaseCost !== null) {
     return true
   }
+  if (form.standardCost !== undefined && form.standardCost !== null) {
+    return true
+  }
   return false
 }
 
@@ -495,7 +507,9 @@ function createEmptyAdvancedQueryForm() {
     modelMonthlyAverageCost: undefined as number | undefined,
     productMonthlyCost: undefined as number | undefined,
     productMonthlyCalculation: undefined as number | undefined,
-    latestPurchaseCost: undefined as number | undefined,  }
+    latestPurchaseCost: undefined as number | undefined,
+    standardCost: undefined as number | undefined,
+  }
 }
 /** 高级查询表单模型 */
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
@@ -512,7 +526,7 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'bomMaterialCostId'
+const entityIdName = 'bomMaterialCostHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
@@ -533,18 +547,18 @@ function applyListPeriod(query: object): void {
 }
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {BomMaterialCostQuery} 查询 DTO
+ * @returns {BomMaterialCostHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<BomMaterialCostQuery>): BomMaterialCostQuery {
+function buildListQuery(overrides?: Partial<BomMaterialCostHeaderQuery>): BomMaterialCostHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: BomMaterialCostQuery = {
+  const query: BomMaterialCostHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -552,7 +566,7 @@ function buildListQuery(overrides?: Partial<BomMaterialCostQuery>): BomMaterialC
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof BomMaterialCostQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof BomMaterialCostHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -573,13 +587,16 @@ function buildListQuery(overrides?: Partial<BomMaterialCostQuery>): BomMaterialC
   if (form.latestPurchaseCost !== undefined && form.latestPurchaseCost !== null) {
     query.latestPurchaseCost = form.latestPurchaseCost
   }
+  if (form.standardCost !== undefined && form.standardCost !== null) {
+    query.standardCost = form.standardCost
+  }
   applyListPeriod(query)
   return query
 }
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -590,7 +607,7 @@ onMounted(async () => {
  * @param title 列标题
  * @param options 宽度与固定列
  */
-function buildBomMaterialCostListColumn(
+function buildBomMaterialCostHeaderListColumn(
   key: string,
   title: string,
   options?: { width?: number; fixed?: 'left' },
@@ -608,8 +625,8 @@ function buildBomMaterialCostListColumn(
 
 /** 表格列定义（i18n 随 locale 变化） */
 const columns = computed<TableColumnsType>(() => [
-  buildBomMaterialCostListColumn('bomMaterialCostId', t('common.page.entity.id'), { width: 80, fixed: 'left' }),
-  ...BOMMATERIALCOST_LIST_FIELDS.map((key) => buildBomMaterialCostListColumn(key, pi.label(key))),
+  buildBomMaterialCostHeaderListColumn('bomMaterialCostHeaderId', t('common.page.entity.id'), { width: 80, fixed: 'left' }),
+  ...BOMMATERIALCOST_LIST_FIELDS.map((key) => buildBomMaterialCostHeaderListColumn(key, pi.label(key))),
   CreateActionColumn({
     actions: [
       {
@@ -618,7 +635,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:manufacturing:bom:material:cost:update',
-        onClick: (record: BomMaterialCostRowRecord) => handleEdit(record)
+        onClick: (record: BomMaterialCostHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -626,14 +643,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:manufacturing:bom:material:cost:delete',
-        onClick: (record: BomMaterialCostRowRecord) => handleDeleteOne(record)
+        onClick: (record: BomMaterialCostHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getBomMaterialCostId = (record: BomMaterialCostRowRecord): string => {
+const getBomMaterialCostHeaderId = (record: BomMaterialCostHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -643,8 +660,8 @@ const getBomMaterialCostId = (record: BomMaterialCostRowRecord): string => {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as BomMaterialCostRowRecord
-  const key = getBomMaterialCostId(row)
+  const row = record as BomMaterialCostHeaderRowRecord
+  const key = getBomMaterialCostHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -657,8 +674,8 @@ function handleMasterSelect(record: Record<string, unknown>) {
  * @param record 行数据
  * @param field 字段名
  */
-const getBomMaterialCostDictValue = (
-  record: BomMaterialCostRowRecord,
+const getBomMaterialCostHeaderDictValue = (
+  record: BomMaterialCostHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -672,21 +689,21 @@ const getBomMaterialCostDictValue = (
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: BomMaterialCostRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: BomMaterialCostHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
-    selecmedMasterKey.value = selecmedRow.value ? getBomMaterialCostId(selecmedRow.value) : ''
+    selecmedMasterKey.value = selecmedRow.value ? getBomMaterialCostHeaderId(selecmedRow.value) : ''
     masterCtx.selecmedProductRow.value = selecmedRow.value
   },
-  onSelect: (record: BomMaterialCostRowRecord, selecmed: boolean) => {
+  onSelect: (record: BomMaterialCostHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
-    } else if (selecmedRow.value && getBomMaterialCostId(selecmedRow.value) === getBomMaterialCostId(record)) {
+    } else if (selecmedRow.value && getBomMaterialCostHeaderId(selecmedRow.value) === getBomMaterialCostHeaderId(record)) {
       selecmedRow.value = null
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: BomMaterialCostRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: BomMaterialCostHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
   }
 }))
@@ -700,11 +717,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getBomMaterialCostList(buildListQuery())
+    const res = await getBomMaterialCostHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[BomMaterialCost] 加载数据失败', { error })
+    logger.error('[BomMaterialCostHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -739,16 +756,16 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（拉取详情，避免列表列裁剪字段） */
-async function handleEdit(record: BomMaterialCostRowRecord) {
-  const id = getBomMaterialCostId(record)
+async function handleEdit(record: BomMaterialCostHeaderRowRecord) {
+  const id = getBomMaterialCostHeaderId(record)
   if (!id) {
     return
   }
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await getBomMaterialCostById(id)
-    formData.value = detail ?? ({ ...record } as Partial<BomMaterialCost>)
+    const detail = await getBomMaterialCostHeaderById(id)
+    formData.value = detail ?? ({ ...record } as Partial<BomMaterialCostHeader>)
     formVisible.value = true
   } catch (error: unknown) {
     message.error(t('common.feedback.load.data.failed'))
@@ -779,10 +796,10 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateBomMaterialCost(id, payload as any)
+      await updateBomMaterialCostHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createBomMaterialCost(payload as any)
+      await createBomMaterialCostHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -807,13 +824,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getBomMaterialCostTemplate(sheetName, fileName)
+  const res = await getBomMaterialCostHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importBomMaterialCost(file, sheetName)
+  const raw = await importBomMaterialCostHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -836,7 +853,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportBomMaterialCost(
+    const exportMeta = await exportBomMaterialCostHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -861,21 +878,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[BomMaterialCost] 导出失败', { error })
+    logger.error('[BomMaterialCostHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: BomMaterialCostRowRecord) {
+async function handleDeleteOne(record: BomMaterialCostHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteBomMaterialCostById((record as any)[entityIdName])
+      await deleteBomMaterialCostHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       loadData()
     }
@@ -894,7 +911,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteBomMaterialCostBatch(ids)
+      await deleteBomMaterialCostHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       loadData()
     }

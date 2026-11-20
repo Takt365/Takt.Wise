@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/serial/outbound -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：序列号出库主表实体管理页面，含查询、增删改，由 generate-vue-master-detail-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：序列号出库主表实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -10,7 +10,7 @@
 <template>
   <div class="p-4 flex flex-col min-h-0 h-full">
     <!-- 左主右从 -->
-    <TaktMasterDetailTableLr
+    <TaktHeaderLineTableLr
       v-model:master-current="currentPage"
       v-model:master-page-size="pageSize"
       v-model:selecmed-master-key="selecmedMasterKey"
@@ -18,12 +18,12 @@
       :master-columns="columns"
       :master-data-source="dataSource"
       :master-loading="loading"
-      :master-row-key="getSerialOutboundId"
+      :master-row-key="getSerialOutboundHeaderId"
       :master-row-selection="rowSelection"
-      master-id-column-key="serialOutboundId"
+      master-id-column-key="serialOutboundHeaderId"
       :master-visible-column-keys="visibleColumnKeys"
       master-table-mode="masterDetailMaster"
-      master-scroll-layout="masterDetailLr"
+      master-scroll-layout="headerLineLr"
       :master-total="total"
       master-entity-scope="company"
       @master-change="handleTableChange"
@@ -76,24 +76,24 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'destinationPort'">
           <TaktDictTag
-            :value="getSerialOutboundDictValue(record, 'destinationPort')"
+            :value="getSerialOutboundHeaderDictValue(record, 'destinationPort')"
             dict-type="logistics_serial_destination_port_code"
           />
         </template>
         <template v-else-if="column.key === 'outboundType'">
           <TaktDictTag
-            :value="getSerialOutboundDictValue(record, 'outboundType')"
+            :value="getSerialOutboundHeaderDictValue(record, 'outboundType')"
             dict-type="logistics_materials_outbound_type"
           />
         </template>
       </template>
       <template #detail>
-        <SerialOutboundItemPanel
-          ref="serialOutboundItemPanelRef"
+        <SerialOutboundLinePanel
+          ref="serialOutboundLinePanelRef"
           class="h-full min-h-0 flex-1"
         />
       </template>
-    </TaktMasterDetailTableLr>
+    </TaktHeaderLineTableLr>
 
     <!-- 新增/编辑对话框 -->
     <TaktModal
@@ -105,8 +105,8 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <SerialOutboundForm
-        :key="formData?.serialOutboundId ?? 'create'"
+      <SerialOutboundHeaderForm
+        :key="formData?.serialOutboundHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
         :loading="formLoading"
@@ -199,7 +199,7 @@
       <a-form-item :label="pi.queryLabel('warehouseCode')">
         <TaktSelect
           v-model:value="advancedQueryForm.warehouseCode"
-          api-url="TaktWarehouses/options"
+          api-url="TaktWarehouseHeaders/options"
           :placeholder="pi.queryPh('warehouseCode', 'select')"
           allow-clear
         />
@@ -209,7 +209,7 @@
       <a-form-item :label="pi.queryLabel('locationCode')">
         <TaktSelect
           v-model:value="advancedQueryForm.locationCode"
-          api-url="TaktStorageLocations/options"
+          api-url="TaktWarehouseBinLocations/options"
           :placeholder="pi.queryPh('locationCode', 'select')"
           allow-clear
         />
@@ -316,7 +316,7 @@
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
-      :id-column-key="'serialOutboundId'"
+      :id-column-key="'serialOutboundHeaderId'"
       :action-column-key="'action'"
       entity-scope="company"
       table-mode="masterDetailMaster"
@@ -328,7 +328,7 @@
 
 <script setup lang="ts">
 /**
- * 序列号出库主表实体管理页 · 由 generate-vue-master-detail-from-api.cjs 根据 types/api 生成
+ * 序列号出库主表实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/serial/outbound
  */
 import { message, Modal } from 'ant-design-vue'
@@ -337,19 +337,19 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import SerialOutboundForm from './components/OutboundForm.vue'
-import SerialOutboundItemPanel from './components/OutboundItemPanel.vue'
-import { provideSerialOutboundMasterContext, type SerialOutboundRowRecord } from './composables/useOutboundMasterContext'
-import { getSerialOutboundList, getSerialOutboundById, createSerialOutbound, updateSerialOutbound, deleteSerialOutboundById, deleteSerialOutboundBatch, getSerialOutboundTemplate, importSerialOutbound, exportSerialOutbound } from '@/api/logistics/serial/outbound.api'
-import type { SerialOutbound, SerialOutboundQuery } from '@/types/logistics/serial/outbound.types'
-import { useDictDataStore } from '@/stores/foundation/useDictDataStore'
+import SerialOutboundHeaderForm from './components/OutboundForm.vue'
+import SerialOutboundLinePanel from './components/OutboundLinePanel.vue'
+import { provideSerialOutboundHeaderMasterContext, type SerialOutboundHeaderRowRecord } from './composables/useOutboundMasterContext'
+import { getSerialOutboundHeaderList, getSerialOutboundHeaderById, createSerialOutboundHeader, updateSerialOutboundHeader, deleteSerialOutboundHeaderById, deleteSerialOutboundHeaderBatch, getSerialOutboundHeaderTemplate, importSerialOutboundHeader, exportSerialOutboundHeader } from '@/api/logistics/serial/outbound.api'
+import type { SerialOutboundHeader, SerialOutboundHeaderQuery } from '@/types/logistics/serial/outbound.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useSerialOutboundI18n,
+  useSerialOutboundHeaderI18n,
   SERIALOUTBOUND_LIST_FIELDS,
   SERIALOUTBOUND_QUERY_STRING_FIELDS,
   SERIALOUTBOUND_QUERY_FIELDS,
@@ -357,12 +357,12 @@ import {
 } from './composables/useOutboundI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useSerialOutboundI18n()
+const pi = useSerialOutboundHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
-const excelNames = taktExcelEntityNames('TaktSerialOutbound')
+const excelNames = taktExcelEntityNames('TaktSerialOutboundHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -373,7 +373,7 @@ const queryKeyword = ref('')
 /** 列表 loading */
 const loading = ref(false)
 /** 分页列表数据 */
-const dataSource = ref<SerialOutbound[]>([])
+const dataSource = ref<SerialOutboundHeader[]>([])
 /** 当前页码 */
 const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
@@ -381,9 +381,9 @@ const pageSize = ref(getTaktDefaultPageSize())
 /** 分页 total */
 const total = ref(0)
 /** 工具栏单选时当前行 */
-const selecmedRow = ref<SerialOutboundRowRecord | null>(null)
+const selecmedRow = ref<SerialOutboundHeaderRowRecord | null>(null)
 /** 表格多选行 */
-const selecmedRows = ref<SerialOutboundRowRecord[]>([])
+const selecmedRows = ref<SerialOutboundHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
 
@@ -392,7 +392,7 @@ const formVisible = ref(false)
 /** 弹窗标题（新增/编辑） */
 const formTitle = ref('')
 /** 传入内嵌表单的编辑数据 */
-const formData = ref<Partial<SerialOutbound> | null>(null)
+const formData = ref<Partial<SerialOutboundHeader> | null>(null)
 /** 表单提交 loading */
 const formLoading = ref(false)
 /** 内嵌表单组件 ref（validate / getValues / resetFields） */
@@ -455,27 +455,27 @@ const importVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
-const entityIdName = 'serialOutboundId'
+const entityIdName = 'serialOutboundHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
 const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
-const dictDataStore = useDictDataStore()
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideSerialOutboundMasterContext()
-const serialOutboundItemPanelRef = ref<InstanceType<typeof SerialOutboundItemPanel> | null>(null)
+const { selecmedMasterRow } = provideSerialOutboundHeaderMasterContext()
+const serialOutboundLinePanelRef = ref<InstanceType<typeof SerialOutboundLinePanel> | null>(null)
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
  * @param overrides 覆盖分页或导出上限等字段
- * @returns {SerialOutboundQuery} 查询 DTO
+ * @returns {SerialOutboundHeaderQuery} 查询 DTO
  */
-function buildListQuery(overrides?: Partial<SerialOutboundQuery>): SerialOutboundQuery {
+function buildListQuery(overrides?: Partial<SerialOutboundHeaderQuery>): SerialOutboundHeaderQuery {
   const form = advancedQueryForm.value
   const kw = (queryKeyword.value ?? '').trim()
-  const query: SerialOutboundQuery = {
+  const query: SerialOutboundHeaderQuery = {
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
     ...overrides,
@@ -483,7 +483,7 @@ function buildListQuery(overrides?: Partial<SerialOutboundQuery>): SerialOutboun
   if (kw.length > 0) {
     query.keyWords = kw
   }
-  const assignTrimmed = (key: keyof SerialOutboundQuery, value: string | undefined) => {
+  const assignTrimmed = (key: keyof SerialOutboundHeaderQuery, value: string | undefined) => {
     const v = (value ?? '').trim()
     if (v.length > 0) {
       query[key] = v as never
@@ -503,7 +503,7 @@ function buildListQuery(overrides?: Partial<SerialOutboundQuery>): SerialOutboun
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
-  void dictDataStore.loadAllDictDataAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
 
@@ -511,9 +511,9 @@ onMounted(async () => {
 const selecmedMasterKey = ref('')
 
 /** 同步主表选中行到右侧明细（子表由 *-panel watch 自动 reload） */
-function syncMasterSelection(record: SerialOutboundRowRecord | null) {
+function syncMasterSelection(record: SerialOutboundHeaderRowRecord | null) {
   selecmedMasterRow.value = record
-  selecmedMasterKey.value = record ? getSerialOutboundId(record) : ''
+  selecmedMasterKey.value = record ? getSerialOutboundHeaderId(record) : ''
 }
 
 /**
@@ -521,8 +521,8 @@ function syncMasterSelection(record: SerialOutboundRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as SerialOutboundRowRecord
-  const key = getSerialOutboundId(row)
+  const row = record as unknown as SerialOutboundHeaderRowRecord
+  const key = getSerialOutboundHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
   selecmedRow.value = row
@@ -539,16 +539,16 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadSerialOutboundDetail(record: SerialOutboundRowRecord): Promise<SerialOutbound | null> {
-  const id = getSerialOutboundId(record)
+async function loadSerialOutboundHeaderDetail(record: SerialOutboundHeaderRowRecord): Promise<SerialOutboundHeader | null> {
+  const id = getSerialOutboundHeaderId(record)
   if (!id) {
     return null
   }
   try {
-    const detail = await getSerialOutboundById(id)
-    const index = dataSource.value.findIndex((row) => getSerialOutboundId(row) === id)
+    const detail = await getSerialOutboundHeaderById(id)
+    const index = dataSource.value.findIndex((row) => getSerialOutboundHeaderId(row) === id)
     if (index !== -1) {
-      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SerialOutbound
+      dataSource.value[index] = { ...dataSource.value[index], ...detail } as SerialOutboundHeader
     }
     return detail
   } catch (error: any) {
@@ -561,13 +561,13 @@ async function loadSerialOutboundDetail(record: SerialOutboundRowRecord): Promis
 const columns = computed<TableColumnsType>(() => [
   {
     title: t('common.page.entity.id'),
-    dataIndex: 'serialOutboundId',
-    key: 'serialOutboundId',
+    dataIndex: 'serialOutboundHeaderId',
+    key: 'serialOutboundHeaderId',
     width: 80,
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSerialOutboundField(record, 'serialOutboundId') ?? ''
+    customRender: ({ record }: { record: any }) => getSerialOutboundHeaderField(record, 'serialOutboundHeaderId') ?? ''
   },
   {
     title: pi.label('plantCode'),
@@ -576,7 +576,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSerialOutboundField(record, 'plantCode') ?? ''
+    customRender: ({ record }: { record: any }) => getSerialOutboundHeaderField(record, 'plantCode') ?? ''
   },
   {
     title: pi.label('outboundCode'),
@@ -585,7 +585,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSerialOutboundField(record, 'outboundCode') ?? ''
+    customRender: ({ record }: { record: any }) => getSerialOutboundHeaderField(record, 'outboundCode') ?? ''
   },
   {
     title: pi.label('shippingInvoiceCode'),
@@ -594,7 +594,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSerialOutboundField(record, 'shippingInvoiceCode') ?? ''
+    customRender: ({ record }: { record: any }) => getSerialOutboundHeaderField(record, 'shippingInvoiceCode') ?? ''
   },
   {
     title: pi.label('outboundDate'),
@@ -603,7 +603,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSerialOutboundField(record, 'outboundDate') ?? ''
+    customRender: ({ record }: { record: any }) => getSerialOutboundHeaderField(record, 'outboundDate') ?? ''
   },
   {
     title: pi.label('destination'),
@@ -612,7 +612,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSerialOutboundField(record, 'destination') ?? ''
+    customRender: ({ record }: { record: any }) => getSerialOutboundHeaderField(record, 'destination') ?? ''
   },
   {
     title: pi.label('destinationPort'),
@@ -637,7 +637,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSerialOutboundField(record, 'warehouseCode') ?? ''
+    customRender: ({ record }: { record: any }) => getSerialOutboundHeaderField(record, 'warehouseCode') ?? ''
   },
   {
     title: pi.label('locationCode'),
@@ -646,7 +646,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSerialOutboundField(record, 'locationCode') ?? ''
+    customRender: ({ record }: { record: any }) => getSerialOutboundHeaderField(record, 'locationCode') ?? ''
   },
   {
     title: pi.label('totalQuantity'),
@@ -655,7 +655,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSerialOutboundField(record, 'totalQuantity') ?? ''
+    customRender: ({ record }: { record: any }) => getSerialOutboundHeaderField(record, 'totalQuantity') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -665,7 +665,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'logistics:serial:outbound:update',
-        onClick: (record: SerialOutboundRowRecord) => handleEdit(record)
+        onClick: (record: SerialOutboundHeaderRowRecord) => handleEdit(record)
       },
       {
         key: 'delete',
@@ -673,14 +673,14 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:serial:outbound:delete',
-        onClick: (record: SerialOutboundRowRecord) => handleDeleteOne(record)
+        onClick: (record: SerialOutboundHeaderRowRecord) => handleDeleteOne(record)
       }
     ]
   })
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getSerialOutboundId = (record: SerialOutboundRowRecord): string => {
+const getSerialOutboundHeaderId = (record: SerialOutboundHeaderRowRecord): string => {
   const id = (record as Record<string, unknown>)?.[entityIdName]
   return id != null ? String(id) : ''
 }
@@ -689,14 +689,14 @@ const getSerialOutboundId = (record: SerialOutboundRowRecord): string => {
  * @param record 行数据
  * @param field 字段名
  */
-const getSerialOutboundField = (record: any, field: string): any => record?.[field]
+const getSerialOutboundHeaderField = (record: any, field: string): any => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
  * @param field 字段名
  */
-const getSerialOutboundDictValue = (
-  record: SerialOutboundRowRecord,
+const getSerialOutboundHeaderDictValue = (
+  record: SerialOutboundHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
   const value = (record as Record<string, unknown>)?.[field]
@@ -708,7 +708,7 @@ const getSerialOutboundDictValue = (
 /** 行选择配置 */
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
-  onChange: (keys: (string | number)[], rows: SerialOutboundRowRecord[]) => {
+  onChange: (keys: (string | number)[], rows: SerialOutboundHeaderRowRecord[]) => {
     selecmedRowKeys.value = keys
     selecmedRows.value = rows
     selecmedRow.value = rows.length === 1 ? (rows[0] ?? null) : null
@@ -718,16 +718,16 @@ const rowSelection = computed(() => ({
       syncMasterSelection(null)
     }
   },
-  onSelect: (record: SerialOutboundRowRecord, selecmed: boolean) => {
+  onSelect: (record: SerialOutboundHeaderRowRecord, selecmed: boolean) => {
     if (selecmed) {
       selecmedRow.value = record
       syncMasterSelection(record)
-    } else if (selecmedRow.value && getSerialOutboundId(selecmedRow.value) === getSerialOutboundId(record)) {
+    } else if (selecmedRow.value && getSerialOutboundHeaderId(selecmedRow.value) === getSerialOutboundHeaderId(record)) {
       selecmedRow.value = null
       syncMasterSelection(null)
     }
   },
-  onSelectAll: (selecmed: boolean, selecmedRowsData: SerialOutboundRowRecord[]) => {
+  onSelectAll: (selecmed: boolean, selecmedRowsData: SerialOutboundHeaderRowRecord[]) => {
     selecmedRow.value = selecmed && selecmedRowsData.length === 1 ? (selecmedRowsData[0] ?? null) : null
     syncMasterSelection(selecmedRow.value)
   }
@@ -742,11 +742,11 @@ async function loadData() {
       total.value = 0
       return
     }
-    const res = await getSerialOutboundList(buildListQuery())
+    const res = await getSerialOutboundHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: any) {
-    logger.error('[SerialOutbound] 加载数据失败', { error })
+    logger.error('[SerialOutboundHeader] 加载数据失败', { error })
     message.error(error?.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
     total.value = 0
@@ -796,11 +796,11 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（主子表：先拉详情含子表） */
-async function handleEdit(record: SerialOutboundRowRecord) {
+async function handleEdit(record: SerialOutboundHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadSerialOutboundDetail(record)
+    const detail = await loadSerialOutboundHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -830,17 +830,17 @@ async function handleFormSubmit() {
     const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
     const id = (formData.value as any)?.[entityIdName]
     if (id) {
-      await updateSerialOutbound(id, payload as any)
+      await updateSerialOutboundHeader(id, payload as any)
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createSerialOutbound(payload as any)
+      await createSerialOutboundHeader(payload as any)
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
     formData.value = null
   nextTick(() => formRef.value?.resetFields())
     if (selecmedMasterKey.value) {
-  serialOutboundItemPanelRef.value?.reload?.()
+  serialOutboundLinePanelRef.value?.reload?.()
     }
     loadData()
   } finally {
@@ -861,13 +861,13 @@ function handleImport() {
 
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getSerialOutboundTemplate(sheetName, fileName)
+  const res = await getSerialOutboundHeaderTemplate(sheetName, fileName)
   return (res as any)?.data ?? res
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
 async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importSerialOutbound(file, sheetName)
+  const raw = await importSerialOutboundHeader(file, sheetName)
   return normalizeImportResult(raw)
 }
 
@@ -876,7 +876,7 @@ function handleImportSuccess(result: TaktImportResult) {
   loadData()
 
       if (selecmedMasterKey.value) {
-    serialOutboundItemPanelRef.value?.reload?.()
+    serialOutboundLinePanelRef.value?.reload?.()
       }
   if (result.fail === 0 && result.success > 0) {
     setTimeout(() => { importVisible.value = false }, 2000)
@@ -894,7 +894,7 @@ async function handleExport() {
     if (!hasAnyListQueryFilter()) {
       return
     }
-    const exportMeta = await exportSerialOutbound(
+    const exportMeta = await exportSerialOutboundHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
       excelNames.fileBase
@@ -919,21 +919,21 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: any) {
-    logger.error('[SerialOutbound] 导出失败', { error })
+    logger.error('[SerialOutboundHeader] 导出失败', { error })
     message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
   } finally {
     loading.value = false
   }
 }
 /** 删除单行 */
-async function handleDeleteOne(record: SerialOutboundRowRecord) {
+async function handleDeleteOne(record: SerialOutboundHeaderRowRecord) {
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
     content: t('common.tip.confirm.delete.entity', { entity: pi.self(), name: t('common.tip.this.target', { target: pi.self() }) }),
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteSerialOutboundById((record as any)[entityIdName])
+      await deleteSerialOutboundHeaderById((record as any)[entityIdName])
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -956,7 +956,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
-      await deleteSerialOutboundBatch(ids)
+      await deleteSerialOutboundHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []

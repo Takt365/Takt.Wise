@@ -25,7 +25,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Bom;
 /// <summary>
 /// 专用物料：该物料在该年月只出现在一个机种，其它机种都没有。
 /// 通用物料：该物料出现在两个及以上机种。
-/// 主表 TaktBomMaterialCost 与子表 TaktBomMaterialCostItem 按产品编码 InnerJoin。
+/// 主表 TaktBomMaterialCostHeader 与子表 TaktBomMaterialCostLine 按产品编码 InnerJoin。
 /// 明细限定采购类型 F、生产相关 X。机种条件只过滤结果行。
 /// </summary>
 public class TaktBomMaterialUsageService : TaktServiceBase, ITaktBomMaterialUsageService
@@ -48,27 +48,27 @@ public class TaktBomMaterialUsageService : TaktServiceBase, ITaktBomMaterialUsag
     /// <summary>
     /// BOM 成本明细按年分表基表名
     /// </summary>
-    private const string BomItemYearShardBaseTable = "takt_logistics_manufacturing_bom_material_cost_item";
+    private const string BomItemYearShardBaseTable = "takt_logistics_manufacturing_bom_material_cost_line";
 
     private readonly ISqlSugarClient _db;
-    private readonly ITaktCompanyRepository<TaktBomMaterialCostItem> _bomMaterialCostItemRepository;
+    private readonly ITaktCompanyRepository<TaktBomMaterialCostLine> _bomMaterialCostLineRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="db">当前请求的 SqlSugar 客户端</param>
-    /// <param name="bomMaterialCostItemRepository">成本明细仓储（年分表是否存在）</param>
+    /// <param name="bomMaterialCostLineRepository">成本明细仓储（年分表是否存在）</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktBomMaterialUsageService(
         ISqlSugarClient db,
-        ITaktCompanyRepository<TaktBomMaterialCostItem> bomMaterialCostItemRepository,
+        ITaktCompanyRepository<TaktBomMaterialCostLine> bomMaterialCostLineRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
         _db = db;
-        _bomMaterialCostItemRepository = bomMaterialCostItemRepository;
+        _bomMaterialCostLineRepository = bomMaterialCostLineRepository;
     }
 
     /// <summary>
@@ -190,17 +190,17 @@ public class TaktBomMaterialUsageService : TaktServiceBase, ITaktBomMaterialUsag
         var rows = await BuildRowsAsync(query, kind);
         var columnKeys = new List<string>
         {
-            "costingPeriod", "modelCode", "componentCode", "componentDescription",
+            "periodCode", "modelCode", "componentCode", "componentDescription",
             "productCount", "usageText", "lineCost",
         };
         var columnLabels = new List<string>
         {
-            "年月", "机种", "物料", "物料描述", "产品数", "用量清单", "行成本",
+            "会计期间", "机种", "物料", "物料描述", "产品数", "用量清单", "行成本",
         };
         var exportRows = rows
             .Select(row => (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                ["costingPeriod"] = row.CostingPeriod,
+                ["periodCode"] = row.PeriodCode,
                 ["modelCode"] = row.ModelCode,
                 ["componentCode"] = row.ComponentCode,
                 ["componentDescription"] = row.ComponentDescription,
@@ -237,7 +237,7 @@ public class TaktBomMaterialUsageService : TaktServiceBase, ITaktBomMaterialUsag
         ArgumentException.ThrowIfNullOrWhiteSpace(queryDto.PlantCode);
         EnsureThreeLayerContext();
         var plantCode = queryDto.PlantCode.Trim();
-        var costingMonth = ParseCostingMonth(queryDto.CostingPeriod);
+        var costingMonth = ParseCostingMonth(queryDto.PeriodCode);
         if (!costingMonth.HasValue)
         {
             return new List<TaktBomMaterialUsageDto>();
@@ -280,14 +280,14 @@ public class TaktBomMaterialUsageService : TaktServiceBase, ITaktBomMaterialUsag
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
         var yearTable = await ResolveBomItemPhysicalTableAsync(costingMonth.Year);
-        var query = _db.Queryable<TaktBomMaterialCost>();
+        var query = _db.Queryable<TaktBomMaterialCostHeader>();
         var joined = string.IsNullOrEmpty(yearTable)
-            ? query.InnerJoin<TaktBomMaterialCostItem>((h, i) =>
+            ? query.InnerJoin<TaktBomMaterialCostLine>((h, i) =>
                 h.TenantCode == i.TenantCode
                 && h.CompanyCode == i.CompanyCode
                 && h.PlantCode == i.PlantCode
                 && h.ProductCode == i.ProductCode)
-            : query.InnerJoin<TaktBomMaterialCostItem>(
+            : query.InnerJoin<TaktBomMaterialCostLine>(
                 (h, i) =>
                     h.TenantCode == i.TenantCode
                     && h.CompanyCode == i.CompanyCode
@@ -298,7 +298,7 @@ public class TaktBomMaterialUsageService : TaktServiceBase, ITaktBomMaterialUsag
             h.TenantCode == tenantCode
             && h.CompanyCode == companyCode
             && h.PlantCode == plantCode
-            && h.CostingPeriod == costingPeriod
+            && h.PeriodCode == costingPeriod
             && h.IsDeleted == 0
             && h.ModelCode != null
             && h.ModelCode != ""
@@ -354,8 +354,8 @@ public class TaktBomMaterialUsageService : TaktServiceBase, ITaktBomMaterialUsag
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
         var query = string.IsNullOrEmpty(yearTable)
-            ? _db.Queryable<TaktBomMaterialCostItem>()
-            : _db.Queryable<TaktBomMaterialCostItem>().AS(yearTable);
+            ? _db.Queryable<TaktBomMaterialCostLine>()
+            : _db.Queryable<TaktBomMaterialCostLine>().AS(yearTable);
         query = query.Where(item =>
             item.TenantCode == tenantCode
             && item.CompanyCode == companyCode
@@ -535,8 +535,8 @@ public class TaktBomMaterialUsageService : TaktServiceBase, ITaktBomMaterialUsag
         string description = string.Empty;
         foreach (var pair in perProduct)
         {
-            var lineCost = TaktBomMaterialCostItemLineCostHelper.RoundCost(pair.Value.LineCost);
-            var qty = TaktBomMaterialCostItemLineCostHelper.RoundCost(pair.Value.Quantity);
+            var lineCost = TaktBomMaterialCostLineCostHelper.RoundCost(pair.Value.LineCost);
+            var qty = TaktBomMaterialCostLineCostHelper.RoundCost(pair.Value.Quantity);
             sum += lineCost;
             if (description.Length == 0)
             {
@@ -545,7 +545,7 @@ public class TaktBomMaterialUsageService : TaktServiceBase, ITaktBomMaterialUsag
             var display = displayByKey.TryGetValue(pair.Key, out var code) ? code : pair.Key;
             entries.Add(($"{display}:{FormatQuantity(qty)}-{FormatMoney(lineCost)}", lineCost));
         }
-        sum = TaktBomMaterialCostItemLineCostHelper.RoundCost(sum);
+        sum = TaktBomMaterialCostLineCostHelper.RoundCost(sum);
         var lines = new List<string> { $"Net:{FormatMoney(sum)}" };
         lines.AddRange(entries
             .OrderByDescending(e => Math.Abs(e.LineCost))
@@ -555,7 +555,7 @@ public class TaktBomMaterialUsageService : TaktServiceBase, ITaktBomMaterialUsag
         {
             UsageKey = $"{modelCode}|{componentCode}",
             PlantCode = plantCode,
-            CostingPeriod = costingPeriod,
+            PeriodCode = costingPeriod,
             ModelCode = modelCode,
             ComponentCode = componentCode,
             ComponentDescription = description,
@@ -571,7 +571,7 @@ public class TaktBomMaterialUsageService : TaktServiceBase, ITaktBomMaterialUsag
     /// <param name="value">金额</param>
     /// <returns>文本</returns>
     private static string FormatMoney(decimal value)
-        => TaktBomMaterialCostItemLineCostHelper.RoundCost(value)
+        => TaktBomMaterialCostLineCostHelper.RoundCost(value)
             .ToString("0.#####", CultureInfo.InvariantCulture);
 
     /// <summary>
@@ -623,7 +623,7 @@ public class TaktBomMaterialUsageService : TaktServiceBase, ITaktBomMaterialUsag
     private async Task<string?> ResolveBomItemPhysicalTableAsync(int year)
     {
         var table = BuildBomItemYearTable(year);
-        return await _bomMaterialCostItemRepository.PhysicalTableExistsAsync(table) ? table : null;
+        return await _bomMaterialCostLineRepository.PhysicalTableExistsAsync(table) ? table : null;
     }
 
     /// <summary>
