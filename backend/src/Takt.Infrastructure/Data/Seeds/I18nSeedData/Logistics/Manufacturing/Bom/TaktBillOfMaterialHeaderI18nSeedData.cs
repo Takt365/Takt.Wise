@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Bom
 // 文件名称：TaktBillOfMaterialHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：BillOfMaterialHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktBillOfMaterialHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktBillOfMaterialHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.billofmaterialheader._self
             new CultureLineSeedItem("entity.billofmaterialheader._self", "en-US", "Bill Of Material Header Information_us", "实体名称"),
             // entity.billofmaterialheader._self
-            new CultureLineSeedItem("entity.billofmaterialheader._self", "ja-JP", "Takt物料清单信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.billofmaterialheader._self", "ja-JP", "物料清单信息_jp", "实体名称"),
             // entity.billofmaterialheader._self
-            new CultureLineSeedItem("entity.billofmaterialheader._self", "zh-CN", "Takt物料清单信息", "实体名称"),
+            new CultureLineSeedItem("entity.billofmaterialheader._self", "zh-CN", "物料清单信息", "实体名称"),
             // entity.billofmaterialheader._self
-            new CultureLineSeedItem("entity.billofmaterialheader._self", "zh-HK", "Takt物料清单信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.billofmaterialheader._self", "zh-HK", "物料清单信息_hk", "实体名称"),
 
             // entity.billofmaterialheader.bomcode
             new CultureLineSeedItem("entity.billofmaterialheader.bomcode", "en-US", "BOM编码_us", "BOM编码（业务单据号，便于检索，非唯一键）"),
@@ -153,23 +153,23 @@ public class TaktBillOfMaterialHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.billofmaterialheader.alternativebomnumber
             new CultureLineSeedItem("entity.billofmaterialheader.alternativebomnumber", "zh-HK", "备选BOM编码_hk", "备选BOM编码（对应，如01/02）"),
 
-            // entity.billofmaterialheader.effectivedate
-            new CultureLineSeedItem("entity.billofmaterialheader.effectivedate", "en-US", "生效日期_us", "生效日期"),
-            // entity.billofmaterialheader.effectivedate
-            new CultureLineSeedItem("entity.billofmaterialheader.effectivedate", "ja-JP", "生效日期_jp", "生效日期"),
-            // entity.billofmaterialheader.effectivedate
-            new CultureLineSeedItem("entity.billofmaterialheader.effectivedate", "zh-CN", "生效日期", "生效日期"),
-            // entity.billofmaterialheader.effectivedate
-            new CultureLineSeedItem("entity.billofmaterialheader.effectivedate", "zh-HK", "生效日期_hk", "生效日期"),
+            // entity.billofmaterialheader.validfrom
+            new CultureLineSeedItem("entity.billofmaterialheader.validfrom", "en-US", "有效起始日_us", "有效起始日"),
+            // entity.billofmaterialheader.validfrom
+            new CultureLineSeedItem("entity.billofmaterialheader.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
+            // entity.billofmaterialheader.validfrom
+            new CultureLineSeedItem("entity.billofmaterialheader.validfrom", "zh-CN", "有效起始日", "有效起始日"),
+            // entity.billofmaterialheader.validfrom
+            new CultureLineSeedItem("entity.billofmaterialheader.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
-            // entity.billofmaterialheader.expirydate
-            new CultureLineSeedItem("entity.billofmaterialheader.expirydate", "en-US", "失效日期_us", "失效日期（为空表示永久有效）"),
-            // entity.billofmaterialheader.expirydate
-            new CultureLineSeedItem("entity.billofmaterialheader.expirydate", "ja-JP", "失效日期_jp", "失效日期（为空表示永久有效）"),
-            // entity.billofmaterialheader.expirydate
-            new CultureLineSeedItem("entity.billofmaterialheader.expirydate", "zh-CN", "失效日期", "失效日期（为空表示永久有效）"),
-            // entity.billofmaterialheader.expirydate
-            new CultureLineSeedItem("entity.billofmaterialheader.expirydate", "zh-HK", "失效日期_hk", "失效日期（为空表示永久有效）"),
+            // entity.billofmaterialheader.validto
+            new CultureLineSeedItem("entity.billofmaterialheader.validto", "en-US", "有效截止日_us", "有效截止日（默认 9999-12-31，表示长期有效）"),
+            // entity.billofmaterialheader.validto
+            new CultureLineSeedItem("entity.billofmaterialheader.validto", "ja-JP", "有效截止日_jp", "有效截止日（默认 9999-12-31，表示长期有效）"),
+            // entity.billofmaterialheader.validto
+            new CultureLineSeedItem("entity.billofmaterialheader.validto", "zh-CN", "有效截止日", "有效截止日（默认 9999-12-31，表示长期有效）"),
+            // entity.billofmaterialheader.validto
+            new CultureLineSeedItem("entity.billofmaterialheader.validto", "zh-HK", "有效截止日_hk", "有效截止日（默认 9999-12-31，表示长期有效）"),
 
             // entity.billofmaterialheader.parentmaterialunit
             new CultureLineSeedItem("entity.billofmaterialheader.parentmaterialunit", "en-US", "父物料单位_us", "父物料单位（字典 logistics_materials_unit_of_measure_code）"),

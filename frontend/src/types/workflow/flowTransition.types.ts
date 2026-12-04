@@ -213,3 +213,255 @@ export interface FlowTransitionExport {
 
 }
 
+/**
+ * FlowTransitionQuery
+ * @description 对应后端 TaktFlowTransitionQueryDto
+ */
+export interface FlowTransitionQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 流程实例 ID ///
+   */
+  instanceId?: string;
+
+  /**
+   * /// 节点 ID ///
+   */
+  activityId?: string;
+
+  /**
+   * /// 节点名称 ///
+   */
+  activityName?: string;
+
+  /**
+   * /// 节点类型（如 userTask、start、end） ///
+   */
+  activityType?: string;
+
+  /**
+   * /// 源节点 ID ///
+   */
+  fromNodeId?: string;
+
+  /**
+   * /// 源节点名称 ///
+   */
+  fromNodeName?: string;
+
+  /**
+   * /// 目标节点 ID ///
+   */
+  toNodeId?: string;
+
+  /**
+   * /// 目标节点名称 ///
+   */
+  toNodeName?: string;
+
+  /**
+   * /// 操作人 ID ///
+   */
+  transitionUserId?: string;
+
+  /**
+   * /// 操作人姓名 ///
+   */
+  transitionUserName?: string;
+
+  /**
+   * /// 开始时间（范围查询-开始） ///
+   */
+  startTimeStart?: string;
+
+  /**
+   * /// 开始时间（范围查询-结束） ///
+   */
+  startTimeEnd?: string;
+
+  /**
+   * /// 结束时间（范围查询-开始） ///
+   */
+  transitionTimeStart?: string;
+
+  /**
+   * /// 结束时间（范围查询-结束） ///
+   */
+  transitionTimeEnd?: string;
+
+  /**
+   * /// 历时毫秒 ///
+   */
+  durationMs?: string;
+
+  /**
+   * /// 操作意见 ///
+   */
+  transitionComment?: string;
+
+  /**
+   * /// 动作类型 ///
+   */
+  actionType?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * FlowTransitionCreate
+ * @description 对应后端 TaktFlowTransitionCreateDto
+ */
+export interface FlowTransitionCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 流程实例 ID ///
+   */
+  instanceId: string;
+
+  /**
+   * /// 节点 ID ///
+   */
+  activityId?: string;
+
+  /**
+   * /// 节点名称 ///
+   */
+  activityName?: string;
+
+  /**
+   * /// 节点类型（如 userTask、start、end） ///
+   */
+  activityType?: string;
+
+  /**
+   * /// 源节点 ID ///
+   */
+  fromNodeId?: string;
+
+  /**
+   * /// 源节点名称 ///
+   */
+  fromNodeName?: string;
+
+  /**
+   * /// 目标节点 ID ///
+   */
+  toNodeId?: string;
+
+  /**
+   * /// 目标节点名称 ///
+   */
+  toNodeName?: string;
+
+  /**
+   * /// 操作人 ID ///
+   */
+  transitionUserId: string;
+
+  /**
+   * /// 操作人姓名 ///
+   */
+  transitionUserName?: string;
+
+  /**
+   * /// 开始时间 ///
+   */
+  startTime?: string;
+
+  /**
+   * /// 结束时间 ///
+   */
+  transitionTime: string;
+
+  /**
+   * /// 历时毫秒 ///
+   */
+  durationMs?: string;
+
+  /**
+   * /// 操作意见 ///
+   */
+  transitionComment?: string;
+
+  /**
+   * /// 动作类型 ///
+   */
+  actionType: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * FlowTransitionUpdate
+ * @description 对应后端 TaktFlowTransitionUpdateDto
+ */
+export interface FlowTransitionUpdate extends FlowTransitionCreate {
+  /**
+   * /// FlowTransitionID（标识要更新的实体） ///
+   */
+  flowTransitionId: string;
+}

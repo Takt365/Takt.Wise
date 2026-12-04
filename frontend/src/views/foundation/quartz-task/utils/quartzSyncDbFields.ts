@@ -36,6 +36,7 @@ const TARGET_ONLY_BACKFILL_JOB_NAMES = new Set([
   'sync_bv_bk',
   'sync_pph_bk',
   'sync_pph',
+  'sync_sf_st',
 ])
 
 /** 仅目标库（无跨库源占位：日链 + 回填 *_bk；不含需核算月的 pcb_sect / bc_bk） */
@@ -46,6 +47,7 @@ const TARGET_ONLY_SYNC_SCRIPTS = new Set([
   'quartz/sync_bom_header_bk.sql',
   'quartz/sync_bv_bk.sql',
   'quartz/sync_pph_bk.sql',
+  'quartz/sync_sf_st.sql',
 ])
 
 /** BOM 立即执行须选目标库+核算月的 JobName（小写） */
@@ -63,6 +65,7 @@ const BOM_DB_AND_MONTH_JOB_NAMES = new Set([
   'bom_material_cost_recalc',
   'bom_model_avg_cost_sum',
   'bom_model_avg_cost',
+  'bom_model_avg_cost_recal',
   'bom_zero_price_mp_bk',
   'bom_pcb_sect',
   'sync_bom_pcb_sect_bk',
@@ -138,6 +141,7 @@ export function needsSyncTargetOnlyFromTask(record: {
     || taskCode === 'QT_SYNC_BOM_HEADER_BK'
     || taskCode === 'QT_SYNC_BV_BK'
     || taskCode === 'QT_SYNC_PPH_BK'
+    || taskCode === 'QT_SYNC_SF_ST'
   ) {
     return true
   }
@@ -213,6 +217,47 @@ export function buildSyncExecuteParams(options: {
     return JSON.stringify({ sourceDatabase, targetDatabase })
   }
   return JSON.stringify({ targetDatabase })
+}
+
+/** 按期间新增或重算材料费：立即执行须选源库 + 会计期间 */
+const MATERIAL_COST_BACKFILL_JOB_NAMES = new Set([
+  'material_cost_bk',
+  'material_cost_recalc',
+])
+
+/**
+ * 是否为按期间新增或重算材料费（须选源库 + 会计期间）
+ * @param record 任务行
+ * @returns {boolean} 是否弹源库与会计期间
+ */
+export function needsMaterialCostSourcePeriodPicker(record: {
+  taskCode?: string | null
+  jobName?: string | null
+}): boolean {
+  const jobName = String(record.jobName ?? '')
+    .trim()
+    .toLowerCase()
+  if (MATERIAL_COST_BACKFILL_JOB_NAMES.has(jobName)) {
+    return true
+  }
+  const taskCode = String(record.taskCode ?? '').toUpperCase()
+  return taskCode === 'QT_MATERIAL_COST_BK' || taskCode === 'QT_MATERIAL_COST_RECALC'
+}
+
+/**
+ * 组装按期间新增材料费的立即执行参数（源库 + 会计期间）
+ * @param options 源库与会计期间
+ * @param options.sourceDatabase 源库
+ * @param options.costingPeriod 会计期间 yyyy-MM
+ * @returns {string} executeParams JSON
+ */
+export function buildMaterialCostBackfillExecuteParams(options: {
+  sourceDatabase: string
+  costingPeriod: string
+}): string {
+  const sourceDatabase = options.sourceDatabase.trim()
+  const costingPeriod = options.costingPeriod.trim()
+  return JSON.stringify({ sourceDatabase, costingPeriod })
 }
 
 /**

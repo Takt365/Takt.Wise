@@ -319,18 +319,9 @@
       <a-form-item :label="pi.queryLabel('taxCode')">
         <TaktSelect
           v-model:value="advancedQueryForm.taxCode"
-          api-url="TaktTaxCodes/options"
+          dict-type="accounting_tax_code"
           :placeholder="pi.queryPh('taxCode', 'select')"
           allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('taxRate')">
-      <a-form-item :label="pi.queryLabel('taxRate')">
-        <a-input-number
-          v-model:value="advancedQueryForm.taxRate"
-          :placeholder="pi.queryPh('taxRate', 'required')"
-          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -427,7 +418,7 @@
           v-model:value="advancedQueryForm.minOrderQuantity"
           :placeholder="pi.queryPh('minOrderQuantity', 'optional')"
           :min="0"
-          :precision="4"
+          :precision="0"
           style="width: 100%"
         />
       </a-form-item>
@@ -560,6 +551,7 @@
  * @module views/logistics/procurement/purchase-inquiry
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -649,9 +641,6 @@ function hasAnyListQueryFilter(): boolean {
       return true
     }
   }
-  if (form.taxRate !== undefined && form.taxRate !== null) {
-    return true
-  }
   if (form.taxAmount !== undefined && form.taxAmount !== null) {
     return true
   }
@@ -696,7 +685,6 @@ function createEmptyAdvancedQueryForm() {
   >
   return {
     ...form,
-    taxRate: undefined as number | undefined,
     taxAmount: undefined as number | undefined,
     chainScheme: undefined as number | undefined,
     totalQuantity: undefined as number | undefined,
@@ -774,9 +762,6 @@ function buildListQuery(overrides?: Partial<PurchaseInquiryHeaderQuery>): Purcha
   for (const key of PURCHASEINQUIRYHEADER_QUERY_STRING_FIELDS) {
     assignTrimmed(key, form[key])
   }
-  if (form.taxRate !== undefined && form.taxRate !== null) {
-    query.taxRate = form.taxRate
-  }
   if (form.taxAmount !== undefined && form.taxAmount !== null) {
     query.taxAmount = form.taxAmount
   }
@@ -832,7 +817,7 @@ function syncMasterSelection(record: PurchaseInquiryHeaderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as PurchaseInquiryHeaderRowRecord
+  const row = adaptGeneratedRecord<PurchaseInquiryHeaderRowRecord>(record)
   const key = getPurchaseInquiryHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -862,8 +847,8 @@ async function loadPurchaseInquiryHeaderDetail(record: PurchaseInquiryHeaderRowR
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as PurchaseInquiryHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -878,7 +863,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'purchaseInquiryHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'purchaseInquiryHeaderId') ?? ''
   },
   {
     title: pi.label('purchaseInquiryCode'),
@@ -887,7 +872,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'purchaseInquiryCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'purchaseInquiryCode') ?? ''
   },
   {
     title: pi.label('inquiryDate'),
@@ -896,7 +881,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'inquiryDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'inquiryDate') ?? ''
   },
   {
     title: pi.label('quoteDeadlineDate'),
@@ -905,7 +890,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'quoteDeadlineDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'quoteDeadlineDate') ?? ''
   },
   {
     title: pi.label('inquiryEmployeeId'),
@@ -914,7 +899,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'inquiryEmployeeId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'inquiryEmployeeId') ?? ''
   },
   {
     title: pi.label('inquiryEmployeeName'),
@@ -923,7 +908,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'inquiryEmployeeName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'inquiryEmployeeName') ?? ''
   },
   {
     title: pi.label('supplierCode'),
@@ -932,7 +917,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'supplierCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'supplierCode') ?? ''
   },
   {
     title: pi.label('supplierName1'),
@@ -941,7 +926,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'supplierName1') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'supplierName1') ?? ''
   },
   {
     title: pi.label('purchaseInquiryType'),
@@ -966,7 +951,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'pricingConditionCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'pricingConditionCode') ?? ''
   },
   {
     title: pi.label('currencyCode'),
@@ -983,16 +968,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'taxCode') ?? ''
-  },
-  {
-    title: pi.label('taxRate'),
-    dataIndex: 'taxRate',
-    key: 'taxRate',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'taxRate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'taxCode') ?? ''
   },
   {
     title: pi.label('taxAmount'),
@@ -1001,7 +977,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'taxAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'taxAmount') ?? ''
   },
   {
     title: pi.label('paymentMode'),
@@ -1026,7 +1002,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'totalQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'totalQuantity') ?? ''
   },
   {
     title: pi.label('totalAmount'),
@@ -1035,7 +1011,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'totalAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'totalAmount') ?? ''
   },
   {
     title: pi.label('convertedQuantity'),
@@ -1044,7 +1020,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'convertedQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'convertedQuantity') ?? ''
   },
   {
     title: pi.label('convertedAmount'),
@@ -1053,7 +1029,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'convertedAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'convertedAmount') ?? ''
   },
   {
     title: pi.label('inquiryReason'),
@@ -1062,7 +1038,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'inquiryReason') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'inquiryReason') ?? ''
   },
   {
     title: pi.label('plannedDeliveryTime'),
@@ -1071,7 +1047,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'plannedDeliveryTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'plannedDeliveryTime') ?? ''
   },
   {
     title: pi.label('minOrderQuantity'),
@@ -1080,7 +1056,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInquiryHeaderField(record, 'minOrderQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInquiryHeaderField(record, 'minOrderQuantity') ?? ''
   },
   {
     title: pi.label('inquiryStatus'),
@@ -1122,15 +1098,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getPurchaseInquiryHeaderId = (record: PurchaseInquiryHeaderRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getPurchaseInquiryHeaderField = (record: any, field: string): any => record?.[field]
+const getPurchaseInquiryHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -1140,7 +1115,7 @@ const getPurchaseInquiryHeaderDictValue = (
   record: PurchaseInquiryHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -1195,9 +1170,9 @@ async function loadData() {
     const res = await getPurchaseInquiryHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[PurchaseInquiryHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1234,7 +1209,6 @@ function handleReset() {
   pricingConditionCode: '',
   currencyCode: '',
   taxCode: '',
-  taxRate: undefined as number | undefined,
   taxAmount: undefined as number | undefined,
   paymentMode: undefined as string | undefined,
   chainScheme: undefined as number | undefined,
@@ -1295,13 +1269,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updatePurchaseInquiryHeader(id, payload as any)
+      await updatePurchaseInquiryHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createPurchaseInquiryHeader(payload as any)
+      await createPurchaseInquiryHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1330,7 +1304,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getPurchaseInquiryHeaderTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1370,12 +1344,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1386,9 +1361,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[PurchaseInquiryHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1401,7 +1376,9 @@ async function handleDeleteOne(record: PurchaseInquiryHeaderRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deletePurchaseInquiryHeaderById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deletePurchaseInquiryHeaderById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1423,7 +1400,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deletePurchaseInquiryHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
@@ -1487,7 +1464,6 @@ function handleAdvancedQueryReset() {
   pricingConditionCode: '',
   currencyCode: '',
   taxCode: '',
-  taxRate: undefined as number | undefined,
   taxAmount: undefined as number | undefined,
   paymentMode: undefined as string | undefined,
   chainScheme: undefined as number | undefined,

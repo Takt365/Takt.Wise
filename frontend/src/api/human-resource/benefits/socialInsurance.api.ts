@@ -18,6 +18,7 @@ import type {
 import type {
   SocialInsurance,
   SocialInsuranceCreate,
+  SocialInsuranceQuery,
   SocialInsuranceStatus,
   SocialInsuranceUpdate
 } from '@/types/human-resource/benefits/socialInsurance.types';
@@ -37,7 +38,7 @@ const SOCIAL_INSURANCE_API_BASE = 'TaktSocialInsurances';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SocialInsurance>>} 分页结果
  */
-export function getSocialInsuranceList(queryDto: any): Promise<TaktPagedResult<SocialInsurance>> {
+export function getSocialInsuranceList(queryDto: SocialInsuranceQuery): Promise<TaktPagedResult<SocialInsurance>> {
   return request<TaktPagedResult<SocialInsurance>>({
     url: `${SOCIAL_INSURANCE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importSocialInsurance(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSocialInsurance(
-  query?: any,
+  query?: SocialInsuranceQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

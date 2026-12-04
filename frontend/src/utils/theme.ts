@@ -119,6 +119,18 @@ export interface TaktHolidayThemeHint {
 }
 
 /**
+ * 当日是否生效假日主题（有合法 holidayTheme preset 时锁定全部主题配置）
+ * @param holiday 假日主题 DTO 片段
+ * @returns 假日主题生效为 true
+ */
+export function isHolidayThemeActive(holiday: TaktHolidayThemeHint | null | undefined): boolean {
+  if (!holiday?.isHolidayToday) {
+    return false;
+  }
+  return resolveThemeColorPreset(holiday.holidayTheme) != null;
+}
+
+/**
  * AppSetting.themeColor.type 短键 → TaktThemeColorPreset（与 types/setting.types ThemeColor 一致）
  */
 export const appSettingThemeColorToPreset = {
@@ -348,37 +360,35 @@ export function resolveThemeColorConfigHex(config: ThemeColorConfig): string {
 
 /**
  * 解析生效主题色
- * 叠加顺序（由低到高）：系统默认 → 假日适配 → 用户自定义；解析时自顶向下判断
+ * 优先级（高→低）：当日假日主题 → AppSetting.themeColor（含自定义）；有假日时其它主色一律失效
  * @param setting 当前 AppSetting
  * @param holiday 假日主题 DTO 片段
- * @param systemDefaultColor 系统默认主题色配置
+ * @param _systemDefaultColor 保留参数位（未命中假日时用 setting，不再单独回落系统默认）
  * @returns 十六进制主色
  */
 export function resolveEffectiveColorPrimary(
   setting: AppSetting,
-  holiday: TaktHolidayThemeHint | null | undefined,
-  systemDefaultColor: ThemeColorConfig = systemDefaultThemeColorConfig,
+  holiday?: TaktHolidayThemeHint | null,
+  _systemDefaultColor: ThemeColorConfig = systemDefaultThemeColorConfig,
 ): string {
-  if (setting.appearanceUserOverride) {
-    if (setting.themeColor.type === 'custom' && setting.themeColor.customColor) {
-      return setting.themeColor.customColor;
-    }
-    return resolveThemeColorConfigHex(setting.themeColor);
-  }
   if (holiday?.isHolidayToday) {
     const preset = resolveThemeColorPreset(holiday.holidayTheme);
     if (preset) {
       return getThemeColorValue(preset);
     }
   }
-  return resolveThemeColorConfigHex(systemDefaultColor);
+  if (setting.themeColor.type === 'custom' && setting.themeColor.customColor) {
+    return setting.themeColor.customColor;
+  }
+  return resolveThemeColorConfigHex(setting.themeColor);
 }
 
 /**
- * 解析生效主题色 preset（用于色板选中态；custom 时返回 null）
+ * 解析生效主题色 preset（用于色板选中态；custom 且无假日时返回 null）
+ * 优先级同 resolveEffectiveColorPrimary：假日最前
  * @param setting 当前 AppSetting
  * @param holiday 假日主题 DTO 片段
- * @param storedPreset 持久化 preset
+ * @param storedPreset 持久化 preset（回退）
  * @returns preset 或 null
  */
 export function resolveEffectiveColorPreset(
@@ -386,19 +396,16 @@ export function resolveEffectiveColorPreset(
   holiday: TaktHolidayThemeHint | null | undefined,
   storedPreset: TaktThemeColorPreset,
 ): TaktThemeColorPreset | null {
-  if (setting.appearanceUserOverride) {
-    if (setting.themeColor.type === 'custom') {
-      return null;
-    }
-    return storedPreset;
-  }
   if (holiday?.isHolidayToday) {
     const resolved = resolveThemeColorPreset(holiday.holidayTheme);
     if (resolved) {
       return resolved;
     }
   }
-  return mapAppSettingThemeColorToPreset(systemDefaultThemeColorConfig.type);
+  if (setting.themeColor.type === 'custom') {
+    return null;
+  }
+  return mapAppSettingThemeColorToPreset(setting.themeColor.type) || storedPreset;
 }
 
 /**

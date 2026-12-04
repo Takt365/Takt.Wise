@@ -211,21 +211,23 @@ public class TaktBomMaterialCostService : TaktServiceBase, ITaktBomMaterialCostS
         }
         var model = modelCode?.Trim();
         var product = productCode?.Trim();
-        var headers = await _headerRepository.GetListAsync(x => x.PlantCode == plant);
-        var rows = headers.Where(x =>
+        // 必须在库侧按机种/产品过滤；禁止拉全厂成本头再内存筛（工厂级可达十万行）
+        List<TaktBomMaterialCostHeader> rows;
+        if (!string.IsNullOrEmpty(product))
         {
-            if (!string.IsNullOrEmpty(model)
-                && !string.Equals(x.ModelCode?.Trim(), model, StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-            if (!string.IsNullOrEmpty(product)
-                && !string.Equals(x.ProductCode?.Trim(), product, StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-            return !string.IsNullOrEmpty(product) || !string.IsNullOrWhiteSpace(x.ModelCode);
-        }).ToList();
+            rows = await _headerRepository.GetListAsync(x =>
+                x.PlantCode == plant && x.ProductCode == product);
+        }
+        else if (!string.IsNullOrEmpty(model))
+        {
+            rows = await _headerRepository.GetListAsync(x =>
+                x.PlantCode == plant && x.ModelCode == model);
+        }
+        else
+        {
+            rows = await _headerRepository.GetListAsync(x =>
+                x.PlantCode == plant && x.ModelCode != null && x.ModelCode != string.Empty);
+        }
         if (rows.Count == 0)
         {
             return null;

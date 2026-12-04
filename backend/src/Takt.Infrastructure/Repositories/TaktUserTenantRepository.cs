@@ -41,7 +41,7 @@ public class TaktUserTenantRepository : TaktCompanyRepository<TaktUserTenant>
     /// <param name="excelOptions">Excel 导入导出配置</param>
     /// <param name="databaseOptions">Database 配置</param>
     public TaktUserTenantRepository(
-        TaktSqlSugarContext dbContext,
+        TaktCoreContext dbContext,
         ITaktUserContext userContext,
         Microsoft.Extensions.Options.IOptions<PrimaryKeyTypeOptions> primaryKeyTypeOptions,
         Microsoft.Extensions.Options.IOptions<TaktExcelOptions> excelOptions,

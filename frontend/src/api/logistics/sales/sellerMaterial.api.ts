@@ -18,6 +18,7 @@ import type {
 import type {
   SellerMaterial,
   SellerMaterialCreate,
+  SellerMaterialQuery,
   SellerMaterialUpdate
 } from '@/types/logistics/sales/sellerMaterial.types';
 
@@ -36,7 +37,7 @@ const SELLER_MATERIAL_API_BASE = 'TaktSellerMaterials';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SellerMaterial>>} 分页结果
  */
-export function getSellerMaterialList(queryDto: any): Promise<TaktPagedResult<SellerMaterial>> {
+export function getSellerMaterialList(queryDto: SellerMaterialQuery): Promise<TaktPagedResult<SellerMaterial>> {
   return request<TaktPagedResult<SellerMaterial>>({
     url: `${SELLER_MATERIAL_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importSellerMaterial(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSellerMaterial(
-  query?: any,
+  query?: SellerMaterialQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -486,6 +486,7 @@
  * @module views/human-resource/attendance/leave
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -703,7 +704,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'leaveId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'leaveId') ?? ''
   },
   {
     title: t('entity.leave.employeeid'),
@@ -712,7 +713,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'employeeHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'employeeHeaderId') ?? ''
   },
   {
     title: t('entity.leave.employeename'),
@@ -721,7 +722,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'employeeName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'employeeName') ?? ''
   },
   {
     title: t('entity.leave.deptid'),
@@ -730,7 +731,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'deptId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'deptId') ?? ''
   },
   {
     title: t('entity.leave.deptname'),
@@ -739,7 +740,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'deptName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'deptName') ?? ''
   },
   {
     title: t('entity.leave.type'),
@@ -756,7 +757,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'startDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'startDate') ?? ''
   },
   {
     title: t('entity.leave.enddate'),
@@ -765,7 +766,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'endDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'endDate') ?? ''
   },
   {
     title: t('entity.leave.reason'),
@@ -774,7 +775,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'reason') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'reason') ?? ''
   },
   {
     title: t('entity.leave.relatedplant'),
@@ -783,7 +784,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'plantCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'plantCode') ?? ''
   },
   {
     title: t('entity.leave.Attachments'),
@@ -792,7 +793,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'Attachments') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'Attachments') ?? ''
   },
   {
     title: t('entity.leave.handlingby'),
@@ -801,7 +802,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'handlingBy') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'handlingBy') ?? ''
   },
   {
     title: t('entity.leave.handlingat'),
@@ -810,7 +811,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'handlingAt') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'handlingAt') ?? ''
   },
   {
     title: t('entity.leave.handlingcomment'),
@@ -819,7 +820,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLeaveField(record, 'handlingComment') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLeaveField(record, 'handlingComment') ?? ''
   },
   {
     title: t('entity.leave.status'),
@@ -852,13 +853,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getLeaveId = (record: any): string => record?.[entityIdName] ?? ''
+const getLeaveId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getLeaveField = (record: any, field: string): any => record?.[field]
+const getLeaveField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 
 /** 行选择配置 */
@@ -906,9 +907,9 @@ async function loadData() {
     const res = await getLeaveList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[Leave] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -996,13 +997,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateLeave(id, payload as any)
+      await updateLeave(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.leave._self') }))
     } else {
-      await createLeave(payload as any)
+      await createLeave(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.leave._self') }))
     }
     formVisible.value = false
@@ -1028,7 +1029,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getLeaveTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件 */
@@ -1058,12 +1059,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1074,9 +1076,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.leave._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[Leave] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.leave._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.leave._self') })))
   } finally {
     loading.value = false
   }
@@ -1089,7 +1091,9 @@ async function handleDeleteOne(record: Leave) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteLeaveById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteLeaveById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.leave._self') }))
       loadData()
     }
@@ -1107,7 +1111,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteLeaveBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.leave._self') }))
       loadData()

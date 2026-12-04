@@ -338,7 +338,7 @@ const canUseSendToAll = computed(() => userStore.userType === SUPER_ADMIN_USER_T
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 附件上传中 */
 const fileUploading = ref(false)
 /** takt-upload-file 文件列表 */
@@ -715,7 +715,7 @@ function buildAutoMessageTitle(): string {
 }
 
 /** 映射为 Create DTO（字典值转后端枚举；不含表单只读隔离字段） */
-function getValues(recipient?: MessageRecipientItem): Record<string, any> {
+function getValues(recipient?: MessageRecipientItem): Record<string, unknown> {
   const body = getMessageBody()
   const toUserId = recipient?.id
     ?? (formState.toUserId != null && String(formState.toUserId).trim() !== ''

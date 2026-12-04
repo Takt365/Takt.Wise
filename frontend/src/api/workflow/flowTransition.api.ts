@@ -18,6 +18,7 @@ import type {
 import type {
   FlowTransition,
   FlowTransitionCreate,
+  FlowTransitionQuery,
   FlowTransitionUpdate
 } from '@/types/workflow/flowTransition.types';
 
@@ -36,7 +37,7 @@ const FLOW_TRANSITION_API_BASE = 'TaktFlowTransitions';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<FlowTransition>>} 分页结果
  */
-export function getFlowTransitionList(queryDto: any): Promise<TaktPagedResult<FlowTransition>> {
+export function getFlowTransitionList(queryDto: FlowTransitionQuery): Promise<TaktPagedResult<FlowTransition>> {
   return request<TaktPagedResult<FlowTransition>>({
     url: `${FLOW_TRANSITION_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importFlowTransition(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportFlowTransition(
-  query?: any,
+  query?: FlowTransitionQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

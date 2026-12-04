@@ -50,15 +50,15 @@ public class TaktSalesQuotationHeader : TaktApprovalEntityBase
     [SugarColumn(ColumnName = "quotation_date", ColumnDescription = "报价日期", ColumnDataType = "datetime", IsNullable = false)]
     public DateTime QuotationDate { get; set; } = DateTime.Now;
     /// <summary>
-    /// 有效起始日（空则创建时取报价日期）
+    /// 有效起始日（必填；创建缺省取报价日期）
     /// </summary>
-    [SugarColumn(ColumnName = "valid_from", ColumnDescription = "有效起始日", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? ValidFrom { get; set; }
+    [SugarColumn(ColumnName = "valid_from", ColumnDescription = "有效起始日", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime ValidFrom { get; set; } = DateTime.Today;
     /// <summary>
-    /// 有效截至日（空则创建时取报价日期加一个月再减一天）
+    /// 有效截止日（必填；默认 9999-12-31 表示长期有效）
     /// </summary>
-    [SugarColumn(ColumnName = "valid_to", ColumnDescription = "有效截至日", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? ValidTo { get; set; }
+    [SugarColumn(ColumnName = "valid_to", ColumnDescription = "有效截止日", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
     /// <summary>
     /// 计划交货时间（天数，整数；默认 30）
     /// </summary>
@@ -90,7 +90,7 @@ public class TaktSalesQuotationHeader : TaktApprovalEntityBase
     [SugarColumn(ColumnName = "pricing_condition_code", ColumnDescription = "定价条件编码", ColumnDataType = "nvarchar", Length = 20, IsNullable = true)]
     public string? PricingConditionCode { get; set; }
     /// <summary>
-    /// 报价总数量（基本单位数量）
+    /// 报价总数量（未作废明细报价数量合计，小数 4 位，保存时回填）
     /// </summary>
     [SugarColumn(ColumnName = "total_quantity", ColumnDescription = "报价总数量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 4, IsNullable = false, DefaultValue = "0")]
     public decimal TotalQuantity { get; set; } = 0;
@@ -105,19 +105,14 @@ public class TaktSalesQuotationHeader : TaktApprovalEntityBase
     [SugarColumn(ColumnName = "currency_code", ColumnDescription = "结算币种", ColumnDataType = "nvarchar", Length = 3, IsNullable = false, DefaultValue = "CNY")]
     public string CurrencyCode { get; set; } = "CNY";
     /// <summary>
-    /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
     /// </summary>
-    [SugarColumn(ColumnName = "tax_code", ColumnDescription = "税码", ColumnDataType = "nvarchar", Length = 4, IsNullable = true)]
-    public string? TaxCode { get; set; }
+    [SugarColumn(ColumnName = "tax_code", ColumnDescription = "税码", ColumnDataType = "nvarchar", Length = 4, IsNullable = false, DefaultValue = "J2")]
+    public string TaxCode { get; set; } = "J2";
     /// <summary>
-    /// 税率（百分比整数；一单一税率；默认 0；由税码 TaxCode 回填，如 J2→13）
+    /// 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
     /// </summary>
-    [SugarColumn(ColumnName = "tax_rate", ColumnDescription = "税率", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int TaxRate { get; set; } = 0;
-    /// <summary>
-    /// 税费
-    /// </summary>
-    [SugarColumn(ColumnName = "tax_amount", ColumnDescription = "税费", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
+    [SugarColumn(ColumnName = "tax_amount", ColumnDescription = "税费总金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
     public decimal TaxAmount { get; set; } = 0;
     /// <summary>
     /// 移动材料金额（重算回填：各成品报价数量 × 该行参与成本合计的组件移动材料成本）
@@ -174,11 +169,6 @@ public class TaktSalesQuotationHeader : TaktApprovalEntityBase
     /// </summary>
     [SugarColumn(ColumnName = "manufacturing_hour_rate", ColumnDescription = "制造费率", ColumnDataType = "decimal", Length = 18, DecimalDigits = 4, IsNullable = false, DefaultValue = "0")]
     public decimal ManufacturingHourRate { get; set; } = 0;
-    /// <summary>
-    /// 核算日期（匹配 BOM 成本行；空则用报价日期）
-    /// </summary>
-    [SugarColumn(ColumnName = "costing_date", ColumnDescription = "核算日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? CostingDate { get; set; }
     /// <summary>
     /// 是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后按来源报价回填，一张报价可对应多张订单）
     /// </summary>

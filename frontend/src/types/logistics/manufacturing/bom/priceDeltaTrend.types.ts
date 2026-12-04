@@ -33,8 +33,6 @@ export interface BomPriceDeltaTrendQuery extends TaktPagedQuery {
    * 价格差异组涨跌条数：up3down3（默认）/ up5down5 / all。建议替代价格与组件差异不受此项影响
    */
   impactLineOption?: string
-  /** 兼容旧参数；空则用 basePeriod */
-  focusPeriod?: string
 }
 
 /** 成本差异推移行 */

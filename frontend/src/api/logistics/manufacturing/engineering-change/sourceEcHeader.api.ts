@@ -18,6 +18,7 @@ import type {
 import type {
   SourceEcHeader,
   SourceEcHeaderCreate,
+  SourceEcHeaderQuery,
   SourceEcHeaderStatus,
   SourceEcHeaderUpdate
 } from '@/types/logistics/manufacturing/engineering-change/sourceEcHeader.types';
@@ -37,7 +38,7 @@ const SOURCE_EC_API_BASE = 'TaktSourceEcHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SourceEcHeader>>} 分页结果
  */
-export function getSourceEcHeaderList(queryDto: any): Promise<TaktPagedResult<SourceEcHeader>> {
+export function getSourceEcHeaderList(queryDto: SourceEcHeaderQuery): Promise<TaktPagedResult<SourceEcHeader>> {
   return request<TaktPagedResult<SourceEcHeader>>({
     url: `${SOURCE_EC_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importSourceEcHeader(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSourceEcHeader(
-  query?: any,
+  query?: SourceEcHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

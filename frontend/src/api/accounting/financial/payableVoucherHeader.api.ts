@@ -18,6 +18,7 @@ import type {
 import type {
   PayableVoucherHeader,
   PayableVoucherHeaderCreate,
+  PayableVoucherHeaderQuery,
   PayableVoucherHeaderUpdate
 } from '@/types/accounting/financial/payableVoucherHeader.types';
 
@@ -36,7 +37,7 @@ const PAYABLE_VOUCHER_HEADER_API_BASE = 'TaktPayableVoucherHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PayableVoucherHeader>>} 分页结果
  */
-export function getPayableVoucherHeaderList(queryDto: any): Promise<TaktPagedResult<PayableVoucherHeader>> {
+export function getPayableVoucherHeaderList(queryDto: PayableVoucherHeaderQuery): Promise<TaktPagedResult<PayableVoucherHeader>> {
   return request<TaktPagedResult<PayableVoucherHeader>>({
     url: `${PAYABLE_VOUCHER_HEADER_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importPayableVoucherHeader(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPayableVoucherHeader(
-  query?: any,
+  query?: PayableVoucherHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

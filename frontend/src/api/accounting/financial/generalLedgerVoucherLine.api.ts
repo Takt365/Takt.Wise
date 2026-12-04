@@ -19,6 +19,7 @@ import type {
   GeneralLedgerVoucherLine,
   GeneralLedgerVoucherLineCreate,
   GeneralLedgerVoucherLineObsolete,
+  GeneralLedgerVoucherLineQuery,
   GeneralLedgerVoucherLineUpdate
 } from '@/types/accounting/financial/generalLedgerVoucherLine.types';
 
@@ -37,7 +38,7 @@ const GENERAL_LEDGER_VOUCHER_LINE_API_BASE = 'TaktGeneralLedgerVoucherLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<GeneralLedgerVoucherLine>>} 分页结果
  */
-export function getGeneralLedgerVoucherLineList(queryDto: any): Promise<TaktPagedResult<GeneralLedgerVoucherLine>> {
+export function getGeneralLedgerVoucherLineList(queryDto: GeneralLedgerVoucherLineQuery): Promise<TaktPagedResult<GeneralLedgerVoucherLine>> {
   return request<TaktPagedResult<GeneralLedgerVoucherLine>>({
     url: `${GENERAL_LEDGER_VOUCHER_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importGeneralLedgerVoucherLine(file: globalThis.File, sheetName?
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportGeneralLedgerVoucherLine(
-  query?: any,
+  query?: GeneralLedgerVoucherLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -171,6 +171,7 @@
  * @module views/logistics/manufacturing/mps/master-production-schedule
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -348,7 +349,7 @@ function syncMasterSelection(record: MasterProductionScheduleHeaderRowRecord | n
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as MasterProductionScheduleHeaderRowRecord
+  const row = adaptGeneratedRecord<MasterProductionScheduleHeaderRowRecord>(record)
   const key = getMasterProductionScheduleHeaderHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -378,8 +379,8 @@ async function loadMasterProductionScheduleHeaderDetail(record: MasterProduction
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as MasterProductionScheduleHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -394,7 +395,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getMasterProductionScheduleHeaderField(record, 'masterProductionScheduleHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMasterProductionScheduleHeaderField(record, 'masterProductionScheduleHeaderId') ?? ''
   },
   {
     title: pi.label('mpsCode'),
@@ -403,7 +404,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMasterProductionScheduleHeaderField(record, 'mpsCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMasterProductionScheduleHeaderField(record, 'mpsCode') ?? ''
   },
   {
     title: pi.label('masterDemandScheduleHeaderId'),
@@ -412,7 +413,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMasterProductionScheduleHeaderField(record, 'masterDemandScheduleHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMasterProductionScheduleHeaderField(record, 'masterDemandScheduleHeaderId') ?? ''
   },
   {
     title: pi.label('mdsCode'),
@@ -421,7 +422,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMasterProductionScheduleHeaderField(record, 'mdsCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMasterProductionScheduleHeaderField(record, 'mdsCode') ?? ''
   },
   {
     title: pi.label('planPeriodStart'),
@@ -430,7 +431,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMasterProductionScheduleHeaderField(record, 'planPeriodStart') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMasterProductionScheduleHeaderField(record, 'planPeriodStart') ?? ''
   },
   {
     title: pi.label('planPeriodEnd'),
@@ -439,7 +440,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMasterProductionScheduleHeaderField(record, 'planPeriodEnd') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMasterProductionScheduleHeaderField(record, 'planPeriodEnd') ?? ''
   },
   {
     title: pi.label('bucketType'),
@@ -464,7 +465,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMasterProductionScheduleHeaderField(record, 'remark') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMasterProductionScheduleHeaderField(record, 'remark') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -490,15 +491,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getMasterProductionScheduleHeaderHeaderId = (record: MasterProductionScheduleHeaderRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getMasterProductionScheduleHeaderField = (record: any, field: string): any => record?.[field]
+const getMasterProductionScheduleHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -508,7 +508,7 @@ const getMasterProductionScheduleHeaderDictValue = (
   record: MasterProductionScheduleHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -561,9 +561,9 @@ async function loadData() {
     const res = await getMasterProductionScheduleHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[MasterProductionScheduleHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -629,13 +629,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateMasterProductionScheduleHeader(id, payload as any)
+      await updateMasterProductionScheduleHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createMasterProductionScheduleHeader(payload as any)
+      await createMasterProductionScheduleHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -664,7 +664,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getMasterProductionScheduleHeaderTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -704,12 +704,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -720,9 +721,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[MasterProductionScheduleHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -735,7 +736,9 @@ async function handleDeleteOne(record: MasterProductionScheduleHeaderRowRecord) 
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteMasterProductionScheduleHeaderById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteMasterProductionScheduleHeaderById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -757,7 +760,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteMasterProductionScheduleHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []

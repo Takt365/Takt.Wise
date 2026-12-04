@@ -18,6 +18,7 @@ import type {
 import type {
   MaintenanceNotification,
   MaintenanceNotificationCreate,
+  MaintenanceNotificationQuery,
   MaintenanceNotificationStatus,
   MaintenanceNotificationUpdate
 } from '@/types/logistics/maintenance/notification.types';
@@ -37,7 +38,7 @@ const MAINTENANCE_NOTIFICATION_API_BASE = 'TaktMaintenanceNotifications';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaintenanceNotification>>} 分页结果
  */
-export function getMaintenanceNotificationList(queryDto: any): Promise<TaktPagedResult<MaintenanceNotification>> {
+export function getMaintenanceNotificationList(queryDto: MaintenanceNotificationQuery): Promise<TaktPagedResult<MaintenanceNotification>> {
   return request<TaktPagedResult<MaintenanceNotification>>({
     url: `${MAINTENANCE_NOTIFICATION_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importMaintenanceNotification(file: globalThis.File, sheetName?:
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaintenanceNotification(
-  query?: any,
+  query?: MaintenanceNotificationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -254,7 +254,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const formRef = ref()
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 watch(
   () => props.formData,
@@ -335,7 +335,7 @@ async function validate() {
   return formState
 }
 
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   return { ...formState }
 }
 

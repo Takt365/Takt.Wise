@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Code.Generator
 // 文件名称：TaktGenHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：GenHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktGenHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktGenHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.genheader._self
             new CultureLineSeedItem("entity.genheader._self", "en-US", "Gen Header Information_us", "实体名称"),
             // entity.genheader._self
-            new CultureLineSeedItem("entity.genheader._self", "ja-JP", "Takt代码生成表配置信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.genheader._self", "ja-JP", "代码生成表配置信息_jp", "实体名称"),
             // entity.genheader._self
-            new CultureLineSeedItem("entity.genheader._self", "zh-CN", "Takt代码生成表配置信息", "实体名称"),
+            new CultureLineSeedItem("entity.genheader._self", "zh-CN", "代码生成表配置信息", "实体名称"),
             // entity.genheader._self
-            new CultureLineSeedItem("entity.genheader._self", "zh-HK", "Takt代码生成表配置信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.genheader._self", "zh-HK", "代码生成表配置信息_hk", "实体名称"),
 
             // entity.genheader.datasource
             new CultureLineSeedItem("entity.genheader.datasource", "en-US", "数据源_us", "数据源（选项 TaktDatabaseInfos/list；持久化 displayName:tenantCode）"),
@@ -172,13 +172,13 @@ public class TaktGenHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.genheader.indatabase", "zh-HK", "库表标识_hk", "库表标识（字典 sys_yes_no；0=否 1=是）"),
 
             // entity.genheader.gentemplatetype
-            new CultureLineSeedItem("entity.genheader.gentemplatetype", "en-US", "生成模板类型_us", "生成模板类型（字典 code_generator_template_type；crud/sub/tree）"),
+            new CultureLineSeedItem("entity.genheader.gentemplatetype", "en-US", "生成模板类型_us", "生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）"),
             // entity.genheader.gentemplatetype
-            new CultureLineSeedItem("entity.genheader.gentemplatetype", "ja-JP", "生成模板类型_jp", "生成模板类型（字典 code_generator_template_type；crud/sub/tree）"),
+            new CultureLineSeedItem("entity.genheader.gentemplatetype", "ja-JP", "生成模板类型_jp", "生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）"),
             // entity.genheader.gentemplatetype
-            new CultureLineSeedItem("entity.genheader.gentemplatetype", "zh-CN", "生成模板类型", "生成模板类型（字典 code_generator_template_type；crud/sub/tree）"),
+            new CultureLineSeedItem("entity.genheader.gentemplatetype", "zh-CN", "生成模板类型", "生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）"),
             // entity.genheader.gentemplatetype
-            new CultureLineSeedItem("entity.genheader.gentemplatetype", "zh-HK", "生成模板类型_hk", "生成模板类型（字典 code_generator_template_type；crud/sub/tree）"),
+            new CultureLineSeedItem("entity.genheader.gentemplatetype", "zh-HK", "生成模板类型_hk", "生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）"),
 
             // entity.genheader.genmodulename
             new CultureLineSeedItem("entity.genheader.genmodulename", "en-US", "模块名_us", "模块名（功能模块名称）"),
@@ -234,6 +234,15 @@ public class TaktGenHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.genheader.nameprefix
             new CultureLineSeedItem("entity.genheader.nameprefix", "zh-HK", "命名空间前缀_hk", "命名空间前缀（用于生成类名、方法名等的前缀）"),
 
+            // entity.genheader.entitybasetier
+            new CultureLineSeedItem("entity.genheader.entitybasetier", "en-US", "实体基类_us", "实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表必填且默认 company → TaktCompanyEntityBase；库表无法判断故可空）"),
+            // entity.genheader.entitybasetier
+            new CultureLineSeedItem("entity.genheader.entitybasetier", "ja-JP", "实体基类_jp", "实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表必填且默认 company → TaktCompanyEntityBase；库表无法判断故可空）"),
+            // entity.genheader.entitybasetier
+            new CultureLineSeedItem("entity.genheader.entitybasetier", "zh-CN", "实体基类", "实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表必填且默认 company → TaktCompanyEntityBase；库表无法判断故可空）"),
+            // entity.genheader.entitybasetier
+            new CultureLineSeedItem("entity.genheader.entitybasetier", "zh-HK", "实体基类_hk", "实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表必填且默认 company → TaktCompanyEntityBase；库表无法判断故可空）"),
+
             // entity.genheader.entitynamespace
             new CultureLineSeedItem("entity.genheader.entitynamespace", "en-US", "实体命名空间_us", "实体命名空间（默认当前项目：Takt.Domain.Entities）"),
             // entity.genheader.entitynamespace
@@ -253,22 +262,22 @@ public class TaktGenHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.genheader.entityclassname", "zh-HK", "实体类名称_hk", "实体类名称（首字母大写，驼峰命名）"),
 
             // entity.genheader.dtonamespace
-            new CultureLineSeedItem("entity.genheader.dtonamespace", "en-US", "传输对象Dto命名空间_us", "传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）"),
+            new CultureLineSeedItem("entity.genheader.dtonamespace", "en-US", "传输对象命名空间_us", "传输对象命名空间（默认当前项目：Takt.Application.Dtos）"),
             // entity.genheader.dtonamespace
-            new CultureLineSeedItem("entity.genheader.dtonamespace", "ja-JP", "传输对象Dto命名空间_jp", "传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）"),
+            new CultureLineSeedItem("entity.genheader.dtonamespace", "ja-JP", "传输对象命名空间_jp", "传输对象命名空间（默认当前项目：Takt.Application.Dtos）"),
             // entity.genheader.dtonamespace
-            new CultureLineSeedItem("entity.genheader.dtonamespace", "zh-CN", "传输对象Dto命名空间", "传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）"),
+            new CultureLineSeedItem("entity.genheader.dtonamespace", "zh-CN", "传输对象命名空间", "传输对象命名空间（默认当前项目：Takt.Application.Dtos）"),
             // entity.genheader.dtonamespace
-            new CultureLineSeedItem("entity.genheader.dtonamespace", "zh-HK", "传输对象Dto命名空间_hk", "传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）"),
+            new CultureLineSeedItem("entity.genheader.dtonamespace", "zh-HK", "传输对象命名空间_hk", "传输对象命名空间（默认当前项目：Takt.Application.Dtos）"),
 
             // entity.genheader.dtoclassname
-            new CultureLineSeedItem("entity.genheader.dtoclassname", "en-US", "传输对象Dto类名_us", "传输对象 Dto 类名"),
+            new CultureLineSeedItem("entity.genheader.dtoclassname", "en-US", "传输对象类名_us", "传输对象类名"),
             // entity.genheader.dtoclassname
-            new CultureLineSeedItem("entity.genheader.dtoclassname", "ja-JP", "传输对象Dto类名_jp", "传输对象 Dto 类名"),
+            new CultureLineSeedItem("entity.genheader.dtoclassname", "ja-JP", "传输对象类名_jp", "传输对象类名"),
             // entity.genheader.dtoclassname
-            new CultureLineSeedItem("entity.genheader.dtoclassname", "zh-CN", "传输对象Dto类名", "传输对象 Dto 类名"),
+            new CultureLineSeedItem("entity.genheader.dtoclassname", "zh-CN", "传输对象类名", "传输对象类名"),
             // entity.genheader.dtoclassname
-            new CultureLineSeedItem("entity.genheader.dtoclassname", "zh-HK", "传输对象Dto类名_hk", "传输对象 Dto 类名"),
+            new CultureLineSeedItem("entity.genheader.dtoclassname", "zh-HK", "传输对象类名_hk", "传输对象类名"),
 
             // entity.genheader.servicenamespace
             new CultureLineSeedItem("entity.genheader.servicenamespace", "en-US", "服务命名空间_us", "服务命名空间（默认当前项目：Takt.Application.Services）"),

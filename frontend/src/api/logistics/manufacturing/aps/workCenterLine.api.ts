@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/logistics/manufacturing/aps
 // 文件名称：workCenterLine.api.ts
-// 创建时间：2026-11-10
+// 创建时间：2026-11-26
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/manufacturing/aps 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -18,6 +18,7 @@ import type {
 import type {
   WorkCenterLine,
   WorkCenterLineCreate,
+  WorkCenterLineQuery,
   WorkCenterLineStatus,
   WorkCenterLineUpdate
 } from '@/types/logistics/manufacturing/aps/workCenterLine.types';
@@ -37,7 +38,7 @@ const WORK_CENTER_LINE_API_BASE = 'TaktWorkCenterLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<WorkCenterLine>>} 分页结果
  */
-export function getWorkCenterLineList(queryDto: any): Promise<TaktPagedResult<WorkCenterLine>> {
+export function getWorkCenterLineList(queryDto: WorkCenterLineQuery): Promise<TaktPagedResult<WorkCenterLine>> {
   return request<TaktPagedResult<WorkCenterLine>>({
     url: `${WORK_CENTER_LINE_API_BASE}/list`,
     method: 'get',
@@ -46,21 +47,24 @@ export function getWorkCenterLineList(queryDto: any): Promise<TaktPagedResult<Wo
 }
 
 /**
- * 根据ID获取工作中心资源
- * @param {string} id 工作中心资源ID
- * @returns {Promise<WorkCenterLine>} 工作中心资源DTO
+ * 根据ID获取工作中心明细
+ * @param {string} id 工作中心明细ID
+ * @returns {Promise<WorkCenterLine>} 工作中心明细DTO
  */
 export function getWorkCenterLineById(id: string): Promise<WorkCenterLine> {
   return request<WorkCenterLine>({
-    url: `${WORK_CENTER_LINE_API_BASE}/${id}`,
+    url: `${WORK_CENTER_LINE_API_BASE}/{id:long}`,
     method: 'get',
+    params: {
+      id
+    },
   });
 }
 
 /**
- * 创建工作中心资源
+ * 创建工作中心明细
  * @param {WorkCenterLineCreate} dto 创建DTO
- * @returns {Promise<WorkCenterLine>} 工作中心资源DTO
+ * @returns {Promise<WorkCenterLine>} 工作中心明细DTO
  */
 export function createWorkCenterLine(dto: WorkCenterLineCreate): Promise<WorkCenterLine> {
   return request<WorkCenterLine>({
@@ -71,10 +75,10 @@ export function createWorkCenterLine(dto: WorkCenterLineCreate): Promise<WorkCen
 }
 
 /**
- * 更新工作中心资源
- * @param {string} id 工作中心资源ID
+ * 更新工作中心明细
+ * @param {string} id 工作中心明细ID
  * @param {WorkCenterLineUpdate} dto 更新DTO
- * @returns {Promise<WorkCenterLine>} 工作中心资源DTO
+ * @returns {Promise<WorkCenterLine>} 工作中心明细DTO
  */
 export function updateWorkCenterLine(id: string, dto: WorkCenterLineUpdate): Promise<WorkCenterLine> {
   return request<WorkCenterLine>({
@@ -85,8 +89,8 @@ export function updateWorkCenterLine(id: string, dto: WorkCenterLineUpdate): Pro
 }
 
 /**
- * 删除工作中心资源
- * @param {string} id 工作中心资源ID
+ * 删除工作中心明细
+ * @param {string} id 工作中心明细ID
  * @returns {Promise<void>} 操作结果
  */
 export function deleteWorkCenterLineById(id: string): Promise<void> {
@@ -97,7 +101,7 @@ export function deleteWorkCenterLineById(id: string): Promise<void> {
 }
 
 /**
- * 批量删除工作中心资源
+ * 批量删除工作中心明细
  * @param {string[]} ids ID列表
  * @returns {Promise<void>} 操作结果
  */
@@ -110,9 +114,9 @@ export function deleteWorkCenterLineBatch(ids: string[]): Promise<void> {
 }
 
 /**
- * 更新工作中心资源状态
+ * 更新工作中心明细状态
  * @param {WorkCenterLineStatus} dto 状态 DTO
- * @returns {Promise<WorkCenterLine>} 工作中心资源DTO
+ * @returns {Promise<WorkCenterLine>} 工作中心明细DTO
  */
 export function updateWorkCenterLineStatus(dto: WorkCenterLineStatus): Promise<WorkCenterLine> {
   return request<WorkCenterLine>({
@@ -128,8 +132,8 @@ export function updateWorkCenterLineStatus(dto: WorkCenterLineStatus): Promise<W
 
 /**
  * 获取工作中心资源选项列表
- * @param {string} plantCode plantCode
- * @param {string} keyword keyword
+ * @param {string} plantCode 工厂代码（可选，用于按工厂过滤）
+ * @param {string} keyword 搜索关键字（可选，模糊匹配）
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
 export function getWorkCenterLineOptions(plantCode?: string, keyword?: string): Promise<TaktSelectOption[]> {
@@ -166,7 +170,7 @@ export function getWorkCenterLineTemplate(sheetName?: string, templateName?: str
 }
 
 /**
- * 导入工作中心资源
+ * 导入工作中心明细
  * @param {globalThis.File} file Excel文件
  * @param {string} sheetName sheetName
  * @returns {Promise<{ success: number; fail: number; errors: string[] }>} 导入结果
@@ -189,14 +193,14 @@ export function importWorkCenterLine(file: globalThis.File, sheetName?: string):
 }
 
 /**
- * 导出工作中心资源
+ * 导出工作中心明细
  * @param {any} query query
  * @param {string} sheetName sheetName
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportWorkCenterLine(
-  query?: any,
+  query?: WorkCenterLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

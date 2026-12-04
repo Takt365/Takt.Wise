@@ -392,6 +392,7 @@
  * @module views/logistics/manufacturing/engineering-change/ec-te
  */
 import '../ec-list-layout.css'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import { message } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
@@ -440,8 +441,11 @@ const searchPlaceholder = computed(
 
 /** 左栏录入期间，截止本月 */
 const queryEntryPeriod = ref<[string, string] | null>(null)
-/** 录入期间可选到本月，最多 12 个月 */
-const entryPeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, { allowCurrentMonth: true })
+/** 录入期间可选到本月，跨度不限 */
+const entryPeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, {
+  allowCurrentMonth: true,
+  unlimitedSpan: true,
+})
 /** 快捷查询关键字 */
 const queryKeyword = ref('')
 /** 列表 loading */
@@ -622,7 +626,7 @@ function syncMasterSelection(record: EcTe | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as EcTe
+  const row = adaptGeneratedRecord<EcTe>(record)
   const key = getEcId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -652,8 +656,8 @@ async function loadEcDetail(record: EcTe): Promise<EcTe | null> {
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as EcTe
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -668,7 +672,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getEcField(record, 'ecTeId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getEcField(record, 'ecTeId') ?? ''
   },
   {
     title: pi.label('plantCode'),
@@ -677,7 +681,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getEcField(record, 'plantCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getEcField(record, 'plantCode') ?? ''
   },
   {
     title: pi.label('ecCode'),
@@ -688,7 +692,7 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
     sorter: (a: EcTe, b: EcTe) =>
       String(getEcField(a, 'ecCode') ?? '').localeCompare(String(getEcField(b, 'ecCode') ?? '')),
-    customRender: ({ record }: { record: any }) => getEcField(record, 'ecCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getEcField(record, 'ecCode') ?? ''
   },
   {
     title: pi.label('ecIssueDate'),
@@ -700,7 +704,7 @@ const columns = computed<TableColumnsType>(() => [
     sorter: (a: EcTe, b: EcTe) =>
       new Date(String(getEcField(a, 'ecIssueDate') ?? 0)).getTime()
       - new Date(String(getEcField(b, 'ecIssueDate') ?? 0)).getTime(),
-    customRender: ({ record }: { record: any }) => getEcField(record, 'ecIssueDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getEcField(record, 'ecIssueDate') ?? ''
   },
   {
     title: pi.label('changeStatus'),
@@ -717,7 +721,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getEcField(record, 'ecTitle') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getEcField(record, 'ecTitle') ?? ''
   },
   {
     title: pi.label('ecContent'),
@@ -726,7 +730,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getEcField(record, 'ecContent') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getEcField(record, 'ecContent') ?? ''
   },
   {
     title: pi.label('ecLeader'),
@@ -735,7 +739,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => renderEcLeader(record)
+    customRender: ({ record }: { record: Record<string, unknown> }) => renderEcLeader(record)
   },
   {
     title: pi.label('ecLossAmount'),
@@ -744,7 +748,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getEcField(record, 'ecLossAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getEcField(record, 'ecLossAmount') ?? ''
   },
   {
     title: pi.label('ecImplScope'),
@@ -769,7 +773,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getEcField(record, 'ecEntryDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getEcField(record, 'ecEntryDate') ?? ''
   },
   {
     title: pi.label('ecStatus'),
@@ -795,13 +799,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getEcId = (record: any): string => record?.[entityIdName] ?? ''
+const getEcId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getEcField = (record: any, field: string): any => record?.[field]
+const getEcField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 设变组编码 → 选项（EcLeader 列表展示） */
 const ecGroupOptionByCode = ref<Record<string, TaktSelectOption>>({})
@@ -827,7 +831,7 @@ async function loadEcGroupLabelMap() {
  * @param record 行数据
  * @returns 标签或空串
  */
-function renderEcLeader(record: any) {
+function renderEcLeader(record: Record<string, unknown>) {
   const raw = getEcField(record, 'ecLeader')
   if (raw == null || raw === '') return ''
   return h(TaktDictTag, {
@@ -872,9 +876,9 @@ async function loadData() {
     const res = await getEcTeList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[EcTe] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -951,14 +955,14 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     const submitted = id
-      ? await updateEcTe(id, payload as any)
-      : await createEcTe(payload as any)
+      ? await updateEcTe(id, adaptGeneratedRecord(payload))
+      : await createEcTe(adaptGeneratedRecord(payload))
     message.info(
       t('logistics.manufacturing.engineering-change.ec-te.page.persist.submitted', {
-        ecCode: submitted?.ecCode || (payload as any)?.ecCode || '',
+        ecCode: submitted?.ecCode || (adaptGeneratedRecord(payload))?.ecCode || '',
         action: t(
           id
             ? 'logistics.manufacturing.engineering-change.ec-te.page.persist.actionUpdate'
@@ -966,8 +970,8 @@ async function handleFormSubmit() {
         ),
         detailCount:
           submitted?.detailCount
-          ?? (payload as any)?.deferredDetailCount
-          ?? (payload as any)?.ecDetails?.length
+          ?? (adaptGeneratedRecord(payload))?.deferredDetailCount
+          ?? (adaptGeneratedRecord(payload))?.ecDetails?.length
           ?? 0,
       }),
     )
@@ -1019,7 +1023,7 @@ function handleSourceEcHeaderDraftReady(draft: EcTeFormData) {
 /** 打开导入对话框 */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getEcTeTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件 */
@@ -1049,12 +1053,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1065,9 +1070,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[EcTe] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }

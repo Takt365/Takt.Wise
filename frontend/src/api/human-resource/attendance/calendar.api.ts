@@ -18,6 +18,7 @@ import type {
 import type {
   Calendar,
   CalendarCreate,
+  CalendarQuery,
   CalendarUpdate
 } from '@/types/human-resource/attendance/calendar.types';
 
@@ -36,7 +37,7 @@ const CALENDAR_API_BASE = 'TaktCalendars';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Calendar>>} 分页结果
  */
-export function getCalendarList(queryDto: any): Promise<TaktPagedResult<Calendar>> {
+export function getCalendarList(queryDto: CalendarQuery): Promise<TaktPagedResult<Calendar>> {
   return request<TaktPagedResult<Calendar>>({
     url: `${CALENDAR_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importCalendar(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCalendar(
-  query?: any,
+  query?: CalendarQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

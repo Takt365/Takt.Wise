@@ -40,8 +40,11 @@ public static class TaktSignalRCollectionExtensions
         {
             options.EnableDetailedErrors = true;
             options.MaximumReceiveMessageSize = 32 * 1024;
-            options.ClientTimeoutInterval = TimeSpan.FromSeconds(30);
+            // ClientTimeout = 服务端多久没收到客户端任何帧（含协议 ping）就踢线。
+            // 与「用户有没有点页面」无关；业务 Heartbeat 也不是保活手段（Notification/EcChange 无 Heartbeat）。
+            // KeepAlive 须远小于 ClientTimeout，给标签页节流、网络抖动、服务端繁忙留余量。
             options.KeepAliveInterval = TimeSpan.FromSeconds(15);
+            options.ClientTimeoutInterval = TimeSpan.FromSeconds(120);
             options.AddFilter<TaktHubUserPrincipalFilter>();
         })
         .AddJsonProtocol(protocolOptions =>

@@ -448,6 +448,7 @@
  * @module views/logistics/manufacturing/engineering-change/ec-te/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { EcDetailCreate } from '@/types/logistics/manufacturing/engineering-change/ecDetail.types'
 import { useEcDetailI18n } from '@/views/logistics/manufacturing/engineering-change/ec-te/composables/useEcDetailI18n'
@@ -487,7 +488,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 /**
  * 上下文隔离字段：租户 / 公司 / 区域文化 / 工厂
@@ -514,7 +515,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.ecDetailId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       if (!next.ecCode && next.ecNo) {
         next.ecCode = next.ecNo
       }
@@ -525,13 +526,13 @@ watch(
     } else {
       Object.keys(formState).forEach((k) => delete formState[k])
       if (val && typeof val === 'object' && Object.keys(val).length > 0) {
-        const next = { ...val } as Record<string, unknown>
+        const next = copyUnknownRecord(val)
         if (!next.ecCode && next.ecNo) {
           next.ecCode = next.ecNo
         }
         Object.assign(formState, next)
       }
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -586,7 +587,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（含主表外键 ecTeId） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -619,7 +620,7 @@ function resetFields() {
   if (props.formData && typeof props.formData === 'object') {
     Object.assign(formState, props.formData)
   }
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.ecDetailId)
+  applyScopeDefaults(formState, !props.formData?.ecDetailId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

@@ -18,6 +18,7 @@ import type {
 import type {
   MaterialRequirementsPlanningHeader,
   MaterialRequirementsPlanningHeaderCreate,
+  MaterialRequirementsPlanningHeaderQuery,
   MaterialRequirementsPlanningHeaderStatus,
   MaterialRequirementsPlanningHeaderUpdate
 } from '@/types/logistics/manufacturing/mrp/materialRequirementsPlanningHeader.types';
@@ -37,7 +38,7 @@ const MATERIAL_REQUIREMENTS_PLANNING_API_BASE = 'TaktMaterialRequirementsPlannin
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaterialRequirementsPlanningHeader>>} 分页结果
  */
-export function getMaterialRequirementsPlanningHeaderList(queryDto: any): Promise<TaktPagedResult<MaterialRequirementsPlanningHeader>> {
+export function getMaterialRequirementsPlanningHeaderList(queryDto: MaterialRequirementsPlanningHeaderQuery): Promise<TaktPagedResult<MaterialRequirementsPlanningHeader>> {
   return request<TaktPagedResult<MaterialRequirementsPlanningHeader>>({
     url: `${MATERIAL_REQUIREMENTS_PLANNING_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importMaterialRequirementsPlanningHeader(file: globalThis.File, 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaterialRequirementsPlanningHeader(
-  query?: any,
+  query?: MaterialRequirementsPlanningHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

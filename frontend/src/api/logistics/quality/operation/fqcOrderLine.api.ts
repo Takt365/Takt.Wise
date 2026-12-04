@@ -19,6 +19,7 @@ import type {
   FqcOrderLine,
   FqcOrderLineCreate,
   FqcOrderLineObsolete,
+  FqcOrderLineQuery,
   FqcOrderLineStatus,
   FqcOrderLineUpdate
 } from '@/types/logistics/quality/operation/fqcOrderLine.types';
@@ -38,7 +39,7 @@ const FQC_ORDER_ITEM_API_BASE = 'TaktFqcOrderLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<FqcOrderLine>>} 分页结果
  */
-export function getFqcOrderLineList(queryDto: any): Promise<TaktPagedResult<FqcOrderLine>> {
+export function getFqcOrderLineList(queryDto: FqcOrderLineQuery): Promise<TaktPagedResult<FqcOrderLine>> {
   return request<TaktPagedResult<FqcOrderLine>>({
     url: `${FQC_ORDER_ITEM_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importFqcOrderLine(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportFqcOrderLine(
-  query?: any,
+  query?: FqcOrderLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

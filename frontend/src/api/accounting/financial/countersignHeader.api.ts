@@ -18,8 +18,9 @@ import type {
 import type {
   CountersignHeader,
   CountersignHeaderCreate,
-  CountersignStatus,
-  CountersignHeaderUpdate
+  CountersignHeaderQuery,
+  CountersignHeaderUpdate,
+  CountersignStatus
 } from '@/types/accounting/financial/countersignHeader.types';
 
 /**
@@ -37,7 +38,7 @@ const COUNTERSIGN_API_BASE = 'TaktCountersignHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CountersignHeader>>} 分页结果
  */
-export function getCountersignHeaderList(queryDto: any): Promise<TaktPagedResult<CountersignHeader>> {
+export function getCountersignHeaderList(queryDto: CountersignHeaderQuery): Promise<TaktPagedResult<CountersignHeader>> {
   return request<TaktPagedResult<CountersignHeader>>({
     url: `${COUNTERSIGN_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importCountersignHeader(file: globalThis.File, sheetName?: strin
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCountersignHeader(
-  query?: any,
+  query?: CountersignHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Output
 // 文件名称：TaktAssyOutputHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：AssyOutputHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktAssyOutputHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -163,67 +163,67 @@ public class TaktAssyOutputHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.assyoutputheader.teamleadername", "zh-HK", "班长名称_hk", "班长名称（冗余：按 TeamLeaderEmployeeId 取 TaktEmployeeHeader.EmployeeName 联动）"),
 
             // entity.assyoutputheader.prodordertype
-            new CultureLineSeedItem("entity.assyoutputheader.prodordertype", "en-US", "工单类别_us", "工单类别（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodordertype", "en-US", "工单类别_us", "工单类别（字典 logistics_manufacturing_prod_order_type；常规随工单回填；返工 RWP 固定 ZDTB 改造改修）"),
             // entity.assyoutputheader.prodordertype
-            new CultureLineSeedItem("entity.assyoutputheader.prodordertype", "ja-JP", "工单类别_jp", "工单类别（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodordertype", "ja-JP", "工单类别_jp", "工单类别（字典 logistics_manufacturing_prod_order_type；常规随工单回填；返工 RWP 固定 ZDTB 改造改修）"),
             // entity.assyoutputheader.prodordertype
-            new CultureLineSeedItem("entity.assyoutputheader.prodordertype", "zh-CN", "工单类别", "工单类别（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodordertype", "zh-CN", "工单类别", "工单类别（字典 logistics_manufacturing_prod_order_type；常规随工单回填；返工 RWP 固定 ZDTB 改造改修）"),
             // entity.assyoutputheader.prodordertype
-            new CultureLineSeedItem("entity.assyoutputheader.prodordertype", "zh-HK", "工单类别_hk", "工单类别（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodordertype", "zh-HK", "工单类别_hk", "工单类别（字典 logistics_manufacturing_prod_order_type；常规随工单回填；返工 RWP 固定 ZDTB 改造改修）"),
 
             // entity.assyoutputheader.prodordercode
-            new CultureLineSeedItem("entity.assyoutputheader.prodordercode", "en-US", "工单号_us", "工单号（选项 TaktProductionOrders/options；DictValue=ProdOrderCode，ExtValue=PlantCode；与租户、TeamCode、ProdCategory、ProdDate 组成唯一键）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodordercode", "en-US", "工单号_us", "工单号（常规：选项 TaktProductionOrders/options；返工 RWP：选物料后按 LG-APS-ASSY-RWP 生成 64+5位序号，例 6400001～6429999，不重置；与租户、TeamCode、ProdCategory、ProdDate 组成唯一键）"),
             // entity.assyoutputheader.prodordercode
-            new CultureLineSeedItem("entity.assyoutputheader.prodordercode", "ja-JP", "工单号_jp", "工单号（选项 TaktProductionOrders/options；DictValue=ProdOrderCode，ExtValue=PlantCode；与租户、TeamCode、ProdCategory、ProdDate 组成唯一键）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodordercode", "ja-JP", "工单号_jp", "工单号（常规：选项 TaktProductionOrders/options；返工 RWP：选物料后按 LG-APS-ASSY-RWP 生成 64+5位序号，例 6400001～6429999，不重置；与租户、TeamCode、ProdCategory、ProdDate 组成唯一键）"),
             // entity.assyoutputheader.prodordercode
-            new CultureLineSeedItem("entity.assyoutputheader.prodordercode", "zh-CN", "工单号", "工单号（选项 TaktProductionOrders/options；DictValue=ProdOrderCode，ExtValue=PlantCode；与租户、TeamCode、ProdCategory、ProdDate 组成唯一键）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodordercode", "zh-CN", "工单号", "工单号（常规：选项 TaktProductionOrders/options；返工 RWP：选物料后按 LG-APS-ASSY-RWP 生成 64+5位序号，例 6400001～6429999，不重置；与租户、TeamCode、ProdCategory、ProdDate 组成唯一键）"),
             // entity.assyoutputheader.prodordercode
-            new CultureLineSeedItem("entity.assyoutputheader.prodordercode", "zh-HK", "工单号_hk", "工单号（选项 TaktProductionOrders/options；DictValue=ProdOrderCode，ExtValue=PlantCode；与租户、TeamCode、ProdCategory、ProdDate 组成唯一键）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodordercode", "zh-HK", "工单号_hk", "工单号（常规：选项 TaktProductionOrders/options；返工 RWP：选物料后按 LG-APS-ASSY-RWP 生成 64+5位序号，例 6400001～6429999，不重置；与租户、TeamCode、ProdCategory、ProdDate 组成唯一键）"),
 
             // entity.assyoutputheader.modelcode
-            new CultureLineSeedItem("entity.assyoutputheader.modelcode", "en-US", "机种_us", "机种（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.modelcode", "en-US", "机种_us", "机种（常规回填随工单；返工时按物料查 TaktModelDestination）"),
             // entity.assyoutputheader.modelcode
-            new CultureLineSeedItem("entity.assyoutputheader.modelcode", "ja-JP", "机种_jp", "机种（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.modelcode", "ja-JP", "机种_jp", "机种（常规回填随工单；返工时按物料查 TaktModelDestination）"),
             // entity.assyoutputheader.modelcode
-            new CultureLineSeedItem("entity.assyoutputheader.modelcode", "zh-CN", "机种", "机种（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.modelcode", "zh-CN", "机种", "机种（常规回填随工单；返工时按物料查 TaktModelDestination）"),
             // entity.assyoutputheader.modelcode
-            new CultureLineSeedItem("entity.assyoutputheader.modelcode", "zh-HK", "机种_hk", "机种（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.modelcode", "zh-HK", "机种_hk", "机种（常规回填随工单；返工时按物料查 TaktModelDestination）"),
 
             // entity.assyoutputheader.materialcode
-            new CultureLineSeedItem("entity.assyoutputheader.materialcode", "en-US", "物料编码_us", "物料编码（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.materialcode", "en-US", "物料编码_us", "物料编码（常规回填随工单；返工：选项 TaktStandardOperationTimes/options-material，工序描述含「制一」且去重）"),
             // entity.assyoutputheader.materialcode
-            new CultureLineSeedItem("entity.assyoutputheader.materialcode", "ja-JP", "物料编码_jp", "物料编码（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.materialcode", "ja-JP", "物料编码_jp", "物料编码（常规回填随工单；返工：选项 TaktStandardOperationTimes/options-material，工序描述含「制一」且去重）"),
             // entity.assyoutputheader.materialcode
-            new CultureLineSeedItem("entity.assyoutputheader.materialcode", "zh-CN", "物料编码", "物料编码（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.materialcode", "zh-CN", "物料编码", "物料编码（常规回填随工单；返工：选项 TaktStandardOperationTimes/options-material，工序描述含「制一」且去重）"),
             // entity.assyoutputheader.materialcode
-            new CultureLineSeedItem("entity.assyoutputheader.materialcode", "zh-HK", "物料编码_hk", "物料编码（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.materialcode", "zh-HK", "物料编码_hk", "物料编码（常规回填随工单；返工：选项 TaktStandardOperationTimes/options-material，工序描述含「制一」且去重）"),
 
             // entity.assyoutputheader.prodbatch
-            new CultureLineSeedItem("entity.assyoutputheader.prodbatch", "en-US", "批次_us", "批次（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodbatch", "en-US", "批次_us", "批次（常规回填随工单；返工：机种去「-」+yy+月份码 1～9/X/Y/Z，例 TDSC226Y）"),
             // entity.assyoutputheader.prodbatch
-            new CultureLineSeedItem("entity.assyoutputheader.prodbatch", "ja-JP", "批次_jp", "批次（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodbatch", "ja-JP", "批次_jp", "批次（常规回填随工单；返工：机种去「-」+yy+月份码 1～9/X/Y/Z，例 TDSC226Y）"),
             // entity.assyoutputheader.prodbatch
-            new CultureLineSeedItem("entity.assyoutputheader.prodbatch", "zh-CN", "批次", "批次（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodbatch", "zh-CN", "批次", "批次（常规回填随工单；返工：机种去「-」+yy+月份码 1～9/X/Y/Z，例 TDSC226Y）"),
             // entity.assyoutputheader.prodbatch
-            new CultureLineSeedItem("entity.assyoutputheader.prodbatch", "zh-HK", "批次_hk", "批次（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodbatch", "zh-HK", "批次_hk", "批次（常规回填随工单；返工：机种去「-」+yy+月份码 1～9/X/Y/Z，例 TDSC226Y）"),
 
             // entity.assyoutputheader.prodorderqty
-            new CultureLineSeedItem("entity.assyoutputheader.prodorderqty", "en-US", "工单数量_us", "工单数量（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodorderqty", "en-US", "工单数量_us", "工单数量（常规回填随工单；返工：可手工输入台数，驱动序列号 001~台数）"),
             // entity.assyoutputheader.prodorderqty
-            new CultureLineSeedItem("entity.assyoutputheader.prodorderqty", "ja-JP", "工单数量_jp", "工单数量（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodorderqty", "ja-JP", "工单数量_jp", "工单数量（常规回填随工单；返工：可手工输入台数，驱动序列号 001~台数）"),
             // entity.assyoutputheader.prodorderqty
-            new CultureLineSeedItem("entity.assyoutputheader.prodorderqty", "zh-CN", "工单数量", "工单数量（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodorderqty", "zh-CN", "工单数量", "工单数量（常规回填随工单；返工：可手工输入台数，驱动序列号 001~台数）"),
             // entity.assyoutputheader.prodorderqty
-            new CultureLineSeedItem("entity.assyoutputheader.prodorderqty", "zh-HK", "工单数量_hk", "工单数量（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.prodorderqty", "zh-HK", "工单数量_hk", "工单数量（常规回填随工单；返工：可手工输入台数，驱动序列号 001~台数）"),
 
             // entity.assyoutputheader.serialcode
-            new CultureLineSeedItem("entity.assyoutputheader.serialcode", "en-US", "序列号_us", "序列号（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.serialcode", "en-US", "序列号_us", "序列号（常规回填随工单；返工：机种去「-」+001~台数，例 TDSC2001~30）"),
             // entity.assyoutputheader.serialcode
-            new CultureLineSeedItem("entity.assyoutputheader.serialcode", "ja-JP", "序列号_jp", "序列号（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.serialcode", "ja-JP", "序列号_jp", "序列号（常规回填随工单；返工：机种去「-」+001~台数，例 TDSC2001~30）"),
             // entity.assyoutputheader.serialcode
-            new CultureLineSeedItem("entity.assyoutputheader.serialcode", "zh-CN", "序列号", "序列号（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.serialcode", "zh-CN", "序列号", "序列号（常规回填随工单；返工：机种去「-」+001~台数，例 TDSC2001~30）"),
             // entity.assyoutputheader.serialcode
-            new CultureLineSeedItem("entity.assyoutputheader.serialcode", "zh-HK", "序列号_hk", "序列号（回填：随工单）"),
+            new CultureLineSeedItem("entity.assyoutputheader.serialcode", "zh-HK", "序列号_hk", "序列号（常规回填随工单；返工：机种去「-」+001~台数，例 TDSC2001~30）"),
 
             // entity.assyoutputheader.stdminutes
             new CultureLineSeedItem("entity.assyoutputheader.stdminutes", "en-US", "标准工时_us", "标准工时(分钟)（回填：按 MaterialCode 查询 TaktStandardOperationTime 汇总转换工时）"),

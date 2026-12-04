@@ -49,7 +49,7 @@
     />
 
     <TaktSingleTable
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       :columns="columns"
       :visible-column-keys="visibleColumnKeys"
       :data-source="dataSource"
@@ -63,7 +63,10 @@
     >
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'genTemplateType'">
-          <a-tag>{{ record.genTemplateType || 'crud' }}</a-tag>
+          <TaktDictTag
+            :value="record.genTemplateType || 'CRUD'"
+            dict-type="code_generator_template_type"
+          />
         </template>
       </template>
     </TaktSingleTable>
@@ -181,7 +184,7 @@
 
     <!-- 列设置抽屉 -->
     <TaktColumnDrawer
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
@@ -317,7 +320,7 @@ function getErrorMessage(error: unknown): string | undefined {
 }
 
 /**
- * 归一化预览 API 响应（兼容 camelCase / PascalCase 字段名）
+ * 归一化预览 API 响应（camelCase 字段）
  * @param raw 解包后的 preview 数据
  * @returns {CodeGenPreviewResult} 标准预览结果
  */
@@ -326,32 +329,30 @@ function normalizePreviewResult(raw: CodeGenPreviewResult | Record<string, unkno
     return { isValid: false, previewFiles: [], validationIssues: [] }
   }
   const bag = raw as Record<string, unknown>
-  const rawFiles = (bag.previewFiles ?? bag.PreviewFiles ?? []) as Array<Record<string, unknown>>
-  const rawIssues = (bag.validationIssues ?? bag.ValidationIssues ?? []) as Array<Record<string, unknown>>
+  const rawFiles = (bag.previewFiles ?? []) as Array<Record<string, unknown>>
+  const rawIssues = (bag.validationIssues ?? []) as Array<Record<string, unknown>>
   return {
-    isValid: Boolean(bag.isValid ?? bag.IsValid ?? false),
+    isValid: Boolean(bag.isValid ?? false),
     previewFiles: rawFiles.map((item) => ({
-      path: String(item.path ?? item.Path ?? ''),
-      content: String(item.content ?? item.Content ?? ''),
-      isExisting: Boolean(item.isExisting ?? item.IsExisting ?? false),
+      path: String(item.path ?? ''),
+      content: String(item.content ?? ''),
+      isExisting: Boolean(item.isExisting ?? false),
     })),
     validationIssues: rawIssues.map((item) => ({
-      templateKey: String(item.templateKey ?? item.TemplateKey ?? ''),
-      targetPath: item.targetPath != null ? String(item.targetPath) : (item.TargetPath != null ? String(item.TargetPath) : undefined),
-      message: String(item.message ?? item.Message ?? ''),
+      templateKey: String(item.templateKey ?? ''),
+      targetPath: item.targetPath != null ? String(item.targetPath) : undefined,
+      message: String(item.message ?? ''),
     })) as CodeGenPreviewValidationIssue[],
   }
 }
 
 /**
- * 读取表配置主键（优先 genHeaderId，兼容历史 id）
+ * 读取表配置主键（genHeaderId）
  * @param record 表配置行
  * @returns {string | number | undefined} 主键
  */
 function getTableId(record: GenHeader): string | number | undefined {
   if (record.genHeaderId != null && String(record.genHeaderId) !== '') return String(record.genHeaderId)
-  const legacyId = (record as unknown as Record<string, unknown>)['id']
-  if (typeof legacyId === 'string' || typeof legacyId === 'number') return legacyId
   return undefined
 }
 
@@ -519,7 +520,7 @@ useTableRefresh(loadData)
  * 查询：重置到第 1 页并加载
  */
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -528,7 +529,7 @@ function handleSearch() {
  */
 function handleReset() {
   queryKeyword.value = ''
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -952,7 +953,7 @@ function handleExport() {
       t('entity.genheader.gentemplatetype')
     ]
     const rows = dataSource.value.map((r: GenHeader) =>
-      [r.tableName ?? '', r.tableComment ?? '', r.entityClassName ?? '', r.genModuleName ?? '', r.genBusinessName ?? '', r.genTemplateType ?? 'crud'].join(',')
+      [r.tableName ?? '', r.tableComment ?? '', r.entityClassName ?? '', r.genModuleName ?? '', r.genBusinessName ?? '', r.genTemplateType ?? 'CRUD'].join(',')
     )
     const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n')
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })

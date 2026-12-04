@@ -14,6 +14,9 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { SopDocStepMediaUpdate } from '@/types/logistics/manufacturing/sop/sopDocStepMedia.types';
+
+import type { SopDocStepCheckItemUpdate } from '@/types/logistics/manufacturing/sop/sopDocStepCheckItem.types';
 
 /**
  * SOP 工步实体
@@ -79,7 +82,6 @@ export interface SopDocStep extends CompanyDtoBase {
   checkItems?: SopDocStepCheckItem[];
 
 }
-
 
 /**
  * SopDocStep 分页查询 DTO
@@ -160,7 +162,6 @@ export interface SopStepQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建SopDocStep DTO
  * 对应前端 SopStepCreate
@@ -239,7 +240,6 @@ export interface SopStepCreate {
 
 }
 
-
 /**
  * 更新SopDocStep DTO
  * 继承 TaktSopDocStepCreateDto，添加 SopDocStepId 字段
@@ -255,15 +255,14 @@ export interface SopStepUpdate extends SopStepCreate {
   /**
    * 多媒体（子表，级联保存）
    */
-  mediaList?: any;
+  mediaList?: SopDocStepMediaUpdate[];
 
   /**
    * 检验项目（子表，级联保存）
    */
-  checkItems?: any;
+  checkItems?: SopDocStepCheckItemUpdate[];
 
 }
-
 
 /**
  * SopDocStep 导入模板行 DTO
@@ -343,7 +342,6 @@ export interface SopStepTemplate {
 
 }
 
-
 /**
  * SopDocStep 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SopStepImport
@@ -421,7 +419,6 @@ export interface SopStepImport {
   remark?: string;
 
 }
-
 
 /**
  * SopDocStep 导出 DTO（独立实现，不继承响应 Dto）

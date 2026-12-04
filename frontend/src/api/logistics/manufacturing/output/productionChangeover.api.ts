@@ -18,6 +18,7 @@ import type {
 import type {
   ProductionChangeover,
   ProductionChangeoverCreate,
+  ProductionChangeoverQuery,
   ProductionChangeoverUpdate
 } from '@/types/logistics/manufacturing/output/productionChangeover.types';
 
@@ -36,7 +37,7 @@ const PRODUCTION_CHANGEOVER_API_BASE = 'TaktProductionChangeovers';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ProductionChangeover>>} 分页结果
  */
-export function getProductionChangeoverList(queryDto: any): Promise<TaktPagedResult<ProductionChangeover>> {
+export function getProductionChangeoverList(queryDto: ProductionChangeoverQuery): Promise<TaktPagedResult<ProductionChangeover>> {
   return request<TaktPagedResult<ProductionChangeover>>({
     url: `${PRODUCTION_CHANGEOVER_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importProductionChangeover(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportProductionChangeover(
-  query?: any,
+  query?: ProductionChangeoverQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

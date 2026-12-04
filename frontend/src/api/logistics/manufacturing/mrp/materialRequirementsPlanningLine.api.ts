@@ -19,6 +19,7 @@ import type {
   MaterialRequirementsPlanningLine,
   MaterialRequirementsPlanningLineCreate,
   MaterialRequirementsPlanningLineObsolete,
+  MaterialRequirementsPlanningLineQuery,
   MaterialRequirementsPlanningLineUpdate
 } from '@/types/logistics/manufacturing/mrp/materialRequirementsPlanningLine.types';
 
@@ -37,7 +38,7 @@ const MATERIAL_REQUIREMENTS_PLANNING_ITEM_API_BASE = 'TaktMaterialRequirementsPl
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaterialRequirementsPlanningLine>>} 分页结果
  */
-export function getMaterialRequirementsPlanningLineList(queryDto: any): Promise<TaktPagedResult<MaterialRequirementsPlanningLine>> {
+export function getMaterialRequirementsPlanningLineList(queryDto: MaterialRequirementsPlanningLineQuery): Promise<TaktPagedResult<MaterialRequirementsPlanningLine>> {
   return request<TaktPagedResult<MaterialRequirementsPlanningLine>>({
     url: `${MATERIAL_REQUIREMENTS_PLANNING_ITEM_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importMaterialRequirementsPlanningLine(file: globalThis.File, sh
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaterialRequirementsPlanningLine(
-  query?: any,
+  query?: MaterialRequirementsPlanningLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

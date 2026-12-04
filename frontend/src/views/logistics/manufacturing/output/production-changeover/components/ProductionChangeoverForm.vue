@@ -347,6 +347,7 @@
  * @module views/logistics/manufacturing/output/production-changeover/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useProductionChangeoverI18n } from '../composables/useProductionChangeoverI18n'
 import type { ProductionChangeoverCreate } from '@/types/logistics/manufacturing/output/productionChangeover.types'
@@ -416,7 +417,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 /** 主表生产日期是否已锁定 */
 const isMasterProdDateLocked = computed(() =>
@@ -451,7 +452,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.productionChangeoverId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -463,7 +464,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -706,7 +707,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('changeoverCount' in payload) {
     const rawchangeoverCount = payload.changeoverCount
@@ -755,7 +756,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.productionChangeoverId)
+  applyScopeDefaults(formState, !props.formData?.productionChangeoverId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

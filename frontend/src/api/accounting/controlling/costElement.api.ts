@@ -18,6 +18,7 @@ import type {
 import type {
   CostElement,
   CostElementCreate,
+  CostElementQuery,
   CostElementSort,
   CostElementStatus,
   CostElementTree,
@@ -39,7 +40,7 @@ const COST_ELEMENT_API_BASE = 'TaktCostElements';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CostElement>>} 分页结果
  */
-export function getCostElementList(queryDto: any): Promise<TaktPagedResult<CostElement>> {
+export function getCostElementList(queryDto: CostElementQuery): Promise<TaktPagedResult<CostElement>> {
   return request<TaktPagedResult<CostElement>>({
     url: `${COST_ELEMENT_API_BASE}/list`,
     method: 'get',
@@ -226,7 +227,7 @@ export function importCostElement(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCostElement(
-  query?: any,
+  query?: CostElementQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

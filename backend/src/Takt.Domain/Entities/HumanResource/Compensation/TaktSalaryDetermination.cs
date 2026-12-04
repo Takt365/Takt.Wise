@@ -20,7 +20,7 @@ namespace Takt.Domain.Entities.HumanResource.Compensation;
 [SugarTable("takt_human_resource_compensation_salary_determination", "员工薪酬表")]
 [SugarIndex("ix_salary_determination_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
 [SugarIndex("ix_salary_determination_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
-[SugarIndex("ix_salary_determination_employee_effective", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeHeaderId), OrderByType.Asc, nameof(EffectiveDate), OrderByType.Desc, false)]
+[SugarIndex("ix_salary_determination_employee_effective", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EmployeeHeaderId), OrderByType.Asc, nameof(ValidFrom), OrderByType.Desc, false)]
 public class TaktSalaryDetermination : TaktCompanyEntityBase
 {
     /// <summary>
@@ -73,10 +73,10 @@ public class TaktSalaryDetermination : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "salary_determination_share_count", ColumnDescription = "授予股数", ColumnDataType = "decimal", Length = 18, DecimalDigits = 4, IsNullable = false, DefaultValue = "0")]
     public decimal SalaryDeterminationShareCount { get; set; } = 0m;
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    [SugarColumn(ColumnName = "effective_date", ColumnDescription = "生效日期", ColumnDataType = "date", IsNullable = false)]
-    public DateTime EffectiveDate { get; set; }
+    [SugarColumn(ColumnName = "valid_from", ColumnDescription = "有效起始日", ColumnDataType = "date", IsNullable = false)]
+    public DateTime ValidFrom { get; set; }
     /// <summary>
     /// 状态（字典 sys_normal_disable；0=禁用 1=启用 2=锁定）
     /// </summary>

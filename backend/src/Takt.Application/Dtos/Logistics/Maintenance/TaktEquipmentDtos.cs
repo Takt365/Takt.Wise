@@ -189,7 +189,7 @@ public class TaktEquipmentDto : TaktCompanyDtoBase
     /// <summary>
     /// 维保到期日
     /// </summary>
-    public DateTime? MaintenanceExpiryDate { get; set; }
+    public DateTime? MaintenanceValidTo { get; set; }
 
     /// <summary>
     /// 上次维保日期
@@ -683,7 +683,7 @@ public class TaktEquipmentCreateDto
     /// <summary>
     /// 维保到期日
     /// </summary>
-    public DateTime? MaintenanceExpiryDate { get; set; }
+    public DateTime? MaintenanceValidTo { get; set; }
 
     /// <summary>
     /// 上次维保日期
@@ -1004,7 +1004,7 @@ public class TaktEquipmentTemplateDto
     /// <summary>
     /// 维保到期日
     /// </summary>
-    public DateTime? MaintenanceExpiryDate { get; set; }
+    public DateTime? MaintenanceValidTo { get; set; }
 
     /// <summary>
     /// 上次维保日期
@@ -1262,7 +1262,7 @@ public class TaktEquipmentImportDto
     /// <summary>
     /// 维保到期日
     /// </summary>
-    public DateTime? MaintenanceExpiryDate { get; set; }
+    public DateTime? MaintenanceValidTo { get; set; }
 
     /// <summary>
     /// 上次维保日期
@@ -1526,7 +1526,7 @@ public class TaktEquipmentExportDto
     /// <summary>
     /// 维保到期日
     /// </summary>
-    public DateTime? MaintenanceExpiryDate { get; set; }
+    public DateTime? MaintenanceValidTo { get; set; }
 
     /// <summary>
     /// 上次维保日期

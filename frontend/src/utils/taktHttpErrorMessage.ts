@@ -56,20 +56,6 @@ export function translateHttpErrorMessage(
 }
 
 /**
- * @deprecated 请使用 translateHttpErrorMessage('error.page.http.network')
- */
-export function getHttpNetworkErrorMessage(): string {
-  return translateHttpErrorMessage('error.page.http.network');
-}
-
-/**
- * @deprecated 请使用 translateHttpErrorMessage('error.page.http.status.502')
- */
-export function getHttpBadGatewayErrorMessage(): string {
-  return translateHttpErrorMessage('error.page.http.status.502');
-}
-
-/**
  * 按 HTTP 状态码解析用户可见错误文案
  * @param status HTTP 状态码；undefined 表示无响应
  * @returns 本地化文案

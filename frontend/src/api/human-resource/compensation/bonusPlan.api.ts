@@ -18,6 +18,7 @@ import type {
 import type {
   BonusPlan,
   BonusPlanCreate,
+  BonusPlanQuery,
   BonusPlanStatus,
   BonusPlanUpdate
 } from '@/types/human-resource/compensation/bonusPlan.types';
@@ -37,7 +38,7 @@ const BONUS_PLAN_API_BASE = 'TaktBonusPlans';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<BonusPlan>>} 分页结果
  */
-export function getBonusPlanList(queryDto: any): Promise<TaktPagedResult<BonusPlan>> {
+export function getBonusPlanList(queryDto: BonusPlanQuery): Promise<TaktPagedResult<BonusPlan>> {
   return request<TaktPagedResult<BonusPlan>>({
     url: `${BONUS_PLAN_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importBonusPlan(file: globalThis.File, sheetName?: string): Prom
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportBonusPlan(
-  query?: any,
+  query?: BonusPlanQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

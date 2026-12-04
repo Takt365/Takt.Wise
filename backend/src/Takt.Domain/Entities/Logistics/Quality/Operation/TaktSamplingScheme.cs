@@ -38,15 +38,15 @@ public class TaktSamplingScheme : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "sampling_scheme_name", ColumnDescription = "抽样方案名称", ColumnDataType = "nvarchar", Length = 200, IsNullable = false)]
     public string SamplingSchemeName { get; set; } = string.Empty;
     /// <summary>
-    /// 抽样方案类型（字典 logistics_quality_sampling_scheme_type）
+    /// 抽样方案类型（0=计数型 1=计量型 2=计数调整型 3=计量调整型；非字典，表单静态选项）
     /// </summary>
-    [SugarColumn(ColumnName = "sampling_scheme_type", ColumnDescription = "抽样方案类型", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SamplingSchemeType { get; set; } = 0;
+    [SugarColumn(ColumnName = "sampling_scheme_type", ColumnDescription = "抽样方案类型", ColumnDataType = "int", IsNullable = false, DefaultValue = "2")]
+    public int SamplingSchemeType { get; set; } = 2;
     /// <summary>
-    /// 抽样标准（字典 logistics_quality_sampling_standard）
+    /// 抽样标准（标准名称全文，如 GB/T 2828.1-2012、ISO 2859-1:2026；存业务表非字典）
     /// </summary>
-    [SugarColumn(ColumnName = "sampling_standard", ColumnDescription = "抽样标准", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int SamplingStandard { get; set; } = 0;
+    [SugarColumn(ColumnName = "sampling_standard", ColumnDescription = "抽样标准", ColumnDataType = "nvarchar", Length = 40, IsNullable = false)]
+    public string SamplingStandard { get; set; } = string.Empty;
     /// <summary>
     /// 检验水平（字典 logistics_quality_inspection_level）
     /// </summary>

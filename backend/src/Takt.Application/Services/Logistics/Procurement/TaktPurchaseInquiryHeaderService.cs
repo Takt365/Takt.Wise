@@ -33,6 +33,7 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
     private readonly ITaktCompanyRepository<TaktPurchaseInquiryLine> _purchaseInquiryLineRepository;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
+    private readonly ITaktProcurementRoundingService _procurementRoundingService;
 
     /// <summary>
     /// 构造函数
@@ -41,6 +42,7 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
     /// <param name="purchaseInquiryLineRepository">PurchaseInquiryLine仓储</param>
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="procurementRoundingService">采购舍入服务</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktPurchaseInquiryHeaderService(
@@ -48,6 +50,7 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
         ITaktCompanyRepository<TaktPurchaseInquiryLine> purchaseInquiryLineRepository,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
+        ITaktProcurementRoundingService procurementRoundingService,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -56,6 +59,7 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
         _purchaseInquiryLineRepository = purchaseInquiryLineRepository;
         _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
+        _procurementRoundingService = procurementRoundingService;
     }
 
     /// <summary>
@@ -400,10 +404,11 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
         {
             linesForSave = null;
         }
+        entity.TaxCode = (entity.TaxCode ?? string.Empty).Trim();
+        var taxRatePercent = await _procurementRoundingService.ResolveRatePercentAsync(entity.TaxCode);
         if (linesForSave is not { Count: > 0 })
         {
             await MarkPurchaseInquiryLinesObsoleteAsync(entity.Id);
-            return;
         }
         else
         {
@@ -452,6 +457,8 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
                     target.Id = childDto.PurchaseInquiryLineId;
                     target.PurchaseInquiryHeaderId = entity.Id;
                     target.IsObsolete = 0;
+                    target.TaxCode = entity.TaxCode;
+                    _procurementRoundingService.ApplyPurchaseInquiryLine(target, taxRatePercent);
                     await _purchaseInquiryLineRepository.UpdateAsync(target);
                 }
                 else
@@ -469,6 +476,8 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
                     child.Id = 0;
                     child.PurchaseInquiryHeaderId = entity.Id;
                     child.IsObsolete = 0;
+                    child.TaxCode = entity.TaxCode;
+                    _procurementRoundingService.ApplyPurchaseInquiryLine(child, taxRatePercent);
                     toCreate.Add(child);
                 }
             }
@@ -498,6 +507,19 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
                 await _purchaseInquiryLineRepository.CreateRangeAsync(toCreate);
             }
         }
+        await RefreshPurchaseInquiryAmountAsync(entity);
+    }
+
+    /// <summary>
+    /// 按未作废明细回填询价总数量、询价总金额、税费总金额
+    /// </summary>
+    /// <param name="header">采购询价</param>
+    /// <returns>任务</returns>
+    private async Task RefreshPurchaseInquiryAmountAsync(TaktPurchaseInquiryHeader header)
+    {
+        var lines = await _purchaseInquiryLineRepository.GetListAsync(x => x.PurchaseInquiryHeaderId == header.Id && x.IsObsolete == 0);
+        _procurementRoundingService.ApplyPurchaseInquiryHeader(header, lines);
+        await _purchaseInquiryHeaderRepository.UpdateAsync(header);
     }
     // ========================================
     // 查询表达式
@@ -605,11 +627,6 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
             exp = exp.And(x => x.TaxCode != null && x.TaxCode.Contains(taxCode));
         }
 
-        if (queryDto?.TaxRate.HasValue == true)
-        {
-            var taxRate = queryDto.TaxRate.Value;
-            exp = exp.And(x => x.TaxRate == taxRate);
-        }
 
         if (queryDto?.TaxAmount.HasValue == true)
         {
@@ -792,10 +809,6 @@ return exp.ToExpression();
             return true;
         }
         if (!string.IsNullOrWhiteSpace(queryDto.TaxCode))
-        {
-            return true;
-        }
-        if (queryDto.TaxRate.HasValue)
         {
             return true;
         }

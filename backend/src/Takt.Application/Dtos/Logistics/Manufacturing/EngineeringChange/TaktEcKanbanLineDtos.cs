@@ -21,6 +21,12 @@ namespace Takt.Application.Dtos.Logistics.Manufacturing.EngineeringChange;
 public class TaktEcKanbanDeptLineDto
 {
     /// <summary>
+    /// 执行行主键（生管脊柱切片用；其它课可空）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? EcExecId { get; set; }
+
+    /// <summary>
     /// 是否实施（字典 sys_yes_no；0=否 1=是；制技为是否更新 SOP；-1=该生管行下无对应执行行）
     /// </summary>
     public int IsImplemented { get; set; }

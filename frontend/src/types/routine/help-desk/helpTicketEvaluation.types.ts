@@ -138,3 +138,160 @@ export interface TicketEvaluationExport {
 
 }
 
+/**
+ * HelpTicketEvaluationQuery
+ * @description 对应后端 TaktHelpTicketEvaluationQueryDto
+ */
+export interface HelpTicketEvaluationQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；公司合并口径可用约定码） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 工单 ID（选项 TaktTickets/options；DictValue=Id） ///
+   */
+  helpTicketHeaderId?: string;
+
+  /**
+   * /// 综合评分 ///
+   */
+  score?: number;
+
+  /**
+   * /// 评价内容 ///
+   */
+  comment?: string;
+
+  /**
+   * /// 评价人 ID（选项 TaktUsers/options；DictValue=Id） ///
+   */
+  evaluatorId?: string;
+
+  /**
+   * /// 评价人姓名 ///
+   */
+  evaluatorName?: string;
+
+  /**
+   * /// 评价时间（范围查询-开始） ///
+   */
+  evaluatedAtStart?: string;
+
+  /**
+   * /// 评价时间（范围查询-结束） ///
+   */
+  evaluatedAtEnd?: string;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * HelpTicketEvaluationCreate
+ * @description 对应后端 TaktHelpTicketEvaluationCreateDto
+ */
+export interface HelpTicketEvaluationCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；公司合并口径可用约定码） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 工单 ID（选项 TaktTickets/options；DictValue=Id） ///
+   */
+  helpTicketHeaderId: string;
+
+  /**
+   * /// 综合评分 ///
+   */
+  score: number;
+
+  /**
+   * /// 评价内容 ///
+   */
+  comment?: string;
+
+  /**
+   * /// 评价人 ID（选项 TaktUsers/options；DictValue=Id） ///
+   */
+  evaluatorId: string;
+
+  /**
+   * /// 评价人姓名 ///
+   */
+  evaluatorName?: string;
+
+  /**
+   * /// 评价时间 ///
+   */
+  evaluatedAt: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * HelpTicketEvaluationUpdate
+ * @description 对应后端 TaktHelpTicketEvaluationUpdateDto
+ */
+export interface HelpTicketEvaluationUpdate extends HelpTicketEvaluationCreate {
+  /**
+   * /// HelpTicketEvaluationID（标识要更新的实体） ///
+   */
+  helpTicketEvaluationId: string;
+}

@@ -185,7 +185,6 @@ export interface HelpTicketHeader extends CompanyDtoBase {
 
 }
 
-
 /**
  * HelpTicketHeader 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -395,7 +394,6 @@ export interface HelpTicketHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建HelpTicketHeader DTO
  * 对应前端 HelpTicketHeaderCreate
@@ -574,7 +572,6 @@ export interface HelpTicketHeaderCreate {
 
 }
 
-
 /**
  * 更新HelpTicketHeader DTO
  * 继承 TaktHelpTicketHeaderCreateDto，添加 HelpTicketHeaderId 字段
@@ -590,10 +587,9 @@ export interface HelpTicketHeaderUpdate extends HelpTicketHeaderCreate {
   /**
    * 子工单列表（父工单时有效；外键：本表 Id = 子工单 ParentHelpTicketHeaderId）（子表，级联保存）
    */
-  childHelpTicketHeaders?: any;
+  childHelpTicketHeaders?: HelpTicketHeaderUpdate[];
 
 }
-
 
 /**
  * HelpTicketHeader 状态更新 DTO
@@ -612,7 +608,6 @@ export interface HelpTicketHeaderStatus {
   ticketStatus: number;
 
 }
-
 
 /**
  * HelpTicketHeader 导入模板行 DTO
@@ -792,7 +787,6 @@ export interface HelpTicketHeaderTemplate {
 
 }
 
-
 /**
  * HelpTicketHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 HelpTicketHeaderImport
@@ -970,7 +964,6 @@ export interface HelpTicketHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * HelpTicketHeader 导出 DTO（独立实现，不继承响应 Dto）

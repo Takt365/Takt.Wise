@@ -285,8 +285,9 @@ public class TaktHolidayService : TaktServiceBase, ITaktHolidayService
     /// </summary>
     /// <param name="tenantCode">租户编码（登录页显式传入；禁止依赖配置默认租户）</param>
     /// <param name="companyCode">公司编码（由登录预览语言接口解析后传入）</param>
+    /// <param name="cultureCode">区域文化码（可选；登录页按语言优先匹配假日主题）</param>
     /// <returns>假日主题 DTO</returns>
-    public async Task<TaktHolidayThemeDto> GetHolidayThemeAsync(string tenantCode, string companyCode)
+    public async Task<TaktHolidayThemeDto> GetHolidayThemeAsync(string tenantCode, string companyCode, string? cultureCode = null)
     {
         if (string.IsNullOrWhiteSpace(tenantCode))
         {
@@ -307,10 +308,19 @@ public class TaktHolidayService : TaktServiceBase, ITaktHolidayService
         {
             return empty;
         }
+        // 假日按语言区分：优先用界面 CultureCode，空则回落公司区域码
+        var effectiveCulture = string.IsNullOrWhiteSpace(cultureCode)
+            ? (company.CultureCode ?? string.Empty).Trim()
+            : cultureCode.Trim();
+        if (string.IsNullOrWhiteSpace(effectiveCulture))
+        {
+            return empty;
+        }
         var today = DateTime.Now.Date;
         var holidays = await _holidayRepository.GetListAsync(
             h => h.TenantCode == effectiveTenant
                 && h.CompanyCode == effectiveCompany
+                && h.CultureCode == effectiveCulture
                 && h.StartDate.Date <= today
                 && h.EndDate.Date >= today,
             h => h.StartDate,

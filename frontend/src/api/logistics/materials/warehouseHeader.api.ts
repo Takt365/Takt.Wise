@@ -18,6 +18,7 @@ import type {
 import type {
   WarehouseHeader,
   WarehouseHeaderCreate,
+  WarehouseHeaderQuery,
   WarehouseHeaderSort,
   WarehouseHeaderStatus,
   WarehouseHeaderUpdate
@@ -38,7 +39,7 @@ const WAREHOUSE_HEADER_API_BASE = 'TaktWarehouseHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<WarehouseHeader>>} 分页结果
  */
-export function getWarehouseHeaderList(queryDto: any): Promise<TaktPagedResult<WarehouseHeader>> {
+export function getWarehouseHeaderList(queryDto: WarehouseHeaderQuery): Promise<TaktPagedResult<WarehouseHeader>> {
   return request<TaktPagedResult<WarehouseHeader>>({
     url: `${WAREHOUSE_HEADER_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importWarehouseHeader(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportWarehouseHeader(
-  query?: any,
+  query?: WarehouseHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

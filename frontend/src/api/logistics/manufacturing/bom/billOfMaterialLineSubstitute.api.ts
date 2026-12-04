@@ -19,6 +19,7 @@ import type {
   BillOfMaterialLineSubstitute,
   BillOfMaterialLineSubstituteCreate,
   BillOfMaterialLineSubstituteObsolete,
+  BillOfMaterialLineSubstituteQuery,
   BillOfMaterialLineSubstituteUpdate
 } from '@/types/logistics/manufacturing/bom/billOfMaterialLineSubstitute.types';
 
@@ -37,7 +38,7 @@ const BILL_OF_MATERIAL_LINE_SUBSTITUTE_API_BASE = 'TaktBillOfMaterialLineSubstit
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<BillOfMaterialLineSubstitute>>} 分页结果
  */
-export function getBillOfMaterialLineSubstituteList(queryDto: any): Promise<TaktPagedResult<BillOfMaterialLineSubstitute>> {
+export function getBillOfMaterialLineSubstituteList(queryDto: BillOfMaterialLineSubstituteQuery): Promise<TaktPagedResult<BillOfMaterialLineSubstitute>> {
   return request<TaktPagedResult<BillOfMaterialLineSubstitute>>({
     url: `${BILL_OF_MATERIAL_LINE_SUBSTITUTE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importBillOfMaterialLineSubstitute(file: globalThis.File, sheetN
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportBillOfMaterialLineSubstitute(
-  query?: any,
+  query?: BillOfMaterialLineSubstituteQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

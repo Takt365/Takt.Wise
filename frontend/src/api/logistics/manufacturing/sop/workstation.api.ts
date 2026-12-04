@@ -18,6 +18,7 @@ import type {
 import type {
   SopWorkstation,
   SopWorkstationCreate,
+  SopWorkstationQuery,
   SopWorkstationSort,
   SopWorkstationStatus,
   SopWorkstationUpdate
@@ -38,7 +39,7 @@ const SOP_WORKSTATION_API_BASE = 'TaktSopWorkstations';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopWorkstation>>} 分页结果
  */
-export function getSopWorkstationList(queryDto: any): Promise<TaktPagedResult<SopWorkstation>> {
+export function getSopWorkstationList(queryDto: SopWorkstationQuery): Promise<TaktPagedResult<SopWorkstation>> {
   return request<TaktPagedResult<SopWorkstation>>({
     url: `${SOP_WORKSTATION_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importSopWorkstation(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopWorkstation(
-  query?: any,
+  query?: SopWorkstationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

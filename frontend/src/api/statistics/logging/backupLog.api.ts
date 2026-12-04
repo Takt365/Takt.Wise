@@ -18,6 +18,7 @@ import type {
 import type {
   BackupLog,
   BackupLogCreate,
+  BackupLogQuery,
   BackupLogStatus,
   BackupLogUpdate
 } from '@/types/statistics/logging/backupLog.types';
@@ -37,7 +38,7 @@ const BACKUP_LOG_API_BASE = 'TaktBackupLogs';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<BackupLog>>} 分页结果
  */
-export function getBackupLogList(queryDto: any): Promise<TaktPagedResult<BackupLog>> {
+export function getBackupLogList(queryDto: BackupLogQuery): Promise<TaktPagedResult<BackupLog>> {
   return request<TaktPagedResult<BackupLog>>({
     url: `${BACKUP_LOG_API_BASE}/list`,
     method: 'get',
@@ -159,7 +160,7 @@ export function getBackupLogOptions(
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportBackupLog(
-  query?: any,
+  query?: BackupLogQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

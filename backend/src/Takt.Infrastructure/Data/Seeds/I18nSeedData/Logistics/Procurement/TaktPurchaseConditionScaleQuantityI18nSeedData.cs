@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Procurement
 // 文件名称：TaktPurchaseConditionScaleQuantityI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：PurchaseConditionScaleQuantity 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPurchaseConditionScaleQuantity 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktPurchaseConditionScaleQuantityI18nSeedData : ITaktSeedDataCoord
             // entity.purchaseconditionscalequantity._self
             new CultureLineSeedItem("entity.purchaseconditionscalequantity._self", "en-US", "Purchase Condition Scale Quantity Information_us", "实体名称"),
             // entity.purchaseconditionscalequantity._self
-            new CultureLineSeedItem("entity.purchaseconditionscalequantity._self", "ja-JP", "Takt采购阶梯数量信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseconditionscalequantity._self", "ja-JP", "采购阶梯数量信息_jp", "实体名称"),
             // entity.purchaseconditionscalequantity._self
-            new CultureLineSeedItem("entity.purchaseconditionscalequantity._self", "zh-CN", "Takt采购阶梯数量信息", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseconditionscalequantity._self", "zh-CN", "采购阶梯数量信息", "实体名称"),
             // entity.purchaseconditionscalequantity._self
-            new CultureLineSeedItem("entity.purchaseconditionscalequantity._self", "zh-HK", "Takt采购阶梯数量信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseconditionscalequantity._self", "zh-HK", "采购阶梯数量信息_hk", "实体名称"),
 
             // entity.purchaseconditionscalequantity.purchaseconditionlineid
             new CultureLineSeedItem("entity.purchaseconditionscalequantity.purchaseconditionlineid", "en-US", "采购条件行ID_us", "采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）"),

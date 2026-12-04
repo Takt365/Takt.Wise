@@ -65,16 +65,14 @@ export const useCultureLineStore = defineStore('cultureLine', () => {
   }
 
   /**
-   * 解析 API 返回的扁平翻译（兼容 camelCase / PascalCase）
+   * 解析 API 返回的扁平翻译（camelCase messages）
    * @param result 后端 DTO
    */
   function extractCultureLineMessages(result: Awaited<ReturnType<typeof getCultureLineMessages>>): Record<string, string> {
     if (result.messages && typeof result.messages === 'object') {
       return result.messages;
     }
-
-    const legacyMessages = (result as { Messages?: Record<string, string> }).Messages;
-    return legacyMessages ?? {};
+    return {};
   }
 
   /**

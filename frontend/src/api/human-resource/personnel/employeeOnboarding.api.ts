@@ -18,6 +18,7 @@ import type {
 import type {
   EmployeeOnboarding,
   EmployeeOnboardingCreate,
+  EmployeeOnboardingQuery,
   EmployeeOnboardingStatus,
   EmployeeOnboardingUpdate
 } from '@/types/human-resource/personnel/employeeOnboarding.types';
@@ -37,7 +38,7 @@ const EMPLOYEE_ONBOARDING_API_BASE = 'TaktEmployeeOnboardings';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeOnboarding>>} 分页结果
  */
-export function getEmployeeOnboardingList(queryDto: any): Promise<TaktPagedResult<EmployeeOnboarding>> {
+export function getEmployeeOnboardingList(queryDto: EmployeeOnboardingQuery): Promise<TaktPagedResult<EmployeeOnboarding>> {
   return request<TaktPagedResult<EmployeeOnboarding>>({
     url: `${EMPLOYEE_ONBOARDING_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importEmployeeOnboarding(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeOnboarding(
-  query?: any,
+  query?: EmployeeOnboardingQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

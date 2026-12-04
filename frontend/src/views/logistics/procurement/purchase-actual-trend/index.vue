@@ -65,7 +65,7 @@ import {
   RiArrowUpLine,
   RiListCheck,
 } from '@remixicon/vue'
-import { ensureTaktPaginationConfigAsync, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync } from '@/utils/taktPaged'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import PurchaseActualTrendQueryForm from './components/PurchaseActualTrendQueryForm.vue'
 import PurchaseActualTrendPanel from './components/PurchaseActualTrendPanel.vue'
@@ -222,6 +222,5 @@ watch(
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
   await applyAnalysisQueryDefaults()
-  void getTaktDefaultPageSize()
 })
 </script>

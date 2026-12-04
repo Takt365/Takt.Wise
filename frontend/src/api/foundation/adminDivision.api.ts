@@ -18,6 +18,7 @@ import type {
 import type {
   AdminDivision,
   AdminDivisionCreate,
+  AdminDivisionQuery,
   AdminDivisionSort,
   AdminDivisionStatus,
   AdminDivisionTree,
@@ -39,7 +40,7 @@ const ADMIN_DIVISION_API_BASE = 'TaktAdminDivisions';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<AdminDivision>>} 分页结果
  */
-export function getAdminDivisionList(queryDto: any): Promise<TaktPagedResult<AdminDivision>> {
+export function getAdminDivisionList(queryDto: AdminDivisionQuery): Promise<TaktPagedResult<AdminDivision>> {
   return request<TaktPagedResult<AdminDivision>>({
     url: `${ADMIN_DIVISION_API_BASE}/list`,
     method: 'get',
@@ -226,7 +227,7 @@ export function importAdminDivision(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAdminDivision(
-  query?: any,
+  query?: AdminDivisionQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

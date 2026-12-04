@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Logistics.Quality.Operation
 // 文件名称：TaktQualityGroupsController.cs
-// 创建时间：2026-07-09
+// 创建时间：2026-12-04
 // 创建人：Takt365(Cursor AI)
 // 功能描述：质量组主数据控制器
 // 
@@ -62,7 +62,7 @@ public class TaktQualityGroupsController : TaktControllerBase
     /// <param name="id">质量组主数据ID</param>
     /// <returns>质量组主数据DTO</returns>
     [TaktPermission("logistics:quality:operation:group:query", "质量组主数据详情")]
-    [HttpGet("{id}")]
+    [HttpGet("{id:long}")]
     public async Task<IActionResult> GetQualityGroupByIdAsync(long id)
     {
         try
@@ -83,9 +83,9 @@ public class TaktQualityGroupsController : TaktControllerBase
     /// <summary>
     /// 获取质量组主数据选项列表
     /// </summary>
-    /// <param name="plantCode">工厂代码（可选）</param>
-    /// <param name="keyword">搜索关键字（可选）</param>
-    /// <param name="qualityGroupCategory">质量组类别（字典 logistics_quality_group_category；为空则返回全部启用组）</param>
+    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
+    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
+    /// <param name="qualityGroupCategory">qualityGroupCategory</param>
     /// <returns>下拉选项</returns>
     [TaktPermission("logistics:quality:operation:group:query", "质量组主数据选项")]
     [HttpGet("options")]

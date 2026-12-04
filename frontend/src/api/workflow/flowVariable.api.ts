@@ -18,6 +18,7 @@ import type {
 import type {
   FlowVariable,
   FlowVariableCreate,
+  FlowVariableQuery,
   FlowVariableUpdate
 } from '@/types/workflow/flowVariable.types';
 
@@ -36,7 +37,7 @@ const FLOW_VARIABLE_API_BASE = 'TaktFlowVariables';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<FlowVariable>>} 分页结果
  */
-export function getFlowVariableList(queryDto: any): Promise<TaktPagedResult<FlowVariable>> {
+export function getFlowVariableList(queryDto: FlowVariableQuery): Promise<TaktPagedResult<FlowVariable>> {
   return request<TaktPagedResult<FlowVariable>>({
     url: `${FLOW_VARIABLE_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importFlowVariable(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportFlowVariable(
-  query?: any,
+  query?: FlowVariableQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

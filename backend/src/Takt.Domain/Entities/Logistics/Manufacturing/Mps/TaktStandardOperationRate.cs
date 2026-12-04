@@ -47,16 +47,16 @@ public class TaktStandardOperationRate : TaktCompanyEntityBase
     public decimal OperationRate { get; set; } = 0;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    [SugarColumn(ColumnName = "effective_date", ColumnDescription = "生效日期", ColumnDataType = "datetime", IsNullable = false)]
-    public DateTime EffectiveDate { get; set; }
+    [SugarColumn(ColumnName = "valid_from", ColumnDescription = "有效起始日", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    [SugarColumn(ColumnName = "expiry_date", ColumnDescription = "失效日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? ExpiryDate { get; set; }
+    [SugarColumn(ColumnName = "valid_to", ColumnDescription = "有效截止日", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 状态（字典 sys_normal_disable；0=禁用，1=启用）

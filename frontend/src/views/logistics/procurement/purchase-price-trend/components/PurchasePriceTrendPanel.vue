@@ -120,6 +120,7 @@
  * 采购价格推移：每笔 ValidFrom 一行；单价 / 有效起始日 / 涨跌分列
  */
 import { message } from 'ant-design-vue'
+import { readErrorMessage, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -256,7 +257,7 @@ const columns = computed<TableColumnsType>(() => {
       fixed: 'left',
     },
     {
-      title: t('entity.purchaseconditionheader.code'),
+      title: t('entity.purchaseconditionheader.purchaseconditioncode'),
       dataIndex: 'purchaseConditionCode',
       key: 'purchaseConditionCode',
       width: 120,
@@ -566,8 +567,7 @@ async function loadData() {
     hasRows.value = rows.value.length > 0
   } catch (error: unknown) {
     clear()
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.exportFailed`))
+        message.error(readErrorMessage(error, t(`${localePrefix}.exportFailed`)))
   } finally {
     loading.value = false
     await nextTick()
@@ -617,10 +617,11 @@ async function handleExport() {
       sheetName,
       exportName,
     )
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+    const download = readExportDownload(exportMeta)
+    const blob = download.blob
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase,
     })
     const url = window.URL.createObjectURL(blob)
@@ -634,8 +635,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t(`${localePrefix}.exportSuccess`))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.exportFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.exportFailed`)))
   }
 }
 

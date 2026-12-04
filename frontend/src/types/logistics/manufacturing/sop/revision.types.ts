@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { SopDocContentUpdate } from '@/types/logistics/manufacturing/sop/sopDocContent.types';
 
 /**
  * SOP 版本实体
@@ -94,7 +95,6 @@ export interface SopDocRevision extends CompanyDtoBase {
   contents?: SopDocContent[];
 
 }
-
 
 /**
  * SopDocRevision 分页查询 DTO
@@ -190,7 +190,6 @@ export interface SopRevisionQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建SopDocRevision DTO
  * 对应前端 SopRevisionCreate
@@ -279,7 +278,6 @@ export interface SopRevisionCreate {
 
 }
 
-
 /**
  * 更新SopDocRevision DTO
  * 继承 TaktSopDocRevisionCreateDto，添加 SopDocRevisionId 字段
@@ -295,10 +293,9 @@ export interface SopRevisionUpdate extends SopRevisionCreate {
   /**
    * 多语言正文（子表，级联保存）
    */
-  contents?: any;
+  contents?: SopDocContentUpdate[];
 
 }
-
 
 /**
  * SopDocRevision 状态更新 DTO
@@ -317,7 +314,6 @@ export interface SopRevisionStatus {
   revisionStatus: number;
 
 }
-
 
 /**
  * SopDocRevision 导入模板行 DTO
@@ -407,7 +403,6 @@ export interface SopRevisionTemplate {
 
 }
 
-
 /**
  * SopDocRevision 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SopRevisionImport
@@ -495,7 +490,6 @@ export interface SopRevisionImport {
   remark?: string;
 
 }
-
 
 /**
  * SopDocRevision 导出 DTO（独立实现，不继承响应 Dto）

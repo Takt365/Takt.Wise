@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { MaterialDocumentLineUpdate } from '@/types/logistics/materials/materialDocumentLine.types';
 
 /**
  * Takt物料凭证主表实体（公司级）
@@ -99,7 +100,6 @@ export interface MaterialDocumentHeader extends CompanyDtoBase {
   lines?: MaterialDocumentLine[];
 
 }
-
 
 /**
  * MaterialDocumentHeader 分页查询 DTO
@@ -225,7 +225,6 @@ export interface MaterialDocumentHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建MaterialDocumentHeader DTO
  * 对应前端 MaterialDocumentHeaderCreate
@@ -339,7 +338,6 @@ export interface MaterialDocumentHeaderCreate {
 
 }
 
-
 /**
  * 更新MaterialDocumentHeader DTO
  * 继承 TaktMaterialDocumentHeaderCreateDto，添加 MaterialDocumentHeaderId 字段
@@ -355,10 +353,9 @@ export interface MaterialDocumentHeaderUpdate extends MaterialDocumentHeaderCrea
   /**
    * 物料凭证行项目列表（主子表关系）（子表，级联保存）
    */
-  lines?: any;
+  lines?: MaterialDocumentLineUpdate[];
 
 }
-
 
 /**
  * MaterialDocumentHeader 导入模板行 DTO
@@ -468,7 +465,6 @@ export interface MaterialDocumentHeaderTemplate {
 
 }
 
-
 /**
  * MaterialDocumentHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 MaterialDocumentHeaderImport
@@ -576,7 +572,6 @@ export interface MaterialDocumentHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * MaterialDocumentHeader 导出 DTO（独立实现，不继承响应 Dto）

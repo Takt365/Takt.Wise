@@ -446,16 +446,16 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     public string? AuthorizationGroup { get; set; }
 
     /// <summary>
-    /// 有效起始日期
+    /// 有效起始日
     /// </summary>
-    [SugarColumn(ColumnName = "valid_from_date", ColumnDescription = "有效起始日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? ValidFromDate { get; set; }
+    [SugarColumn(ColumnName = "valid_from", ColumnDescription = "有效起始日", ColumnDataType = "datetime", IsNullable = true)]
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效至/删除日期
+    /// 有效截止日
     /// </summary>
-    [SugarColumn(ColumnName = "valid_to_date", ColumnDescription = "有效至/删除日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? ValidToDate { get; set; }
+    [SugarColumn(ColumnName = "valid_to", ColumnDescription = "有效截止日", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -524,15 +524,15 @@ public class TaktGeneralMaterial : TaktTenantCoreEntityBase
     public string? CrossDistributionChainStatus { get; set; }
 
     /// <summary>
-    /// 跨工厂状态生效日期
+    /// 跨工厂状态有效起始日
     /// </summary>
-    [SugarColumn(ColumnName = "cross_plant_status_valid_from", ColumnDescription = "跨工厂状态生效日期", ColumnDataType = "datetime", IsNullable = true)]
+    [SugarColumn(ColumnName = "cross_plant_status_valid_from", ColumnDescription = "跨工厂状态有效起始日", ColumnDataType = "datetime", IsNullable = true)]
     public DateTime? CrossPlantStatusValidFrom { get; set; }
 
     /// <summary>
-    /// 跨分销链状态生效日期
+    /// 跨分销链状态有效起始日
     /// </summary>
-    [SugarColumn(ColumnName = "cross_distribution_status_valid_from", ColumnDescription = "跨分销链状态生效日期", ColumnDataType = "datetime", IsNullable = true)]
+    [SugarColumn(ColumnName = "cross_distribution_status_valid_from", ColumnDescription = "跨分销链状态有效起始日", ColumnDataType = "datetime", IsNullable = true)]
     public DateTime? CrossDistributionStatusValidFrom { get; set; }
 
     /// <summary>

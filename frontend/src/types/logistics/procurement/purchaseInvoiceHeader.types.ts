@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { PurchaseInvoiceLineUpdate } from '@/types/logistics/procurement/purchaseInvoiceLine.types';
 
 /**
  * Takt采购发票主表实体（公司级；字段按 RBKP 业务清单）
@@ -159,7 +160,6 @@ export interface PurchaseInvoiceHeader extends CompanyDtoBase {
   lines?: PurchaseInvoiceLine[];
 
 }
-
 
 /**
  * PurchaseInvoiceHeader 分页查询 DTO
@@ -355,7 +355,6 @@ export interface PurchaseInvoiceHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建PurchaseInvoiceHeader DTO
  * 对应前端 PurchaseInvoiceHeaderCreate
@@ -529,7 +528,6 @@ export interface PurchaseInvoiceHeaderCreate {
 
 }
 
-
 /**
  * 更新PurchaseInvoiceHeader DTO
  * 继承 TaktPurchaseInvoiceHeaderCreateDto，添加 PurchaseInvoiceHeaderId 字段
@@ -545,10 +543,9 @@ export interface PurchaseInvoiceHeaderUpdate extends PurchaseInvoiceHeaderCreate
   /**
    * 采购发票明细列表（主子表关系）（子表，级联保存）
    */
-  lines?: any;
+  lines?: PurchaseInvoiceLineUpdate[];
 
 }
-
 
 /**
  * PurchaseInvoiceHeader 导入模板行 DTO
@@ -718,7 +715,6 @@ export interface PurchaseInvoiceHeaderTemplate {
 
 }
 
-
 /**
  * PurchaseInvoiceHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 PurchaseInvoiceHeaderImport
@@ -886,7 +882,6 @@ export interface PurchaseInvoiceHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * PurchaseInvoiceHeader 导出 DTO（独立实现，不继承响应 Dto）

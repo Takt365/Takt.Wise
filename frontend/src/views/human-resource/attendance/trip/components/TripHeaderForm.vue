@@ -409,6 +409,7 @@
  */
 
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useTripHeaderI18n } from '../composables/useTripI18n'
 
@@ -514,7 +515,7 @@ const tripLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<TripHeaderCreate & { tripHeaderId?: string }> | null | undefined) {
-  const rows_tripLine = ((val as any)?.lines ?? []) as Record<string, unknown>[]
+  const rows_tripLine = readUnknownRecordList(copyUnknownRecord(val).lines)
   childTripLineRows.value = rows_tripLine
 }
 
@@ -567,7 +568,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 import {
   TAKT_TABLE_HEADER_FALLBACK_PX,
@@ -674,9 +675,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.tripHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).lines
+    delete next.lines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -687,7 +688,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -845,7 +846,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('tripType' in payload) {
     const rawtripType = payload.tripType
@@ -908,7 +909,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.tripHeaderId)
+  applyScopeDefaults(formState, !props.formData?.tripHeaderId)
   childTripLineRows.value = []
   tripLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

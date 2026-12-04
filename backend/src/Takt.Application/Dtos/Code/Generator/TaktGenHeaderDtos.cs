@@ -81,7 +81,7 @@ public class TaktGenHeaderDto : TaktTenantCoreDtoBase
     public int InDatabase { get; set; } = 0;
 
     /// <summary>
-    /// 生成模板类型（字典 code_generator_template_type；crud/sub/tree）
+    /// 生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）
     /// </summary>
     public string GenTemplateType { get; set; } = string.Empty;
 
@@ -116,6 +116,11 @@ public class TaktGenHeaderDto : TaktTenantCoreDtoBase
     public string? NamePrefix { get; set; } = string.Empty;
 
     /// <summary>
+    /// 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表可填，库表可空）
+    /// </summary>
+    public string? EntityBaseTier { get; set; }
+
+    /// <summary>
     /// 实体命名空间（默认当前项目：Takt.Domain.Entities）
     /// </summary>
     public string? EntityNamespace { get; set; } = string.Empty;
@@ -126,12 +131,12 @@ public class TaktGenHeaderDto : TaktTenantCoreDtoBase
     public string EntityClassName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+    /// 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
     /// </summary>
     public string? DtoNamespace { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象 Dto 类名
+    /// 传输对象类名
     /// </summary>
     public string? DtoClassName { get; set; } = string.Empty;
 
@@ -350,7 +355,7 @@ public class TaktGenHeaderQueryDto : TaktPagedQuery
     public int? InDatabase { get; set; }
 
     /// <summary>
-    /// 生成模板类型（字典 code_generator_template_type；crud/sub/tree）
+    /// 生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）
     /// </summary>
     public string? GenTemplateType { get; set; } = string.Empty;
 
@@ -385,6 +390,11 @@ public class TaktGenHeaderQueryDto : TaktPagedQuery
     public string? NamePrefix { get; set; } = string.Empty;
 
     /// <summary>
+    /// 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表可填，库表可空）
+    /// </summary>
+    public string? EntityBaseTier { get; set; }
+
+    /// <summary>
     /// 实体命名空间（默认当前项目：Takt.Domain.Entities）
     /// </summary>
     public string? EntityNamespace { get; set; } = string.Empty;
@@ -395,12 +405,12 @@ public class TaktGenHeaderQueryDto : TaktPagedQuery
     public string? EntityClassName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+    /// 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
     /// </summary>
     public string? DtoNamespace { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象 Dto 类名
+    /// 传输对象类名
     /// </summary>
     public string? DtoClassName { get; set; } = string.Empty;
 
@@ -623,9 +633,9 @@ public class TaktGenHeaderCreateDto
     public int InDatabase { get; set; } = 0;
 
     /// <summary>
-    /// 生成模板类型（字典 code_generator_template_type；crud/sub/tree）
+    /// 生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）
     /// </summary>
-    [Required(ErrorMessage = "生成模板类型（字典 code_generator_template_type；crud/sub/tree）不能为空")]
+    [Required(ErrorMessage = "生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）不能为空")]
     public string GenTemplateType { get; set; } = string.Empty;
 
     /// <summary>
@@ -661,6 +671,11 @@ public class TaktGenHeaderCreateDto
     public string? NamePrefix { get; set; } = string.Empty;
 
     /// <summary>
+    /// 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表可填，库表可空）
+    /// </summary>
+    public string? EntityBaseTier { get; set; }
+
+    /// <summary>
     /// 实体命名空间（默认当前项目：Takt.Domain.Entities）
     /// </summary>
     public string? EntityNamespace { get; set; } = string.Empty;
@@ -672,12 +687,12 @@ public class TaktGenHeaderCreateDto
     public string EntityClassName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+    /// 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
     /// </summary>
     public string? DtoNamespace { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象 Dto 类名
+    /// 传输对象类名
     /// </summary>
     public string? DtoClassName { get; set; } = string.Empty;
 
@@ -923,7 +938,7 @@ public class TaktGenHeaderTemplateDto
     public int? InDatabase { get; set; }
 
     /// <summary>
-    /// 生成模板类型（字典 code_generator_template_type；crud/sub/tree）
+    /// 生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）
     /// </summary>
     public string? GenTemplateType { get; set; } = string.Empty;
 
@@ -958,6 +973,11 @@ public class TaktGenHeaderTemplateDto
     public string? NamePrefix { get; set; } = string.Empty;
 
     /// <summary>
+    /// 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表可填，库表可空）
+    /// </summary>
+    public string? EntityBaseTier { get; set; }
+
+    /// <summary>
     /// 实体命名空间（默认当前项目：Takt.Domain.Entities）
     /// </summary>
     public string? EntityNamespace { get; set; } = string.Empty;
@@ -968,12 +988,12 @@ public class TaktGenHeaderTemplateDto
     public string? EntityClassName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+    /// 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
     /// </summary>
     public string? DtoNamespace { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象 Dto 类名
+    /// 传输对象类名
     /// </summary>
     public string? DtoClassName { get; set; } = string.Empty;
 
@@ -1186,7 +1206,7 @@ public class TaktGenHeaderImportDto
     public int? InDatabase { get; set; }
 
     /// <summary>
-    /// 生成模板类型（字典 code_generator_template_type；crud/sub/tree）
+    /// 生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）
     /// </summary>
     public string? GenTemplateType { get; set; } = string.Empty;
 
@@ -1221,6 +1241,11 @@ public class TaktGenHeaderImportDto
     public string? NamePrefix { get; set; } = string.Empty;
 
     /// <summary>
+    /// 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表可填，库表可空）
+    /// </summary>
+    public string? EntityBaseTier { get; set; }
+
+    /// <summary>
     /// 实体命名空间（默认当前项目：Takt.Domain.Entities）
     /// </summary>
     public string? EntityNamespace { get; set; } = string.Empty;
@@ -1231,12 +1256,12 @@ public class TaktGenHeaderImportDto
     public string? EntityClassName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+    /// 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
     /// </summary>
     public string? DtoNamespace { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象 Dto 类名
+    /// 传输对象类名
     /// </summary>
     public string? DtoClassName { get; set; } = string.Empty;
 
@@ -1455,7 +1480,7 @@ public class TaktGenHeaderExportDto
     public int InDatabase { get; set; } = 0;
 
     /// <summary>
-    /// 生成模板类型（字典 code_generator_template_type；crud/sub/tree）
+    /// 生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）
     /// </summary>
     public string GenTemplateType { get; set; } = string.Empty;
 
@@ -1490,6 +1515,11 @@ public class TaktGenHeaderExportDto
     public string? NamePrefix { get; set; } = string.Empty;
 
     /// <summary>
+    /// 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表可填，库表可空）
+    /// </summary>
+    public string? EntityBaseTier { get; set; }
+
+    /// <summary>
     /// 实体命名空间（默认当前项目：Takt.Domain.Entities）
     /// </summary>
     public string? EntityNamespace { get; set; } = string.Empty;
@@ -1500,12 +1530,12 @@ public class TaktGenHeaderExportDto
     public string EntityClassName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+    /// 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
     /// </summary>
     public string? DtoNamespace { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象 Dto 类名
+    /// 传输对象类名
     /// </summary>
     public string? DtoClassName { get; set; } = string.Empty;
 

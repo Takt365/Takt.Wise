@@ -19,6 +19,7 @@ import type {
   DataDictAll,
   DictLine,
   DictLineCreate,
+  DictLineQuery,
   DictLineSort,
   DictLineUpdate
 } from '@/types/foundation/dictLine.types';
@@ -38,7 +39,7 @@ const DICT_DATA_API_BASE = 'TaktDictLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<DictLine>>} 分页结果
  */
-export function getDictLineList(queryDto: any): Promise<TaktPagedResult<DictLine>> {
+export function getDictLineList(queryDto: DictLineQuery): Promise<TaktPagedResult<DictLine>> {
   return request<TaktPagedResult<DictLine>>({
     url: `${DICT_DATA_API_BASE}/list`,
     method: 'get',
@@ -212,7 +213,7 @@ export function importDictLine(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportDictLine(
-  query?: any,
+  query?: DictLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

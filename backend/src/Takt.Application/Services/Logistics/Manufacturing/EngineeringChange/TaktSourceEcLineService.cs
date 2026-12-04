@@ -576,16 +576,16 @@ public class TaktSourceEcLineService : TaktServiceBase, ITaktSourceEcLineService
             exp = exp.And(x => x.Remark != null && x.Remark.Contains(remark));
         }
 
-        if (queryDto?.SourceBomEffectiveDateStart.HasValue == true)
+        if (queryDto?.SourceBomValidFromStart.HasValue == true)
         {
-            var sourceBomEffectiveDateStart = queryDto.SourceBomEffectiveDateStart.Value;
-            exp = exp.And(x => x.SourceBomEffectiveDate >= sourceBomEffectiveDateStart);
+            var sourceBomValidFromStart = queryDto.SourceBomValidFromStart.Value;
+            exp = exp.And(x => x.SourceBomValidFrom >= sourceBomValidFromStart);
         }
 
-        if (queryDto?.SourceBomEffectiveDateEnd.HasValue == true)
+        if (queryDto?.SourceBomValidFromEnd.HasValue == true)
         {
-            var sourceBomEffectiveDateEnd = queryDto.SourceBomEffectiveDateEnd.Value;
-            exp = exp.And(x => x.SourceBomEffectiveDate <= sourceBomEffectiveDateEnd);
+            var sourceBomValidFromEnd = queryDto.SourceBomValidFromEnd.Value;
+            exp = exp.And(x => x.SourceBomValidFrom <= sourceBomValidFromEnd);
         }
 
         if (queryDto?.CreatedAtStart.HasValue == true)
@@ -710,7 +710,7 @@ public class TaktSourceEcLineService : TaktServiceBase, ITaktSourceEcLineService
         {
             return true;
         }
-        if (queryDto.SourceBomEffectiveDateStart.HasValue || queryDto.SourceBomEffectiveDateEnd.HasValue)
+        if (queryDto.SourceBomValidFromStart.HasValue || queryDto.SourceBomValidFromEnd.HasValue)
         {
             return true;
         }

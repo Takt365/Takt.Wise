@@ -36,7 +36,7 @@ const state = reactive<FlowDrawerState>({
 export function useFlowDrawer() {
   function open(type: DrawerType, config: FlowTreeNode | null, conditionIndex: number | null, onSave: (updated: FlowTreeNode) => void) {
     state.type = type
-    state.config = config ? JSON.parse(JSON.stringify(config)) : null
+    state.config = config ? structuredClone(config) : null
     state.conditionIndex = conditionIndex
     state.onSave = onSave
     state.visible = true

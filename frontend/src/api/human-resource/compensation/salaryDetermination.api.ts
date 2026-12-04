@@ -18,6 +18,7 @@ import type {
 import type {
   SalaryDetermination,
   SalaryDeterminationCreate,
+  SalaryDeterminationQuery,
   SalaryDeterminationStatus,
   SalaryDeterminationUpdate
 } from '@/types/human-resource/compensation/salaryDetermination.types';
@@ -37,7 +38,7 @@ const SALARY_DETERMINATION_API_BASE = 'TaktSalaryDeterminations';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalaryDetermination>>} 分页结果
  */
-export function getSalaryDeterminationList(queryDto: any): Promise<TaktPagedResult<SalaryDetermination>> {
+export function getSalaryDeterminationList(queryDto: SalaryDeterminationQuery): Promise<TaktPagedResult<SalaryDetermination>> {
   return request<TaktPagedResult<SalaryDetermination>>({
     url: `${SALARY_DETERMINATION_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importSalaryDetermination(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalaryDetermination(
-  query?: any,
+  query?: SalaryDeterminationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

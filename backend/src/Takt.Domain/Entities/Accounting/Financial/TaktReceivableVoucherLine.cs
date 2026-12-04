@@ -186,13 +186,13 @@ public class TaktReceivableVoucherLine : TaktCompanyEntityBase
     /// <summary>
     /// 成本中心（选项 TaktCostCenters/options；DictValue=CostCenterCode；Length=6）
     /// </summary>
-    [SugarColumn(ColumnName = "cost_center_code", ColumnDescription = "成本中心", ColumnDataType = "varchar", Length = 6, IsNullable = true)]
+    [SugarColumn(ColumnName = "cost_center_code", ColumnDescription = "成本中心", ColumnDataType = "varchar", Length = 10, IsNullable = true)]
     public string? CostCenterCode { get; set; }
 
     /// <summary>
     /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；Length=4）
     /// </summary>
-    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "varchar", Length = 4, IsNullable = true)]
+    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "varchar", Length = 10, IsNullable = true)]
     public string? ProfitCenterCode { get; set; }
 
     /// <summary>

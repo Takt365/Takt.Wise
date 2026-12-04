@@ -37,14 +37,16 @@ let loginPreviewSyncSeq = 0;
  * 按需加载假日主题 API（避免 main 入口静态拉取 attendance/holiday 模块树）
  * @param tenantCode 租户编码
  * @param companyCode 公司编码
+ * @param cultureCode 区域文化（界面语言；假日按语言区分）
  * @returns {Promise<HolidayTheme>} 假日主题 DTO
  */
 async function fetchHolidayThemeAsync(
   tenantCode: string,
   companyCode: string,
+  cultureCode?: string,
 ): Promise<HolidayTheme> {
   const { getHolidayTheme } = await import('@/api/human-resource/attendance/holiday.api');
-  return getHolidayTheme(tenantCode, companyCode);
+  return getHolidayTheme(tenantCode, companyCode, cultureCode);
 }
 
 /**
@@ -101,6 +103,8 @@ export const useUserStore = defineStore('user', () => {
   const userInfo = ref<UserInfoResponse | null>(null);
   /** 当前会话假日信息（公开 API 或登录后同步，供工作台问候与主题色） */
   const holidayFromToken = ref<HolidayTheme | null>(null);
+  /** 登录预览解析出的默认公司（语言切换时按该公司+当前语言重拉假日） */
+  const loginPreviewCompanyCode = ref('');
 
   const isLoggedIn = computed(() => !!token.value);
 
@@ -193,25 +197,6 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-  /**
-   * @deprecated 兼容旧 mock，请使用 setOAuthTokens + setUserProfile
-   */
-  function setLoginInfo(data: {
-    token: string;
-    userId: string;
-    userName: string;
-    permissions: string[];
-    roles: string[];
-  }) {
-    token.value = data.token;
-    userId.value = data.userId;
-    userName.value = data.userName;
-    permissions.value = data.permissions;
-    roles.value = data.roles;
-    profileLoaded.value = true;
-    localStorage.setItem(TAKT_ACCESS_TOKEN_STORAGE_KEY, data.token);
-  }
-
   function logout() {
     profileLoadPromise = null;
     loginPreviewSyncSeq += 1;
@@ -228,6 +213,7 @@ export const useUserStore = defineStore('user', () => {
     userInfo.value = null;
     profileLoaded.value = false;
     holidayFromToken.value = null;
+    loginPreviewCompanyCode.value = '';
     localStorage.removeItem(TAKT_ACCESS_TOKEN_STORAGE_KEY);
     localStorage.removeItem(TAKT_REFRESH_TOKEN_STORAGE_KEY);
     localStorage.removeItem(TAKT_TOKEN_EXPIRES_STORAGE_KEY);
@@ -246,7 +232,7 @@ export const useUserStore = defineStore('user', () => {
   }
 
   /**
-   * 写入假日 DTO（主题色由 theme-color Store 按优先级解析，不在此覆盖用户选择）
+   * 写入假日 DTO（有假日主题则主色走假日；无则回落 AppSetting 自定义主题）
    * @param holidayDto 假日主题 DTO；无匹配记录时可为空对象或 null
    */
   function applyHolidayThemeSideEffects(holidayDto: HolidayTheme | null): void {
@@ -254,8 +240,8 @@ export const useUserStore = defineStore('user', () => {
   }
 
   /**
-   * 登录页预览：租户已校验后，按「租户+用户名」解析默认公司与用户 CultureCode，再按「租户+公司」拉取当日假日。
-   * 界面语言由 {@link useLocaleStore.applyLoginUserLocale} 写入（浏览器与默认不一致时优先浏览器，须在租户语言列表内）；用户手动切换后不会被覆盖。
+   * 登录页预览：租户已校验后，按「租户+用户名」解析默认公司与用户 CultureCode；
+   * 先落定界面语言，再按「租户+公司+当前语言」拉当日假日——有假日走假日主题，无则自定义主题。
    * @param tenantCode 已校验的租户编码
    * @param userName 登录用户名
    * @param previewKey 预览上下文键（租户+用户名）
@@ -274,29 +260,25 @@ export const useUserStore = defineStore('user', () => {
 
     const expectedKey = previewKey ?? buildLoginPreviewKey(trimmedTenant, trimmedUser);
     const seq = ++loginPreviewSyncSeq;
+    const localeStore = useLocaleStore();
 
     const localeDto = await getLoginPreviewLocale(trimmedTenant, trimmedUser);
     if (!isPreviewContextValid(seq, trimmedTenant, trimmedUser, expectedKey)) {
       return null;
     }
 
-    if (!localeDto.cultureCode?.trim() && !localeDto.companyCode?.trim()) {
+    const companyCode = localeDto.companyCode?.trim() ?? '';
+    loginPreviewCompanyCode.value = companyCode;
+
+    if (!localeDto.cultureCode?.trim() && !companyCode) {
       holidayFromToken.value = null;
       return localeDto;
     }
 
-    let holidayDto: HolidayTheme | null = null;
-    const companyCode = localeDto.companyCode?.trim();
-    if (companyCode) {
-      holidayDto = await fetchHolidayThemeAsync(trimmedTenant, companyCode);
-      if (!isPreviewContextValid(seq, trimmedTenant, trimmedUser, expectedKey)) {
-        return null;
-      }
-    }
-
-    const cultureCode = localeDto.cultureCode?.trim();
-    if (cultureCode) {
-      useLocaleStore().applyLoginUserLocale(cultureCode, {
+    // 先落定语言（用户手动切换过则不会被覆盖），假日必须按最终界面语言区分
+    const cultureFromPreview = localeDto.cultureCode?.trim();
+    if (cultureFromPreview) {
+      localeStore.applyLoginUserLocale(cultureFromPreview, {
         tenantCode: trimmedTenant,
         userName: trimmedUser,
         companyCode,
@@ -304,18 +286,40 @@ export const useUserStore = defineStore('user', () => {
       });
     }
 
-    applyHolidayThemeSideEffects(holidayDto);
+    if (!companyCode) {
+      holidayFromToken.value = null;
+      return localeDto;
+    }
+
+    const cultureCode = localeStore.currentLocale?.trim() || cultureFromPreview || '';
+    try {
+      const holidayDto = await fetchHolidayThemeAsync(trimmedTenant, companyCode, cultureCode);
+      if (!isPreviewContextValid(seq, trimmedTenant, trimmedUser, expectedKey)) {
+        return null;
+      }
+      applyHolidayThemeSideEffects(holidayDto);
+    } catch {
+      if (!isPreviewContextValid(seq, trimmedTenant, trimmedUser, expectedKey)) {
+        return null;
+      }
+      holidayFromToken.value = null;
+    }
 
     return localeDto;
   }
 
   /**
-   * 按租户与公司加载当日假日主题（已登录场景，不改动界面语言）
+   * 按租户、公司与语言加载当日假日主题（登录页语言切换 / 已登录会话）
    * @param tenantCode 租户编码
    * @param companyCode 公司编码
+   * @param cultureCode 区域文化；省略则用当前界面语言
    * @returns {Promise<void>}
    */
-  async function loadHolidayThemeByCompany(tenantCode: string, companyCode: string): Promise<void> {
+  async function loadHolidayThemeByCompany(
+    tenantCode: string,
+    companyCode: string,
+    cultureCode?: string,
+  ): Promise<void> {
     const trimmedTenant = tenantCode.trim();
     const trimmedCompany = companyCode.trim();
     if (!trimmedTenant || !trimmedCompany) {
@@ -323,27 +327,50 @@ export const useUserStore = defineStore('user', () => {
       return;
     }
 
+    const culture = (cultureCode ?? useLocaleStore().currentLocale ?? '').trim();
     try {
-      const holidayDto = await fetchHolidayThemeAsync(trimmedTenant, trimmedCompany);
+      const holidayDto = await fetchHolidayThemeAsync(trimmedTenant, trimmedCompany, culture);
       applyHolidayThemeSideEffects(holidayDto);
     } catch {
-      // 假日提示非阻断
+      holidayFromToken.value = null;
     }
   }
 
   /**
-   * 按当前会话租户与公司自动拉取当日假日并应用主题色（登录后 / 切换公司后调用）
+   * 按当前会话租户、公司与界面语言拉取当日假日（登录后 / 切换公司后）
    * @returns {Promise<void>}
    */
   async function loadHolidayThemeForCurrentSession(): Promise<void> {
     const tenantStore = useTenantStore();
-    await loadHolidayThemeByCompany(tenantStore.tenantCode, tenantStore.companyCode);
+    await loadHolidayThemeByCompany(
+      tenantStore.tenantCode,
+      tenantStore.companyCode,
+      useLocaleStore().currentLocale,
+    );
+  }
+
+  /**
+   * 登录页语言切换后：按预览公司 + 新语言重拉假日（有假日主题锁定配置，无则自定义）
+   * @param cultureCode 新选中的区域文化
+   * @returns {Promise<void>}
+   */
+  async function reloadLoginHolidayThemeAsync(cultureCode: string): Promise<void> {
+    const tenantStore = useTenantStore();
+    const tenantCode = tenantStore.tenantCode.trim();
+    const companyCode = loginPreviewCompanyCode.value.trim() || tenantStore.companyCode.trim();
+    const culture = cultureCode.trim();
+    if (!tenantCode || !companyCode || !culture) {
+      holidayFromToken.value = null;
+      return;
+    }
+    await loadHolidayThemeByCompany(tenantCode, companyCode, culture);
   }
 
   /** 作废进行中的登录预览请求（租户或用户名变更时调用） */
   function invalidateLoginPreview(): void {
     loginPreviewSyncSeq += 1;
     holidayFromToken.value = null;
+    loginPreviewCompanyCode.value = '';
   }
 
   return {
@@ -360,18 +387,19 @@ export const useUserStore = defineStore('user', () => {
     profileLoaded,
     userInfo,
     holidayFromToken,
+    loginPreviewCompanyCode,
     isLoggedIn,
     hasPermission,
     setOAuthTokens,
     setUserProfile,
     loadUserProfile,
-    setLoginInfo,
     logout,
     updatePermissions,
     invalidateUserProfile,
     syncLoginPreviewAsync,
     loadHolidayThemeByCompany,
     loadHolidayThemeForCurrentSession,
+    reloadLoginHolidayThemeAsync,
     invalidateLoginPreview,
   };
 });

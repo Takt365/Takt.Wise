@@ -18,6 +18,7 @@ import type {
 import type {
   Vocabulary,
   VocabularyCreate,
+  VocabularyQuery,
   VocabularyStatus,
   VocabularyUpdate
 } from '@/types/foundation/vocabulary.types';
@@ -37,7 +38,7 @@ const VOCABULARY_API_BASE = 'TaktVocabularies';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Vocabulary>>} 分页结果
  */
-export function getVocabularyList(queryDto: any): Promise<TaktPagedResult<Vocabulary>> {
+export function getVocabularyList(queryDto: VocabularyQuery): Promise<TaktPagedResult<Vocabulary>> {
   return request<TaktPagedResult<Vocabulary>>({
     url: `${VOCABULARY_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importVocabulary(file: globalThis.File, sheetName?: string): Pro
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportVocabulary(
-  query?: any,
+  query?: VocabularyQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

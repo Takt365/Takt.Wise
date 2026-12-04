@@ -56,14 +56,14 @@ public class TaktSalesQuotationHeaderDto : TaktCompanyDtoBase
     public DateTime QuotationDate { get; set; }
 
     /// <summary>
-    /// 有效起始日（空则创建时取报价日期）
+    /// 有效起始日（必填；创建缺省取报价日期）
     /// </summary>
-    public DateTime? ValidFrom { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日（空则创建时取报价日期加一个月再减一天）
+    /// 有效截止日（必填；创建缺省取报价日期加一个月再减一天）
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 计划交货时间（天数，整数；默认 30）
@@ -114,10 +114,6 @@ public class TaktSalesQuotationHeaderDto : TaktCompanyDtoBase
     /// </summary>
     public string? TaxCode { get; set; } = string.Empty;
 
-    /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int TaxRate { get; set; } = 0;
 
     /// <summary>
     /// 税费
@@ -178,11 +174,6 @@ public class TaktSalesQuotationHeaderDto : TaktCompanyDtoBase
     /// 制造费率（元/小时）
     /// </summary>
     public decimal ManufacturingHourRate { get; set; }
-
-    /// <summary>
-    /// 核算日期
-    /// </summary>
-    public DateTime? CostingDate { get; set; }
 
     /// <summary>
     /// 是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后回填）
@@ -294,12 +285,12 @@ public class TaktSalesQuotationHeaderQueryDto : TaktPagedQuery
     public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 有效截至日（范围查询-开始）
+    /// 有效截止日（范围查询-开始）
     /// </summary>
     public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 有效截至日（范围查询-结束）
+    /// 有效截止日（范围查询-结束）
     /// </summary>
     public DateTime? ValidToEnd { get; set; }
 
@@ -308,9 +299,9 @@ public class TaktSalesQuotationHeaderQueryDto : TaktPagedQuery
     /// </summary>
     public int? PlannedDeliveryTime { get; set; }
     /// <summary>
-    /// 最小起订量（基本单位数量）
+    /// 最小起订量（基本单位数量，整数）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 销售组（选项 TaktSalesGroups/options；DictValue=SalesGroupCode）
@@ -351,11 +342,6 @@ public class TaktSalesQuotationHeaderQueryDto : TaktPagedQuery
     /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
     /// </summary>
     public string? TaxCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int? TaxRate { get; set; }
 
     /// <summary>
     /// 税费
@@ -456,14 +442,14 @@ public class TaktSalesQuotationHeaderCreateDto
     public DateTime QuotationDate { get; set; }
 
     /// <summary>
-    /// 有效起始日（空则创建时取报价日期）
+    /// 有效起始日（必填；创建缺省取报价日期）
     /// </summary>
-    public DateTime? ValidFrom { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日（空则创建时取报价日期加一个月再减一天）
+    /// 有效截止日（必填；创建缺省取报价日期加一个月再减一天）
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 计划交货时间（天数，整数；默认 30）
@@ -515,10 +501,6 @@ public class TaktSalesQuotationHeaderCreateDto
     /// </summary>
     public string? TaxCode { get; set; } = string.Empty;
 
-    /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int TaxRate { get; set; } = 0;
 
     /// <summary>
     /// 税费
@@ -579,11 +561,6 @@ public class TaktSalesQuotationHeaderCreateDto
     /// 制造费率（元/小时）
     /// </summary>
     public decimal ManufacturingHourRate { get; set; }
-
-    /// <summary>
-    /// 核算日期
-    /// </summary>
-    public DateTime? CostingDate { get; set; }
 
     /// <summary>
     /// 是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后回填）
@@ -721,14 +698,14 @@ public class TaktSalesQuotationHeaderTemplateDto
     public DateTime? QuotationDate { get; set; }
 
     /// <summary>
-    /// 有效起始日（空则创建时取报价日期）
+    /// 有效起始日（必填；创建缺省取报价日期）
     /// </summary>
-    public DateTime? ValidFrom { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日（空则创建时取报价日期加一个月再减一天）
+    /// 有效截止日（必填；创建缺省取报价日期加一个月再减一天）
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 计划交货时间（天数，整数；默认 30）
@@ -778,11 +755,6 @@ public class TaktSalesQuotationHeaderTemplateDto
     /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
     /// </summary>
     public string? TaxCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int? TaxRate { get; set; }
 
     /// <summary>
     /// 税费
@@ -862,14 +834,14 @@ public class TaktSalesQuotationHeaderImportDto
     public DateTime? QuotationDate { get; set; }
 
     /// <summary>
-    /// 有效起始日（空则创建时取报价日期）
+    /// 有效起始日（必填；创建缺省取报价日期）
     /// </summary>
-    public DateTime? ValidFrom { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日（空则创建时取报价日期加一个月再减一天）
+    /// 有效截止日（必填；创建缺省取报价日期加一个月再减一天）
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 计划交货时间（天数，整数；默认 30）
@@ -919,11 +891,6 @@ public class TaktSalesQuotationHeaderImportDto
     /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
     /// </summary>
     public string? TaxCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int? TaxRate { get; set; }
 
     /// <summary>
     /// 税费
@@ -1009,14 +976,14 @@ public class TaktSalesQuotationHeaderExportDto
     public DateTime QuotationDate { get; set; }
 
     /// <summary>
-    /// 有效起始日（空则创建时取报价日期）
+    /// 有效起始日（必填；创建缺省取报价日期）
     /// </summary>
-    public DateTime? ValidFrom { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日（空则创建时取报价日期加一个月再减一天）
+    /// 有效截止日（必填；创建缺省取报价日期加一个月再减一天）
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 计划交货时间（天数，整数；默认 30）
@@ -1067,10 +1034,6 @@ public class TaktSalesQuotationHeaderExportDto
     /// </summary>
     public string? TaxCode { get; set; } = string.Empty;
 
-    /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int TaxRate { get; set; } = 0;
 
     /// <summary>
     /// 税费
@@ -1221,8 +1184,17 @@ public class TaktSalesQuotationModelBreakdownDto
     /// <summary>成品/半成品行（一行对应成本头上的一个产品）</summary>
     public List<TaktSalesQuotationProductDto> Products { get; set; } = new();
 
-    /// <summary>各成品自己的 BOM；组件标识区分共通与专用</summary>
+    /// <summary>构成当前页（禁止一次返回 10万+ 整树；配合 ComponentTotal 分页）</summary>
     public List<TaktSalesQuotationComponentDto> Components { get; set; } = new();
+
+    /// <summary>构成总行数（整树或仅采购件 F 判定集）</summary>
+    public int ComponentTotal { get; set; }
+
+    /// <summary>构成页码（从 1 起）</summary>
+    public int ComponentPageIndex { get; set; } = 1;
+
+    /// <summary>构成每页大小</summary>
+    public int ComponentPageSize { get; set; } = 100;
 
     /// <summary>各成品工序，有几行保留几行</summary>
     public List<TaktSalesQuotationOperationDto> Operations { get; set; } = new();

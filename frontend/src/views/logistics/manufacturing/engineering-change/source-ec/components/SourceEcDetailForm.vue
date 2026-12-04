@@ -279,12 +279,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('sourceBomEffectiveDate')"
-                name="sourceBomEffectiveDate"
+                :label="pi.label('sourceBomValidFrom')"
+                name="sourceBomValidFrom"
               >
                 <a-date-picker
-                  v-model:value="formState.sourceBomEffectiveDate"
-                  :placeholder="pi.ph('sourceBomEffectiveDate')"
+                  v-model:value="formState.sourceBomValidFrom"
+                  :placeholder="pi.ph('sourceBomValidFrom')"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -352,6 +352,7 @@
  * @module views/logistics/manufacturing/engineering-change/source-ec/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useSourceEcLineI18n } from '../composables/useSourceEcLineI18n'
 
@@ -398,7 +399,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNumber","sourceRootMaterialCode","sourceParentMaterialCode","sourceOldMaterialCode","sourceOldMaterialDescription","sourceOldUsageQuantity","sourceOldItemPosition","sourceNewMaterialCode","sourceNewMaterialDescription","sourceNewUsageQuantity","sourceNewItemPosition","sourceBomCode","sourceCompatibility","source2ndVendor","sourceInstruction","sourceOldPartDisposition","sourceBomEffectiveDate","isObsolete"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNumber","sourceRootMaterialCode","sourceParentMaterialCode","sourceOldMaterialCode","sourceOldMaterialDescription","sourceOldUsageQuantity","sourceOldItemPosition","sourceNewMaterialCode","sourceNewMaterialDescription","sourceNewUsageQuantity","sourceNewItemPosition","sourceBomCode","sourceCompatibility","source2ndVendor","sourceInstruction","sourceOldPartDisposition","sourceBomValidFrom","isObsolete"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -421,7 +422,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   void target
@@ -440,7 +441,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.sourceEcLineId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -452,7 +453,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -520,7 +521,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（含主表外键 sourceEcHeaderId） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -602,7 +603,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sourceEcLineId)
+  applyScopeDefaults(formState, !props.formData?.sourceEcLineId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

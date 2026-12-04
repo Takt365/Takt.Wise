@@ -25,9 +25,9 @@ namespace Takt.Domain.Entities.Accounting.Controlling;
 [SugarIndex("ix_cost_element_parent", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(ParentId), OrderByType.Asc, false)]
 public class TaktCostElement : TaktCompanyEntityBase
 {    /// <summary>
-    /// 成本要素编码（4位，租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本要素编码规则生成并展示，非手输；单据类型菜单：成本要素）
+    /// 成本要素编码（20位，租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本要素编码规则生成并展示，非手输；单据类型菜单：成本要素）
     /// </summary>
-    [SugarColumn(ColumnName = "cost_element_code", ColumnDescription = "成本要素编码", ColumnDataType = "varchar", Length = 4, IsNullable = false)]
+    [SugarColumn(ColumnName = "cost_element_code", ColumnDescription = "成本要素编码", ColumnDataType = "varchar", Length = 20, IsNullable = false)]
     public string CostElementCode { get; set; } = string.Empty;
     /// <summary>
     /// 成本要素名称
@@ -55,14 +55,14 @@ public class TaktCostElement : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "cost_element_level", ColumnDescription = "成本要素层级", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
     public int CostElementLevel { get; set; } = 1;
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    [SugarColumn(ColumnName = "valid_from", ColumnDescription = "生效日期", ColumnDataType = "datetime", IsNullable = false)]
+    [SugarColumn(ColumnName = "valid_from", ColumnDescription = "有效起始日", ColumnDataType = "datetime", IsNullable = false)]
     public DateTime ValidFrom { get; set; } = DateTime.Today;
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    [SugarColumn(ColumnName = "valid_to", ColumnDescription = "失效日期", ColumnDataType = "datetime", IsNullable = false)]
+    [SugarColumn(ColumnName = "valid_to", ColumnDescription = "有效截止日", ColumnDataType = "datetime", IsNullable = false)]
     public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
     /// <summary>
     /// 排序号（回填）

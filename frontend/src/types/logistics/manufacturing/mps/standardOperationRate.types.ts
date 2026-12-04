@@ -40,14 +40,14 @@ export interface StandardOperationRate extends CompanyDtoBase {
   operationRate?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 状态（字典 sys_normal_disable；0=禁用，1=启用）
@@ -103,14 +103,14 @@ export interface StandardOperationRateExport {
   operationRate: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate: string;
+  validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 状态（字典 sys_normal_disable；0=禁用，1=启用）
@@ -134,3 +134,165 @@ export interface StandardOperationRateExport {
 
 }
 
+/**
+ * StandardOperationRateQuery
+ * @description 对应后端 TaktStandardOperationRateQueryDto
+ */
+export interface StandardOperationRateQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=Id） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 财务年度编码（如 FY2000、FY2027；日本/香港 FY2027=2026/4/1～2027/3/31） ///
+   */
+  financialYear?: string;
+
+  /**
+   * /// 稼动率类型（1=人员，2=SMT设备，3=测试设备，4=包装设备，5=其他） ///
+   */
+  operationType?: number;
+
+  /**
+   * /// 稼动率（比例，如 0.85 表示 85%） ///
+   */
+  operationRate?: number;
+
+  /**
+   * /// 有效起始日（范围查询-开始） ///
+   */
+  validFromStart?: string;
+
+  /**
+   * /// 有效起始日（范围查询-结束） ///
+   */
+  validFromEnd?: string;
+
+  /**
+   * /// 有效截止日（范围查询-开始） ///
+   */
+  validToStart?: string;
+
+  /**
+   * /// 有效截止日（范围查询-结束） ///
+   */
+  validToEnd?: string;
+
+  /**
+   * /// 状态（字典 sys_normal_disable；0=禁用，1=启用） ///
+   */
+  rateStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * StandardOperationRateCreate
+ * @description 对应后端 TaktStandardOperationRateCreateDto
+ */
+export interface StandardOperationRateCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=Id） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 财务年度编码（如 FY2000、FY2027；日本/香港 FY2027=2026/4/1～2027/3/31） ///
+   */
+  financialYear: string;
+
+  /**
+   * /// 稼动率类型（1=人员，2=SMT设备，3=测试设备，4=包装设备，5=其他） ///
+   */
+  operationType: number;
+
+  /**
+   * /// 稼动率（比例，如 0.85 表示 85%） ///
+   */
+  operationRate: number;
+
+  /**
+   * /// 有效起始日 ///
+   */
+  validFrom: string;
+
+  /**
+   * /// 有效截止日 ///
+   */
+  validTo?: string;
+
+  /**
+   * /// 状态（字典 sys_normal_disable；0=禁用，1=启用） ///
+   */
+  rateStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * StandardOperationRateUpdate
+ * @description 对应后端 TaktStandardOperationRateUpdateDto
+ */
+export interface StandardOperationRateUpdate extends StandardOperationRateCreate {
+  /**
+   * /// StandardOperationRateID（标识要更新的实体） ///
+   */
+  standardOperationRateId: string;
+}

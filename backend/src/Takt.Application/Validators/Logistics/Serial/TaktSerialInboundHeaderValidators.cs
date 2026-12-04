@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Serial
 // 文件名称：TaktSerialInboundHeaderValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：SerialInboundHeader 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktSerialInboundHeader 生成，请按需审阅）
 // 

@@ -76,7 +76,7 @@ public class TaktPurchaseSalesInventory : TaktCompanyEntityBase
     /// <summary>
     /// 利润中心（对应对方物料 BU；选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；与 TaktMaterialPlant.ProfitCenter 同长）
     /// </summary>
-    [SugarColumn(ColumnName = "profit_center", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 4, IsNullable = true)]
+    [SugarColumn(ColumnName = "profit_center", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 10, IsNullable = true)]
     public string? ProfitCenter { get; set; }
 
     /// <summary>

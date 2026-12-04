@@ -29,7 +29,7 @@ export interface CostCenter extends CompanyDtoBase {
   costCenterId: string;
 
   /**
-   * 成本中心编码（6 位，与部门编码同长；租户+公司内唯一）
+   * 成本中心编码（10 位；租户+公司内唯一）
    */
   costCenterCode: string;
 
@@ -74,12 +74,12 @@ export interface CostCenter extends CompanyDtoBase {
   costCenterLevel: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 
@@ -95,7 +95,6 @@ export interface CostCenter extends CompanyDtoBase {
 
 }
 
-
 /**
  * CostCenter 树形列表/树选择 DTO（含子节点）
  * 对应 GetCostCenterTreeAsync 等接口
@@ -109,7 +108,6 @@ export interface CostCenterTree extends CostCenter {
   children?: CostCenterTree[];
 
 }
-
 
 /**
  * CostCenter 分页查询 DTO
@@ -139,7 +137,7 @@ export interface CostCenterQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 成本中心编码（6 位，与部门编码同长；租户+公司内唯一）
+   * 成本中心编码（10 位；租户+公司内唯一）
    */
   costCenterCode?: string;
 
@@ -184,22 +182,22 @@ export interface CostCenterQuery extends TaktPagedQuery {
   costCenterLevel?: number;
 
   /**
-   * 生效日期（范围查询-开始）
+   * 有效起始日（范围查询-开始）
    */
   validFromStart?: string;
 
   /**
-   * 生效日期（范围查询-结束）
+   * 有效起始日（范围查询-结束）
    */
   validFromEnd?: string;
 
   /**
-   * 失效日期（范围查询-开始）
+   * 有效截止日（范围查询-开始）
    */
   validToStart?: string;
 
   /**
-   * 失效日期（范围查询-结束）
+   * 有效截止日（范围查询-结束）
    */
   validToEnd?: string;
 
@@ -235,7 +233,6 @@ export interface CostCenterQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建CostCenter DTO
  * 对应前端 CostCenterCreate
@@ -263,7 +260,7 @@ export interface CostCenterCreate {
   plantCode: string;
 
   /**
-   * 成本中心编码（6 位，与部门编码同长；租户+公司内唯一）
+   * 成本中心编码（10 位；租户+公司内唯一）
    */
   costCenterCode: string;
 
@@ -308,12 +305,12 @@ export interface CostCenterCreate {
   costCenterLevel: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 
@@ -334,7 +331,6 @@ export interface CostCenterCreate {
 
 }
 
-
 /**
  * 更新CostCenter DTO
  * 继承 TaktCostCenterCreateDto，添加 CostCenterId 字段
@@ -348,7 +344,6 @@ export interface CostCenterUpdate extends CostCenterCreate {
   costCenterId: string;
 
 }
-
 
 /**
  * CostCenter 状态更新 DTO
@@ -368,7 +363,6 @@ export interface CostCenterStatus {
 
 }
 
-
 /**
  * CostCenter 排序更新 DTO
  * 对应前端 CostCenterSort
@@ -386,7 +380,6 @@ export interface CostCenterSort {
   sortOrder: number;
 
 }
-
 
 /**
  * CostCenter 导入模板行 DTO
@@ -415,7 +408,7 @@ export interface CostCenterTemplate {
   plantCode?: string;
 
   /**
-   * 成本中心编码（6 位，与部门编码同长；租户+公司内唯一）
+   * 成本中心编码（10 位；租户+公司内唯一）
    */
   costCenterCode?: string;
 
@@ -460,12 +453,12 @@ export interface CostCenterTemplate {
   costCenterLevel?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo?: string;
 
@@ -485,7 +478,6 @@ export interface CostCenterTemplate {
   remark?: string;
 
 }
-
 
 /**
  * CostCenter 导入 DTO（独立实现，不继承 TemplateDto）
@@ -514,7 +506,7 @@ export interface CostCenterImport {
   plantCode?: string;
 
   /**
-   * 成本中心编码（6 位，与部门编码同长；租户+公司内唯一）
+   * 成本中心编码（10 位；租户+公司内唯一）
    */
   costCenterCode?: string;
 
@@ -559,12 +551,12 @@ export interface CostCenterImport {
   costCenterLevel?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo?: string;
 
@@ -584,7 +576,6 @@ export interface CostCenterImport {
   remark?: string;
 
 }
-
 
 /**
  * CostCenter 导出 DTO（独立实现，不继承响应 Dto）
@@ -613,7 +604,7 @@ export interface CostCenterExport {
   cultureCode: string;
 
   /**
-   * 成本中心编码（6 位，与部门编码同长；租户+公司内唯一）
+   * 成本中心编码（10 位；租户+公司内唯一）
    */
   costCenterCode: string;
 
@@ -658,12 +649,12 @@ export interface CostCenterExport {
   costCenterLevel: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 

@@ -93,10 +93,6 @@ export interface BomCalculateAverageQuery {
    */
   periodCode: string
   /**
-   * 物料类型（已忽略：后端始终处理全部类型；保留仅兼容旧调用）
-   */
-  materialType?: string
-  /**
    * 机种编码（可选；传入则仅处理该机种）
    */
   modelCode?: string

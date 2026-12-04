@@ -14,6 +14,7 @@ import type {
   ApprovalDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { TripLineUpdate } from '@/types/human-resource/attendance/tripLine.types';
 
 /**
  * 出差申请主表（一次申请可包含多名出差人员）
@@ -109,7 +110,6 @@ export interface TripHeader extends ApprovalDtoBase {
   lines?: TripLine[];
 
 }
-
 
 /**
  * TripHeader 分页查询 DTO
@@ -290,7 +290,6 @@ export interface TripHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建TripHeader DTO
  * 对应前端 TripHeaderCreate
@@ -414,7 +413,6 @@ export interface TripHeaderCreate {
 
 }
 
-
 /**
  * 更新TripHeader DTO
  * 继承 TaktTripHeaderCreateDto，添加 TripHeaderId 字段
@@ -430,10 +428,9 @@ export interface TripHeaderUpdate extends TripHeaderCreate {
   /**
    * 出差人员明细列表（子表，级联保存）
    */
-  lines?: any;
+  lines?: TripLineUpdate[];
 
 }
-
 
 /**
  * TripHeader 状态更新 DTO
@@ -452,7 +449,6 @@ export interface TripHeaderStatus {
   tripStatus: number;
 
 }
-
 
 /**
  * TripHeader 导入模板行 DTO
@@ -572,7 +568,6 @@ export interface TripHeaderTemplate {
 
 }
 
-
 /**
  * TripHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 TripHeaderImport
@@ -690,7 +685,6 @@ export interface TripHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * TripHeader 导出 DTO（独立实现，不继承响应 Dto）

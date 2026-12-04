@@ -170,15 +170,6 @@ interface ImportMetaEnv {
 
   readonly VITE_LONG_TASK_ERROR_MS?: string;
 
-  /** @deprecated 使用 VITE_EVENT_TRACKING_REPORT_ENABLED */
-  readonly VITE_LONG_TASK_REPORT_ENABLED?: string;
-
-  /** @deprecated 使用 VITE_EVENT_TRACKING_BATCH_SIZE */
-  readonly VITE_LONG_TASK_REPORT_BATCH_SIZE?: string;
-
-  /** @deprecated 使用 VITE_EVENT_TRACKING_FLUSH_MS */
-  readonly VITE_LONG_TASK_REPORT_FLUSH_MS?: string;
-
   readonly VITE_EVENT_TRACKING_ENABLED?: string;
 
   readonly VITE_EVENT_TRACKING_REPORT_ENABLED?: string;

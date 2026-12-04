@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Code.Generator
 // 文件名称：TaktGenLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：GenLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktGenLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktGenLineI18nSeedData : ITaktSeedDataCoordinator
             // entity.genline._self
             new CultureLineSeedItem("entity.genline._self", "en-US", "Gen Line Information_us", "实体名称"),
             // entity.genline._self
-            new CultureLineSeedItem("entity.genline._self", "ja-JP", "Takt代码生成字段配置信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.genline._self", "ja-JP", "代码生成字段配置信息_jp", "实体名称"),
             // entity.genline._self
-            new CultureLineSeedItem("entity.genline._self", "zh-CN", "Takt代码生成字段配置信息", "实体名称"),
+            new CultureLineSeedItem("entity.genline._self", "zh-CN", "代码生成字段配置信息", "实体名称"),
             // entity.genline._self
-            new CultureLineSeedItem("entity.genline._self", "zh-HK", "Takt代码生成字段配置信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.genline._self", "zh-HK", "代码生成字段配置信息_hk", "实体名称"),
 
             // entity.genline.genheaderid
             new CultureLineSeedItem("entity.genline.genheaderid", "en-US", "生成表ID_us", "生成表ID（关联代码生成表配置，序列化为string以避免Javascript精度问题）"),

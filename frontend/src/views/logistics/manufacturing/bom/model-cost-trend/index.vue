@@ -51,7 +51,7 @@
  */
 import { message } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
-import { ensureTaktPaginationConfigAsync, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync } from '@/utils/taktPaged'
 import { getBomCostOptionPlantOptions } from '@/api/logistics/manufacturing/bom/costOption.api'
 import { resolveCurrentCompanyRelatedPlantCode } from '@/composables/useCompanyRelatedPlant'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
@@ -63,7 +63,7 @@ import { useAnalysisPeriodRangeLimit } from '@/composables/useAnalysisPeriodRang
 
 const { t } = useI18n()
 
-/** 期间最多 12 个月（查询前校验） */
+/** 未选机种时期间最多 12 个月（查询前校验） */
 const { assertPeriodRangeOk } = useAnalysisPeriodRangeLimit()
 /** 静态 locales 前缀 */
 const localePrefix = 'logistics.manufacturing.bom.model-cost-trend.page'
@@ -112,7 +112,7 @@ function validateQuery(): boolean {
     message.warning(t(`${localePrefix}.selectPeriodRequired`))
     return false
   }
-  if (!assertPeriodRangeOk(periodRange.value)) {
+  if (!queryModelCode.value?.trim() && !assertPeriodRangeOk(periodRange.value)) {
     return false
   }
   return true
@@ -203,6 +203,5 @@ onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
   applyDefaultPeriodRange()
   await applyDefaultPlantFromCompany()
-  void getTaktDefaultPageSize()
 })
 </script>

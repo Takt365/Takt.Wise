@@ -297,6 +297,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { adaptGeneratedRecord } from '@/utils/taktExternalNormalize'
 import { PlusOutlined } from '@ant-design/icons-vue'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { TableColumnsType } from 'ant-design-vue'
@@ -608,7 +609,7 @@ const getFormData = (): DictHeaderCreate | DictHeaderUpdate => {
 
 // 开始编辑单元格（表格 bodyCell 的 record 推断为 Record，此处收窄为 DictLine）
 const handleStartEdit = (record: Record<string, unknown>, index: number, field: DictLineEditableField) => {
-  const row = record as unknown as DictLine
+  const row = adaptGeneratedRecord<DictLine>(record)
   const key = `${row.dictLineId || index}-${field}`
   editingKey.value = key
   editingIndex.value = index
@@ -617,7 +618,7 @@ const handleStartEdit = (record: Record<string, unknown>, index: number, field: 
 
 // 保存单元格（表单中的子表，直接更新本地数据，不需要调用API）
 const handleSaveCell = (record: Record<string, unknown>, index: number, field: DictLineEditableField) => {
-  const row = record as unknown as DictLine
+  const row = adaptGeneratedRecord<DictLine>(record)
   const key = `${row.dictLineId || index}-${field}`
   if (editingKey.value !== key) return
 

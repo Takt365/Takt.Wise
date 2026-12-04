@@ -18,6 +18,7 @@ import type {
 import type {
   SopGroup,
   SopGroupCreate,
+  SopGroupQuery,
   SopGroupSort,
   SopGroupStatus,
   SopGroupUpdate
@@ -38,7 +39,7 @@ const SOP_GROUP_API_BASE = 'TaktSopGroups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopGroup>>} 分页结果
  */
-export function getSopGroupList(queryDto: any): Promise<TaktPagedResult<SopGroup>> {
+export function getSopGroupList(queryDto: SopGroupQuery): Promise<TaktPagedResult<SopGroup>> {
   return request<TaktPagedResult<SopGroup>>({
     url: `${SOP_GROUP_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importSopGroup(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopGroup(
-  query?: any,
+  query?: SopGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

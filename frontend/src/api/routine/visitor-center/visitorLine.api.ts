@@ -18,6 +18,7 @@ import type {
 import type {
   VisitorLine,
   VisitorLineCreate,
+  VisitorLineQuery,
   VisitorLineUpdate
 } from '@/types/routine/visitor-center/visitorLine.types';
 
@@ -36,7 +37,7 @@ const VISITOR_LINE_API_BASE = 'TaktVisitorLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<VisitorLine>>} 分页结果
  */
-export function getVisitorLineList(queryDto: any): Promise<TaktPagedResult<VisitorLine>> {
+export function getVisitorLineList(queryDto: VisitorLineQuery): Promise<TaktPagedResult<VisitorLine>> {
   return request<TaktPagedResult<VisitorLine>>({
     url: `${VISITOR_LINE_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importVisitorLine(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportVisitorLine(
-  query?: any,
+  query?: VisitorLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

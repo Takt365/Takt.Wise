@@ -19,6 +19,7 @@ import type {
   IpqcOrderLine,
   IpqcOrderLineCreate,
   IpqcOrderLineObsolete,
+  IpqcOrderLineQuery,
   IpqcOrderLineStatus,
   IpqcOrderLineUpdate
 } from '@/types/logistics/quality/operation/ipqcOrderLine.types';
@@ -38,7 +39,7 @@ const IPQC_ORDER_ITEM_API_BASE = 'TaktIpqcOrderLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<IpqcOrderLine>>} 分页结果
  */
-export function getIpqcOrderLineList(queryDto: any): Promise<TaktPagedResult<IpqcOrderLine>> {
+export function getIpqcOrderLineList(queryDto: IpqcOrderLineQuery): Promise<TaktPagedResult<IpqcOrderLine>> {
   return request<TaktPagedResult<IpqcOrderLine>>({
     url: `${IPQC_ORDER_ITEM_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importIpqcOrderLine(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportIpqcOrderLine(
-  query?: any,
+  query?: IpqcOrderLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

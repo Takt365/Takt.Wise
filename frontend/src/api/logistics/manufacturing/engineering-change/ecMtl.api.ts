@@ -19,7 +19,9 @@ import type {
   EcMtl,
   EcMtlCreate,
   EcMtlDiscontinuedStatus,
+  EcMtlMasterQuery,
   EcMtlObsolete,
+  EcMtlQuery,
   EcMtlUpdate
 } from '@/types/logistics/manufacturing/engineering-change/ecMtl.types';
 import type {
@@ -41,7 +43,7 @@ const EC_MTL_API_BASE = 'TaktEcMtls';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcMtl>>} 分页结果
  */
-export function getEcMtlList(queryDto: any): Promise<TaktPagedResult<EcMtl>> {
+export function getEcMtlList(queryDto: EcMtlQuery): Promise<TaktPagedResult<EcMtl>> {
   return request<TaktPagedResult<EcMtl>>({
     url: `${EC_MTL_API_BASE}/list`,
     method: 'get',
@@ -54,7 +56,7 @@ export function getEcMtlList(queryDto: any): Promise<TaktPagedResult<EcMtl>> {
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcMtlMaster>>} 分页结果
  */
-export function getEcMtlMasterList(queryDto: any): Promise<TaktPagedResult<EcMtlMaster>> {
+export function getEcMtlMasterList(queryDto: EcMtlMasterQuery): Promise<TaktPagedResult<EcMtlMaster>> {
   return request<TaktPagedResult<EcMtlMaster>>({
     url: `${EC_MTL_API_BASE}/masters`,
     method: 'get',
@@ -226,7 +228,7 @@ export function importEcMtl(file: globalThis.File, sheetName?: string): Promise<
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEcMtl(
-  query?: any,
+  query?: EcMtlQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

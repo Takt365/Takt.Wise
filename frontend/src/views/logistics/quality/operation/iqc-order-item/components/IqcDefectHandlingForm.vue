@@ -141,6 +141,7 @@
  * @module views/logistics/quality/operation/iqc-order-item/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { IqcDefectHandlingCreate } from '@/types/logistics/quality/operation/iqcDefectHandling.types'
@@ -172,7 +173,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值：IQC 不良处理编码规则 LG-QLT-IQC-DEF（前缀 21 + 8 位） */
 function applyFormDefaults(target: Record<string, unknown>) {
   target.numberingRuleCode = 'LG-QLT-IQC-DEF'
@@ -192,7 +193,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.iqcDefectHandlingId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       Object.assign(formState, next)
@@ -300,7 +301,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（含主表外键 iqcOrderLineId） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber

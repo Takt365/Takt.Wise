@@ -400,6 +400,7 @@
  * @module views/human-resource/training/training-attendee
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -591,7 +592,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'trainingAttendeeId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'trainingAttendeeId') ?? ''
   },
   {
     title: t('entity.trainingattendee.employeeid'),
@@ -600,7 +601,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'employeeHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'employeeHeaderId') ?? ''
   },
   {
     title: t('entity.trainingattendee.employeename'),
@@ -609,7 +610,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'employeeName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'employeeName') ?? ''
   },
   {
     title: t('entity.trainingattendee.trainingcourseid'),
@@ -618,7 +619,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'trainingCourseId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'trainingCourseId') ?? ''
   },
   {
     title: t('entity.trainingattendee.coursename'),
@@ -627,7 +628,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'courseName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'courseName') ?? ''
   },
   {
     title: t('entity.trainingattendee.trainingtype'),
@@ -636,7 +637,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'trainingType') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'trainingType') ?? ''
   },
   {
     title: t('entity.trainingattendee.instructor'),
@@ -645,7 +646,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'instructor') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'instructor') ?? ''
   },
   {
     title: t('entity.trainingattendee.trainingstartdate'),
@@ -654,7 +655,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'trainingStartDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'trainingStartDate') ?? ''
   },
   {
     title: t('entity.trainingattendee.trainingenddate'),
@@ -663,7 +664,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'trainingEndDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'trainingEndDate') ?? ''
   },
   {
     title: t('entity.trainingattendee.trainingdate'),
@@ -672,7 +673,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'trainingDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'trainingDate') ?? ''
   },
   {
     title: t('entity.trainingattendee.traininghours'),
@@ -681,7 +682,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'trainingHours') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'trainingHours') ?? ''
   },
   {
     title: t('entity.trainingattendee.trainingscore'),
@@ -690,7 +691,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'trainingScore') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'trainingScore') ?? ''
   },
   {
     title: t('entity.trainingattendee.ispassed'),
@@ -699,7 +700,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'isPassed') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'isPassed') ?? ''
   },
   {
     title: t('entity.trainingattendee.CertificateCode'),
@@ -708,7 +709,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'CertificateCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'CertificateCode') ?? ''
   },
   {
     title: t('entity.trainingattendee.trainingevaluation'),
@@ -717,7 +718,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'trainingEvaluation') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'trainingEvaluation') ?? ''
   },
   {
     title: t('entity.trainingattendee.trainingresultstatus'),
@@ -726,7 +727,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'trainingResultStatus') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'trainingResultStatus') ?? ''
   },
   {
     title: t('entity.trainingattendee.relatedplant'),
@@ -735,7 +736,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrainingAttendeeField(record, 'plantCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrainingAttendeeField(record, 'plantCode') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -760,13 +761,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getTrainingAttendeeId = (record: any): string => record?.[entityIdName] ?? ''
+const getTrainingAttendeeId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getTrainingAttendeeField = (record: any, field: string): any => record?.[field]
+const getTrainingAttendeeField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -813,9 +814,9 @@ async function loadData() {
     const res = await getTrainingAttendeeList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[TrainingAttendee] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -897,13 +898,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateTrainingAttendee(id, payload as any)
+      await updateTrainingAttendee(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.trainingattendee._self') }))
     } else {
-      await createTrainingAttendee(payload as any)
+      await createTrainingAttendee(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.trainingattendee._self') }))
     }
     formVisible.value = false
@@ -929,7 +930,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getTrainingAttendeeTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件 */
@@ -959,12 +960,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -975,9 +977,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.trainingattendee._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[TrainingAttendee] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.trainingattendee._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.trainingattendee._self') })))
   } finally {
     loading.value = false
   }
@@ -990,7 +992,9 @@ async function handleDeleteOne(record: TrainingAttendee) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteTrainingAttendeeById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteTrainingAttendeeById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.trainingattendee._self') }))
       loadData()
     }
@@ -1008,7 +1012,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteTrainingAttendeeBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.trainingattendee._self') }))
       loadData()

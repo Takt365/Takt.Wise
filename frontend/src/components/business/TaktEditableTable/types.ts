@@ -38,6 +38,10 @@ export interface TaktEditableTableColumn {
   dataIndex?: string
   /** 列宽 */
   width?: number
+  /**
+   * 是否可拖拽改列宽（默认跟随表格 `resizable`；显式 false 关闭本列）
+   */
+  resizable?: boolean
   /** 固定列 */
   fixed?: 'left' | 'right'
   /** 内置编辑器；省略时优先 #cell-{key} 插槽，否则只读展示 */
@@ -52,6 +56,10 @@ export interface TaktEditableTableColumn {
   valueFormat?: string
   /** datePicker 是否含时间 */
   showTime?: boolean
+  /** datePicker 禁用日期（与 a-date-picker disabled-date 一致） */
+  disabledDate?: (current: unknown) => boolean
+  /** datePicker 弹出层挂载容器 */
+  getPopupContainer?: (triggerNode?: HTMLElement) => HTMLElement
   /** input 是否 allow-clear */
   allowClear?: boolean
   /** 只读展示（等同 editor: readonly） */

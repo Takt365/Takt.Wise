@@ -102,6 +102,12 @@ public class TaktSalesQuotationMold : TaktCompanyEntityBase
     public decimal UnitMoldCost { get; set; } = 0;
 
     /// <summary>
+    /// 核算日期（快照：来源 BOM 成本行核算日；必填；默认当天）
+    /// </summary>
+    [SugarColumn(ColumnName = "costing_date", ColumnDescription = "核算日期", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime CostingDate { get; set; } = DateTime.Today;
+
+    /// <summary>
     /// 销售报价主表
     /// </summary>
     [Navigate(NavigateType.ManyToOne, nameof(SalesQuotationHeaderId))]

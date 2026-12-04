@@ -19,6 +19,7 @@ import type {
   InventoryProvisionLine,
   InventoryProvisionLineCreate,
   InventoryProvisionLineObsolete,
+  InventoryProvisionLineQuery,
   InventoryProvisionLineUpdate
 } from '@/types/accounting/financial/inventoryProvisionLine.types';
 
@@ -37,7 +38,7 @@ const INVENTORY_PROVISION_LINE_API_BASE = 'TaktInventoryProvisionLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<InventoryProvisionLine>>} 分页结果
  */
-export function getInventoryProvisionLineList(queryDto: any): Promise<TaktPagedResult<InventoryProvisionLine>> {
+export function getInventoryProvisionLineList(queryDto: InventoryProvisionLineQuery): Promise<TaktPagedResult<InventoryProvisionLine>> {
   return request<TaktPagedResult<InventoryProvisionLine>>({
     url: `${INVENTORY_PROVISION_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importInventoryProvisionLine(file: globalThis.File, sheetName?: 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportInventoryProvisionLine(
-  query?: any,
+  query?: InventoryProvisionLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

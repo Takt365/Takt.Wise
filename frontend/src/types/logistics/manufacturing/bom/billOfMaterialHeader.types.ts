@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { BillOfMaterialLineUpdate } from '@/types/logistics/manufacturing/bom/billOfMaterialLine.types';
 
 /**
  * Takt物料清单实体（规范化：每个父件在工厂下维护一张BOM抬头，多层结构通过子件物料递归关联其自身BOM实现）
@@ -64,14 +65,14 @@ export interface BillOfMaterialHeader extends CompanyDtoBase {
   alternativeBomNumber: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate: string;
+  validFrom: string;
 
   /**
-   * 失效日期（为空表示永久有效）
+   * 有效截止日（为空表示永久有效）
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 父物料单位（字典 logistics_materials_unit_of_measure_code）
@@ -114,7 +115,6 @@ export interface BillOfMaterialHeader extends CompanyDtoBase {
   items?: BillOfMaterialLine[];
 
 }
-
 
 /**
  * BillOfMaterialHeader 分页查询 DTO
@@ -179,24 +179,24 @@ export interface BillOfMaterialHeaderQuery extends TaktPagedQuery {
   alternativeBomNumber?: string;
 
   /**
-   * 生效日期（范围查询-开始）
+   * 有效起始日（范围查询-开始）
    */
-  effectiveDateStart?: string;
+  validFromStart?: string;
 
   /**
-   * 生效日期（范围查询-结束）
+   * 有效起始日（范围查询-结束）
    */
-  effectiveDateEnd?: string;
+  validFromEnd?: string;
 
   /**
-   * 失效日期（为空表示永久有效）（范围查询-开始）
+   * 有效截止日（为空表示永久有效）（范围查询-开始）
    */
-  expiryDateStart?: string;
+  validToStart?: string;
 
   /**
-   * 失效日期（为空表示永久有效）（范围查询-结束）
+   * 有效截止日（为空表示永久有效）（范围查询-结束）
    */
-  expiryDateEnd?: string;
+  validToEnd?: string;
 
   /**
    * 父物料单位（字典 logistics_materials_unit_of_measure_code）
@@ -254,7 +254,6 @@ export interface BillOfMaterialHeaderQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建BillOfMaterialHeader DTO
@@ -318,14 +317,14 @@ export interface BillOfMaterialHeaderCreate {
   alternativeBomNumber: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate: string;
+  validFrom: string;
 
   /**
-   * 失效日期（为空表示永久有效）
+   * 有效截止日（为空表示永久有效）
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 父物料单位（字典 logistics_materials_unit_of_measure_code）
@@ -374,7 +373,6 @@ export interface BillOfMaterialHeaderCreate {
 
 }
 
-
 /**
  * 更新BillOfMaterialHeader DTO
  * 继承 TaktBillOfMaterialHeaderCreateDto，添加 BillOfMaterialHeaderId 字段
@@ -390,10 +388,9 @@ export interface BillOfMaterialHeaderUpdate extends BillOfMaterialHeaderCreate {
   /**
    * BOM组成件明细（扁平单层；多层通过子件物料关联其BOM头递归展开）（子表，级联保存）
    */
-  items?: any;
+  items?: BillOfMaterialLineUpdate[];
 
 }
-
 
 /**
  * BillOfMaterialHeader 状态更新 DTO
@@ -413,7 +410,6 @@ export interface BillOfMaterialHeaderStatus {
 
 }
 
-
 /**
  * BillOfMaterialHeader 排序更新 DTO
  * 对应前端 BillOfMaterialHeaderSort
@@ -431,7 +427,6 @@ export interface BillOfMaterialHeaderSort {
   sortOrder: number;
 
 }
-
 
 /**
  * BillOfMaterialHeader 导入模板行 DTO
@@ -495,14 +490,14 @@ export interface BillOfMaterialHeaderTemplate {
   alternativeBomNumber?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期（为空表示永久有效）
+   * 有效截止日（为空表示永久有效）
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 父物料单位（字典 logistics_materials_unit_of_measure_code）
@@ -550,7 +545,6 @@ export interface BillOfMaterialHeaderTemplate {
   remark?: string;
 
 }
-
 
 /**
  * BillOfMaterialHeader 导入 DTO（独立实现，不继承 TemplateDto）
@@ -614,14 +608,14 @@ export interface BillOfMaterialHeaderImport {
   alternativeBomNumber?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期（为空表示永久有效）
+   * 有效截止日（为空表示永久有效）
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 父物料单位（字典 logistics_materials_unit_of_measure_code）
@@ -669,7 +663,6 @@ export interface BillOfMaterialHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * BillOfMaterialHeader 导出 DTO（独立实现，不继承响应 Dto）
@@ -733,14 +726,14 @@ export interface BillOfMaterialHeaderExport {
   alternativeBomNumber: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate: string;
+  validFrom: string;
 
   /**
-   * 失效日期（为空表示永久有效）
+   * 有效截止日（为空表示永久有效）
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 父物料单位（字典 logistics_materials_unit_of_measure_code）

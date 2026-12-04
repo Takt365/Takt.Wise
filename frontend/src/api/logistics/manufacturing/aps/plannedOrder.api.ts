@@ -18,6 +18,7 @@ import type {
 import type {
   PlannedOrder,
   PlannedOrderCreate,
+  PlannedOrderQuery,
   PlannedOrderStatus,
   PlannedOrderUpdate
 } from '@/types/logistics/manufacturing/aps/plannedOrder.types';
@@ -37,7 +38,7 @@ const PLANNED_ORDER_API_BASE = 'TaktPlannedOrders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PlannedOrder>>} 分页结果
  */
-export function getPlannedOrderList(queryDto: any): Promise<TaktPagedResult<PlannedOrder>> {
+export function getPlannedOrderList(queryDto: PlannedOrderQuery): Promise<TaktPagedResult<PlannedOrder>> {
   return request<TaktPagedResult<PlannedOrder>>({
     url: `${PLANNED_ORDER_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importPlannedOrder(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPlannedOrder(
-  query?: any,
+  query?: PlannedOrderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

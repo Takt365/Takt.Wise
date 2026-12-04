@@ -18,6 +18,7 @@ import type {
 import type {
   SopExecStep,
   SopExecStepCreate,
+  SopExecStepQuery,
   SopExecStepUpdate
 } from '@/types/logistics/manufacturing/sop/execStep.types';
 
@@ -36,7 +37,7 @@ const SOP_EXEC_STEP_API_BASE = 'TaktSopExecSteps';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopExecStep>>} 分页结果
  */
-export function getSopExecStepList(queryDto: any): Promise<TaktPagedResult<SopExecStep>> {
+export function getSopExecStepList(queryDto: SopExecStepQuery): Promise<TaktPagedResult<SopExecStep>> {
   return request<TaktPagedResult<SopExecStep>>({
     url: `${SOP_EXEC_STEP_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importSopExecStep(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopExecStep(
-  query?: any,
+  query?: SopExecStepQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

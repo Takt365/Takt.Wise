@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Procurement
 // 文件名称：TaktPurchaseInvoiceLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：PurchaseInvoiceLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPurchaseInvoiceLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktPurchaseInvoiceLineI18nSeedData : ITaktSeedDataCoordinator
             // entity.purchaseinvoiceline._self
             new CultureLineSeedItem("entity.purchaseinvoiceline._self", "en-US", "Purchase Invoice Line Information_us", "实体名称"),
             // entity.purchaseinvoiceline._self
-            new CultureLineSeedItem("entity.purchaseinvoiceline._self", "ja-JP", "Takt采购发票明细信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseinvoiceline._self", "ja-JP", "采购发票明细信息_jp", "实体名称"),
             // entity.purchaseinvoiceline._self
-            new CultureLineSeedItem("entity.purchaseinvoiceline._self", "zh-CN", "Takt采购发票明细信息", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseinvoiceline._self", "zh-CN", "采购发票明细信息", "实体名称"),
             // entity.purchaseinvoiceline._self
-            new CultureLineSeedItem("entity.purchaseinvoiceline._self", "zh-HK", "Takt采购发票明细信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseinvoiceline._self", "zh-HK", "采购发票明细信息_hk", "实体名称"),
 
             // entity.purchaseinvoiceline.purchaseinvoiceheaderid
             new CultureLineSeedItem("entity.purchaseinvoiceline.purchaseinvoiceheaderid", "en-US", "采购发票ID_us", "采购发票ID（选项 TaktPurchaseInvoiceHeaders/options；DictValue=Id）"),
@@ -152,6 +152,15 @@ public class TaktPurchaseInvoiceLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.purchaseinvoiceline.materialcode", "zh-CN", "物料", "物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）"),
             // entity.purchaseinvoiceline.materialcode
             new CultureLineSeedItem("entity.purchaseinvoiceline.materialcode", "zh-HK", "物料_hk", "物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）"),
+
+            // entity.purchaseinvoiceline.materialdescription
+            new CultureLineSeedItem("entity.purchaseinvoiceline.materialdescription", "en-US", "物料描述_us", "物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）"),
+            // entity.purchaseinvoiceline.materialdescription
+            new CultureLineSeedItem("entity.purchaseinvoiceline.materialdescription", "ja-JP", "物料描述_jp", "物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）"),
+            // entity.purchaseinvoiceline.materialdescription
+            new CultureLineSeedItem("entity.purchaseinvoiceline.materialdescription", "zh-CN", "物料描述", "物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）"),
+            // entity.purchaseinvoiceline.materialdescription
+            new CultureLineSeedItem("entity.purchaseinvoiceline.materialdescription", "zh-HK", "物料描述_hk", "物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）"),
 
             // entity.purchaseinvoiceline.valuationarea
             new CultureLineSeedItem("entity.purchaseinvoiceline.valuationarea", "en-US", "评估范围_us", "评估范围"),

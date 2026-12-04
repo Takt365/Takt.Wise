@@ -18,6 +18,7 @@ import type {
 import type {
   Company,
   CompanyCreate,
+  CompanyQuery,
   CompanySort,
   CompanyStatus,
   CompanyUpdate
@@ -38,7 +39,7 @@ const COMPANY_API_BASE = 'TaktCompanies';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Company>>} 分页结果
  */
-export function getCompanyList(queryDto: any): Promise<TaktPagedResult<Company>> {
+export function getCompanyList(queryDto: CompanyQuery): Promise<TaktPagedResult<Company>> {
   return request<TaktPagedResult<Company>>({
     url: `${COMPANY_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importCompany(file: globalThis.File, sheetName?: string): Promis
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCompany(
-  query?: any,
+  query?: CompanyQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

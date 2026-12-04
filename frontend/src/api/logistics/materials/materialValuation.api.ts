@@ -18,6 +18,7 @@ import type {
 import type {
   MaterialValuation,
   MaterialValuationCreate,
+  MaterialValuationQuery,
   MaterialValuationUpdate
 } from '@/types/logistics/materials/materialValuation.types';
 
@@ -36,7 +37,7 @@ const MATERIAL_VALUATION_API_BASE = 'TaktMaterialValuations';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaterialValuation>>} 分页结果
  */
-export function getMaterialValuationList(queryDto: any): Promise<TaktPagedResult<MaterialValuation>> {
+export function getMaterialValuationList(queryDto: MaterialValuationQuery): Promise<TaktPagedResult<MaterialValuation>> {
   return request<TaktPagedResult<MaterialValuation>>({
     url: `${MATERIAL_VALUATION_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importMaterialValuation(file: globalThis.File, sheetName?: strin
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaterialValuation(
-  query?: any,
+  query?: MaterialValuationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

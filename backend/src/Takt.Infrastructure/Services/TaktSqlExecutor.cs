@@ -27,13 +27,13 @@ public sealed class TaktSqlExecutor : ITaktSqlExecutor
     /// <summary>
     /// 租户 SqlSugar 上下文（与现有仓储共用）
     /// </summary>
-    private readonly TaktSqlSugarContext _dbContext;
+    private readonly TaktCoreContext _dbContext;
 
     /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="dbContext">租户 SqlSugar 上下文</param>
-    public TaktSqlExecutor(TaktSqlSugarContext dbContext)
+    public TaktSqlExecutor(TaktCoreContext dbContext)
     {
         _dbContext = dbContext;
     }

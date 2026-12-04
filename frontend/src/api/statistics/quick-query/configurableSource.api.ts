@@ -18,6 +18,7 @@ import type {
 import type {
   ConfigurableSource,
   ConfigurableSourceCreate,
+  ConfigurableSourceQuery,
   ConfigurableSourceSort,
   ConfigurableSourceUpdate
 } from '@/types/statistics/quick-query/configurableSource.types';
@@ -37,7 +38,7 @@ const CONFIGURABLE_SOURCE_API_BASE = 'TaktConfigurableSources';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ConfigurableSource>>} 分页结果
  */
-export function getConfigurableSourceList(queryDto: any): Promise<TaktPagedResult<ConfigurableSource>> {
+export function getConfigurableSourceList(queryDto: ConfigurableSourceQuery): Promise<TaktPagedResult<ConfigurableSource>> {
   return request<TaktPagedResult<ConfigurableSource>>({
     url: `${CONFIGURABLE_SOURCE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importConfigurableSource(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportConfigurableSource(
-  query?: any,
+  query?: ConfigurableSourceQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

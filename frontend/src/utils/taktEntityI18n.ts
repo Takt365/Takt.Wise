@@ -45,15 +45,33 @@ const ENTITY_PROPERTY_I18N_SEGMENT_BY_SLUG: Readonly<Record<string, Readonly<Rec
     componentPath: 'component',
     externalUrl: 'linkurl',
   },
+  iqcorderheader: {
+    judgeBy: 'judgebyemployeename',
+  },
+  ipqcorderheader: {
+    judgeBy: 'judgebyemployeename',
+  },
+  fqcorderheader: {
+    judgeBy: 'judgebyemployeename',
+  },
+  iqcorderline: {
+    inspectorBy: 'inspectorname',
+  },
+  ipqcorderline: {
+    inspectorBy: 'inspectorname',
+  },
+  fqcorderline: {
+    inspectorBy: 'inspectorname',
+  },
 }
 
 /**
- * 业务自声明 CultureCode 的实体 slug（组合 4；≠ 基类隔离 CultureCode）
- * - culture：去重后 entity.cultureheader.code（cultureCode strip → code）
- * - cultureLine：无相邻重复 → entity.cultureLine.culturecode
+ * 业务自声明 CultureCode 的实体 slug（须全小写；≠ 基类隔离 CultureCode）
+ * - cultureheader → entity.cultureheader.culturecode
+ * - cultureline → entity.cultureline.culturecode
  * 均不走 common.page.entity.culturecode
  */
-const ENTITY_OWN_CULTURE_CODE_SLUGS = new Set(['culture', 'cultureLine'])
+const ENTITY_OWN_CULTURE_CODE_SLUGS = new Set(['cultureheader', 'cultureline'])
 
 /**
  * 去掉属性名中与实体 slug 重复的前缀（plantCode + plant → code）
@@ -115,7 +133,7 @@ export function buildEntityI18nKey(entitySlug: string, fieldName: string): strin
  */
 export function resolveEntityFieldI18nKey(entitySlug: string, fieldName: string): string {
   const slug = entitySlug.toLowerCase()
-  // CultureHeader / CultureLine：业务 CultureCode，走 entity.*（culture→code 去重；cultureLine→culturecode）
+  // CultureHeader / CultureLine：业务 CultureCode，走 entity.*（不走 common.page.entity.culturecode）
   if (fieldName === 'cultureCode' && ENTITY_OWN_CULTURE_CODE_SLUGS.has(slug)) {
     return buildEntityI18nKey(slug, fieldName)
   }

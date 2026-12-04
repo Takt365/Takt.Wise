@@ -287,6 +287,7 @@
 
 <script setup lang="ts">
 import { operTypeOptions } from '@/constants/takt.constants'
+import { readErrorMessage, readRecordId, readRecordIdList, readExportDownload } from '@/utils/taktExternalNormalize'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 /**
  * 差异日志实体管理页 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
@@ -407,7 +408,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getDeltaLogField(record, 'deltaLogId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDeltaLogField(record, 'deltaLogId') ?? ''
   },
   {
     title: t('entity.deltalog.username'),
@@ -416,7 +417,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDeltaLogField(record, 'userName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDeltaLogField(record, 'userName') ?? ''
   },
   {
     title: t('entity.deltalog.opertype'),
@@ -433,7 +434,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDeltaLogField(record, 'tableName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDeltaLogField(record, 'tableName') ?? ''
   },
   {
     title: t('entity.deltalog.primarykeyid'),
@@ -442,7 +443,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDeltaLogField(record, 'primaryKeyId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDeltaLogField(record, 'primaryKeyId') ?? ''
   },
   {
     title: t('entity.deltalog.beforedata'),
@@ -451,7 +452,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDeltaLogField(record, 'beforeData') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDeltaLogField(record, 'beforeData') ?? ''
   },
   {
     title: t('entity.deltalog.afterdata'),
@@ -460,7 +461,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDeltaLogField(record, 'afterData') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDeltaLogField(record, 'afterData') ?? ''
   },
   {
     title: t('entity.deltalog.diffdata'),
@@ -469,7 +470,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDeltaLogField(record, 'diffData') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDeltaLogField(record, 'diffData') ?? ''
   },
   {
     title: t('entity.deltalog.sqlstatement'),
@@ -478,7 +479,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDeltaLogField(record, 'sqlStatement') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDeltaLogField(record, 'sqlStatement') ?? ''
   },
   {
     title: t('entity.deltalog.operip'),
@@ -487,7 +488,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDeltaLogField(record, 'operIp') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDeltaLogField(record, 'operIp') ?? ''
   },
   {
     title: t('entity.deltalog.operlocation'),
@@ -496,7 +497,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDeltaLogField(record, 'operLocation') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDeltaLogField(record, 'operLocation') ?? ''
   },
   {
     title: t('entity.deltalog.opertime'),
@@ -505,7 +506,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDeltaLogField(record, 'operTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDeltaLogField(record, 'operTime') ?? ''
   },
   {
     title: t('entity.deltalog.elapsedtime'),
@@ -514,7 +515,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDeltaLogField(record, 'elapsedTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDeltaLogField(record, 'elapsedTime') ?? ''
   },
   CreateActionColumn({
     width: 148,
@@ -540,13 +541,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getDeltaLogId = (record: any): string => record?.[entityIdName] ?? ''
+const getDeltaLogId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getDeltaLogField = (record: any, field: string): any => record?.[field]
+const getDeltaLogField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -602,9 +603,9 @@ async function loadData() {
     const res = await getDeltaLogList(params)
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[DeltaLog] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -627,8 +628,7 @@ async function handleShowDetail(record: DeltaLog) {
   try {
     detailData.value = await getDeltaLogById(id)
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     detailVisible.value = false
   } finally {
     detailLoading.value = false
@@ -643,7 +643,7 @@ function handleDetailClose() {
 
 /** 快捷查询 */
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -669,7 +669,7 @@ function handleReset() {
   ExtField: '',
   remark: '',
   }
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -690,12 +690,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -706,9 +707,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.deltalog._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[DeltaLog] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.deltalog._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.deltalog._self') })))
   } finally {
     loading.value = false
   }
@@ -721,7 +722,9 @@ async function handleDeleteOne(record: DeltaLog) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteDeltaLogById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteDeltaLogById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.deltalog._self') }))
       loadData()
     }
@@ -739,7 +742,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteDeltaLogBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.deltalog._self') }))
       loadData()
@@ -754,7 +757,7 @@ function handleAdvancedQuery() {
 /** 高级查询提交：关闭抽屉并重置分页 */
 function handleAdvancedQuerySubmit() {
   advancedQueryVisible.value = false
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -812,7 +815,7 @@ function handlePaginationChange(page: number) {
 /** 分页每页条数变更 */
 function handlePaginationSizeChange(_current: number, size: number) {
   pageSize.value = size
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 </script>

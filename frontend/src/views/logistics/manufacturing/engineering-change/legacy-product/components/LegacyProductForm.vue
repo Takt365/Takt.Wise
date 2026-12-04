@@ -179,6 +179,7 @@
  * 旧品管制编辑表单（无新增；隔离字段与料号只读）
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { EcLegacyProduct, EcLegacyProductUpdate } from '@/types/logistics/manufacturing/engineering-change/legacyProduct.types'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
@@ -290,7 +291,7 @@ watch(
   (val) => {
     Object.keys(formState).forEach((k) => delete formState[k])
     if (val?.ecDetailId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       applyScopeDefaults(next)
       normalizeLegacyProductDictValues(next)
       Object.assign(formState, next)
@@ -348,7 +349,7 @@ function resetFields() {
   if (props.formData && typeof props.formData === 'object') {
     Object.assign(formState, props.formData)
   }
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.ecDetailId)
+  applyScopeDefaults(formState, !props.formData?.ecDetailId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

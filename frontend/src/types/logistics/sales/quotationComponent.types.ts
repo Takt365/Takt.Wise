@@ -23,6 +23,8 @@ export interface SalesQuotationComponent extends CompanyDtoBase {
   lineNumber: number
   /** 层级（BOM 展开；前导点表示深度） */
   bomLevel?: string
+  /** BOM 项目号（来自材料成本明细 BomItemCode） */
+  bomItemCode?: string
   componentCode: string
   /** 组件标识（1=共通 2=专用） */
   componentShareType?: number
@@ -53,5 +55,6 @@ export interface SalesQuotationComponent extends CompanyDtoBase {
   componentMaterialCostMoving: number
   componentMaterialCostStandard: number
   componentMaterialCostPurchase: number
-  costingDate?: string
+  /** BOM 核算日快照（必填；来源 BOM，写入时直接带入） */
+  costingDate: string
 }

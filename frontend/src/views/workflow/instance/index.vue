@@ -507,7 +507,7 @@ async function loadData() {
 /** 租户/公司切换与工作流 SignalR 推送时自动重载列表 */
 useWorkflowSignalRRefresh(loadData, WORKFLOW_TABLE_NAMES.instance)
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -516,7 +516,7 @@ function handleReset() {
   queryKeyword.value = ''
   queryStatus.value = undefined
   advancedQueryForm.value = { instanceCode: '', processKey: '', instanceStatus: undefined }
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -527,7 +527,7 @@ function handleAdvancedQuery() {
 
 /** 高级查询提交：应用条件、拉取并关闭弹窗 */
 function handleAdvancedQuerySubmit() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
   advancedQueryVisible.value = false
 }
@@ -562,8 +562,8 @@ async function handleExport() {
   try {
     loading.value = true
     const query: FlowInstanceQuery = {
-      pageIndex: 1,
-      pageSize: 99999
+      pageIndex: getTaktDefaultPageIndex(),
+      pageSize: 100000
     }
     const processKey = queryKeyword.value || advancedQueryForm.value.processKey
     const instanceCode = queryKeyword.value || advancedQueryForm.value.instanceCode
@@ -608,7 +608,7 @@ function handlePaginationChange(page: number, size: number) {
 
 /** 每页条数变化：重置到第 1 页并拉取 */
 function handlePaginationSizeChange(_current: number, size: number) {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   pageSize.value = size
   loadData()
 }

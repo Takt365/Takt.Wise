@@ -18,6 +18,7 @@ import type {
 import type {
   MasterDemandScheduleHeader,
   MasterDemandScheduleHeaderCreate,
+  MasterDemandScheduleHeaderQuery,
   MasterDemandScheduleHeaderStatus,
   MasterDemandScheduleHeaderUpdate
 } from '@/types/logistics/manufacturing/mds/masterDemandScheduleHeader.types';
@@ -37,7 +38,7 @@ const MASTER_DEMAND_SCHEDULE_API_BASE = 'TaktMasterDemandScheduleHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MasterDemandScheduleHeader>>} 分页结果
  */
-export function getMasterDemandScheduleHeaderList(queryDto: any): Promise<TaktPagedResult<MasterDemandScheduleHeader>> {
+export function getMasterDemandScheduleHeaderList(queryDto: MasterDemandScheduleHeaderQuery): Promise<TaktPagedResult<MasterDemandScheduleHeader>> {
   return request<TaktPagedResult<MasterDemandScheduleHeader>>({
     url: `${MASTER_DEMAND_SCHEDULE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importMasterDemandScheduleHeader(file: globalThis.File, sheetNam
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMasterDemandScheduleHeader(
-  query?: any,
+  query?: MasterDemandScheduleHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

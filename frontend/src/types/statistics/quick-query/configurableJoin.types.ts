@@ -148,3 +148,160 @@ export interface ConfigurableJoinExport {
 
 }
 
+/**
+ * ConfigurableJoinQuery
+ * @description 对应后端 TaktConfigurableJoinQueryDto
+ */
+export interface ConfigurableJoinQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 关联定制报表主表 ID（主子表关系） ///
+   */
+  configurableId?: string;
+
+  /**
+   * /// 关联类型（内/左/右/全连接） ///
+   */
+  joinType?: number;
+
+  /**
+   * /// 左表数据源别名 ///
+   */
+  leftSourceAlias?: string;
+
+  /**
+   * /// 左表关联列名 ///
+   */
+  leftColumnName?: string;
+
+  /**
+   * /// 右表数据源别名 ///
+   */
+  rightSourceAlias?: string;
+
+  /**
+   * /// 右表关联列名 ///
+   */
+  rightColumnName?: string;
+
+  /**
+   * /// 排序号（回填）（JOIN 应用顺序） ///
+   */
+  sortOrder?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * ConfigurableJoinCreate
+ * @description 对应后端 TaktConfigurableJoinCreateDto
+ */
+export interface ConfigurableJoinCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 关联定制报表主表 ID（主子表关系） ///
+   */
+  configurableId: string;
+
+  /**
+   * /// 关联类型（内/左/右/全连接） ///
+   */
+  joinType: number;
+
+  /**
+   * /// 左表数据源别名 ///
+   */
+  leftSourceAlias: string;
+
+  /**
+   * /// 左表关联列名 ///
+   */
+  leftColumnName: string;
+
+  /**
+   * /// 右表数据源别名 ///
+   */
+  rightSourceAlias: string;
+
+  /**
+   * /// 右表关联列名 ///
+   */
+  rightColumnName: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * ConfigurableJoinUpdate
+ * @description 对应后端 TaktConfigurableJoinUpdateDto
+ */
+export interface ConfigurableJoinUpdate extends ConfigurableJoinCreate {
+  /**
+   * /// ConfigurableJoinID（标识要更新的实体） ///
+   */
+  configurableJoinId: string;
+}

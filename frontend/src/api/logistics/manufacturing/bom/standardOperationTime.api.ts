@@ -18,6 +18,7 @@ import type {
 import type {
   StandardOperationTime,
   StandardOperationTimeCreate,
+  StandardOperationTimeQuery,
   StandardOperationTimeUpdate
 } from '@/types/logistics/manufacturing/bom/standardOperationTime.types';
 
@@ -36,7 +37,7 @@ const STANDARD_OPERATION_TIME_API_BASE = 'TaktStandardOperationTimes';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<StandardOperationTime>>} 分页结果
  */
-export function getStandardOperationTimeList(queryDto: any): Promise<TaktPagedResult<StandardOperationTime>> {
+export function getStandardOperationTimeList(queryDto: StandardOperationTimeQuery): Promise<TaktPagedResult<StandardOperationTime>> {
   return request<TaktPagedResult<StandardOperationTime>>({
     url: `${STANDARD_OPERATION_TIME_API_BASE}/list`,
     method: 'get',
@@ -157,6 +158,36 @@ export function getStandardOperationTimeOptions(
 }
 
 /**
+ * 获取标准工时物料编码去重选项（工序描述包含关键字，默认「制一」）
+ * @param plantCode 工厂代码（可选）
+ * @param operationDescContains 工序描述包含（默认 制一）
+ * @param keyword 物料编码模糊关键字（可选）
+ * @param prodDate 生产日期 YYYY-MM-DD（可选）
+ * @returns {Promise<TaktSelectOption[]>} 下拉选项
+ */
+export function getStandardOperationTimeMaterialOptions(params?: {
+  plantCode?: string
+  operationDescContains?: string
+  keyword?: string
+  prodDate?: string
+}): Promise<TaktSelectOption[]> {
+  const plant = params?.plantCode?.trim()
+  const desc = params?.operationDescContains?.trim()
+  const kw = params?.keyword?.trim()
+  const prodDate = params?.prodDate?.trim()?.slice(0, 10)
+  return request<TaktSelectOption[]>({
+    url: `${STANDARD_OPERATION_TIME_API_BASE}/options-material`,
+    method: 'get',
+    params: {
+      ...(plant ? { plantCode: plant } : {}),
+      ...(desc ? { operationDescContains: desc } : {}),
+      ...(kw ? { keyword: kw } : {}),
+      ...(prodDate ? { prodDate } : {}),
+    },
+  })
+}
+
+/**
  * 根据物料编码获取当前有效的标准工时选项列表
  * @param {string} materialCode 物料编码
  * @param {string} plantCode 工厂代码（可选）
@@ -232,7 +263,7 @@ export function importStandardOperationTime(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportStandardOperationTime(
-  query?: any,
+  query?: StandardOperationTimeQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

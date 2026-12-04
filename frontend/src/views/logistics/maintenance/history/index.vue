@@ -561,6 +561,7 @@
  * @module views/logistics/maintenance/history
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -801,7 +802,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceHistoryId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceHistoryId') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenanceworkorderid'),
@@ -810,7 +811,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceTicketHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceTicketHeaderId') ?? ''
   },
   {
     title: t('entity.maintenancehistory.workordercode'),
@@ -819,7 +820,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'ticketCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'ticketCode') ?? ''
   },
   {
     title: t('entity.maintenancehistory.equipmentid'),
@@ -828,7 +829,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'equipmentId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'equipmentId') ?? ''
   },
   {
     title: t('entity.maintenancehistory.EquipCode'),
@@ -837,7 +838,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'EquipCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'EquipCode') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenancetype'),
@@ -862,7 +863,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceCompany') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceCompany') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenancetechnician'),
@@ -871,7 +872,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceTechnician') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceTechnician') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenancedate'),
@@ -880,7 +881,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceDate') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenancestarttime'),
@@ -889,7 +890,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceStartTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceStartTime') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenanceendtime'),
@@ -898,7 +899,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceEndTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceEndTime') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenancecontent'),
@@ -907,7 +908,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceContent') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceContent') ?? ''
   },
   {
     title: t('entity.maintenancehistory.faultdescription'),
@@ -916,7 +917,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'faultDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'faultDescription') ?? ''
   },
   {
     title: t('entity.maintenancehistory.solution'),
@@ -925,7 +926,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'solution') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'solution') ?? ''
   },
   {
     title: t('entity.maintenancehistory.usedparts'),
@@ -934,7 +935,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'usedParts') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'usedParts') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenancecost'),
@@ -943,7 +944,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceCost') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceCost') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenanceresult'),
@@ -952,7 +953,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceResult') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceResult') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenancestatus'),
@@ -961,7 +962,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceStatus') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceStatus') ?? ''
   },
   {
     title: t('entity.maintenancehistory.nextmaintenancedate'),
@@ -970,7 +971,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'nextMaintenanceDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'nextMaintenanceDate') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenancecycledays'),
@@ -979,7 +980,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceCycleDays') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceCycleDays') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenancedocuments'),
@@ -988,7 +989,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceDocuments') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceDocuments') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenanceimages'),
@@ -997,7 +998,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceImages') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceImages') ?? ''
   },
   {
     title: t('entity.maintenancehistory.acceptedsummary'),
@@ -1006,7 +1007,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'acceptedSummary') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'acceptedSummary') ?? ''
   },
   {
     title: t('entity.maintenancehistory.acceptedby'),
@@ -1015,7 +1016,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'acceptedBy') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'acceptedBy') ?? ''
   },
   {
     title: t('entity.maintenancehistory.acceptedat'),
@@ -1024,7 +1025,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'acceptedAt') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'acceptedAt') ?? ''
   },
   {
     title: t('entity.maintenancehistory.archivedat'),
@@ -1033,7 +1034,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'archivedAt') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'archivedAt') ?? ''
   },
   {
     title: t('entity.maintenancehistory.equipment'),
@@ -1042,7 +1043,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'equipment') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'equipment') ?? ''
   },
   {
     title: t('entity.maintenancehistory.maintenanceworkorder'),
@@ -1051,7 +1052,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceHistoryField(record, 'maintenanceTicketHeader') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceHistoryField(record, 'maintenanceTicketHeader') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -1076,13 +1077,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getMaintenanceHistoryId = (record: any): string => record?.[entityIdName] ?? ''
+const getMaintenanceHistoryId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getMaintenanceHistoryField = (record: any, field: string): any => record?.[field]
+const getMaintenanceHistoryField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -1129,9 +1130,9 @@ async function loadData() {
     const res = await getMaintenanceHistoryList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[MaintenanceHistory] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1226,13 +1227,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateMaintenanceHistory(id, payload as any)
+      await updateMaintenanceHistory(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.maintenancehistory._self') }))
     } else {
-      await createMaintenanceHistory(payload as any)
+      await createMaintenanceHistory(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.maintenancehistory._self') }))
     }
     formVisible.value = false
@@ -1258,7 +1259,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getMaintenanceHistoryTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件 */
@@ -1288,12 +1289,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1304,9 +1306,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.maintenancehistory._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[MaintenanceHistory] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.maintenancehistory._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.maintenancehistory._self') })))
   } finally {
     loading.value = false
   }
@@ -1319,7 +1321,9 @@ async function handleDeleteOne(record: MaintenanceHistory) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteMaintenanceHistoryById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteMaintenanceHistoryById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.maintenancehistory._self') }))
       loadData()
     }
@@ -1337,7 +1341,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteMaintenanceHistoryBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.maintenancehistory._self') }))
       loadData()

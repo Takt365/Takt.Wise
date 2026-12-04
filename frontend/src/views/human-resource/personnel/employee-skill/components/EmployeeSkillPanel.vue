@@ -219,21 +219,21 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('expiryDateStart')">
-      <a-form-item :label="pi.queryLabel('expiryDateStart')">
+      <div v-show="isFieldVisible('validToStart')">
+      <a-form-item :label="pi.queryLabel('validToStart')">
         <a-date-picker
-          v-model:value="advancedQueryForm.expiryDateStart"
-          :placeholder="pi.queryPh('expiryDateStart', 'select')"
+          v-model:value="advancedQueryForm.validToStart"
+          :placeholder="pi.queryPh('validToStart', 'select')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('expiryDateEnd')">
-      <a-form-item :label="pi.queryLabel('expiryDateEnd')">
+      <div v-show="isFieldVisible('validToEnd')">
+      <a-form-item :label="pi.queryLabel('validToEnd')">
         <a-date-picker
-          v-model:value="advancedQueryForm.expiryDateEnd"
-          :placeholder="pi.queryPh('expiryDateEnd', 'select')"
+          v-model:value="advancedQueryForm.validToEnd"
+          :placeholder="pi.queryPh('validToEnd', 'select')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
@@ -345,6 +345,7 @@
  * @module views/human-resource/personnel/employee-skill/components
  */
 import { message, Modal } from 'ant-design-vue'
+import { readTemplateBlob, readErrorMessage } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
@@ -635,14 +636,14 @@ const columns = computed<TableColumnsType>(() => [
       String(getEmployeeSkillField(record, 'obtainedDate') ?? ''),
   },
   {
-    title: pi.label('expiryDate'),
-    dataIndex: 'expiryDate',
-    key: 'expiryDate',
+    title: pi.label('validTo'),
+    dataIndex: 'validTo',
+    key: 'validTo',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: EmployeeSkill }) =>
-      String(getEmployeeSkillField(record, 'expiryDate') ?? ''),
+      String(getEmployeeSkillField(record, 'validTo') ?? ''),
   },
   CreateActionColumn({
     actions: [
@@ -819,8 +820,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1003,7 +1003,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getEmployeeSkillTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1059,8 +1059,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }

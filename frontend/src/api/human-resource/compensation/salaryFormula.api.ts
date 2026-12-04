@@ -18,6 +18,7 @@ import type {
 import type {
   SalaryFormula,
   SalaryFormulaCreate,
+  SalaryFormulaQuery,
   SalaryFormulaSort,
   SalaryFormulaStatus,
   SalaryFormulaUpdate
@@ -38,7 +39,7 @@ const SALARY_FORMULA_API_BASE = 'TaktSalaryFormulas';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalaryFormula>>} 分页结果
  */
-export function getSalaryFormulaList(queryDto: any): Promise<TaktPagedResult<SalaryFormula>> {
+export function getSalaryFormulaList(queryDto: SalaryFormulaQuery): Promise<TaktPagedResult<SalaryFormula>> {
   return request<TaktPagedResult<SalaryFormula>>({
     url: `${SALARY_FORMULA_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importSalaryFormula(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalaryFormula(
-  query?: any,
+  query?: SalaryFormulaQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

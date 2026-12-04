@@ -18,6 +18,7 @@ import type {
 import type {
   QuartzLog,
   QuartzLogCreate,
+  QuartzLogQuery,
   QuartzLogStatus,
   QuartzLogUpdate
 } from '@/types/statistics/logging/quartzLog.types';
@@ -37,7 +38,7 @@ const QUARTZ_LOG_API_BASE = 'TaktQuartzLogs';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QuartzLog>>} 分页结果
  */
-export function getQuartzLogList(queryDto: any): Promise<TaktPagedResult<QuartzLog>> {
+export function getQuartzLogList(queryDto: QuartzLogQuery): Promise<TaktPagedResult<QuartzLog>> {
   return request<TaktPagedResult<QuartzLog>>({
     url: `${QUARTZ_LOG_API_BASE}/list`,
     method: 'get',
@@ -159,7 +160,7 @@ export function getQuartzLogOptions(
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQuartzLog(
-  query?: any,
+  query?: QuartzLogQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

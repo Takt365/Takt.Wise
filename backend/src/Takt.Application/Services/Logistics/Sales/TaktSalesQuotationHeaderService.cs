@@ -54,6 +54,7 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
     private readonly ITaktUniqueValidator _uniqueValidator;
     private readonly ITaktNumberingGenerator _numberingGenerator;
     private readonly ITaktBomMaterialCostService _bomMaterialCostService;
+    private readonly ITaktSalesRoundingService _salesRoundingService;
 
     /// <summary>
     /// 构造函数
@@ -78,6 +79,7 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         ITaktUniqueValidator uniqueValidator,
         ITaktNumberingGenerator numberingGenerator,
         ITaktBomMaterialCostService bomMaterialCostService,
+        ITaktSalesRoundingService salesRoundingService,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -101,6 +103,7 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         _uniqueValidator = uniqueValidator;
         _numberingGenerator = numberingGenerator;
         _bomMaterialCostService = bomMaterialCostService;
+        _salesRoundingService = salesRoundingService;
     }
 
     /// <summary>
@@ -227,11 +230,11 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         {
             entity.QuotationDate = DateTime.Today;
         }
-        if (!entity.ValidFrom.HasValue)
+        if (entity.ValidFrom == default)
         {
             entity.ValidFrom = entity.QuotationDate.Date;
         }
-        if (!entity.ValidTo.HasValue)
+        if (entity.ValidTo == default)
         {
             entity.ValidTo = entity.QuotationDate.Date.AddMonths(1).AddDays(-1);
         }
@@ -472,7 +475,14 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         var items = await _salesQuotationProductRepository.GetListAsync(x => x.SalesQuotationHeaderId == entity.Id);
         dto.Items = items.OrderBy(x => x.LineNumber).Adapt<List<TaktSalesQuotationProductDto>>();
         var components = await _salesQuotationComponentRepository.GetListAsync(x => x.SalesQuotationHeaderId == entity.Id);
-        dto.Components = components.OrderBy(x => x.LineNumber).Adapt<List<TaktSalesQuotationComponentDto>>();
+        var productCodeById = items.ToDictionary(
+            x => x.Id,
+            x => (x.MaterialCode ?? string.Empty).Trim(),
+            EqualityComparer<long>.Default);
+        dto.Components = OrderQuotationComponentsByProductLineLevelBomItem(
+                components,
+                row => productCodeById.TryGetValue(row.SalesQuotationProductId, out var code) ? code : string.Empty)
+            .Adapt<List<TaktSalesQuotationComponentDto>>();
         var operations = await _salesQuotationOperationRepository.GetListAsync(x => x.SalesQuotationHeaderId == entity.Id);
         dto.Operations = operations.OrderBy(x => x.LineNumber).Adapt<List<TaktSalesQuotationOperationDto>>();
         var molds = await _salesQuotationMoldRepository.GetListAsync(x => x.SalesQuotationHeaderId == entity.Id);
@@ -501,9 +511,12 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         {
             itemsForSave = null;
         }
+        entity.TaxCode = (entity.TaxCode ?? string.Empty).Trim();
+        var taxRatePercent = await _salesRoundingService.ResolveRatePercentAsync(entity.TaxCode);
         if (itemsForSave is not { Count: > 0 })
         {
             await MarkSalesQuotationProductsObsoleteAsync(entity.Id);
+            await RefreshSalesQuotationAmountAsync(entity, taxRatePercent);
             return;
         }
         {
@@ -551,6 +564,8 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
                     target.Id = childDto.SalesQuotationProductId;
                     target.SalesQuotationHeaderId = entity.Id;
                     target.IsObsolete = 0;
+                    target.TaxCode = entity.TaxCode;
+                    _salesRoundingService.ApplySalesQuotationLine(target, taxRatePercent);
                     await _salesQuotationProductRepository.UpdateAsync(target);
                 }
                 else
@@ -567,6 +582,8 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
                     child.Id = 0;
                     child.SalesQuotationHeaderId = entity.Id;
                     child.IsObsolete = 0;
+                    child.TaxCode = entity.TaxCode;
+                    _salesRoundingService.ApplySalesQuotationLine(child, taxRatePercent);
                     toCreate.Add(child);
                 }
             }
@@ -596,6 +613,20 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
                 await _salesQuotationProductRepository.CreateRangeAsync(toCreate);
             }
         }
+        await RefreshSalesQuotationAmountAsync(entity, taxRatePercent);
+    }
+
+    /// <summary>
+    /// 按未作废明细回填报价总数量、税费总金额和三套报价金额
+    /// </summary>
+    /// <param name="header">销售报价</param>
+    /// <param name="ratePercent">税码百分比</param>
+    /// <returns>任务</returns>
+    private async Task RefreshSalesQuotationAmountAsync(TaktSalesQuotationHeader header, int ratePercent)
+    {
+        var lines = await _salesQuotationProductRepository.GetListAsync(x => x.SalesQuotationHeaderId == header.Id && x.IsObsolete == 0);
+        _salesRoundingService.ApplySalesQuotationHeader(header, lines, ratePercent);
+        await _salesQuotationRepository.UpdateAsync(header);
     }
     // ========================================
     // 查询表达式
@@ -707,11 +738,6 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
             exp = exp.And(x => x.TaxCode != null && x.TaxCode.Contains(taxCode));
         }
 
-        if (queryDto?.TaxRate.HasValue == true)
-        {
-            var taxRate = queryDto.TaxRate.Value;
-            exp = exp.And(x => x.TaxRate == taxRate);
-        }
 
         if (queryDto?.TaxAmount.HasValue == true)
         {
@@ -872,10 +898,6 @@ if (queryDto?.MinOrderQuantity.HasValue == true)
         {
             return true;
         }
-        if (queryDto.TaxRate.HasValue)
-        {
-            return true;
-        }
         if (queryDto.TaxAmount.HasValue)
         {
             return true;
@@ -939,7 +961,9 @@ if (queryDto.MinOrderQuantity.HasValue)
             return new List<TaktSalesQuotationComponentDto>();
         }
         var list = await _salesQuotationComponentRepository.GetListAsync(x => x.SalesQuotationProductId == salesQuotationProductId);
-        return list.OrderBy(x => x.LineNumber).Adapt<List<TaktSalesQuotationComponentDto>>();
+        var productCode = (line.MaterialCode ?? string.Empty).Trim();
+        return OrderQuotationComponentsByProductLineLevelBomItem(list, _ => productCode)
+            .Adapt<List<TaktSalesQuotationComponentDto>>();
     }
 
     /// <inheritdoc />
@@ -980,94 +1004,22 @@ if (queryDto.MinOrderQuantity.HasValue)
         var plant = plantCode.Trim();
         var now = DateTime.Now;
         var snapshot = await LoadPreviousMonthBomCostLinesAsync(material, plant);
-        var components = new List<TaktSalesQuotationComponentDto>();
-        var componentLineNumber = 10;
-        var usedComponentLines = new HashSet<int>();
-        foreach (var bom in snapshot)
+        var components = BuildQuotationComponentsFromBomLines(snapshot, plant);
+        var share = BuildComponentShareMap(new[]
         {
-            var scrapRate = TaktSalesQuotationBomCostHelper.DefaultScrapRatePercent;
-            var actualQty = TaktSalesQuotationBomCostHelper.CalculateActualComponentQuantity(bom.ComponentQuantity, scrapRate);
-            var costMoving = TaktSalesQuotationBomCostHelper.ApplyScrapRateToMaterialCost(
-                TaktSalesQuotationBomCostHelper.CalculateMaterialLineCost(bom, TaktSalesQuotationBomCostHelper.MaterialPriceTypeMoving),
-                scrapRate);
-            var costPurchase = TaktSalesQuotationBomCostHelper.ApplyScrapRateToMaterialCost(
-                TaktSalesQuotationBomCostHelper.CalculateMaterialLineCost(bom, TaktSalesQuotationBomCostHelper.MaterialPriceTypePurchase),
-                scrapRate);
-            var costStandard = TaktSalesQuotationBomCostHelper.ApplyScrapRateToMaterialCost(
-                TaktSalesQuotationBomCostHelper.CalculateMaterialLineCost(bom, TaktSalesQuotationBomCostHelper.MaterialPriceTypeStandard),
-                scrapRate);
-            components.Add(new TaktSalesQuotationComponentDto
-            {
-                PlantCode = plant,
-                LineNumber = ResolveBroughtLineNumber(bom.LineNumber, ref componentLineNumber, usedComponentLines),
-                BomLevel = bom.BomLevel?.Trim() ?? string.Empty,
-                ComponentCode = bom.ComponentCode ?? string.Empty,
-                ComponentShareType = 2,
-                ComponentDescription = bom.ComponentDescription,
-                ComponentQuantity = bom.ComponentQuantity,
-                ScrapRate = scrapRate,
-                ActualComponentQuantity = actualQty,
-                BatchIndicator = bom.BatchIndicator,
-                ProductionRelated = bom.ProductionRelated,
-                PcbSectIndicator = bom.PcbSectIndicator,
-                PurchaseType = string.IsNullOrWhiteSpace(bom.PurchaseType) ? "F" : bom.PurchaseType,
-                SpecialProcurementType = bom.SpecialProcurementType,
-                ProfitCenterCode = bom.ProfitCenterCode ?? string.Empty,
-                SupplierCode = bom.SupplierCode ?? string.Empty,
-                PurchaseGroup = bom.PurchaseGroup ?? string.Empty,
-                MovingAveragePrice = bom.MovingAveragePrice,
-                MovingPriceUnit = bom.MovingPriceUnit,
-                StandardPrice = bom.StandardPrice,
-                StandardPriceUnit = bom.StandardPriceUnit,
-                NetPurchasePrice = bom.NetPurchasePrice,
-                PurchasePriceUnit = bom.PurchasePriceUnit,
-                ComponentMaterialCostMoving = costMoving,
-                ComponentMaterialCostStandard = costStandard,
-                ComponentMaterialCostPurchase = costPurchase,
-                CostingDate = bom.CostingDate,
-            });
-        }
-        var moldSources = snapshot
-            .Where(IsQuotationMoldCostLine)
-            .GroupBy(row => (row.ComponentCode ?? string.Empty).Trim(), StringComparer.OrdinalIgnoreCase)
-            .Select(group => group.OrderBy(row => row.LineNumber).ThenBy(row => row.Id).First())
-            .OrderBy(row => row.LineNumber)
-            .ThenBy(row => row.ComponentCode)
-            .ToList();
-        var molds = new List<TaktSalesQuotationMoldDto>();
-        var moldLineNumber = 10;
-        var usedMoldLines = new HashSet<int>();
-        foreach (var row in moldSources)
+            components.Where(IsQuotationShareJudgmentComponent).Select(row => row.ComponentCode),
+        });
+        foreach (var component in components)
         {
-            molds.Add(new TaktSalesQuotationMoldDto
-            {
-                PlantCode = plant,
-                LineNumber = ResolveBroughtLineNumber(row.LineNumber, ref moldLineNumber, usedMoldLines),
-                MoldCode = (row.ComponentCode ?? string.Empty).Trim(),
-                MoldDescription = row.ComponentDescription,
-                MoldQuantity = 1m,
-            });
+            component.ComponentShareType = IsQuotationShareJudgmentComponent(component)
+                ? ResolveComponentShareType(share, component.ComponentCode)
+                : 0;
         }
+        components = OrderQuotationComponentsByProductLineLevelBomItem(components, _ => material);
+        var molds = BuildQuotationMoldsFromBomLines(snapshot, plant);
         var opTimes = await _standardOperationTimeService.GetStandardOperationTimeByMaterialAsync(material, plant, now.Date);
-        var operations = new List<TaktSalesQuotationOperationDto>();
-        var operationLineNumber = 10;
-        foreach (var op in opTimes)
-        {
-            var minutes = op.ConvertedMinutes > 0 ? op.ConvertedMinutes : op.StandardMinutes;
-            operations.Add(new TaktSalesQuotationOperationDto
-            {
-                PlantCode = plant,
-                LineNumber = operationLineNumber,
-                WorkCenter = op.WorkCenter ?? string.Empty,
-                OperationDesc = op.OperationDesc,
-                StandardMinutes = op.StandardMinutes,
-                StandardShorts = op.StandardShorts,
-                ConvertedMinutes = minutes,
-                LaborCost = TaktSalesQuotationBomCostHelper.CalculateCostFromMinutes(minutes, laborHourRate),
-                ManufacturingCost = TaktSalesQuotationBomCostHelper.CalculateCostFromMinutes(minutes, manufacturingHourRate),
-            });
-            operationLineNumber = checked(operationLineNumber + 10);
-        }
+        DateTime? previewCostingDate = snapshot.Count == 0 ? null : snapshot.Max(x => x.CostingDate);
+        var operations = BuildQuotationOperationsFromOpTimes(opTimes, plant, material, previewCostingDate);
         var master = await LoadQuotationProductMasterAsync(material, plant, opTimes);
         return new TaktSalesQuotationMaterialBreakdownDto
         {
@@ -1090,18 +1042,28 @@ if (queryDto.MinOrderQuantity.HasValue)
     }
 
     /// <summary>
-    /// 按机种取成本头中的成品/半成品，每个产品一行，并带出各自 BOM、工序和去重模具。上月有该机种用上月，否则用该机种最新核算月。
+    /// 按机种取成本头中的成品/半成品；includeBomDetails=true 时再带整棵 BOM、工序和去重模具。
+    /// 上月有该机种用上月，否则用该机种最新核算月。
+    /// 共通/专用仅按采购件 F 口径判定（批量空 + 生产相关=X + PCB 空 + 采购=F + 特殊采购空）。
     /// </summary>
     /// <param name="modelCode">机种编码</param>
     /// <param name="plantCode">工厂</param>
     /// <param name="laborHourRate">人工小时费率</param>
     /// <param name="manufacturingHourRate">制造小时费率</param>
-    /// <returns>成品行、组件、工序、模具</returns>
+    /// <param name="includeBomDetails">是否返回构成/工序/模具</param>
+    /// <param name="componentPageIndex">构成页码</param>
+    /// <param name="componentPageSize">构成每页大小</param>
+    /// <param name="shareJudgmentOnly">仅采购件 F 判定行</param>
+    /// <returns>成品行、组件（当前页）、工序、模具</returns>
     public async Task<TaktSalesQuotationModelBreakdownDto> PreviewSalesQuotationModelBreakdownAsync(
         string modelCode,
         string plantCode,
         decimal laborHourRate,
-        decimal manufacturingHourRate)
+        decimal manufacturingHourRate,
+        bool includeBomDetails = true,
+        int componentPageIndex = 1,
+        int componentPageSize = 100,
+        bool shareJudgmentOnly = false)
     {
         EnsureThreeLayerContext();
         ArgumentException.ThrowIfNullOrWhiteSpace(modelCode);
@@ -1128,63 +1090,194 @@ if (queryDto.MinOrderQuantity.HasValue)
             .Select(g => g.OrderByDescending(x => x.CostingDate).ThenBy(x => x.Id).First())
             .OrderBy(x => x.ProductCode, StringComparer.OrdinalIgnoreCase)
             .ToList();
-        var componentGroups = new List<List<TaktSalesQuotationComponentDto>>();
-        var moldPool = new List<TaktSalesQuotationMoldDto>();
-        var lineNumber = 10;
+        if (picked.Count == 0)
+        {
+            return result;
+        }
+        var productCodes = picked.Select(x => x.ProductCode.Trim()).ToList();
+        var lookupCodes = productCodes
+            .SelectMany(TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants)
+            .Where(code => !string.IsNullOrWhiteSpace(code))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var productCostingDay = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        foreach (var costHeader in picked)
+        {
+            var code = costHeader.ProductCode.Trim();
+            if (code.Length == 0)
+            {
+                continue;
+            }
+            productCostingDay[code] = TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(costHeader.CostingDate);
+        }
+        var materialPlants = lookupCodes.Count == 0
+            ? new List<TaktMaterialPlant>()
+            : await _materialPlantRepository.GetListAsync(x =>
+                x.PlantCode == plant && lookupCodes.Contains(x.MaterialCode));
+        var packagingRows = lookupCodes.Count == 0
+            ? new List<TaktPackagingMaterial>()
+            : await _packagingMaterialRepository.GetListAsync(x =>
+                x.PlantCode == plant && lookupCodes.Contains(x.MaterialCode));
         var today = DateTime.Now.Date;
+        var now = DateTime.Now;
+        var opTimesByProduct = await _standardOperationTimeService.GetStandardOperationTimeByMaterialsAsync(
+            productCodes,
+            plant,
+            now.Date);
+        var lineNumber = 10;
         foreach (var costHeader in picked)
         {
             var productCode = costHeader.ProductCode.Trim();
-            var preview = await PreviewSalesQuotationMaterialBreakdownAsync(
+            var opTimes = opTimesByProduct.TryGetValue(productCode, out var cachedOps)
+                ? cachedOps
+                : new List<TaktStandardOperationTimeDto>();
+            var master = ResolveQuotationProductMasterFromCache(
                 productCode,
-                plant,
-                laborHourRate,
-                manufacturingHourRate);
+                materialPlants,
+                packagingRows,
+                opTimes);
             result.Products.Add(new TaktSalesQuotationProductDto
             {
                 PlantCode = plant,
                 LineNumber = lineNumber,
                 ModelCode = model,
                 MaterialCode = productCode,
-                MaterialDescription = string.IsNullOrWhiteSpace(preview.MaterialDescription)
+                MaterialDescription = string.IsNullOrWhiteSpace(master.MaterialDescription)
                     ? costHeader.ProductDescription
-                    : preview.MaterialDescription,
-                MaterialSpecification = preview.MaterialSpecification,
-                HsCode = preview.HsCode,
-                SalesUnit = string.IsNullOrWhiteSpace(preview.SalesUnit) ? "PC" : preview.SalesUnit,
+                    : master.MaterialDescription,
+                MaterialSpecification = master.MaterialSpecification,
+                HsCode = master.HsCode,
+                SalesUnit = string.IsNullOrWhiteSpace(master.SalesUnit) ? "PC" : master.SalesUnit,
                 QuotationQuantity = 1,
-                PricingDate = today,
-                StdMinutes = preview.StdMinutes,
-                StdShorts = preview.StdShorts,
-                GrossWeight = preview.GrossWeight,
-                NetWeight = preview.NetWeight,
-                WeightUnit = preview.WeightUnit,
-                Volume = preview.Volume,
-                VolumeUnit = preview.VolumeUnit,
-                ProfitCenterCode = preview.ProfitCenterCode,
+                CostingDate = productCostingDay.TryGetValue(productCode, out var costingDay) && costingDay != default
+                    ? costingDay
+                    : today,
+                StdMinutes = master.StdMinutes,
+                StdShorts = master.StdShorts,
+                GrossWeight = master.GrossWeight,
+                NetWeight = master.NetWeight,
+                WeightUnit = master.WeightUnit,
+                Volume = master.Volume,
+                VolumeUnit = master.VolumeUnit,
+                ProfitCenterCode = master.ProfitCenterCode,
                 IsObsolete = 0,
             });
-            foreach (var component in preview.Components)
+            if (includeBomDetails)
             {
-                component.ProductLineNumber = lineNumber;
-            }
-            componentGroups.Add(preview.Components);
-            foreach (var operation in preview.Operations)
+                productCostingDay.TryGetValue(productCode, out var productDay);
+                var operations = BuildQuotationOperationsFromOpTimes(opTimes, plant, productCode, productDay == default ? null : productDay);
+                foreach (var operation in operations)
             {
                 operation.ProductLineNumber = lineNumber;
                 result.Operations.Add(operation);
             }
-            moldPool.AddRange(preview.Molds);
+            }
             lineNumber = checked(lineNumber + 10);
         }
-        var share = BuildComponentShareMap(componentGroups.Select(group => group.Select(row => row.ComponentCode)));
-        foreach (var group in componentGroups)
+        if (!includeBomDetails)
         {
-            foreach (var component in group)
+            return result;
+        }
+        // 构成：GetList 按成品核算日装载（与历史口径一致），再内存排序分页只吐当前页 DTO
+        var dayStarts = productCostingDay.Values.Distinct().OrderBy(d => d).ToList();
+        var queryDayStart = dayStarts.Count == 0 ? monthStart : dayStarts[0];
+        var queryDayEndExclusive = dayStarts.Count == 0
+            ? monthEnd
+            : dayStarts[^1].AddDays(1);
+        var bomCandidates = lookupCodes.Count == 0 || dayStarts.Count == 0
+            ? new List<TaktBomMaterialCostLine>()
+            : await _bomMaterialCostLineRepository.GetListAsync(x =>
+                x.PlantCode == plant
+                && x.CostingDate >= queryDayStart
+                && x.CostingDate < queryDayEndExclusive
+                && lookupCodes.Contains(x.ProductCode));
+        var variantToProduct = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pair in productCostingDay)
+        {
+            foreach (var variant in TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(pair.Key))
             {
-                component.ComponentShareType = ResolveComponentShareType(share, component.ComponentCode);
-                result.Components.Add(component);
+                if (!string.IsNullOrWhiteSpace(variant) && !variantToProduct.ContainsKey(variant))
+                {
+                    variantToProduct[variant] = pair.Key;
+                }
             }
+        }
+        var bomByProduct = new Dictionary<string, List<TaktBomMaterialCostLine>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var row in bomCandidates)
+        {
+            var rawCode = (row.ProductCode ?? string.Empty).Trim();
+            if (rawCode.Length == 0 || !variantToProduct.TryGetValue(rawCode, out var productKey))
+            {
+                continue;
+            }
+            if (!productCostingDay.TryGetValue(productKey, out var day)
+                || TaktBomMaterialCostLineCostHelper.NormalizeCostingDate(row.CostingDate) != day)
+            {
+                continue;
+            }
+            if (!bomByProduct.TryGetValue(productKey, out var bucket))
+            {
+                bucket = new List<TaktBomMaterialCostLine>();
+                bomByProduct[productKey] = bucket;
+            }
+            bucket.Add(row);
+        }
+        var flatBomRows = new List<(int ProductLineNumber, string ProductCode, TaktBomMaterialCostLine Bom)>();
+        var shareCodeGroups = new List<List<string>>();
+        var moldPool = new List<TaktSalesQuotationMoldDto>();
+        foreach (var product in result.Products.OrderBy(p => p.MaterialCode, StringComparer.OrdinalIgnoreCase))
+        {
+            var rawRows = bomByProduct.TryGetValue(product.MaterialCode, out var list)
+                ? list
+                : new List<TaktBomMaterialCostLine>();
+            var snapshot = rawRows
+                .GroupBy(TaktBomMaterialCostLineCostHelper.BuildComponentKey, StringComparer.Ordinal)
+                .Select(g => g.OrderByDescending(r => r.Id).First())
+                .ToList();
+            var ordered = OrderBomLinesForQuotation(snapshot);
+            var shareCodes = new List<string>();
+            foreach (var bom in ordered)
+            {
+                flatBomRows.Add((product.LineNumber, product.MaterialCode, bom));
+                if (IsQuotationShareJudgmentComponent(bom))
+                {
+                    shareCodes.Add(bom.ComponentCode ?? string.Empty);
+                }
+            }
+            shareCodeGroups.Add(shareCodes);
+            moldPool.AddRange(BuildQuotationMoldsFromBomLines(ordered, plant));
+        }
+        var share = BuildComponentShareMap(shareCodeGroups);
+        IEnumerable<(int ProductLineNumber, string ProductCode, TaktBomMaterialCostLine Bom)> scoped = flatBomRows;
+        if (shareJudgmentOnly)
+        {
+            scoped = flatBomRows.Where(row => IsQuotationShareJudgmentComponent(row.Bom));
+        }
+        var orderedFlat = scoped
+            .OrderBy(row => row.ProductCode, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(row => row.Bom.LineNumber)
+            .ThenBy(row => TaktBomTreeHelper.ParseBomLevelDotDepth(row.Bom.BomLevel))
+            .ThenBy(row => TaktBomTreeHelper.ParseBomLevelNumericPart(row.Bom.BomLevel))
+            .ThenBy(row => row.Bom.BomLevel, StringComparer.Ordinal)
+            .ThenBy(row => row.Bom.BomItemCode, StringComparer.Ordinal)
+            .ToList();
+        var pageIndex = TaktPagedClamp.NormalizePageIndex(componentPageIndex);
+        var pageSize = TaktPagedClamp.NormalizePageSize(componentPageSize);
+        result.ComponentTotal = orderedFlat.Count;
+        result.ComponentPageIndex = pageIndex;
+        result.ComponentPageSize = pageSize;
+        var skip = checked((pageIndex - 1) * pageSize);
+        var pageRows = skip >= orderedFlat.Count
+            ? new List<(int ProductLineNumber, string ProductCode, TaktBomMaterialCostLine Bom)>()
+            : orderedFlat.Skip(skip).Take(pageSize).ToList();
+        foreach (var row in pageRows)
+        {
+            var component = BuildQuotationComponentFromBomLine(row.Bom, plant);
+            component.ProductLineNumber = row.ProductLineNumber;
+            component.ComponentShareType = IsQuotationShareJudgmentComponent(row.Bom)
+                ? ResolveComponentShareType(share, row.Bom.ComponentCode)
+                : 0;
+            result.Components.Add(component);
         }
         var firstLineNumber = result.Products.Count == 0 ? 10 : result.Products[0].LineNumber;
         result.Molds = moldPool
@@ -1204,9 +1297,308 @@ if (queryDto.MinOrderQuantity.HasValue)
     }
 
     /// <summary>
-    /// 同一机种下，组件编码出现在两个及以上成品 BOM 中为共通，否则为专用
+    /// BOM 行排序：行号 → 层级深度 → 层级数值 → 层级原文 → BOM 项目号
     /// </summary>
-    /// <param name="snapshots">各成品的组件编码</param>
+    /// <param name="rows">BOM 行</param>
+    /// <returns>排序后列表</returns>
+    private static List<TaktBomMaterialCostLine> OrderBomLinesForQuotation(IEnumerable<TaktBomMaterialCostLine> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        return rows
+            .OrderBy(x => x.LineNumber)
+            .ThenBy(x => TaktBomTreeHelper.ParseBomLevelDotDepth(x.BomLevel))
+            .ThenBy(x => TaktBomTreeHelper.ParseBomLevelNumericPart(x.BomLevel))
+            .ThenBy(x => x.BomLevel, StringComparer.Ordinal)
+            .ThenBy(x => x.BomItemCode, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    /// <summary>
+    /// 单行 BOM → 报价构成 DTO（未写共通/专用；调用方补 ProductLineNumber / ComponentShareType）
+    /// </summary>
+    /// <param name="bom">BOM 行</param>
+    /// <param name="plant">工厂</param>
+    /// <returns>构成 DTO</returns>
+    private static TaktSalesQuotationComponentDto BuildQuotationComponentFromBomLine(
+        TaktBomMaterialCostLine bom,
+        string plant)
+    {
+        ArgumentNullException.ThrowIfNull(bom);
+        var scrapRate = TaktSalesQuotationBomCostHelper.DefaultScrapRatePercent;
+        var actualQty = TaktSalesQuotationBomCostHelper.CalculateActualComponentQuantity(bom.ComponentQuantity, scrapRate);
+        var costMoving = TaktSalesQuotationBomCostHelper.ApplyScrapRateToMaterialCost(
+            TaktSalesQuotationBomCostHelper.CalculateMaterialLineCost(bom, TaktSalesQuotationBomCostHelper.MaterialPriceTypeMoving),
+            scrapRate);
+        var costPurchase = TaktSalesQuotationBomCostHelper.ApplyScrapRateToMaterialCost(
+            TaktSalesQuotationBomCostHelper.CalculateMaterialLineCost(bom, TaktSalesQuotationBomCostHelper.MaterialPriceTypePurchase),
+            scrapRate);
+        var costStandard = TaktSalesQuotationBomCostHelper.ApplyScrapRateToMaterialCost(
+            TaktSalesQuotationBomCostHelper.CalculateMaterialLineCost(bom, TaktSalesQuotationBomCostHelper.MaterialPriceTypeStandard),
+            scrapRate);
+        return new TaktSalesQuotationComponentDto
+        {
+            PlantCode = plant,
+            LineNumber = bom.LineNumber,
+            BomLevel = bom.BomLevel?.Trim() ?? string.Empty,
+            BomItemCode = bom.BomItemCode?.Trim() ?? string.Empty,
+            ComponentCode = bom.ComponentCode ?? string.Empty,
+            ComponentShareType = 0,
+            ComponentDescription = bom.ComponentDescription,
+            ComponentQuantity = bom.ComponentQuantity,
+            ScrapRate = scrapRate,
+            ActualComponentQuantity = actualQty,
+            BatchIndicator = bom.BatchIndicator,
+            ProductionRelated = bom.ProductionRelated,
+            PcbSectIndicator = bom.PcbSectIndicator,
+            PurchaseType = string.IsNullOrWhiteSpace(bom.PurchaseType) ? "F" : bom.PurchaseType,
+            SpecialProcurementType = bom.SpecialProcurementType,
+            ProfitCenterCode = bom.ProfitCenterCode ?? string.Empty,
+            SupplierCode = bom.SupplierCode ?? string.Empty,
+            PurchaseGroup = bom.PurchaseGroup ?? string.Empty,
+            MovingAveragePrice = bom.MovingAveragePrice,
+            MovingPriceUnit = bom.MovingPriceUnit,
+            StandardPrice = bom.StandardPrice,
+            StandardPriceUnit = bom.StandardPriceUnit,
+            NetPurchasePrice = bom.NetPurchasePrice,
+            PurchasePriceUnit = bom.PurchasePriceUnit,
+            ComponentMaterialCostMoving = costMoving,
+            ComponentMaterialCostStandard = costStandard,
+            ComponentMaterialCostPurchase = costPurchase,
+            CostingDate = bom.CostingDate,
+        };
+    }
+
+    private static List<TaktSalesQuotationComponentDto> BuildQuotationComponentsFromBomLines(
+        IReadOnlyList<TaktBomMaterialCostLine> snapshot,
+        string plant)
+    {
+        var components = new List<TaktSalesQuotationComponentDto>();
+        foreach (var bom in snapshot)
+        {
+            components.Add(BuildQuotationComponentFromBomLine(bom, plant));
+        }
+        return components;
+    }
+
+    /// <summary>
+    /// 由 BOM 行筛出模具清单
+    /// </summary>
+    /// <param name="snapshot">BOM 行</param>
+    /// <param name="plant">工厂</param>
+    /// <returns>模具列表</returns>
+    private List<TaktSalesQuotationMoldDto> BuildQuotationMoldsFromBomLines(
+        IReadOnlyList<TaktBomMaterialCostLine> snapshot,
+        string plant)
+    {
+        var moldSources = snapshot
+            .Where(IsQuotationMoldCostLine)
+            .GroupBy(row => (row.ComponentCode ?? string.Empty).Trim(), StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.OrderBy(row => row.LineNumber).ThenBy(row => row.Id).First())
+            .OrderBy(row => row.LineNumber)
+            .ThenBy(row => row.ComponentCode)
+            .ToList();
+        var molds = new List<TaktSalesQuotationMoldDto>();
+        var moldLineNumber = 10;
+        var usedMoldLines = new HashSet<int>();
+        foreach (var row in moldSources)
+        {
+            molds.Add(new TaktSalesQuotationMoldDto
+            {
+                PlantCode = plant,
+                LineNumber = ResolveBroughtLineNumber(row.LineNumber, ref moldLineNumber, usedMoldLines),
+                MoldCode = (row.ComponentCode ?? string.Empty).Trim(),
+                MoldDescription = row.ComponentDescription,
+                MoldQuantity = 1m,
+                CostingDate = row.CostingDate,
+            });
+        }
+        return molds;
+    }
+
+    /// <summary>
+    /// 报价工序 RoutingCode：成品物料编码 + 工作中心（标准工时源无工艺路线编码）
+    /// </summary>
+    /// <param name="materialCode">成品物料编码</param>
+    /// <param name="workCenter">工作中心</param>
+    /// <returns>快照工艺路线编码</returns>
+    private static string BuildQuotationOperationRoutingCode(string materialCode, string? workCenter)
+    {
+        return $"{(materialCode ?? string.Empty).Trim()}{(workCenter ?? string.Empty).Trim()}";
+    }
+
+    /// <summary>
+    /// 标准工时 → 报价工序（人工费/制造费落在成品行，不在工序快照）
+    /// </summary>
+    /// <param name="opTimes">有效标准工时</param>
+    /// <param name="plant">工厂</param>
+    /// <param name="materialCode">成品物料编码（生成 RoutingCode）</param>
+    /// <param name="costingDate">核算日期快照</param>
+    /// <returns>工序列表</returns>
+    private static List<TaktSalesQuotationOperationDto> BuildQuotationOperationsFromOpTimes(
+        IReadOnlyList<TaktStandardOperationTimeDto> opTimes,
+        string plant,
+        string materialCode,
+        DateTime? costingDate = null)
+    {
+        var operations = new List<TaktSalesQuotationOperationDto>();
+        var operationLineNumber = 10;
+        foreach (var op in opTimes)
+        {
+            var minutes = op.ConvertedMinutes > 0 ? op.ConvertedMinutes : op.StandardMinutes;
+            var workCenter = op.WorkCenter ?? string.Empty;
+            operations.Add(new TaktSalesQuotationOperationDto
+            {
+                PlantCode = plant,
+                LineNumber = operationLineNumber,
+                RoutingCode = BuildQuotationOperationRoutingCode(materialCode, workCenter),
+                WorkCenter = workCenter,
+                OperationDesc = op.OperationDesc,
+                StandardMinutes = op.StandardMinutes,
+                StandardShorts = op.StandardShorts,
+                ConvertedMinutes = minutes,
+                CostingDate = costingDate ?? DateTime.Today,
+            });
+            operationLineNumber = checked(operationLineNumber + 10);
+        }
+        return operations;
+    }
+
+    /// <summary>
+    /// 从已批量加载的工厂物料/包装行解析成品主数据
+    /// </summary>
+    /// <param name="materialCode">成品物料</param>
+    /// <param name="materialPlants">工厂物料缓存</param>
+    /// <param name="packagingRows">包装物料缓存</param>
+    /// <param name="opTimes">标准工时</param>
+    /// <returns>主数据回填</returns>
+    private static TaktSalesQuotationMaterialBreakdownDto ResolveQuotationProductMasterFromCache(
+        string materialCode,
+        IReadOnlyList<TaktMaterialPlant> materialPlants,
+        IReadOnlyList<TaktPackagingMaterial> packagingRows,
+        IReadOnlyList<TaktStandardOperationTimeDto> opTimes)
+    {
+        var codes = TaktBomMaterialCostLineCostHelper.ExpandProductCodeLookupVariants(materialCode).ToList();
+        var codeSet = new HashSet<string>(codes, StringComparer.OrdinalIgnoreCase);
+        var materialPlant = materialPlants
+            .Where(x => codeSet.Contains(x.MaterialCode?.Trim() ?? string.Empty))
+            .OrderByDescending(x => string.Equals(x.MaterialCode?.Trim(), materialCode, StringComparison.OrdinalIgnoreCase))
+            .ThenBy(x => x.Id)
+            .FirstOrDefault();
+        var packaging = packagingRows
+            .Where(x => codeSet.Contains(x.MaterialCode?.Trim() ?? string.Empty))
+            .OrderBy(x => x.SortOrder)
+            .ThenBy(x => x.Id)
+            .FirstOrDefault();
+        decimal stdMinutes = 0m;
+        var stdShorts = 0;
+        foreach (var op in opTimes)
+        {
+            var minutes = op.ConvertedMinutes > 0 ? op.ConvertedMinutes : op.StandardMinutes;
+            stdMinutes += minutes;
+            stdShorts = checked(stdShorts + op.StandardShorts);
+        }
+        return new TaktSalesQuotationMaterialBreakdownDto
+        {
+            MaterialDescription = materialPlant?.MaterialDescription?.Trim() ?? string.Empty,
+            MaterialSpecification = materialPlant?.MaterialSpecification?.Trim() ?? string.Empty,
+            SalesUnit = string.IsNullOrWhiteSpace(materialPlant?.BaseUnit) ? "PC" : materialPlant.BaseUnit.Trim(),
+            ProfitCenterCode = materialPlant?.ProfitCenter?.Trim() ?? string.Empty,
+            HsCode = packaging?.HsCode?.Trim() ?? string.Empty,
+            GrossWeight = packaging?.GrossWeight ?? 0m,
+            NetWeight = packaging?.NetWeight ?? 0m,
+            WeightUnit = packaging?.WeightUnit?.Trim() ?? string.Empty,
+            Volume = packaging?.BusinessVolume ?? 0m,
+            VolumeUnit = packaging?.VolumeUnit?.Trim() ?? string.Empty,
+            StdMinutes = stdMinutes,
+            StdShorts = stdShorts,
+        };
+    }
+
+    /// <summary>
+    /// 构成实体默认排序：产品编码 → 行号 → 层级 → BOM 项目号
+    /// </summary>
+    /// <param name="rows">构成行</param>
+    /// <param name="productCode">取产品编码</param>
+    /// <returns>排序后列表</returns>
+    private static List<TaktSalesQuotationComponent> OrderQuotationComponentsByProductLineLevelBomItem(
+        IEnumerable<TaktSalesQuotationComponent> rows,
+        Func<TaktSalesQuotationComponent, string> productCode)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(productCode);
+        return rows
+            .OrderBy(
+                row => row,
+                Comparer<TaktSalesQuotationComponent>.Create((left, right) =>
+                    TaktBomTreeHelper.CompareProductLineLevelBomItem(
+                        productCode(left),
+                        left.LineNumber,
+                        left.BomLevel,
+                        left.BomItemCode,
+                        productCode(right),
+                        right.LineNumber,
+                        right.BomLevel,
+                        right.BomItemCode)))
+            .ToList();
+    }
+
+    /// <summary>
+    /// 构成 DTO 默认排序：产品编码 → 行号 → 层级 → BOM 项目号
+    /// </summary>
+    /// <param name="rows">构成行</param>
+    /// <param name="productCode">取产品编码</param>
+    /// <returns>排序后列表</returns>
+    private static List<TaktSalesQuotationComponentDto> OrderQuotationComponentsByProductLineLevelBomItem(
+        IEnumerable<TaktSalesQuotationComponentDto> rows,
+        Func<TaktSalesQuotationComponentDto, string> productCode)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(productCode);
+        return rows
+            .OrderBy(
+                row => row,
+                Comparer<TaktSalesQuotationComponentDto>.Create((left, right) =>
+                    TaktBomTreeHelper.CompareProductLineLevelBomItem(
+                        productCode(left),
+                        left.LineNumber,
+                        left.BomLevel,
+                        left.BomItemCode,
+                        productCode(right),
+                        right.LineNumber,
+                        right.BomLevel,
+                        right.BomItemCode)))
+            .ToList();
+    }
+
+    /// <summary>
+    /// 是否纳入共通/专用判定（与 BOM 材料成本采购件 F 口径一致：批量空、生产相关=X、PCB 空、采购=F、特殊采购空）
+    /// </summary>
+    /// <param name="row">BOM 成本行</param>
+    /// <returns>是否判定</returns>
+    private static bool IsQuotationShareJudgmentComponent(TaktBomMaterialCostLine row)
+    {
+        return TaktBomMaterialCostLineCostHelper.CountsTowardBomMaterialCostHeaderItem(row);
+    }
+
+    /// <summary>
+    /// 是否纳入共通/专用判定（DTO 字段与 BOM 采购件 F 口径一致）
+    /// </summary>
+    /// <param name="row">报价构成 DTO</param>
+    /// <returns>是否判定</returns>
+    private static bool IsQuotationShareJudgmentComponent(TaktSalesQuotationComponentDto row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return TaktBomMaterialCostLineCostHelper.IsBatchIndicatorEmpty(row.BatchIndicator)
+            && string.Equals(row.ProductionRelated?.Trim(), "X", StringComparison.OrdinalIgnoreCase)
+            && TaktBomMaterialCostLineCostHelper.IsPcbSectIndicatorEmpty(row.PcbSectIndicator)
+            && string.Equals(row.PurchaseType?.Trim(), "F", StringComparison.OrdinalIgnoreCase)
+            && TaktBomMaterialCostLineCostHelper.IsSpecialProcurementTypeEmpty(row.SpecialProcurementType);
+    }
+
+    /// <summary>
+    /// 同一机种下，仅采购件 F 口径：编码出现在两个及以上成品为共通，否则为专用。
+    /// </summary>
+    /// <param name="snapshots">各成品的采购件 F 组件编码</param>
     /// <returns>组件编码 → 1 共通 / 2 专用</returns>
     private static Dictionary<string, int> BuildComponentShareMap(IEnumerable<IEnumerable<string?>> snapshots)
     {
@@ -1239,7 +1631,7 @@ if (queryDto.MinOrderQuantity.HasValue)
     }
 
     /// <summary>
-    /// 读取组件标识；没有统计结果时按专用
+    /// 读取组件标识；没有统计结果时按专用（仅用于已通过采购件 F 判定的行）
     /// </summary>
     /// <param name="share">组件标识</param>
     /// <param name="componentCode">组件编码</param>
@@ -1430,6 +1822,7 @@ if (queryDto.MinOrderQuantity.HasValue)
                 MoldAmount = amount,
                 AmortizationQuantity = amort,
                 UnitMoldCost = unitMoldCost,
+                CostingDate = item.CostingDate ?? product.CostingDate,
             });
         }
         if (molds.Count > 0)
@@ -1544,21 +1937,18 @@ if (queryDto.MinOrderQuantity.HasValue)
             SalesOrderType = "Z800",
             PricingProcedure = header.PricingProcedure,
             CurrencyCode = header.CurrencyCode,
-            TaxCode = header.TaxCode,
-            TaxRate = header.TaxRate,
+            TaxCode = string.IsNullOrWhiteSpace(header.TaxCode) ? "J2" : header.TaxCode.Trim(),
             TotalQuantity = header.TotalQuantity,
             TotalAmount = dealTotal,
-            DiscountAmount = header.DiscountAmount,
-            TaxAmount = header.TaxAmount,
-            ActualAmount = Math.Round(dealTotal - header.DiscountAmount + header.TaxAmount, 2, MidpointRounding.AwayFromZero),
             OrderStatus = 0,
         };
+        var taxRatePercent = await _salesRoundingService.ResolveRatePercentAsync(order.TaxCode);
         order = await _salesOrderHeaderRepository.CreateAsync(order);
         var orderLines = new List<TaktSalesOrderLine>();
         var lineNo = 10;
         foreach (var p in products.OrderBy(x => x.LineNumber))
         {
-            orderLines.Add(new TaktSalesOrderLine
+            var orderLine = new TaktSalesOrderLine
             {
                 TenantCode = header.TenantCode,
                 CompanyCode = header.CompanyCode,
@@ -1580,11 +1970,7 @@ if (queryDto.MinOrderQuantity.HasValue)
                 TargetQuantity = p.QuotationQuantity,
                 SalesPerUnit = p.SalesPerUnit <= 0 ? 1 : p.SalesPerUnit,
                 SalesUnitPrice = p.QuotationUnitPrice,
-                DiscountRate = p.DiscountRate,
-                DiscountAmount = p.DiscountAmount,
-                TaxIncludedAmount = p.TaxIncludedAmount,
                 UntaxedAmount = p.UntaxedAmount,
-                TaxAmount = p.TaxAmount,
                 SalesAmount = p.UntaxedAmount,
                 GrossWeight = p.GrossWeight,
                 NetWeight = p.NetWeight,
@@ -1594,9 +1980,13 @@ if (queryDto.MinOrderQuantity.HasValue)
                 ProfitCenterCode = p.ProfitCenterCode,
                 DeliveryStatus = 0,
                 IsObsolete = 0,
-            });
+            };
+            _salesRoundingService.ApplySalesLine(orderLine, taxRatePercent);
+            orderLines.Add(orderLine);
             lineNo = checked(lineNo + 10);
         }
+        _salesRoundingService.ApplySalesOrderHeader(order, orderLines);
+        await _salesOrderHeaderRepository.UpdateAsync(order);
         if (orderLines.Count > 0)
         {
             await _salesOrderLineRepository.CreateRangeAsync(orderLines);
@@ -1621,9 +2011,7 @@ if (queryDto.MinOrderQuantity.HasValue)
         var lines = await _salesQuotationProductRepository.GetListAsync(x => x.SalesQuotationHeaderId == headerId && x.IsObsolete == 0);
         await _salesQuotationComponentRepository.DeleteAsync(x => x.SalesQuotationHeaderId == headerId);
         await _salesQuotationOperationRepository.DeleteAsync(x => x.SalesQuotationHeaderId == headerId);
-        var costingAsOf = header.CostingDate ?? header.QuotationDate;
-        decimal headerTotalQty = 0m;
-        decimal headerUntaxed = 0m;
+        var costingAsOf = header.QuotationDate;
         decimal quotationAmountMoving = 0m;
         decimal quotationAmountStandard = 0m;
         decimal quotationAmountPurchase = 0m;
@@ -1634,7 +2022,10 @@ if (queryDto.MinOrderQuantity.HasValue)
             var plantCode = string.IsNullOrWhiteSpace(line.PlantCode) ? header.PlantCode : line.PlantCode;
             snapshots.Add(await LoadPreviousMonthBomCostLinesAsync(line.MaterialCode ?? string.Empty, plantCode));
         }
-        var componentShare = BuildComponentShareMap(snapshots.Select(rows => rows.Select(row => row.ComponentCode)));
+        // 共通/专用只在成本参与行（空批量 + 生产相关 X + 空 PCB + 采购 F + 空特殊采购）上统计
+        var componentShare = BuildComponentShareMap(
+            snapshots.Select(rows =>
+                TaktBomMaterialCostLineCostHelper.FilterBomMaterialCostLineRows(rows).Select(row => row.ComponentCode)));
         var moldSource = snapshots.SelectMany(rows => rows).ToList();
         for (var index = 0; index < orderedLines.Count; index++)
         {
@@ -1647,27 +2038,15 @@ if (queryDto.MinOrderQuantity.HasValue)
                 componentShare,
                 index == 0,
                 moldSource);
-            headerTotalQty += orderedLines[index].QuotationQuantity;
-            headerUntaxed += orderedLines[index].UntaxedAmount;
             quotationAmountMoving += orderedLines[index].MaterialCostMoving * orderedLines[index].QuotationQuantity;
             quotationAmountStandard += orderedLines[index].MaterialCostStandard * orderedLines[index].QuotationQuantity;
             quotationAmountPurchase += orderedLines[index].MaterialCostPurchase * orderedLines[index].QuotationQuantity;
         }
-        header.TotalQuantity = headerTotalQty;
         header.QuotationAmountMoving = TaktBomMaterialCostLineCostHelper.RoundCost(quotationAmountMoving);
         header.QuotationAmountStandard = TaktBomMaterialCostLineCostHelper.RoundCost(quotationAmountStandard);
         header.QuotationAmountPurchase = TaktBomMaterialCostLineCostHelper.RoundCost(quotationAmountPurchase);
-        var dealTotal = Math.Round(headerUntaxed, 2, MidpointRounding.AwayFromZero);
-        header.TaxAmount = Math.Round(dealTotal * header.TaxRate / 100m, 2, MidpointRounding.AwayFromZero);
-        FillPriceBasisSettlement(header, orderedLines, line => line.QuotationUnitPriceMoving, out var totalMoving, out var actualMoving);
-        header.TotalAmountMoving = totalMoving;
-        header.ActualAmountMoving = actualMoving;
-        FillPriceBasisSettlement(header, orderedLines, line => line.QuotationUnitPriceStandard, out var totalStandard, out var actualStandard);
-        header.TotalAmountStandard = totalStandard;
-        header.ActualAmountStandard = actualStandard;
-        FillPriceBasisSettlement(header, orderedLines, line => line.QuotationUnitPricePurchase, out var totalPurchase, out var actualPurchase);
-        header.TotalAmountPurchase = totalPurchase;
-        header.ActualAmountPurchase = actualPurchase;
+        var ratePercent = await _salesRoundingService.ResolveRatePercentAsync(header.TaxCode);
+        _salesRoundingService.ApplySalesQuotationHeader(header, orderedLines, ratePercent);
         await _salesQuotationRepository.UpdateAsync(header);
     }
 
@@ -1690,11 +2069,10 @@ if (queryDto.MinOrderQuantity.HasValue)
         bomRows ??= await LoadPreviousMonthBomCostLinesAsync(productCode, plantCode);
         DateTime? hitCostingDate = bomRows.Count == 0 ? null : bomRows.Max(x => x.CostingDate);
         var components = new List<TaktSalesQuotationComponent>();
-        var lineNumber = 10;
-        var usedComponentLines = new HashSet<int>();
         decimal materialCostStandard = 0m;
         decimal materialCostMoving = 0m;
         decimal materialCostPurchase = 0m;
+        // 整棵 BOM 展开落库；材料成本与共通/专用仅采购件 F 口径参与
         foreach (var bom in bomRows)
         {
             var scrapRate = TaktSalesQuotationBomCostHelper.DefaultScrapRatePercent;
@@ -1708,7 +2086,8 @@ if (queryDto.MinOrderQuantity.HasValue)
             var costStandard = TaktSalesQuotationBomCostHelper.ApplyScrapRateToMaterialCost(
                 TaktSalesQuotationBomCostHelper.CalculateMaterialLineCost(bom, TaktSalesQuotationBomCostHelper.MaterialPriceTypeStandard),
                 scrapRate);
-            if (TaktBomMaterialCostLineCostHelper.CountsTowardBomMaterialCostHeaderItem(bom))
+            var isShareJudgment = IsQuotationShareJudgmentComponent(bom);
+            if (isShareJudgment)
             {
                 materialCostMoving += costMoving;
                 materialCostPurchase += costPurchase;
@@ -1725,10 +2104,13 @@ if (queryDto.MinOrderQuantity.HasValue)
                 SalesQuotationHeaderId = header.Id,
                 SalesQuotationProductId = line.Id,
                 SalesQuotationCode = header.SalesQuotationCode,
-                LineNumber = ResolveBroughtLineNumber(bom.LineNumber, ref lineNumber, usedComponentLines),
+                LineNumber = bom.LineNumber,
                 BomLevel = bom.BomLevel?.Trim() ?? string.Empty,
+                BomItemCode = bom.BomItemCode?.Trim() ?? string.Empty,
                 ComponentCode = bom.ComponentCode,
-                ComponentShareType = ResolveComponentShareType(componentShare, bom.ComponentCode),
+                ComponentShareType = isShareJudgment
+                    ? ResolveComponentShareType(componentShare, bom.ComponentCode)
+                    : 0,
                 ComponentDescription = bom.ComponentDescription,
                 ComponentQuantity = bom.ComponentQuantity,
                 ScrapRate = scrapRate,
@@ -1753,12 +2135,13 @@ if (queryDto.MinOrderQuantity.HasValue)
                 CostingDate = bom.CostingDate,
             });
         }
+        components = OrderQuotationComponentsByProductLineLevelBomItem(components, _ => productCode);
         if (components.Count > 0)
         {
             await _salesQuotationComponentRepository.CreateRangeAsync(components);
             components = await _salesQuotationComponentRepository.GetListAsync(x => x.SalesQuotationProductId == line.Id);
         }
-        var operations = await BuildSalesQuotationOperationsAsync(header, line, plantCode, productCode, costingAsOf);
+        var operations = await BuildSalesQuotationOperationsAsync(header, line, plantCode, productCode, costingAsOf, hitCostingDate);
         if (operations.Count > 0)
         {
             await _salesQuotationOperationRepository.CreateRangeAsync(operations);
@@ -1766,18 +2149,16 @@ if (queryDto.MinOrderQuantity.HasValue)
         }
         decimal stdMinutes = 0m;
         var stdShorts = 0;
-        decimal laborCost = 0m;
-        decimal manufacturingCost = 0m;
         foreach (var op in operations)
         {
             var minutes = op.ConvertedMinutes > 0 ? op.ConvertedMinutes : op.StandardMinutes;
             stdMinutes += minutes;
             stdShorts = checked(stdShorts + op.StandardShorts);
-            laborCost += op.LaborCost;
-            manufacturingCost += op.ManufacturingCost;
         }
-        laborCost = TaktBomMaterialCostLineCostHelper.RoundCost(laborCost);
-        manufacturingCost = TaktBomMaterialCostLineCostHelper.RoundCost(manufacturingCost);
+        var laborCost = TaktBomMaterialCostLineCostHelper.RoundCost(
+            TaktSalesQuotationBomCostHelper.CalculateCostFromMinutes(stdMinutes, header.LaborHourRate));
+        var manufacturingCost = TaktBomMaterialCostLineCostHelper.RoundCost(
+            TaktSalesQuotationBomCostHelper.CalculateCostFromMinutes(stdMinutes, header.ManufacturingHourRate));
         materialCostStandard = TaktBomMaterialCostLineCostHelper.RoundCost(materialCostStandard);
         materialCostMoving = TaktBomMaterialCostLineCostHelper.RoundCost(materialCostMoving);
         materialCostPurchase = TaktBomMaterialCostLineCostHelper.RoundCost(materialCostPurchase);
@@ -1845,12 +2226,13 @@ if (queryDto.MinOrderQuantity.HasValue)
         line.QuotationUnitPriceStandard = suggestedStandard;
         line.QuotationUnitPriceMoving = suggestedMoving;
         line.QuotationUnitPricePurchase = suggestedPurchase;
-        line.CostingDate = hitCostingDate;
+        line.CostingDate = hitCostingDate ?? costingAsOf.Date;
         if (line.IsPriceOverridden != 1)
         {
             line.QuotationUnitPrice = suggestedMoving;
         }
-        RecalculateSalesQuotationProductAmounts(line, header.TaxRate);
+        var ratePercent = await _salesRoundingService.ResolveRatePercentAsync(header.TaxCode);
+        _salesRoundingService.ApplySalesQuotationLine(line, ratePercent);
         await _salesQuotationProductRepository.UpdateAsync(line);
     }
 
@@ -1938,6 +2320,7 @@ if (queryDto.MinOrderQuantity.HasValue)
                     MoldAmount = amount,
                     AmortizationQuantity = amort,
                     UnitMoldCost = unitMoldCost,
+                    CostingDate = item.CostingDate ?? product.CostingDate,
                 });
             }
             if (molds.Count > 0)
@@ -2038,6 +2421,7 @@ if (queryDto.MinOrderQuantity.HasValue)
                 MoldAmount = 0m,
                 AmortizationQuantity = 0m,
                 UnitMoldCost = 0m,
+                CostingDate = row.CostingDate,
             });
         }
         if (molds.Count > 0)
@@ -2054,17 +2438,19 @@ if (queryDto.MinOrderQuantity.HasValue)
         TaktSalesQuotationProduct line,
         string plantCode,
         string productCode,
-        DateTime costingAsOf)
+        DateTime costingAsOf,
+        DateTime? hitCostingDate = null)
     {
         var operations = new List<TaktSalesQuotationOperation>();
         var lineNumber = 10;
+        var snapshotCostingDate = hitCostingDate ?? costingAsOf;
         var routingHeaders = await _routingHeaderRepository.GetListAsync(x =>
             x.PlantCode == plantCode
             && x.MaterialCode == productCode
-            && (x.EffectiveDate == null || x.EffectiveDate <= costingAsOf)
-            && (x.ExpiryDate == null || x.ExpiryDate >= costingAsOf));
+            && (x.ValidFrom == null || x.ValidFrom <= costingAsOf)
+            && x.ValidTo >= costingAsOf);
         var routing = routingHeaders
-            .OrderByDescending(x => x.EffectiveDate ?? DateTime.MinValue)
+            .OrderByDescending(x => x.ValidFrom ?? DateTime.MinValue)
             .ThenByDescending(x => x.Id)
             .FirstOrDefault();
         if (routing != null)
@@ -2074,6 +2460,7 @@ if (queryDto.MinOrderQuantity.HasValue)
             foreach (var rl in routingLines.OrderBy(x => x.LineNumber).ThenBy(x => x.SortOrder))
             {
                 var minutes = rl.ConvertedMinutes > 0 ? rl.ConvertedMinutes : rl.StandardMinutes;
+                var workCenter = routing.WorkCenter ?? string.Empty;
                 operations.Add(new TaktSalesQuotationOperation
                 {
                     TenantCode = header.TenantCode,
@@ -2084,14 +2471,13 @@ if (queryDto.MinOrderQuantity.HasValue)
                     SalesQuotationProductId = line.Id,
                     SalesQuotationCode = header.SalesQuotationCode,
                     LineNumber = lineNumber,
-                    RoutingCode = routing.RoutingCode,
-                    WorkCenter = routing.WorkCenter,
+                    RoutingCode = BuildQuotationOperationRoutingCode(productCode, workCenter),
+                    WorkCenter = workCenter,
                     OperationDesc = rl.ProcessDescription,
                     StandardMinutes = rl.StandardMinutes,
                     StandardShorts = rl.StandardShorts,
                     ConvertedMinutes = minutes,
-                    LaborCost = TaktSalesQuotationBomCostHelper.CalculateCostFromMinutes(minutes, header.LaborHourRate),
-                    ManufacturingCost = TaktSalesQuotationBomCostHelper.CalculateCostFromMinutes(minutes, header.ManufacturingHourRate),
+                    CostingDate = snapshotCostingDate,
                 });
                 lineNumber = checked(lineNumber + 10);
             }
@@ -2104,6 +2490,7 @@ if (queryDto.MinOrderQuantity.HasValue)
         foreach (var op in opTimes)
         {
             var minutes = op.ConvertedMinutes > 0 ? op.ConvertedMinutes : op.StandardMinutes;
+            var workCenter = op.WorkCenter ?? string.Empty;
             operations.Add(new TaktSalesQuotationOperation
             {
                 TenantCode = header.TenantCode,
@@ -2114,71 +2501,17 @@ if (queryDto.MinOrderQuantity.HasValue)
                 SalesQuotationProductId = line.Id,
                 SalesQuotationCode = header.SalesQuotationCode,
                 LineNumber = lineNumber,
-                RoutingCode = null,
-                WorkCenter = op.WorkCenter,
+                RoutingCode = BuildQuotationOperationRoutingCode(productCode, workCenter),
+                WorkCenter = workCenter,
                 OperationDesc = op.OperationDesc,
                 StandardMinutes = op.StandardMinutes,
                 StandardShorts = op.StandardShorts,
                 ConvertedMinutes = minutes,
-                LaborCost = TaktSalesQuotationBomCostHelper.CalculateCostFromMinutes(minutes, header.LaborHourRate),
-                ManufacturingCost = TaktSalesQuotationBomCostHelper.CalculateCostFromMinutes(minutes, header.ManufacturingHourRate),
+                CostingDate = snapshotCostingDate,
             });
             lineNumber = checked(lineNumber + 10);
         }
         return operations;
     }
 
-    /// <summary>
-    /// 按某一套单价汇总未税金额，并回填该套报价总金额与实付金额
-    /// </summary>
-    private static void FillPriceBasisSettlement(
-        TaktSalesQuotationHeader header,
-        IReadOnlyList<TaktSalesQuotationProduct> lines,
-        Func<TaktSalesQuotationProduct, decimal> unitPrice,
-        out decimal totalAmount,
-        out decimal actualAmount)
-    {
-        decimal untaxed = 0m;
-        foreach (var line in lines)
-        {
-            untaxed += UntaxedAmountFromUnitPrice(line, unitPrice(line));
-        }
-        totalAmount = Math.Round(untaxed, 2, MidpointRounding.AwayFromZero);
-        var taxAmount = Math.Round(totalAmount * header.TaxRate / 100m, 2, MidpointRounding.AwayFromZero);
-        actualAmount = Math.Round(totalAmount - header.DiscountAmount + taxAmount, 2, MidpointRounding.AwayFromZero);
-    }
-
-    /// <summary>
-    /// 按行数量、价格单位与折扣，把单价折成未税金额
-    /// </summary>
-    private static decimal UntaxedAmountFromUnitPrice(TaktSalesQuotationProduct line, decimal unitPrice)
-    {
-        var perUnit = line.SalesPerUnit <= 0 ? 1 : line.SalesPerUnit;
-        var gross = line.QuotationQuantity * unitPrice / perUnit;
-        var discount = line.DiscountRate > 0
-            ? Math.Round(gross * line.DiscountRate / 100m, 5, MidpointRounding.AwayFromZero)
-            : line.DiscountAmount;
-        return Math.Round(gross - discount, 5, MidpointRounding.AwayFromZero);
-    }
-
-    /// <summary>
-    /// 按数量/单价/折扣/税率回填行金额
-    /// </summary>
-    private static void RecalculateSalesQuotationProductAmounts(TaktSalesQuotationProduct line, int taxRate)
-    {
-        var qty = line.QuotationQuantity;
-        var price = line.QuotationUnitPrice;
-        var perUnit = line.SalesPerUnit <= 0 ? 1 : line.SalesPerUnit;
-        var gross = qty * price / perUnit;
-        var discount = line.DiscountRate > 0
-            ? Math.Round(gross * line.DiscountRate / 100m, 5, MidpointRounding.AwayFromZero)
-            : line.DiscountAmount;
-        line.DiscountAmount = discount;
-        line.UntaxedAmount = Math.Round(gross - discount, 5, MidpointRounding.AwayFromZero);
-        line.TaxAmount = Math.Round(line.UntaxedAmount * taxRate / 100m, 5, MidpointRounding.AwayFromZero);
-        line.TaxIncludedAmount = Math.Round(line.UntaxedAmount + line.TaxAmount, 5, MidpointRounding.AwayFromZero);
-        line.QuotationAmountMoving = UntaxedAmountFromUnitPrice(line, line.QuotationUnitPriceMoving);
-        line.QuotationAmountStandard = UntaxedAmountFromUnitPrice(line, line.QuotationUnitPriceStandard);
-        line.QuotationAmountPurchase = UntaxedAmountFromUnitPrice(line, line.QuotationUnitPricePurchase);
-    }
 }

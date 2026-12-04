@@ -18,6 +18,7 @@ import type {
 import type {
   PackagingMaterial,
   PackagingMaterialCreate,
+  PackagingMaterialQuery,
   PackagingMaterialSort,
   PackagingMaterialUpdate
 } from '@/types/logistics/materials/packagingMaterial.types';
@@ -37,7 +38,7 @@ const PACKAGING_MATERIAL_API_BASE = 'TaktPackagingMaterials';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PackagingMaterial>>} 分页结果
  */
-export function getPackagingMaterialList(queryDto: any): Promise<TaktPagedResult<PackagingMaterial>> {
+export function getPackagingMaterialList(queryDto: PackagingMaterialQuery): Promise<TaktPagedResult<PackagingMaterial>> {
   return request<TaktPagedResult<PackagingMaterial>>({
     url: `${PACKAGING_MATERIAL_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importPackagingMaterial(file: globalThis.File, sheetName?: strin
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPackagingMaterial(
-  query?: any,
+  query?: PackagingMaterialQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

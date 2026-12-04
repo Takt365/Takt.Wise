@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.CustomerService
 // 文件名称：TaktCustomerServiceContractHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：CustomerServiceContractHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktCustomerServiceContractHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -153,23 +153,23 @@ public class TaktCustomerServiceContractHeaderI18nSeedData : ITaktSeedDataCoordi
             // entity.customerservicecontractheader.signdate
             new CultureLineSeedItem("entity.customerservicecontractheader.signdate", "zh-HK", "签订日期_hk", "签订日期"),
 
-            // entity.customerservicecontractheader.effectivedate
-            new CultureLineSeedItem("entity.customerservicecontractheader.effectivedate", "en-US", "生效日期_us", "生效日期"),
-            // entity.customerservicecontractheader.effectivedate
-            new CultureLineSeedItem("entity.customerservicecontractheader.effectivedate", "ja-JP", "生效日期_jp", "生效日期"),
-            // entity.customerservicecontractheader.effectivedate
-            new CultureLineSeedItem("entity.customerservicecontractheader.effectivedate", "zh-CN", "生效日期", "生效日期"),
-            // entity.customerservicecontractheader.effectivedate
-            new CultureLineSeedItem("entity.customerservicecontractheader.effectivedate", "zh-HK", "生效日期_hk", "生效日期"),
+            // entity.customerservicecontractheader.validfrom
+            new CultureLineSeedItem("entity.customerservicecontractheader.validfrom", "en-US", "有效起始日_us", "有效起始日"),
+            // entity.customerservicecontractheader.validfrom
+            new CultureLineSeedItem("entity.customerservicecontractheader.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
+            // entity.customerservicecontractheader.validfrom
+            new CultureLineSeedItem("entity.customerservicecontractheader.validfrom", "zh-CN", "有效起始日", "有效起始日"),
+            // entity.customerservicecontractheader.validfrom
+            new CultureLineSeedItem("entity.customerservicecontractheader.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
-            // entity.customerservicecontractheader.expirydate
-            new CultureLineSeedItem("entity.customerservicecontractheader.expirydate", "en-US", "到期日期_us", "到期日期"),
-            // entity.customerservicecontractheader.expirydate
-            new CultureLineSeedItem("entity.customerservicecontractheader.expirydate", "ja-JP", "到期日期_jp", "到期日期"),
-            // entity.customerservicecontractheader.expirydate
-            new CultureLineSeedItem("entity.customerservicecontractheader.expirydate", "zh-CN", "到期日期", "到期日期"),
-            // entity.customerservicecontractheader.expirydate
-            new CultureLineSeedItem("entity.customerservicecontractheader.expirydate", "zh-HK", "到期日期_hk", "到期日期"),
+            // entity.customerservicecontractheader.validto
+            new CultureLineSeedItem("entity.customerservicecontractheader.validto", "en-US", "到期日期_us", "到期日期"),
+            // entity.customerservicecontractheader.validto
+            new CultureLineSeedItem("entity.customerservicecontractheader.validto", "ja-JP", "到期日期_jp", "到期日期"),
+            // entity.customerservicecontractheader.validto
+            new CultureLineSeedItem("entity.customerservicecontractheader.validto", "zh-CN", "到期日期", "到期日期"),
+            // entity.customerservicecontractheader.validto
+            new CultureLineSeedItem("entity.customerservicecontractheader.validto", "zh-HK", "到期日期_hk", "到期日期"),
 
             // entity.customerservicecontractheader.contractamount
             new CultureLineSeedItem("entity.customerservicecontractheader.contractamount", "en-US", "合同金额_us", "合同金额"),

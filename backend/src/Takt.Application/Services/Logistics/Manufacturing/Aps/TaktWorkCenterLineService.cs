@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Aps
 // 文件名称：TaktWorkCenterLineService.cs
-// 创建时间：2026-08-22
+// 创建时间：2026-11-26
 // 创建人：Takt365(Cursor AI)
-// 功能描述：工作中心资源应用服务实现
+// 功能描述：工作中心明细应用服务实现
 // 
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -25,28 +25,32 @@ using Takt.Shared.Options;
 namespace Takt.Application.Services.Logistics.Manufacturing.Aps;
 
 /// <summary>
-/// 工作中心资源应用服务
+/// 工作中心明细应用服务
 /// </summary>
 public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineService
 {
     private readonly ITaktCompanyRepository<TaktWorkCenterLine> _workCenterLineRepository;
+    private readonly ITaktNumberingGenerator _numberingGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="workCenterLineRepository">工作中心资源仓储</param>
+    /// <param name="workCenterLineRepository">工作中心明细仓储</param>
+    /// <param name="numberingGenerator">编码生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktWorkCenterLineService(
         ITaktCompanyRepository<TaktWorkCenterLine> workCenterLineRepository,
+        ITaktNumberingGenerator numberingGenerator,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
         _workCenterLineRepository = workCenterLineRepository;
+        _numberingGenerator = numberingGenerator;
         _uniqueValidator = uniqueValidator;
     }
 
@@ -78,9 +82,9 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
     }
 
     /// <summary>
-    /// 根据ID获取工作中心资源
+    /// 根据ID获取工作中心明细
     /// </summary>
-    /// <param name="id">工作中心资源ID</param>
+    /// <param name="id">工作中心明细ID</param>
     /// <returns>DTO</returns>
     public async Task<TaktWorkCenterLineDto?> GetWorkCenterLineByIdAsync(long id)
     {
@@ -113,29 +117,42 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
     }
 
     /// <summary>
-    /// 创建工作中心资源
+    /// 创建工作中心明细
     /// </summary>
     /// <param name="dto">创建DTO</param>
     /// <returns>DTO</returns>
     public async Task<TaktWorkCenterLineDto> CreateWorkCenterLineAsync(TaktWorkCenterLineCreateDto dto)
     {
         var entity = dto.Adapt<TaktWorkCenterLine>();
+        if (!string.IsNullOrWhiteSpace(dto.NumberingRuleCode))
+        {
+            var generated = await _numberingGenerator.GenerateNextAsync(dto.NumberingRuleCode.Trim());
+            if (string.IsNullOrWhiteSpace(generated.BusinessCode))
+            {
+                throw new TaktBusinessException("业务编码生成失败");
+            }
+            entity.ResourceCode = generated.BusinessCode;
+        }
+        else if (string.IsNullOrWhiteSpace(entity.ResourceCode))
+        {
+            throw new TaktBusinessException("工作中心明细编码不能为空");
+        }
         var isUnique_ix_takt_logistics_manufacturing_aps_work_center_line_unique = await _uniqueValidator.IsUniqueAsync(
             _workCenterLineRepository,
             x => x.WorkCenterHeaderId == entity.WorkCenterHeaderId
                 && x.ResourceCode == entity.ResourceCode);
         if (!isUnique_ix_takt_logistics_manufacturing_aps_work_center_line_unique)
         {
-            throw new TaktBusinessException("工作中心资源的WorkCenterHeaderId、ResourceCode已存在");
+            throw new TaktBusinessException("工作中心明细的WorkCenterHeaderId、ResourceCode已存在");
         }
         entity = await _workCenterLineRepository.CreateAsync(entity);
         return await GetWorkCenterLineByIdAsync(entity.Id) ?? entity.Adapt<TaktWorkCenterLineDto>();
     }
 
     /// <summary>
-    /// 更新工作中心资源
+    /// 更新工作中心明细
     /// </summary>
-    /// <param name="id">工作中心资源ID</param>
+    /// <param name="id">工作中心明细ID</param>
     /// <param name="dto">更新DTO</param>
     /// <returns>DTO</returns>
     public async Task<TaktWorkCenterLineDto> UpdateWorkCenterLineAsync(long id, TaktWorkCenterLineUpdateDto dto)
@@ -143,7 +160,7 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
         var entity = await _workCenterLineRepository.GetByIdAsync(id);
         if (entity == null)
         {
-            throw new TaktBusinessException("工作中心资源不存在");
+            throw new TaktBusinessException("工作中心明细不存在");
         }
         dto.Adapt(entity);
         var isUnique_ix_takt_logistics_manufacturing_aps_work_center_line_unique = await _uniqueValidator.IsUniqueAsync(
@@ -153,28 +170,28 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
             id);
         if (!isUnique_ix_takt_logistics_manufacturing_aps_work_center_line_unique)
         {
-            throw new TaktBusinessException("工作中心资源的WorkCenterHeaderId、ResourceCode已存在");
+            throw new TaktBusinessException("工作中心明细的WorkCenterHeaderId、ResourceCode已存在");
         }
         await _workCenterLineRepository.UpdateAsync(entity);
-        return await GetWorkCenterLineByIdAsync(id) ?? throw new TaktBusinessException("工作中心资源不存在");
+        return await GetWorkCenterLineByIdAsync(id) ?? throw new TaktBusinessException("工作中心明细不存在");
     }
 
     /// <summary>
-    /// 删除工作中心资源
+    /// 删除工作中心明细
     /// </summary>
-    /// <param name="id">工作中心资源ID</param>
+    /// <param name="id">工作中心明细ID</param>
     /// <returns>任务</returns>
     public async Task DeleteWorkCenterLineByIdAsync(long id)
     {
         var deleted = await _workCenterLineRepository.DeleteAsync(id);
         if (!deleted)
         {
-            throw new TaktBusinessException("工作中心资源不存在或已删除");
+            throw new TaktBusinessException("工作中心明细不存在或已删除");
         }
     }
 
     /// <summary>
-    /// 批量删除工作中心资源
+    /// 批量删除工作中心明细
     /// </summary>
     /// <param name="ids">ID列表</param>
     /// <returns>任务</returns>
@@ -192,7 +209,7 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
     }
 
     /// <summary>
-    /// 更新工作中心资源状态
+    /// 更新工作中心明细状态
     /// </summary>
     /// <param name="dto">状态DTO</param>
     /// <returns>DTO</returns>
@@ -201,11 +218,11 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
         var entity = await _workCenterLineRepository.GetByIdAsync(dto.WorkCenterLineId);
         if (entity == null)
         {
-            throw new TaktBusinessException("工作中心资源不存在");
+            throw new TaktBusinessException("工作中心明细不存在");
         }
         entity.ResourceStatus = dto.ResourceStatus;
         await _workCenterLineRepository.UpdateAsync(entity);
-        return await GetWorkCenterLineByIdAsync(dto.WorkCenterLineId) ?? throw new TaktBusinessException("工作中心资源不存在");
+        return await GetWorkCenterLineByIdAsync(dto.WorkCenterLineId) ?? throw new TaktBusinessException("工作中心明细不存在");
     }
 
     /// <summary>
@@ -217,12 +234,12 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
     public async Task<(string fileName, byte[] content)> GetWorkCenterLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktWorkCenterLineTemplateDto>(
-            sheetName ?? "工作中心资源导入模板",
-            fileName ?? "工作中心资源导入模板.xlsx");
+            sheetName ?? "工作中心明细导入模板",
+            fileName ?? "工作中心明细导入模板.xlsx");
     }
 
     /// <summary>
-    /// 导入工作中心资源
+    /// 导入工作中心明细
     /// </summary>
     /// <param name="fileStream">Excel 文件流</param>
     /// <param name="sheetName">工作表名称</param>
@@ -232,7 +249,7 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktWorkCenterLineImportDto>(fileStream, sheetName ?? "工作中心资源导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktWorkCenterLineImportDto>(fileStream, sheetName ?? "工作中心明细导入模板");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -255,7 +272,7 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
                         && x.ResourceCode == entity.ResourceCode);
                 if (!isUnique_ix_takt_logistics_manufacturing_aps_work_center_line_unique)
                 {
-                    throw new TaktBusinessException("工作中心资源的WorkCenterHeaderId、ResourceCode已存在");
+                    throw new TaktBusinessException("工作中心明细的WorkCenterHeaderId、ResourceCode已存在");
                 }
                 await _workCenterLineRepository.CreateAsync(entity);
                 success += 1;
@@ -270,7 +287,7 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
     }
 
     /// <summary>
-    /// 导出工作中心资源
+    /// 导出工作中心明细
     /// </summary>
     /// <param name="query">查询条件</param>
     /// <param name="sheetName">工作表名称</param>
@@ -283,8 +300,8 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktWorkCenterLineExportDto>(),
-                sheetName ?? "工作中心资源数据",
-                fileName ?? "工作中心资源导出.xlsx");
+                sheetName ?? "工作中心明细数据",
+                fileName ?? "工作中心明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
         var list = await _workCenterLineRepository.GetListAsync(predicate);
@@ -292,14 +309,14 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktWorkCenterLineExportDto>(),
-                sheetName ?? "工作中心资源数据",
-                fileName ?? "工作中心资源导出.xlsx");
+                sheetName ?? "工作中心明细数据",
+                fileName ?? "工作中心明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktWorkCenterLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "工作中心资源数据",
-            fileName ?? "工作中心资源导出.xlsx");
+            sheetName ?? "工作中心明细数据",
+            fileName ?? "工作中心明细导出.xlsx");
     }
 
     // ========================================
@@ -307,7 +324,7 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
     // ========================================
 
     /// <summary>
-    /// 构建工作中心资源查询表达式
+    /// 构建工作中心明细查询表达式
     /// </summary>
     /// <param name="queryDto">查询DTO</param>
     /// <returns>查询表达式</returns>

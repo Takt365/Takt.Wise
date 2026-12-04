@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { PayableVoucherLineUpdate } from '@/types/accounting/financial/payableVoucherLine.types';
 
 /**
  * 应付凭证主表（含分录明细）
@@ -164,7 +165,6 @@ export interface PayableVoucherHeader extends CompanyDtoBase {
   payableVoucherLines?: PayableVoucherLine[];
 
 }
-
 
 /**
  * PayableVoucherHeader 分页查询 DTO
@@ -355,7 +355,6 @@ export interface PayableVoucherHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建PayableVoucherHeader DTO
  * 对应前端 PayableVoucherHeaderCreate
@@ -534,7 +533,6 @@ export interface PayableVoucherHeaderCreate {
 
 }
 
-
 /**
  * 更新PayableVoucherHeader DTO
  * 继承 TaktPayableVoucherHeaderCreateDto，添加 PayableVoucherHeaderId 字段
@@ -550,10 +548,9 @@ export interface PayableVoucherHeaderUpdate extends PayableVoucherHeaderCreate {
   /**
    * 应付凭证分录明细列表（主子表关系）（子表，级联保存）
    */
-  payableVoucherLines?: any;
+  payableVoucherLines?: PayableVoucherLineUpdate[];
 
 }
-
 
 /**
  * PayableVoucherHeader 导入模板行 DTO
@@ -728,7 +725,6 @@ export interface PayableVoucherHeaderTemplate {
 
 }
 
-
 /**
  * PayableVoucherHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 PayableVoucherHeaderImport
@@ -901,7 +897,6 @@ export interface PayableVoucherHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * PayableVoucherHeader 导出 DTO（独立实现，不继承响应 Dto）

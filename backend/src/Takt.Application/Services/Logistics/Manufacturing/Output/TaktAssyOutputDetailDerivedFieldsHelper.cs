@@ -61,10 +61,17 @@ internal static class TaktAssyOutputLineDerivedFieldsHelper
             detail.ActualMinutes,
             detail.ConfirmMinutes,
             detail.ProdActualQty);
+        ApplyMixedProdFields(detail, mixedProdCount, mixedProdBucketRemark);
+        // 试产/返工/改修/清机，或常规生产且 MixedProd≠0：标准产能=实际产量，达成率 100%
+        if (TaktProductionStatHelper.ShouldForceAssyStdCapacityEqualProdActualQty(
+                master.ProdCategory,
+                detail.MixedProd))
+        {
+            detail.StdCapacity = detail.ProdActualQty;
+        }
         detail.AchievementRate = TaktProductionStatHelper.CalculateAchievementRatePercent(
             detail.ProdActualQty,
             detail.StdCapacity);
-        ApplyMixedProdFields(detail, mixedProdCount, mixedProdBucketRemark);
     }
 
     /// <summary>
@@ -118,7 +125,8 @@ internal static class TaktAssyOutputLineDerivedFieldsHelper
     }
 
     /// <summary>
-    /// 刷新同一生产日期、生产班组、生产时段桶内有产量/报工明细的 MixedProd 与混合生产备注（不重算工时/达成率）
+    /// 刷新同一生产日期、生产班组、生产时段桶内有产量/报工明细的 MixedProd、混合生产备注；
+    /// 试产/返工/改修/清机或常规且 MixedProd≠0 时同步 StdCapacity=实际产量、达成率 100%
     /// </summary>
     /// <param name="assyOutputHeaderRepository">组立日报仓储</param>
     /// <param name="detailRepository">组立日报明细仓储</param>
@@ -190,8 +198,25 @@ internal static class TaktAssyOutputLineDerivedFieldsHelper
             }
             var previousMixedProd = detail.MixedProd;
             var previousRemark = detail.Remark;
+            var previousStdCapacity = detail.StdCapacity;
+            var previousAchievementRate = detail.AchievementRate;
             ApplyMixedProdFields(detail, mixedProdCount, mixedProdBucketRemark);
-            if (detail.MixedProd != previousMixedProd || detail.Remark != previousRemark)
+            var prodCategory = masterById.TryGetValue(detail.AssyOutputHeaderId, out var masterForCategory)
+                ? masterForCategory.ProdCategory
+                : string.Empty;
+            if (TaktProductionStatHelper.ShouldForceAssyStdCapacityEqualProdActualQty(
+                    prodCategory,
+                    detail.MixedProd))
+            {
+                detail.StdCapacity = detail.ProdActualQty;
+                detail.AchievementRate = TaktProductionStatHelper.CalculateAchievementRatePercent(
+                    detail.ProdActualQty,
+                    detail.StdCapacity);
+            }
+            if (detail.MixedProd != previousMixedProd
+                || detail.Remark != previousRemark
+                || detail.StdCapacity != previousStdCapacity
+                || detail.AchievementRate != previousAchievementRate)
             {
                 detailsToUpdate.Add(detail);
             }

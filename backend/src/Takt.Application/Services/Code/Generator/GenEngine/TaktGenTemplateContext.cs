@@ -281,9 +281,9 @@ public class TaktGenHeaderTemplateModel
     public int InDatabase { get; set; }
 
     /// <summary>
-    /// 生成模板类型（crud=单表，tree=树表，sub=主子表）
+    /// 生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）
     /// </summary>
-    public string GenTemplateType { get; set; } = "crud";
+    public string GenTemplateType { get; set; } = "CRUD";
 
     /// <summary>
     /// 命名空间前缀（用于生成类名、方法名等的前缀）
@@ -321,22 +321,22 @@ public class TaktGenHeaderTemplateModel
     public string ApiBasePath { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象 Dto 命名空间
+    /// 传输对象命名空间
     /// </summary>
     public string? DtoNamespace { get; set; }
 
     /// <summary>
-    /// 传输对象 Dto 类名
+    /// 传输对象类名
     /// </summary>
     public string? DtoClassName { get; set; }
 
     /// <summary>
-    /// 传输对象 Dto 类别列表（由 GenFunction 自动推断，供模板循环）
+    /// 传输对象类别列表（由 GenFunction 自动推断，供模板循环）
     /// </summary>
     public List<string> DtoCategories { get; set; } = new();
 
     /// <summary>
-    /// 传输对象 Dto 类别描述列表（含名称、基类、BodyKind，供模板按数据循环生成，不写死类型名）
+    /// 传输对象类别描述列表（含名称、基类、BodyKind，供模板按数据循环生成，不写死类型名）
     /// </summary>
     public List<TaktDtoCategoryDescriptor> DtoCategoryDescriptors { get; set; } = new();
 
@@ -506,9 +506,9 @@ public class TaktGenHeaderTemplateModel
     public string SortField { get; set; } = string.Empty;
 
     /// <summary>
-    /// 排序方向（asc=升序，desc=降序）
+    /// 排序方向（字典 sys_sort_type；DictValue=ASC/DESC）
     /// </summary>
-    public string SortType { get; set; } = "asc";
+    public string SortType { get; set; } = "ASC";
 
     /// <summary>
     /// 排序字段驼峰（供前端 API 使用，如 CreatedAt→createdAt）
@@ -597,29 +597,29 @@ public class TaktGenHeaderTemplateModel
     public string? OtherGenOptions { get; set; }
 
     /// <summary>
-    /// 实体基类层级（tenant/company/approval，来自 OtherGenOptions.entityBaseTier）
+    /// 实体基类层级（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；来自表字段 EntityBaseTier，未填时生成默认 company）
     /// </summary>
-    public string EntityBaseTier { get; set; } = TaktGenEntityBaseProfile.TierTenant;
+    public string EntityBaseTier { get; set; } = TaktGenEntityBaseProfile.TierCompany;
 
     /// <summary>
-    /// C# 实体基类名（如 TaktTenantEntityBase）
+    /// C# 实体基类名（如 TaktCompanyEntityBase）
     /// </summary>
-    public string EntityBaseClass { get; set; } = "TaktTenantEntityBase";
+    public string EntityBaseClass { get; set; } = "TaktCompanyEntityBase";
 
     /// <summary>
-    /// 响应 Dto 基类名（如 TaktTenantDtoBase）
+    /// 响应 Dto 基类名（如 TaktCompanyDtoBase）
     /// </summary>
-    public string DtoEntityBaseClass { get; set; } = "TaktTenantDtoBase";
+    public string DtoEntityBaseClass { get; set; } = "TaktCompanyDtoBase";
 
     /// <summary>
-    /// 前端 TS 实体基类接口名（如 TaktTenantEntityBase）
+    /// 前端 TS 实体基类接口名（如 TaktCompanyEntityBase）
     /// </summary>
-    public string TsEntityBaseInterface { get; set; } = "TaktTenantEntityBase";
+    public string TsEntityBaseInterface { get; set; } = "TaktCompanyEntityBase";
 
     /// <summary>
     /// 仓储接口名（ITaktTenantRepository / ITaktCompanyRepository / ITaktApprovalRepository）
     /// </summary>
-    public string RepositoryInterfaceName { get; set; } = "ITaktTenantRepository";
+    public string RepositoryInterfaceName { get; set; } = "ITaktCompanyRepository";
 
     /// <summary>
     /// ApiModule 枚举成员名（如 HumanResource、Statistics）
@@ -1591,9 +1591,10 @@ public class TaktGenHeaderTemplateModel
             IsUseTabs = table.IsUseTabs,
             TabsFieldCount = table.TabsFieldCount,
             GenAuthor = table.GenAuthor ?? "Takt365",
-            OtherGenOptions = table.OtherGenOptions
+            OtherGenOptions = table.OtherGenOptions,
+            EntityBaseTier = table.EntityBaseTier ?? string.Empty
         };
-        var baseProfile = TaktGenEntityBaseProfile.Resolve(table.OtherGenOptions);
+        var baseProfile = TaktGenEntityBaseProfile.Resolve(table.EntityBaseTier, table.OtherGenOptions);
         m.EntityBaseTier = baseProfile.Tier;
         m.EntityBaseClass = baseProfile.EntityBaseClass;
         m.DtoEntityBaseClass = baseProfile.DtoEntityBaseClass;
@@ -1917,79 +1918,118 @@ public class TaktGenColumnTemplateModel
 }
 
 /// <summary>
-/// 代码生成实体/DTO 基类层级解析（对齐 TaktTenantEntityBase / TaktCompanyEntityBase / TaktApprovalEntityBase）
+/// 代码生成实体/DTO 基类层级解析（对齐 Domain 雪花基类六档：tenant-core / tenant-culture / tenant-plant / tenant / company / approval）
 /// </summary>
 public static class TaktGenEntityBaseProfile
 {
-    /// <summary>
-    /// 租户级
-    /// </summary>
+    /// <summary>租户组合 4：无工厂、无语言（TaktTenantCoreEntityBase）</summary>
+    public const string TierTenantCore = "tenant-core";
+
+    /// <summary>租户组合 2：无工厂、有语言（TaktTenantCultureEntityBase）</summary>
+    public const string TierTenantCulture = "tenant-culture";
+
+    /// <summary>租户组合 3：有工厂、无语言（TaktTenantPlantEntityBase）</summary>
+    public const string TierTenantPlant = "tenant-plant";
+
+    /// <summary>租户组合 1：有工厂、有语言（TaktTenantEntityBase，默认）</summary>
     public const string TierTenant = "tenant";
 
-    /// <summary>
-    /// 公司级
-    /// </summary>
+    /// <summary>公司级（TaktCompanyEntityBase）</summary>
     public const string TierCompany = "company";
 
-    /// <summary>
-    /// 审批级
-    /// </summary>
+    /// <summary>审批级（TaktApprovalEntityBase）</summary>
     public const string TierApproval = "approval";
 
-    private static readonly string[] TenantImportColumns =
+    private static readonly string[] CoreImportColumns =
     {
         "id", "tenant_code", "ext_field", "remark",
         "created_by", "created_at", "updated_by", "updated_at",
         "is_deleted", "deleted_by", "deleted_at"
     };
 
+    private static readonly string[] CultureImportColumns = { "culture_code" };
+
+    private static readonly string[] PlantImportColumns = { "related_plant", "plant_code" };
+
     private static readonly string[] CompanyImportColumns = { "company_code" };
 
     private static readonly string[] ApprovalImportColumns =
     {
-        "approval_status", "initiator_id", "initiated_at", "approval_opinion", "approved_by", "approved_at"
+        "approval_status", "flow_instance_id", "initiator_id", "initiated_at",
+        "approval_opinion", "approved_by", "approved_at"
     };
 
     /// <summary>
-    /// 导入表时排除的全部基类列（三档基类并集 + 历史别名列）
+    /// 导入/同步表时排除的全部基类列（六档并集）
     /// </summary>
-    public static IReadOnlyCollection<string> AllImportColumnNames { get; } = TenantImportColumns
+    public static IReadOnlyCollection<string> AllImportColumnNames { get; } = CoreImportColumns
+        .Concat(CultureImportColumns)
+        .Concat(PlantImportColumns)
         .Concat(CompanyImportColumns)
         .Concat(ApprovalImportColumns)
         .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// 从 OtherGenOptions JSON 解析 entityBaseTier，默认 tenant
+    /// 归一化层级键；非法或空返回 null
     /// </summary>
-    /// <param name="otherGenOptions">OtherGenOptions 原始 JSON</param>
-    /// <returns>基类配置</returns>
-    public static TaktGenEntityBaseProfileResult Resolve(string? otherGenOptions)
+    /// <param name="raw">原始层级</param>
+    /// <returns>合法键或 null</returns>
+    private static string? NormalizeTier(string? raw)
     {
-        var tier = TierTenant;
-        if (!string.IsNullOrWhiteSpace(otherGenOptions))
+        var tier = raw?.Trim().ToLowerInvariant();
+        return tier is TierTenantCore or TierTenantCulture or TierTenantPlant or TierTenant or TierCompany or TierApproval
+            ? tier
+            : null;
+    }
+
+    /// <summary>
+    /// 解析实体基类层级：优先 EntityBaseTier 列；空则回退 OtherGenOptions.entityBaseTier；皆空则生成默认 company
+    /// </summary>
+    /// <param name="entityBaseTier">表字段 EntityBaseTier（可空；库表通常为空）</param>
+    /// <param name="otherGenOptions">OtherGenOptions 原始 JSON（兼容旧数据）</param>
+    /// <returns>基类配置</returns>
+    public static TaktGenEntityBaseProfileResult Resolve(string? entityBaseTier, string? otherGenOptions = null)
+    {
+        var tier = NormalizeTier(entityBaseTier);
+        if (tier == null && !string.IsNullOrWhiteSpace(otherGenOptions))
         {
             try
             {
                 var jobj = JObject.Parse(otherGenOptions.Trim());
-                var raw = jobj["entityBaseTier"]?.ToString()?.Trim().ToLowerInvariant();
-                if (raw is TierCompany or TierApproval or TierTenant)
-                {
-                    tier = raw;
-                }
+                tier = NormalizeTier(jobj["entityBaseTier"]?.ToString());
             }
             catch
             {
-                // 保持默认 tenant
+                // 保持默认 company
             }
         }
+        tier ??= TierCompany;
         return tier switch
         {
-            TierCompany => new TaktGenEntityBaseProfileResult(
-                TierCompany,
-                "TaktCompanyEntityBase",
-                "TaktCompanyDtoBase",
-                "TaktCompanyEntityBase",
-                "ITaktCompanyRepository"),
+            TierTenantCore => new TaktGenEntityBaseProfileResult(
+                TierTenantCore,
+                "TaktTenantCoreEntityBase",
+                "TaktTenantCoreDtoBase",
+                "TaktTenantCoreEntityBase",
+                "ITaktTenantRepository"),
+            TierTenantCulture => new TaktGenEntityBaseProfileResult(
+                TierTenantCulture,
+                "TaktTenantCultureEntityBase",
+                "TaktTenantCultureDtoBase",
+                "TaktTenantCultureEntityBase",
+                "ITaktTenantRepository"),
+            TierTenantPlant => new TaktGenEntityBaseProfileResult(
+                TierTenantPlant,
+                "TaktTenantPlantEntityBase",
+                "TaktTenantPlantDtoBase",
+                "TaktTenantPlantEntityBase",
+                "ITaktTenantRepository"),
+            TierTenant => new TaktGenEntityBaseProfileResult(
+                TierTenant,
+                "TaktTenantEntityBase",
+                "TaktTenantDtoBase",
+                "TaktTenantEntityBase",
+                "ITaktTenantRepository"),
             TierApproval => new TaktGenEntityBaseProfileResult(
                 TierApproval,
                 "TaktApprovalEntityBase",
@@ -1997,11 +2037,11 @@ public static class TaktGenEntityBaseProfile
                 "TaktApprovalEntityBase",
                 "ITaktApprovalRepository"),
             _ => new TaktGenEntityBaseProfileResult(
-                TierTenant,
-                "TaktTenantEntityBase",
-                "TaktTenantDtoBase",
-                "TaktTenantEntityBase",
-                "ITaktTenantRepository")
+                TierCompany,
+                "TaktCompanyEntityBase",
+                "TaktCompanyDtoBase",
+                "TaktCompanyEntityBase",
+                "ITaktCompanyRepository")
         };
     }
 }
@@ -2009,7 +2049,7 @@ public static class TaktGenEntityBaseProfile
 /// <summary>
 /// 实体基类层级解析结果
 /// </summary>
-/// <param name="Tier">tenant/company/approval</param>
+/// <param name="Tier">tenant-core/tenant-culture/tenant-plant/tenant/company/approval</param>
 /// <param name="EntityBaseClass">C# 实体基类</param>
 /// <param name="DtoEntityBaseClass">C# Dto 基类</param>
 /// <param name="TsEntityBaseInterface">前端 TS 基类接口</param>

@@ -117,9 +117,16 @@ public interface ITaktBomCalculateService
     Task<TaktBomCalculateCostResultDto?> RunScheduledBomCalculateRecalculateAsync(DateTime? asOfDate = null);
 
     /// <summary>
-    /// Quartz 计算平均成本：判定日所在自然月，只查当前公司对应工厂
+    /// Quartz 计算平均成本：判定日所在自然月，只查当前公司对应工厂；月均与现值相同则不写
     /// </summary>
     /// <param name="asOfDate">判定日；默认今天</param>
     /// <returns>该工厂汇总；当月无主表行时返回 null</returns>
     Task<TaktBomCalculateAverageResultDto?> RunScheduledBomCalculateAverageAsync(DateTime? asOfDate = null);
+
+    /// <summary>
+    /// Quartz 重算机种平均成本：已有月均和月均为 0 的行都按当前产品金额重算并写回，旧值记入 ExtField
+    /// </summary>
+    /// <param name="asOfDate">判定日；默认今天</param>
+    /// <returns>该工厂汇总；当月无主表行时返回 null</returns>
+    Task<TaktBomCalculateAverageResultDto?> RunScheduledBomCalculateAverageRecalculateAsync(DateTime? asOfDate = null);
 }

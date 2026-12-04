@@ -37,7 +37,7 @@ const SALES_QUOTATION_LINE_API_BASE = 'TaktSalesQuotationProducts';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesQuotationProduct>>} 分页结果
  */
-export function getSalesQuotationProductList(queryDto: any): Promise<TaktPagedResult<SalesQuotationProduct>> {
+export function getSalesQuotationProductList(queryDto: SalesQuotationProductQuery): Promise<TaktPagedResult<SalesQuotationProduct>> {
   return request<TaktPagedResult<SalesQuotationProduct>>({
     url: `${SALES_QUOTATION_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +199,7 @@ export function importSalesQuotationProduct(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalesQuotationProduct(
-  query?: any,
+  query?: SalesQuotationProductQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

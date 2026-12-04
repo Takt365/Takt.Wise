@@ -14,7 +14,20 @@
       :loading="loading"
       @search="handleSearch"
       @reset="handleQueryReset"
-    />
+    >
+      <template #leading>
+        <a-range-picker
+          v-model:value="listPeriodRange"
+          picker="month"
+          format="YYYY-MM"
+          value-format="YYYY-MM"
+          :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+          :disabled-date="listPeriodLimit.disabledDate"
+          @calendar-change="listPeriodLimit.onCalendarChange"
+          @open-change="listPeriodLimit.onOpenChange"
+        />
+      </template>
+    </TaktQueryBar>
     <TaktToolsBar
       create-permission="logistics:manufacturing:aps:work:center:create"
       update-permission="logistics:manufacturing:aps:work:center:update"
@@ -29,7 +42,7 @@
 
       :show-import="true"
       :show-export="true"
-      :show-advanced-query="false"
+      :show-advanced-query="true"
       :show-column-setting="true"
       :show-fullscreen="true"
       :import-disabled="!hasMasterSelection"
@@ -38,6 +51,7 @@
       :export-loading="loading"
       @import="handleImport"
       @export="handleExport"
+      @advanced-query="handleAdvancedQuery"
       @column-setting="handleColumnSetting"
       :create-disabled="!hasMasterSelection"
       :update-disabled="updateDisabled"
@@ -113,6 +127,160 @@
       />
     </TaktModal>
 
+    <TaktQueryDrawer
+      v-model:open="advancedQueryVisible"
+      v-model:visible-field-keys="visibleQueryFieldKeys"
+      :fields="queryFieldsMeta"
+      storage-key="takt-query-fields-logistics-manufacturing-aps-work-center-work-center-line"
+      :form-model="advancedQueryForm"
+      @submit="handleAdvancedQuerySubmit"
+      @reset="handleAdvancedQueryReset"
+    >
+      <template #default="{ isFieldVisible }">
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('workCenterCode')">
+      <a-form-item :label="pi.queryLabel('workCenterCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.workCenterCode"
+          api-url="TaktWorkCenterHeaders/options"
+          :placeholder="pi.queryPh('workCenterCode', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('resourceCode')">
+      <a-form-item :label="pi.queryLabel('resourceCode')">
+        <a-input
+          v-model:value="advancedQueryForm.resourceCode"
+          :placeholder="pi.queryPh('resourceCode', 'required')"
+          show-count
+          :maxlength="20"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('resourceName')">
+      <a-form-item :label="pi.queryLabel('resourceName')">
+        <a-input
+          v-model:value="advancedQueryForm.resourceName"
+          :placeholder="pi.queryPh('resourceName', 'required')"
+          show-count
+          :maxlength="20"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('resourceType')">
+      <a-form-item :label="pi.queryLabel('resourceType')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.resourceType"
+          dict-type="work_center_resource_type"
+          :placeholder="pi.queryPh('resourceType', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('parallelCapacity')">
+      <a-form-item :label="pi.queryLabel('parallelCapacity')">
+        <a-input-number
+          v-model:value="advancedQueryForm.parallelCapacity"
+          :placeholder="pi.queryPh('parallelCapacity', 'required')"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('efficiencyRate')">
+      <a-form-item :label="pi.queryLabel('efficiencyRate')">
+        <a-input-number
+          v-model:value="advancedQueryForm.efficiencyRate"
+          :placeholder="pi.queryPh('efficiencyRate', 'required')"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('resourceStatus')">
+      <a-form-item :label="pi.queryLabel('resourceStatus')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.resourceStatus"
+          dict-type="sys_normal_disable"
+          :placeholder="pi.queryPh('resourceStatus', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('extField')">
+      <a-form-item
+        name="extField"
+        class="takt-form-item-ext-field"
+        :label-col="{ style: { width: 'auto', maxWidth: 'none', flex: '0 0 auto' } }"
+        :wrapper-col="{ style: { flex: '1 1 0', minWidth: 0 } }"
+      >
+        <template #label>
+          <span class="takt-form-ext-field-label">
+            <a-tooltip
+              :title="t('common.page.entity.extfieldhint')"
+              placement="top"
+            >
+              <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+            </a-tooltip>
+            <span>{{ pi.queryLabel('extField') }}</span>
+          </span>
+        </template>
+        <a-textarea
+          v-model:value="advancedQueryForm.extField"
+          :placeholder="t('common.page.form.placeholder.extfield')"
+            :rows="4"
+            show-count
+            :maxlength="400"
+            allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('remark')">
+      <a-form-item :label="pi.queryLabel('remark')">
+        <a-textarea
+          v-model:value="advancedQueryForm.remark"
+          :placeholder="pi.queryPh('remark', 'optional')"
+            :rows="4"
+            show-count
+            :maxlength="400"
+            allow-clear
+        />
+      </a-form-item>
+      </div>
+      </template>
+    </TaktQueryDrawer>
     <!-- 导入对话框 -->
     <TaktModal
       v-model:open="importVisible"
@@ -155,10 +323,12 @@
  * @module views/logistics/manufacturing/aps/work-center/components
  */
 import { message, Modal } from 'ant-design-vue'
+import { readTemplateBlob, readErrorMessage } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
-import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
+import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
+import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -172,7 +342,7 @@ import {
 } from '@/utils/tableColumns'
 import { formatSummaryValue } from '@/components/business/TaktEditableTable/editableTableUtils'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
-import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
+import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 import WorkCenterLineForm from './WorkCenterLineForm.vue'
 import { useWorkCenterHeaderMasterContext } from '../composables/useWorkCenterHeaderMasterContext'
 import {
@@ -251,6 +421,21 @@ const currentPage = ref(getTaktDefaultPageIndex())
 const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
 const queryKeyword = ref('')
+
+/** 查询栏期间（默认当前月；创建日期） */
+const {
+  range: listPeriodRange,
+  limit: listPeriodLimit,
+  reset: resetListPeriod,
+  hasPeriod: hasListPeriod,
+  applyDateRange: applyListPeriodDate,
+} = useListPeriodQuery()
+
+/** 将查询栏期间写入 createdAtStart / createdAtEnd */
+function applyListPeriod(query: object): void {
+  applyListPeriodDate(query, 'createdAtStart', 'createdAtEnd')
+}
+
 const selecmedRow = ref<WorkCenterLine | null>(null)
 const selecmedRows = ref<WorkCenterLine[]>([])
 const selecmedRowKeys = ref<(string | number)[]>([])
@@ -262,6 +447,78 @@ const formRef = ref()
 /** 表单弹窗宽度：（视口 − 左侧菜单）× 80% */
 const formModalWidthPx = useTaktContentModalWidth()
 
+
+const advancedQueryVisible = ref(false)
+/**
+ * 是否存在任一业务查询条件（分页除外）；无参时不请求列表/导出
+ * @returns {boolean}
+ */
+function hasAnyListQueryFilter(): boolean {
+  const kw = (queryKeyword.value ?? '').trim()
+  if (kw.length > 0) {
+    return true
+  }
+  if (hasListPeriod()) {
+    return true
+  }
+  const form = advancedQueryForm.value
+  for (const key of WORKCENTERLINE_QUERY_STRING_FIELDS) {
+    if (String(form[key] ?? '').trim().length > 0) {
+      return true
+    }
+  }
+  if (form.resourceType !== undefined && form.resourceType !== null) {
+    return true
+  }
+  if (form.parallelCapacity !== undefined && form.parallelCapacity !== null) {
+    return true
+  }
+  if (form.efficiencyRate !== undefined && form.efficiencyRate !== null) {
+    return true
+  }
+  if (form.resourceStatus !== undefined && form.resourceStatus !== null) {
+    return true
+  }
+  return false
+}
+
+/**
+ * 创建空的高级查询表单（无默认填充；无参时列表保持空）
+ * @returns {Record<string, unknown>} 高级查询初始模型
+ */
+function createEmptyAdvancedQueryForm() {
+  const form = Object.fromEntries(WORKCENTERLINE_QUERY_STRING_FIELDS.map((key) => [key, ''])) as Record<
+    (typeof WORKCENTERLINE_QUERY_STRING_FIELDS)[number],
+    string
+  >
+  return {
+    ...form,
+    resourceType: undefined as number | undefined,
+    parallelCapacity: undefined as number | undefined,
+    efficiencyRate: undefined as number | undefined,
+    resourceStatus: undefined as number | undefined,  }
+}
+const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
+const visibleQueryFieldKeys = ref<string[]>([])
+
+/** 高级查询字段元数据 */
+const queryFieldsMeta = computed(() =>
+  WORKCENTERLINE_QUERY_FIELDS.map((key) => ({ key, label: pi.queryLabel(key) })),
+)
+
+function handleAdvancedQuery() {
+  advancedQueryVisible.value = true
+}
+
+function handleAdvancedQuerySubmit() {
+  advancedQueryVisible.value = false
+  currentPage.value = getTaktDefaultPageIndex()
+  void loadData()
+}
+
+function handleAdvancedQueryReset() {
+  advancedQueryForm.value = createEmptyAdvancedQueryForm()
+}
 const columnSettingVisible = ref(false)
 /** 表格当前可见列 key */
 const visibleColumnKeys = ref<string[]>([...WORKCENTERLINE_DEFAULT_VISIBLE_COLUMN_KEYS])
@@ -307,6 +564,16 @@ const columns = computed<TableColumnsType>(() => [
     fixed: 'left',
     customRender: ({ record }: { record: WorkCenterLine }) =>
       String(getWorkCenterLineField(record, 'workCenterLineId') ?? ''),
+  },
+  {
+    title: pi.label('workCenterHeaderId'),
+    dataIndex: 'workCenterHeaderId',
+    key: 'workCenterHeaderId',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: WorkCenterLine }) =>
+      String(getWorkCenterLineField(record, 'workCenterHeaderId') ?? ''),
   },
   {
     title: pi.label('workCenterCode'),
@@ -377,16 +644,6 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
     customRender: ({ record }: { record: WorkCenterLine }) =>
       String(getWorkCenterLineField(record, 'resourceStatus') ?? ''),
-  },
-  {
-    title: pi.label('remark'),
-    dataIndex: 'remark',
-    key: 'remark',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: WorkCenterLine }) =>
-      String(getWorkCenterLineField(record, 'remark') ?? ''),
   },
   CreateActionColumn({
     actions: [
@@ -542,6 +799,19 @@ function buildListQuery(overrides?: Partial<WorkCenterLineQuery>): WorkCenterLin
   for (const key of WORKCENTERLINE_QUERY_STRING_FIELDS) {
     assignTrimmed(key, form[key])
   }
+  if (form.resourceType !== undefined && form.resourceType !== null) {
+    query.resourceType = form.resourceType
+  }
+  if (form.parallelCapacity !== undefined && form.parallelCapacity !== null) {
+    query.parallelCapacity = form.parallelCapacity
+  }
+  if (form.efficiencyRate !== undefined && form.efficiencyRate !== null) {
+    query.efficiencyRate = form.efficiencyRate
+  }
+  if (form.resourceStatus !== undefined && form.resourceStatus !== null) {
+    query.resourceStatus = form.resourceStatus
+  }
+  applyListPeriod(query)
   return query
 }
 
@@ -560,8 +830,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -619,6 +888,7 @@ function handleSearch() {
 
 function handleQueryReset() {
   queryKeyword.value = ''
+  resetListPeriod()
   currentPage.value = getTaktDefaultPageIndex()
   void loadData()
 }
@@ -744,7 +1014,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getWorkCenterLineTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -800,8 +1070,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }

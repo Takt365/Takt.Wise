@@ -622,18 +622,6 @@ public class TaktSalesQuotationProductService : TaktServiceBase, ITaktSalesQuota
             exp = exp.And(x => x.Remark != null && x.Remark.Contains(remark));
         }
 
-        if (queryDto?.PricingDateStart.HasValue == true)
-        {
-            var pricingDateStart = queryDto.PricingDateStart.Value;
-            exp = exp.And(x => x.PricingDate >= pricingDateStart);
-        }
-
-        if (queryDto?.PricingDateEnd.HasValue == true)
-        {
-            var pricingDateEnd = queryDto.PricingDateEnd.Value;
-            exp = exp.And(x => x.PricingDate <= pricingDateEnd);
-        }
-
         if (queryDto?.CreatedAtStart.HasValue == true)
         {
             var createdAtStart = queryDto.CreatedAtStart.Value;
@@ -777,10 +765,6 @@ public class TaktSalesQuotationProductService : TaktServiceBase, ITaktSalesQuota
             return true;
         }
         if (queryDto.IsObsolete.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.PricingDateStart.HasValue || queryDto.PricingDateEnd.HasValue)
         {
             return true;
         }

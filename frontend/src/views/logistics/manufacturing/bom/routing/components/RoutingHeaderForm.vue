@@ -175,12 +175,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('effectiveDate')"
-                name="effectiveDate"
+                :label="pi.label('validFrom')"
+                name="validFrom"
               >
                 <a-date-picker
-                  v-model:value="formState.effectiveDate"
-                  :placeholder="pi.ph('effectiveDate')"
+                  v-model:value="formState.validFrom"
+                  :placeholder="pi.ph('validFrom')"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -198,12 +198,12 @@
           <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('expiryDate')"
-                name="expiryDate"
+                :label="pi.label('validTo')"
+                name="validTo"
               >
                 <a-date-picker
-                  v-model:value="formState.expiryDate"
-                  :placeholder="pi.ph('expiryDate')"
+                  v-model:value="formState.validTo"
+                  :placeholder="pi.ph('validTo')"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -404,6 +404,7 @@
  * @module views/logistics/manufacturing/bom/routing/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useRoutingHeaderI18n } from '../composables/useRoutingHeaderI18n'
 
@@ -451,7 +452,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","workCenter","routingCode","routingName","routingGroupCode","routingGroupName","purpose","materialCode","version","routingStatus","effectiveDate","expiryDate","routingDescription","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","workCenter","routingCode","routingName","routingGroupCode","routingGroupName","purpose","materialCode","version","routingStatus","validFrom","validTo","routingDescription","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveNextDetailLineNumber } from '@/utils/taktSequence'
@@ -582,7 +583,7 @@ const routingLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<RoutingHeaderCreate & { routingHeaderId?: string }> | null | undefined) {
-  const rows_routingHeaderItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
+  const rows_routingHeaderItem = readUnknownRecordList(copyUnknownRecord(val).items)
   childRoutingLineRows.value = rows_routingHeaderItem
 }
 
@@ -647,9 +648,10 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
+  validTo: '9999-12-31',
   purpose: 1,
   routingStatus: 4
 }
@@ -672,9 +674,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.routingHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).items
+    delete next.items
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -685,7 +687,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -775,7 +777,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('purpose' in payload) {
     const rawpurpose = payload.purpose
@@ -816,7 +818,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.routingHeaderId)
+  applyScopeDefaults(formState, !props.formData?.routingHeaderId)
   childRoutingLineRows.value = []
   routingLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

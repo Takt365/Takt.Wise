@@ -117,6 +117,39 @@ export function taktCompareBomLineAndLevel(
 }
 
 /**
+ * 报价构成默认排序：产品编码 → 行号 → 层级 → BOM 项目号（与后端 TaktBomTreeHelper.CompareProductLineLevelBomItem 对齐）
+ * @param productCodeA 产品编码 A
+ * @param lineNumberA 行号 A
+ * @param bomLevelA 层级 A
+ * @param bomItemCodeA BOM 项目号 A
+ * @param productCodeB 产品编码 B
+ * @param lineNumberB 行号 B
+ * @param bomLevelB 层级 B
+ * @param bomItemCodeB BOM 项目号 B
+ * @returns 比较结果
+ */
+export function taktCompareProductLineLevelBomItem(
+  productCodeA: string | null | undefined,
+  lineNumberA: number,
+  bomLevelA: string | null | undefined,
+  bomItemCodeA: string | null | undefined,
+  productCodeB: string | null | undefined,
+  lineNumberB: number,
+  bomLevelB: string | null | undefined,
+  bomItemCodeB: string | null | undefined,
+): number {
+  const productDiff = (productCodeA ?? '').trim().localeCompare((productCodeB ?? '').trim(), undefined, { sensitivity: 'accent' })
+  if (productDiff !== 0) {
+    return productDiff
+  }
+  const lineLevelDiff = taktCompareBomLineAndLevel(lineNumberA, bomLevelA, lineNumberB, bomLevelB)
+  if (lineLevelDiff !== 0) {
+    return lineLevelDiff
+  }
+  return (bomItemCodeA ?? '').trim().localeCompare((bomItemCodeB ?? '').trim())
+}
+
+/**
  * 按层级与行号构建树。rows 为空数组时返回空根列表。
  * @template T 行数据
  * @param rows 同一棵树的行

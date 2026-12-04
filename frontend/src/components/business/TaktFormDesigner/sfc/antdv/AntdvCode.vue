@@ -78,7 +78,7 @@ function onDownload() {
     line-height: 1.5;
   }
   .antdv-code__pre code {
-    font-family: ui-monospace, 'SF Mono', Monaco, 'Cascadia Code', monospace;
+    font-family: var(--takt-font-mono);
   }
   .antdv-code__download {
     margin-top: 8px;

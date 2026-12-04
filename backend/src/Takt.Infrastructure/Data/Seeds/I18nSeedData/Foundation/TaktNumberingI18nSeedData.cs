@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Foundation
 // 文件名称：TaktNumberingI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：Numbering 实体字段国际化种子（已对齐前端 locales：src/locales/foundation/numbering）
+// 功能描述：TaktNumbering 实体字段国际化种子（已对齐前端 locales：src/locales/foundation/numbering）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -136,13 +136,13 @@ public class TaktNumberingI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.numbering.prefixcode", "zh-HK", "前缀编码_hk", "前缀编码（如：PUR、SORD、ANN）"),
 
             // entity.numbering.dateformat
-            new CultureLineSeedItem("entity.numbering.dateformat", "en-US", "日期格式_us", "日期格式（字典 sys_numbering_date_format；none/空=不使用日期；yyyy、yyyyMM、yyyyMMdd、yyyyMMddHH；须与 reset_period 粒度匹配）"),
+            new CultureLineSeedItem("entity.numbering.dateformat", "en-US", "日期格式_us", "日期格式（字典 sys_numbering_date_format；none/空=不使用日期；yyyy、yyyyq、yyyyww、yyyyMM、yyyyMMdd、yyyyMMddHH；须与 reset_period 粒度匹配）"),
             // entity.numbering.dateformat
-            new CultureLineSeedItem("entity.numbering.dateformat", "ja-JP", "日期格式_jp", "日期格式（字典 sys_numbering_date_format；none/空=不使用日期；yyyy、yyyyMM、yyyyMMdd、yyyyMMddHH；须与 reset_period 粒度匹配）"),
+            new CultureLineSeedItem("entity.numbering.dateformat", "ja-JP", "日期格式_jp", "日期格式（字典 sys_numbering_date_format；none/空=不使用日期；yyyy、yyyyq、yyyyww、yyyyMM、yyyyMMdd、yyyyMMddHH；须与 reset_period 粒度匹配）"),
             // entity.numbering.dateformat
-            new CultureLineSeedItem("entity.numbering.dateformat", "zh-CN", "日期格式", "日期格式（字典 sys_numbering_date_format；none/空=不使用日期；yyyy、yyyyMM、yyyyMMdd、yyyyMMddHH；须与 reset_period 粒度匹配）"),
+            new CultureLineSeedItem("entity.numbering.dateformat", "zh-CN", "日期格式", "日期格式（字典 sys_numbering_date_format；none/空=不使用日期；yyyy、yyyyq、yyyyww、yyyyMM、yyyyMMdd、yyyyMMddHH；须与 reset_period 粒度匹配）"),
             // entity.numbering.dateformat
-            new CultureLineSeedItem("entity.numbering.dateformat", "zh-HK", "日期格式_hk", "日期格式（字典 sys_numbering_date_format；none/空=不使用日期；yyyy、yyyyMM、yyyyMMdd、yyyyMMddHH；须与 reset_period 粒度匹配）"),
+            new CultureLineSeedItem("entity.numbering.dateformat", "zh-HK", "日期格式_hk", "日期格式（字典 sys_numbering_date_format；none/空=不使用日期；yyyy、yyyyq、yyyyww、yyyyMM、yyyyMMdd、yyyyMMddHH；须与 reset_period 粒度匹配）"),
 
             // entity.numbering.sequencelength
             new CultureLineSeedItem("entity.numbering.sequencelength", "en-US", "流水位数_us", "流水位数（3=001, 4=0001, 5=00001, 6=000001）"),
@@ -172,13 +172,13 @@ public class TaktNumberingI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.numbering.suffixcode", "zh-HK", "后缀编码_hk", "后缀编码（可选，最多 4 位）"),
 
             // entity.numbering.resetperiod
-            new CultureLineSeedItem("entity.numbering.resetperiod", "en-US", "重置周期_us", "重置周期（字典 sys_reset_period；DictValue=None|Annually|Monthly|Daily；须与 date_format 粒度匹配）"),
+            new CultureLineSeedItem("entity.numbering.resetperiod", "en-US", "重置周期_us", "重置周期（字典 sys_reset_period；DictValue=None|Annually|Quarterly|Weekly|Monthly|Daily；须与 date_format 粒度匹配）"),
             // entity.numbering.resetperiod
-            new CultureLineSeedItem("entity.numbering.resetperiod", "ja-JP", "重置周期_jp", "重置周期（字典 sys_reset_period；DictValue=None|Annually|Monthly|Daily；须与 date_format 粒度匹配）"),
+            new CultureLineSeedItem("entity.numbering.resetperiod", "ja-JP", "重置周期_jp", "重置周期（字典 sys_reset_period；DictValue=None|Annually|Quarterly|Weekly|Monthly|Daily；须与 date_format 粒度匹配）"),
             // entity.numbering.resetperiod
-            new CultureLineSeedItem("entity.numbering.resetperiod", "zh-CN", "重置周期", "重置周期（字典 sys_reset_period；DictValue=None|Annually|Monthly|Daily；须与 date_format 粒度匹配）"),
+            new CultureLineSeedItem("entity.numbering.resetperiod", "zh-CN", "重置周期", "重置周期（字典 sys_reset_period；DictValue=None|Annually|Quarterly|Weekly|Monthly|Daily；须与 date_format 粒度匹配）"),
             // entity.numbering.resetperiod
-            new CultureLineSeedItem("entity.numbering.resetperiod", "zh-HK", "重置周期_hk", "重置周期（字典 sys_reset_period；DictValue=None|Annually|Monthly|Daily；须与 date_format 粒度匹配）"),
+            new CultureLineSeedItem("entity.numbering.resetperiod", "zh-HK", "重置周期_hk", "重置周期（字典 sys_reset_period；DictValue=None|Annually|Quarterly|Weekly|Monthly|Daily；须与 date_format 粒度匹配）"),
 
             // entity.numbering.startingnumber
             new CultureLineSeedItem("entity.numbering.startingnumber", "en-US", "起始编码_us", "起始编码（样例；空表首号形态如 …000001；取号成功后可更新为最近一次产出编码；实际流水以业务表编码 max 为准）"),

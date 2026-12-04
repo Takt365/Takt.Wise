@@ -20,6 +20,7 @@ export const WORKCENTERLINE_SELF_I18N_KEY = buildEntitySelfI18nKey(WORKCENTERLIN
 
 /** 列表业务列（不含主键） */
 export const WORKCENTERLINE_LIST_FIELDS = [
+  'workCenterHeaderId',
   'workCenterCode',
   'resourceCode',
   'resourceName',
@@ -27,11 +28,11 @@ export const WORKCENTERLINE_LIST_FIELDS = [
   'parallelCapacity',
   'efficiencyRate',
   'resourceStatus',
-  'remark',
 ] as const
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
 export const WORKCENTERLINE_DEFAULT_VISIBLE_COLUMN_KEYS = [
+  'workCenterHeaderId',
   'workCenterCode',
   'resourceCode',
   'resourceName',
@@ -52,7 +53,18 @@ export const WORKCENTERLINE_SUMMARY_SUM_FIELDS = [
 
 /** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
 export const WORKCENTERLINE_PLACEHOLDER = {
-
+  tenantCode: 'optional',
+  companyCode: 'optional',
+  cultureCode: 'optional',
+  plantCode: 'optional',
+  workCenterCode: 'select',
+  numberingRuleCode: 'select',
+  resourceCode: 'optional',
+  resourceName: 'required',
+  resourceType: 'select',
+  parallelCapacity: 'select',
+  efficiencyRate: 'select',
+  resourceStatus: 'select',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
 /** 表单 ph() 可接受的字段（与 PLACEHOLDER 键一致，避免与 LIST_FIELDS 导航列混用） */
@@ -60,16 +72,31 @@ export type WorkCenterLineField = keyof typeof WORKCENTERLINE_PLACEHOLDER
 
 /** 高级查询可 trim 的字符串字段 */
 export const WORKCENTERLINE_QUERY_STRING_FIELDS = [
-
+  'cultureCode',
+  'workCenterCode',
+  'resourceCode',
+  'resourceName',
+  'createdAtStart',
+  'createdAtEnd',
+  'extField',
+  'remark',
 ] as const satisfies readonly (keyof WorkCenterLineQuery)[]
 
-export type WorkCenterLineQueryField = (typeof WORKCENTERLINE_QUERY_STRING_FIELDS)[number]
+export type WorkCenterLineQueryField =
+  | (typeof WORKCENTERLINE_QUERY_STRING_FIELDS)[number]
+  | 'resourceType' | 'parallelCapacity' | 'efficiencyRate' | 'resourceStatus'
 
 /** 高级查询抽屉全部字段（含数值） */
-export const WORKCENTERLINE_QUERY_FIELDS: readonly WorkCenterLineQueryField[] = [...WORKCENTERLINE_QUERY_STRING_FIELDS]
+export const WORKCENTERLINE_QUERY_FIELDS: readonly WorkCenterLineQueryField[] = [
+  ...WORKCENTERLINE_QUERY_STRING_FIELDS,
+  'resourceType',
+  'parallelCapacity',
+  'efficiencyRate',
+  'resourceStatus',
+]
 
 /**
- * WorkCenterLine字段 i18n：index / work-center-line-form 统一入口
+ * WorkCenterLine字段 i18n：index / WorkCenterLineForm 统一入口
  */
 export function useWorkCenterLineI18n() {
   const ef = useEntityFieldI18n(WORKCENTERLINE_ENTITY_SLUG)

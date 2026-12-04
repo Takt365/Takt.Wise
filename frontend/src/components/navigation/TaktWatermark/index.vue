@@ -32,6 +32,8 @@
 <script setup lang="ts">
 import { useSettingStore } from '@/stores/common/useSettingStore'
 import { useThemeStore } from '@/stores/common/useThemeStore'
+import { useLocaleStore } from '@/stores/foundation/useLocaleStore'
+import { resolveTaktSansFontFamily } from '@/utils/taktFonts'
 
 interface FontConfig {
   fontSize?: number | string
@@ -76,14 +78,18 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { setting } = storeToRefs(useSettingStore())
 const themeStore = useThemeStore()
+const localeStore = useLocaleStore()
 const show = computed(() => setting.value.watermark)
 const watermarkContent = computed(() => {
   return props.content ?? setting.value.watermarkContent
 })
 
-/** 按主题适配水印颜色：亮色用深色半透明，暗色用浅色半透明 */
+/** 按主题适配水印颜色：亮色用深色半透明，暗色用浅色半透明；字体随简繁区域切换 */
 const fontByTheme = computed(() => {
-  const base = props.font ?? { fontSize: 16 }
+  const base = props.font ?? {
+    fontSize: 16,
+    fontFamily: resolveTaktSansFontFamily(localeStore.currentLocale),
+  }
   if (base.color !== undefined) return { ...base }
   const color =
     themeStore.resolvedTheme === 'dark'

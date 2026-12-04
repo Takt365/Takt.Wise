@@ -36,7 +36,6 @@ export const PURCHASEREQUEST_LIST_FIELDS = [
   'pricingConditionCode',
   'currencyCode',
   'taxCode',
-  'taxRate',
   'taxAmount',
   'totalQuantity',
   'totalAmount',
@@ -71,7 +70,6 @@ export const PURCHASEREQUEST_PLACEHOLDER = {
   pricingConditionCode: 'optional',
   currencyCode: 'select',
   taxCode: 'optional',
-  taxRate: 'select',
   taxAmount: 'select',
   totalQuantity: 'select',
   totalAmount: 'select',
@@ -124,14 +122,13 @@ export const PURCHASEREQUEST_QUERY_STRING_FIELDS = [
 
 export type PurchaseRequestHeaderQueryField =
   | (typeof PURCHASEREQUEST_QUERY_STRING_FIELDS)[number]
-  | 'chainScheme' | 'poDecision' | 'taxRate' | 'taxAmount' | 'totalQuantity' | 'totalAmount' | 'convertedQuantity' | 'convertedAmount' | 'plannedDeliveryTime' | 'minOrderQuantity' | 'requestStatus' | 'convertedStatus' | 'approvalStatus'
+  | 'chainScheme' | 'poDecision' | 'taxAmount' | 'totalQuantity' | 'totalAmount' | 'convertedQuantity' | 'convertedAmount' | 'plannedDeliveryTime' | 'minOrderQuantity' | 'requestStatus' | 'convertedStatus' | 'approvalStatus'
 
 /** 高级查询抽屉全部字段（含数值） */
 export const PURCHASEREQUEST_QUERY_FIELDS: readonly PurchaseRequestHeaderQueryField[] = [
   ...PURCHASEREQUEST_QUERY_STRING_FIELDS,
   'chainScheme',
   'poDecision',
-  'taxRate',
   'taxAmount',
   'totalQuantity',
   'totalAmount',

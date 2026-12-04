@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Bom
 // 文件名称：TaktBomMaterialCostHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：BomMaterialCostHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktBomMaterialCostHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -163,13 +163,13 @@ public class TaktBomMaterialCostHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.bommaterialcostheader.latestpurchasecost", "zh-HK", "最近采购成本_hk", "最近采购成本（与产品月计算同一快照口径：批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空、用量 &gt; 0.001；行金额=组件数量×(净价÷采购价格单位)）"),
 
             // entity.bommaterialcostheader.standardcost
-            new CultureLineSeedItem("entity.bommaterialcostheader.standardcost", "en-US", "标准成本_us", "标准成本（与产品月计算同一快照口径：批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空、用量 > 0.001；行金额=组件数量×(标准价格÷标准价格单位)）"),
+            new CultureLineSeedItem("entity.bommaterialcostheader.standardcost", "en-US", "标准成本_us", "标准成本（与产品月计算同一快照口径：批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空、用量 &gt; 0.001；行金额=组件数量×(标准价格÷标准价格单位)）"),
             // entity.bommaterialcostheader.standardcost
-            new CultureLineSeedItem("entity.bommaterialcostheader.standardcost", "ja-JP", "标准成本_jp", "标准成本（与产品月计算同一快照口径：批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空、用量 > 0.001；行金额=组件数量×(标准价格÷标准价格单位)）"),
+            new CultureLineSeedItem("entity.bommaterialcostheader.standardcost", "ja-JP", "标准成本_jp", "标准成本（与产品月计算同一快照口径：批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空、用量 &gt; 0.001；行金额=组件数量×(标准价格÷标准价格单位)）"),
             // entity.bommaterialcostheader.standardcost
-            new CultureLineSeedItem("entity.bommaterialcostheader.standardcost", "zh-CN", "标准成本", "标准成本（与产品月计算同一快照口径：批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空、用量 > 0.001；行金额=组件数量×(标准价格÷标准价格单位)）"),
+            new CultureLineSeedItem("entity.bommaterialcostheader.standardcost", "zh-CN", "标准成本", "标准成本（与产品月计算同一快照口径：批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空、用量 &gt; 0.001；行金额=组件数量×(标准价格÷标准价格单位)）"),
             // entity.bommaterialcostheader.standardcost
-            new CultureLineSeedItem("entity.bommaterialcostheader.standardcost", "zh-HK", "标准成本_hk", "标准成本（与产品月计算同一快照口径：批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空、用量 > 0.001；行金额=组件数量×(标准价格÷标准价格单位)）"),
+            new CultureLineSeedItem("entity.bommaterialcostheader.standardcost", "zh-HK", "标准成本_hk", "标准成本（与产品月计算同一快照口径：批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F、特殊采购类为空、用量 &gt; 0.001；行金额=组件数量×(标准价格÷标准价格单位)）"),
 
             // entity.bommaterialcostheader.currencycode
             new CultureLineSeedItem("entity.bommaterialcostheader.currencycode", "en-US", "币种_us", "币种（字典 accounting_financial_currency_code；如 CNY/USD）"),

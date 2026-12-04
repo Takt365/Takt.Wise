@@ -950,6 +950,7 @@
  * @module views/code/generator/gen-header/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useGenHeaderI18n } from '../composables/useGenHeaderI18n'
 
@@ -1142,7 +1143,7 @@ const genLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<GenHeaderCreate & { genHeaderId?: string }> | null | undefined) {
-  const rows_genLine = ((val as any)?.columns ?? []) as Record<string, unknown>[]
+  const rows_genLine = readUnknownRecordList(copyUnknownRecord(val).columns)
   maxGenLineLineNumber.value = Number((val as { maxGenLineLineNumber?: number })?.maxGenLineLineNumber) || 0
   childGenLineRows.value = rows_genLine
   syncMaxGenLineLineNumber(rows_genLine)
@@ -1213,7 +1214,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   void target
@@ -1232,9 +1233,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.genHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).columns
+    delete next.columns
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -1245,7 +1246,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -1507,7 +1508,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('inDatabase' in payload) {
     const rawinDatabase = payload.inDatabase
@@ -1644,7 +1645,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.genHeaderId)
+  applyScopeDefaults(formState, !props.formData?.genHeaderId)
   childGenLineRows.value = []
   genLineTableRef.value?.resetRows?.()
   maxGenLineLineNumber.value = 0

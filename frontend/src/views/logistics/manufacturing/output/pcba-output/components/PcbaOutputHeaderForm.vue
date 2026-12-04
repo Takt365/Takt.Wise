@@ -378,10 +378,36 @@
         <TaktSelect
           v-model:value="record.completedStatus"
           dict-type="logistics_manufacturing_pcba_completed_status"
+          force-select
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
           :placeholder="pcbaOutputLinePi.ph('completedStatus')"
-          disabled
+          :disabled="loading"
+          allow-clear
+        />
+      </template>
+      <template #cell-downtimeReason="{ record }">
+        <TaktSelect
+          v-model:value="record.downtimeReason"
+          mode="multiple"
+          :dict-type="PCBA_DETAIL_DOWNTIME_REASON_DICT"
+          class="w-full"
+          :get-popup-container="getSelectPopupContainer"
+          :placeholder="pcbaOutputLinePi.ph('downtimeReason')"
+          :disabled="loading"
+          allow-clear
+        />
+      </template>
+      <template #cell-unachievedReason="{ record }">
+        <TaktSelect
+          v-model:value="record.unachievedReason"
+          mode="multiple"
+          :dict-type="PCBA_DETAIL_UNACHIEVED_REASON_DICT"
+          class="w-full"
+          :get-popup-container="getSelectPopupContainer"
+          :placeholder="pcbaOutputLinePi.ph('unachievedReason')"
+          :disabled="loading"
+          allow-clear
         />
       </template>
       <template #cell-isObsolete="{ record }">
@@ -406,6 +432,8 @@
  * @module views/logistics/manufacturing/output/pcba-output/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
+import { message } from 'ant-design-vue'
 import type { Rule } from 'ant-design-vue/es/form'
 import { usePcbaOutputHeaderI18n } from '../composables/usePcbaOutputHeaderI18n'
 import {
@@ -417,11 +445,18 @@ import {
 /** 实体字段 i18n */
 const pi = usePcbaOutputHeaderI18n()
 
+/** 页面静态文案前缀（机种/点数/工时校验提示） */
+const PCBA_OUTPUT_PAGE_I18N = 'logistics.manufacturing.output.pcba-output.page'
+
 import type { PcbaOutputHeaderCreate } from '@/types/logistics/manufacturing/output/pcbaOutputHeader.types'
 import {
   buildPcbaProductionTeamOptionsParams,
 } from '../../composables/productionTeamCategory'
-import { PCBA_DETAIL_PCB_BOARD_TYPE_DICT } from '../composables/pcbaOutputLineDictFormat'
+import {
+  PCBA_DETAIL_DOWNTIME_REASON_DICT,
+  PCBA_DETAIL_PCB_BOARD_TYPE_DICT,
+  PCBA_DETAIL_UNACHIEVED_REASON_DICT,
+} from '../composables/pcbaOutputLineDictFormat'
 import { usePcbaOutputLineDictFormat } from '../composables/usePcbaOutputLineDictFormat'
 import { RiQuestionLine } from '@remixicon/vue'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
@@ -431,6 +466,7 @@ import {
   applyProductionOrderFormFillToMaster,
   fetchProductionOrderFormFill,
   mapFormFillDefaultDetailsToPcbaRows,
+  MANUFACTURING_DEFAULT_SHIFT_DAY,
 } from '../../composables/useProductionOrderFormFill'
 
 /** i18n 翻译函数 */
@@ -594,23 +630,10 @@ const pcbaOutputLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
     width: 100,
   },
   {
-    key: 'timePeriod',
-    title: pcbaOutputLinePi.label('timePeriod'),
-    editor: 'input',
-    width: 140,
-  },
-  {
     key: 'teamCode',
     title: pcbaOutputLinePi.label('teamCode'),
     width: 140,
   },
-  {
-    key: 'prodEquipCode',
-    title: pcbaOutputLinePi.label('prodEquipCode'),
-    width: 140,
-  },
-  buildPcbaDetailNumberColumn('directLabor'),
-  buildPcbaDetailNumberColumn('indirectLabor'),
   {
     key: 'shiftNo',
     title: pcbaOutputLinePi.label('shiftNo'),
@@ -623,17 +646,10 @@ const pcbaOutputLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
     width: 120,
   },
   {
-    key: 'stdLaborCapacity',
-    title: pcbaOutputLinePi.label('stdLaborCapacity'),
+    key: 'stdShorts',
+    title: pcbaOutputLinePi.label('stdShorts'),
     editor: 'readonly',
-    width: 140,
-  },
-  buildPcbaDetailNumberColumn('stdShorts'),
-  {
-    key: 'stdEquipmentCapacity',
-    title: pcbaOutputLinePi.label('stdEquipmentCapacity'),
-    editor: 'readonly',
-    width: 140,
+    width: 120,
   },
   {
     key: 'pcbBoardType',
@@ -656,7 +672,7 @@ const pcbaOutputLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
     key: 'completedStatus',
     title: pcbaOutputLinePi.label('completedStatus'),
-    width: 120,
+    width: 200,
   },
   {
     key: 'serialCode',
@@ -673,23 +689,6 @@ const pcbaOutputLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
     width: 180,
     allowClear: true,
     placeholder: pcbaOutputLinePi.ph('scrapReason'),
-  },
-  buildPcbaDetailNumberColumn('downtimeMinutes'),
-  {
-    key: 'downtimeReason',
-    title: pcbaOutputLinePi.label('downtimeReason'),
-    editor: 'input',
-    width: 140,
-    allowClear: true,
-    placeholder: pcbaOutputLinePi.ph('downtimeReason'),
-  },
-  {
-    key: 'downtimeDescription',
-    title: pcbaOutputLinePi.label('downtimeDescription'),
-    editor: 'textarea',
-    rows: 1,
-    placeholder: pcbaOutputLinePi.ph('downtimeDescription'),
-    width: 180,
   },
   {
     key: 'inputMinutes',
@@ -710,11 +709,53 @@ const pcbaOutputLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
   buildPcbaDetailNumberColumn('switchTime'),
   buildPcbaDetailNumberColumn('stopTime'),
   buildPcbaDetailNumberColumn('totalMinutes'),
+  // 生产时段→设备→直接/间接人员→人员/设备标准产能→停线…→未达成…→报工工时/混合生产（只读）
+  {
+    key: 'timePeriod',
+    title: pcbaOutputLinePi.label('timePeriod'),
+    editor: 'input',
+    width: 140,
+  },
+  {
+    key: 'prodEquipCode',
+    title: pcbaOutputLinePi.label('prodEquipCode'),
+    width: 140,
+  },
+  buildPcbaDetailNumberColumn('directLabor'),
+  buildPcbaDetailNumberColumn('indirectLabor'),
+  // 人员/设备标准产能：只读派生；排在间接人员与停线时间之间
+  {
+    key: 'stdLaborCapacity',
+    title: pcbaOutputLinePi.label('stdLaborCapacity'),
+    editor: 'readonly',
+    width: 140,
+  },
+  {
+    key: 'stdEquipmentCapacity',
+    title: pcbaOutputLinePi.label('stdEquipmentCapacity'),
+    editor: 'readonly',
+    width: 140,
+  },
+  buildPcbaDetailNumberColumn('downtimeMinutes'),
+  {
+    key: 'downtimeReason',
+    title: pcbaOutputLinePi.label('downtimeReason'),
+    width: 160,
+    allowClear: true,
+    placeholder: pcbaOutputLinePi.ph('downtimeReason'),
+  },
+  {
+    key: 'downtimeDescription',
+    title: pcbaOutputLinePi.label('downtimeDescription'),
+    editor: 'textarea',
+    rows: 1,
+    placeholder: pcbaOutputLinePi.ph('downtimeDescription'),
+    width: 180,
+  },
   {
     key: 'unachievedReason',
     title: pcbaOutputLinePi.label('unachievedReason'),
-    editor: 'input',
-    width: 140,
+    width: 160,
     allowClear: true,
     placeholder: pcbaOutputLinePi.ph('unachievedReason'),
   },
@@ -726,8 +767,19 @@ const pcbaOutputLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
     placeholder: pcbaOutputLinePi.ph('unachievedDescription'),
     width: 180,
   },
-  buildPcbaDetailNumberColumn('confirmMinutes'),
-  buildPcbaDetailNumberColumn('mixedProd'),
+  {
+    key: 'confirmMinutes',
+    title: pcbaOutputLinePi.label('confirmMinutes'),
+    editor: 'readonly',
+    width: 120,
+    summary: 'sum',
+  },
+  {
+    key: 'mixedProd',
+    title: pcbaOutputLinePi.label('mixedProd'),
+    editor: 'readonly',
+    width: 120,
+  },
   {
     key: 'achievementRate',
     title: pcbaOutputLinePi.label('achievementRate'),
@@ -743,7 +795,7 @@ const pcbaOutputLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<PcbaOutputHeaderCreate & { pcbaOutputHeaderId?: string }> | null | undefined) {
-  const rows_pcbaOutputLine = ((val as any)?.lines ?? []) as Record<string, unknown>[]
+  const rows_pcbaOutputLine = readUnknownRecordList(copyUnknownRecord(val).lines)
   childPcbaOutputLineRows.value = rows_pcbaOutputLine.map((row) => {
     const next = { ...row }
     hydrateDetailDictFields(next)
@@ -757,11 +809,12 @@ function createDefaultPcbaOutputLineRow(): Record<string, unknown> {
     prodOrderCode: String(formState.prodOrderCode ?? '').trim(),
     lineNumber: allocateNextPcbaOutputLineNumber(),
     timePeriod: '',
+    operationDesc: '',
     teamCode: '',
     prodEquipCode: '',
     directLabor: 0,
     indirectLabor: 0,
-    shiftNo: 1,
+    shiftNo: MANUFACTURING_DEFAULT_SHIFT_DAY,
     stdMinutes: 0,
     stdLaborCapacity: 0,
     stdShorts: 0,
@@ -799,7 +852,7 @@ function createDefaultPcbaOutputLineRow(): Record<string, unknown> {
 
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
-  const masterId = props.formData?.pcbaOutputHeaderId ?? ''
+  const masterId = String(props.formData?.pcbaOutputHeaderId ?? '').trim()
   const isUpdate = Boolean(masterId)
   return {
     ...formState,
@@ -809,7 +862,8 @@ function buildSubmitPayload() {
         tenantCode: tenantStore.tenantCode,
         companyCode: tenantStore.companyCode,
         cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
-        pcbaOutputHeaderId: masterId,
+        // 新增时主表尚未落库：须传 0，禁止 ""（后端 long 无法反序列化空串）
+        pcbaOutputHeaderId: isUpdate ? masterId : 0,
         prodOrderCode: String(row.prodOrderCode ?? '').trim() || String(formState.prodOrderCode ?? '').trim(),
       }
       formatDetailDictFieldsForSubmit(normalized)
@@ -818,6 +872,8 @@ function buildSubmitPayload() {
       } else {
         delete normalized.pcbaOutputLineId
       }
+      // 工序描述仅前端按工作中心校验用，不提交
+      delete normalized.operationDesc
       return normalized
     }),
   }
@@ -838,7 +894,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 /** 班组下拉：按工厂 + PCBA 分类 */
 const pcbaTeamOptionsParams = computed(() =>
@@ -892,9 +948,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.pcbaOutputHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).lines
+    delete next.lines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -905,7 +961,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
     void nextTick(() => {
@@ -966,12 +1022,72 @@ watch(
       hydrateDetailDictFields(next)
       return next
     })
+    warnPcbaFillMissingMasterData(childPcbaOutputLineRows.value)
     void nextTick(() => {
       recalcDetailScrollYPx()
       bindDetailHostResizeObserver()
+      void formRef.value?.validateFields?.(['modelCode']).catch(() => undefined)
     })
   }
 )
+
+/**
+ * 数值是否有效且大于 0（0/空视为未维护）
+ * @param value 待检查值
+ * @returns 有效正数则为 true
+ */
+function isPositiveNumber(value: unknown): boolean {
+  if (value === undefined || value === null || value === '') {
+    return false
+  }
+  const num = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(num) && num > 0
+}
+
+/**
+ * 工序描述是否按工时校验（含「手插修」或「制一」→ 标准工时；否则 → 标准点数）
+ * @param operationDesc 工序描述
+ * @returns 需校验标准工时则为 true
+ */
+function requiresStdMinutesByOperationDesc(operationDesc: unknown): boolean {
+  const desc = String(operationDesc ?? '')
+  return desc.includes('手插修') || desc.includes('制一')
+}
+
+/**
+ * 按工作中心工序描述校验明细标准点数/工时是否已维护
+ * @param rows 子表行（须含 operationDesc / stdMinutes / stdShorts）
+ * @returns 各行按规则均有效则为 true
+ */
+function hasValidStdPointAndHour(rows: readonly Record<string, unknown>[]): boolean {
+  if (!rows.length) {
+    return false
+  }
+  return rows.every((row) => {
+    const desc = String(row.operationDesc ?? '').trim()
+    if (!desc) {
+      // 编辑回显可能无工序描述：工时或点数任一已维护即可
+      return isPositiveNumber(row.stdMinutes) || isPositiveNumber(row.stdShorts)
+    }
+    if (requiresStdMinutesByOperationDesc(desc)) {
+      return isPositiveNumber(row.stdMinutes)
+    }
+    return isPositiveNumber(row.stdShorts)
+  })
+}
+
+/**
+ * 选工单回填后：机种或点数/工时缺失时即时提示
+ * @param rows 当前子表行
+ */
+function warnPcbaFillMissingMasterData(rows: readonly Record<string, unknown>[]): void {
+  if (!String(formState.modelCode ?? '').trim()) {
+    message.warning(t(`${PCBA_OUTPUT_PAGE_I18N}.validation.modelEmpty`))
+  }
+  if (!hasValidStdPointAndHour(rows)) {
+    message.warning(t(`${PCBA_OUTPUT_PAGE_I18N}.validation.stdPointOrHourEmpty`))
+  }
+}
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
@@ -996,11 +1112,28 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
+  modelCode: [
+    {
+      validator: async (_rule, value) => {
+        if (!String(value ?? '').trim()) {
+          return Promise.reject(t(`${PCBA_OUTPUT_PAGE_I18N}.validation.modelEmpty`))
+        }
+        return Promise.resolve()
+      },
+      trigger: 'change',
+    },
+  ],
 }))
 
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
 async function validate() {
   await formRef.value?.validate()
+  const detailRows =
+    pcbaOutputLineTableRef.value?.getRows?.() ?? childPcbaOutputLineRows.value
+  if (!hasValidStdPointAndHour(detailRows)) {
+    message.warning(t(`${PCBA_OUTPUT_PAGE_I18N}.validation.stdPointOrHourEmpty`))
+    throw new Error('pcba-output-std-point-or-hour-empty')
+  }
   await pcbaOutputLineTableRef.value?.validate?.()
   return formState
 }
@@ -1026,7 +1159,7 @@ function handleTeamLeaderChange(
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if (payload.teamLeaderEmployeeId === undefined || payload.teamLeaderEmployeeId === null || payload.teamLeaderEmployeeId === '') {
     delete payload.teamLeaderEmployeeId
@@ -1051,7 +1184,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.pcbaOutputHeaderId)
+  applyScopeDefaults(formState, !props.formData?.pcbaOutputHeaderId)
   childPcbaOutputLineRows.value = []
   pcbaOutputLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

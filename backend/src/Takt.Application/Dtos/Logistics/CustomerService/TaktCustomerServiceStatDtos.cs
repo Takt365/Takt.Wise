@@ -124,19 +124,19 @@ public class TaktServiceTicketStatDto
 }
 
 /// <summary>
-/// 服务合同统计查询 DTO（按生效日期区间）
+/// 服务合同统计查询 DTO（按有效起始日区间）
 /// </summary>
 public class TaktServiceContractStatQueryDto
 {
     /// <summary>
-    /// 生效日期（范围-开始；默认当月 1 日）
+    /// 有效起始日（范围-开始；默认当月 1 日）
     /// </summary>
-    public DateTime? EffectiveDateStart { get; set; }
+    public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围-结束；默认当月最后一日）
+    /// 有效起始日（范围-结束；默认当月最后一日）
     /// </summary>
-    public DateTime? EffectiveDateEnd { get; set; }
+    public DateTime? ValidFromEnd { get; set; }
 }
 
 /// <summary>

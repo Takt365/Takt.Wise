@@ -24,8 +24,8 @@ export const STANDARDOPERATIONRATE_LIST_FIELDS = [
   'financialYear',
   'operationType',
   'operationRate',
-  'effectiveDate',
-  'expiryDate',
+  'validFrom',
+  'validTo',
   'rateStatus',
 ] as const
 
@@ -38,8 +38,8 @@ export const STANDARDOPERATIONRATE_PLACEHOLDER = {
   financialYear: 'required',
   operationType: 'select',
   operationRate: 'select',
-  effectiveDate: 'select',
-  expiryDate: 'optional',
+  validFrom: 'select',
+  validTo: 'select',
   rateStatus: 'select',
   extField: 'optional',
   remark: 'optional',
@@ -51,10 +51,10 @@ export type StandardOperationRateField = keyof typeof STANDARDOPERATIONRATE_PLAC
 /** 高级查询可 trim 的字符串字段 */
 export const STANDARDOPERATIONRATE_QUERY_STRING_FIELDS = [
   'financialYear',
-  'effectiveDateStart',
-  'effectiveDateEnd',
-  'expiryDateStart',
-  'expiryDateEnd',
+  'validFromStart',
+  'validFromEnd',
+  'validToStart',
+  'validToEnd',
   'createdAtStart',
   'createdAtEnd',
   'extField',

@@ -100,6 +100,37 @@ public class TaktStandardOperationTimesController : TaktControllerBase
     }
 
     /// <summary>
+    /// 获取标准工时物料编码去重选项（工序描述包含关键字，默认「制一」）
+    /// </summary>
+    /// <param name="plantCode">工厂代码（可选）</param>
+    /// <param name="operationDescContains">工序描述包含（默认 制一）</param>
+    /// <param name="keyword">物料编码模糊关键字（可选）</param>
+    /// <param name="prodDate">生产日期（可选）</param>
+    /// <returns>下拉选项</returns>
+    [TaktPermission("logistics:manufacturing:bom:standard:operation:time:query", "标准工时物料选项")]
+    [HttpGet("options-material")]
+    public async Task<IActionResult> GetStandardOperationTimeMaterialOptionsAsync(
+        [FromQuery] string? plantCode = null,
+        [FromQuery] string? operationDescContains = null,
+        [FromQuery] string? keyword = null,
+        [FromQuery] DateTime? prodDate = null)
+    {
+        try
+        {
+            var result = await _standardOperationTimeService.GetStandardOperationTimeMaterialOptionsAsync(
+                plantCode,
+                operationDescContains,
+                keyword,
+                prodDate);
+            return Success(result, "查询成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
     /// 根据物料编码获取当前有效的标准工时列表
     /// </summary>
     /// <param name="materialCode">物料编码</param>

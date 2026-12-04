@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.EngineeringChange
 // 文件名称：TaktSourceEcLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SourceEcLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSourceEcLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -252,14 +252,14 @@ public class TaktSourceEcLineI18nSeedData : ITaktSeedDataCoordinator
             // entity.sourceecline.sourceoldpartdisposition
             new CultureLineSeedItem("entity.sourceecline.sourceoldpartdisposition", "zh-HK", "旧物料处理_hk", "旧物料处理（字典 logistics_manufacturing_ec_old_part_disposition；1=转用，2=废弃，3=返工，4=消耗，5=无处理，9=未定）"),
 
-            // entity.sourceecline.sourcebomeffectivedate
-            new CultureLineSeedItem("entity.sourceecline.sourcebomeffectivedate", "en-US", "BOM生效日期_us", "BOM生效日期"),
-            // entity.sourceecline.sourcebomeffectivedate
-            new CultureLineSeedItem("entity.sourceecline.sourcebomeffectivedate", "ja-JP", "BOM生效日期_jp", "BOM生效日期"),
-            // entity.sourceecline.sourcebomeffectivedate
-            new CultureLineSeedItem("entity.sourceecline.sourcebomeffectivedate", "zh-CN", "BOM生效日期", "BOM生效日期"),
-            // entity.sourceecline.sourcebomeffectivedate
-            new CultureLineSeedItem("entity.sourceecline.sourcebomeffectivedate", "zh-HK", "BOM生效日期_hk", "BOM生效日期"),
+            // entity.sourceecline.sourcebomvalidfrom
+            new CultureLineSeedItem("entity.sourceecline.sourcebomvalidfrom", "en-US", "BOM有效起始日_us", "BOM有效起始日"),
+            // entity.sourceecline.sourcebomvalidfrom
+            new CultureLineSeedItem("entity.sourceecline.sourcebomvalidfrom", "ja-JP", "BOM有效起始日_jp", "BOM有效起始日"),
+            // entity.sourceecline.sourcebomvalidfrom
+            new CultureLineSeedItem("entity.sourceecline.sourcebomvalidfrom", "zh-CN", "BOM有效起始日", "BOM有效起始日"),
+            // entity.sourceecline.sourcebomvalidfrom
+            new CultureLineSeedItem("entity.sourceecline.sourcebomvalidfrom", "zh-HK", "BOM有效起始日_hk", "BOM有效起始日"),
 
             // entity.sourceecline.isobsolete
             new CultureLineSeedItem("entity.sourceecline.isobsolete", "en-US", "是否作废_us", "是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）"),

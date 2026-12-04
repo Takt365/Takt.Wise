@@ -406,8 +406,8 @@ async function onCreateFolder(name: string) {
     message.warning(t('components.common.page.directoryexplore.needabsolutepath'))
     return
   }
-  let target = ''
-  let refreshPath = parent
+  let target: string
+  let refreshPath: string
   if (props.method === 'server') {
     const base = parent.replace(/\\+$/, '')
     target = `${base}\\${folderName}`
@@ -438,13 +438,6 @@ async function onCreateFolder(name: string) {
   } finally {
     creating.value = false
   }
-}
-
-/**
- * @deprecated 兼容旧调用；请用工具栏新建
- */
-async function createFolder() {
-  // no-op：由 explorer 弹窗触发 onCreateFolder
 }
 
 /**
@@ -530,7 +523,6 @@ watch(
     ftpState.port = props.initialPort || 21
     ftpState.userName = props.initialUserName || ''
     ftpState.password = ''
-    newFolderName.value = ''
     selecmedPath.value = props.initialPath || ''
     currentPath.value = props.initialPath || (props.method === 'ftp' ? '/' : '')
     items.value = []
@@ -556,7 +548,6 @@ defineExpose({
   browseFtpDirectory: (path?: string) => load(path || '/'),
   reload,
   refresh,
-  createFolder,
   resolveConfirmPath,
   getValues,
   getSelecmedPath: () => selecmedPath.value,

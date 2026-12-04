@@ -18,6 +18,7 @@ import type {
 import type {
   GenHeader,
   GenHeaderCreate,
+  GenHeaderQuery,
   GenHeaderUpdate
 } from '@/types/code/generator/genHeader.types';
 
@@ -36,7 +37,7 @@ const GEN_HEADER_API_BASE = 'TaktGenHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<GenHeader>>} 分页结果
  */
-export function getGenHeaderList(queryDto: any): Promise<TaktPagedResult<GenHeader>> {
+export function getGenHeaderList(queryDto: GenHeaderQuery): Promise<TaktPagedResult<GenHeader>> {
   return request<TaktPagedResult<GenHeader>>({
     url: `${GEN_HEADER_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importGenHeader(file: globalThis.File, sheetName?: string): Prom
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportGenHeader(
-  query?: any,
+  query?: GenHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

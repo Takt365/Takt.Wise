@@ -18,6 +18,7 @@ import type {
 import type {
   PurchaseSalesInventory,
   PurchaseSalesInventoryCreate,
+  PurchaseSalesInventoryQuery,
   PurchaseSalesInventorySort,
   PurchaseSalesInventoryStatus,
   PurchaseSalesInventoryUpdate
@@ -38,7 +39,7 @@ const PURCHASE_SALES_INVENTORY_API_BASE = 'TaktPurchaseSalesInventories';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseSalesInventory>>} 分页结果
  */
-export function getPurchaseSalesInventoryList(queryDto: any): Promise<TaktPagedResult<PurchaseSalesInventory>> {
+export function getPurchaseSalesInventoryList(queryDto: PurchaseSalesInventoryQuery): Promise<TaktPagedResult<PurchaseSalesInventory>> {
   return request<TaktPagedResult<PurchaseSalesInventory>>({
     url: `${PURCHASE_SALES_INVENTORY_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importPurchaseSalesInventory(file: globalThis.File, sheetName?: 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseSalesInventory(
-  query?: any,
+  query?: PurchaseSalesInventoryQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

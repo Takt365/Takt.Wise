@@ -17,7 +17,7 @@
     <template #leading>
 <div class="sales-price-deviation-query-bar__fields min-w-0 flex flex-1 flex-nowrap items-center gap-x-3 overflow-x-auto">
       <div class="flex items-center gap-1">
-        <span class="shrink-0 text-sm text-text-secondary whitespace-nowrap">{{ t(`${localePrefix}.periodRange`) }}</span>
+        <span class="shrink-0 text-sm text-text-secondary whitespace-nowrap">{{ t(periodLabelKey) }}</span>
         <a-range-picker
           v-model:value="periodRange"
           picker="month"
@@ -26,8 +26,8 @@
           :disabled-date="disabledDate"
           class="sales-price-deviation-query-bar__control sales-price-deviation-query-bar__control--period"
           :placeholder="[
-            t(`${localePrefix}.periodRange`),
-            t(`${localePrefix}.periodRange`),
+            t(periodLabelKey),
+            t(periodLabelKey),
           ]"
           @calendar-change="onCalendarChange"
           @open-change="onOpenChange"
@@ -74,9 +74,10 @@
  */
 import { useI18n } from 'vue-i18n'
 import {
-  getSalesPriceDeviationMaterialOptionsUrl,
-  getSalesPriceDeviationPlantOptionsUrl,
+  getSalesBillingPriceDeviationCustomerOptionsUrl,
+  getSalesBillingPriceDeviationMaterialOptionsUrl,
   getSalesPriceDeviationCustomerOptionsUrl,
+  getSalesPriceDeviationMaterialOptionsUrl,
 } from '@/api/logistics/sales/salesPriceDeviation.api'
 
 /** 期间最多 12 个月 */
@@ -91,6 +92,8 @@ const customerCode = defineModel<string | undefined>('customerCode')
 /** 物料 */
 const materialCode = defineModel<string | undefined>('materialCode')
 const props = defineProps<{
+  /** 当前页签 */
+  analysisTab?: 'po' | 'billing'
   /** 查询 loading */
   loading?: boolean
 }>()
@@ -102,13 +105,26 @@ const emit = defineEmits<{
 const { t } = useI18n()
 /** 静态 locales 前缀 */
 const localePrefix = 'logistics.sales.sales-price-deviation.page'
+/** 期间标签键 */
+const periodLabelKey = computed(() =>
+  props.analysisTab === 'billing' ? `${localePrefix}.periodRangeBilling` : `${localePrefix}.periodRange`,
+)
 /** 客户下拉刷新键 */
 const customerSelectKey = ref(0)
 /** 物料下拉刷新键 */
 const materialSelectKey = ref(0)
-const plantOptionsUrl = getSalesPriceDeviationPlantOptionsUrl()
-const customerOptionsUrl = getSalesPriceDeviationCustomerOptionsUrl()
-const materialOptionsUrl = getSalesPriceDeviationMaterialOptionsUrl()
+/** 客户选项 URL（随页签切换） */
+const customerOptionsUrl = computed(() =>
+  props.analysisTab === 'billing'
+    ? getSalesBillingPriceDeviationCustomerOptionsUrl()
+    : getSalesPriceDeviationCustomerOptionsUrl(),
+)
+/** 物料选项 URL（随页签切换） */
+const materialOptionsUrl = computed(() =>
+  props.analysisTab === 'billing'
+    ? getSalesBillingPriceDeviationMaterialOptionsUrl()
+    : getSalesPriceDeviationMaterialOptionsUrl(),
+)
 
 /** 是否已选工厂+完整期间 */
 const hasPeriod = computed(
@@ -156,6 +172,16 @@ const materialApiParams = computed(() => {
     ? { plantCode: plant, customerCode: customer, ...period }
     : { plantCode: plant, ...period }
 })
+
+watch(
+  () => props.analysisTab,
+  () => {
+    customerCode.value = undefined
+    materialCode.value = undefined
+    customerSelectKey.value += 1
+    materialSelectKey.value += 1
+  },
+)
 
 watch(
   () => plantCode.value,

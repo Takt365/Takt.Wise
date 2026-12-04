@@ -18,6 +18,7 @@ import type {
 import type {
   Plant,
   PlantCreate,
+  PlantQuery,
   PlantSort,
   PlantStatus,
   PlantUpdate
@@ -38,7 +39,7 @@ const PLANT_API_BASE = 'TaktPlants';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Plant>>} 分页结果
  */
-export function getPlantList(queryDto: any): Promise<TaktPagedResult<Plant>> {
+export function getPlantList(queryDto: PlantQuery): Promise<TaktPagedResult<Plant>> {
   return request<TaktPagedResult<Plant>>({
     url: `${PLANT_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importPlant(file: globalThis.File, sheetName?: string): Promise<
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPlant(
-  query?: any,
+  query?: PlantQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

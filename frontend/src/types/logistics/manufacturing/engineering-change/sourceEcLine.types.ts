@@ -124,9 +124,9 @@ export interface SourceEcLine extends CompanyDtoBase {
   sourceOldPartDisposition?: string;
 
   /**
-   * BOM生效日期
+   * BOM有效起始日
    */
-  sourceBomEffectiveDate?: string;
+  sourceBomValidFrom?: string;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -139,7 +139,6 @@ export interface SourceEcLine extends CompanyDtoBase {
   sourceEcHeader?: SourceEcHeader;
 
 }
-
 
 /**
  * SourceEcLine 分页查询 DTO
@@ -259,14 +258,14 @@ export interface SourceEcLineQuery extends TaktPagedQuery {
   sourceOldPartDisposition?: string;
 
   /**
-   * BOM生效日期（范围查询-开始）
+   * BOM有效起始日（范围查询-开始）
    */
-  sourceBomEffectiveDateStart?: string;
+  sourceBomValidFromStart?: string;
 
   /**
-   * BOM生效日期（范围查询-结束）
+   * BOM有效起始日（范围查询-结束）
    */
-  sourceBomEffectiveDateEnd?: string;
+  sourceBomValidFromEnd?: string;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -294,7 +293,6 @@ export interface SourceEcLineQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建SourceEcLine DTO
@@ -413,9 +411,9 @@ export interface SourceEcLineCreate {
   sourceOldPartDisposition?: string;
 
   /**
-   * BOM生效日期
+   * BOM有效起始日
    */
-  sourceBomEffectiveDate?: string;
+  sourceBomValidFrom?: string;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -434,7 +432,6 @@ export interface SourceEcLineCreate {
 
 }
 
-
 /**
  * 更新SourceEcLine DTO
  * 继承 TaktSourceEcLineCreateDto，添加 SourceEcLineId 字段
@@ -448,7 +445,6 @@ export interface SourceEcLineUpdate extends SourceEcLineCreate {
   sourceEcLineId: string;
 
 }
-
 
 /**
  * SourceEcLine 作废/撤销作废 DTO
@@ -467,7 +463,6 @@ export interface SourceEcLineObsolete {
   isObsolete: number;
 
 }
-
 
 /**
  * SourceEcLine 导入模板行 DTO
@@ -586,9 +581,9 @@ export interface SourceEcLineTemplate {
   sourceOldPartDisposition?: string;
 
   /**
-   * BOM生效日期
+   * BOM有效起始日
    */
-  sourceBomEffectiveDate?: string;
+  sourceBomValidFrom?: string;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -606,7 +601,6 @@ export interface SourceEcLineTemplate {
   remark?: string;
 
 }
-
 
 /**
  * SourceEcLine 导入 DTO（独立实现，不继承 TemplateDto）
@@ -725,9 +719,9 @@ export interface SourceEcLineImport {
   sourceOldPartDisposition?: string;
 
   /**
-   * BOM生效日期
+   * BOM有效起始日
    */
-  sourceBomEffectiveDate?: string;
+  sourceBomValidFrom?: string;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -745,7 +739,6 @@ export interface SourceEcLineImport {
   remark?: string;
 
 }
-
 
 /**
  * SourceEcLine 导出 DTO（独立实现，不继承响应 Dto）
@@ -864,9 +857,9 @@ export interface SourceEcLineExport {
   sourceOldPartDisposition?: string;
 
   /**
-   * BOM生效日期
+   * BOM有效起始日
    */
-  sourceBomEffectiveDate?: string;
+  sourceBomValidFrom?: string;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）

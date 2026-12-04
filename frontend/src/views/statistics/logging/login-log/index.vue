@@ -285,7 +285,7 @@
 </template>
 
 <script setup lang="ts">
-import {
+import { import { readErrorMessage, readRecordId, readRecordIdList, readErrorMessage, readExportDownload } from '@/utils/taktExternalNormalize'
   browserTypeOptions,
   loginResultOptions,
   loginTypeOptions,
@@ -407,7 +407,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getLoginLogField(record, 'loginLogId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLoginLogField(record, 'loginLogId') ?? ''
   },
   {
     title: t('entity.loginlog.username'),
@@ -416,7 +416,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLoginLogField(record, 'userName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLoginLogField(record, 'userName') ?? ''
   },
   {
     title: t('entity.loginlog.logintype'),
@@ -449,7 +449,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLoginLogField(record, 'userAgent') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLoginLogField(record, 'userAgent') ?? ''
   },
   {
     title: t('entity.loginlog.loginresult'),
@@ -466,7 +466,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLoginLogField(record, 'loginMessage') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLoginLogField(record, 'loginMessage') ?? ''
   },
   {
     title: t('common.page.entity.remark'),
@@ -475,7 +475,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 180,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLoginLogField(record, 'remark') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLoginLogField(record, 'remark') ?? ''
   },
   {
     title: t('entity.loginlog.loginip'),
@@ -484,7 +484,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLoginLogField(record, 'loginIp') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLoginLogField(record, 'loginIp') ?? ''
   },
   {
     title: t('entity.loginlog.loginlocation'),
@@ -493,7 +493,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLoginLogField(record, 'loginLocation') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLoginLogField(record, 'loginLocation') ?? ''
   },
   {
     title: t('entity.loginlog.logoutat'),
@@ -502,7 +502,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getLoginLogField(record, 'logoutAt') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getLoginLogField(record, 'logoutAt') ?? ''
   },
   CreateActionColumn({
     width: 148,
@@ -528,13 +528,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getLoginLogId = (record: any): string => record?.[entityIdName] ?? ''
+const getLoginLogId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getLoginLogField = (record: any, field: string): any => record?.[field]
+const getLoginLogField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -590,9 +590,9 @@ async function loadData() {
     const res = await getLoginLogList(params)
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[LoginLog] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -615,8 +615,7 @@ async function handleShowDetail(record: LoginLog) {
   try {
     detailData.value = await getLoginLogById(id)
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     detailVisible.value = false
   } finally {
     detailLoading.value = false
@@ -631,7 +630,7 @@ function handleDetailClose() {
 
 /** 快捷查询 */
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -655,7 +654,7 @@ function handleReset() {
   ExtField: '',
   remark: '',
   }
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -676,12 +675,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -692,9 +692,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.loginlog._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[LoginLog] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.loginlog._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.loginlog._self') })))
   } finally {
     loading.value = false
   }
@@ -707,7 +707,9 @@ async function handleDeleteOne(record: LoginLog) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteLoginLogById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteLoginLogById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.loginlog._self') }))
       loadData()
     }
@@ -725,7 +727,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteLoginLogBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.loginlog._self') }))
       loadData()
@@ -740,7 +742,7 @@ function handleAdvancedQuery() {
 /** 高级查询提交：关闭抽屉并重置分页 */
 function handleAdvancedQuerySubmit() {
   advancedQueryVisible.value = false
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -796,7 +798,7 @@ function handlePaginationChange(page: number) {
 /** 分页每页条数变更 */
 function handlePaginationSizeChange(_current: number, size: number) {
   pageSize.value = size
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 </script>

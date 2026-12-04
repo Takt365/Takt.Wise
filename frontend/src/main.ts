@@ -37,6 +37,14 @@ import { parseEnvBoolean, setRuntimeRouter } from '@/utils/runtimeContext';
 import { initTaktThemeDom } from '@/utils/theme';
 import 'ant-design-vue/dist/reset.css';
 import 'flag-icons/css/flag-icons.min.css';
+/** 开源字体（OFL-1.1）：英文 Inter；简体 Noto Sans SC；繁体/日文 Source Han Sans（Noto TC/JP）；等宽 JetBrains Mono */
+import '@fontsource-variable/inter';
+import '@fontsource-variable/noto-sans-sc';
+import '@fontsource-variable/noto-sans-tc';
+import '@fontsource-variable/noto-sans-jp';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-500.css';
+import '@fontsource/jetbrains-mono/latin-700.css';
 import './styles/global.css';
 
 setRuntimeRouter(router);

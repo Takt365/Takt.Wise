@@ -82,7 +82,7 @@ import {
   RiArrowUpLine,
   RiListCheck,
 } from '@remixicon/vue'
-import { ensureTaktPaginationConfigAsync, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync } from '@/utils/taktPaged'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import DefectMonthlyQueryForm from './components/DefectMonthlyQueryForm.vue'
 import DefectMonthlyPanel from './components/DefectMonthlyPanel.vue'
@@ -251,6 +251,5 @@ watch(
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
   await applyAnalysisQueryDefaults()
-  void getTaktDefaultPageSize()
 })
 </script>

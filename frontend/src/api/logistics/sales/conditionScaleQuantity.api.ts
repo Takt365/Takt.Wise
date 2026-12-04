@@ -37,7 +37,7 @@ const SALES_CONDITION_SCALE_QUANTITY_API_BASE = 'TaktSalesConditionScaleQuantiti
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesConditionScaleQuantity>>} 分页结果
  */
-export function getSalesConditionScaleQuantityList(queryDto: any): Promise<TaktPagedResult<SalesConditionScaleQuantity>> {
+export function getSalesConditionScaleQuantityList(queryDto: SalesConditionScaleQuantityQuery): Promise<TaktPagedResult<SalesConditionScaleQuantity>> {
   return request<TaktPagedResult<SalesConditionScaleQuantity>>({
     url: `${SALES_CONDITION_SCALE_QUANTITY_API_BASE}/list`,
     method: 'get',
@@ -199,7 +199,7 @@ export function importSalesConditionScaleQuantity(file: globalThis.File, sheetNa
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalesConditionScaleQuantity(
-  query?: any,
+  query?: SalesConditionScaleQuantityQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

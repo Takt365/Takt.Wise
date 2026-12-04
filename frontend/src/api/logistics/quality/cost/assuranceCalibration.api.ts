@@ -19,6 +19,7 @@ import type {
   QualityAssuranceCalibration,
   QualityAssuranceCalibrationCreate,
   QualityAssuranceCalibrationObsolete,
+  QualityAssuranceCalibrationQuery,
   QualityAssuranceCalibrationUpdate
 } from '@/types/logistics/quality/cost/assuranceCalibration.types';
 
@@ -37,7 +38,7 @@ const QUALITY_ASSURANCE_CALIBRATION_API_BASE = 'TaktQualityAssuranceCalibrations
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QualityAssuranceCalibration>>} 分页结果
  */
-export function getQualityAssuranceCalibrationList(queryDto: any): Promise<TaktPagedResult<QualityAssuranceCalibration>> {
+export function getQualityAssuranceCalibrationList(queryDto: QualityAssuranceCalibrationQuery): Promise<TaktPagedResult<QualityAssuranceCalibration>> {
   return request<TaktPagedResult<QualityAssuranceCalibration>>({
     url: `${QUALITY_ASSURANCE_CALIBRATION_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importQualityAssuranceCalibration(file: globalThis.File, sheetNa
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQualityAssuranceCalibration(
-  query?: any,
+  query?: QualityAssuranceCalibrationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

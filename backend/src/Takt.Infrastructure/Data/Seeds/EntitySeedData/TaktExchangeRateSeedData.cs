@@ -20,7 +20,7 @@ namespace Takt.Infrastructure.Data.Seeds.EntitySeedData;
 
 /// <summary>
 /// 汇率种子数据（租户级；租户内各公司共用）
-/// 幂等：按租户 + 源币种 + 目标币种 + 汇率类型 + 生效日 匹配后更新
+/// 幂等：按租户 + 源币种 + 目标币种 + 汇率类型 + 有效起始日 匹配后更新
 /// </summary>
 public class TaktExchangeRateSeedData : ITaktSeedDataCoordinator
 {
@@ -74,7 +74,7 @@ public class TaktExchangeRateSeedData : ITaktSeedDataCoordinator
 
     /// <summary>
     /// 计划/预算/预测汇率（类型 P；RMB 按字典 accounting_financial_currency_code 存为 CNY）
-    /// 来源：TAC/DTA/TSZ FY2027-1 BUDGET，生效日 2026-04-01
+    /// 来源：TAC/DTA/TSZ FY2027-1 BUDGET，有效起始日 2026-04-01
     /// </summary>
     private static List<TaktExchangeRateSeedItem> GetPlanBudgetExchangeRates()
     {
@@ -150,8 +150,8 @@ public class TaktExchangeRateSeedData : ITaktSeedDataCoordinator
     /// <param name="ToCurrencyCode">目标币种</param>
     /// <param name="ExchangeRateType">汇率类型（字典 accounting_financial_exchange_rate_type）</param>
     /// <param name="ExchangeRate">直接标价：1 源币种 = ExchangeRate 目标币种</param>
-    /// <param name="ValidFrom">生效日期</param>
-    /// <param name="ValidTo">失效日期</param>
+    /// <param name="ValidFrom">有效起始日</param>
+    /// <param name="ValidTo">有效截止日</param>
     /// <param name="Remark">备注（预算版本说明）</param>
     private sealed record TaktExchangeRateSeedItem(
         string FromCurrencyCode,

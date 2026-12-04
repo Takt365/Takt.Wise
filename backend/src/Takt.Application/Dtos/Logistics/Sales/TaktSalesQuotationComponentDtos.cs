@@ -37,17 +37,20 @@ public class TaktSalesQuotationComponentDto : TaktCompanyDtoBase
     /// <summary>销售报价编码</summary>
     public string SalesQuotationCode { get; set; } = string.Empty;
 
-    /// <summary>行号</summary>
+    /// <summary>行号（来自 TaktBomMaterialCostLine.LineNumber）</summary>
     public int LineNumber { get; set; }
 
     /// <summary>层级（BOM 展开；前导点表示深度）</summary>
     public string BomLevel { get; set; } = string.Empty;
 
+    /// <summary>BOM 项目号（来自 TaktBomMaterialCostLine.BomItemCode）</summary>
+    public string BomItemCode { get; set; } = string.Empty;
+
     /// <summary>组件编码</summary>
     public string ComponentCode { get; set; } = string.Empty;
 
-    /// <summary>组件标识（1=共通 2=专用）</summary>
-    public int ComponentShareType { get; set; } = 2;
+    /// <summary>组件标识（0=不参与共通/专用；1=共通；2=专用；判定仅采购件 F）</summary>
+    public int ComponentShareType { get; set; } = 0;
 
     /// <summary>所属成品行号（预览归属；不落库）</summary>
     public int ProductLineNumber { get; set; }
@@ -115,6 +118,6 @@ public class TaktSalesQuotationComponentDto : TaktCompanyDtoBase
     /// <summary>采购材料成本（含损耗；单件成品）</summary>
     public decimal ComponentMaterialCostPurchase { get; set; }
 
-    /// <summary>核算日期</summary>
-    public DateTime? CostingDate { get; set; }
+    /// <summary>BOM 核算日快照（必填；来源 TaktBomMaterialCostLine.CostingDate，写入时直接带入）</summary>
+    public DateTime CostingDate { get; set; }
 }

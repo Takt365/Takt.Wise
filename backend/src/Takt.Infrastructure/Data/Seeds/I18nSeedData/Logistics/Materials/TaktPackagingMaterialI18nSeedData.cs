@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Materials
 // 文件名称：TaktPackagingMaterialI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：PackagingMaterial 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPackagingMaterial 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktPackagingMaterialI18nSeedData : ITaktSeedDataCoordinator
             // entity.packagingmaterial._self
             new CultureLineSeedItem("entity.packagingmaterial._self", "en-US", "Packaging Material Information_us", "实体名称"),
             // entity.packagingmaterial._self
-            new CultureLineSeedItem("entity.packagingmaterial._self", "ja-JP", "Takt包装物料信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.packagingmaterial._self", "ja-JP", "包装物料信息_jp", "实体名称"),
             // entity.packagingmaterial._self
-            new CultureLineSeedItem("entity.packagingmaterial._self", "zh-CN", "Takt包装物料信息", "实体名称"),
+            new CultureLineSeedItem("entity.packagingmaterial._self", "zh-CN", "包装物料信息", "实体名称"),
             // entity.packagingmaterial._self
-            new CultureLineSeedItem("entity.packagingmaterial._self", "zh-HK", "Takt包装物料信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.packagingmaterial._self", "zh-HK", "包装物料信息_hk", "实体名称"),
 
             // entity.packagingmaterial.code
             new CultureLineSeedItem("entity.packagingmaterial.code", "en-US", "包装物料编码_us", "包装物料编码（前端表单选择编码规则后自动通过 TaktNumbering 包装物料编码规则生成并展示，非手输；单据类型菜单：包装物料）"),

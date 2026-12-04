@@ -81,6 +81,15 @@ export default {
       },
       label: {
         currentprojectpath: "Current Project Path",
+        entitybase: "Entity base inheritance",
+      },
+      entitybase: {
+        tenantcore: "Combo 4 no plant/no culture (TaktTenantCoreEntityBase)",
+        tenantculture: "Combo 2 no plant/with culture (TaktTenantCultureEntityBase)",
+        tenantplant: "Combo 3 with plant/no culture (TaktTenantPlantEntityBase)",
+        tenant: "Combo 1 with plant/with culture (TaktTenantEntityBase)",
+        company: "Company tier (TaktCompanyEntityBase)",
+        approval: "Approval tier (TaktApprovalEntityBase)",
       },
       placeholder: {
         tablenamenew: "Select or enter table name (snake_case)",
@@ -111,7 +120,8 @@ export default {
         frontformlayout: "Select form layout",
         frontbtnstyle: "Select button style",
         genauthor: "Enter author",
-        othergenoptions: 'Optional JSON, e.g. {"entityBaseTier":"tenant"}; tenant/company/approval map to entity base tiers',
+        entitybase: "Select entity base inheritance (drives InitTables isolation columns)",
+        othergenoptions: 'Optional JSON; entityBaseTier=tenant-core|tenant-culture|tenant-plant|tenant|company|approval',
         columndbtype: "DB type",
         columncsharptype: "C# type",
         columnquerytype: "Query type",
@@ -164,6 +174,7 @@ export default {
         nameprefixpascal: "Name prefix must be PascalCase",
         columnsnake: "Row {row}: database column \"{value}\" must be snake_case",
         columnpascal: "Row {row}: C# column \"{value}\" must be PascalCase",
+        entitybaserequired: "Entity base inheritance is required for non-database tables",
       },
     },
   },

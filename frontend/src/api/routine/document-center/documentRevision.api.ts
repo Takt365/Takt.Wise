@@ -18,6 +18,7 @@ import type {
 import type {
   DocumentRevision,
   DocumentRevisionCreate,
+  DocumentRevisionQuery,
   DocumentRevisionUpdate
 } from '@/types/routine/document-center/documentRevision.types';
 
@@ -36,7 +37,7 @@ const DOCUMENT_REVISION_API_BASE = 'TaktDocumentRevisions';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<DocumentRevision>>} 分页结果
  */
-export function getDocumentRevisionList(queryDto: any): Promise<TaktPagedResult<DocumentRevision>> {
+export function getDocumentRevisionList(queryDto: DocumentRevisionQuery): Promise<TaktPagedResult<DocumentRevision>> {
   return request<TaktPagedResult<DocumentRevision>>({
     url: `${DOCUMENT_REVISION_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importDocumentRevision(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportDocumentRevision(
-  query?: any,
+  query?: DocumentRevisionQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

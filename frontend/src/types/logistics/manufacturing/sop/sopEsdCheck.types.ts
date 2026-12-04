@@ -148,3 +148,180 @@ export interface SopEsdCheckExport {
 
 }
 
+/**
+ * SopEsdCheckQuery
+ * @description 对应后端 TaktSopEsdCheckQueryDto
+ */
+export interface SopEsdCheckQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 工位 ID（选项 TaktSopWorkstations/options；DictValue=Id） ///
+   */
+  workstationId?: string;
+
+  /**
+   * /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id） ///
+   */
+  sopExecHeaderId?: string;
+
+  /**
+   * /// 员工 ID（选项 TaktEmployeeHeaders/options；DictValue=Id） ///
+   */
+  employeeHeaderId?: string;
+
+  /**
+   * /// 监测设备编码 ///
+   */
+  deviceCode?: string;
+
+  /**
+   * /// 阻值（兆欧） ///
+   */
+  resistanceValue?: number;
+
+  /**
+   * /// 达标（字典 sys_yes_no；0=否，1=是） ///
+   */
+  isCompliant?: number;
+
+  /**
+   * /// 锁屏（字典 sys_yes_no；0=否，1=是） ///
+   */
+  lockScreenTriggered?: number;
+
+  /**
+   * /// 检查时间（范围查询-开始） ///
+   */
+  checkedAtStart?: string;
+
+  /**
+   * /// 检查时间（范围查询-结束） ///
+   */
+  checkedAtEnd?: string;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * SopEsdCheckCreate
+ * @description 对应后端 TaktSopEsdCheckCreateDto
+ */
+export interface SopEsdCheckCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 工位 ID（选项 TaktSopWorkstations/options；DictValue=Id） ///
+   */
+  workstationId: string;
+
+  /**
+   * /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id） ///
+   */
+  sopExecHeaderId?: string;
+
+  /**
+   * /// 员工 ID（选项 TaktEmployeeHeaders/options；DictValue=Id） ///
+   */
+  employeeHeaderId: string;
+
+  /**
+   * /// 监测设备编码 ///
+   */
+  deviceCode?: string;
+
+  /**
+   * /// 阻值（兆欧） ///
+   */
+  resistanceValue?: number;
+
+  /**
+   * /// 达标（字典 sys_yes_no；0=否，1=是） ///
+   */
+  isCompliant: number;
+
+  /**
+   * /// 锁屏（字典 sys_yes_no；0=否，1=是） ///
+   */
+  lockScreenTriggered: number;
+
+  /**
+   * /// 检查时间 ///
+   */
+  checkedAt: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * SopEsdCheckUpdate
+ * @description 对应后端 TaktSopEsdCheckUpdateDto
+ */
+export interface SopEsdCheckUpdate extends SopEsdCheckCreate {
+  /**
+   * /// SopEsdCheckID（标识要更新的实体） ///
+   */
+  sopEsdCheckId: string;
+}

@@ -18,6 +18,7 @@ import type {
 import type {
   Bank,
   BankCreate,
+  BankQuery,
   BankUpdate
 } from '@/types/accounting/financial/bank.types';
 
@@ -36,7 +37,7 @@ const BANK_API_BASE = 'TaktBanks';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Bank>>} 分页结果
  */
-export function getBankList(queryDto: any): Promise<TaktPagedResult<Bank>> {
+export function getBankList(queryDto: BankQuery): Promise<TaktPagedResult<Bank>> {
   return request<TaktPagedResult<Bank>>({
     url: `${BANK_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importBank(file: globalThis.File, sheetName?: string): Promise<{
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportBank(
-  query?: any,
+  query?: BankQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

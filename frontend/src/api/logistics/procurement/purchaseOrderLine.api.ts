@@ -19,6 +19,7 @@ import type {
   PurchaseOrderLine,
   PurchaseOrderLineCreate,
   PurchaseOrderLineObsolete,
+  PurchaseOrderLineQuery,
   PurchaseOrderLineStatus,
   PurchaseOrderLineUpdate
 } from '@/types/logistics/procurement/purchaseOrderLine.types';
@@ -38,7 +39,7 @@ const PURCHASE_ORDER_LINE_API_BASE = 'TaktPurchaseOrderLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseOrderLine>>} 分页结果
  */
-export function getPurchaseOrderLineList(queryDto: any): Promise<TaktPagedResult<PurchaseOrderLine>> {
+export function getPurchaseOrderLineList(queryDto: PurchaseOrderLineQuery): Promise<TaktPagedResult<PurchaseOrderLine>> {
   return request<TaktPagedResult<PurchaseOrderLine>>({
     url: `${PURCHASE_ORDER_LINE_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importPurchaseOrderLine(file: globalThis.File, sheetName?: strin
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseOrderLine(
-  query?: any,
+  query?: PurchaseOrderLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

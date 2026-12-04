@@ -185,7 +185,7 @@ public class TaktEcDetailDto : TaktCompanyDtoBase
     public int EcNewRequiresInspection { get; set; } = 0;
 
     /// <summary>
-    /// BOM生效日期
+    /// BOM有效起始日
     /// </summary>
     public DateTime EcBomDate { get; set; }
 
@@ -397,12 +397,12 @@ public class TaktEcDetailQueryDto : TaktPagedQuery
     public int? EcNewRequiresInspection { get; set; }
 
     /// <summary>
-    /// BOM生效日期（范围查询-开始）
+    /// BOM有效起始日（范围查询-开始）
     /// </summary>
     public DateTime? EcBomDateStart { get; set; }
 
     /// <summary>
-    /// BOM生效日期（范围查询-结束）
+    /// BOM有效起始日（范围查询-结束）
     /// </summary>
     public DateTime? EcBomDateEnd { get; set; }
 
@@ -622,7 +622,7 @@ public class TaktEcDetailCreateDto
     public int EcNewRequiresInspection { get; set; } = 0;
 
     /// <summary>
-    /// BOM生效日期
+    /// BOM有效起始日
     /// </summary>
     public DateTime EcBomDate { get; set; }
 
@@ -875,7 +875,7 @@ public class TaktEcDetailTemplateDto
     public int? EcNewRequiresInspection { get; set; }
 
     /// <summary>
-    /// BOM生效日期
+    /// BOM有效起始日
     /// </summary>
     public DateTime? EcBomDate { get; set; }
 
@@ -1081,7 +1081,7 @@ public class TaktEcDetailImportDto
     public int? EcNewRequiresInspection { get; set; }
 
     /// <summary>
-    /// BOM生效日期
+    /// BOM有效起始日
     /// </summary>
     public DateTime? EcBomDate { get; set; }
 
@@ -1293,7 +1293,7 @@ public class TaktEcDetailExportDto
     public int EcNewRequiresInspection { get; set; } = 0;
 
     /// <summary>
-    /// BOM生效日期
+    /// BOM有效起始日
     /// </summary>
     public DateTime EcBomDate { get; set; }
 

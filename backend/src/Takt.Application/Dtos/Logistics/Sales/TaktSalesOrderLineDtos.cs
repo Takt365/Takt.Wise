@@ -112,16 +112,6 @@ public class TaktSalesOrderLineDto : TaktCompanyDtoBase
     public decimal SalesUnitPrice { get; set; }
 
     /// <summary>
-    /// 折扣率（0-100，表示折扣百分比）
-    /// </summary>
-    public decimal DiscountRate { get; set; }
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal DiscountAmount { get; set; }
-
-    /// <summary>
     /// 含税金额
     /// </summary>
     public decimal TaxIncludedAmount { get; set; }
@@ -289,16 +279,6 @@ public class TaktSalesOrderLineQueryDto : TaktPagedQuery
     /// 销售单价
     /// </summary>
     public decimal? SalesUnitPrice { get; set; }
-
-    /// <summary>
-    /// 折扣率（0-100，表示折扣百分比）
-    /// </summary>
-    public decimal? DiscountRate { get; set; }
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal? DiscountAmount { get; set; }
 
     /// <summary>
     /// 含税金额
@@ -484,16 +464,6 @@ public class TaktSalesOrderLineCreateDto
     /// 销售单价
     /// </summary>
     public decimal SalesUnitPrice { get; set; }
-
-    /// <summary>
-    /// 折扣率（0-100，表示折扣百分比）
-    /// </summary>
-    public decimal DiscountRate { get; set; }
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal DiscountAmount { get; set; }
 
     /// <summary>
     /// 含税金额
@@ -735,16 +705,6 @@ public class TaktSalesOrderLineTemplateDto
     public decimal? SalesUnitPrice { get; set; }
 
     /// <summary>
-    /// 折扣率（0-100，表示折扣百分比）
-    /// </summary>
-    public decimal? DiscountRate { get; set; }
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal? DiscountAmount { get; set; }
-
-    /// <summary>
     /// 含税金额
     /// </summary>
     public decimal? TaxIncludedAmount { get; set; }
@@ -911,16 +871,6 @@ public class TaktSalesOrderLineImportDto
     /// 销售单价
     /// </summary>
     public decimal? SalesUnitPrice { get; set; }
-
-    /// <summary>
-    /// 折扣率（0-100，表示折扣百分比）
-    /// </summary>
-    public decimal? DiscountRate { get; set; }
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal? DiscountAmount { get; set; }
 
     /// <summary>
     /// 含税金额
@@ -1095,16 +1045,6 @@ public class TaktSalesOrderLineExportDto
     /// 销售单价
     /// </summary>
     public decimal SalesUnitPrice { get; set; }
-
-    /// <summary>
-    /// 折扣率（0-100，表示折扣百分比）
-    /// </summary>
-    public decimal DiscountRate { get; set; }
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal DiscountAmount { get; set; }
 
     /// <summary>
     /// 含税金额

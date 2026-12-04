@@ -85,16 +85,16 @@ public class TaktRoutingHeader : TaktApprovalEntityBase
     public int RoutingStatus { get; set; } = 4;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    [SugarColumn(ColumnName = "effective_date", ColumnDescription = "生效日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? EffectiveDate { get; set; }
+    [SugarColumn(ColumnName = "valid_from", ColumnDescription = "有效起始日", ColumnDataType = "datetime", IsNullable = true)]
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    [SugarColumn(ColumnName = "expiry_date", ColumnDescription = "失效日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? ExpiryDate { get; set; }
+    [SugarColumn(ColumnName = "valid_to", ColumnDescription = "有效截止日", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 工艺路线说明

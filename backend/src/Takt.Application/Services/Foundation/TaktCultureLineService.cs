@@ -74,6 +74,7 @@ public class TaktCultureLineService : TaktServiceBase, ITaktCultureLineService
             queryDto.PageIndex,
             queryDto.PageSize,
             predicate);
+        await EnsureCultureLineCultureCodesAsync(data);
         return TaktPagedResult<TaktCultureLineDto>.Create(
             data.Adapt<List<TaktCultureLineDto>>(),
             total,
@@ -93,6 +94,7 @@ public class TaktCultureLineService : TaktServiceBase, ITaktCultureLineService
         {
             return null;
         }
+        await EnsureCultureLineCultureCodesAsync(new List<TaktCultureLine> { entity });
         return entity.Adapt<TaktCultureLineDto>();
     }
 
@@ -330,6 +332,55 @@ public class TaktCultureLineService : TaktServiceBase, ITaktCultureLineService
     // ========================================
 
     /// <summary>
+    /// 区域文化编码为空时，按文化主表 Id 写回 CultureCode（列表列与唯一键都依赖该编码）
+    /// </summary>
+    /// <param name="rows">当前页或单条翻译</param>
+    /// <returns>任务</returns>
+    private async Task EnsureCultureLineCultureCodesAsync(List<TaktCultureLine> rows)
+    {
+        if (rows.Count == 0 || rows.All(x => !string.IsNullOrWhiteSpace(x.CultureCode)))
+        {
+            return;
+        }
+        var headers = await _cultureHeaderRepository.GetListAsync(x => x.TenantCode == CurrentTenantCode);
+        var codeByHeaderId = headers
+            .Where(x => x.Id > 0 && !string.IsNullOrWhiteSpace(x.CultureCode))
+            .ToDictionary(x => x.Id, x => x.CultureCode.Trim(), EqualityComparer<long>.Default);
+        foreach (var header in headers)
+        {
+            if (!codeByHeaderId.TryGetValue(header.Id, out var cultureCode))
+            {
+                continue;
+            }
+            try
+            {
+                await _cultureLineRepository.UpdateAsync(
+                    x => x.CultureHeaderId == header.Id && (x.CultureCode == null || x.CultureCode == ""),
+                    x => new TaktCultureLine { CultureCode = cultureCode });
+            }
+            catch (Exception ex)
+            {
+                TaktLogger.Warning(
+                    ex,
+                    "[CultureLine] 回写区域文化编码跳过 HeaderId={HeaderId} CultureCode={CultureCode}",
+                    header.Id,
+                    cultureCode);
+            }
+        }
+        foreach (var row in rows)
+        {
+            if (!string.IsNullOrWhiteSpace(row.CultureCode))
+            {
+                continue;
+            }
+            if (codeByHeaderId.TryGetValue(row.CultureHeaderId, out var cultureCode))
+            {
+                row.CultureCode = cultureCode;
+            }
+        }
+    }
+
+    /// <summary>
     /// 同步翻译主表外键（ManyToOne → 区域）
     /// </summary>
     /// <param name="entity">当前实体</param>
@@ -491,7 +542,8 @@ public class TaktCultureLineService : TaktServiceBase, ITaktCultureLineService
         {
             var keywords = queryDto.KeyWords!.Trim();
             exp = exp.And(x =>
-                (x.I18nKey != null && x.I18nKey.Contains(keywords))
+                (x.CultureCode != null && x.CultureCode.Contains(keywords))
+                || (x.I18nKey != null && x.I18nKey.Contains(keywords))
                 || (x.CultureLineText != null && x.CultureLineText.Contains(keywords))
                 || (x.ResourceGroup != null && x.ResourceGroup.Contains(keywords))
                 || (x.ResourceType != null && x.ResourceType.Contains(keywords))
@@ -505,6 +557,12 @@ public class TaktCultureLineService : TaktServiceBase, ITaktCultureLineService
         {
             var cultureHeaderId = queryDto.CultureHeaderId.Value;
             exp = exp.And(x => x.CultureHeaderId == cultureHeaderId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.CultureCode))
+        {
+            var cultureCode = queryDto.CultureCode.Trim();
+            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(cultureCode));
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.I18nKey))
@@ -583,6 +641,10 @@ public class TaktCultureLineService : TaktServiceBase, ITaktCultureLineService
         {
             return true;
         }
+        if (!string.IsNullOrWhiteSpace(queryDto.CultureCode))
+        {
+            return true;
+        }
         if (!string.IsNullOrWhiteSpace(queryDto.I18nKey))
         {
             return true;
@@ -619,22 +681,66 @@ public class TaktCultureLineService : TaktServiceBase, ITaktCultureLineService
     }
 
     /// <summary>
-    /// 构建翻译转置查询表达式
+    /// 构建翻译转置查询表达式（条件在 C# 侧判定后再拼 Expressionable；禁止把 IsNullOrEmpty/HasValue 写进可翻译表达式，否则 SqlSugar 会生成非法 SQL）
     /// </summary>
-    private Expression<Func<TaktCultureLine, bool>> TransposedQueryExpression(TaktCultureLineTransposedQueryDto queryDto)
+    /// <param name="queryDto">转置查询 DTO</param>
+    /// <returns>查询表达式</returns>
+    private static Expression<Func<TaktCultureLine, bool>> TransposedQueryExpression(TaktCultureLineTransposedQueryDto queryDto)
     {
-        return cultureLine => cultureLine.TenantCode == CurrentTenantCode
-                    && (string.IsNullOrEmpty(queryDto.KeyWords)
-                        || (cultureLine.CultureCode != null && cultureLine.CultureCode.Contains(queryDto.KeyWords))
-                        || (cultureLine.I18nKey != null && cultureLine.I18nKey.Contains(queryDto.KeyWords))
-                        || (cultureLine.CultureLineText != null && cultureLine.CultureLineText.Contains(queryDto.KeyWords))
-                        || (cultureLine.ContextNote != null && cultureLine.ContextNote.Contains(queryDto.KeyWords)))
-                    && (!queryDto.CultureHeaderId.HasValue || cultureLine.CultureHeaderId == queryDto.CultureHeaderId.Value)
-                    && (string.IsNullOrEmpty(queryDto.CultureCode) || (cultureLine.CultureCode != null && cultureLine.CultureCode.Contains(queryDto.CultureCode)))
-                    && (string.IsNullOrEmpty(queryDto.I18nKey) || (cultureLine.I18nKey != null && cultureLine.I18nKey.Contains(queryDto.I18nKey)))
-                    && (string.IsNullOrEmpty(queryDto.CultureLineText) || (cultureLine.CultureLineText != null && cultureLine.CultureLineText.Contains(queryDto.CultureLineText)))
-                    && (string.IsNullOrEmpty(queryDto.ResourceGroup) || (cultureLine.ResourceGroup != null && cultureLine.ResourceGroup.Contains(queryDto.ResourceGroup)))
-                    && (string.IsNullOrEmpty(queryDto.ResourceType) || (cultureLine.ResourceType != null && cultureLine.ResourceType.Contains(queryDto.ResourceType)))
-                    && (string.IsNullOrEmpty(queryDto.ContextNote) || (cultureLine.ContextNote != null && cultureLine.ContextNote.Contains(queryDto.ContextNote)));;
+        var exp = Expressionable.Create<TaktCultureLine>();
+
+        if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
+        {
+            var keywords = queryDto.KeyWords.Trim();
+            exp = exp.And(x =>
+                (x.CultureCode != null && x.CultureCode.Contains(keywords))
+                || (x.I18nKey != null && x.I18nKey.Contains(keywords))
+                || (x.CultureLineText != null && x.CultureLineText.Contains(keywords))
+                || (x.ContextNote != null && x.ContextNote.Contains(keywords)));
+        }
+
+        if (queryDto.CultureHeaderId.HasValue)
+        {
+            var cultureHeaderId = queryDto.CultureHeaderId.Value;
+            exp = exp.And(x => x.CultureHeaderId == cultureHeaderId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.CultureCode))
+        {
+            var cultureCode = queryDto.CultureCode.Trim();
+            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(cultureCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.I18nKey))
+        {
+            var i18nKey = queryDto.I18nKey.Trim();
+            exp = exp.And(x => x.I18nKey != null && x.I18nKey.Contains(i18nKey));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.CultureLineText))
+        {
+            var cultureLineText = queryDto.CultureLineText.Trim();
+            exp = exp.And(x => x.CultureLineText != null && x.CultureLineText.Contains(cultureLineText));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.ResourceGroup))
+        {
+            var resourceGroup = queryDto.ResourceGroup.Trim();
+            exp = exp.And(x => x.ResourceGroup != null && x.ResourceGroup.Contains(resourceGroup));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.ResourceType))
+        {
+            var resourceType = queryDto.ResourceType.Trim();
+            exp = exp.And(x => x.ResourceType != null && x.ResourceType.Contains(resourceType));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.ContextNote))
+        {
+            var contextNote = queryDto.ContextNote.Trim();
+            exp = exp.And(x => x.ContextNote != null && x.ContextNote.Contains(contextNote));
+        }
+
+        return exp.ToExpression();
     }
 }

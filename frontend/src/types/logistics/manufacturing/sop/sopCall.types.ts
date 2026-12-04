@@ -158,3 +158,195 @@ export interface SopCallExport {
 
 }
 
+/**
+ * SopCallQuery
+ * @description 对应后端 TaktSopCallQueryDto
+ */
+export interface SopCallQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 工位 ID（选项 TaktSopWorkstations/options；DictValue=Id） ///
+   */
+  workstationId?: string;
+
+  /**
+   * /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id） ///
+   */
+  sopExecHeaderId?: string;
+
+  /**
+   * /// 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质） ///
+   */
+  callType?: number;
+
+  /**
+   * /// 呼叫人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id） ///
+   */
+  callerId?: string;
+
+  /**
+   * /// 呼叫时间（范围查询-开始） ///
+   */
+  calledAtStart?: string;
+
+  /**
+   * /// 呼叫时间（范围查询-结束） ///
+   */
+  calledAtEnd?: string;
+
+  /**
+   * /// 响应人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id） ///
+   */
+  respondedBy?: string;
+
+  /**
+   * /// 响应时间（范围查询-开始） ///
+   */
+  respondedAtStart?: string;
+
+  /**
+   * /// 响应时间（范围查询-结束） ///
+   */
+  respondedAtEnd?: string;
+
+  /**
+   * /// 响应时长（秒） ///
+   */
+  responseSeconds?: number;
+
+  /**
+   * /// 呼叫状态（字典 logistics_manufacturing_sop_andon_status；1=待响应，2=已响应，3=已关闭） ///
+   */
+  callStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * SopCallCreate
+ * @description 对应后端 TaktSopCallCreateDto
+ */
+export interface SopCallCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 工位 ID（选项 TaktSopWorkstations/options；DictValue=Id） ///
+   */
+  workstationId: string;
+
+  /**
+   * /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id） ///
+   */
+  sopExecHeaderId?: string;
+
+  /**
+   * /// 呼叫类型（字典 logistics_manufacturing_sop_andon_type；1=班长，2=维修，3=品质） ///
+   */
+  callType: number;
+
+  /**
+   * /// 呼叫人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id） ///
+   */
+  callerId: string;
+
+  /**
+   * /// 呼叫时间 ///
+   */
+  calledAt: string;
+
+  /**
+   * /// 响应人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id） ///
+   */
+  respondedBy?: string;
+
+  /**
+   * /// 响应时间 ///
+   */
+  respondedAt?: string;
+
+  /**
+   * /// 响应时长（秒） ///
+   */
+  responseSeconds?: number;
+
+  /**
+   * /// 呼叫状态（字典 logistics_manufacturing_sop_andon_status；1=待响应，2=已响应，3=已关闭） ///
+   */
+  callStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * SopCallUpdate
+ * @description 对应后端 TaktSopCallUpdateDto
+ */
+export interface SopCallUpdate extends SopCallCreate {
+  /**
+   * /// SopCallID（标识要更新的实体） ///
+   */
+  sopCallId: string;
+}

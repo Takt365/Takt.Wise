@@ -93,7 +93,7 @@ public static class TaktEcSourceEcHeaderMapper
     /// <param name="tenantCode">租户编码</param>
     /// <param name="companyCode">公司代码</param>
     /// <param name="cultureCode">区域文化编码</param>
-    /// <param name="defaultBomDate">BOM 生效日期缺省（来源行无 SourceBomEffectiveDate 时使用）</param>
+    /// <param name="defaultBomDate">BOM 有效起始日缺省（来源行无 SourceBomValidFrom 时使用）</param>
     /// <param name="fallbackModelCode">型号目的地未命中时的机种回退（来源主表 SourceModel）</param>
     /// <param name="materialsByCode">目标工厂物料字典（物料编码 → TaktMaterialPlant）</param>
     /// <param name="modelCodeByRootMaterial">根物料编码 → 机种编码（TaktModelDestination）</param>
@@ -149,7 +149,7 @@ public static class TaktEcSourceEcHeaderMapper
     /// <param name="tenantCode">租户编码</param>
     /// <param name="companyCode">公司代码</param>
     /// <param name="cultureCode">区域文化编码</param>
-    /// <param name="defaultBomDate">BOM 生效日期缺省</param>
+    /// <param name="defaultBomDate">BOM 有效起始日缺省</param>
     /// <param name="fallbackModelCode">机种回退值</param>
     /// <param name="lineNumber">行号</param>
     /// <returns>设变明细创建 DTO</returns>
@@ -189,7 +189,7 @@ public static class TaktEcSourceEcHeaderMapper
             Ec2ndVendor = detail.Source2ndVendor,
             EcInstruction = detail.SourceInstruction,
             EcOldPartDisposition = detail.SourceOldPartDisposition,
-            EcBomDate = detail.SourceBomEffectiveDate ?? defaultBomDate,
+            EcBomDate = detail.SourceBomValidFrom ?? defaultBomDate,
             IsObsolete = detail.IsObsolete,
         };
     }

@@ -31,12 +31,14 @@ internal static class TaktEcMeQueryHelper
     }
 
     /// <summary>
-    /// 制技执行列表可见：同一 EcGrainKey（按成品/按机种/按设变）只留 Id 最大的一行
+    /// 制技执行列表可见：计划物料且 ExecContent 不含 EOL/HALB/ROH；同一 EcGrainKey（按成品/按机种/按设变）只留 Id 最大的一行
     /// </summary>
     /// <returns>执行表过滤表达式</returns>
     internal static Expression<Func<TaktEcMe, bool>> VisibleExecExpression()
     {
-        return x => !SqlFunc.Subqueryable<TaktEcMe>()
+        var exp = Expressionable.Create<TaktEcMe>();
+        exp = exp.And(TaktEcFertPlannedFilter.ForMe());
+        exp = exp.And(x => !SqlFunc.Subqueryable<TaktEcMe>()
             .Where(s =>
                 s.TenantCode == x.TenantCode
                 && s.CompanyCode == x.CompanyCode
@@ -45,6 +47,7 @@ internal static class TaktEcMeQueryHelper
                 && s.EcCode == x.EcCode
                 && SqlFunc.ToString(s.EcGrainKey) == SqlFunc.ToString(x.EcGrainKey)
                 && s.Id > x.Id)
-            .Any();
+            .Any());
+        return exp.ToExpression();
     }
 }

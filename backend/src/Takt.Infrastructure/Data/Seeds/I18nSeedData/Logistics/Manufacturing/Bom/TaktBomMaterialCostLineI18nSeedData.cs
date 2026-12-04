@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Bom
 // 文件名称：TaktBomMaterialCostLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：BomMaterialCostLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktBomMaterialCostLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -235,13 +235,13 @@ public class TaktBomMaterialCostLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.bommaterialcostline.movingpriceunit", "zh-HK", "移动价格单位_hk", "移动价格单位"),
 
             // entity.bommaterialcostline.movingpricecurrencycode
-            new CultureLineSeedItem("entity.bommaterialcostline.movingpricecurrencycode", "en-US", "移动货币_us", "移动货币（字典 accounting_financial_currency_code；如 CNY/USD）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.movingpricecurrencycode", "en-US", "移动货币_us", "移动货币（字典 accounting_financial_currency_code；默认 CNY）"),
             // entity.bommaterialcostline.movingpricecurrencycode
-            new CultureLineSeedItem("entity.bommaterialcostline.movingpricecurrencycode", "ja-JP", "移动货币_jp", "移动货币（字典 accounting_financial_currency_code；如 CNY/USD）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.movingpricecurrencycode", "ja-JP", "移动货币_jp", "移动货币（字典 accounting_financial_currency_code；默认 CNY）"),
             // entity.bommaterialcostline.movingpricecurrencycode
-            new CultureLineSeedItem("entity.bommaterialcostline.movingpricecurrencycode", "zh-CN", "移动货币", "移动货币（字典 accounting_financial_currency_code；如 CNY/USD）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.movingpricecurrencycode", "zh-CN", "移动货币", "移动货币（字典 accounting_financial_currency_code；默认 CNY）"),
             // entity.bommaterialcostline.movingpricecurrencycode
-            new CultureLineSeedItem("entity.bommaterialcostline.movingpricecurrencycode", "zh-HK", "移动货币_hk", "移动货币（字典 accounting_financial_currency_code；如 CNY/USD）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.movingpricecurrencycode", "zh-HK", "移动货币_hk", "移动货币（字典 accounting_financial_currency_code；默认 CNY）"),
 
             // entity.bommaterialcostline.standardprice
             new CultureLineSeedItem("entity.bommaterialcostline.standardprice", "en-US", "标准价格_us", "标准价格（5 位小数）"),
@@ -262,31 +262,22 @@ public class TaktBomMaterialCostLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.bommaterialcostline.standardpriceunit", "zh-HK", "标准价格单位_hk", "标准价格单位"),
 
             // entity.bommaterialcostline.standardcurrencycode
-            new CultureLineSeedItem("entity.bommaterialcostline.standardcurrencycode", "en-US", "标准货币_us", "标准货币（字典 accounting_financial_currency_code；如 CNY/USD）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.standardcurrencycode", "en-US", "标准货币_us", "标准货币（字典 accounting_financial_currency_code；默认 CNY）"),
             // entity.bommaterialcostline.standardcurrencycode
-            new CultureLineSeedItem("entity.bommaterialcostline.standardcurrencycode", "ja-JP", "标准货币_jp", "标准货币（字典 accounting_financial_currency_code；如 CNY/USD）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.standardcurrencycode", "ja-JP", "标准货币_jp", "标准货币（字典 accounting_financial_currency_code；默认 CNY）"),
             // entity.bommaterialcostline.standardcurrencycode
-            new CultureLineSeedItem("entity.bommaterialcostline.standardcurrencycode", "zh-CN", "标准货币", "标准货币（字典 accounting_financial_currency_code；如 CNY/USD）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.standardcurrencycode", "zh-CN", "标准货币", "标准货币（字典 accounting_financial_currency_code；默认 CNY）"),
             // entity.bommaterialcostline.standardcurrencycode
-            new CultureLineSeedItem("entity.bommaterialcostline.standardcurrencycode", "zh-HK", "标准货币_hk", "标准货币（字典 accounting_financial_currency_code；如 CNY/USD）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.standardcurrencycode", "zh-HK", "标准货币_hk", "标准货币（字典 accounting_financial_currency_code；默认 CNY）"),
 
             // entity.bommaterialcostline.purchaseorganization
-            new CultureLineSeedItem("entity.bommaterialcostline.purchaseorganization", "en-US", "采购组织_us", "采购组织"),
+            new CultureLineSeedItem("entity.bommaterialcostline.purchaseorganization", "en-US", "采购组织_us", "采购组织（选项 TaktPlants/options；DictValue=PlantCode）"),
             // entity.bommaterialcostline.purchaseorganization
-            new CultureLineSeedItem("entity.bommaterialcostline.purchaseorganization", "ja-JP", "采购组织_jp", "采购组织"),
+            new CultureLineSeedItem("entity.bommaterialcostline.purchaseorganization", "ja-JP", "采购组织_jp", "采购组织（选项 TaktPlants/options；DictValue=PlantCode）"),
             // entity.bommaterialcostline.purchaseorganization
-            new CultureLineSeedItem("entity.bommaterialcostline.purchaseorganization", "zh-CN", "采购组织", "采购组织"),
+            new CultureLineSeedItem("entity.bommaterialcostline.purchaseorganization", "zh-CN", "采购组织", "采购组织（选项 TaktPlants/options；DictValue=PlantCode）"),
             // entity.bommaterialcostline.purchaseorganization
-            new CultureLineSeedItem("entity.bommaterialcostline.purchaseorganization", "zh-HK", "采购组织_hk", "采购组织"),
-
-            // entity.bommaterialcostline.purchasegroup
-            new CultureLineSeedItem("entity.bommaterialcostline.purchasegroup", "en-US", "采购组_us", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id）"),
-            // entity.bommaterialcostline.purchasegroup
-            new CultureLineSeedItem("entity.bommaterialcostline.purchasegroup", "ja-JP", "采购组_jp", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id）"),
-            // entity.bommaterialcostline.purchasegroup
-            new CultureLineSeedItem("entity.bommaterialcostline.purchasegroup", "zh-CN", "采购组", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id）"),
-            // entity.bommaterialcostline.purchasegroup
-            new CultureLineSeedItem("entity.bommaterialcostline.purchasegroup", "zh-HK", "采购组_hk", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.purchaseorganization", "zh-HK", "采购组织_hk", "采购组织（选项 TaktPlants/options；DictValue=PlantCode）"),
 
             // entity.bommaterialcostline.suppliercode
             new CultureLineSeedItem("entity.bommaterialcostline.suppliercode", "en-US", "供应商_us", "供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）"),
@@ -296,6 +287,15 @@ public class TaktBomMaterialCostLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.bommaterialcostline.suppliercode", "zh-CN", "供应商", "供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）"),
             // entity.bommaterialcostline.suppliercode
             new CultureLineSeedItem("entity.bommaterialcostline.suppliercode", "zh-HK", "供应商_hk", "供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）"),
+
+            // entity.bommaterialcostline.purchasegroup
+            new CultureLineSeedItem("entity.bommaterialcostline.purchasegroup", "en-US", "采购组_us", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id）"),
+            // entity.bommaterialcostline.purchasegroup
+            new CultureLineSeedItem("entity.bommaterialcostline.purchasegroup", "ja-JP", "采购组_jp", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id）"),
+            // entity.bommaterialcostline.purchasegroup
+            new CultureLineSeedItem("entity.bommaterialcostline.purchasegroup", "zh-CN", "采购组", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id）"),
+            // entity.bommaterialcostline.purchasegroup
+            new CultureLineSeedItem("entity.bommaterialcostline.purchasegroup", "zh-HK", "采购组_hk", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id）"),
 
             // entity.bommaterialcostline.netpurchaseprice
             new CultureLineSeedItem("entity.bommaterialcostline.netpurchaseprice", "en-US", "净价_us", "净价（采购价格，5 位小数）"),
@@ -316,13 +316,13 @@ public class TaktBomMaterialCostLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.bommaterialcostline.purchasepriceunit", "zh-HK", "采购价格单位_hk", "采购价格单位"),
 
             // entity.bommaterialcostline.purchasecurrencycode
-            new CultureLineSeedItem("entity.bommaterialcostline.purchasecurrencycode", "en-US", "采购货币_us", "采购货币（字典 accounting_financial_currency_code；如 CNY/USD）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.purchasecurrencycode", "en-US", "采购货币_us", "采购货币（字典 accounting_financial_currency_code；默认 CNY）"),
             // entity.bommaterialcostline.purchasecurrencycode
-            new CultureLineSeedItem("entity.bommaterialcostline.purchasecurrencycode", "ja-JP", "采购货币_jp", "采购货币（字典 accounting_financial_currency_code；如 CNY/USD）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.purchasecurrencycode", "ja-JP", "采购货币_jp", "采购货币（字典 accounting_financial_currency_code；默认 CNY）"),
             // entity.bommaterialcostline.purchasecurrencycode
-            new CultureLineSeedItem("entity.bommaterialcostline.purchasecurrencycode", "zh-CN", "采购货币", "采购货币（字典 accounting_financial_currency_code；如 CNY/USD）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.purchasecurrencycode", "zh-CN", "采购货币", "采购货币（字典 accounting_financial_currency_code；默认 CNY）"),
             // entity.bommaterialcostline.purchasecurrencycode
-            new CultureLineSeedItem("entity.bommaterialcostline.purchasecurrencycode", "zh-HK", "采购货币_hk", "采购货币（字典 accounting_financial_currency_code；如 CNY/USD）"),
+            new CultureLineSeedItem("entity.bommaterialcostline.purchasecurrencycode", "zh-HK", "采购货币_hk", "采购货币（字典 accounting_financial_currency_code；默认 CNY）"),
 
             // entity.bommaterialcostline.periodcode
             new CultureLineSeedItem("entity.bommaterialcostline.periodcode", "en-US", "会计期间_us", "会计期间（YYYY-MM；Length=7；由核算日期推导；展示/筛选用，不参与唯一匹配）"),

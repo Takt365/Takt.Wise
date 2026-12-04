@@ -808,6 +808,7 @@
  */
 
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useSalesBillingHeaderI18n } from '../composables/useBillingI18n'
 
@@ -1191,7 +1192,7 @@ const salesBillingLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<SalesBillingHeaderCreate & { salesBillingHeaderId?: string }> | null | undefined) {
-  const rows_salesBillingLine = ((val as any)?.lines ?? []) as Record<string, unknown>[]
+  const rows_salesBillingLine = readUnknownRecordList(copyUnknownRecord(val).lines)
   childSalesBillingLineRows.value = rows_salesBillingLine
 }
 
@@ -1294,7 +1295,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 import {
   TAKT_TABLE_HEADER_FALLBACK_PX,
@@ -1404,9 +1405,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.salesBillingHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).lines
+    delete next.lines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -1417,7 +1418,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -1515,7 +1516,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('accountingExchangeRate' in payload) {
     const rawaccountingExchangeRate = payload.accountingExchangeRate
@@ -1558,7 +1559,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesBillingHeaderId)
+  applyScopeDefaults(formState, !props.formData?.salesBillingHeaderId)
   childSalesBillingLineRows.value = []
   salesBillingLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

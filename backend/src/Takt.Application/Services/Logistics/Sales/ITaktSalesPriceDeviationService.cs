@@ -76,4 +76,43 @@ public interface ITaktSalesPriceDeviationService
         TaktSalesPriceDeviationQueryDto query,
         string? sheetName = null,
         string? fileName = null);
+
+    /// <summary>
+    /// billing 价偏离客户选项（工厂 + 开票期间）
+    /// </summary>
+    Task<List<TaktSelectOption>> GetSalesBillingPriceDeviationCustomerOptionsAsync(
+        string? plantCode = null,
+        string? keyword = null,
+        DateTime? periodDateStart = null,
+        DateTime? periodDateEnd = null);
+
+    /// <summary>
+    /// billing 价偏离物料选项（工厂 + 开票期间 + 可选客户）
+    /// </summary>
+    Task<List<TaktSelectOption>> GetSalesBillingPriceDeviationMaterialOptionsAsync(
+        string? plantCode = null,
+        string? keyword = null,
+        string? customerCode = null,
+        DateTime? periodDateStart = null,
+        DateTime? periodDateEnd = null);
+
+    /// <summary>
+    /// billing 价偏离分析（分页）
+    /// </summary>
+    /// <param name="queryDto">查询条件</param>
+    /// <returns>偏离结果</returns>
+    Task<TaktSalesBillingPriceDeviationResultDto> GetSalesBillingPriceDeviationAnalysisAsync(
+        TaktSalesBillingPriceDeviationQueryDto queryDto);
+
+    /// <summary>
+    /// 导出 billing 价偏离清单
+    /// </summary>
+    /// <param name="query">查询条件</param>
+    /// <param name="sheetName">工作表名</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>Excel 文件</returns>
+    Task<(string fileName, byte[] fileContent)> ExportSalesBillingPriceDeviationAnalysisAsync(
+        TaktSalesBillingPriceDeviationQueryDto query,
+        string? sheetName = null,
+        string? fileName = null);
 }

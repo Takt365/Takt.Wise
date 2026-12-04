@@ -18,6 +18,7 @@ import type {
 import type {
   OperLog,
   OperLogCreate,
+  OperLogQuery,
   OperLogStatus,
   OperLogUpdate
 } from '@/types/statistics/logging/operLog.types';
@@ -37,7 +38,7 @@ const OPER_LOG_API_BASE = 'TaktOperLogs';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<OperLog>>} 分页结果
  */
-export function getOperLogList(queryDto: any): Promise<TaktPagedResult<OperLog>> {
+export function getOperLogList(queryDto: OperLogQuery): Promise<TaktPagedResult<OperLog>> {
   return request<TaktPagedResult<OperLog>>({
     url: `${OPER_LOG_API_BASE}/list`,
     method: 'get',
@@ -194,7 +195,7 @@ export function getOperLogOptions(
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportOperLog(
-  query?: any,
+  query?: OperLogQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

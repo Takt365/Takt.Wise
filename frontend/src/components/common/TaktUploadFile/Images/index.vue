@@ -90,7 +90,6 @@ import TaktCropper from '../cropper/index.vue'
 const { t } = useI18n()
 type BeforeUploadFn = NonNullable<UploadProps['beforeUpload']>
 type CustomRequestOptions = Parameters<NonNullable<UploadProps['customRequest']>>[0]
-type UploadResultLike = { url?: string; data?: { url?: string } }
 type UploadProgress = { percent?: number }
 
 interface Props {
@@ -174,8 +173,13 @@ watch(fileList, (newValue) => {
 }, { deep: true })
 
 function getUploadUrl(result: unknown): string | undefined {
-  const data = result as UploadResultLike
-  return data?.url ?? data?.data?.url
+  if (result == null || typeof result !== 'object') return undefined
+  const url = Reflect.get(result, 'url')
+  if (typeof url === 'string' && url) return url
+  const data = Reflect.get(result, 'data')
+  if (data == null || typeof data !== 'object') return undefined
+  const nested = Reflect.get(data, 'url')
+  return typeof nested === 'string' && nested ? nested : undefined
 }
 
 function toError(error: unknown): Error {
@@ -187,7 +191,14 @@ function getBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.readAsDataURL(file)
-    reader.onload = () => resolve(reader.result as string)
+    reader.onload = () => {
+      const result = reader.result
+      if (typeof result !== 'string') {
+        reject(new Error('file read result is not text'))
+        return
+      }
+      resolve(result)
+    }
     reader.onerror = (error) => reject(error)
   })
 }
@@ -216,7 +227,12 @@ const handleBeforeUpload = (file: UploadFile | File) => {
   if (props.enableCrop) {
     const reader = new FileReader()
     reader.onload = (e) => {
-      cropperImage.value = e.target?.result as string
+      const dataUrl = e.target?.result
+      if (typeof dataUrl !== 'string' || !dataUrl) {
+        message.error(t('components.common.page.upload.imagereadfail'))
+        return
+      }
+      cropperImage.value = dataUrl
       currentCropFile.value = originFile
       cropperVisible.value = true
     }

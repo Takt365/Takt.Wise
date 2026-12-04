@@ -305,7 +305,8 @@
 
 <script setup lang="ts">
 import { operTypeOptions } from '@/constants/takt.constants'
-import { getTaktDefaultPageIndex, getTaktDefaultPageSize, ensureTaktPaginationConfigAsync } from '@/utils/taktPaged'
+import { readErrorMessage, readRecordId, readRecordIdList, readExportDownload } from '@/utils/taktExternalNormalize'
+import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 /**
  * 操作日志实体管理页 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
  * @module views/statistics/logging/oper-log
@@ -495,7 +496,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'operLogId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'operLogId') ?? ''
   },
   {
     title: t('entity.operlog.username'),
@@ -504,7 +505,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'userName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'userName') ?? ''
   },
   {
     title: t('entity.operlog.opermodule'),
@@ -513,7 +514,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'operModule') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'operModule') ?? ''
   },
   {
     title: t('entity.operlog.opertype'),
@@ -530,7 +531,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'operMethod') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'operMethod') ?? ''
   },
   {
     title: t('entity.operlog.requestmethod'),
@@ -539,7 +540,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'requestMethod') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'requestMethod') ?? ''
   },
   {
     title: t('entity.operlog.operurl'),
@@ -548,7 +549,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'operUrl') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'operUrl') ?? ''
   },
   {
     title: t('entity.operlog.requestparam'),
@@ -557,7 +558,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'requestParam') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'requestParam') ?? ''
   },
   {
     title: t('entity.operlog.jsonresult'),
@@ -566,7 +567,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'jsonResult') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'jsonResult') ?? ''
   },
   {
     title: t('entity.operlog.operstatus'),
@@ -575,7 +576,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'operStatus') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'operStatus') ?? ''
   },
   {
     title: t('entity.operlog.errormsg'),
@@ -584,7 +585,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'errorMsg') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'errorMsg') ?? ''
   },
   {
     title: t('entity.operlog.operip'),
@@ -593,7 +594,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'operIp') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'operIp') ?? ''
   },
   {
     title: t('entity.operlog.operlocation'),
@@ -602,7 +603,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'operLocation') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'operLocation') ?? ''
   },
   {
     title: t('entity.operlog.opertime'),
@@ -611,7 +612,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'operTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'operTime') ?? ''
   },
   {
     title: t('entity.operlog.elapsedtime'),
@@ -620,7 +621,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOperLogField(record, 'elapsedTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOperLogField(record, 'elapsedTime') ?? ''
   },
   CreateActionColumn({
     width: 148,
@@ -646,13 +647,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getOperLogId = (record: any): string => record?.[entityIdName] ?? ''
+const getOperLogId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getOperLogField = (record: any, field: string): any => record?.[field]
+const getOperLogField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -699,9 +700,9 @@ async function loadData() {
     const res = await getOperLogList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[OperLog] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -724,8 +725,7 @@ async function handleShowDetail(record: OperLog) {
   try {
     detailData.value = await getOperLogById(id)
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     detailVisible.value = false
   } finally {
     detailLoading.value = false
@@ -740,7 +740,7 @@ function handleDetailClose() {
 
 /** 快捷查询 */
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -768,7 +768,7 @@ function handleReset() {
   ExtField: '',
   remark: '',
   }
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -784,12 +784,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -800,9 +801,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.operlog._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[OperLog] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.operlog._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.operlog._self') })))
   } finally {
     loading.value = false
   }
@@ -815,7 +816,9 @@ async function handleDeleteOne(record: OperLog) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteOperLogById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteOperLogById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.operlog._self') }))
       loadData()
     }
@@ -833,7 +836,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteOperLogBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.operlog._self') }))
       loadData()
@@ -848,7 +851,7 @@ function handleAdvancedQuery() {
 /** 高级查询提交：关闭抽屉并重置分页 */
 function handleAdvancedQuerySubmit() {
   advancedQueryVisible.value = false
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -908,7 +911,7 @@ function handlePaginationChange(page: number) {
 /** 分页每页条数变更 */
 function handlePaginationSizeChange(_current: number, size: number) {
   pageSize.value = size
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 </script>

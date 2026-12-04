@@ -18,6 +18,7 @@ import type {
 import type {
   SalaryItem,
   SalaryItemCreate,
+  SalaryItemQuery,
   SalaryItemSort,
   SalaryItemStatus,
   SalaryItemUpdate
@@ -38,7 +39,7 @@ const SALARY_ITEM_API_BASE = 'TaktSalaryItems';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalaryItem>>} 分页结果
  */
-export function getSalaryItemList(queryDto: any): Promise<TaktPagedResult<SalaryItem>> {
+export function getSalaryItemList(queryDto: SalaryItemQuery): Promise<TaktPagedResult<SalaryItem>> {
   return request<TaktPagedResult<SalaryItem>>({
     url: `${SALARY_ITEM_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importSalaryItem(file: globalThis.File, sheetName?: string): Pro
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalaryItem(
-  query?: any,
+  query?: SalaryItemQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

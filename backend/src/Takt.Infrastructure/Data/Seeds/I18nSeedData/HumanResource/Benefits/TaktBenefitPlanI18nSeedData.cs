@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.HumanResource.Benefits
 // 文件名称：TaktBenefitPlanI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：BenefitPlan 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktBenefitPlan 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -135,14 +135,14 @@ public class TaktBenefitPlanI18nSeedData : ITaktSeedDataCoordinator
             // entity.benefitplan.enrollmentdate
             new CultureLineSeedItem("entity.benefitplan.enrollmentdate", "zh-HK", "参与日期_hk", "参保/参与日期"),
 
-            // entity.benefitplan.expirydate
-            new CultureLineSeedItem("entity.benefitplan.expirydate", "en-US", "失效日期_us", "失效日期"),
-            // entity.benefitplan.expirydate
-            new CultureLineSeedItem("entity.benefitplan.expirydate", "ja-JP", "失效日期_jp", "失效日期"),
-            // entity.benefitplan.expirydate
-            new CultureLineSeedItem("entity.benefitplan.expirydate", "zh-CN", "失效日期", "失效日期"),
-            // entity.benefitplan.expirydate
-            new CultureLineSeedItem("entity.benefitplan.expirydate", "zh-HK", "失效日期_hk", "失效日期"),
+            // entity.benefitplan.validto
+            new CultureLineSeedItem("entity.benefitplan.validto", "en-US", "有效截止日_us", "有效截止日"),
+            // entity.benefitplan.validto
+            new CultureLineSeedItem("entity.benefitplan.validto", "ja-JP", "有效截止日_jp", "有效截止日"),
+            // entity.benefitplan.validto
+            new CultureLineSeedItem("entity.benefitplan.validto", "zh-CN", "有效截止日", "有效截止日"),
+            // entity.benefitplan.validto
+            new CultureLineSeedItem("entity.benefitplan.validto", "zh-HK", "有效截止日_hk", "有效截止日"),
 
             // entity.benefitplan.status
             new CultureLineSeedItem("entity.benefitplan.status", "en-US", "状态_us", "状态（字典 humanresource_benefits_benefit_plan_status；0=待生效 1=生效中 2=已失效）"),

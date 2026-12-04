@@ -460,6 +460,7 @@
  */
 
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useInventoryProvisionHeaderI18n } from '../composables/useInventoryProvisionI18n'
 
@@ -811,7 +812,7 @@ const inventoryProvisionLineFormColumns = computed<TaktEditableTableColumn[]>(()
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<InventoryProvisionHeaderCreate & { inventoryProvisionHeaderId?: string }> | null | undefined) {
-  const rows_inventoryProvisionLine = ((val as any)?.lines ?? []) as Record<string, unknown>[]
+  const rows_inventoryProvisionLine = readUnknownRecordList(copyUnknownRecord(val).lines)
   childInventoryProvisionLineRows.value = rows_inventoryProvisionLine
 }
 
@@ -912,7 +913,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 import {
   TAKT_TABLE_HEADER_FALLBACK_PX,
@@ -1021,9 +1022,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.inventoryProvisionHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).lines
+    delete next.lines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -1034,7 +1035,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -1295,7 +1296,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('measurementBasis' in payload) {
     const rawmeasurementBasis = payload.measurementBasis
@@ -1448,7 +1449,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.inventoryProvisionHeaderId)
+  applyScopeDefaults(formState, !props.formData?.inventoryProvisionHeaderId)
   childInventoryProvisionLineRows.value = []
   inventoryProvisionLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

@@ -34,12 +34,14 @@ internal static class TaktEcIqcQueryHelper
     }
 
     /// <summary>
-    /// 受检执行列表可见：新品检验为 1，按设变单号去重，保留最大 Id
+    /// 受检执行列表可见：计划物料且 ExecContent 不含 EOL/HALB/ROH；新品检验为 1，按设变单号去重，保留最大 Id
     /// </summary>
     /// <returns>执行表过滤表达式</returns>
     internal static Expression<Func<TaktEcIqc, bool>> VisibleExecExpression()
     {
-        return x =>
+        var exp = Expressionable.Create<TaktEcIqc>();
+        exp = exp.And(TaktEcFertPlannedFilter.ForIqc());
+        exp = exp.And(x =>
             x.EcNewRequiresInspection == 1
             && !SqlFunc.Subqueryable<TaktEcIqc>()
                 .Where(s =>
@@ -50,6 +52,7 @@ internal static class TaktEcIqcQueryHelper
                     && s.EcNewRequiresInspection == 1
                     && s.EcCode == x.EcCode
                     && s.Id > x.Id)
-                .Any();
+                .Any());
+        return exp.ToExpression();
     }
 }

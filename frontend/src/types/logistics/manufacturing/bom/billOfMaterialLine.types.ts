@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { BillOfMaterialLineSubstituteUpdate } from '@/types/logistics/manufacturing/bom/billOfMaterialLineSubstitute.types';
 
 /**
  * Takt物料清单明细实体（扁平BOM行：一头多行，每行一个直接子件；多层BOM通过子件物料关联其BOM头递归展开）
@@ -129,7 +130,6 @@ export interface BillOfMaterialLine extends CompanyDtoBase {
   substitutes?: BillOfMaterialLineSubstitute[];
 
 }
-
 
 /**
  * BillOfMaterialLine 分页查询 DTO
@@ -265,7 +265,6 @@ export interface BillOfMaterialLineQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建BillOfMaterialLine DTO
  * 对应前端 BillOfMaterialLineCreate
@@ -394,7 +393,6 @@ export interface BillOfMaterialLineCreate {
 
 }
 
-
 /**
  * 更新BillOfMaterialLine DTO
  * 继承 TaktBillOfMaterialLineCreateDto，添加 BillOfMaterialLineId 字段
@@ -410,10 +408,9 @@ export interface BillOfMaterialLineUpdate extends BillOfMaterialLineCreate {
   /**
    * 替代料明细（一行主件可维护多条替代物料）（子表，级联保存）
    */
-  substitutes?: any;
+  substitutes?: BillOfMaterialLineSubstituteUpdate[];
 
 }
-
 
 /**
  * BillOfMaterialLine 作废/撤销作废 DTO
@@ -432,7 +429,6 @@ export interface BillOfMaterialLineObsolete {
   isObsolete: number;
 
 }
-
 
 /**
  * BillOfMaterialLine 导入模板行 DTO
@@ -562,7 +558,6 @@ export interface BillOfMaterialLineTemplate {
 
 }
 
-
 /**
  * BillOfMaterialLine 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 BillOfMaterialLineImport
@@ -690,7 +685,6 @@ export interface BillOfMaterialLineImport {
   remark?: string;
 
 }
-
 
 /**
  * BillOfMaterialLine 导出 DTO（独立实现，不继承响应 Dto）

@@ -18,6 +18,7 @@ import type {
 import type {
   FinancialPeriod,
   FinancialPeriodCreate,
+  FinancialPeriodQuery,
   FinancialPeriodUpdate
 } from '@/types/accounting/financial/period.types';
 
@@ -36,7 +37,7 @@ const FINANCIAL_PERIOD_API_BASE = 'TaktFinancialPeriods';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<FinancialPeriod>>} 分页结果
  */
-export function getFinancialPeriodList(queryDto: any): Promise<TaktPagedResult<FinancialPeriod>> {
+export function getFinancialPeriodList(queryDto: FinancialPeriodQuery): Promise<TaktPagedResult<FinancialPeriod>> {
   return request<TaktPagedResult<FinancialPeriod>>({
     url: `${FINANCIAL_PERIOD_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importFinancialPeriod(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportFinancialPeriod(
-  query?: any,
+  query?: FinancialPeriodQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

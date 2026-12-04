@@ -87,12 +87,13 @@
                 :label="t('entity.samplingscheme.type')"
                 name="samplingSchemeType"
               >
-                <TaktSelect
+                <a-select
                   v-model:value="formState.samplingSchemeType"
-                  dict-type="logistics_quality_sampling_scheme_type"
+                  :options="samplingSchemeTypeOptions"
                   :placeholder="t('common.page.form.placeholder.select', { field: t('entity.samplingscheme.type') })"
                   :disabled="loading"
                   allow-clear
+                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -101,11 +102,12 @@
                 :label="t('entity.samplingscheme.samplingstandard')"
                 name="samplingStandard"
               >
-                <TaktSelect
+                <a-input
                   v-model:value="formState.samplingStandard"
-                  dict-type="logistics_quality_sampling_standard"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.samplingscheme.samplingstandard') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.samplingscheme.samplingstandard') })"
                   :disabled="loading"
+                  show-count
+                  :maxlength="40"
                   allow-clear
                 />
               </a-form-item>
@@ -336,6 +338,7 @@
  * @module views/logistics/quality/operation/sampling-scheme/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { SamplingSchemeCreate } from '@/types/logistics/quality/operation/samplingScheme.types'
 import { RiQuestionLine } from '@remixicon/vue'
@@ -392,7 +395,15 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
+
+/** 抽样方案类型静态选项（非字典） */
+const samplingSchemeTypeOptions = [
+  { value: 0, label: '计数型' },
+  { value: 1, label: '计量型' },
+  { value: 2, label: '计数调整型' },
+  { value: 3, label: '计量调整型' },
+]
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   void target
@@ -403,7 +414,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.samplingSchemeId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -415,7 +426,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -469,19 +480,13 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  samplingStandard: [{
-    validator: async (_rule, value) => {
-      if (value === undefined || value === null || value === '') {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.samplingscheme.samplingstandard') }))
-      }
-      const num = typeof value === 'number' ? value : Number(value)
-      if (!Number.isFinite(num)) {
-        return Promise.reject(t('common.page.form.placeholder.select', { field: t('entity.samplingscheme.samplingstandard') }))
-      }
-      return Promise.resolve()
-    },
-    trigger: 'change'
-  }],
+  samplingStandard: [
+    {
+      required: true,
+      message: t('common.page.form.placeholder.required', { field: t('entity.samplingscheme.samplingstandard') }),
+      trigger: 'blur'
+    }
+  ],
   inspectionLevel: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
@@ -621,15 +626,14 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('samplingSchemeType' in payload) {
     const rawsamplingSchemeType = payload.samplingSchemeType
     payload.samplingSchemeType = typeof rawsamplingSchemeType === 'number' ? rawsamplingSchemeType : Number(rawsamplingSchemeType)
   }
   if ('samplingStandard' in payload) {
-    const rawsamplingStandard = payload.samplingStandard
-    payload.samplingStandard = typeof rawsamplingStandard === 'number' ? rawsamplingStandard : Number(rawsamplingStandard)
+    payload.samplingStandard = payload.samplingStandard == null ? '' : String(payload.samplingStandard).trim()
   }
   if ('inspectionLevel' in payload) {
     const rawinspectionLevel = payload.inspectionLevel
@@ -682,7 +686,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.samplingSchemeId)
+  applyScopeDefaults(formState, !props.formData?.samplingSchemeId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

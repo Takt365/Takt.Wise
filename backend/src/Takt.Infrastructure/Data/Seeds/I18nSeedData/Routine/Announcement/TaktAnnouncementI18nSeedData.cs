@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Routine.Announcement
 // 文件名称：TaktAnnouncementI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：Announcement 实体字段国际化种子（已对齐前端 locales：src/locales/routine/announcement）
+// 功能描述：TaktAnnouncement 实体字段国际化种子（已对齐前端 locales：src/locales/routine/announcement）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。

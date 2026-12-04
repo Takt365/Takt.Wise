@@ -18,6 +18,7 @@ import type {
 import type {
   EmployeeSkill,
   EmployeeSkillCreate,
+  EmployeeSkillQuery,
   EmployeeSkillUpdate
 } from '@/types/human-resource/personnel/employeeSkill.types';
 
@@ -36,7 +37,7 @@ const EMPLOYEE_SKILL_API_BASE = 'TaktEmployeeSkills';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeSkill>>} 分页结果
  */
-export function getEmployeeSkillList(queryDto: any): Promise<TaktPagedResult<EmployeeSkill>> {
+export function getEmployeeSkillList(queryDto: EmployeeSkillQuery): Promise<TaktPagedResult<EmployeeSkill>> {
   return request<TaktPagedResult<EmployeeSkill>>({
     url: `${EMPLOYEE_SKILL_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importEmployeeSkill(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeSkill(
-  query?: any,
+  query?: EmployeeSkillQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

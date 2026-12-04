@@ -632,6 +632,7 @@
  * @module views/routine/document-center/document
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -925,7 +926,7 @@ function syncMasterSelection(record: DocumentHeaderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as DocumentHeaderRowRecord
+  const row = adaptGeneratedRecord<DocumentHeaderRowRecord>(record)
   const key = getDocumentHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -955,8 +956,8 @@ async function loadDocumentDetail(record: DocumentHeaderRowRecord): Promise<Docu
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as DocumentHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -971,7 +972,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'documentHeaderId') ?? ''
   },
   {
     title: pi.label('documentCode'),
@@ -980,7 +981,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'documentCode') ?? ''
   },
   {
     title: pi.label('documentTitle'),
@@ -989,7 +990,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentTitle') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'documentTitle') ?? ''
   },
   {
     title: pi.label('documentCategory'),
@@ -1014,7 +1015,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'version') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'version') ?? ''
   },
   {
     title: pi.label('documentContent'),
@@ -1023,7 +1024,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentContent') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'documentContent') ?? ''
   },
   {
     title: pi.label('documentSummary'),
@@ -1032,7 +1033,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentSummary') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'documentSummary') ?? ''
   },
   {
     title: pi.label('documentTags'),
@@ -1041,7 +1042,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentTags') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'documentTags') ?? ''
   },
   {
     title: pi.label('fileName'),
@@ -1050,7 +1051,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'fileName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'fileName') ?? ''
   },
   {
     title: pi.label('accessUrl'),
@@ -1059,7 +1060,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'accessUrl') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'accessUrl') ?? ''
   },
   {
     title: pi.label('documentEffectiveTime'),
@@ -1068,7 +1069,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentEffectiveTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'documentEffectiveTime') ?? ''
   },
   {
     title: pi.label('documentExpireTime'),
@@ -1077,7 +1078,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentExpireTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'documentExpireTime') ?? ''
   },
   {
     title: pi.label('documentPublishTime'),
@@ -1086,7 +1087,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentPublishTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'documentPublishTime') ?? ''
   },
   {
     title: pi.label('publisherId'),
@@ -1095,7 +1096,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'publisherId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'publisherId') ?? ''
   },
   {
     title: pi.label('publisherName'),
@@ -1104,7 +1105,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'publisherName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'publisherName') ?? ''
   },
   {
     title: pi.label('deptId'),
@@ -1113,7 +1114,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'deptId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'deptId') ?? ''
   },
   {
     title: pi.label('deptName'),
@@ -1122,7 +1123,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'deptName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'deptName') ?? ''
   },
   {
     title: pi.label('documentIsTop'),
@@ -1139,7 +1140,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'documentViewCount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'documentViewCount') ?? ''
   },
   {
     title: pi.label('targetScope'),
@@ -1156,7 +1157,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'targetDepartments') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'targetDepartments') ?? ''
   },
   {
     title: pi.label('targetUsers'),
@@ -1165,7 +1166,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getDocumentHeaderField(record, 'targetUsers') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getDocumentHeaderField(record, 'targetUsers') ?? ''
   },
   {
     title: pi.label('documentStatus'),
@@ -1207,15 +1208,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getDocumentHeaderId = (record: DocumentHeaderRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getDocumentHeaderField = (record: any, field: string): any => record?.[field]
+const getDocumentHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -1225,7 +1225,7 @@ const getDocumentHeaderDictValue = (
   record: DocumentHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -1271,9 +1271,9 @@ async function loadData() {
     const res = await getDocumentHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[DocumentHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1378,13 +1378,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateDocumentHeader(id, payload as any)
+      await updateDocumentHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createDocumentHeader(payload as any)
+      await createDocumentHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1413,7 +1413,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getDocumentHeaderTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1453,12 +1453,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1469,9 +1470,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[DocumentHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1484,7 +1485,9 @@ async function handleDeleteOne(record: DocumentHeaderRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteDocumentHeaderById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteDocumentHeaderById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1506,7 +1509,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteDocumentHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []

@@ -39,6 +39,7 @@
  * @module views/logistics/manufacturing/bom/material-cost/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useBomMaterialCostLineI18n } from '../composables/useMaterialCostItemI18n'
 
@@ -72,7 +73,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   lineNumber: 10,
@@ -127,7 +128,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.bomMaterialCostLineId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       Object.assign(formState, next)
@@ -372,7 +373,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（无汇总表外键；由明细业务键再 Sync 汇总） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   const costingDateText = payload.costingDate != null ? String(payload.costingDate) : ''
   if (costingDateText.length >= 7) {

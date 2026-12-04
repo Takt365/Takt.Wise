@@ -63,6 +63,9 @@ public class TaktSalesQuotationMoldDto : TaktCompanyDtoBase
 
     /// <summary>单件模具费</summary>
     public decimal UnitMoldCost { get; set; }
+
+    /// <summary>核算日期（必填；默认当天）</summary>
+    public DateTime CostingDate { get; set; }
 }
 
 /// <summary>
@@ -106,6 +109,9 @@ public class TaktSalesQuotationMoldItemDto
 
     /// <summary>单件模具费（手填，小于 0 按 0 保存）</summary>
     public decimal UnitMoldCost { get; set; }
+
+    /// <summary>核算日期（未传则落库时用成品行核算日）</summary>
+    public DateTime? CostingDate { get; set; }
 }
 
 /// <summary>
@@ -136,4 +142,7 @@ public class TaktSalesQuotationMoldSubmitDto
 
     /// <summary>单件模具费（手填，小于 0 按 0 保存）</summary>
     public decimal UnitMoldCost { get; set; }
+
+    /// <summary>核算日期（未传则落库时用成品行核算日）</summary>
+    public DateTime? CostingDate { get; set; }
 }

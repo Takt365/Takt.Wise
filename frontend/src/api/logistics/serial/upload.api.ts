@@ -18,6 +18,7 @@ import type {
 import type {
   SerialUpload,
   SerialUploadCreate,
+  SerialUploadQuery,
   SerialUploadUpdate
 } from '@/types/logistics/serial/upload.types';
 
@@ -36,7 +37,7 @@ const SERIAL_UPLOAD_API_BASE = 'TaktSerialUploads';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SerialUpload>>} 分页结果
  */
-export function getSerialUploadList(queryDto: any): Promise<TaktPagedResult<SerialUpload>> {
+export function getSerialUploadList(queryDto: SerialUploadQuery): Promise<TaktPagedResult<SerialUpload>> {
   return request<TaktPagedResult<SerialUpload>>({
     url: `${SERIAL_UPLOAD_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importSerialUpload(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSerialUpload(
-  query?: any,
+  query?: SerialUploadQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

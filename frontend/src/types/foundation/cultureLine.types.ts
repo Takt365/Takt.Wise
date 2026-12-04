@@ -12,6 +12,7 @@
 
 import type {
   TaktPagedQuery,
+  TaktPagedResult,
   TenantCoreDtoBase
 } from '@/types/common.types';
 
@@ -91,7 +92,6 @@ export interface CultureLine extends TenantCoreDtoBase {
 
 }
 
-
 /**
  * CultureLine 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -161,7 +161,6 @@ export interface CultureLineQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建CultureLine DTO
  * 对应前端 CultureLineCreate
@@ -215,7 +214,6 @@ export interface CultureLineCreate {
 
 }
 
-
 /**
  * 更新CultureLine DTO
  * 继承 TaktCultureLineCreateDto，添加 CultureLineId 字段
@@ -229,7 +227,6 @@ export interface CultureLineUpdate extends CultureLineCreate {
   cultureLineId: string;
 
 }
-
 
 /**
  * CultureLine 导入模板行 DTO
@@ -284,7 +281,6 @@ export interface CultureLineTemplate {
 
 }
 
-
 /**
  * CultureLine 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 CultureLineImport
@@ -337,7 +333,6 @@ export interface CultureLineImport {
   remark?: string;
 
 }
-
 
 /**
  * CultureLine 导出 DTO（独立实现，不继承响应 Dto）
@@ -402,7 +397,6 @@ export interface CultureLineExport {
 
 }
 
-
 /**
  * CultureLine转置行 DTO
  * 对应前端 CultureLineTransposed
@@ -440,7 +434,6 @@ export interface CultureLineTransposed {
   translations: Record<string, string>;
 
 }
-
 
 /**
  * CultureLine转置分页查询 DTO
@@ -490,7 +483,6 @@ export interface CultureLineTransposedQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * CultureLine转置分页结果 DTO（含语言列顺序）
  * 对应前端 CultureLineTransposedResult
@@ -500,7 +492,7 @@ export interface CultureLineTransposedResult {
   /**
    * 分页数据
    */
-  paged: number;
+  paged: TaktPagedResult<CultureLineTransposed>;
 
   /**
    * 语言列顺序（表头从左到右），如 zh-CN、en-US 等
@@ -508,7 +500,6 @@ export interface CultureLineTransposedResult {
   cultureCodeOrder: string[];
 
 }
-
 
 /**
  * CultureLine转置批量保存 DTO

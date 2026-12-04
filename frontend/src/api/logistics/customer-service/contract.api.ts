@@ -18,9 +18,10 @@ import type {
 import type {
   CustomerServiceContractHeader,
   CustomerServiceContractHeaderCreate,
+  CustomerServiceContractHeaderQuery,
+  CustomerServiceContractHeaderUpdate,
   CustomerServiceContractSort,
-  CustomerServiceContractStatus,
-  CustomerServiceContractHeaderUpdate
+  CustomerServiceContractStatus
 } from '@/types/logistics/customer-service/contract.types';
 
 /**
@@ -38,7 +39,7 @@ const CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE = 'TaktCustomerServiceContractHe
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CustomerServiceContractHeader>>} 分页结果
  */
-export function getCustomerServiceContractHeaderList(queryDto: any): Promise<TaktPagedResult<CustomerServiceContractHeader>> {
+export function getCustomerServiceContractHeaderList(queryDto: CustomerServiceContractHeaderQuery): Promise<TaktPagedResult<CustomerServiceContractHeader>> {
   return request<TaktPagedResult<CustomerServiceContractHeader>>({
     url: `${CUSTOMER_SERVICE_CONTRACT_HEADER_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importCustomerServiceContractHeader(file: globalThis.File, sheet
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCustomerServiceContractHeader(
-  query?: any,
+  query?: CustomerServiceContractHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

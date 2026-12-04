@@ -15,7 +15,7 @@ import type { ColumnGroupType, ColumnType } from 'ant-design-vue/es/table/interf
 import { formatCalendarDate } from '@/utils/datetime'
 import { TAKT_LARGE_DATA_AUTO_THRESHOLD } from '@/utils/taktLargeData'
 
-/** 表格 / 树：与下拉共用大数据自动阈值（别名兼容旧引用） */
+/** 表格 / 树：与下拉共用大数据自动阈值 */
 export const TAKT_TABLE_AUTO_VIRTUAL_ROW_THRESHOLD = TAKT_LARGE_DATA_AUTO_THRESHOLD
 
 type TableColumnItem = ColumnType<Record<string, unknown>> | ColumnGroupType<Record<string, unknown>>;
@@ -46,32 +46,364 @@ export type TaktTableScrollLayout =
 export const TAKT_LAYOUT_HEADER_HEIGHT_PX = 40;
 
 /**
- * 固定底栏 TaktFooter 默认高度（px），与 layouts 中 TaktFooter :height="40" 对齐
+ * 布局底栏+缝隙（px），与 SideLayout/TopLayout/MixLayout `footerAndGap = 44` 对齐（Footer 40 + margin 2+2）
  */
-export const TAKT_LAYOUT_FOOTER_HEIGHT_PX = 40;
+export const TAKT_LAYOUT_FOOTER_GAP_PX = 44;
 
 /**
- * 顶栏与底栏之外、表格主体之上的页面壳预留（px）：多标签 TaktTabs(40) + 查询栏 + 工具栏 + 外置分页 + p-4 等
- * 与 layouts contentMaxHeight 中除 header 外的 84px（footer+标签）及 CRUD 页壳分区对齐
+ * 多标签 TaktTabs 高度（px）；关闭「显示标签页」时为 0
  */
-export const TAKT_TABLE_PAGE_SHELL_BELOW_HEADER_PX = 220;
+export const TAKT_LAYOUT_TABS_HEIGHT_PX = 40;
 
 /**
- * 整页列表 scroll.y 视口总预留 = 固定 header + 固定 footer + 页面壳（等价历史 calc(100vh - 300px)）
+ * 页面 p-4 上下内边距合计（px）
  */
-export const TAKT_TABLE_VIEWPORT_CHROME_RESERVE =
-  TAKT_LAYOUT_HEADER_HEIGHT_PX + TAKT_LAYOUT_FOOTER_HEIGHT_PX + TAKT_TABLE_PAGE_SHELL_BELOW_HEADER_PX;
+export const TAKT_TABLE_PAGE_PADDING_Y_PX = 32;
 
 /**
- * 内容区内嵌 a-tabs 标签栏额外预留（px）；在 page 预留之上再减。
- * 默认标签栏约 46px，加页内间距后须把表体压回内容区，外置分页才留在可视区域。
+ * 页面壳 DOM 选择器（实测高度权威源；常量仅 DOM 未就绪时 fallback）
+ * scroll.y = layout-content.clientHeight − PaneTabs 导航 − QueryBar − ToolsBar − Pagination − 页 padding − 表头 − 表 margin
  */
-export const TAKT_TABLE_INNER_TABS_CHROME_PX = 88;
+export const TAKT_PAGE_TABLE_CHROME_SELECTOR = {
+  paneTabs: '.takt-pane-tabs',
+  paneTabsNav: '.takt-pane-tabs .ant-tabs-nav',
+  queryBar: '.takt-query-bar',
+  toolsBar: '.takt-tools-bar',
+  pagination: '.takt-pagination',
+  singleTable: '.takt-single-table',
+  treeRightTable: '.takt-tree-right-table',
+} as const;
 
 /**
- * @deprecated 请使用 computeTableScrollYPx；仅保留给仍传 :scroll="{ y: TAKT_VIEWPORT_TABLE_SCROLL_Y }" 的旧页面
+ * TaktQueryBar 外高 fallback（margin 4*2 + padding 4*2 + 控件约 32；仅未挂载时）
  */
-export const TAKT_VIEWPORT_TABLE_SCROLL_Y = `calc(100vh - ${TAKT_TABLE_VIEWPORT_CHROME_RESERVE}px)`;
+export const TAKT_TABLE_QUERY_BAR_HEIGHT_PX = 48;
+
+/**
+ * TaktToolsBar 外高 fallback（按钮 32 + margin-bottom 4；仅未挂载时）
+ */
+export const TAKT_TABLE_TOOLS_BAR_HEIGHT_PX = 36;
+
+/**
+ * TaktPagination 外高 fallback（small + margin-bottom 4；仅未挂载时）
+ */
+export const TAKT_TABLE_PAGINATION_CHROME_PX = 36;
+
+/**
+ * TaktPaneTabs 导航条外高 fallback（ant-tabs-nav；仅未挂载时）
+ */
+export const TAKT_TABLE_PANE_TABS_NAV_HEIGHT_PX = 46;
+
+/**
+ * TaktSingleTable 自身上下 margin（0 4px 4px 4px → 底 4）
+ */
+export const TAKT_TABLE_ROOT_MARGIN_Y_PX = 4;
+
+/**
+ * @deprecated 仅兼容旧引用；请用 computeTablePageChromeReservePx / measurePageTableBodyScrollY
+ */
+export const TAKT_TABLE_PAGE_SHELL_BELOW_HEADER_PX =
+  TAKT_LAYOUT_TABS_HEIGHT_PX +
+  TAKT_TABLE_PAGE_PADDING_Y_PX +
+  TAKT_TABLE_QUERY_BAR_HEIGHT_PX +
+  TAKT_TABLE_TOOLS_BAR_HEIGHT_PX +
+  TAKT_TABLE_PAGINATION_CHROME_PX +
+  TAKT_TABLE_ROOT_MARGIN_Y_PX;
+
+/**
+ * 内容区内嵌 a-tabs 标签栏额外预留（px）；在 page 预留之上再减（个人中心等）
+ */
+export const TAKT_TABLE_INNER_TABS_CHROME_PX = 48;
+
+/** Ant Design Table 表头高度回退（size=middle） */
+export const TAKT_TABLE_HEADER_FALLBACK_PX = 56;
+
+/**
+ * 横向滚动条高度（px，Windows 经典条约 17；限高外壳 measureConstrained 时从容器高度扣出）
+ */
+export const TAKT_TABLE_HORIZONTAL_SCROLLBAR_PX = 17;
+
+/** 兼容旧名：布局底栏高度，现与 footerAndGap 同为 44 */
+export const TAKT_LAYOUT_FOOTER_HEIGHT_PX = TAKT_LAYOUT_FOOTER_GAP_PX;
+
+/**
+ * 整页列表 chrome 开关 / 实测高度（有则用实测，无则按有无开关套 fallback）
+ */
+export type TaktTablePageChromeFlags = {
+  /** 布局多标签（路由 TaktTabs）；默认 true */
+  hasTabs?: boolean;
+  /** 页内 TaktQueryBar；默认 true */
+  hasQueryBar?: boolean;
+  /** 页内 TaktToolsBar；默认 true */
+  hasToolsBar?: boolean;
+  /** 外置/内置 TaktPagination；默认 true */
+  hasPagination?: boolean;
+  /** 页内 TaktPaneTabs；默认 false */
+  hasPaneTabs?: boolean;
+  /** 内容区内嵌 a-tabs（pageWithInnerTabs 旧路径）；默认 false */
+  hasInnerTabs?: boolean;
+  /** 固定顶栏；默认 true */
+  fixedHeader?: boolean;
+  /** 顶栏高度；默认 40 */
+  headerHeightPx?: number;
+  /** DOM 实测外高（优先于开关 fallback） */
+  measured?: Partial<TaktPageTableChromeHeights>;
+};
+
+/**
+ * 页面壳各块实测外高（含 margin；单位 px）
+ */
+export type TaktPageTableChromeHeights = {
+  /** TaktPaneTabs 导航条（.ant-tabs-nav）外高；无则为 0 */
+  paneTabsNavPx: number;
+  /** TaktQueryBar 外高；无则为 0 */
+  queryBarPx: number;
+  /** TaktToolsBar 外高；无则为 0 */
+  toolsBarPx: number;
+  /** TaktPagination 外高；无则为 0 */
+  paginationPx: number;
+  /** 页面根（layout-content-inner 首子）上下 padding 合计 */
+  pagePaddingYPx: number;
+  /** Ant 表头高度 */
+  tableHeaderPx: number;
+  /** 表格根上下 margin 合计 */
+  tableRootMarginYPx: number;
+};
+
+/**
+ * 按页面壳有无项累计视口预留；有 measured 时用实测高度
+ * @param flags 页面壳开关与可选实测
+ * @returns 从 innerHeight 扣除的像素合计
+ */
+export function computeTablePageChromeReservePx(flags: TaktTablePageChromeFlags = {}): number {
+  const hasTabs = flags.hasTabs !== false;
+  const hasQueryBar = flags.hasQueryBar !== false;
+  const hasToolsBar = flags.hasToolsBar !== false;
+  const hasPagination = flags.hasPagination !== false;
+  const hasPaneTabs = flags.hasPaneTabs === true;
+  const hasInnerTabs = flags.hasInnerTabs === true;
+  const fixedHeader = flags.fixedHeader !== false;
+  const headerPx = flags.headerHeightPx ?? TAKT_LAYOUT_HEADER_HEIGHT_PX;
+  const m = flags.measured;
+  let reserve = TAKT_LAYOUT_FOOTER_GAP_PX;
+  if (fixedHeader) {
+    reserve += headerPx;
+  }
+  if (hasTabs) {
+    reserve += TAKT_LAYOUT_TABS_HEIGHT_PX;
+  }
+  reserve += m?.pagePaddingYPx ?? TAKT_TABLE_PAGE_PADDING_Y_PX;
+  if (m?.paneTabsNavPx != null) {
+    reserve += m.paneTabsNavPx;
+  } else if (hasPaneTabs || hasInnerTabs) {
+    reserve += hasPaneTabs ? TAKT_TABLE_PANE_TABS_NAV_HEIGHT_PX : TAKT_TABLE_INNER_TABS_CHROME_PX;
+  }
+  if (m?.queryBarPx != null) {
+    reserve += m.queryBarPx;
+  } else if (hasQueryBar) {
+    reserve += TAKT_TABLE_QUERY_BAR_HEIGHT_PX;
+  }
+  if (m?.toolsBarPx != null) {
+    reserve += m.toolsBarPx;
+  } else if (hasToolsBar) {
+    reserve += TAKT_TABLE_TOOLS_BAR_HEIGHT_PX;
+  }
+  if (m?.paginationPx != null) {
+    reserve += m.paginationPx;
+  } else if (hasPagination) {
+    reserve += TAKT_TABLE_PAGINATION_CHROME_PX;
+  }
+  reserve += m?.tableRootMarginYPx ?? TAKT_TABLE_ROOT_MARGIN_Y_PX;
+  reserve += m?.tableHeaderPx ?? TAKT_TABLE_HEADER_FALLBACK_PX;
+  return reserve;
+}
+
+/**
+ * @deprecated 仅兼容旧引用；请用 computeTablePageChromeReservePx / computeTableScrollYPx
+ */
+export const TAKT_TABLE_VIEWPORT_CHROME_RESERVE = computeTablePageChromeReservePx();
+
+/**
+ * 元素纵向外高（getBoundingClientRect.height + marginTop + marginBottom）
+ * @param el 目标元素
+ * @returns 外高 px；隐藏或未布局为 0
+ */
+export function measureElementOuterHeightY(el: HTMLElement | null | undefined): number {
+  if (el == null || typeof window === 'undefined') {
+    return 0;
+  }
+  const style = window.getComputedStyle(el);
+  if (style.display === 'none' || style.visibility === 'hidden') {
+    return 0;
+  }
+  const h = el.getBoundingClientRect().height;
+  if (!(h > 0)) {
+    return 0;
+  }
+  return h + (Number.parseFloat(style.marginTop) || 0) + (Number.parseFloat(style.marginBottom) || 0);
+}
+
+/**
+ * 收集与当前表相关的壳层 DOM（供 ResizeObserver 订阅）
+ * @param tableBodyEl 表体宿主
+ * @returns 需观察的元素列表（去重）
+ */
+export function queryPageTableChromeElements(
+  tableBodyEl: HTMLElement | null | undefined,
+): HTMLElement[] {
+  if (tableBodyEl == null) {
+    return [];
+  }
+  const list: HTMLElement[] = [];
+  const push = (el: Element | null | undefined) => {
+    if (el instanceof HTMLElement && !list.includes(el)) {
+      list.push(el);
+    }
+  };
+  const content = tableBodyEl.closest('.layout-content');
+  push(content);
+  push(content?.querySelector('.layout-content-inner'));
+  const paneTabs = tableBodyEl.closest(TAKT_PAGE_TABLE_CHROME_SELECTOR.paneTabs);
+  push(paneTabs);
+  push(paneTabs?.querySelector('.ant-tabs-nav'));
+  const tableRoot =
+    tableBodyEl.closest(TAKT_PAGE_TABLE_CHROME_SELECTOR.singleTable) ??
+    tableBodyEl.closest(TAKT_PAGE_TABLE_CHROME_SELECTOR.treeRightTable);
+  push(tableRoot);
+  const scope = tableRoot?.parentElement ?? content;
+  if (scope != null) {
+    push(scope.querySelector(TAKT_PAGE_TABLE_CHROME_SELECTOR.queryBar));
+    push(scope.querySelector(TAKT_PAGE_TABLE_CHROME_SELECTOR.toolsBar));
+    push(scope.querySelector(`:scope > ${TAKT_PAGE_TABLE_CHROME_SELECTOR.pagination}`));
+    push(tableRoot?.querySelector(`:scope > ${TAKT_PAGE_TABLE_CHROME_SELECTOR.pagination}`));
+  }
+  push(tableBodyEl);
+  return list;
+}
+
+/**
+ * 实测当前表关联的 PaneTabs / QueryBar / ToolsBar / Pagination 等外高
+ * @param tableBodyEl 表体宿主
+ * @returns 各块外高；无法定位 layout-content 时各为 0
+ */
+export function measurePageTableChromeHeights(
+  tableBodyEl: HTMLElement | null | undefined,
+): TaktPageTableChromeHeights {
+  const empty: TaktPageTableChromeHeights = {
+    paneTabsNavPx: 0,
+    queryBarPx: 0,
+    toolsBarPx: 0,
+    paginationPx: 0,
+    pagePaddingYPx: 0,
+    tableHeaderPx: 0,
+    tableRootMarginYPx: 0,
+  };
+  if (tableBodyEl == null || typeof window === 'undefined') {
+    return empty;
+  }
+  const content = tableBodyEl.closest('.layout-content') as HTMLElement | null;
+  if (content == null) {
+    return empty;
+  }
+  const contentInner = content.querySelector('.layout-content-inner') as HTMLElement | null;
+  const pageRoot = (contentInner?.firstElementChild as HTMLElement | null) ?? null;
+  if (pageRoot != null) {
+    const ps = window.getComputedStyle(pageRoot);
+    empty.pagePaddingYPx =
+      (Number.parseFloat(ps.paddingTop) || 0) + (Number.parseFloat(ps.paddingBottom) || 0);
+  }
+  const paneTabs = tableBodyEl.closest(TAKT_PAGE_TABLE_CHROME_SELECTOR.paneTabs) as HTMLElement | null;
+  if (paneTabs != null) {
+    const nav = paneTabs.querySelector('.ant-tabs-nav') as HTMLElement | null;
+    empty.paneTabsNavPx = measureElementOuterHeightY(nav);
+  }
+  const tableRoot =
+    (tableBodyEl.closest(TAKT_PAGE_TABLE_CHROME_SELECTOR.singleTable) as HTMLElement | null) ??
+    (tableBodyEl.closest(TAKT_PAGE_TABLE_CHROME_SELECTOR.treeRightTable) as HTMLElement | null);
+  const scope = (tableRoot?.parentElement as HTMLElement | null) ?? content;
+  empty.queryBarPx = measureElementOuterHeightY(
+    scope.querySelector(TAKT_PAGE_TABLE_CHROME_SELECTOR.queryBar) as HTMLElement | null,
+  );
+  empty.toolsBarPx = measureElementOuterHeightY(
+    scope.querySelector(TAKT_PAGE_TABLE_CHROME_SELECTOR.toolsBar) as HTMLElement | null,
+  );
+  const internalPag = tableRoot?.querySelector(
+    `:scope > ${TAKT_PAGE_TABLE_CHROME_SELECTOR.pagination}`,
+  ) as HTMLElement | null;
+  const siblingPag = scope.querySelector(
+    `:scope > ${TAKT_PAGE_TABLE_CHROME_SELECTOR.pagination}`,
+  ) as HTMLElement | null;
+  empty.paginationPx = measureElementOuterHeightY(internalPag ?? siblingPag);
+  if (tableRoot != null) {
+    const rs = window.getComputedStyle(tableRoot);
+    empty.tableRootMarginYPx =
+      (Number.parseFloat(rs.marginTop) || 0) + (Number.parseFloat(rs.marginBottom) || 0);
+  }
+  const headerEl = tableBodyEl.querySelector('.ant-table-header') as HTMLElement | null;
+  empty.tableHeaderPx =
+    headerEl != null && headerEl.offsetHeight > 0
+      ? headerEl.offsetHeight
+      : TAKT_TABLE_HEADER_FALLBACK_PX;
+  return empty;
+}
+
+/**
+ * 解析 layout-content 可用高度（SideLayout 定高优先；未定高时用视口 − content 顶 − footer）
+ * @param contentEl .layout-content
+ * @returns 可用像素高度
+ */
+function resolveLayoutContentAvailableHeightPx(contentEl: HTMLElement): number {
+  const styled = contentEl.clientHeight;
+  const fromViewport =
+    window.innerHeight - contentEl.getBoundingClientRect().top - TAKT_LAYOUT_FOOTER_GAP_PX;
+  // 定高布局：clientHeight 接近视口推算；内容塌缩时 clientHeight 明显偏小 → 用视口推算
+  if (styled > 0 && styled >= fromViewport * 0.85) {
+    return styled;
+  }
+  return Math.max(styled, fromViewport);
+}
+
+/**
+ * 实测整页表 scroll.y（规范：有无数据均撑满视口；横条命中与可视对齐）
+ *
+ * 公式（不依赖分页「当前位置」，避免表体塌缩时测矮）：
+ * layout-content 可用高
+ * − 页 padding
+ * − TaktPaneTabs 导航外高（无则 0）
+ * − TaktQueryBar 外高（无则 0）
+ * − TaktToolsBar 外高（无则 0）
+ * − TaktPagination 外高（无则 0）
+ * − 表根 margin
+ * − 表头高度
+ *
+ * Ant scroll.y = 表体区（横条在体内），故不再另扣横条高度。
+ * @param tableBodyEl TaktSingleTable / TreeRight 的表体宿主
+ * @returns scroll.y（px）；无法测量时为 0
+ */
+export function measurePageTableBodyScrollY(tableBodyEl: HTMLElement | null | undefined): number {
+  if (tableBodyEl == null || typeof window === 'undefined') {
+    return 0;
+  }
+  const content = tableBodyEl.closest('.layout-content') as HTMLElement | null;
+  if (content == null) {
+    return 0;
+  }
+  const available = resolveLayoutContentAvailableHeightPx(content);
+  if (!(available > 0)) {
+    return 0;
+  }
+  const chrome = measurePageTableChromeHeights(tableBodyEl);
+  const raw =
+    available -
+    chrome.pagePaddingYPx -
+    chrome.paneTabsNavPx -
+    chrome.queryBarPx -
+    chrome.toolsBarPx -
+    chrome.paginationPx -
+    chrome.tableRootMarginYPx -
+    chrome.tableHeaderPx;
+  return Math.max(TAKT_TABLE_SCROLL_Y_MIN, Math.floor(raw));
+}
 
 /** 表单内嵌可编辑子表默认纵向滚动高度（px） */
 export const TAKT_EDITABLE_TABLE_DEFAULT_SCROLL_Y = 240;
@@ -234,14 +566,8 @@ export const TAKT_TABLE_MASTER_DETAIL_LR_DETAIL_CHROME_PX = 152;
 /** TaktPagination 默认占用高度（px，与 takt-pagination size=middle 对齐） */
 export const TAKT_TABLE_PAGINATION_HEIGHT_PX = 40;
 
-/** Ant Design Table 表头高度回退（size=middle） */
-export const TAKT_TABLE_HEADER_FALLBACK_PX = 56;
-
 /** Ant Design Table 汇总行高度回退（size=middle，含 fixed summary） */
 export const TAKT_TABLE_SUMMARY_ROW_HEIGHT_PX = 48;
-
-/** 虚拟表横向滚动条高度（px）；scroll.y 须留出，避免被外壳 overflow:hidden 裁掉 */
-export const TAKT_TABLE_HORIZONTAL_SCROLLBAR_PX = 12;
 
 /**
  * 按已限高的表格外壳计算 scroll.y，扣掉表头、分页和横向滚动条
@@ -326,14 +652,16 @@ export function measureFillHeightScrollYPx(
 }
 
 /**
- * 按布局场景与视口高度计算 scroll.y（像素，Ant Design Table 推荐写法）
+ * 按布局场景与视口高度计算 scroll.y（fallback；整页优先 measurePageTableBodyScrollY）
  * @param layout 表格所在布局场景
  * @param viewportHeight 视口高度；缺省为 window.innerHeight
+ * @param chrome 页面壳开关（Tab/查询/工具栏/分页有无 → 扣减不同）
  * @returns scroll.y 像素值
  */
 export function computeTableScrollYPx(
   layout: TaktTableScrollLayout = 'page',
   viewportHeight?: number,
+  chrome: TaktTablePageChromeFlags = {},
 ): number {
   const vh = resolveTableViewportHeight(viewportHeight);
   let raw: number;
@@ -345,19 +673,20 @@ export function computeTableScrollYPx(
       raw = Math.floor(vh * 0.55 - 96);
       break;
     case 'headerLineLr':
-      // 左右主子表：扣除页壳与右栏明细标题/工具栏/分页，避免 scroll.y 过大导致表头表体横向错位
-      raw = vh - TAKT_TABLE_VIEWPORT_CHROME_RESERVE - TAKT_TABLE_MASTER_DETAIL_LR_DETAIL_CHROME_PX;
+      raw =
+        vh -
+        computeTablePageChromeReservePx(chrome) -
+        TAKT_TABLE_MASTER_DETAIL_LR_DETAIL_CHROME_PX;
       break;
     case 'editable':
       raw = TAKT_EDITABLE_TABLE_DEFAULT_SCROLL_Y;
       break;
     case 'pageWithInnerTabs':
-      // 整页壳 + 内容区内嵌 a-tabs（个人中心等）
-      raw = vh - TAKT_TABLE_VIEWPORT_CHROME_RESERVE - TAKT_TABLE_INNER_TABS_CHROME_PX;
+      raw = vh - computeTablePageChromeReservePx({ ...chrome, hasPaneTabs: true, hasInnerTabs: true });
       break;
     default:
-      // page / treeRight / treeLeft：同一垂直带，innerHeight 减 header/footer/页壳
-      raw = vh - TAKT_TABLE_VIEWPORT_CHROME_RESERVE;
+      // page / treeRight / treeLeft：视口减对应 chrome（有无 Tab/查询/工具栏不同）
+      raw = vh - computeTablePageChromeReservePx(chrome);
       break;
   }
   return Math.max(TAKT_TABLE_SCROLL_Y_MIN, raw);
@@ -695,6 +1024,7 @@ export function resolveTableScrollConfig(options: {
   }
   if (enableVerticalScroll) {
     // 企业级规范：scroll.y 表示布局高度，与 dataSource 行数无关；空数据亦须固定高度避免页面抖动
+    // ❌ 勿再减横条：Ant scroll.y 已含体内横条；多减会错，少减（表体偏高）会导致命中区下偏
     if (config.y == null || config.y === '') {
       config.y = resolvedVerticalHeight;
     } else if (typeof config.y === 'string') {

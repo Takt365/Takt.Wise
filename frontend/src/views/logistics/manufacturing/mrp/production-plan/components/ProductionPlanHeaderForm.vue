@@ -35,7 +35,7 @@
                   v-model:value="formState.minOrderQuantity"
                   :placeholder="pi.ph('minOrderQuantity')"
                   :min="0"
-                  :precision="4"
+                  :precision="0"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -65,6 +65,7 @@
  * @module views/logistics/manufacturing/mrp/production-plan/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useProductionPlanHeaderI18n } from '../composables/useProductionPlanHeaderI18n'
 
@@ -97,7 +98,7 @@ const productionPlanLineFormColumns = computed<TaktEditableTableColumn[]>(() => 
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<ProductionPlanHeaderCreate & { productionPlanHeaderId?: string }> | null | undefined) {
-  const rows_productionPlanHeaderItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
+  const rows_productionPlanHeaderItem = readUnknownRecordList(copyUnknownRecord(val).items)
   childProductionPlanLineRows.value = rows_productionPlanHeaderItem
 }
 
@@ -138,7 +139,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   target.plannedProductionTime = 0
@@ -150,9 +151,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.productionPlanHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).items
+    delete next.items
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -163,7 +164,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -183,7 +184,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('sortOrder' in payload) delete payload.sortOrder
 
@@ -200,7 +201,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.productionPlanHeaderId)
+  applyScopeDefaults(formState, !props.formData?.productionPlanHeaderId)
   childProductionPlanLineRows.value = []
   productionPlanLineTableRef.value?.resetRows?.()
   formRef.value?.clearValidate()

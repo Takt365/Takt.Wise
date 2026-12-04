@@ -18,6 +18,7 @@ import type {
 import type {
   IqcOrderHeader,
   IqcOrderHeaderCreate,
+  IqcOrderHeaderQuery,
   IqcOrderHeaderStatus,
   IqcOrderHeaderUpdate
 } from '@/types/logistics/quality/operation/iqcOrderHeader.types';
@@ -43,7 +44,7 @@ const IQC_ORDER_API_BASE = 'TaktIqcOrderHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<IqcOrderHeader>>} 分页结果
  */
-export function getIqcOrderHeaderList(queryDto: any): Promise<TaktPagedResult<IqcOrderHeader>> {
+export function getIqcOrderHeaderList(queryDto: IqcOrderHeaderQuery): Promise<TaktPagedResult<IqcOrderHeader>> {
   return request<TaktPagedResult<IqcOrderHeader>>({
     url: `${IQC_ORDER_API_BASE}/list`,
     method: 'get',
@@ -219,7 +220,7 @@ export function importIqcOrderHeader(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportIqcOrderHeader(
-  query?: any,
+  query?: IqcOrderHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

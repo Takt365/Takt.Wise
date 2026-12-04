@@ -377,7 +377,14 @@ public class TaktPcbaOutputHeaderService : TaktServiceBase, ITaktPcbaOutputHeade
         }
         if (linesForSave is not { Count: > 0 })
         {
+            var obsoleteSeeds = await _pcbaOutputLineRepository.GetListAsync(
+                x => x.PcbaOutputHeaderId == entity.Id && x.IsObsolete == 0);
             await MarkPcbaOutputLinesObsoleteAsync(entity.Id);
+            await TaktPcbaOutputLineDerivedFieldsHelper.RefreshTotalCompletedBucketsForDetailsAsync(
+                _pcbaOutputLineRepository,
+                CurrentTenantCode,
+                CurrentCompanyCode,
+                obsoleteSeeds);
             return;
         }
         else
@@ -387,6 +394,10 @@ public class TaktPcbaOutputHeaderService : TaktServiceBase, ITaktPcbaOutputHeade
             var submittedIds = new HashSet<long>();
             var toCreate = new List<TaktPcbaOutputLine>();
             var seenLineKeys = new HashSet<string>(StringComparer.Ordinal);
+            // 变更前桶键：板别/面板别变更后仍须刷新旧桶
+            var totalCompletedRefreshSeeds = existingList
+                .Select(TaktPcbaOutputLineDerivedFieldsHelper.CloneCompletionBucketIdentity)
+                .ToList();
             for (var i = 0; i < linesForSave.Count; i++)
             {
                 var childDto = linesForSave[i];
@@ -432,8 +443,11 @@ public class TaktPcbaOutputHeaderService : TaktServiceBase, ITaktPcbaOutputHeade
                     childDto.Adapt(target);
                     target.Id = childDto.PcbaOutputLineId;
                     target.PcbaOutputHeaderId = entity.Id;
+                    target.ProdOrderCode = entity.ProdOrderCode;
                     target.IsObsolete = 0;
                     await _pcbaOutputLineRepository.UpdateAsync(target);
+                    totalCompletedRefreshSeeds.Add(
+                        TaktPcbaOutputLineDerivedFieldsHelper.CloneCompletionBucketIdentity(target));
                 }
                 else
                 {
@@ -452,6 +466,7 @@ public class TaktPcbaOutputHeaderService : TaktServiceBase, ITaktPcbaOutputHeade
                     var child = childDto.Adapt<TaktPcbaOutputLine>();
                     child.Id = 0;
                     child.PcbaOutputHeaderId = entity.Id;
+                    child.ProdOrderCode = entity.ProdOrderCode;
                     child.IsObsolete = 0;
                     toCreate.Add(child);
                 }
@@ -459,6 +474,8 @@ public class TaktPcbaOutputHeaderService : TaktServiceBase, ITaktPcbaOutputHeade
             var toObsolete = existingList.Where(x => !submittedIds.Contains(x.Id) && x.IsObsolete == 0).ToList();
             foreach (var removed in toObsolete)
             {
+                totalCompletedRefreshSeeds.Add(
+                    TaktPcbaOutputLineDerivedFieldsHelper.CloneCompletionBucketIdentity(removed));
                 removed.IsObsolete = 1;
                 await _pcbaOutputLineRepository.UpdateAsync(removed);
             }
@@ -480,7 +497,17 @@ public class TaktPcbaOutputHeaderService : TaktServiceBase, ITaktPcbaOutputHeade
                     }
                 }
                 await _pcbaOutputLineRepository.CreateRangeAsync(toCreate);
+                foreach (var created in toCreate)
+                {
+                    totalCompletedRefreshSeeds.Add(
+                        TaktPcbaOutputLineDerivedFieldsHelper.CloneCompletionBucketIdentity(created));
+                }
             }
+            await TaktPcbaOutputLineDerivedFieldsHelper.RefreshTotalCompletedBucketsForDetailsAsync(
+                _pcbaOutputLineRepository,
+                CurrentTenantCode,
+                CurrentCompanyCode,
+                totalCompletedRefreshSeeds);
         }
     }
     // ========================================

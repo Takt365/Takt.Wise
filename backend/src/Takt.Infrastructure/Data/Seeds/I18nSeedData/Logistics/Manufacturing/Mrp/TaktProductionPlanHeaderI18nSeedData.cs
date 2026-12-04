@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Mrp
 // 文件名称：TaktProductionPlanHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：ProductionPlanHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktProductionPlanHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktProductionPlanHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.productionplanheader._self
             new CultureLineSeedItem("entity.productionplanheader._self", "en-US", "Production Plan Header Information_us", "实体名称"),
             // entity.productionplanheader._self
-            new CultureLineSeedItem("entity.productionplanheader._self", "ja-JP", "Takt生产计划信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.productionplanheader._self", "ja-JP", "生产计划信息_jp", "实体名称"),
             // entity.productionplanheader._self
-            new CultureLineSeedItem("entity.productionplanheader._self", "zh-CN", "Takt生产计划信息", "实体名称"),
+            new CultureLineSeedItem("entity.productionplanheader._self", "zh-CN", "生产计划信息", "实体名称"),
             // entity.productionplanheader._self
-            new CultureLineSeedItem("entity.productionplanheader._self", "zh-HK", "Takt生产计划信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.productionplanheader._self", "zh-HK", "生产计划信息_hk", "实体名称"),
 
             // entity.productionplanheader.productionplancode
             new CultureLineSeedItem("entity.productionplanheader.productionplancode", "en-US", "生产计划编码_us", "生产计划编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 生产计划编码规则生成并展示，非手输；单据类型菜单：生产计划）"),
@@ -216,7 +216,7 @@ public class TaktProductionPlanHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.productionplanheader.convertedamount
             new CultureLineSeedItem("entity.productionplanheader.convertedamount", "zh-HK", "已转工单采购金额_hk", "已转工单/采购金额"),
 
-                        // entity.productionplanheader.plannedproductiontime
+            // entity.productionplanheader.plannedproductiontime
             new CultureLineSeedItem("entity.productionplanheader.plannedproductiontime", "en-US", "计划生产时间_us", "计划生产时间（天数，整数）"),
             // entity.productionplanheader.plannedproductiontime
             new CultureLineSeedItem("entity.productionplanheader.plannedproductiontime", "ja-JP", "计划生产时间_jp", "计划生产时间（天数，整数）"),
@@ -224,15 +224,26 @@ public class TaktProductionPlanHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.productionplanheader.plannedproductiontime", "zh-CN", "计划生产时间", "计划生产时间（天数，整数）"),
             // entity.productionplanheader.plannedproductiontime
             new CultureLineSeedItem("entity.productionplanheader.plannedproductiontime", "zh-HK", "计划生产时间_hk", "计划生产时间（天数，整数）"),
+
             // entity.productionplanheader.minorderquantity
-            new CultureLineSeedItem("entity.productionplanheader.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.productionplanheader.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量，整数）"),
             // entity.productionplanheader.minorderquantity
-            new CultureLineSeedItem("entity.productionplanheader.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.productionplanheader.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量，整数）"),
             // entity.productionplanheader.minorderquantity
-            new CultureLineSeedItem("entity.productionplanheader.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.productionplanheader.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量，整数）"),
             // entity.productionplanheader.minorderquantity
-            new CultureLineSeedItem("entity.productionplanheader.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量）"),
-// entity.productionplanheader.planstatus
+            new CultureLineSeedItem("entity.productionplanheader.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量，整数）"),
+
+            // entity.productionplanheader.planversionno
+            new CultureLineSeedItem("entity.productionplanheader.planversionno", "en-US", "计划版本号_us", "计划版本号（从 1 起；数量、日期、插单、移除须审批，通过后加 1）"),
+            // entity.productionplanheader.planversionno
+            new CultureLineSeedItem("entity.productionplanheader.planversionno", "ja-JP", "计划版本号_jp", "计划版本号（从 1 起；数量、日期、插单、移除须审批，通过后加 1）"),
+            // entity.productionplanheader.planversionno
+            new CultureLineSeedItem("entity.productionplanheader.planversionno", "zh-CN", "计划版本号", "计划版本号（从 1 起；数量、日期、插单、移除须审批，通过后加 1）"),
+            // entity.productionplanheader.planversionno
+            new CultureLineSeedItem("entity.productionplanheader.planversionno", "zh-HK", "计划版本号_hk", "计划版本号（从 1 起；数量、日期、插单、移除须审批，通过后加 1）"),
+
+            // entity.productionplanheader.planstatus
             new CultureLineSeedItem("entity.productionplanheader.planstatus", "en-US", "计划状态_us", "计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）"),
             // entity.productionplanheader.planstatus
             new CultureLineSeedItem("entity.productionplanheader.planstatus", "ja-JP", "计划状态_jp", "计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）"),

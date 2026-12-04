@@ -77,6 +77,11 @@ public class TaktPurchaseInvoiceLineDto : TaktCompanyDtoBase
     public string? MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+    /// </summary>
+    public string MaterialDescription { get; set; } = string.Empty;
+
+    /// <summary>
     /// 评估范围
     /// </summary>
     public string? ValuationArea { get; set; } = string.Empty;
@@ -299,6 +304,11 @@ public class TaktPurchaseInvoiceLineQueryDto : TaktPagedQuery
     /// 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
     public string? MaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+    /// </summary>
+    public string MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// 评估范围
@@ -536,6 +546,11 @@ public class TaktPurchaseInvoiceLineCreateDto
     /// 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
     public string? MaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+    /// </summary>
+    public string MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// 评估范围
@@ -808,6 +823,11 @@ public class TaktPurchaseInvoiceLineTemplateDto
     public string? MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+    /// </summary>
+    public string MaterialDescription { get; set; } = string.Empty;
+
+    /// <summary>
     /// 评估范围
     /// </summary>
     public string? ValuationArea { get; set; } = string.Empty;
@@ -1029,6 +1049,11 @@ public class TaktPurchaseInvoiceLineImportDto
     /// 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
     public string? MaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+    /// </summary>
+    public string MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// 评估范围
@@ -1258,6 +1283,11 @@ public class TaktPurchaseInvoiceLineExportDto
     /// 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
     public string? MaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+    /// </summary>
+    public string MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// 评估范围

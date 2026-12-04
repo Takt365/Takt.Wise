@@ -18,6 +18,7 @@ import type {
 import type {
   ConfigurableJoin,
   ConfigurableJoinCreate,
+  ConfigurableJoinQuery,
   ConfigurableJoinSort,
   ConfigurableJoinUpdate
 } from '@/types/statistics/quick-query/configurableJoin.types';
@@ -37,7 +38,7 @@ const CONFIGURABLE_JOIN_API_BASE = 'TaktConfigurableJoins';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ConfigurableJoin>>} 分页结果
  */
-export function getConfigurableJoinList(queryDto: any): Promise<TaktPagedResult<ConfigurableJoin>> {
+export function getConfigurableJoinList(queryDto: ConfigurableJoinQuery): Promise<TaktPagedResult<ConfigurableJoin>> {
   return request<TaktPagedResult<ConfigurableJoin>>({
     url: `${CONFIGURABLE_JOIN_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importConfigurableJoin(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportConfigurableJoin(
-  query?: any,
+  query?: ConfigurableJoinQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

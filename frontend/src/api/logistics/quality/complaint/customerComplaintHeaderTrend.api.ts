@@ -45,13 +45,13 @@ export function getCustomerComplaintHeaderMonthlyTrendAnalysis(queryDto: Custome
 
 /**
  * 导出顾客投诉月度推移转置分析
- * @param {any} query 查询 DTO
+ * @param {CustomerComplaintHeaderMonthlyTrendQuery} query 查询 DTO
  * @param {string} sheetName 工作表名
  * @param {string} exportName 导出文件名
  * @returns {Promise<Blob>} Excel 文件
  */
 export function exportCustomerComplaintHeaderMonthlyTrendAnalysis(
-  query: any,
+  query: CustomerComplaintHeaderMonthlyTrendQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

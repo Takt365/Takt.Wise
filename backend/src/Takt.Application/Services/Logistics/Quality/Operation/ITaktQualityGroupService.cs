@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Quality.Operation
 // 文件名称：ITaktQualityGroupService.cs
-// 创建时间：2026-07-09
+// 创建时间：2026-12-04
 // 创建人：Takt365(Cursor AI)
 // 功能描述：质量组主数据应用服务接口
 // 
@@ -79,6 +79,13 @@ public interface ITaktQualityGroupService
     /// <param name="dto">状态DTO</param>
     /// <returns>DTO</returns>
     Task<TaktQualityGroupDto> UpdateQualityGroupStatusAsync(TaktQualityGroupStatusDto dto);
+
+    /// <summary>
+    /// 更新质量组主数据内置
+    /// </summary>
+    /// <param name="dto">内置 DTO</param>
+    /// <returns>DTO</returns>
+    Task<TaktQualityGroupDto> UpdateQualityGroupBuiltInAsync(TaktQualityGroupBuiltInDto dto);
 
     /// <summary>
     /// 更新质量组主数据排序

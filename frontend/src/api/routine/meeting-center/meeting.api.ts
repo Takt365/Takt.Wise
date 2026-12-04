@@ -16,8 +16,9 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  MeetingHeader,
   MeetingCreate,
+  MeetingHeader,
+  MeetingHeaderQuery,
   MeetingStatus,
   MeetingUpdate
 } from '@/types/routine/meeting-center/meeting.types';
@@ -37,7 +38,7 @@ const MEETING_API_BASE = 'TaktMeetingHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MeetingHeader>>} 分页结果
  */
-export function getMeetingHeaderList(queryDto: any): Promise<TaktPagedResult<MeetingHeader>> {
+export function getMeetingHeaderList(queryDto: MeetingHeaderQuery): Promise<TaktPagedResult<MeetingHeader>> {
   return request<TaktPagedResult<MeetingHeader>>({
     url: `${MEETING_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importMeetingHeader(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMeetingHeader(
-  query?: any,
+  query?: MeetingHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

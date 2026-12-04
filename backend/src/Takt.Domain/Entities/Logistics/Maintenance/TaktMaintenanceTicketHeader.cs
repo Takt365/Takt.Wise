@@ -161,7 +161,7 @@ public class TaktMaintenanceTicketHeader : TaktApprovalEntityBase
     /// <summary>
     /// 结算成本中心编码（冗余）
     /// </summary>
-    [SugarColumn(ColumnName = "cost_center_code", ColumnDescription = "结算成本中心编码", ColumnDataType = "varchar", Length = 6, IsNullable = true)]
+    [SugarColumn(ColumnName = "cost_center_code", ColumnDescription = "结算成本中心编码", ColumnDataType = "varchar", Length = 10, IsNullable = true)]
     public string? CostCenterCode { get; set; }
 
     /// <summary>
@@ -174,7 +174,7 @@ public class TaktMaintenanceTicketHeader : TaktApprovalEntityBase
     /// <summary>
     /// 成本要素编码（冗余）
     /// </summary>
-    [SugarColumn(ColumnName = "cost_element_code", ColumnDescription = "成本要素编码", ColumnDataType = "varchar", Length = 50, IsNullable = true)]
+    [SugarColumn(ColumnName = "cost_element_code", ColumnDescription = "成本要素编码", ColumnDataType = "varchar", Length = 20, IsNullable = true)]
     public string? CostElementCode { get; set; }
 
     /// <summary>

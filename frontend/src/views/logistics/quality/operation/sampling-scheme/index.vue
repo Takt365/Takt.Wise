@@ -133,19 +133,22 @@
       </div>
       <div v-show="isFieldVisible('samplingSchemeType')">
       <a-form-item :label="t('entity.samplingscheme.type')">
-        <a-input-number
+        <a-select
           v-model:value="advancedQueryForm.samplingSchemeType"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.samplingscheme.type') })"
+          :options="samplingSchemeTypeOptions"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.samplingscheme.type') })"
+          allow-clear
           style="width: 100%"
         />
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('samplingStandard')">
       <a-form-item :label="t('entity.samplingscheme.samplingstandard')">
-        <a-input-number
+        <a-input
           v-model:value="advancedQueryForm.samplingStandard"
           :placeholder="t('common.page.form.placeholder.required', { field: t('entity.samplingscheme.samplingstandard') })"
-          style="width: 100%"
+          allow-clear
+          :maxlength="40"
         />
       </a-form-item>
       </div>
@@ -367,6 +370,7 @@
  * @module views/logistics/quality/operation/sampling-scheme
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -422,13 +426,32 @@ const formModalWidthPx = useTaktContentModalWidth()
 
 /** 高级查询抽屉是否打开 */
 const advancedQueryVisible = ref(false)
+/** 抽样方案类型静态选项（非字典） */
+const samplingSchemeTypeOptions = [
+  { value: 0, label: '计数型' },
+  { value: 1, label: '计量型' },
+  { value: 2, label: '计数调整型' },
+  { value: 3, label: '计量调整型' },
+]
+
+/**
+ * 抽样方案类型显示文案
+ * @param value 类型值
+ * @returns {string} 标签
+ */
+function formatSamplingSchemeType(value: unknown): string {
+  const num = typeof value === 'number' ? value : Number(value)
+  const hit = samplingSchemeTypeOptions.find((o) => o.value === num)
+  return hit?.label ?? (value == null || value === '' ? '' : String(value))
+}
+
 /** 高级查询表单模型 */
 const advancedQueryForm = ref({
   plantCode: '',
   samplingSchemeCode: '',
   samplingSchemeName: '',
   samplingSchemeType: undefined as number | undefined,
-  samplingStandard: undefined as number | undefined,
+  samplingStandard: undefined as string | undefined,
   inspectionLevel: undefined as number | undefined,
   aqlValue: undefined as number | undefined,
   lotSizeMin: undefined as number | undefined,
@@ -568,7 +591,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'samplingSchemeId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'samplingSchemeId') ?? ''
   },
   {
     title: t('common.page.entity.plantcode'),
@@ -577,7 +600,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'plantCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'plantCode') ?? ''
   },
   {
     title: t('entity.samplingscheme.code'),
@@ -586,7 +609,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'samplingSchemeCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'samplingSchemeCode') ?? ''
   },
   {
     title: t('entity.samplingscheme.name'),
@@ -595,7 +618,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'samplingSchemeName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'samplingSchemeName') ?? ''
   },
   {
     title: t('entity.samplingscheme.type'),
@@ -604,16 +627,16 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'samplingSchemeType') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => formatSamplingSchemeType(getSamplingSchemeField(record, 'samplingSchemeType'))
   },
   {
     title: t('entity.samplingscheme.samplingstandard'),
     dataIndex: 'samplingStandard',
     key: 'samplingStandard',
-    width: 120,
+    width: 160,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'samplingStandard') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'samplingStandard') ?? ''
   },
   {
     title: t('entity.samplingscheme.inspectionlevel'),
@@ -622,7 +645,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'inspectionLevel') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'inspectionLevel') ?? ''
   },
   {
     title: t('entity.samplingscheme.aqlvalue'),
@@ -631,7 +654,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'aqlValue') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'aqlValue') ?? ''
   },
   {
     title: t('entity.samplingscheme.lotsizemin'),
@@ -640,7 +663,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'lotSizeMin') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'lotSizeMin') ?? ''
   },
   {
     title: t('entity.samplingscheme.lotsizemax'),
@@ -649,7 +672,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'lotSizeMax') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'lotSizeMax') ?? ''
   },
   {
     title: t('entity.samplingscheme.samplesize'),
@@ -658,7 +681,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'sampleSize') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'sampleSize') ?? ''
   },
   {
     title: t('entity.samplingscheme.acceptancenumber'),
@@ -667,7 +690,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'acceptanceNumber') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'acceptanceNumber') ?? ''
   },
   {
     title: t('entity.samplingscheme.rejectionnumber'),
@@ -676,7 +699,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'rejectionNumber') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'rejectionNumber') ?? ''
   },
   {
     title: t('entity.samplingscheme.inspectionstrictness'),
@@ -685,7 +708,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'inspectionStrictness') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'inspectionStrictness') ?? ''
   },
   {
     title: t('entity.samplingscheme.istransferruleenabled'),
@@ -694,7 +717,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'isTransferRuleEnabled') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'isTransferRuleEnabled') ?? ''
   },
   {
     title: t('entity.samplingscheme.transferruleconfig'),
@@ -703,7 +726,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'transferRuleConfig') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'transferRuleConfig') ?? ''
   },
   {
     title: t('entity.samplingscheme.status'),
@@ -712,7 +735,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'samplingSchemeStatus') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'samplingSchemeStatus') ?? ''
   },
   {
     title: t('entity.samplingscheme.schemedescription'),
@@ -721,7 +744,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSamplingSchemeField(record, 'schemeDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSamplingSchemeField(record, 'schemeDescription') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -746,13 +769,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getSamplingSchemeId = (record: any): string => record?.[entityIdName] ?? ''
+const getSamplingSchemeId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getSamplingSchemeField = (record: any, field: string): any => record?.[field]
+const getSamplingSchemeField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -799,9 +822,9 @@ async function loadData() {
     const res = await getSamplingSchemeList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SamplingScheme] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -826,7 +849,7 @@ function handleReset() {
   samplingSchemeCode: '',
   samplingSchemeName: '',
   samplingSchemeType: undefined as number | undefined,
-  samplingStandard: undefined as number | undefined,
+  samplingStandard: undefined as string | undefined,
   inspectionLevel: undefined as number | undefined,
   aqlValue: undefined as number | undefined,
   lotSizeMin: undefined as number | undefined,
@@ -881,13 +904,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateSamplingScheme(id, payload as any)
+      await updateSamplingScheme(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.samplingscheme._self') }))
     } else {
-      await createSamplingScheme(payload as any)
+      await createSamplingScheme(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.samplingscheme._self') }))
     }
     formVisible.value = false
@@ -913,7 +936,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getSamplingSchemeTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件 */
@@ -943,12 +966,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -959,9 +983,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.samplingscheme._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SamplingScheme] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.samplingscheme._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.samplingscheme._self') })))
   } finally {
     loading.value = false
   }
@@ -974,7 +998,9 @@ async function handleDeleteOne(record: SamplingScheme) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteSamplingSchemeById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteSamplingSchemeById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.samplingscheme._self') }))
       loadData()
     }
@@ -992,7 +1018,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteSamplingSchemeBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.samplingscheme._self') }))
       loadData()
@@ -1017,7 +1043,7 @@ function handleAdvancedQueryReset() {
   samplingSchemeCode: '',
   samplingSchemeName: '',
   samplingSchemeType: undefined as number | undefined,
-  samplingStandard: undefined as number | undefined,
+  samplingStandard: undefined as string | undefined,
   inspectionLevel: undefined as number | undefined,
   aqlValue: undefined as number | undefined,
   lotSizeMin: undefined as number | undefined,

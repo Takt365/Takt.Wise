@@ -18,6 +18,7 @@ import type {
 import type {
   CustomerComplaintHeader,
   CustomerComplaintHeaderCreate,
+  CustomerComplaintHeaderQuery,
   CustomerComplaintHeaderSort,
   CustomerComplaintHeaderStatus,
   CustomerComplaintHeaderUpdate
@@ -38,7 +39,7 @@ const CUSTOMER_COMPLAINT_API_BASE = 'TaktCustomerComplaintHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CustomerComplaintHeader>>} 分页结果
  */
-export function getCustomerComplaintHeaderList(queryDto: any): Promise<TaktPagedResult<CustomerComplaintHeader>> {
+export function getCustomerComplaintHeaderList(queryDto: CustomerComplaintHeaderQuery): Promise<TaktPagedResult<CustomerComplaintHeader>> {
   return request<TaktPagedResult<CustomerComplaintHeader>>({
     url: `${CUSTOMER_COMPLAINT_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importCustomerComplaintHeader(file: globalThis.File, sheetName?:
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCustomerComplaintHeader(
-  query?: any,
+  query?: CustomerComplaintHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

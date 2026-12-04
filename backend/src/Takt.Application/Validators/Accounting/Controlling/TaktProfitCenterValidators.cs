@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Accounting.Controlling
 // 文件名称：TaktProfitCenterValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：ProfitCenter 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktProfitCenter 生成，请按需审阅）
 // 
@@ -43,7 +43,7 @@ public class TaktProfitCenterCreateValidator : AbstractValidator<TaktProfitCente
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.ProfitCenterCode)
             .NotEmpty().WithMessage("利润中心编码不能为空")
-            .MaximumLength(4).WithMessage("利润中心编码长度不能超过4个字符");
+            .MaximumLength(10).WithMessage("利润中心编码长度不能超过10个字符");
         RuleFor(x => x.ProfitCenterName)
             .NotEmpty().WithMessage("利润中心名称不能为空")
             .MaximumLength(100).WithMessage("利润中心名称长度不能超过100个字符");
@@ -90,7 +90,7 @@ public class TaktProfitCenterUpdateValidator : AbstractValidator<TaktProfitCente
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.ProfitCenterCode)
             .NotEmpty().WithMessage("利润中心编码不能为空")
-            .MaximumLength(4).WithMessage("利润中心编码长度不能超过4个字符");
+            .MaximumLength(10).WithMessage("利润中心编码长度不能超过10个字符");
         RuleFor(x => x.ProfitCenterName)
             .NotEmpty().WithMessage("利润中心名称不能为空")
             .MaximumLength(100).WithMessage("利润中心名称长度不能超过100个字符");
@@ -131,7 +131,7 @@ public class TaktProfitCenterImportValidator : AbstractValidator<TaktProfitCente
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
         RuleFor(x => x.ProfitCenterCode)
             .NotEmpty().WithMessage("利润中心编码不能为空")
-            .MaximumLength(4).WithMessage("利润中心编码长度不能超过4个字符");
+            .MaximumLength(10).WithMessage("利润中心编码长度不能超过10个字符");
         RuleFor(x => x.ProfitCenterName)
             .NotEmpty().WithMessage("利润中心名称不能为空")
             .MaximumLength(100).WithMessage("利润中心名称长度不能超过100个字符");

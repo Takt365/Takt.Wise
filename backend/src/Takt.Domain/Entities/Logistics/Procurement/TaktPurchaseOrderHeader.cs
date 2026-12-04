@@ -69,20 +69,15 @@ public class TaktPurchaseOrderHeader : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "pricing_procedure", ColumnDescription = "定价过程", ColumnDataType = "nvarchar", Length = 20, IsNullable = true)]
     public string? PricingProcedure { get; set; }
     /// <summary>
-    /// 订单总数量（基本单位数量）
+    /// 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
     /// </summary>
     [SugarColumn(ColumnName = "total_quantity", ColumnDescription = "订单总数量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 4, IsNullable = false, DefaultValue = "0")]
     public decimal TotalQuantity { get; set; } = 0;
     /// <summary>
-    /// 订单总金额（精确到分，存储为整数，单位为分）
+    /// 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
     /// </summary>
     [SugarColumn(ColumnName = "total_amount", ColumnDescription = "订单总金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
     public decimal TotalAmount { get; set; } = 0;
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    [SugarColumn(ColumnName = "discount_amount", ColumnDescription = "折扣金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal DiscountAmount { get; set; } = 0;
     /// <summary>
     /// 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
     /// </summary>
@@ -94,19 +89,14 @@ public class TaktPurchaseOrderHeader : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "exchange_rate", ColumnDescription = "汇率", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "1.00000")]
     public decimal ExchangeRate { get; set; } = 1.00000m;
     /// <summary>
-    /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
     /// </summary>
-    [SugarColumn(ColumnName = "tax_code", ColumnDescription = "税码", ColumnDataType = "nvarchar", Length = 4, IsNullable = true)]
-    public string? TaxCode { get; set; }
+    [SugarColumn(ColumnName = "tax_code", ColumnDescription = "税码", ColumnDataType = "nvarchar", Length = 4, IsNullable = false, DefaultValue = "J2")]
+    public string TaxCode { get; set; } = "J2";
     /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
+    /// 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
     /// </summary>
-    [SugarColumn(ColumnName = "tax_rate", ColumnDescription = "税率", ColumnDataType = "int", IsNullable = false, DefaultValue = "13")]
-    public int TaxRate { get; set; } = 13;
-    /// <summary>
-    /// 税费（精确到分，存储为整数，单位为分）
-    /// </summary>
-    [SugarColumn(ColumnName = "tax_amount", ColumnDescription = "税费", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
+    [SugarColumn(ColumnName = "tax_amount", ColumnDescription = "税费总金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
     public decimal TaxAmount { get; set; } = 0;
     /// <summary>
     /// 订单实付金额（精确到分，存储为整数，单位为分）

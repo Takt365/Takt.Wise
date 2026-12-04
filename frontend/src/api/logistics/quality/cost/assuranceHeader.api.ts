@@ -18,6 +18,7 @@ import type {
 import type {
   QualityAssuranceHeader,
   QualityAssuranceHeaderCreate,
+  QualityAssuranceHeaderQuery,
   QualityAssuranceHeaderUpdate
 } from '@/types/logistics/quality/cost/assuranceHeader.types';
 
@@ -36,7 +37,7 @@ const QUALITY_ASSURANCE_API_BASE = 'TaktQualityAssuranceHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QualityAssuranceHeader>>} 分页结果
  */
-export function getQualityAssuranceHeaderList(queryDto: any): Promise<TaktPagedResult<QualityAssuranceHeader>> {
+export function getQualityAssuranceHeaderList(queryDto: QualityAssuranceHeaderQuery): Promise<TaktPagedResult<QualityAssuranceHeader>> {
   return request<TaktPagedResult<QualityAssuranceHeader>>({
     url: `${QUALITY_ASSURANCE_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importQualityAssuranceHeader(file: globalThis.File, sheetName?: 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQualityAssuranceHeader(
-  query?: any,
+  query?: QualityAssuranceHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

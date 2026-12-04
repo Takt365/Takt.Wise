@@ -79,6 +79,17 @@ type TreeValueArray = TreeValue[]
 type TreeModelValue = TreeValue | TreeValueArray | undefined
 /** 业务/API 树节点（与后端 TaktTreeSelectOption 一致） */
 type TreeNodeLike = TaktTreeSelectOption
+/** 懒加载合并要求节点可按字符串键读写 */
+type TreeRecord = TreeNodeLike & Record<string, unknown>
+
+/**
+ * 已类型化的树节点收成可合并记录（运行期就是普通对象）
+ * @param node 树节点
+ * @returns 是否可按记录合并
+ */
+function isTreeRecord(node: TreeNodeLike): node is TreeRecord {
+  return node != null && typeof node === 'object'
+}
 /** 经 fieldNames 映射后传给 a-tree-select 的节点 */
 type AntTreeSelectNode = Record<string, unknown>
 type TreeSelectOptionLike = Record<string, unknown>
@@ -158,10 +169,10 @@ interface Props {
     children?: string
   }
   /**
-   * 懒加载模式（apiUrl 按 parentId 分层拉取）。
-   * true=强制懒加载；false=一次拉全树；undefined=根据首包是否含 isLeaf 自动判断
+   * apiUrl 时一律按 parentId 一层懒加载（禁止全量树）。
+   * 保留 prop 仅供调用方显式声明；传入 false 将抛错。
    */
-  lazy?: boolean | undefined
+  lazy?: true
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -189,7 +200,7 @@ const props = withDefaults(defineProps<Props>(), {
     value: 'value',
     children: 'children'
   }),
-  lazy: undefined,
+  lazy: true,
 })
 
 const emit = defineEmits<{
@@ -205,8 +216,8 @@ const expandedKeys = ref<(string | number)[]>([])
 const treeSelectRef = ref<TreeSelectRefLike | null>(null) // 预留供外部访问 TreeSelect 组件实例
 const dropdownVisible = ref(false)
 const actionButtonsRef = ref<HTMLElement | null>(null)
-/** 运行时是否启用 api 懒加载（由 prop.lazy 或首包 isLeaf 推断） */
-const lazyApiEnabled = ref(false)
+/** apiUrl 场景一律启用一层懒加载 */
+const lazyApiEnabled = ref(true)
 
 // 内部值，优先使用 value（v-model:value），否则使用 modelValue（v-model）
 const internalValue = computed(() => props.value ?? props.modelValue)
@@ -363,13 +374,13 @@ function convertToTreeData(tree: TreeNodeLike[]): AntTreeSelectNode[] {
       [labelField]: label,
       [valueField]: value,
     }
-    if (lazyApiEnabled.value || props.lazy === true) {
+    if (lazyApiEnabled.value) {
       result.isLeaf = leaf
     }
 
     if (node.children?.length) {
       result[childrenField] = node.children.map(convertNode)
-    } else if (!leaf && (lazyApiEnabled.value || props.lazy === true) && props.apiUrl) {
+    } else if (!leaf && lazyApiEnabled.value && props.apiUrl) {
       // 懒加载非叶子：不设 children，由 loadData 拉取
       delete result[childrenField]
     }
@@ -449,11 +460,11 @@ async function onApiLazyLoadData(treeNode: Record<string, unknown>) {
     })
     const children = normalizeApiLazyOptions(Array.isArray(data) ? data : [])
     rawData.value = mergeLoadedChildren(
-      rawData.value as unknown as Record<string, unknown>[],
+      rawData.value.filter(isTreeRecord),
       String(mergeKey),
-      children as unknown as Record<string, unknown>[],
+      children.filter(isTreeRecord),
       { keyField: 'dictValue', childrenField: 'children' },
-    ) as unknown as TreeNodeLike[]
+    )
   } catch (error) {
     treeSelectLogger.error('懒加载子节点失败', { action: 'apiLazyLoadData', parentId: apiParentId }, error)
   }
@@ -464,18 +475,7 @@ const apiLazyLoadData = computed(() =>
   props.apiUrl && props.treeData === undefined && lazyApiEnabled.value ? onApiLazyLoadData : undefined,
 )
 
-/**
- * 根据 prop / 首包推断是否启用懒加载
- * @param rows API 首包
- */
-function resolveLazyApiEnabled(rows: TaktTreeSelectOption[]) {
-  // 强制：仅显式 lazy=false 才关懒加载；默认/true/自动一律懒加载
-  if (props.lazy === false) return false
-  if (props.lazy === true) return true
-  return true
-}
-
-// 加载根层数据（有 treeData 时直接用；懒/自动模式带 parentId=0；lazy=false 不传参以兼容旧全量接口）
+// 加载根层数据（有 treeData 时直接用；apiUrl 一律 parentId=0 一层懒加载）
 const loadData = async () => {
   if (props.treeData !== undefined) {
     return
@@ -490,13 +490,11 @@ const loadData = async () => {
     const data = await request<TaktTreeSelectOption[]>({
       url: props.apiUrl,
       method: 'get',
-      params: props.lazy === false
-        ? buildApiRequestParams()
-        : buildApiRequestParams({ parentId: '0' }),
+      params: buildApiRequestParams({ parentId: '0' }),
     })
     const rows = Array.isArray(data) ? data : []
-    lazyApiEnabled.value = resolveLazyApiEnabled(rows)
-    rawData.value = lazyApiEnabled.value ? normalizeApiLazyOptions(rows) : rows
+    lazyApiEnabled.value = true
+    rawData.value = normalizeApiLazyOptions(rows)
     if (totalNodeCount.value > MAX_TREE_NODES) {
       treeSelectLogger.warn('树节点数超过上限', {
         action: 'loadData',

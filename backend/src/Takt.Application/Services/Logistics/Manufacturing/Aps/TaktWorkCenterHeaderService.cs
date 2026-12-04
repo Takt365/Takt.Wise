@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Aps
 // 文件名称：TaktWorkCenterHeaderService.cs
-// 创建时间：2026-08-22
+// 创建时间：2026-11-26
 // 创建人：Takt365(Cursor AI)
 // 功能描述：工作中心应用服务实现
 // 
@@ -320,7 +320,7 @@ public class TaktWorkCenterHeaderService : TaktServiceBase, ITaktWorkCenterHeade
     // ========================================
 
     /// <summary>
-    /// 填充工作中心详情（加载 OneToMany 子表：工作中心资源）
+    /// 填充工作中心详情（加载 OneToMany 子表：工作中心明细）
     /// </summary>
     /// <param name="dto">响应 DTO</param>
     /// <param name="entity">主表实体</param>
@@ -337,7 +337,7 @@ public class TaktWorkCenterHeaderService : TaktServiceBase, ITaktWorkCenterHeade
     }
 
     /// <summary>
-    /// 保存工作中心子表级联（工作中心资源；按子表 Id 增量新增/更新；未提交行标记作废，禁止先删后插）
+    /// 保存工作中心子表级联（工作中心明细；按子表 Id 增量新增/更新；未提交行标记作废，禁止先删后插）
     /// </summary>
     /// <param name="entity">主表实体</param>
     /// <param name="dto">创建/更新 DTO（含子表集合；UpdateDto 须继承 CreateDto）</param>
@@ -381,11 +381,11 @@ public class TaktWorkCenterHeaderService : TaktServiceBase, ITaktWorkCenterHeade
                 {
                     if (!existingById.TryGetValue(childDto.WorkCenterLineId, out var target))
                     {
-                        throw new TaktBusinessException("工作中心资源不存在（WorkCenterLineId={childDto.WorkCenterLineId}）");
+                        throw new TaktBusinessException("工作中心明细不存在（WorkCenterLineId={childDto.WorkCenterLineId}）");
                     }
                     if (target.WorkCenterHeaderId != entity.Id)
                     {
-                        throw new TaktBusinessException("工作中心资源不属于当前主表（WorkCenterLineId={childDto.WorkCenterLineId}）");
+                        throw new TaktBusinessException("工作中心明细不属于当前主表（WorkCenterLineId={childDto.WorkCenterLineId}）");
                     }
                     submittedIds.Add(childDto.WorkCenterLineId);
                     childDto.Adapt(target);
@@ -432,6 +432,8 @@ public class TaktWorkCenterHeaderService : TaktServiceBase, ITaktWorkCenterHeade
                 || (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.WorkCenterCode != null && x.WorkCenterCode.Contains(keywords))
                 || (x.WorkCenterDescription != null && x.WorkCenterDescription.Contains(keywords))
+                || (x.WorkCenterCategory != null && x.WorkCenterCategory.Contains(keywords))
+                || (x.UsageCategory != null && x.UsageCategory.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
             );
@@ -461,6 +463,18 @@ public class TaktWorkCenterHeaderService : TaktServiceBase, ITaktWorkCenterHeade
             exp = exp.And(x => x.WorkCenterDescription != null && x.WorkCenterDescription.Contains(workCenterDescription));
         }
 
+        if (!string.IsNullOrWhiteSpace(queryDto?.WorkCenterCategory))
+        {
+            var workCenterCategory = queryDto.WorkCenterCategory;
+            exp = exp.And(x => x.WorkCenterCategory != null && x.WorkCenterCategory.Contains(workCenterCategory));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.UsageCategory))
+        {
+            var usageCategory = queryDto.UsageCategory;
+            exp = exp.And(x => x.UsageCategory != null && x.UsageCategory.Contains(usageCategory));
+        }
+
         if (queryDto?.WorkCenterStatus.HasValue == true)
         {
             var workCenterStatus = queryDto.WorkCenterStatus.Value;
@@ -477,6 +491,30 @@ public class TaktWorkCenterHeaderService : TaktServiceBase, ITaktWorkCenterHeade
         {
             var remark = queryDto.Remark;
             exp = exp.And(x => x.Remark != null && x.Remark.Contains(remark));
+        }
+
+        if (queryDto?.ValidFromStart.HasValue == true)
+        {
+            var validFromStart = queryDto.ValidFromStart.Value;
+            exp = exp.And(x => x.ValidFrom >= validFromStart);
+        }
+
+        if (queryDto?.ValidFromEnd.HasValue == true)
+        {
+            var validFromEnd = queryDto.ValidFromEnd.Value;
+            exp = exp.And(x => x.ValidFrom <= validFromEnd);
+        }
+
+        if (queryDto?.ValidToStart.HasValue == true)
+        {
+            var validToStart = queryDto.ValidToStart.Value;
+            exp = exp.And(x => x.ValidTo >= validToStart);
+        }
+
+        if (queryDto?.ValidToEnd.HasValue == true)
+        {
+            var validToEnd = queryDto.ValidToEnd.Value;
+            exp = exp.And(x => x.ValidTo <= validToEnd);
         }
 
         if (queryDto?.CreatedAtStart.HasValue == true)
@@ -525,6 +563,14 @@ public class TaktWorkCenterHeaderService : TaktServiceBase, ITaktWorkCenterHeade
         {
             return true;
         }
+        if (!string.IsNullOrWhiteSpace(queryDto.WorkCenterCategory))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.UsageCategory))
+        {
+            return true;
+        }
         if (queryDto.WorkCenterStatus.HasValue)
         {
             return true;
@@ -534,6 +580,14 @@ public class TaktWorkCenterHeaderService : TaktServiceBase, ITaktWorkCenterHeade
             return true;
         }
         if (!string.IsNullOrWhiteSpace(queryDto.Remark))
+        {
+            return true;
+        }
+        if (queryDto.ValidFromStart.HasValue || queryDto.ValidFromEnd.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.ValidToStart.HasValue || queryDto.ValidToEnd.HasValue)
         {
             return true;
         }

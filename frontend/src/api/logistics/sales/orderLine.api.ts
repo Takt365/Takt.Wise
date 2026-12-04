@@ -19,6 +19,7 @@ import type {
   SalesOrderLine,
   SalesOrderLineCreate,
   SalesOrderLineObsolete,
+  SalesOrderLineQuery,
   SalesOrderLineStatus,
   SalesOrderLineUpdate
 } from '@/types/logistics/sales/orderLine.types';
@@ -38,7 +39,7 @@ const SALES_ORDER_LINE_API_BASE = 'TaktSalesOrderLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesOrderLine>>} 分页结果
  */
-export function getSalesOrderLineList(queryDto: any): Promise<TaktPagedResult<SalesOrderLine>> {
+export function getSalesOrderLineList(queryDto: SalesOrderLineQuery): Promise<TaktPagedResult<SalesOrderLine>> {
   return request<TaktPagedResult<SalesOrderLine>>({
     url: `${SALES_ORDER_LINE_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importSalesOrderLine(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalesOrderLine(
-  query?: any,
+  query?: SalesOrderLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

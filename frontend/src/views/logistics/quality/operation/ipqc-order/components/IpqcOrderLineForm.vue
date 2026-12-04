@@ -195,7 +195,8 @@
               >
                 <a-input-number
                   v-model:value="formState.unqualifiedQuantity"
-                  :placeholder="pi.ph('unqualifiedQuantity')"
+                  disabled
+                  :precision="0"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -207,7 +208,8 @@
               >
                 <a-input-number
                   v-model:value="formState.inspectionReturnQuantity"
-                  :placeholder="pi.ph('inspectionReturnQuantity')"
+                  disabled
+                  :precision="0"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -364,6 +366,7 @@
  * @module views/logistics/quality/operation/ipqc-order/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useIpqcOrderLineI18n } from '../composables/useIpqcOrderLineI18n'
 
@@ -433,7 +436,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   void target
@@ -452,7 +455,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.ipqcOrderLineId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -464,7 +467,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -651,7 +654,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（含主表外键 ipqcOrderHeaderId） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -783,10 +786,24 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.ipqcOrderLineId)
+  applyScopeDefaults(formState, !props.formData?.ipqcOrderLineId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }
+
+/** 不合格数量、验退数量 = 抽样数量 - 合格数量 */
+watch(
+  () => [formState.sampleQuantity, formState.qualifiedQuantity] as const,
+  () => {
+    const sample = Math.trunc(Number(formState.sampleQuantity ?? 0))
+    const qualified = Math.trunc(Number(formState.qualifiedQuantity ?? 0))
+    if (!Number.isInteger(sample) || !Number.isInteger(qualified) || sample < 0 || qualified < 0 || qualified > sample) {
+      return
+    }
+    formState.unqualifiedQuantity = sample - qualified
+    formState.inspectionReturnQuantity = sample - qualified
+  },
+)
 
 defineExpose({ validate, getValues, resetFields })
 </script>

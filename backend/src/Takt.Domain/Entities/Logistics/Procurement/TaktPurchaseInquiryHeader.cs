@@ -84,19 +84,14 @@ public class TaktPurchaseInquiryHeader : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "currency_code", ColumnDescription = "结算币种", ColumnDataType = "nvarchar", Length = 3, IsNullable = false, DefaultValue = "CNY")]
     public string CurrencyCode { get; set; } = "CNY";
     /// <summary>
-    /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
     /// </summary>
-    [SugarColumn(ColumnName = "tax_code", ColumnDescription = "税码", ColumnDataType = "nvarchar", Length = 4, IsNullable = true)]
-    public string? TaxCode { get; set; }
+    [SugarColumn(ColumnName = "tax_code", ColumnDescription = "税码", ColumnDataType = "nvarchar", Length = 4, IsNullable = false, DefaultValue = "J2")]
+    public string TaxCode { get; set; } = "J2";
     /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
+    /// 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
     /// </summary>
-    [SugarColumn(ColumnName = "tax_rate", ColumnDescription = "税率", ColumnDataType = "int", IsNullable = false, DefaultValue = "13")]
-    public int TaxRate { get; set; } = 13;
-    /// <summary>
-    /// 税费
-    /// </summary>
-    [SugarColumn(ColumnName = "tax_amount", ColumnDescription = "税费", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
+    [SugarColumn(ColumnName = "tax_amount", ColumnDescription = "税费总金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
     public decimal TaxAmount { get; set; } = 0;
     /// <summary>
     /// 付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
@@ -109,12 +104,12 @@ public class TaktPurchaseInquiryHeader : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "chain_scheme", ColumnDescription = "采购链路方案", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
     public int ChainScheme { get; set; } = 1;
     /// <summary>
-    /// 询价总数量（基本单位数量）
+    /// 询价总数量（未作废明细询价数量合计，小数 4 位，保存时回填）
     /// </summary>
     [SugarColumn(ColumnName = "total_quantity", ColumnDescription = "询价总数量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 4, IsNullable = false, DefaultValue = "0")]
     public decimal TotalQuantity { get; set; } = 0m;
     /// <summary>
-    /// 询价总金额
+    /// 询价总金额（未作废明细询价金额合计，小数 2 位，保存时回填）
     /// </summary>
     [SugarColumn(ColumnName = "total_amount", ColumnDescription = "询价总金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
     public decimal TotalAmount { get; set; } = 0m;

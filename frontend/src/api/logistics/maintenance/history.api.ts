@@ -18,6 +18,7 @@ import type {
 import type {
   MaintenanceHistory,
   MaintenanceHistoryCreate,
+  MaintenanceHistoryQuery,
   MaintenanceHistoryStatus,
   MaintenanceHistoryUpdate
 } from '@/types/logistics/maintenance/history.types';
@@ -37,7 +38,7 @@ const MAINTENANCE_HISTORY_API_BASE = 'TaktMaintenanceHistories';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaintenanceHistory>>} 分页结果
  */
-export function getMaintenanceHistoryList(queryDto: any): Promise<TaktPagedResult<MaintenanceHistory>> {
+export function getMaintenanceHistoryList(queryDto: MaintenanceHistoryQuery): Promise<TaktPagedResult<MaintenanceHistory>> {
   return request<TaktPagedResult<MaintenanceHistory>>({
     url: `${MAINTENANCE_HISTORY_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importMaintenanceHistory(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaintenanceHistory(
-  query?: any,
+  query?: MaintenanceHistoryQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

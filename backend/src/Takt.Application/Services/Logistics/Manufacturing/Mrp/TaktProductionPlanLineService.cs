@@ -32,6 +32,7 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
     private readonly ITaktCompanyRepository<TaktProductionPlanLine> _productionPlanLineRepository;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
+    private readonly ITaktProductionPlanChangeService _productionPlanChangeService;
 
     /// <summary>
     /// 构造函数
@@ -39,12 +40,14 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
     /// <param name="productionPlanLineRepository">生产计划明细仓储</param>
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="productionPlanChangeService">生产计划变更履历</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktProductionPlanLineService(
         ITaktCompanyRepository<TaktProductionPlanLine> productionPlanLineRepository,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
+        ITaktProductionPlanChangeService productionPlanChangeService,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -52,6 +55,7 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
         _productionPlanLineRepository = productionPlanLineRepository;
         _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
+        _productionPlanChangeService = productionPlanChangeService;
     }
 
     /// <summary>
@@ -142,7 +146,14 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
             var businessCode = !string.IsNullOrWhiteSpace(entity.ProductionPlanCode) ? entity.ProductionPlanCode : entity.ProductionPlanHeaderId.ToString();
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
+        var siblings = await _productionPlanLineRepository.GetListAsync(
+            x => x.ProductionPlanHeaderId == entity.ProductionPlanHeaderId && x.IsObsolete == 0);
+        if (siblings.Count > 0)
+        {
+            throw new TaktBusinessException("插单须提交变更审批");
+        }
         entity = await _productionPlanLineRepository.CreateAsync(entity);
+        await _productionPlanChangeService.RecordProductionPlanBaselineAsync(entity);
         return await GetProductionPlanLineByIdAsync(entity.Id) ?? entity.Adapt<TaktProductionPlanLineDto>();
     }
 
@@ -158,6 +169,12 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
         if (entity == null)
         {
             throw new TaktBusinessException("生产计划明细不存在");
+        }
+        if (dto.PlanQuantity != entity.PlanQuantity
+            || dto.PlannedStartDate != entity.PlannedStartDate
+            || dto.PlannedEndDate != entity.PlannedEndDate)
+        {
+            throw new TaktBusinessException("生产计划数量和计划日期不能直接修改，请提交变更审批");
         }
         dto.Adapt(entity);
         var isUnique_ix_takt_logistics_manufacturing_mrp_production_plan_item_line_unique = await _uniqueValidator.IsUniqueAsync(
@@ -194,8 +211,7 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
         {
             throw new TaktBusinessException("生产计划明细已作废");
         }
-        entity.IsObsolete = 1;
-        await _productionPlanLineRepository.UpdateAsync(entity);
+        throw new TaktBusinessException("移除生产计划明细须提交变更审批");
     }
 
     /// <summary>
@@ -268,6 +284,7 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
             return (0, 0, errors);
         }
         var importSeenKeys = new HashSet<string>(StringComparer.Ordinal);
+        var openHeaders = new HashSet<long>();
         for (var i = 0; i < rows.Count; i++)
         {
             try
@@ -287,6 +304,16 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
                 {
                     throw new TaktBusinessException("生产计划明细的ProductionPlanHeaderId、LineNumber、MaterialCode已存在");
                 }
+                if (!openHeaders.Contains(entity.ProductionPlanHeaderId))
+                {
+                    var siblings = await _productionPlanLineRepository.GetListAsync(
+                        x => x.ProductionPlanHeaderId == entity.ProductionPlanHeaderId && x.IsObsolete == 0);
+                    if (siblings.Count > 0)
+                    {
+                        throw new TaktBusinessException("插单须提交变更审批");
+                    }
+                    openHeaders.Add(entity.ProductionPlanHeaderId);
+                }
                 if (entity.LineNumber <= 0)
                 {
                     var maxLine = await _productionPlanLineRepository.GetMaxIntAsync(
@@ -296,6 +323,7 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
                 await _productionPlanLineRepository.CreateAsync(entity);
+                await _productionPlanChangeService.RecordProductionPlanBaselineAsync(entity);
                 success += 1;
             }
             catch (Exception ex)

@@ -224,13 +224,13 @@
 /**
  * 个人中心 · 当前用户登录日志列表（me/list）
  */
-import {
+import { import { readErrorMessage, readErrorMessage } from '@/utils/taktExternalNormalize'
   browserTypeOptions,
   loginResultOptions,
   loginTypeOptions,
   operatingSystemOptions,
 } from '@/constants/takt.constants'
-import { getTaktDefaultPageIndex, getTaktDefaultPageSize, ensureTaktPaginationConfigAsync } from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { message } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
@@ -501,8 +501,7 @@ async function loadData(): Promise<void> {
     total.value = res.total ?? 0
   } catch (error: unknown) {
     panelLogger.error('load login logs failed', { action: 'loadData' }, error)
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+        message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -519,7 +518,7 @@ function handleSearch(): void {
     return
   }
   hasQueried.value = true
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   void loadData()
 }
 
@@ -527,7 +526,7 @@ function handleSearch(): void {
 function handleReset(): void {
   queryKeyword.value = ''
   advancedQueryForm.value = createEmptyAdvancedForm()
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   hasQueried.value = false
   clearTableData()
 }
@@ -547,7 +546,7 @@ function handleAdvancedQuerySubmit(): void {
     return
   }
   hasQueried.value = true
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   void loadData()
 }
 
@@ -610,7 +609,7 @@ function handlePaginationSizeChange(_current: number, size: number): void {
     return
   }
   pageSize.value = size
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   void loadData()
 }
 </script>

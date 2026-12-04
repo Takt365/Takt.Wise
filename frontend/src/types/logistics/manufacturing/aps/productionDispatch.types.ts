@@ -174,3 +174,205 @@ export interface ProductionDispatchExport {
 
 }
 
+/**
+ * ProductionDispatchQuery
+ * @description 对应后端 TaktProductionDispatchQueryDto
+ */
+export interface ProductionDispatchQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 派工单编码 ///
+   */
+  dispatchCode?: string;
+
+  /**
+   * /// 生产工单 ID（选项 TaktProductionOrders/options；DictValue=Id） ///
+   */
+  productionOrderId?: string;
+
+  /**
+   * /// 工单号（关联 TaktProductionOrder.ProdOrderCode，冗余） ///
+   */
+  prodOrderCode?: string;
+
+  /**
+   * /// APS 工序排程 ID（选项 TaktApsOperations/options；DictValue=Id） ///
+   */
+  apsOperationId?: string;
+
+  /**
+   * /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode） ///
+   */
+  workCenterCode?: string;
+
+  /**
+   * /// 工序编码 ///
+   */
+  processCode?: string;
+
+  /**
+   * /// 派工数量 ///
+   */
+  dispatchQuantity?: number;
+
+  /**
+   * /// 计划开始时间（范围查询-开始） ///
+   */
+  plannedStartTimeStart?: string;
+
+  /**
+   * /// 计划开始时间（范围查询-结束） ///
+   */
+  plannedStartTimeEnd?: string;
+
+  /**
+   * /// 计划结束时间（范围查询-开始） ///
+   */
+  plannedEndTimeStart?: string;
+
+  /**
+   * /// 计划结束时间（范围查询-结束） ///
+   */
+  plannedEndTimeEnd?: string;
+
+  /**
+   * /// 派工状态（字典 production_dispatch_status；0=待执行，1=执行中，2=已完成，3=已取消） ///
+   */
+  dispatchStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * ProductionDispatchCreate
+ * @description 对应后端 TaktProductionDispatchCreateDto
+ */
+export interface ProductionDispatchCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 派工单编码 ///
+   */
+  dispatchCode: string;
+
+  /**
+   * /// 生产工单 ID（选项 TaktProductionOrders/options；DictValue=Id） ///
+   */
+  productionOrderId: string;
+
+  /**
+   * /// 工单号（关联 TaktProductionOrder.ProdOrderCode，冗余） ///
+   */
+  prodOrderCode: string;
+
+  /**
+   * /// APS 工序排程 ID（选项 TaktApsOperations/options；DictValue=Id） ///
+   */
+  apsOperationId?: string;
+
+  /**
+   * /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode） ///
+   */
+  workCenterCode?: string;
+
+  /**
+   * /// 工序编码 ///
+   */
+  processCode?: string;
+
+  /**
+   * /// 派工数量 ///
+   */
+  dispatchQuantity: number;
+
+  /**
+   * /// 计划开始时间 ///
+   */
+  plannedStartTime?: string;
+
+  /**
+   * /// 计划结束时间 ///
+   */
+  plannedEndTime?: string;
+
+  /**
+   * /// 派工状态（字典 production_dispatch_status；0=待执行，1=执行中，2=已完成，3=已取消） ///
+   */
+  dispatchStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * ProductionDispatchUpdate
+ * @description 对应后端 TaktProductionDispatchUpdateDto
+ */
+export interface ProductionDispatchUpdate extends ProductionDispatchCreate {
+  /**
+   * /// ProductionDispatchID（标识要更新的实体） ///
+   */
+  productionDispatchId: string;
+}

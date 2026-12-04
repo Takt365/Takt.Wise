@@ -21,42 +21,42 @@
       label-align="right"
     >
       <a-form-item
-        :label="t('entity.cultureLine.i18nkey')"
+        :label="t('entity.cultureline.i18nkey')"
         name="i18nKey"
       >
         <a-input
           v-model:value="formState.i18nKey"
-          :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureLine.i18nkey') })"
+          :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureline.i18nkey') })"
           :disabled="isEdit"
         />
       </a-form-item>
       <a-form-item
-        :label="t('entity.cultureLine.resourcetype')"
+        :label="t('entity.cultureline.resourcetype')"
         name="resourceType"
       >
         <TaktSelect
           v-model:value="formState.resourceType"
           dict-type="sys_resource_type"
           allow-clear
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.cultureLine.resourcetype') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.cultureline.resourcetype') })"
           :disabled="props.loading"
         />
       </a-form-item>
       <a-form-item
-        :label="t('entity.cultureLine.resourcegroup')"
+        :label="t('entity.cultureline.resourcegroup')"
         name="resourceGroup"
       >
         <TaktTreeSelect
           v-model:value="formState.resourceGroup"
           api-url="TaktMenus/tree-options"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.cultureLine.resourcegroup') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.cultureline.resourcegroup') })"
           allow-clear
           :field-names="{ label: 'dictLabel', value: 'dictValue' }"
           :disabled="props.loading"
         />
       </a-form-item>
       <a-divider orientation="left">
-        {{ t('entity.cultureheader.translationlist') }}
+        {{ t('entity.cultureheader.lines') }}
       </a-divider>
       <a-form-item
         v-for="culture in cultureHeaderList"
@@ -148,9 +148,9 @@ const isEdit = computed(() => Boolean(props.formData && props.formData.length > 
 
 /** 校验规则 */
 const formRules = computed<Record<string, Rule[]>>(() => ({
-  i18nKey: [{ required: true, message: t('common.page.form.placeholder.required', { field: t('entity.cultureLine.i18nkey') }), trigger: 'blur' }],
-  resourceType: [{ required: true, message: t('common.page.form.placeholder.select', { field: t('entity.cultureLine.resourcetype') }), trigger: 'change' }],
-  resourceGroup: [{ required: true, message: t('common.page.form.placeholder.select', { field: t('entity.cultureLine.resourcegroup') }), trigger: 'change' }]
+  i18nKey: [{ required: true, message: t('common.page.form.placeholder.required', { field: t('entity.cultureline.i18nkey') }), trigger: 'blur' }],
+  resourceType: [{ required: true, message: t('common.page.form.placeholder.select', { field: t('entity.cultureline.resourcetype') }), trigger: 'change' }],
+  resourceGroup: [{ required: true, message: t('common.page.form.placeholder.select', { field: t('entity.cultureline.resourcegroup') }), trigger: 'change' }]
 }))
 
 /**

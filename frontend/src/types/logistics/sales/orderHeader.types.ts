@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { SalesOrderLineUpdate } from '@/types/logistics/sales/orderLine.types';
 
 /**
  * Takt销售订单实体
@@ -110,7 +111,7 @@ export interface SalesOrderHeader extends CompanyDtoBase {
   purchaseOrderCode?: string;
 
   /**
-   * 订单日期
+   * 采购订单日期
    */
   purchaseOrderDate?: string;
 
@@ -123,11 +124,6 @@ export interface SalesOrderHeader extends CompanyDtoBase {
    * 订单总金额（精确到分，存储为整数，单位为分）
    */
   totalAmount: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount: number;
 
   /**
    * 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
@@ -143,11 +139,6 @@ export interface SalesOrderHeader extends CompanyDtoBase {
    * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
    */
   taxCode?: string;
-
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
 
   /**
    * 税费（精确到分，存储为整数，单位为分）
@@ -205,7 +196,6 @@ export interface SalesOrderHeader extends CompanyDtoBase {
   lines?: SalesOrderLine[];
 
 }
-
 
 /**
  * SalesOrderHeader 分页查询 DTO
@@ -331,12 +321,12 @@ export interface SalesOrderHeaderQuery extends TaktPagedQuery {
   purchaseOrderCode?: string;
 
   /**
-   * 订单日期（范围查询-开始）
+   * 采购订单日期（范围查询-开始）
    */
   purchaseOrderDateStart?: string;
 
   /**
-   * 订单日期（范围查询-结束）
+   * 采购订单日期（范围查询-结束）
    */
   purchaseOrderDateEnd?: string;
 
@@ -349,11 +339,6 @@ export interface SalesOrderHeaderQuery extends TaktPagedQuery {
    * 订单总金额（精确到分，存储为整数，单位为分）
    */
   totalAmount?: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount?: number;
 
   /**
    * 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
@@ -369,11 +354,6 @@ export interface SalesOrderHeaderQuery extends TaktPagedQuery {
    * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
    */
   taxCode?: string;
-
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
 
   /**
    * 税费（精确到分，存储为整数，单位为分）
@@ -446,7 +426,6 @@ export interface SalesOrderHeaderQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建SalesOrderHeader DTO
@@ -561,7 +540,7 @@ export interface SalesOrderHeaderCreate {
   purchaseOrderCode?: string;
 
   /**
-   * 订单日期
+   * 采购订单日期
    */
   purchaseOrderDate?: string;
 
@@ -574,11 +553,6 @@ export interface SalesOrderHeaderCreate {
    * 订单总金额（精确到分，存储为整数，单位为分）
    */
   totalAmount: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount: number;
 
   /**
    * 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
@@ -594,11 +568,6 @@ export interface SalesOrderHeaderCreate {
    * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
    */
   taxCode?: string;
-
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
 
   /**
    * 税费（精确到分，存储为整数，单位为分）
@@ -667,7 +636,6 @@ export interface SalesOrderHeaderCreate {
 
 }
 
-
 /**
  * 更新SalesOrderHeader DTO
  * 继承 TaktSalesOrderHeaderCreateDto，添加 SalesOrderHeaderId 字段
@@ -683,10 +651,9 @@ export interface SalesOrderHeaderUpdate extends SalesOrderHeaderCreate {
   /**
    * 销售订单明细列表（主子表关系，一个订单可以有多个明细）（子表，级联保存）
    */
-  lines?: any;
+  lines?: SalesOrderLineUpdate[];
 
 }
-
 
 /**
  * SalesOrderHeader 状态更新 DTO
@@ -705,7 +672,6 @@ export interface SalesOrderHeaderStatus {
   orderStatus: number;
 
 }
-
 
 /**
  * SalesOrderHeader 导入模板行 DTO
@@ -815,7 +781,7 @@ export interface SalesOrderHeaderTemplate {
   purchaseOrderCode?: string;
 
   /**
-   * 订单日期
+   * 采购订单日期
    */
   purchaseOrderDate?: string;
 
@@ -828,11 +794,6 @@ export interface SalesOrderHeaderTemplate {
    * 订单总金额（精确到分，存储为整数，单位为分）
    */
   totalAmount?: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount?: number;
 
   /**
    * 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
@@ -848,11 +809,6 @@ export interface SalesOrderHeaderTemplate {
    * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
    */
   taxCode?: string;
-
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
 
   /**
    * 税费（精确到分，存储为整数，单位为分）
@@ -920,7 +876,6 @@ export interface SalesOrderHeaderTemplate {
   remark?: string;
 
 }
-
 
 /**
  * SalesOrderHeader 导入 DTO（独立实现，不继承 TemplateDto）
@@ -1030,7 +985,7 @@ export interface SalesOrderHeaderImport {
   purchaseOrderCode?: string;
 
   /**
-   * 订单日期
+   * 采购订单日期
    */
   purchaseOrderDate?: string;
 
@@ -1043,11 +998,6 @@ export interface SalesOrderHeaderImport {
    * 订单总金额（精确到分，存储为整数，单位为分）
    */
   totalAmount?: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount?: number;
 
   /**
    * 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
@@ -1063,11 +1013,6 @@ export interface SalesOrderHeaderImport {
    * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
    */
   taxCode?: string;
-
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
 
   /**
    * 税费（精确到分，存储为整数，单位为分）
@@ -1135,7 +1080,6 @@ export interface SalesOrderHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * SalesOrderHeader 导出 DTO（独立实现，不继承响应 Dto）
@@ -1245,7 +1189,7 @@ export interface SalesOrderHeaderExport {
   purchaseOrderCode?: string;
 
   /**
-   * 订单日期
+   * 采购订单日期
    */
   purchaseOrderDate?: string;
 
@@ -1258,11 +1202,6 @@ export interface SalesOrderHeaderExport {
    * 订单总金额（精确到分，存储为整数，单位为分）
    */
   totalAmount: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount: number;
 
   /**
    * 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
@@ -1278,11 +1217,6 @@ export interface SalesOrderHeaderExport {
    * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
    */
   taxCode?: string;
-
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
 
   /**
    * 税费（精确到分，存储为整数，单位为分）

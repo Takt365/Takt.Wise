@@ -125,7 +125,7 @@ public class TaktBomMaterialCostLine : TaktCompanyEntityBase
     /// <summary>
     /// 利润中心（选项 TaktProfitCenters/options；DictValue=Id）
     /// </summary>
-    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 4, IsNullable = false)]
+    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 10, IsNullable = false)]
     public string ProfitCenterCode { get; set; } = string.Empty;
 
     /// <summary>

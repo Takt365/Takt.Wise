@@ -22,7 +22,7 @@
           picker="month"
           format="YYYY-MM"
           value-format="YYYY-MM"
-          :disabled-date="disabledDate"
+          :disabled-date="resolvePeriodDisabledDate"
           class="model-cost-trend-query-bar__control model-cost-trend-query-bar__control--period"
           :placeholder="[
             t(`${localePrefix}.periodRange`),
@@ -75,10 +75,15 @@ import {
 } from '@/api/logistics/manufacturing/bom/costOption.api'
 import type { TaktSelectOption } from '@/types/common.types'
 import { buildBomCostOptionParams, hasBomCostOptionPeriod } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomCostOptionParams'
+import { isCostingPeriodMonthDisabled } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import { loadBomMaterialTypeOptionsWithDefault } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialTypeOptions'
 
-/** 期间最多 12 个月 */
-const { disabledDate, onCalendarChange, onOpenChange } = useAnalysisPeriodRangeLimit()
+/** 未选机种时期间最多 12 个月 */
+const {
+  disabledDate: limitPeriodDisabledDate,
+  onCalendarChange,
+  onOpenChange,
+} = useAnalysisPeriodRangeLimit()
 
 /** 工厂代码 */
 const plantCode = defineModel<string | undefined>('plantCode')
@@ -122,6 +127,20 @@ const hasPeriod = computed(() => hasBomCostOptionPeriod(periodRange.value))
 const canSelectType = computed(() => !!plantCode.value?.trim() && hasPeriod.value)
 /** 机种：工厂 + 期间即可；类型空则不过滤机种 */
 const canSelectModel = computed(() => canSelectType.value)
+
+/**
+ * 期间可选范围：机种编码有值时只禁用未来月；否则最多 12 个月
+ * @param current 当前月格
+ * @returns {boolean} true=禁用
+ */
+function resolvePeriodDisabledDate(
+  current: { year: () => number; month: () => number } | null,
+): boolean {
+  if (modelCode.value?.trim()) {
+    return isCostingPeriodMonthDisabled(current)
+  }
+  return limitPeriodDisabledDate(current)
+}
 
 /** 机种下拉参数（工厂 + 整个期间 + 类型） */
 const modelApiParams = computed(() =>
@@ -169,9 +188,8 @@ function handlePlantChange() {
   refreshModelSelect()
 }
 
-/** 期间变更：重拉类型并清空机种 */
+/** 期间变更：重拉类型；已选机种保留，便于拉长期间 */
 async function handlePeriodChange() {
-  modelCode.value = undefined
   const p = plantCode.value?.trim()
   if (p && hasBomCostOptionPeriod(periodRange.value)) {
     await ensureMaterialTypeOptions(p)

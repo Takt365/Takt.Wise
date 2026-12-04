@@ -158,13 +158,17 @@ const props = defineProps<{
   form: FlowSchemeFormModel
 }>()
 
+const emit = defineEmits<{
+  'update:form': [value: FlowSchemeFormModel]
+}>()
+
 /**
- * 更新父级 reactive form 字段（与后端 TaktFlowSchemeCreateDto 字段名一致）
+ * 回写基础信息字段（交给父级写入自己持有的 form，不改 props）
  * @param key 字段名
  * @param value 新值
  */
 function updateFormField<K extends keyof FlowSchemeFormModel>(key: K, value: FlowSchemeFormModel[K]) {
-  props.form[key] = value
+  emit('update:form', { ...props.form, [key]: value })
 }
 
 const processKeyModel = computed({

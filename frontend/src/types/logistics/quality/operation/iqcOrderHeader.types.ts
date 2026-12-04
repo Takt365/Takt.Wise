@@ -70,9 +70,9 @@ export interface IqcOrderHeader extends CompanyDtoBase {
   totalInspectionReturnQuantity?: number;
 
   /**
-   * 判定人（人员代码）
+   * 判定人名称（冗余：按 JudgeByEmployeeId 取员工姓名）
    */
-  judgeBy?: string;
+  judgeByEmployeeName?: string;
 
   /**
    * 判定日期
@@ -173,9 +173,9 @@ export interface IqcOrderHeaderExport {
   totalInspectionReturnQuantity: number;
 
   /**
-   * 判定人（人员代码）
+   * 判定人名称（冗余：按 JudgeByEmployeeId 取员工姓名）
    */
-  judgeBy?: string;
+  judgeByEmployeeName?: string;
 
   /**
    * 判定日期
@@ -209,3 +209,245 @@ export interface IqcOrderHeaderExport {
 
 }
 
+/**
+ * IqcOrderHeaderQuery
+ * @description 对应后端 TaktIqcOrderHeaderQueryDto
+ */
+export interface IqcOrderHeaderQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 来源单号（选项 TaktPurchaseOrderHeaders/options；DictValue=PurchaseOrderCode） ///
+   */
+  sourceCode?: string;
+
+  /**
+   * /// 检验日期（范围查询-开始） ///
+   */
+  inspectionDateStart?: string;
+
+  /**
+   * /// 检验日期（范围查询-结束） ///
+   */
+  inspectionDateEnd?: string;
+
+  /**
+   * /// IQC检验单编码（唯一索引，前缀 24 + 8 位序号；创建时由规则 LG-QLT-IQC-ORD 生成，非手输） ///
+   */
+  iqcOrderCode?: string;
+
+  /**
+   * /// 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode） ///
+   */
+  supplierCode?: string;
+
+  /**
+   * /// 进货总数 ///
+   */
+  totalPurchaseQuantity?: number;
+
+  /**
+   * /// 总抽样数量（自动计算 = 各明细抽样数量合计） ///
+   */
+  totalSampleQuantity?: number;
+
+  /**
+   * /// 总合格数量（自动计算 = 各明细合格数量合计） ///
+   */
+  totalQualifiedQuantity?: number;
+
+  /**
+   * /// 总不合格数量（自动计算 = 各明细不合格数量合计） ///
+   */
+  totalUnqualifiedQuantity?: number;
+
+  /**
+   * /// 总验退数量（自动计算 = 各明细验退数量合计） ///
+   */
+  totalInspectionReturnQuantity?: number;
+
+  /**
+   * /// 判定人（人员代码） ///
+   */
+  judgeByEmployeeName?: string;
+
+  /**
+   * /// 判定日期（范围查询-开始） ///
+   */
+  judgeDateStart?: string;
+
+  /**
+   * /// 判定日期（范围查询-结束） ///
+   */
+  judgeDateEnd?: string;
+
+  /**
+   * /// 判定说明 ///
+   */
+  judgeDescription?: string;
+
+  /**
+   * /// 判定状态（0=待判定，1=合格，2=不合格，3=让步接收，4=退货） ///
+   */
+  judgeStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * IqcOrderHeaderCreate
+ * @description 对应后端 TaktIqcOrderHeaderCreateDto
+ */
+export interface IqcOrderHeaderCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 来源单号（选项 TaktPurchaseOrderHeaders/options；DictValue=PurchaseOrderCode） ///
+   */
+  sourceCode: string;
+
+  /**
+   * /// 检验日期 ///
+   */
+  inspectionDate?: string;
+
+  /**
+   * /// IQC检验单编码（唯一索引，前缀 24 + 8 位序号；创建时由规则 LG-QLT-IQC-ORD 生成，非手输） ///
+   */
+  iqcOrderCode: string;
+
+  /**
+   * /// 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode） ///
+   */
+  supplierCode: string;
+
+  /**
+   * /// 进货总数 ///
+   */
+  totalPurchaseQuantity: number;
+
+  /**
+   * /// 总抽样数量（自动计算 = 各明细抽样数量合计） ///
+   */
+  totalSampleQuantity: number;
+
+  /**
+   * /// 总合格数量（自动计算 = 各明细合格数量合计） ///
+   */
+  totalQualifiedQuantity: number;
+
+  /**
+   * /// 总不合格数量（自动计算 = 各明细不合格数量合计） ///
+   */
+  totalUnqualifiedQuantity: number;
+
+  /**
+   * /// 总验退数量（自动计算 = 各明细验退数量合计） ///
+   */
+  totalInspectionReturnQuantity: number;
+
+  /**
+   * /// 判定人（人员代码） ///
+   */
+  judgeByEmployeeName?: string;
+
+  /**
+   * /// 判定日期 ///
+   */
+  judgeDate?: string;
+
+  /**
+   * /// 判定说明 ///
+   */
+  judgeDescription?: string;
+
+  /**
+   * /// 判定状态（0=待判定，1=合格，2=不合格，3=让步接收，4=退货） ///
+   */
+  judgeStatus: number;
+
+  /**
+   * /// IQC检验单明细列表（主子表关系）（子表，级联保存） ///
+   */
+  items?: IqcOrderLineCreate[];
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * IqcOrderHeaderUpdate
+ * @description 对应后端 TaktIqcOrderHeaderUpdateDto
+ */
+export interface IqcOrderHeaderUpdate extends IqcOrderHeaderCreate {
+  /**
+   * /// IqcOrderHeaderID（标识要更新的实体） ///
+   */
+  iqcOrderHeaderId: string;
+
+  /**
+   * /// IQC检验单明细列表（主子表关系）（子表，级联保存） ///
+   */
+  items?: IqcOrderLineUpdate[];
+}

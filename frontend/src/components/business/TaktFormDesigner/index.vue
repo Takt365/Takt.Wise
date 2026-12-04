@@ -72,6 +72,15 @@ const designerAttrsRest = computed(() => {
   return rest
 })
 
+/**
+ * 设计器规则项：对象且不是数组
+ * @param value JSON 元素
+ * @returns 是否为规则项
+ */
+function isFormDesignerRuleItem(value: unknown): value is Record<string, unknown> {
+  return value != null && typeof value === 'object' && !Array.isArray(value)
+}
+
 /** 将 modelValue JSON 灌入设计器（须等 FcDesigner 挂载并完成内部初始化） */
 function applyModelToDesigner(): void {
   const designer = designerRef.value
@@ -84,9 +93,8 @@ function applyModelToDesigner(): void {
   }
 
   try {
-    const rule = JSON.parse(v) as unknown
-    if (Array.isArray(rule)) designer.setRule(rule as FormDesignerRule)
-    else designer.setRule([])
+    const rule: unknown = JSON.parse(v)
+    designer.setRule(Array.isArray(rule) ? rule.filter(isFormDesignerRuleItem) : [])
   } catch {
     designer.setRule([])
   }

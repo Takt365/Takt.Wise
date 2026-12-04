@@ -18,7 +18,8 @@ import type {
 import type {
   LoginLog,
   LoginLogCreate,
-  LoginLogUpdate,
+  LoginLogQuery,
+  LoginLogUpdate
 } from '@/types/statistics/logging/loginLog.types';
 
 /**
@@ -36,7 +37,7 @@ const LOGIN_LOG_API_BASE = 'TaktLoginLogs';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<LoginLog>>} 分页结果
  */
-export function getLoginLogList(queryDto: any): Promise<TaktPagedResult<LoginLog>> {
+export function getLoginLogList(queryDto: LoginLogQuery): Promise<TaktPagedResult<LoginLog>> {
   return request<TaktPagedResult<LoginLog>>({
     url: `${LOGIN_LOG_API_BASE}/list`,
     method: 'get',
@@ -176,7 +177,7 @@ export function getLoginLogOptions(
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportLoginLogData(
-  query?: any,
+  query?: LoginLogQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

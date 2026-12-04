@@ -14,6 +14,7 @@ import type {
   ApprovalDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { InventoryProvisionLineUpdate } from '@/types/accounting/financial/inventoryProvisionLine.types';
 
 /**
  * 存货跌价准备计提单据主表（国际通用 IAS 2 Inventories / 中国 CAS《企业会计准则第1号——存货》： 资产负债表日按成本与可变现净值孰低计量；成本高于可变现净值时计提跌价准备； IFRS/CAS 允许在原计提范围内转回；审批态与 ApprovalStatus 对齐）
@@ -124,7 +125,6 @@ export interface InventoryProvisionHeader extends ApprovalDtoBase {
   lines?: InventoryProvisionLine[];
 
 }
-
 
 /**
  * InventoryProvisionHeader 分页查询 DTO
@@ -310,7 +310,6 @@ export interface InventoryProvisionHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建InventoryProvisionHeader DTO
  * 对应前端 InventoryProvisionHeaderCreate
@@ -449,7 +448,6 @@ export interface InventoryProvisionHeaderCreate {
 
 }
 
-
 /**
  * 更新InventoryProvisionHeader DTO
  * 继承 TaktInventoryProvisionHeaderCreateDto，添加 InventoryProvisionHeaderId 字段
@@ -465,10 +463,9 @@ export interface InventoryProvisionHeaderUpdate extends InventoryProvisionHeader
   /**
    * 存货跌价准备明细列表（主子表关系）（子表，级联保存）
    */
-  lines?: any;
+  lines?: InventoryProvisionLineUpdate[];
 
 }
-
 
 /**
  * InventoryProvisionHeader 状态更新 DTO
@@ -487,7 +484,6 @@ export interface InventoryProvisionHeaderStatus {
   inventoryProvisionStatus: number;
 
 }
-
 
 /**
  * InventoryProvisionHeader 导入模板行 DTO
@@ -622,7 +618,6 @@ export interface InventoryProvisionHeaderTemplate {
 
 }
 
-
 /**
  * InventoryProvisionHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 InventoryProvisionHeaderImport
@@ -755,7 +750,6 @@ export interface InventoryProvisionHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * InventoryProvisionHeader 导出 DTO（独立实现，不继承响应 Dto）

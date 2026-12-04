@@ -225,7 +225,7 @@ public class TaktPlannedOrderQueryDto : TaktPagedQuery
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）
@@ -508,7 +508,7 @@ public class TaktPlannedOrderTemplateDto
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）
@@ -617,7 +617,7 @@ public class TaktPlannedOrderImportDto
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）

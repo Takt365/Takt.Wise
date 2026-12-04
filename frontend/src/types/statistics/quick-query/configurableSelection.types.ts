@@ -168,3 +168,180 @@ export interface ConfigurableSelectionExport {
 
 }
 
+/**
+ * ConfigurableSelectionQuery
+ * @description 对应后端 TaktConfigurableSelectionQueryDto
+ */
+export interface ConfigurableSelectionQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 关联定制报表主表 ID（主子表关系） ///
+   */
+  configurableId?: string;
+
+  /**
+   * /// 数据源别名 ///
+   */
+  sourceAlias?: string;
+
+  /**
+   * /// 列名 ///
+   */
+  columnName?: string;
+
+  /**
+   * /// 显示名称（筛选项标签） ///
+   */
+  displayName?: string;
+
+  /**
+   * /// 比较运算符 ///
+   */
+  filterOperator?: number;
+
+  /**
+   * /// 默认值（单值或 IN 列表逗号分隔） ///
+   */
+  defaultValue?: string;
+
+  /**
+   * /// 区间结束值（BETWEEN 时使用） ///
+   */
+  defaultValueTo?: string;
+
+  /**
+   * /// 是否必填（0=否 1=是） ///
+   */
+  isRequired?: number;
+
+  /**
+   * /// 排序号（回填）（筛选项展示顺序） ///
+   */
+  sortOrder?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * ConfigurableSelectionCreate
+ * @description 对应后端 TaktConfigurableSelectionCreateDto
+ */
+export interface ConfigurableSelectionCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 关联定制报表主表 ID（主子表关系） ///
+   */
+  configurableId: string;
+
+  /**
+   * /// 数据源别名 ///
+   */
+  sourceAlias: string;
+
+  /**
+   * /// 列名 ///
+   */
+  columnName: string;
+
+  /**
+   * /// 显示名称（筛选项标签） ///
+   */
+  displayName: string;
+
+  /**
+   * /// 比较运算符 ///
+   */
+  filterOperator: number;
+
+  /**
+   * /// 默认值（单值或 IN 列表逗号分隔） ///
+   */
+  defaultValue?: string;
+
+  /**
+   * /// 区间结束值（BETWEEN 时使用） ///
+   */
+  defaultValueTo?: string;
+
+  /**
+   * /// 是否必填（0=否 1=是） ///
+   */
+  isRequired: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * ConfigurableSelectionUpdate
+ * @description 对应后端 TaktConfigurableSelectionUpdateDto
+ */
+export interface ConfigurableSelectionUpdate extends ConfigurableSelectionCreate {
+  /**
+   * /// ConfigurableSelectionID（标识要更新的实体） ///
+   */
+  configurableSelectionId: string;
+}

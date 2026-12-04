@@ -16,11 +16,14 @@ import { usePreferredDark } from '@vueuse/core';
 import type { AppSetting } from '@/types/setting.types';
 import { readSettingFromStorage } from '@/setting';
 import { useSettingStore } from '@/stores/common/useSettingStore';
+import { useUserStore } from '@/stores/identity/useUserStore';
 import { EventBus } from '@/utils/eventBus';
 import { TAKT_THEME_STORAGE_KEY } from '@/utils/common';
 import {
   applyThemeDom,
+  isHolidayThemeActive,
   readStoredThemeMode,
+  systemDefaultThemeMode,
   type TaktResolvedTheme,
   type TaktThemeMode,
 } from '@/utils/theme';
@@ -34,15 +37,29 @@ export interface TaktSetThemeModeOptions {
 }
 
 /**
- * 主题状态管理
+ * 规范化主题模式；非法值回落默认深色
+ * @param value 原始模式
+ * @returns 合法模式
+ */
+function normalizeThemeMode(value: string | null | undefined): TaktThemeMode {
+  if (value === 'light' || value === 'dark' || value === 'system') {
+    return value;
+  }
+  return systemDefaultThemeMode;
+}
+
+/**
+ * 主题状态管理（登录页 / 顶栏 / ThemeSettings 共用；默认深色）
  */
 export const useThemeStore = defineStore('theme', () => {
   const initialSetting = readSettingFromStorage();
-  /** 未手动选外观时用 defaultSetting.theme；已选手动时用 TAKT_THEME / app-setting */
+  /** 未手动选外观：defaultSetting.theme（深色）；已选手动：TAKT_THEME / app-setting */
   const mode = ref<TaktThemeMode>(
-    initialSetting.appearanceUserOverride
-      ? readStoredThemeMode()
-      : initialSetting.theme,
+    normalizeThemeMode(
+      initialSetting.appearanceUserOverride
+        ? readStoredThemeMode()
+        : initialSetting.theme,
+    ),
   );
   /** 系统是否偏好深色（跟随 OS） */
   const prefersDark = usePreferredDark();
@@ -74,29 +91,46 @@ export const useThemeStore = defineStore('theme', () => {
   function setThemeMode(next: TaktThemeMode, options?: TaktSetThemeModeOptions): void {
     const userInitiated = options?.userInitiated !== false;
     const silent = options?.silent === true;
+    // 假日主题生效时禁止用户改明暗（静默同步仍允许）
+    if (userInitiated && isHolidayThemeActive(useUserStore().holidayFromToken)) {
+      return;
+    }
     const settingStore = useSettingStore();
+    const normalized = normalizeThemeMode(next);
 
-    if (mode.value === next) {
-      if (userInitiated && !settingStore.setting.appearanceUserOverride) {
-        settingStore.patchSetting({ appearanceUserOverride: true });
+    if (mode.value === normalized) {
+      if (userInitiated) {
+        const patch: Partial<AppSetting> = {};
+        if (!settingStore.setting.appearanceUserOverride) {
+          patch.appearanceUserOverride = true;
+        }
+        if (
+          (normalized === 'light' || normalized === 'dark')
+          && settingStore.setting.theme !== normalized
+        ) {
+          patch.theme = normalized;
+        }
+        if (Object.keys(patch).length > 0) {
+          settingStore.patchSetting(patch);
+        }
       }
       return;
     }
 
-    mode.value = next;
-    localStorage.setItem(TAKT_THEME_STORAGE_KEY, next);
+    mode.value = normalized;
+    localStorage.setItem(TAKT_THEME_STORAGE_KEY, normalized);
 
     if (userInitiated) {
       const patch: Partial<AppSetting> = {
         appearanceUserOverride: true,
       };
-      if (next === 'light' || next === 'dark') {
-        patch.theme = next;
+      if (normalized === 'light' || normalized === 'dark') {
+        patch.theme = normalized;
       }
       settingStore.patchSetting(patch);
-    } else if (next === 'light' || next === 'dark') {
-      if (settingStore.setting.appearanceUserOverride && settingStore.setting.theme !== next) {
-        settingStore.patchSetting({ theme: next });
+    } else if (normalized === 'light' || normalized === 'dark') {
+      if (settingStore.setting.appearanceUserOverride && settingStore.setting.theme !== normalized) {
+        settingStore.patchSetting({ theme: normalized });
       }
     }
 

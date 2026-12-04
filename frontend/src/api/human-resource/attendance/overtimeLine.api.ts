@@ -19,6 +19,7 @@ import type {
   OvertimeLine,
   OvertimeLineCreate,
   OvertimeLineObsolete,
+  OvertimeLineQuery,
   OvertimeLineUpdate
 } from '@/types/human-resource/attendance/overtimeLine.types';
 
@@ -37,7 +38,7 @@ const OVERTIME_ITEM_API_BASE = 'TaktOvertimeLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<OvertimeLine>>} 分页结果
  */
-export function getOvertimeLineList(queryDto: any): Promise<TaktPagedResult<OvertimeLine>> {
+export function getOvertimeLineList(queryDto: OvertimeLineQuery): Promise<TaktPagedResult<OvertimeLine>> {
   return request<TaktPagedResult<OvertimeLine>>({
     url: `${OVERTIME_ITEM_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importOvertimeLine(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportOvertimeLine(
-  query?: any,
+  query?: OvertimeLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

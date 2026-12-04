@@ -18,6 +18,7 @@ import type {
 import type {
   PurchaseInquiryHeader,
   PurchaseInquiryHeaderCreate,
+  PurchaseInquiryHeaderQuery,
   PurchaseInquiryHeaderStatus,
   PurchaseInquiryHeaderUpdate
 } from '@/types/logistics/procurement/purchaseInquiryHeader.types';
@@ -37,7 +38,7 @@ const PURCHASE_INQUIRY_HEADER_API_BASE = 'TaktPurchaseInquiryHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseInquiryHeader>>} 分页结果
  */
-export function getPurchaseInquiryHeaderList(queryDto: any): Promise<TaktPagedResult<PurchaseInquiryHeader>> {
+export function getPurchaseInquiryHeaderList(queryDto: PurchaseInquiryHeaderQuery): Promise<TaktPagedResult<PurchaseInquiryHeader>> {
   return request<TaktPagedResult<PurchaseInquiryHeader>>({
     url: `${PURCHASE_INQUIRY_HEADER_API_BASE}/list`,
     method: 'get',
@@ -146,6 +147,55 @@ export function getPurchaseInquiryHeaderOptions(plantCode?: string, keyword?: st
   });
 }
 
+/**
+ * 采购询价金额计算入参
+ */
+export interface PurchaseInquiryRoundingRequest {
+  /** 税码。为空时按 purchaseInquiryHeaderId 读取主表税码 */
+  taxCode?: string
+  /** 采购询价主键 */
+  purchaseInquiryHeaderId?: string
+  /** 明细数量、单价、价格单位 */
+  lines: Array<{
+    inquiryQuantity: number
+    purchasePerUnit: number
+    quotedUnitPrice: number
+    isObsolete?: number
+  }>
+}
+
+/**
+ * 采购询价金额计算结果
+ */
+export interface PurchaseInquiryRoundingResult {
+  /** 询价总数量 */
+  totalQuantity: number
+  /** 询价总金额 */
+  totalAmount: number
+  /** 税费总金额 */
+  taxAmount: number
+  /** 明细金额，顺序与入参一致 */
+  lines: Array<{
+    untaxedAmount: number
+    taxAmount: number
+    taxIncludedAmount: number
+    inquiryAmount: number
+  }>
+}
+
+/**
+ * 计算采购询价总数量、总金额、税费总金额及明细金额
+ * @param {PurchaseInquiryRoundingRequest} dto 税码与明细数量、单价、价格单位
+ * @returns {Promise<PurchaseInquiryRoundingResult>} 计算结果
+ */
+export function calculatePurchaseInquiryRounding(dto: PurchaseInquiryRoundingRequest): Promise<PurchaseInquiryRoundingResult> {
+  return request<PurchaseInquiryRoundingResult>({
+    url: 'TaktProcurements/purchase-inquiry',
+    method: 'post',
+    data: dto,
+  });
+}
+
 // ========================================
 // 导入导出
 // ========================================
@@ -199,7 +249,7 @@ export function importPurchaseInquiryHeader(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseInquiryHeader(
-  query?: any,
+  query?: PurchaseInquiryHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

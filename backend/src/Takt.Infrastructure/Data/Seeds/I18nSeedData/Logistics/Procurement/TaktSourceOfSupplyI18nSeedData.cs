@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Procurement
 // 文件名称：TaktSourceOfSupplyI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SourceOfSupply 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSourceOfSupply 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktSourceOfSupplyI18nSeedData : ITaktSeedDataCoordinator
             // entity.sourceofsupply._self
             new CultureLineSeedItem("entity.sourceofsupply._self", "en-US", "Source Of Supply Information_us", "实体名称"),
             // entity.sourceofsupply._self
-            new CultureLineSeedItem("entity.sourceofsupply._self", "ja-JP", "Takt货源清单信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.sourceofsupply._self", "ja-JP", "货源清单信息_jp", "实体名称"),
             // entity.sourceofsupply._self
-            new CultureLineSeedItem("entity.sourceofsupply._self", "zh-CN", "Takt货源清单信息", "实体名称"),
+            new CultureLineSeedItem("entity.sourceofsupply._self", "zh-CN", "货源清单信息", "实体名称"),
             // entity.sourceofsupply._self
-            new CultureLineSeedItem("entity.sourceofsupply._self", "zh-HK", "Takt货源清单信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.sourceofsupply._self", "zh-HK", "货源清单信息_hk", "实体名称"),
 
             // entity.sourceofsupply.materialcode
             new CultureLineSeedItem("entity.sourceofsupply.materialcode", "en-US", "物料_us", "物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；Length=20）"),
@@ -136,13 +136,13 @@ public class TaktSourceOfSupplyI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.sourceofsupply.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
             // entity.sourceofsupply.validto
-            new CultureLineSeedItem("entity.sourceofsupply.validto", "en-US", "有效截至日_us", "有效截至日"),
+            new CultureLineSeedItem("entity.sourceofsupply.validto", "en-US", "有效截止日_us", "有效截止日"),
             // entity.sourceofsupply.validto
-            new CultureLineSeedItem("entity.sourceofsupply.validto", "ja-JP", "有效截至日_jp", "有效截至日"),
+            new CultureLineSeedItem("entity.sourceofsupply.validto", "ja-JP", "有效截止日_jp", "有效截止日"),
             // entity.sourceofsupply.validto
-            new CultureLineSeedItem("entity.sourceofsupply.validto", "zh-CN", "有效截至日", "有效截至日"),
+            new CultureLineSeedItem("entity.sourceofsupply.validto", "zh-CN", "有效截止日", "有效截止日"),
             // entity.sourceofsupply.validto
-            new CultureLineSeedItem("entity.sourceofsupply.validto", "zh-HK", "有效截至日_hk", "有效截至日"),
+            new CultureLineSeedItem("entity.sourceofsupply.validto", "zh-HK", "有效截止日_hk", "有效截止日"),
 
             // entity.sourceofsupply.purchasingorganization
             new CultureLineSeedItem("entity.sourceofsupply.purchasingorganization", "en-US", "采购组织_us", "采购组织（选项 TaktPlants/options；DictValue=PlantCode；Length=4）"),

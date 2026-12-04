@@ -18,6 +18,7 @@ import type {
 import type {
   PerfCycle,
   PerfCycleCreate,
+  PerfCycleQuery,
   PerfCycleStatus,
   PerfCycleUpdate
 } from '@/types/human-resource/performance/perfCycle.types';
@@ -37,7 +38,7 @@ const PERF_CYCLE_API_BASE = 'TaktPerfCycles';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PerfCycle>>} 分页结果
  */
-export function getPerfCycleList(queryDto: any): Promise<TaktPagedResult<PerfCycle>> {
+export function getPerfCycleList(queryDto: PerfCycleQuery): Promise<TaktPagedResult<PerfCycle>> {
   return request<TaktPagedResult<PerfCycle>>({
     url: `${PERF_CYCLE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importPerfCycle(file: globalThis.File, sheetName?: string): Prom
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPerfCycle(
-  query?: any,
+  query?: PerfCycleQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

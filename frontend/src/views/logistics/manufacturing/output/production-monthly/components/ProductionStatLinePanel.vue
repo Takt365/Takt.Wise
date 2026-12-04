@@ -72,6 +72,7 @@
  * 生产统计明细：四个页签各自的列，数据为日报行而不是月份汇总
  */
 import { message } from 'ant-design-vue'
+import { readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -82,11 +83,7 @@ import type { ProductionStatLine } from '@/types/logistics/manufacturing/output/
 import { useTaktTableViewportScrollY } from '@/composables/useTaktTableViewportScrollY'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { taktTrendExportFileNames } from '@/utils/naming'
-import {
-  ensureTaktPaginationConfigAsync,
-  getTaktDefaultPageIndex,
-  getTaktDefaultPageSize,
-} from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { measureConstrainedTableScrollY, TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 
 const props = defineProps<{
@@ -123,9 +120,9 @@ const rows = ref<ProductionStatLine[]>([])
 /** 总数 */
 const total = ref(0)
 /** 页码 */
-const pageIndex = ref(1)
+const pageIndex = ref(getTaktDefaultPageIndex())
 /** 页大小 */
-const pageSize = ref(20)
+const pageSize = ref(getTaktDefaultPageSize())
 /** 表格容器 */
 const tableWrapRef = ref<HTMLElement | null>(null)
 /** 页签页标准表体高度（视口减去内嵌页签） */
@@ -350,10 +347,11 @@ async function handleExport() {
     sheetName,
     exportName,
   )
-  const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+  const download = readExportDownload(exportMeta)
+  const blob = download.blob
   const fileName = resolveExportDownloadFileName({
-    contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-    contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+    contentDisposition: download.contentDisposition,
+    contentType: download.contentType,
     fallbackBase,
   })
   const url = window.URL.createObjectURL(blob)

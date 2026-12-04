@@ -34,7 +34,7 @@ DECLARE @ddl NVARCHAR(500);
 
 -- 源/目标列与实体 TaktPurchaseInvoice / Item 一致
 -- plant_code 取自各源表本列（主表 R.plant_code、明细 R.plant_code）；空 plant 丢弃，不回退 @plant_code
--- tenant/company/plant/culture 取自各源表本列；空值丢弃，不回退任务参数
+-- tenant_code 写入时固定为目标库租户；company/plant/culture 取自各源表本列，空值丢弃
 -- 主表唯一键：Tenant+Company+fiscal_year+purchase_invoice_code
 -- 明细唯一键：purchase_invoice_header_id+line_number
 -- 源明细 FK：先按 purchase_invoice_code 回填 purchase_invoice_header_id=主表雪花 id，再 SH.id=R.purchase_invoice_header_id 装入

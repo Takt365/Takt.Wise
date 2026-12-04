@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Quality.Operation
 // 文件名称：TaktIqcOrderHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：IqcOrderHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktIqcOrderHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -109,13 +109,13 @@ public class TaktIqcOrderHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.iqcorderheader.inspectiondate", "zh-HK", "检验日期_hk", "检验日期"),
 
             // entity.iqcorderheader.iqcordercode
-            new CultureLineSeedItem("entity.iqcorderheader.iqcordercode", "en-US", "IQC检验单编码_us", "IQC检验单编码（租户+公司+工厂内唯一，前缀 24 + 8 位序号；创建时由规则 LG-QLT-IQC-ORD 生成，非手输）"),
+            new CultureLineSeedItem("entity.iqcorderheader.iqcordercode", "en-US", "IQC检验单编码_us", "IQC检验单编码（租户+公司+工厂内唯一；前缀 24 + 8 位序号；创建时由规则 LG-QLT-IQC-ORD 生成，非手输）"),
             // entity.iqcorderheader.iqcordercode
-            new CultureLineSeedItem("entity.iqcorderheader.iqcordercode", "ja-JP", "IQC检验单编码_jp", "IQC检验单编码（租户+公司+工厂内唯一，前缀 24 + 8 位序号；创建时由规则 LG-QLT-IQC-ORD 生成，非手输）"),
+            new CultureLineSeedItem("entity.iqcorderheader.iqcordercode", "ja-JP", "IQC检验单编码_jp", "IQC检验单编码（租户+公司+工厂内唯一；前缀 24 + 8 位序号；创建时由规则 LG-QLT-IQC-ORD 生成，非手输）"),
             // entity.iqcorderheader.iqcordercode
-            new CultureLineSeedItem("entity.iqcorderheader.iqcordercode", "zh-CN", "IQC检验单编码", "IQC检验单编码（租户+公司+工厂内唯一，前缀 24 + 8 位序号；创建时由规则 LG-QLT-IQC-ORD 生成，非手输）"),
+            new CultureLineSeedItem("entity.iqcorderheader.iqcordercode", "zh-CN", "IQC检验单编码", "IQC检验单编码（租户+公司+工厂内唯一；前缀 24 + 8 位序号；创建时由规则 LG-QLT-IQC-ORD 生成，非手输）"),
             // entity.iqcorderheader.iqcordercode
-            new CultureLineSeedItem("entity.iqcorderheader.iqcordercode", "zh-HK", "IQC检验单编码_hk", "IQC检验单编码（租户+公司+工厂内唯一，前缀 24 + 8 位序号；创建时由规则 LG-QLT-IQC-ORD 生成，非手输）"),
+            new CultureLineSeedItem("entity.iqcorderheader.iqcordercode", "zh-HK", "IQC检验单编码_hk", "IQC检验单编码（租户+公司+工厂内唯一；前缀 24 + 8 位序号；创建时由规则 LG-QLT-IQC-ORD 生成，非手输）"),
 
             // entity.iqcorderheader.suppliercode
             new CultureLineSeedItem("entity.iqcorderheader.suppliercode", "en-US", "供应商编码_us", "供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）"),

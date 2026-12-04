@@ -66,7 +66,7 @@ public class TaktLoggingMiddleware
     /// <param name="context">当前 HTTP 请求上下文</param>
     /// <param name="dbContext">当前租户 SqlSugar 上下文，用于将操作日志写入 <c>takt_statistics_logging_oper_log</c></param>
     /// <returns>表示中间件异步执行的任务</returns>
-    public async Task InvokeAsync(HttpContext context, TaktSqlSugarContext dbContext)
+    public async Task InvokeAsync(HttpContext context, TaktCoreContext dbContext)
     {
         var stopwatch = Stopwatch.StartNew();
         var requestId = Guid.NewGuid().ToString("N")[..8];
@@ -136,6 +136,16 @@ public class TaktLoggingMiddleware
                     response.StatusCode,
                     elapsedMs);
             }
+            else if (isSignalRHubRequest)
+            {
+                // Hub WebSocket 生命周期常为数分钟～数小时，不得按普通 HTTP 记「慢请求」
+                TaktSignalRLogging.LogHubHttpCompleted(
+                    logContext,
+                    request.Method,
+                    pathValue,
+                    response.StatusCode,
+                    elapsedMs);
+            }
             else if (elapsedMs > SlowRequestThresholdMs)
             {
                 TaktLogger.Warning(
@@ -144,15 +154,6 @@ public class TaktLoggingMiddleware
                     TaktLogFormatter.FormatHttpRequestPrefix(logContext),
                     request.Method,
                     request.Path,
-                    response.StatusCode,
-                    elapsedMs);
-            }
-            else if (isSignalRHubRequest)
-            {
-                TaktSignalRLogging.LogHubHttpCompleted(
-                    logContext,
-                    request.Method,
-                    pathValue,
                     response.StatusCode,
                     elapsedMs);
             }

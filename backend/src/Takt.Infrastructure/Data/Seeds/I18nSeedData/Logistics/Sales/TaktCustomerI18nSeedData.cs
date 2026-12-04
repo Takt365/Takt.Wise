@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Sales
 // 文件名称：TaktCustomerI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：Customer 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktCustomer 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktCustomerI18nSeedData : ITaktSeedDataCoordinator
             // entity.customer._self
             new CultureLineSeedItem("entity.customer._self", "en-US", "Customer Information_us", "实体名称"),
             // entity.customer._self
-            new CultureLineSeedItem("entity.customer._self", "ja-JP", "Takt客户信息信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.customer._self", "ja-JP", "客户信息信息_jp", "实体名称"),
             // entity.customer._self
-            new CultureLineSeedItem("entity.customer._self", "zh-CN", "Takt客户信息信息", "实体名称"),
+            new CultureLineSeedItem("entity.customer._self", "zh-CN", "客户信息信息", "实体名称"),
             // entity.customer._self
-            new CultureLineSeedItem("entity.customer._self", "zh-HK", "Takt客户信息信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.customer._self", "zh-HK", "客户信息信息_hk", "实体名称"),
 
             // entity.customer.code
             new CultureLineSeedItem("entity.customer.code", "en-US", "客户编码_us", "客户编码（与租户、公司、销售组织共同唯一；前缀 GA + 5 位序号；创建时由规则 LG-CUS 生成，非手输）"),

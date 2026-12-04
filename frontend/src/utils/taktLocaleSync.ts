@@ -589,10 +589,24 @@ export function getEchartsInitLocaleOption(cultureCode?: string): { locale: Takt
  * 同步第三方组件库语言（dayjs 全局 + ECharts 注册表）
  * @param cultureCode 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
  */
+/**
+ * 将区域码写入 html，驱动 fonts.css 简繁字体栈与无障碍 lang
+ * @param cultureCode 已规范化的区域文化编码
+ */
+function syncDocumentLocaleAttributes(cultureCode: string): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const root = document.documentElement;
+  root.lang = cultureCode;
+  root.setAttribute('data-locale', cultureCode);
+}
+
 export function syncTaktComponentLocales(cultureCode: string): void {
   const normalized = resolveTaktCultureCode(cultureCode);
   const pack = resolveComponentLocalePack(normalized);
 
+  syncDocumentLocaleAttributes(normalized);
   dayjs.locale(dayjsLocaleMap[pack]);
   registerEchartsBasePacksOnce();
   ensureEchartsLocaleRegistered(normalized);

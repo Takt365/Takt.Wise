@@ -272,10 +272,10 @@
       </a-form-item>
       </div>
       <div v-show="isFieldVisible('inspectorBy')">
-      <a-form-item :label="t('entity.ipqcorderline.inspectorby')">
+      <a-form-item :label="t('entity.ipqcorderline.inspectorname')">
         <a-input
           v-model:value="advancedQueryForm.inspectorBy"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.inspectorby') })"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.inspectorname') })"
           show-count
           :maxlength="50"
           allow-clear
@@ -419,6 +419,7 @@
  * @module views/logistics/quality/operation/ipqc-order-item
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -522,7 +523,7 @@ const queryFieldsMeta = computed(() => [
   { key: 'inspectionReturnQuantity', label: t('entity.ipqcorderline.inspectionreturnquantity') },
   { key: 'sampleSerialCode', label: t('entity.ipqcorderline.sampleserialCode') },
   { key: 'inspectionDescription', label: t('entity.ipqcorderline.inspectiondescription') },
-  { key: 'inspectorBy', label: t('entity.ipqcorderline.inspectorby') },
+  { key: 'inspectorBy', label: t('entity.ipqcorderline.inspectorname') },
   { key: 'inspectionDateStart', label: t('common.page.entity.createdatstart').replace(t('common.page.entity.createdat'), t('entity.ipqcorderline.inspectiondate')) },
   { key: 'inspectionDateEnd', label: t('common.page.entity.createdatend').replace(t('common.page.entity.createdat'), t('entity.ipqcorderline.inspectiondate')) },
   { key: 'judgeStatus', label: t('entity.ipqcorderline.judgestatus') },
@@ -633,7 +634,7 @@ function syncMasterSelection(record: IpqcOrderLine | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as IpqcOrderLine
+  const row = adaptGeneratedRecord<IpqcOrderLine>(record)
   const key = getIpqcOrderLineId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -663,8 +664,8 @@ async function loadIpqcOrderLineDetail(record: IpqcOrderLine): Promise<IpqcOrder
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as IpqcOrderLine
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -679,7 +680,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'ipqcOrderLineId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'ipqcOrderLineId') ?? ''
   },
   {
     title: t('entity.ipqcorderline.ipqcorderid'),
@@ -688,7 +689,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'ipqcOrderHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'ipqcOrderHeaderId') ?? ''
   },
   {
     title: t('entity.ipqcorderline.ipqcordercode'),
@@ -697,7 +698,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'ipqcOrderCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'ipqcOrderCode') ?? ''
   },
   {
     title: t('entity.ipqcorderline.linenumber'),
@@ -706,7 +707,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'lineNumber') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'lineNumber') ?? ''
   },
   {
     title: t('entity.ipqcorderline.materialcode'),
@@ -715,7 +716,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'materialCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'materialCode') ?? ''
   },
   {
     title: t('entity.ipqcorderline.materialdescription'),
@@ -724,7 +725,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'materialDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'materialDescription') ?? ''
   },
   {
     title: t('entity.ipqcorderline.prodBatch'),
@@ -733,7 +734,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'prodBatch') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'prodBatch') ?? ''
   },
   {
     title: t('entity.ipqcorderline.productionquantity'),
@@ -742,7 +743,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'productionQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'productionQuantity') ?? ''
   },
   {
     title: t('entity.ipqcorderline.standardcode'),
@@ -751,7 +752,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'standardCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'standardCode') ?? ''
   },
   {
     title: t('entity.ipqcorderline.samplingschemecode'),
@@ -760,7 +761,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'samplingSchemeCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'samplingSchemeCode') ?? ''
   },
   {
     title: t('entity.ipqcorderline.inspectionmethod'),
@@ -769,7 +770,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'inspectionMethod') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'inspectionMethod') ?? ''
   },
   {
     title: t('entity.ipqcorderline.samplequantity'),
@@ -778,7 +779,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'sampleQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'sampleQuantity') ?? ''
   },
   {
     title: t('entity.ipqcorderline.qualifiedquantity'),
@@ -787,7 +788,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'qualifiedQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'qualifiedQuantity') ?? ''
   },
   {
     title: t('entity.ipqcorderline.unqualifiedquantity'),
@@ -796,7 +797,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'unqualifiedQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'unqualifiedQuantity') ?? ''
   },
   {
     title: t('entity.ipqcorderline.inspectionreturnquantity'),
@@ -805,7 +806,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'inspectionReturnQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'inspectionReturnQuantity') ?? ''
   },
   {
     title: t('entity.ipqcorderline.sampleserialCode'),
@@ -814,7 +815,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'sampleSerialCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'sampleSerialCode') ?? ''
   },
   {
     title: t('entity.ipqcorderline.inspectiondescription'),
@@ -823,16 +824,16 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'inspectionDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'inspectionDescription') ?? ''
   },
   {
-    title: t('entity.ipqcorderline.inspectorby'),
+    title: t('entity.ipqcorderline.inspectorname'),
     dataIndex: 'inspectorBy',
     key: 'inspectorBy',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'inspectorBy') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'inspectorBy') ?? ''
   },
   {
     title: t('entity.ipqcorderline.inspectiondate'),
@@ -841,7 +842,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'inspectionDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'inspectionDate') ?? ''
   },
   {
     title: t('entity.ipqcorderline.judgestatus'),
@@ -850,7 +851,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'judgeStatus') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'judgeStatus') ?? ''
   },
   {
     title: t('entity.ipqcorderline.order'),
@@ -859,7 +860,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getIpqcOrderLineField(record, 'order') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getIpqcOrderLineField(record, 'order') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -884,13 +885,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getIpqcOrderLineId = (record: any): string => record?.[entityIdName] ?? ''
+const getIpqcOrderLineId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getIpqcOrderLineField = (record: any, field: string): any => record?.[field]
+const getIpqcOrderLineField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -927,9 +928,9 @@ async function loadData() {
     const res = await getIpqcOrderLineList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[IpqcOrderLine] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1018,13 +1019,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateIpqcOrderLine(id, payload as any)
+      await updateIpqcOrderLine(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.ipqcorderline._self') }))
     } else {
-      await createIpqcOrderLine(payload as any)
+      await createIpqcOrderLine(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.ipqcorderline._self') }))
     }
     formVisible.value = false
@@ -1053,7 +1054,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getIpqcOrderLineTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1090,12 +1091,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1106,9 +1108,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.ipqcorderline._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[IpqcOrderLine] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.ipqcorderline._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.ipqcorderline._self') })))
   } finally {
     loading.value = false
   }
@@ -1121,7 +1123,9 @@ async function handleDeleteOne(record: IpqcOrderLine) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteIpqcOrderLineById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteIpqcOrderLineById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.ipqcorderline._self') }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1143,7 +1147,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteIpqcOrderLineBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.ipqcorderline._self') }))
       selecmedRowKeys.value = []

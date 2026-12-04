@@ -19,6 +19,7 @@ import type {
   DocumentVersion,
   DocumentVersionCreate,
   DocumentVersionObsolete,
+  DocumentVersionQuery,
   DocumentVersionUpdate
 } from '@/types/routine/document-center/documentVersion.types';
 
@@ -37,7 +38,7 @@ const DOCUMENT_VERSION_API_BASE = 'TaktDocumentVersions';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<DocumentVersion>>} 分页结果
  */
-export function getDocumentVersionList(queryDto: any): Promise<TaktPagedResult<DocumentVersion>> {
+export function getDocumentVersionList(queryDto: DocumentVersionQuery): Promise<TaktPagedResult<DocumentVersion>> {
   return request<TaktPagedResult<DocumentVersion>>({
     url: `${DOCUMENT_VERSION_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importDocumentVersion(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportDocumentVersion(
-  query?: any,
+  query?: DocumentVersionQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

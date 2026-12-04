@@ -171,18 +171,19 @@ import {
   TAKT_ANALYSIS_PERIOD_MAX_MONTHS,
   buildDefaultThroughCurrentPeriodRange,
 } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
-import { exportEcKanbanData } from '@/api/logistics/manufacturing/engineering-change/ecKanban.api'
+import { exportEcKanbanData, getEcKanbanList } from '@/api/logistics/manufacturing/engineering-change/ecKanban.api'
 import { getEcGroupOptions } from '@/api/logistics/manufacturing/engineering-change/ecGroup.api'
 import type { TaktSelectOption } from '@/types/common.types'
 import type { EcKanban } from '@/types/logistics/manufacturing/engineering-change/ecKanban.types'
 import { getEcDeptExecLineFields } from '@/constants/logistics/ecDeptExecLineFields.constants'
 import { formatCalendarDate } from '@/utils/datetime'
 import { resolveEntityFieldI18nKey } from '@/utils/taktEntityI18n'
-import { useEcTeI18n } from '@/views/logistics/manufacturing/engineering-change/ec-te/composables/useEcTeI18n'
 import {
-  fetchAllEcKanbanMasters,
-  sliceEcKanbanDetailPage,
-} from '../utils/fetchAllEcKanbanMasters'
+  ensureTaktPaginationConfigAsync,
+  getTaktDefaultPageIndex,
+  getTaktDefaultPageSize,
+} from '@/utils/taktPaged'
+import { useEcTeI18n } from '@/views/logistics/manufacturing/engineering-change/ec-te/composables/useEcTeI18n'
 
 /** 部门完整列页签 */
 export type EcKanbanDeptDetailPanelKey = 'pur' | 'iqc' | 'mc' | 'mtl'
@@ -294,22 +295,23 @@ const queryStorageKey = computed(
   () => `takt-query-fields-logistics-manufacturing-engineering-change-kanban-${props.panelKey}`,
 )
 
-/** 展开后的全量明细行（分页按此切页） */
-const allDetailRows = ref<Record<string, unknown>[]>([])
-/** 当前页表格行 */
+/** 当前页表格行（仅展开本页主表；虚拟滚动渲染） */
 const dataSource = ref<Record<string, unknown>[]>([])
-/** 当前页 */
-const currentPage = ref(1)
+/** 当前页码 */
+const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
-const pageSize = ref(20)
-/** 总数（展开后明细行数） */
+const pageSize = ref(getTaktDefaultPageSize())
+/** 分页 total */
 const total = ref(0)
 /** 关键词 */
 const queryKeyword = ref('')
 /** 录入期间 */
 const entryPeriod = ref<[string, string] | null>(buildDefaultThroughCurrentPeriodRange(3))
 /** 录入期间限制 */
-const entryPeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, { allowCurrentMonth: true })
+const entryPeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, {
+  allowCurrentMonth: true,
+  unlimitedSpan: true,
+})
 /** 列设置 */
 const columnSettingVisible = ref(false)
 /** 高级查询 */
@@ -431,7 +433,7 @@ watch(
   () => props.panelKey,
   () => {
     visibleColumnKeys.value = [...panelConfig.value.defaultVisible]
-    currentPage.value = 1
+    currentPage.value = getTaktDefaultPageIndex()
     void loadData()
   },
 )
@@ -543,12 +545,15 @@ function entryPeriodToQuery(range: [string, string] | null): { ecEntryDateStart?
 }
 
 /**
- * 构建筛选参数（不含分页；明细行在前端展开后分页）
+ * 构建查询参数（服务端按 panelKey 本部门业务行分页；total=展示行数）
  * @returns 查询 DTO
  */
 function buildQueryParams() {
   const form = advancedQueryForm.value
   return {
+    pageIndex: currentPage.value,
+    pageSize: pageSize.value,
+    panelKey: panelConfig.value.tabKey,
     keyWords: queryKeyword.value || undefined,
     ...entryPeriodToQuery(entryPeriod.value),
     ecCode: form.ecCode.trim() || undefined,
@@ -558,37 +563,29 @@ function buildQueryParams() {
   }
 }
 
-/** 按明细行切当前页 */
-function applyDetailPageSlice() {
-  const sliced = sliceEcKanbanDetailPage(allDetailRows.value, currentPage.value, pageSize.value)
-  currentPage.value = sliced.pageIndex
-  total.value = sliced.total
-  dataSource.value = sliced.pageRows
-}
-
-/** 加载列表（拉全量主表 → 展开明细 → 按明细行分页） */
+/** 加载分页列表 */
 async function loadData() {
   loading.value = true
   try {
-    const masters = await fetchAllEcKanbanMasters(buildQueryParams())
-    allDetailRows.value = expandDetailRows(masters)
-    applyDetailPageSlice()
+    const result = await getEcKanbanList(buildQueryParams())
+    dataSource.value = expandDetailRows(result.data ?? [])
+    total.value = result.total ?? 0
   } finally {
     loading.value = false
   }
 }
 
-/** 搜索 */
+/** 快捷查询 */
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
-/** 重置 */
+/** 重置查询条件并刷新列表 */
 function handleReset() {
   entryPeriod.value = buildDefaultThroughCurrentPeriodRange(3)
   advancedQueryForm.value = createEmptyAdvancedQueryForm()
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -600,14 +597,14 @@ function handleAdvancedQuery() {
 /** 提交高级查询 */
 function handleAdvancedQuerySubmit() {
   advancedQueryVisible.value = false
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
 /** 重置高级查询 */
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = createEmptyAdvancedQueryForm()
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -630,9 +627,11 @@ function handleColumnSettingReset() {
   visibleColumnKeys.value = panelConfig.value.defaultVisible.filter((key) => allKeys.has(key))
 }
 
-/** 分页变化（仅切明细页，不重拉主表） */
+/**
+ * 分页变更（v-model 已同步页码与 pageSize）
+ */
 function handlePaginationChange() {
-  applyDetailPageSlice()
+  loadData()
 }
 
 /** 表格变化 */
@@ -645,7 +644,8 @@ function handleResizeColumn() {}
 async function handleExport() {
   try {
     loading.value = true
-    const blob = await exportEcKanbanData(buildQueryParams())
+    const { pageIndex: _pageIndex, pageSize: _pageSize, ...filter } = buildQueryParams()
+    const blob = await exportEcKanbanData(filter)
     const url = window.URL.createObjectURL(blob as Blob)
     const link = document.createElement('a')
     link.href = url
@@ -660,10 +660,14 @@ async function handleExport() {
   }
 }
 
+/** 租户/公司切换时由 bootstrap 发出 table:refresh，自动重载列表 */
 useTableRefresh(loadData)
-onMounted(() => {
+
+/** 页面挂载：租户上下文就绪后加载分页配置 */
+onMounted(async () => {
+  await ensureTaktPaginationConfigAsync()
   visibleColumnKeys.value = [...panelConfig.value.defaultVisible]
   void loadEcGroupOptions()
-  void loadData()
+  loadData()
 })
 </script>

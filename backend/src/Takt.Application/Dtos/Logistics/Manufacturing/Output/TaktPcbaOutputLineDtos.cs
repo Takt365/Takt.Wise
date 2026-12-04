@@ -127,7 +127,7 @@ public class TaktPcbaOutputLineDto : TaktCompanyDtoBase
     public decimal DailyCompletedQty { get; set; }
 
     /// <summary>
-    /// 累计完成数（计算结果：同工单号+班次+PCB板别+面板别桶内全部明细当日完成数合计）
+    /// 累计完成数（保存时自动计算：同一工单+PCB板别+面板别下未作废明细的当日完成数合计）
     /// </summary>
     public decimal TotalCompletedQty { get; set; }
 
@@ -371,7 +371,7 @@ public class TaktPcbaOutputLineQueryDto : TaktPagedQuery
     public decimal? DailyCompletedQty { get; set; }
 
     /// <summary>
-    /// 累计完成数（计算结果：同工单号+班次+PCB板别+面板别桶内全部明细当日完成数合计）
+    /// 累计完成数（保存时自动计算：同一工单+PCB板别+面板别下未作废明细的当日完成数合计）
     /// </summary>
     public decimal? TotalCompletedQty { get; set; }
 
@@ -570,9 +570,8 @@ public class TaktPcbaOutputLineCreateDto
     public string TeamCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id）
+    /// 生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id；可空）
     /// </summary>
-    [Required(ErrorMessage = "生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id）不能为空")]
     public string ProdEquipCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -611,15 +610,13 @@ public class TaktPcbaOutputLineCreateDto
     public decimal StdEquipmentCapacity { get; set; }
 
     /// <summary>
-    /// PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）
+    /// PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；可空；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）
     /// </summary>
-    [Required(ErrorMessage = "PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）不能为空")]
     public string PcbBoardType { get; set; } = string.Empty;
 
     /// <summary>
-    /// 面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）
+    /// 面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；可空；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）
     /// </summary>
-    [Required(ErrorMessage = "面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）不能为空")]
     public string PanelSide { get; set; } = string.Empty;
 
     /// <summary>
@@ -633,7 +630,7 @@ public class TaktPcbaOutputLineCreateDto
     public decimal DailyCompletedQty { get; set; }
 
     /// <summary>
-    /// 累计完成数（计算结果：同工单号+班次+PCB板别+面板别桶内全部明细当日完成数合计）
+    /// 累计完成数（保存时自动计算：同一工单+PCB板别+面板别下未作废明细的当日完成数合计）
     /// </summary>
     public decimal TotalCompletedQty { get; set; }
 
@@ -643,9 +640,8 @@ public class TaktPcbaOutputLineCreateDto
     public int CompletedStatus { get; set; } = 0;
 
     /// <summary>
-    /// 序列号（明细级）
+    /// 序列号（明细级；可空）
     /// </summary>
-    [Required(ErrorMessage = "序列号（明细级）不能为空")]
     public string SerialCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -948,7 +944,7 @@ public class TaktPcbaOutputLineTemplateDto
     public decimal? DailyCompletedQty { get; set; }
 
     /// <summary>
-    /// 累计完成数（计算结果：同工单号+班次+PCB板别+面板别桶内全部明细当日完成数合计）
+    /// 累计完成数（保存时自动计算：同一工单+PCB板别+面板别下未作废明细的当日完成数合计）
     /// </summary>
     public decimal? TotalCompletedQty { get; set; }
 
@@ -1191,7 +1187,7 @@ public class TaktPcbaOutputLineImportDto
     public decimal? DailyCompletedQty { get; set; }
 
     /// <summary>
-    /// 累计完成数（计算结果：同工单号+班次+PCB板别+面板别桶内全部明细当日完成数合计）
+    /// 累计完成数（保存时自动计算：同一工单+PCB板别+面板别下未作废明细的当日完成数合计）
     /// </summary>
     public decimal? TotalCompletedQty { get; set; }
 
@@ -1440,7 +1436,7 @@ public class TaktPcbaOutputLineExportDto
     public decimal DailyCompletedQty { get; set; }
 
     /// <summary>
-    /// 累计完成数（计算结果：同工单号+班次+PCB板别+面板别桶内全部明细当日完成数合计）
+    /// 累计完成数（保存时自动计算：同一工单+PCB板别+面板别下未作废明细的当日完成数合计）
     /// </summary>
     public decimal TotalCompletedQty { get; set; }
 

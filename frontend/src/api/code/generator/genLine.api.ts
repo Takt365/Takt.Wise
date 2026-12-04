@@ -18,6 +18,7 @@ import type {
 import type {
   GenLine,
   GenLineCreate,
+  GenLineQuery,
   GenLineUpdate
 } from '@/types/code/generator/genLine.types';
 
@@ -36,7 +37,7 @@ const GEN_LINE_API_BASE = 'TaktGenLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<GenLine>>} 分页结果
  */
-export function getGenLineList(queryDto: any): Promise<TaktPagedResult<GenLine>> {
+export function getGenLineList(queryDto: GenLineQuery): Promise<TaktPagedResult<GenLine>> {
   return request<TaktPagedResult<GenLine>>({
     url: `${GEN_LINE_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importGenLine(file: globalThis.File, sheetName?: string): Promis
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportGenLine(
-  query?: any,
+  query?: GenLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

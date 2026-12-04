@@ -184,12 +184,12 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.standardoperationtime.effectivedate')"
-                name="effectiveDate"
+                :label="t('entity.standardoperationtime.validfrom')"
+                name="validFrom"
               >
                 <a-date-picker
-                  v-model:value="formState.effectiveDate"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.standardoperationtime.effectivedate') })"
+                  v-model:value="formState.validFrom"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.standardoperationtime.validfrom') })"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -197,12 +197,12 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.standardoperationtime.expirydate')"
-                name="expiryDate"
+                :label="t('entity.standardoperationtime.validto')"
+                name="validTo"
               >
                 <a-date-picker
-                  v-model:value="formState.expiryDate"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.standardoperationtime.expirydate') })"
+                  v-model:value="formState.validTo"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.standardoperationtime.validto') })"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -262,6 +262,7 @@
  * @module views/logistics/manufacturing/bom/standard-operation-time/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { StandardOperationTimeCreate } from '@/types/logistics/manufacturing/bom/standardOperationTime.types'
 import { RiQuestionLine } from '@remixicon/vue'
@@ -301,7 +302,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","materialCode","workCenter","operationDesc","standardMinutes","timeUnit","standardShorts","pointsUnit","pointsToMinutesRate","convertedMinutes","effectiveDate","expiryDate","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","materialCode","workCenter","operationDesc","standardMinutes","timeUnit","standardShorts","pointsUnit","pointsToMinutesRate","convertedMinutes","validFrom","validTo","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -318,10 +319,10 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（无字典默认项） */
+const formState = reactive<Record<string, unknown>>({})
+/** 表单字段默认值（ValidTo 默认 9999-12-31） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  target.validTo = '9999-12-31'
 }
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 standardOperationTimeId 才视为编辑） */
@@ -329,7 +330,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.standardOperationTimeId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -341,7 +342,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -442,10 +443,10 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  effectiveDate: [
+  validFrom: [
     {
       required: true,
-      message: t('common.page.form.placeholder.select', { field: t('entity.standardoperationtime.effectivedate') }),
+      message: t('common.page.form.placeholder.select', { field: t('entity.standardoperationtime.validfrom') }),
       trigger: 'change'
     }
   ],
@@ -458,7 +459,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('standardMinutes' in payload) {
     const rawstandardMinutes = payload.standardMinutes
@@ -489,7 +490,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.standardOperationTimeId)
+  applyScopeDefaults(formState, !props.formData?.standardOperationTimeId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

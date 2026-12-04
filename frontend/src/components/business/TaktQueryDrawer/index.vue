@@ -188,7 +188,7 @@ function readStoredVisibleFieldKeys(): string[] | null {
     if (!raw) {
       return null
     }
-    const parsed = JSON.parse(raw)
+    const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) {
       return null
     }

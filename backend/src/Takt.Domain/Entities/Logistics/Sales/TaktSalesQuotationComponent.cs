@@ -18,6 +18,7 @@ namespace Takt.Domain.Entities.Logistics.Sales;
 
 /// <summary>
 /// 销售报价 BOM 构成组件快照（仅材料组件；由重算写入，只读展示；工时汇总在成品行 TaktSalesQuotationProduct）
+/// <para>业务唯一键：Tenant+Company+SalesQuotationProductId+BomLevel+BomItemCode+LineNumber+ComponentCode（对齐 TaktBomMaterialCostLine 业务键；同成品快照核算日相同）。</para>
 /// </summary>
 [SugarTable("takt_logistics_sales_quotation_component", "销售报价构成组件表")]
 [SugarIndex("ix_sales_quotation_component_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
@@ -26,10 +27,16 @@ namespace Takt.Domain.Entities.Logistics.Sales;
 [SugarIndex("ix_sales_quotation_component_product", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(SalesQuotationProductId), OrderByType.Asc, false)]
 [SugarIndex(
     "ix_sales_quotation_component_unique",
-    nameof(TenantCode), OrderByType.Asc,
-    nameof(CompanyCode), OrderByType.Asc,
-    nameof(SalesQuotationProductId), OrderByType.Asc,
-    nameof(LineNumber), OrderByType.Asc,
+    new[]
+    {
+        nameof(TenantCode), nameof(CompanyCode), nameof(SalesQuotationProductId),
+        nameof(BomLevel), nameof(BomItemCode), nameof(LineNumber), nameof(ComponentCode),
+    },
+    new[]
+    {
+        OrderByType.Asc, OrderByType.Asc, OrderByType.Asc,
+        OrderByType.Asc, OrderByType.Asc, OrderByType.Asc, OrderByType.Asc,
+    },
     true)]
 public class TaktSalesQuotationComponent : TaktCompanyEntityBase
 {
@@ -54,7 +61,7 @@ public class TaktSalesQuotationComponent : TaktCompanyEntityBase
     public string SalesQuotationCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 行号（步长 10）
+    /// 行号（直接带入 TaktBomMaterialCostLine.LineNumber；步长 10）
     /// </summary>
     [SugarColumn(ColumnName = "line_number", ColumnDescription = "行号", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int LineNumber { get; set; } = 0;
@@ -66,16 +73,22 @@ public class TaktSalesQuotationComponent : TaktCompanyEntityBase
     public string BomLevel { get; set; } = string.Empty;
 
     /// <summary>
+    /// BOM 项目号（快照自 TaktBomMaterialCostLine.BomItemCode，如 0010；与层级+行号+组件编码组成业务唯一键）
+    /// </summary>
+    [SugarColumn(ColumnName = "bom_item_code", ColumnDescription = "BOM项目号", ColumnDataType = "nvarchar", Length = 4, IsNullable = false, DefaultValue = "")]
+    public string BomItemCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 组件编码（BOM 子件；选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
     [SugarColumn(ColumnName = "component_code", ColumnDescription = "组件编码", ColumnDataType = "nvarchar", Length = 20, IsNullable = false)]
     public string ComponentCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 组件标识（1=共通：同一机种至少两个成品/半成品 BOM 含该组件编码；2=专用：只出现在一个成品/半成品 BOM）
+    /// 组件标识（整棵 BOM 树均落库；0=不参与共通/专用；1=共通；2=专用。判定仅采购件 F：批量空+生产相关=X+PCB空+采购=F+特殊采购空；≥2 成品含同编码=共通）
     /// </summary>
-    [SugarColumn(ColumnName = "component_share_type", ColumnDescription = "组件标识", ColumnDataType = "int", IsNullable = false, DefaultValue = "2")]
-    public int ComponentShareType { get; set; } = 2;
+    [SugarColumn(ColumnName = "component_share_type", ColumnDescription = "组件标识", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int ComponentShareType { get; set; } = 0;
 
     /// <summary>
     /// 组件描述
@@ -134,7 +147,7 @@ public class TaktSalesQuotationComponent : TaktCompanyEntityBase
     /// <summary>
     /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；快照自 TaktBomMaterialCostLine.ProfitCenterCode）
     /// </summary>
-    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 4, IsNullable = false)]
+    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 10, IsNullable = false)]
     public string ProfitCenterCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -204,10 +217,10 @@ public class TaktSalesQuotationComponent : TaktCompanyEntityBase
     public decimal ComponentMaterialCostPurchase { get; set; } = 0;
 
     /// <summary>
-    /// BOM 核算日快照
+    /// BOM 核算日快照（必填；来源 TaktBomMaterialCostLine.CostingDate，BOM 核算日永不为空，写入时直接带入）
     /// </summary>
-    [SugarColumn(ColumnName = "costing_date", ColumnDescription = "核算日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? CostingDate { get; set; }
+    [SugarColumn(ColumnName = "costing_date", ColumnDescription = "核算日期", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime CostingDate { get; set; }
 
     /// <summary>
     /// 销售报价主表

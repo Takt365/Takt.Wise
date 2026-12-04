@@ -120,24 +120,24 @@ public class TaktSalaryFormulaQueryDto : TaktPagedQuery
     public string? StepDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 方案生效日期（同 set_code 各行应一致）（范围查询-开始）
+    /// 方案有效起始日（同 set_code 各行应一致）（范围查询-开始）
     /// </summary>
-    public DateTime? EffectiveDateStart { get; set; }
+    public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 方案生效日期（同 set_code 各行应一致）（范围查询-结束）
+    /// 方案有效起始日（同 set_code 各行应一致）（范围查询-结束）
     /// </summary>
-    public DateTime? EffectiveDateEnd { get; set; }
+    public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 方案失效日期（范围查询-开始）
+    /// 方案有效截止日（范围查询-开始）
     /// </summary>
-    public DateTime? ExpiryDateStart { get; set; }
+    public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 方案失效日期（范围查询-结束）
+    /// 方案有效截止日（范围查询-结束）
     /// </summary>
-    public DateTime? ExpiryDateEnd { get; set; }
+    public DateTime? ValidToEnd { get; set; }
 
     /// <summary>
     /// 关联工厂
@@ -253,14 +253,14 @@ public class TaktSalaryFormulaCreateDto
     public string? StepDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 方案生效日期（同 set_code 各行应一致）
+    /// 方案有效起始日（同 set_code 各行应一致）
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 方案失效日期
+    /// 方案有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 关联工厂
@@ -424,14 +424,14 @@ public class TaktSalaryFormulaTemplateDto
     public string? StepDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 方案生效日期（同 set_code 各行应一致）
+    /// 方案有效起始日（同 set_code 各行应一致）
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 方案失效日期
+    /// 方案有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 关联工厂
@@ -523,14 +523,14 @@ public class TaktSalaryFormulaImportDto
     public string? StepDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 方案生效日期（同 set_code 各行应一致）
+    /// 方案有效起始日（同 set_code 各行应一致）
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 方案失效日期
+    /// 方案有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 关联工厂
@@ -622,14 +622,14 @@ public class TaktSalaryFormulaExportDto
     public string? StepDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 方案生效日期（同 set_code 各行应一致）
+    /// 方案有效起始日（同 set_code 各行应一致）
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 方案失效日期
+    /// 方案有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 关联工厂

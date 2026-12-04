@@ -134,6 +134,7 @@
  * 切换统计：按工厂与期间列出生产切换记录
  */
 import { message } from 'ant-design-vue'
+import { readExportDownload } from '@/utils/taktExternalNormalize'
 import { useI18n } from 'vue-i18n'
 import {
   exportChangeoverStat,
@@ -147,11 +148,7 @@ import { useTenantStore } from '@/stores/identity/useTenantStore'
 import type { ChangeoverStatRow } from '@/types/logistics/manufacturing/output/changeoverStat.types'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { taktTrendExportFileNames } from '@/utils/naming'
-import {
-  ensureTaktPaginationConfigAsync,
-  getTaktDefaultPageIndex,
-  getTaktDefaultPageSize,
-} from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 
 const { t } = useI18n()
@@ -180,9 +177,9 @@ const rows = ref<ChangeoverStatRow[]>([])
 /** 总行数 */
 const total = ref(0)
 /** 页码 */
-const pageIndex = ref(1)
+const pageIndex = ref(getTaktDefaultPageIndex())
 /** 页大小 */
-const pageSize = ref(20)
+const pageSize = ref(getTaktDefaultPageSize())
 /** 表格容器 */
 const tableWrapRef = ref<HTMLElement | null>(null)
 /** 表体高度 */
@@ -351,10 +348,11 @@ async function handleExport() {
       sheetName,
       exportName,
     )
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+    const download = readExportDownload(exportMeta)
+    const blob = download.blob
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase,
     })
     const url = window.URL.createObjectURL(blob)

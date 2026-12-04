@@ -18,6 +18,7 @@ import type {
 import type {
   PersonnelOperationRate,
   PersonnelOperationRateCreate,
+  PersonnelOperationRateQuery,
   PersonnelOperationRateStatus,
   PersonnelOperationRateUpdate
 } from '@/types/logistics/manufacturing/mps/personnelOperationRate.types';
@@ -37,7 +38,7 @@ const PERSONNEL_OPERATION_RATE_API_BASE = 'TaktPersonnelOperationRates';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PersonnelOperationRate>>} 分页结果
  */
-export function getPersonnelOperationRateList(queryDto: any): Promise<TaktPagedResult<PersonnelOperationRate>> {
+export function getPersonnelOperationRateList(queryDto: PersonnelOperationRateQuery): Promise<TaktPagedResult<PersonnelOperationRate>> {
   return request<TaktPagedResult<PersonnelOperationRate>>({
     url: `${PERSONNEL_OPERATION_RATE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importPersonnelOperationRate(file: globalThis.File, sheetName?: 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPersonnelOperationRate(
-  query?: any,
+  query?: PersonnelOperationRateQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

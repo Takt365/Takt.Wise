@@ -50,7 +50,7 @@ export const EQUIPMENT_LIST_FIELDS = [
   'warrantyContractCode',
   'serviceHotline',
   'serviceEmail',
-  'maintenanceExpiryDate',
+  'maintenanceValidTo',
   'lastMaintenanceDate',
   'nextMaintenanceDate',
   'warrantyRemark',

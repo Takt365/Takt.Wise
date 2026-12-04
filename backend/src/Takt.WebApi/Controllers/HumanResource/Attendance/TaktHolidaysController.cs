@@ -250,14 +250,18 @@ public class TaktHolidaysController : TaktControllerBase
     }
     
     /// <summary>
-    /// 登录前预览：指定租户与公司下的当日假日主题（未签发 OAuth 访问令牌，非匿名登录）
+    /// 登录前预览：指定租户、公司与语言下的当日假日主题（未签发 OAuth 访问令牌，非匿名登录）
     /// </summary>
     /// <param name="tenantCode">租户编码（与 X-Tenant-Code、登录页输入一致）</param>
     /// <param name="companyCode">公司编码（由 session/login-preview-locale 解析）</param>
+    /// <param name="cultureCode">区域文化（界面语言；假日按语言区分；可空则服务端回落公司 CultureCode）</param>
     /// <returns>假日主题 DTO（字段对齐 TaktHoliday 实体）</returns>
     [AllowAnonymous]
     [HttpGet("theme")]
-    public async Task<IActionResult> GetHolidayThemeAsync([FromQuery] string tenantCode, [FromQuery] string companyCode)
+    public async Task<IActionResult> GetHolidayThemeAsync(
+        [FromQuery] string tenantCode,
+        [FromQuery] string companyCode,
+        [FromQuery] string? cultureCode = null)
     {
         try
         {
@@ -266,7 +270,7 @@ public class TaktHolidaysController : TaktControllerBase
             {
                 return tenantError;
             }
-            var result = await _holidayService.GetHolidayThemeAsync(tenantCode, companyCode);
+            var result = await _holidayService.GetHolidayThemeAsync(tenantCode, companyCode, cultureCode);
             return Success(result, "查询成功");
         }
         catch (Exception ex)

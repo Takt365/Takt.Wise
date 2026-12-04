@@ -34,6 +34,7 @@ public class TaktFqcOrderHeaderService : TaktServiceBase, ITaktFqcOrderHeaderSer
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
     private readonly ITaktNumberingGenerator _numberingGenerator;
+    private readonly ITaktOperationRoundingService _operationRoundingService;
 
     /// <summary>
     /// 构造函数
@@ -43,6 +44,7 @@ public class TaktFqcOrderHeaderService : TaktServiceBase, ITaktFqcOrderHeaderSer
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="numberingGenerator">业务编码生成器</param>
+    /// <param name="operationRoundingService">品质作业舍入服务</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktFqcOrderHeaderService(
@@ -51,6 +53,7 @@ public class TaktFqcOrderHeaderService : TaktServiceBase, ITaktFqcOrderHeaderSer
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
         ITaktNumberingGenerator numberingGenerator,
+        ITaktOperationRoundingService operationRoundingService,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -60,6 +63,7 @@ public class TaktFqcOrderHeaderService : TaktServiceBase, ITaktFqcOrderHeaderSer
         _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
         _numberingGenerator = numberingGenerator;
+        _operationRoundingService = operationRoundingService;
     }
 
     /// <summary>
@@ -444,7 +448,6 @@ public class TaktFqcOrderHeaderService : TaktServiceBase, ITaktFqcOrderHeaderSer
         if (itemsForSave is not { Count: > 0 })
         {
             await MarkFqcOrderHeaderItemsObsoleteAsync(entity.Id);
-            return;
         }
         else
         {
@@ -491,6 +494,7 @@ public class TaktFqcOrderHeaderService : TaktServiceBase, ITaktFqcOrderHeaderSer
                     target.Id = childDto.FqcOrderLineId;
                     target.FqcOrderHeaderId = entity.Id;
                     target.IsObsolete = 0;
+                    _operationRoundingService.ApplyFqcOrderLine(target);
                     await _fqcOrderLineRepository.UpdateAsync(target);
                 }
                 else
@@ -507,6 +511,7 @@ public class TaktFqcOrderHeaderService : TaktServiceBase, ITaktFqcOrderHeaderSer
                     child.Id = 0;
                     child.FqcOrderHeaderId = entity.Id;
                     child.IsObsolete = 0;
+                    _operationRoundingService.ApplyFqcOrderLine(child);
                     toCreate.Add(child);
                 }
             }
@@ -536,6 +541,19 @@ public class TaktFqcOrderHeaderService : TaktServiceBase, ITaktFqcOrderHeaderSer
                 await _fqcOrderLineRepository.CreateRangeAsync(toCreate);
             }
         }
+        await RefreshFqcOrderQuantityAsync(entity);
+    }
+
+    /// <summary>
+    /// 按未作废明细回填总入库数、总抽样数量、总合格数量、总不合格数量、总验退数量。
+    /// </summary>
+    /// <param name="header">出货检验单</param>
+    /// <returns>任务</returns>
+    private async Task RefreshFqcOrderQuantityAsync(TaktFqcOrderHeader header)
+    {
+        var lines = await _fqcOrderLineRepository.GetListAsync(x => x.FqcOrderHeaderId == header.Id);
+        _operationRoundingService.ApplyFqcOrderHeader(header, lines);
+        await _fqcOrderHeaderRepository.UpdateAsync(header);
     }
     // ========================================
     // 查询表达式

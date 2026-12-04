@@ -18,6 +18,7 @@ import type {
 import type {
   PerfPlan,
   PerfPlanCreate,
+  PerfPlanQuery,
   PerfPlanSort,
   PerfPlanStatus,
   PerfPlanUpdate
@@ -38,7 +39,7 @@ const PERF_PLAN_API_BASE = 'TaktPerfPlans';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PerfPlan>>} 分页结果
  */
-export function getPerfPlanList(queryDto: any): Promise<TaktPagedResult<PerfPlan>> {
+export function getPerfPlanList(queryDto: PerfPlanQuery): Promise<TaktPagedResult<PerfPlan>> {
   return request<TaktPagedResult<PerfPlan>>({
     url: `${PERF_PLAN_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importPerfPlan(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPerfPlan(
-  query?: any,
+  query?: PerfPlanQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

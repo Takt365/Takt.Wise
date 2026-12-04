@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Accounting.Financial
 // 文件名称：TaktBudgetActualValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：BudgetActual 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktBudgetActual 生成，请按需审阅）
 // 
@@ -46,7 +46,7 @@ public class TaktBudgetActualCreateValidator : AbstractValidator<TaktBudgetActua
             .MaximumLength(7).WithMessage("会计期间长度不能超过7个字符");
         RuleFor(x => x.CostCenterCode)
             .NotEmpty().WithMessage("成本中心编码不能为空")
-            .MaximumLength(6).WithMessage("成本中心编码长度不能超过6个字符");
+            .MaximumLength(10).WithMessage("成本中心编码长度不能超过10个字符");
         RuleFor(x => x.BudgetItemCode)
             .NotEmpty().WithMessage("预算项编码不能为空")
             .MaximumLength(40).WithMessage("预算项编码长度不能超过40个字符");
@@ -96,7 +96,7 @@ public class TaktBudgetActualUpdateValidator : AbstractValidator<TaktBudgetActua
             .MaximumLength(7).WithMessage("会计期间长度不能超过7个字符");
         RuleFor(x => x.CostCenterCode)
             .NotEmpty().WithMessage("成本中心编码不能为空")
-            .MaximumLength(6).WithMessage("成本中心编码长度不能超过6个字符");
+            .MaximumLength(10).WithMessage("成本中心编码长度不能超过10个字符");
         RuleFor(x => x.BudgetItemCode)
             .NotEmpty().WithMessage("预算项编码不能为空")
             .MaximumLength(40).WithMessage("预算项编码长度不能超过40个字符");
@@ -140,7 +140,7 @@ public class TaktBudgetActualImportValidator : AbstractValidator<TaktBudgetActua
             .MaximumLength(7).WithMessage("会计期间长度不能超过7个字符");
         RuleFor(x => x.CostCenterCode)
             .NotEmpty().WithMessage("成本中心编码不能为空")
-            .MaximumLength(6).WithMessage("成本中心编码长度不能超过6个字符");
+            .MaximumLength(10).WithMessage("成本中心编码长度不能超过10个字符");
         RuleFor(x => x.BudgetItemCode)
             .NotEmpty().WithMessage("预算项编码不能为空")
             .MaximumLength(40).WithMessage("预算项编码长度不能超过40个字符");

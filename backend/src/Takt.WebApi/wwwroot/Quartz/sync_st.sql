@@ -30,7 +30,7 @@ DECLARE @merge_max_rn INT;
 DECLARE @dml_n INT;
 DECLARE @now DATETIME = GETDATE();
 -- 生效日期：当前-10天（与组立日报默认生产日期对齐，保证 by-material 有效期命中）
-DECLARE @effective_date DATE = DATEADD(DAY, -10, CAST(@now AS DATE));
+DECLARE @valid_from DATE = DATEADD(DAY, -10, CAST(@now AS DATE));
 -- 更新履历：ext_field._sync.st[] 追加 { at, 变更列:{o,n} }；仅差异；超 nvarchar(4000) 保留原 JSON
 DECLARE @base_id BIGINT = DATEDIFF_BIG(MICROSECOND, '1970-01-01', @now) * 1000;
 
@@ -214,7 +214,7 @@ WHEN MATCHED AND (
   T.[points_unit]=S.[points_unit],
   T.[points_to_minutes_rate]=S.[points_to_minutes_rate],
   T.[converted_minutes]=S.[converted_minutes],
-  T.[effective_date]=@effective_date,
+  T.[valid_from]=@valid_from,
   T.[updated_by]=S.[updated_by],
   T.[updated_at]=@now,
   T.[approved_by]=T.[created_by],
@@ -248,7 +248,7 @@ WHEN NOT MATCHED THEN
     [id],[plant_code],[material_code],[work_center],[operation_desc],
     [standard_minutes],[time_unit],[standard_shorts],[points_unit],
     [points_to_minutes_rate],[converted_minutes],
-    [effective_date],[expiry_date],
+    [valid_from],[valid_to],
     [tenant_code],[company_code],[culture_code],[ext_field],[remark],
     [created_by],[created_at],[updated_by],[updated_at],
     [approved_by],[approved_at],[approval_status],
@@ -258,7 +258,7 @@ WHEN NOT MATCHED THEN
     S.[id],S.[plant_code],S.[material_code],S.[work_center],S.[operation_desc],
     S.[standard_minutes],S.[time_unit],S.[standard_shorts],S.[points_unit],
     S.[points_to_minutes_rate],S.[converted_minutes],
-    @effective_date,'9999-12-31',
+    @valid_from,'9999-12-31',
     S.[tenant_code],S.[company_code],@culture_code,S.[ext_field],S.[remark],
     S.[updated_by],@now,S.[updated_by],@now,
     S.[updated_by],@now,2,

@@ -153,3 +153,200 @@ export interface SopExecStepExport {
 
 }
 
+/**
+ * SopExecStepQuery
+ * @description 对应后端 TaktSopExecStepQueryDto
+ */
+export interface SopExecStepQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id） ///
+   */
+  sopExecHeaderId?: string;
+
+  /**
+   * /// 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id） ///
+   */
+  sopDocStepId?: string;
+
+  /**
+   * /// 工步序号快照 ///
+   */
+  stepNo?: number;
+
+  /**
+   * /// 开始时间（范围查询-开始） ///
+   */
+  startedAtStart?: string;
+
+  /**
+   * /// 开始时间（范围查询-结束） ///
+   */
+  startedAtEnd?: string;
+
+  /**
+   * /// 结束时间（范围查询-开始） ///
+   */
+  endedAtStart?: string;
+
+  /**
+   * /// 结束时间（范围查询-结束） ///
+   */
+  endedAtEnd?: string;
+
+  /**
+   * /// 工步结果（字典 logistics_manufacturing_sop_check_result；1=合格，2=不合格，3=不适用/跳过） ///
+   */
+  stepResult?: number;
+
+  /**
+   * /// 确认人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id） ///
+   */
+  confirmedBy?: string;
+
+  /**
+   * /// 确认时间（范围查询-开始） ///
+   */
+  confirmedAtStart?: string;
+
+  /**
+   * /// 确认时间（范围查询-结束） ///
+   */
+  confirmedAtEnd?: string;
+
+  /**
+   * /// 是否禁止下一步（字典 sys_yes_no；0=否，1=是） ///
+   */
+  blockNextStep?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * SopExecStepCreate
+ * @description 对应后端 TaktSopExecStepCreateDto
+ */
+export interface SopExecStepCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 执行追溯 ID（选项 TaktSopExecHeaders/options；DictValue=Id） ///
+   */
+  sopExecHeaderId: string;
+
+  /**
+   * /// 工步 ID（选项 TaktSopDocSteps/options；DictValue=Id） ///
+   */
+  sopDocStepId: string;
+
+  /**
+   * /// 工步序号快照 ///
+   */
+  stepNo: number;
+
+  /**
+   * /// 开始时间 ///
+   */
+  startedAt: string;
+
+  /**
+   * /// 结束时间 ///
+   */
+  endedAt?: string;
+
+  /**
+   * /// 工步结果（字典 logistics_manufacturing_sop_check_result；1=合格，2=不合格，3=不适用/跳过） ///
+   */
+  stepResult?: number;
+
+  /**
+   * /// 确认人 ID（选项 TaktEmployeeHeaders/options；DictValue=Id） ///
+   */
+  confirmedBy?: string;
+
+  /**
+   * /// 确认时间 ///
+   */
+  confirmedAt?: string;
+
+  /**
+   * /// 是否禁止下一步（字典 sys_yes_no；0=否，1=是） ///
+   */
+  blockNextStep: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * SopExecStepUpdate
+ * @description 对应后端 TaktSopExecStepUpdateDto
+ */
+export interface SopExecStepUpdate extends SopExecStepCreate {
+  /**
+   * /// SopExecStepID（标识要更新的实体） ///
+   */
+  sopExecStepId: string;
+}

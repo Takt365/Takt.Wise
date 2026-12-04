@@ -18,6 +18,7 @@ import type {
 import type {
   PayScale,
   PayScaleCreate,
+  PayScaleQuery,
   PayScaleSort,
   PayScaleStatus,
   PayScaleUpdate
@@ -38,7 +39,7 @@ const PAY_SCALE_API_BASE = 'TaktPayScales';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PayScale>>} 分页结果
  */
-export function getPayScaleList(queryDto: any): Promise<TaktPagedResult<PayScale>> {
+export function getPayScaleList(queryDto: PayScaleQuery): Promise<TaktPagedResult<PayScale>> {
   return request<TaktPagedResult<PayScale>>({
     url: `${PAY_SCALE_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importPayScale(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPayScale(
-  query?: any,
+  query?: PayScaleQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

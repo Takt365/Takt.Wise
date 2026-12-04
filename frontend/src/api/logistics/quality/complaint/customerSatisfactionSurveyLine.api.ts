@@ -19,6 +19,7 @@ import type {
   CustomerSatisfactionSurveyLine,
   CustomerSatisfactionSurveyLineCreate,
   CustomerSatisfactionSurveyLineObsolete,
+  CustomerSatisfactionSurveyLineQuery,
   CustomerSatisfactionSurveyLineStatus,
   CustomerSatisfactionSurveyLineUpdate
 } from '@/types/logistics/quality/complaint/customerSatisfactionSurveyLine.types';
@@ -38,7 +39,7 @@ const CUSTOMER_SATISFACTION_SURVEY_ITEM_API_BASE = 'TaktCustomerSatisfactionSurv
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CustomerSatisfactionSurveyLine>>} 分页结果
  */
-export function getCustomerSatisfactionSurveyLineList(queryDto: any): Promise<TaktPagedResult<CustomerSatisfactionSurveyLine>> {
+export function getCustomerSatisfactionSurveyLineList(queryDto: CustomerSatisfactionSurveyLineQuery): Promise<TaktPagedResult<CustomerSatisfactionSurveyLine>> {
   return request<TaktPagedResult<CustomerSatisfactionSurveyLine>>({
     url: `${CUSTOMER_SATISFACTION_SURVEY_ITEM_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importCustomerSatisfactionSurveyLine(file: globalThis.File, shee
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCustomerSatisfactionSurveyLine(
-  query?: any,
+  query?: CustomerSatisfactionSurveyLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

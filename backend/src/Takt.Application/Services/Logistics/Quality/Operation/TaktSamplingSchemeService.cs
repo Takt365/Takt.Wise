@@ -307,7 +307,7 @@ public class TaktSamplingSchemeService : TaktServiceBase, ITaktSamplingSchemeSer
                 || (x.SamplingSchemeCode != null && x.SamplingSchemeCode.Contains(keywords))
                 || (x.SamplingSchemeName != null && x.SamplingSchemeName.Contains(keywords))
                 || SqlFunc.ToString(x.SamplingSchemeType).Contains(keywords)
-                || SqlFunc.ToString(x.SamplingStandard).Contains(keywords)
+                || (x.SamplingStandard != null && x.SamplingStandard.Contains(keywords))
                 || SqlFunc.ToString(x.InspectionLevel).Contains(keywords)
                 || SqlFunc.ToString(x.AqlValue).Contains(keywords)
                 || SqlFunc.ToString(x.LotSizeMin).Contains(keywords)
@@ -347,9 +347,10 @@ public class TaktSamplingSchemeService : TaktServiceBase, ITaktSamplingSchemeSer
             exp = exp.And(x => x.SamplingSchemeType == queryDto.SamplingSchemeType);
         }
 
-        if (queryDto?.SamplingStandard.HasValue == true)
+        if (!string.IsNullOrWhiteSpace(queryDto?.SamplingStandard))
         {
-            exp = exp.And(x => x.SamplingStandard == queryDto.SamplingStandard);
+            var samplingStandard = queryDto.SamplingStandard;
+            exp = exp.And(x => x.SamplingStandard != null && x.SamplingStandard.Contains(samplingStandard));
         }
 
         if (queryDto?.InspectionLevel.HasValue == true)

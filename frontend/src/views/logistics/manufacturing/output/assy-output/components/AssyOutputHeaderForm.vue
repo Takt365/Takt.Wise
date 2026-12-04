@@ -177,11 +177,20 @@
                 name="prodOrderCode"
               >
                 <TaktSelect
+                  v-if="!isReworkProdCategory"
                   v-model:value="formState.prodOrderCode"
                   api-url="TaktProductionOrders/options"
                   :api-params="prodOrderOptionsParams"
                   :placeholder="pi.ph('prodOrderCode')"
                   :disabled="!!formData?.assyOutputHeaderId"
+                />
+                <a-input
+                  v-else
+                  v-model:value="formState.prodOrderCode"
+                  :placeholder="pi.ph('prodOrderCode')"
+                  show-count
+                  :maxlength="12"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -214,7 +223,17 @@
                 :label="pi.label('materialCode')"
                 name="materialCode"
               >
+                <TaktSelect
+                  v-if="isReworkProdCategory && !formData?.assyOutputHeaderId"
+                  v-model:value="formState.materialCode"
+                  api-url="TaktStandardOperationTimes/options-material"
+                  :api-params="reworkMaterialOptionsParams"
+                  :placeholder="pi.ph('materialCode')"
+                  allow-clear
+                  @change="handleReworkMaterialChange"
+                />
                 <a-input
+                  v-else
                   v-model:value="formState.materialCode"
                   :placeholder="pi.ph('materialCode')"
                   show-count
@@ -246,7 +265,9 @@
                   v-model:value="formState.prodOrderQty"
                   :placeholder="pi.ph('prodOrderQty')"
                   style="width: 100%"
-                  disabled
+                  :min="0"
+                  :precision="0"
+                  :disabled="!isReworkProdCategory || !!formData?.assyOutputHeaderId"
                 />
               </a-form-item>
             </a-col>
@@ -433,6 +454,7 @@
  * @module views/logistics/manufacturing/output/assy-output/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useAssyOutputHeaderI18n } from '../composables/useAssyOutputHeaderI18n'
 import {
@@ -452,6 +474,7 @@ import { useUserStore } from '@/stores/identity/useUserStore'
 import {
   applyProductionOrderFormFillToMaster,
   fetchProductionOrderFormFill,
+  MANUFACTURING_DEFAULT_SHIFT_DAY,
 } from '../../composables/useProductionOrderFormFill'
 import { resolveDefaultOutputProdDateYmd } from '../../composables/taktOutputProdDateEditLock'
 import {
@@ -525,7 +548,17 @@ import {
   ASSY_OUTPUT_DEFAULT_TIME_PERIODS,
   buildDefaultAssyOutputLineRows,
 } from '../composables/assyOutputHeaderDefaultTimePeriods'
-import { calculateAssyStdCapacity } from '@/utils/taktProductionStat'
+import { getAssyOutputHeaderNextReworkProdOrderCode } from '@/api/logistics/manufacturing/output/assyOutputHeader.api'
+import { getModelDestinationByMaterial } from '@/api/logistics/materials/modelDestination.api'
+import {
+  ASSY_REWORK_MATERIAL_OPERATION_DESC_CONTAINS,
+  ASSY_REWORK_PROD_ORDER_TYPE,
+  applyAssyCleaningPeriodDefaults,
+  buildAssyReworkProdBatch,
+  buildAssyReworkSerialCode,
+  calculateAssyStdCapacity,
+  isAssyReworkProdCategory,
+} from '@/utils/taktProductionStat'
 import {
   ASSY_DETAIL_DOWNTIME_REASON_DICT,
   ASSY_DETAIL_UNACHIEVED_REASON_DICT,
@@ -534,9 +567,9 @@ import { useAssyOutputLineEditableDict } from '../composables/useAssyOutputLineE
 import {
   calculateAssyOutputLineDerived,
   resolvePersonnelOperationRatePercent,
+  resolveStdMinutesByMaterial,
   type AssyOutputHeaderMasterCalcSnapshot,
 } from '../composables/useAssyOutputHeaderDerivedCalc'
-import { applyAssyCleaningPeriodDefaults } from '@/utils/taktProductionStat'
 
 const assyOutputLinePi = useAssyOutputLineI18n()
 /** 内嵌子表列（含只读生产时段） */
@@ -654,6 +687,7 @@ function getMasterCalcSnapshot(): AssyOutputHeaderMasterCalcSnapshot {
     stdCapacity: Number(formState.stdCapacity) || 0,
     stdMinutes: Number(formState.stdMinutes) || 0,
     operationRatePercent: operationRatePercent.value,
+    prodCategory: String(formState.prodCategory ?? '').trim(),
   }
 }
 
@@ -788,7 +822,7 @@ function syncAssyDetailsByStdCapacity() {
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<AssyOutputHeaderCreate & { assyOutputHeaderId?: string }> | null | undefined) {
-  const rows_assyOutputLine = ((val as any)?.lines ?? []) as Record<string, unknown>[]
+  const rows_assyOutputLine = readUnknownRecordList(copyUnknownRecord(val).lines)
   childAssyOutputLineRows.value = rows_assyOutputLine
   void nextTick(() => {
     void refreshOperationRateAndDetailStdCapacity()
@@ -842,7 +876,7 @@ function sanitizeAssyOutputLineSubmitRow(row: Record<string, unknown>): Record<s
 /** 组装 Create/Update 载荷（主表 + 子表数组） */
 function buildSubmitPayload() {
   refreshAllDetailDerivedFields()
-  applyScopeDefaults(formState as Record<string, unknown>, true)
+  applyScopeDefaults(formState, true)
   const masterId = String(props.formData?.assyOutputHeaderId ?? '').trim()
   const isUpdate = Boolean(masterId)
   const prodOrderCode = String(formState.prodOrderCode ?? '').trim()
@@ -892,7 +926,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 /** 班组下拉：按工厂 + 组立分类 */
 const assyTeamOptionsParams = computed(() =>
@@ -906,8 +940,23 @@ const prodOrderOptionsParams = computed(() => {
   const plant = String(formState.plantCode ?? '').trim() || resolveScopePlantCode()
   return plant ? { plantCode: plant } : {}
 })
-/** 班次字典值：白班（logistics_manufacturing_shift_category） */
-const ASSY_OUTPUT_DEFAULT_SHIFT_DAY = 4
+
+/** 是否返工生产（RWP）：工单自动生成、物料从标准工时「制一」去重下拉 */
+const isReworkProdCategory = computed(() => isAssyReworkProdCategory(formState.prodCategory))
+
+/** 返工物料下拉参数：工厂 + 工序描述含「制一」+ 生产日期有效期 */
+const reworkMaterialOptionsParams = computed(() => {
+  const plant = String(formState.plantCode ?? '').trim() || resolveScopePlantCode()
+  const prodDate = String(formState.prodDate ?? '').trim().slice(0, 10)
+  return {
+    ...(plant ? { plantCode: plant } : {}),
+    operationDescContains: ASSY_REWORK_MATERIAL_OPERATION_DESC_CONTAINS,
+    ...(prodDate ? { prodDate } : {}),
+  }
+})
+
+/** 返工工单号预览请求序号（防竞态） */
+let reworkProdOrderCodeSeq = 0
 
 /**
  * 新增默认生产日期（昨天；不可选则回退今天）
@@ -917,10 +966,102 @@ function getDefaultAssyOutputHeaderProdDateYmd(): string {
   return resolveDefaultOutputProdDateYmd()
 }
 
-/** 表单字段默认值（新增 / resetFields） */
+/**
+ * 清空工单回填字段（切到返工或清工单时）
+ */
+function clearProdOrderBackfillFields() {
+  formState.prodOrderType = ''
+  formState.modelCode = ''
+  formState.materialCode = ''
+  formState.prodBatch = ''
+  formState.prodOrderQty = undefined
+  formState.serialCode = ''
+  formState.stdMinutes = undefined
+  formState.stdCapacity = undefined
+}
+
+/**
+ * 按机种/日期/台数刷新返工批次与序列号
+ */
+function refreshReworkBatchAndSerial() {
+  if (!isReworkProdCategory.value) {
+    return
+  }
+  const modelCode = String(formState.modelCode ?? '').trim()
+  const prodDate = String(formState.prodDate ?? '').trim().slice(0, 10)
+  formState.prodBatch = buildAssyReworkProdBatch(modelCode, prodDate)
+  formState.serialCode = buildAssyReworkSerialCode(modelCode, Number(formState.prodOrderQty) || 0)
+}
+
+/**
+ * 拉取并写入返工工单号预览（LG-APS-ASSY-RWP：64+5位序号，1～29999，不重置；保存时后端再分配权威号）
+ * @returns 异步任务
+ */
+async function allocateReworkProdOrderCodePreview() {
+  if (props.formData?.assyOutputHeaderId || !isReworkProdCategory.value) {
+    return
+  }
+  if (!String(formState.materialCode ?? '').trim()) {
+    formState.prodOrderCode = ''
+    return
+  }
+  const seq = ++reworkProdOrderCodeSeq
+  const prodDate = String(formState.prodDate ?? '').trim().slice(0, 10)
+  try {
+    const code = await getAssyOutputHeaderNextReworkProdOrderCode(prodDate || undefined)
+    if (seq !== reworkProdOrderCodeSeq) {
+      return
+    }
+    formState.prodOrderCode = String(code ?? '').trim()
+  } catch {
+    if (seq === reworkProdOrderCodeSeq) {
+      formState.prodOrderCode = ''
+    }
+  }
+}
+
+/**
+ * 返工：选物料后回填机种、工单号、批次/序列号、标准工时与产能
+ * @param value 物料编码
+ * @returns 异步任务
+ */
+async function handleReworkMaterialChange(value: unknown) {
+  if (props.formData?.assyOutputHeaderId || !isReworkProdCategory.value) {
+    return
+  }
+  const materialCode = String(value ?? '').trim()
+  if (!materialCode) {
+    formState.prodOrderCode = ''
+    formState.modelCode = ''
+    formState.prodBatch = ''
+    formState.serialCode = ''
+    formState.stdMinutes = undefined
+    formState.stdCapacity = undefined
+    syncAssyDetailsByStdCapacity()
+    return
+  }
+  formState.materialCode = materialCode
+  formState.prodOrderType = ASSY_REWORK_PROD_ORDER_TYPE
+  const plantCode = String(formState.plantCode ?? '').trim() || resolveScopePlantCode()
+  const prodDate = String(formState.prodDate ?? '').trim().slice(0, 10)
+  try {
+    const model = await getModelDestinationByMaterial(materialCode)
+    formState.modelCode = String(model?.modelCode ?? '').trim() || materialCode
+  } catch {
+    formState.modelCode = materialCode
+  }
+  await allocateReworkProdOrderCodePreview()
+  refreshReworkBatchAndSerial()
+  formState.stdMinutes = await resolveStdMinutesByMaterial(materialCode, plantCode, prodDate)
+  await refreshOperationRateAndDetailStdCapacity()
+  recomputeMasterStdCapacity()
+  syncAssyDetailsByStdCapacity()
+}
+
+/** 表单字段默认值（新增 / resetFields）；班次默认白班 */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   prodCategory: 'FPP',
-  shiftNo: ASSY_OUTPUT_DEFAULT_SHIFT_DAY,
+  shiftNo: MANUFACTURING_DEFAULT_SHIFT_DAY,
 }
 
 /** 写入表单默认值（仅补空：新增 / resetFields；编辑已有值不覆盖） */
@@ -964,9 +1105,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.assyOutputHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).lines
+    delete next.lines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -977,7 +1118,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       syncAssyDetailsByStdCapacity()
       formRef.value?.clearValidate()
     }
@@ -1007,7 +1148,7 @@ watch(
   },
 )
 
-/** 选工单 / 改生产日期或直接人数时回填主表只读字段与标准工时（仅新增态） */
+/** 选工单 / 改生产日期或直接人数时回填主表只读字段与标准工时（仅新增态；返工跳过工单回填） */
 let assyProdOrderFillSeq = 0
 watch(
   () => [formState.prodOrderCode, formState.prodDate, formState.directLabor] as const,
@@ -1015,16 +1156,12 @@ watch(
     if (props.formData?.assyOutputHeaderId) {
       return
     }
+    if (isAssyReworkProdCategory(formState.prodCategory)) {
+      return
+    }
     const code = String(prodOrderCode ?? '').trim()
     if (!code) {
-      formState.prodOrderType = ''
-      formState.modelCode = ''
-      formState.materialCode = ''
-      formState.prodBatch = ''
-      formState.prodOrderQty = undefined
-      formState.serialCode = ''
-      formState.stdMinutes = undefined
-      formState.stdCapacity = undefined
+      clearProdOrderBackfillFields()
       operationRatePercent.value = 0
       syncAssyDetailsByStdCapacity()
       return
@@ -1070,6 +1207,63 @@ watch(
     }
     recomputeMasterStdCapacity()
     syncAssyDetailsByStdCapacity()
+  },
+)
+
+/** 生产类别变化：返工切换工单/物料模式（选物料后再生成工单）；切回常规则清空 */
+watch(
+  () => String(formState.prodCategory ?? '').trim(),
+  (category, previousCategory) => {
+    if (props.formData?.assyOutputHeaderId) {
+      refreshAllDetailDerivedFields()
+      return
+    }
+    const nextRework = isAssyReworkProdCategory(category)
+    const prevRework = isAssyReworkProdCategory(previousCategory)
+    if (nextRework && !prevRework) {
+      formState.prodOrderCode = ''
+      clearProdOrderBackfillFields()
+      formState.prodOrderType = ASSY_REWORK_PROD_ORDER_TYPE
+      syncAssyDetailsByStdCapacity()
+    } else if (!nextRework && prevRework) {
+      formState.prodOrderCode = ''
+      clearProdOrderBackfillFields()
+      operationRatePercent.value = 0
+      syncAssyDetailsByStdCapacity()
+    }
+    refreshAllDetailDerivedFields()
+  },
+)
+
+/** 返工：生产日期变更时重分配工单号并刷新批次/序列号（须已选物料） */
+watch(
+  () => String(formState.prodDate ?? '').trim().slice(0, 10),
+  async () => {
+    if (props.formData?.assyOutputHeaderId || !isReworkProdCategory.value) {
+      return
+    }
+    if (!String(formState.materialCode ?? '').trim()) {
+      return
+    }
+    await allocateReworkProdOrderCodePreview()
+    refreshReworkBatchAndSerial()
+  },
+)
+
+/** 返工：台数变更时刷新序列号 */
+watch(
+  () => Number(formState.prodOrderQty) || 0,
+  () => {
+    if (props.formData?.assyOutputHeaderId || !isReworkProdCategory.value) {
+      return
+    }
+    if (!String(formState.modelCode ?? '').trim()) {
+      return
+    }
+    formState.serialCode = buildAssyReworkSerialCode(
+      String(formState.modelCode ?? ''),
+      Number(formState.prodOrderQty) || 0,
+    )
   },
 )
 
@@ -1211,7 +1405,7 @@ function handleTeamLeaderChange(
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if (payload.teamLeaderEmployeeId === undefined || payload.teamLeaderEmployeeId === null || payload.teamLeaderEmployeeId === '') {
     delete payload.teamLeaderEmployeeId
@@ -1269,7 +1463,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.assyOutputHeaderId)
+  applyScopeDefaults(formState, !props.formData?.assyOutputHeaderId)
   if (props.formData?.assyOutputHeaderId) {
     syncChildRowsFromFormData(props.formData)
   } else {

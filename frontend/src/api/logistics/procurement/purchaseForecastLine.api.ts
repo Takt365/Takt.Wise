@@ -19,6 +19,7 @@ import type {
   PurchaseForecastLine,
   PurchaseForecastLineCreate,
   PurchaseForecastLineObsolete,
+  PurchaseForecastLineQuery,
   PurchaseForecastLineUpdate
 } from '@/types/logistics/procurement/purchaseForecastLine.types';
 
@@ -37,7 +38,7 @@ const PURCHASE_FORECAST_LINE_API_BASE = 'TaktPurchaseForecastLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseForecastLine>>} 分页结果
  */
-export function getPurchaseForecastLineList(queryDto: any): Promise<TaktPagedResult<PurchaseForecastLine>> {
+export function getPurchaseForecastLineList(queryDto: PurchaseForecastLineQuery): Promise<TaktPagedResult<PurchaseForecastLine>> {
   return request<TaktPagedResult<PurchaseForecastLine>>({
     url: `${PURCHASE_FORECAST_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importPurchaseForecastLine(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseForecastLine(
-  query?: any,
+  query?: PurchaseForecastLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

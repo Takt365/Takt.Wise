@@ -18,6 +18,7 @@ import type {
 import type {
   AssyBatchDefect,
   AssyBatchDefectCreate,
+  AssyBatchDefectQuery,
   AssyBatchDefectStatus,
   AssyBatchDefectUpdate
 } from '@/types/logistics/manufacturing/defect/assyBatchDefect.types';
@@ -37,7 +38,7 @@ const ASSY_BATCH_DEFECT_API_BASE = 'TaktAssyBatchDefects';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<AssyBatchDefect>>} 分页结果
  */
-export function getAssyBatchDefectList(queryDto: any): Promise<TaktPagedResult<AssyBatchDefect>> {
+export function getAssyBatchDefectList(queryDto: AssyBatchDefectQuery): Promise<TaktPagedResult<AssyBatchDefect>> {
   return request<TaktPagedResult<AssyBatchDefect>>({
     url: `${ASSY_BATCH_DEFECT_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importAssyBatchDefect(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAssyBatchDefect(
-  query?: any,
+  query?: AssyBatchDefectQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

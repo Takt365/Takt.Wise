@@ -97,6 +97,7 @@ import { useI18n } from 'vue-i18n'
 import { publishMrp, runMrp } from '@/api/logistics/manufacturing/mrp/manufacturingPlanningFlow.api'
 import { getMaterialRequirementsPlanningHeaderById, updateMaterialRequirementsPlanningHeader } from '@/api/logistics/manufacturing/mrp/materialRequirementsPlanningHeader.api'
 import { getMaterialRequirementsPlanningLineList } from '@/api/logistics/manufacturing/mrp/materialRequirementsPlanningLine.api'
+import { getMrpParameterList } from '@/api/logistics/manufacturing/mrp/parameter.api'
 import type { MaterialRequirementsPlanningLine } from '@/types/logistics/manufacturing/mrp/materialRequirementsPlanningLine.types'
 import type { MrpRunOptions } from '@/types/logistics/manufacturing/mrp/manufacturingPlanningFlow.types'
 
@@ -157,10 +158,42 @@ const okDisabled = computed(() => {
 })
 
 /**
+ * 按工厂加载默认 MRP 参数（无默认则保留向导内置值）
+ * @param plantCode 工厂
+ */
+async function applyDefaultParameter(plantCode?: string) {
+  const plant = plantCode?.trim()
+  if (!plant) return
+  try {
+    const page = await getMrpParameterList({
+      plantCode: plant,
+      isDefault: 1,
+      parameterStatus: 1,
+      pageIndex: 1,
+      pageSize: 1,
+    })
+    const row = page?.data?.[0]
+    if (!row) return
+    wizardState.options = {
+      bomType: Number(row.bomType ?? 2),
+      maxBomLevel: Number(row.maxBomLevel ?? 20),
+      includeOpenPurchaseOrders: Number(row.includeOpenPurchaseOrders ?? 1) === 1,
+      includePlannedOrders: Number(row.includePlannedOrders ?? 1) === 1,
+    }
+  } catch {
+    // 无参数表或未建表时保持向导默认值
+  }
+}
+
+/**
  * 打开向导
  * @param record MRP 头记录
  */
-function open(record: { materialRequirementsPlanningHeaderId: string; masterProductionScheduleHeaderId?: string }) {
+async function open(record: {
+  materialRequirementsPlanningHeaderId: string
+  masterProductionScheduleHeaderId?: string
+  plantCode?: string
+}) {
   mrpId.value = record.materialRequirementsPlanningHeaderId
   wizardState.masterProductionScheduleHeaderId = record.masterProductionScheduleHeaderId
   wizardState.options = {
@@ -172,6 +205,16 @@ function open(record: { materialRequirementsPlanningHeaderId: string; masterProd
   currentStep.value = 0
   previewItems.value = []
   visible.value = true
+  let plant = record.plantCode
+  if (!plant && mrpId.value) {
+    try {
+      const detail = await getMaterialRequirementsPlanningHeaderById(mrpId.value)
+      plant = detail?.plantCode
+    } catch {
+      plant = undefined
+    }
+  }
+  await applyDefaultParameter(plant)
 }
 
 /**

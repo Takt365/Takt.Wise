@@ -212,8 +212,8 @@ public class TaktBillOfMaterialHeaderExplosionService : TaktServiceBase, ITaktBi
             && x.BomStatus == 1
             && x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
-            && x.EffectiveDate <= now
-            && (x.ExpiryDate == null || x.ExpiryDate >= now));
+            && x.ValidFrom <= now
+            && x.ValidTo >= now);
         return candidates
             .Where(x => x.BomType == bomType)
             .OrderByDescending(x => x.BomVersion)

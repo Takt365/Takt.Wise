@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Sales
 // 文件名称：TaktSalesQuotationComponentI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SalesQuotationComponent 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSalesQuotationComponent 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -118,13 +118,31 @@ public class TaktSalesQuotationComponentI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesquotationcomponent.salesquotationcode", "zh-HK", "销售报价编码_hk", "销售报价编码（冗余）"),
 
             // entity.salesquotationcomponent.linenumber
-            new CultureLineSeedItem("entity.salesquotationcomponent.linenumber", "en-US", "行号_us", "行号（步长 10）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.linenumber", "en-US", "行号_us", "行号（直接带入 TaktBomMaterialCostLine.LineNumber；步长 10）"),
             // entity.salesquotationcomponent.linenumber
-            new CultureLineSeedItem("entity.salesquotationcomponent.linenumber", "ja-JP", "行号_jp", "行号（步长 10）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.linenumber", "ja-JP", "行号_jp", "行号（直接带入 TaktBomMaterialCostLine.LineNumber；步长 10）"),
             // entity.salesquotationcomponent.linenumber
-            new CultureLineSeedItem("entity.salesquotationcomponent.linenumber", "zh-CN", "行号", "行号（步长 10）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.linenumber", "zh-CN", "行号", "行号（直接带入 TaktBomMaterialCostLine.LineNumber；步长 10）"),
             // entity.salesquotationcomponent.linenumber
-            new CultureLineSeedItem("entity.salesquotationcomponent.linenumber", "zh-HK", "行号_hk", "行号（步长 10）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.linenumber", "zh-HK", "行号_hk", "行号（直接带入 TaktBomMaterialCostLine.LineNumber；步长 10）"),
+
+            // entity.salesquotationcomponent.bomlevel
+            new CultureLineSeedItem("entity.salesquotationcomponent.bomlevel", "en-US", "层级_us", "层级（快照自 TaktBomMaterialCostLine.BomLevel；前导点表示展开深度，如 1、.1、..2）"),
+            // entity.salesquotationcomponent.bomlevel
+            new CultureLineSeedItem("entity.salesquotationcomponent.bomlevel", "ja-JP", "层级_jp", "层级（快照自 TaktBomMaterialCostLine.BomLevel；前导点表示展开深度，如 1、.1、..2）"),
+            // entity.salesquotationcomponent.bomlevel
+            new CultureLineSeedItem("entity.salesquotationcomponent.bomlevel", "zh-CN", "层级", "层级（快照自 TaktBomMaterialCostLine.BomLevel；前导点表示展开深度，如 1、.1、..2）"),
+            // entity.salesquotationcomponent.bomlevel
+            new CultureLineSeedItem("entity.salesquotationcomponent.bomlevel", "zh-HK", "层级_hk", "层级（快照自 TaktBomMaterialCostLine.BomLevel；前导点表示展开深度，如 1、.1、..2）"),
+
+            // entity.salesquotationcomponent.bomitemcode
+            new CultureLineSeedItem("entity.salesquotationcomponent.bomitemcode", "en-US", "BOM项目号_us", "BOM 项目号（快照自 TaktBomMaterialCostLine.BomItemCode，如 0010；与层级+行号+组件编码组成业务唯一键）"),
+            // entity.salesquotationcomponent.bomitemcode
+            new CultureLineSeedItem("entity.salesquotationcomponent.bomitemcode", "ja-JP", "BOM项目号_jp", "BOM 项目号（快照自 TaktBomMaterialCostLine.BomItemCode，如 0010；与层级+行号+组件编码组成业务唯一键）"),
+            // entity.salesquotationcomponent.bomitemcode
+            new CultureLineSeedItem("entity.salesquotationcomponent.bomitemcode", "zh-CN", "BOM项目号", "BOM 项目号（快照自 TaktBomMaterialCostLine.BomItemCode，如 0010；与层级+行号+组件编码组成业务唯一键）"),
+            // entity.salesquotationcomponent.bomitemcode
+            new CultureLineSeedItem("entity.salesquotationcomponent.bomitemcode", "zh-HK", "BOM项目号_hk", "BOM 项目号（快照自 TaktBomMaterialCostLine.BomItemCode，如 0010；与层级+行号+组件编码组成业务唯一键）"),
 
             // entity.salesquotationcomponent.componentcode
             new CultureLineSeedItem("entity.salesquotationcomponent.componentcode", "en-US", "组件编码_us", "组件编码（BOM 子件；选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）"),
@@ -134,6 +152,15 @@ public class TaktSalesQuotationComponentI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesquotationcomponent.componentcode", "zh-CN", "组件编码", "组件编码（BOM 子件；选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）"),
             // entity.salesquotationcomponent.componentcode
             new CultureLineSeedItem("entity.salesquotationcomponent.componentcode", "zh-HK", "组件编码_hk", "组件编码（BOM 子件；选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）"),
+
+            // entity.salesquotationcomponent.componentsharetype
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentsharetype", "en-US", "组件标识_us", "组件标识（整棵 BOM 树均落库；0=不参与共通/专用；1=共通；2=专用。判定仅采购件 F：批量空+生产相关=X+PCB空+采购=F+特殊采购空；≥2 成品含同编码=共通）"),
+            // entity.salesquotationcomponent.componentsharetype
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentsharetype", "ja-JP", "组件标识_jp", "组件标识（整棵 BOM 树均落库；0=不参与共通/专用；1=共通；2=专用。判定仅采购件 F：批量空+生产相关=X+PCB空+采购=F+特殊采购空；≥2 成品含同编码=共通）"),
+            // entity.salesquotationcomponent.componentsharetype
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentsharetype", "zh-CN", "组件标识", "组件标识（整棵 BOM 树均落库；0=不参与共通/专用；1=共通；2=专用。判定仅采购件 F：批量空+生产相关=X+PCB空+采购=F+特殊采购空；≥2 成品含同编码=共通）"),
+            // entity.salesquotationcomponent.componentsharetype
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentsharetype", "zh-HK", "组件标识_hk", "组件标识（整棵 BOM 树均落库；0=不参与共通/专用；1=共通；2=专用。判定仅采购件 F：批量空+生产相关=X+PCB空+采购=F+特殊采购空；≥2 成品含同编码=共通）"),
 
             // entity.salesquotationcomponent.componentdescription
             new CultureLineSeedItem("entity.salesquotationcomponent.componentdescription", "en-US", "组件描述_us", "组件描述"),
@@ -235,13 +262,13 @@ public class TaktSalesQuotationComponentI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesquotationcomponent.suppliercode", "zh-HK", "供应商_hk", "供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode；快照自 TaktBomMaterialCostLine.SupplierCode）"),
 
             // entity.salesquotationcomponent.purchasegroup
-            new CultureLineSeedItem("entity.salesquotationcomponent.purchasegroup", "en-US", "Purchasing group", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id；快照自 TaktBomMaterialCostLine.PurchaseGroup）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.purchasegroup", "en-US", "采购组_us", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id；快照自 TaktBomMaterialCostLine.PurchaseGroup）"),
             // entity.salesquotationcomponent.purchasegroup
-            new CultureLineSeedItem("entity.salesquotationcomponent.purchasegroup", "ja-JP", "購買グループ", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id；快照自 TaktBomMaterialCostLine.PurchaseGroup）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.purchasegroup", "ja-JP", "采购组_jp", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id；快照自 TaktBomMaterialCostLine.PurchaseGroup）"),
             // entity.salesquotationcomponent.purchasegroup
             new CultureLineSeedItem("entity.salesquotationcomponent.purchasegroup", "zh-CN", "采购组", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id；快照自 TaktBomMaterialCostLine.PurchaseGroup）"),
             // entity.salesquotationcomponent.purchasegroup
-            new CultureLineSeedItem("entity.salesquotationcomponent.purchasegroup", "zh-HK", "採購組", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id；快照自 TaktBomMaterialCostLine.PurchaseGroup）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.purchasegroup", "zh-HK", "采购组_hk", "采购组（选项 TaktPurchaseGroups/options；DictValue=Id；快照自 TaktBomMaterialCostLine.PurchaseGroup）"),
 
             // entity.salesquotationcomponent.movingaverageprice
             new CultureLineSeedItem("entity.salesquotationcomponent.movingaverageprice", "en-US", "移动平均价_us", "移动平均价快照"),
@@ -261,24 +288,6 @@ public class TaktSalesQuotationComponentI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesquotationcomponent.movingpriceunit
             new CultureLineSeedItem("entity.salesquotationcomponent.movingpriceunit", "zh-HK", "移动价格单位_hk", "移动价格单位（默认 0；重算时 ≤0 按 1 换算）"),
 
-            // entity.salesquotationcomponent.netpurchaseprice
-            new CultureLineSeedItem("entity.salesquotationcomponent.netpurchaseprice", "en-US", "Purchase price", "采购价格快照（采购净价）"),
-            // entity.salesquotationcomponent.netpurchaseprice
-            new CultureLineSeedItem("entity.salesquotationcomponent.netpurchaseprice", "ja-JP", "購買価格", "采购价格快照（采购净价）"),
-            // entity.salesquotationcomponent.netpurchaseprice
-            new CultureLineSeedItem("entity.salesquotationcomponent.netpurchaseprice", "zh-CN", "采购价格", "采购价格快照（采购净价）"),
-            // entity.salesquotationcomponent.netpurchaseprice
-            new CultureLineSeedItem("entity.salesquotationcomponent.netpurchaseprice", "zh-HK", "採購價格", "采购价格快照（采购净价）"),
-
-            // entity.salesquotationcomponent.purchasepriceunit
-            new CultureLineSeedItem("entity.salesquotationcomponent.purchasepriceunit", "en-US", "采购价格单位_us", "采购价格单位（默认 0；重算时 ≤0 按 1 换算）"),
-            // entity.salesquotationcomponent.purchasepriceunit
-            new CultureLineSeedItem("entity.salesquotationcomponent.purchasepriceunit", "ja-JP", "采购价格单位_jp", "采购价格单位（默认 0；重算时 ≤0 按 1 换算）"),
-            // entity.salesquotationcomponent.purchasepriceunit
-            new CultureLineSeedItem("entity.salesquotationcomponent.purchasepriceunit", "zh-CN", "采购价格单位", "采购价格单位（默认 0；重算时 ≤0 按 1 换算）"),
-            // entity.salesquotationcomponent.purchasepriceunit
-            new CultureLineSeedItem("entity.salesquotationcomponent.purchasepriceunit", "zh-HK", "采购价格单位_hk", "采购价格单位（默认 0；重算时 ≤0 按 1 换算）"),
-
             // entity.salesquotationcomponent.standardprice
             new CultureLineSeedItem("entity.salesquotationcomponent.standardprice", "en-US", "标准价格_us", "标准价格（BOM 暂无独立标准价列时重算用移动平均价兜底写入）"),
             // entity.salesquotationcomponent.standardprice
@@ -297,41 +306,59 @@ public class TaktSalesQuotationComponentI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesquotationcomponent.standardpriceunit
             new CultureLineSeedItem("entity.salesquotationcomponent.standardpriceunit", "zh-HK", "标准价格单位_hk", "标准价格单位（字典 logistics_materials_price_unit_param；与标准价格成对；默认 0；重算时 ≤0 按 1 换算）"),
 
-            // entity.salesquotationcomponent.componentmaterialcoststandard
-            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcoststandard", "en-US", "Standard material cost", "标准材料成本（含损耗；单件成品）"),
-            // entity.salesquotationcomponent.componentmaterialcoststandard
-            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcoststandard", "ja-JP", "標準材料費", "标准材料成本（含损耗；单件成品）"),
-            // entity.salesquotationcomponent.componentmaterialcoststandard
-            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcoststandard", "zh-CN", "标准材料成本", "标准材料成本（含损耗；单件成品）"),
-            // entity.salesquotationcomponent.componentmaterialcoststandard
-            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcoststandard", "zh-HK", "標準材料成本", "标准材料成本（含损耗；单件成品）"),
+            // entity.salesquotationcomponent.netpurchaseprice
+            new CultureLineSeedItem("entity.salesquotationcomponent.netpurchaseprice", "en-US", "采购价格_us", "采购价格快照（采购净价）"),
+            // entity.salesquotationcomponent.netpurchaseprice
+            new CultureLineSeedItem("entity.salesquotationcomponent.netpurchaseprice", "ja-JP", "采购价格_jp", "采购价格快照（采购净价）"),
+            // entity.salesquotationcomponent.netpurchaseprice
+            new CultureLineSeedItem("entity.salesquotationcomponent.netpurchaseprice", "zh-CN", "采购价格", "采购价格快照（采购净价）"),
+            // entity.salesquotationcomponent.netpurchaseprice
+            new CultureLineSeedItem("entity.salesquotationcomponent.netpurchaseprice", "zh-HK", "采购价格_hk", "采购价格快照（采购净价）"),
+
+            // entity.salesquotationcomponent.purchasepriceunit
+            new CultureLineSeedItem("entity.salesquotationcomponent.purchasepriceunit", "en-US", "采购价格单位_us", "采购价格单位（默认 0；重算时 ≤0 按 1 换算）"),
+            // entity.salesquotationcomponent.purchasepriceunit
+            new CultureLineSeedItem("entity.salesquotationcomponent.purchasepriceunit", "ja-JP", "采购价格单位_jp", "采购价格单位（默认 0；重算时 ≤0 按 1 换算）"),
+            // entity.salesquotationcomponent.purchasepriceunit
+            new CultureLineSeedItem("entity.salesquotationcomponent.purchasepriceunit", "zh-CN", "采购价格单位", "采购价格单位（默认 0；重算时 ≤0 按 1 换算）"),
+            // entity.salesquotationcomponent.purchasepriceunit
+            new CultureLineSeedItem("entity.salesquotationcomponent.purchasepriceunit", "zh-HK", "采购价格单位_hk", "采购价格单位（默认 0；重算时 ≤0 按 1 换算）"),
 
             // entity.salesquotationcomponent.componentmaterialcostmoving
-            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostmoving", "en-US", "Moving material cost", "移动材料成本（含损耗；单件成品）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostmoving", "en-US", "移动材料成本_us", "移动材料成本（含损耗；单件成品）"),
             // entity.salesquotationcomponent.componentmaterialcostmoving
-            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostmoving", "ja-JP", "移動材料費", "移动材料成本（含损耗；单件成品）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostmoving", "ja-JP", "移动材料成本_jp", "移动材料成本（含损耗；单件成品）"),
             // entity.salesquotationcomponent.componentmaterialcostmoving
             new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostmoving", "zh-CN", "移动材料成本", "移动材料成本（含损耗；单件成品）"),
             // entity.salesquotationcomponent.componentmaterialcostmoving
-            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostmoving", "zh-HK", "移動材料成本", "移动材料成本（含损耗；单件成品）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostmoving", "zh-HK", "移动材料成本_hk", "移动材料成本（含损耗；单件成品）"),
+
+            // entity.salesquotationcomponent.componentmaterialcoststandard
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcoststandard", "en-US", "标准材料成本_us", "标准材料成本（含损耗；单件成品）"),
+            // entity.salesquotationcomponent.componentmaterialcoststandard
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcoststandard", "ja-JP", "标准材料成本_jp", "标准材料成本（含损耗；单件成品）"),
+            // entity.salesquotationcomponent.componentmaterialcoststandard
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcoststandard", "zh-CN", "标准材料成本", "标准材料成本（含损耗；单件成品）"),
+            // entity.salesquotationcomponent.componentmaterialcoststandard
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcoststandard", "zh-HK", "标准材料成本_hk", "标准材料成本（含损耗；单件成品）"),
 
             // entity.salesquotationcomponent.componentmaterialcostpurchase
-            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostpurchase", "en-US", "Purchase material cost", "采购材料成本（含损耗；单件成品）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostpurchase", "en-US", "采购材料成本_us", "采购材料成本（含损耗；单件成品）"),
             // entity.salesquotationcomponent.componentmaterialcostpurchase
-            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostpurchase", "ja-JP", "購買材料費", "采购材料成本（含损耗；单件成品）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostpurchase", "ja-JP", "采购材料成本_jp", "采购材料成本（含损耗；单件成品）"),
             // entity.salesquotationcomponent.componentmaterialcostpurchase
             new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostpurchase", "zh-CN", "采购材料成本", "采购材料成本（含损耗；单件成品）"),
             // entity.salesquotationcomponent.componentmaterialcostpurchase
-            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostpurchase", "zh-HK", "採購材料成本", "采购材料成本（含损耗；单件成品）"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.componentmaterialcostpurchase", "zh-HK", "采购材料成本_hk", "采购材料成本（含损耗；单件成品）"),
 
             // entity.salesquotationcomponent.costingdate
-            new CultureLineSeedItem("entity.salesquotationcomponent.costingdate", "en-US", "核算日期_us", "BOM 核算日快照"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.costingdate", "en-US", "核算日期_us", "BOM 核算日快照（必填；来源 TaktBomMaterialCostLine.CostingDate，BOM 核算日永不为空，写入时直接带入）"),
             // entity.salesquotationcomponent.costingdate
-            new CultureLineSeedItem("entity.salesquotationcomponent.costingdate", "ja-JP", "核算日期_jp", "BOM 核算日快照"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.costingdate", "ja-JP", "核算日期_jp", "BOM 核算日快照（必填；来源 TaktBomMaterialCostLine.CostingDate，BOM 核算日永不为空，写入时直接带入）"),
             // entity.salesquotationcomponent.costingdate
-            new CultureLineSeedItem("entity.salesquotationcomponent.costingdate", "zh-CN", "核算日期", "BOM 核算日快照"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.costingdate", "zh-CN", "核算日期", "BOM 核算日快照（必填；来源 TaktBomMaterialCostLine.CostingDate，BOM 核算日永不为空，写入时直接带入）"),
             // entity.salesquotationcomponent.costingdate
-            new CultureLineSeedItem("entity.salesquotationcomponent.costingdate", "zh-HK", "核算日期_hk", "BOM 核算日快照"),
+            new CultureLineSeedItem("entity.salesquotationcomponent.costingdate", "zh-HK", "核算日期_hk", "BOM 核算日快照（必填；来源 TaktBomMaterialCostLine.CostingDate，BOM 核算日永不为空，写入时直接带入）"),
 
             // entity.salesquotationcomponent.salesquotationheader
             new CultureLineSeedItem("entity.salesquotationcomponent.salesquotationheader", "en-US", "销售报价主表_us", "销售报价主表"),

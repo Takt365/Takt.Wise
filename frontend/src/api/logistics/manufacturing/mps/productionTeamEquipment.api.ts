@@ -19,6 +19,7 @@ import type {
   ProductionTeamEquipment,
   ProductionTeamEquipmentCreate,
   ProductionTeamEquipmentObsolete,
+  ProductionTeamEquipmentQuery,
   ProductionTeamEquipmentStatus,
   ProductionTeamEquipmentUpdate
 } from '@/types/logistics/manufacturing/mps/productionTeamEquipment.types';
@@ -38,7 +39,7 @@ const PRODUCTION_TEAM_EQUIPMENT_API_BASE = 'TaktProductionTeamEquipments';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ProductionTeamEquipment>>} 分页结果
  */
-export function getProductionTeamEquipmentList(queryDto: any): Promise<TaktPagedResult<ProductionTeamEquipment>> {
+export function getProductionTeamEquipmentList(queryDto: ProductionTeamEquipmentQuery): Promise<TaktPagedResult<ProductionTeamEquipment>> {
   return request<TaktPagedResult<ProductionTeamEquipment>>({
     url: `${PRODUCTION_TEAM_EQUIPMENT_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importProductionTeamEquipment(file: globalThis.File, sheetName?:
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportProductionTeamEquipment(
-  query?: any,
+  query?: ProductionTeamEquipmentQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -32,7 +32,6 @@ public class TaktWorkCenterLine : TaktCompanyEntityBase
     [JsonConverter(typeof(ValueToStringConverter))]
     public long WorkCenterHeaderId { get; set; }
 
-
     /// <summary>
     /// 工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，冗余；选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）
     /// </summary>
@@ -74,4 +73,10 @@ public class TaktWorkCenterLine : TaktCompanyEntityBase
     /// </summary>
     [SugarColumn(ColumnName = "resource_status", ColumnDescription = "资源状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
     public int ResourceStatus { get; set; } = 1;
+
+    /// <summary>
+    /// 工作中心（主表）
+    /// </summary>
+    [Navigate(NavigateType.ManyToOne, nameof(WorkCenterHeaderId))]
+    public TaktWorkCenterHeader? WorkCenterHeader { get; set; }
 }

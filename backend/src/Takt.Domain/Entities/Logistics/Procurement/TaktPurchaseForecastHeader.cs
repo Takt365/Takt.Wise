@@ -70,7 +70,7 @@ public class TaktPurchaseForecastHeader : TaktApprovalEntityBase
     /// <summary>
     /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；四阶第 3 层）
     /// </summary>
-    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 4, IsNullable = true)]
+    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 10, IsNullable = true)]
     public string? ProfitCenterCode { get; set; }
 
     /// <summary>

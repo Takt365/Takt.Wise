@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/manufacturing/aps/work-center/composables
 // 文件名称：useWorkCenterI18n.ts
-// 功能描述：工作中心字段清单 + useWorkCenterI18n（字段名映射一次，文案由 entity.workcenterheader.* 种子动态解析）
+// 功能描述：工作中心字段清单 + useWorkCenterHeaderI18n（字段名映射一次，文案由 entity.workcenterheader.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -13,45 +13,78 @@ import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 
 /** 与 TaktWorkCenterHeaderI18nSeedData 一致的实体 slug */
-export const WORKCENTER_ENTITY_SLUG = 'workcenterheader'
+export const WORKCENTERHEADER_ENTITY_SLUG = 'workcenterheader'
 
 /** entity.workcenterheader._self 静态属性（导入组件 entity-i18n-key 等） */
-export const WORKCENTER_SELF_I18N_KEY = buildEntitySelfI18nKey(WORKCENTER_ENTITY_SLUG)
+export const WORKCENTERHEADER_SELF_I18N_KEY = buildEntitySelfI18nKey(WORKCENTERHEADER_ENTITY_SLUG)
 
 /** 列表业务列（不含主键） */
-export const WORKCENTER_LIST_FIELDS = [
+export const WORKCENTERHEADER_LIST_FIELDS = [
   'workCenterCode',
   'workCenterDescription',
+  'workCenterCategory',
+  'usageCategory',
+  'validFrom',
+  'validTo',
   'workCenterStatus',
-  'remark',
 ] as const
 
 /** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
-export const WORKCENTER_PLACEHOLDER = {
-
+export const WORKCENTERHEADER_PLACEHOLDER = {
+  tenantCode: 'optional',
+  companyCode: 'optional',
+  cultureCode: 'optional',
+  plantCode: 'optional',
+  numberingRuleCode: 'select',
+  workCenterCode: 'optional',
+  workCenterDescription: 'optional',
+  workCenterCategory: 'select',
+  usageCategory: 'select',
+  validFrom: 'select',
+  validTo: 'select',
+  workCenterStatus: 'select',
+  extField: 'optional',
+  remark: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
 /** 表单 ph() 可接受的字段（与 PLACEHOLDER 键一致，避免与 LIST_FIELDS 导航列混用） */
-export type WorkCenterField = keyof typeof WORKCENTER_PLACEHOLDER
+export type WorkCenterHeaderField = keyof typeof WORKCENTERHEADER_PLACEHOLDER
 
 /** 高级查询可 trim 的字符串字段 */
-export const WORKCENTER_QUERY_STRING_FIELDS = [
-
+export const WORKCENTERHEADER_QUERY_STRING_FIELDS = [
+  'cultureCode',
+  'workCenterCode',
+  'workCenterDescription',
+  'workCenterCategory',
+  'usageCategory',
+  'validFromStart',
+  'validFromEnd',
+  'validToStart',
+  'validToEnd',
+  'createdAtStart',
+  'createdAtEnd',
+  'extField',
+  'remark',
 ] as const satisfies readonly (keyof WorkCenterHeaderQuery)[]
 
-export type WorkCenterHeaderQueryField = (typeof WORKCENTER_QUERY_STRING_FIELDS)[number]
+export type WorkCenterHeaderQueryField =
+  | (typeof WORKCENTERHEADER_QUERY_STRING_FIELDS)[number]
+  | 'workCenterStatus'
 
 /** 高级查询抽屉全部字段（含数值） */
-export const WORKCENTER_QUERY_FIELDS: readonly WorkCenterHeaderQueryField[] = [...WORKCENTER_QUERY_STRING_FIELDS]
+export const WORKCENTERHEADER_QUERY_FIELDS: readonly WorkCenterHeaderQueryField[] = [
+  ...WORKCENTERHEADER_QUERY_STRING_FIELDS,
+  'workCenterStatus',
+]
 
 /**
- * 工作中心字段 i18n：index / work-center-form 统一入口
+ * 工作中心字段 i18n：index / WorkCenterHeaderForm 统一入口
  */
-export function useWorkCenterI18n() {
-  const ef = useEntityFieldI18n(WORKCENTER_ENTITY_SLUG)
+export function useWorkCenterHeaderI18n() {
+  const ef = useEntityFieldI18n(WORKCENTERHEADER_ENTITY_SLUG)
 
-  function ph(field: WorkCenterField): string {
-    return ef.placeholder(field, WORKCENTER_PLACEHOLDER[field])
+  function ph(field: WorkCenterHeaderField): string {
+    return ef.placeholder(field, WORKCENTERHEADER_PLACEHOLDER[field])
   }
 
   function queryPh(field: WorkCenterHeaderQueryField, kind: EntityFieldPlaceholderKind): string {

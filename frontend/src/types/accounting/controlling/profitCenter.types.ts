@@ -28,7 +28,7 @@ export interface ProfitCenter extends CompanyDtoBase {
    */
   profitCenterId: string;
   /**
-   * 利润中心编码（4位，租户+公司内唯一）
+   * 利润中心编码（10位，租户+公司内唯一）
    */
   profitCenterCode: string;
   /**
@@ -60,11 +60,11 @@ export interface ProfitCenter extends CompanyDtoBase {
    */
   profitCenterLevel: number;
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
   /**
@@ -111,7 +111,7 @@ export interface ProfitCenterQuery extends TaktPagedQuery {
   companyCode?: string;
 
   /**
-   * 利润中心编码（4位，租户+公司内唯一）
+   * 利润中心编码（10位，租户+公司内唯一）
    */
   profitCenterCode?: string;
 
@@ -151,22 +151,22 @@ export interface ProfitCenterQuery extends TaktPagedQuery {
   profitCenterLevel?: number;
 
   /**
-   * 生效日期（范围查询-开始）
+   * 有效起始日（范围查询-开始）
    */
   validFromStart?: string;
 
   /**
-   * 生效日期（范围查询-结束）
+   * 有效起始日（范围查询-结束）
    */
   validFromEnd?: string;
 
   /**
-   * 失效日期（范围查询-开始）
+   * 有效截止日（范围查询-开始）
    */
   validToStart?: string;
 
   /**
-   * 失效日期（范围查询-结束）
+   * 有效截止日（范围查询-结束）
    */
   validToEnd?: string;
 
@@ -233,7 +233,7 @@ export interface ProfitCenterCreate {
   cultureCode: string
 
   /**
-   * 利润中心编码（4位，租户+公司内唯一）
+   * 利润中心编码（10位，租户+公司内唯一）
    */
   profitCenterCode: string;
 
@@ -273,12 +273,12 @@ export interface ProfitCenterCreate {
   profitCenterLevel: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 
@@ -375,7 +375,7 @@ export interface ProfitCenterTemplate {
   companyCode?: string;
 
   /**
-   * 利润中心编码（4位，租户+公司内唯一）
+   * 利润中心编码（10位，租户+公司内唯一）
    */
   profitCenterCode?: string;
 
@@ -415,12 +415,12 @@ export interface ProfitCenterTemplate {
   profitCenterLevel?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo?: string;
 
@@ -472,7 +472,7 @@ export interface ProfitCenterImport {
   cultureCode?: string
 
   /**
-   * 利润中心编码（4位，租户+公司内唯一）
+   * 利润中心编码（10位，租户+公司内唯一）
    */
   profitCenterCode?: string;
 
@@ -512,12 +512,12 @@ export interface ProfitCenterImport {
   profitCenterLevel?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo?: string;
 
@@ -561,7 +561,7 @@ export interface ProfitCenterExport {
   companyCode: string;
 
   /**
-   * 利润中心编码（4位，租户+公司内唯一）
+   * 利润中心编码（10位，租户+公司内唯一）
    */
   profitCenterCode: string;
 
@@ -601,12 +601,12 @@ export interface ProfitCenterExport {
   profitCenterLevel: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 

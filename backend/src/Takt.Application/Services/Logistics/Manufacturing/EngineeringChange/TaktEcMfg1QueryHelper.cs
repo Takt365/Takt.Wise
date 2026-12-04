@@ -29,12 +29,14 @@ internal static class TaktEcMfg1QueryHelper
         TaktEcExecModelRootMaterialDedup.VisibleDetailExpression();
 
     /// <summary>
-    /// 制一执行列表可见：同一设变单号、机种编码组、根物料编码组只留 Id 最大的一行。机种只看编码组。
+    /// 制一执行列表可见：计划物料且 ExecContent 不含 EOL/HALB/ROH；同一设变单号、机种编码组、根物料编码组只留 Id 最大的一行。机种只看编码组。
     /// </summary>
     /// <returns>执行表过滤表达式</returns>
     internal static Expression<Func<TaktEcMfg1, bool>> VisibleExecExpression()
     {
-        return x => !SqlFunc.Subqueryable<TaktEcMfg1>()
+        var exp = Expressionable.Create<TaktEcMfg1>();
+        exp = exp.And(TaktEcFertPlannedFilter.ForMfg1());
+        exp = exp.And(x => !SqlFunc.Subqueryable<TaktEcMfg1>()
             .Where(s =>
                 s.TenantCode == x.TenantCode
                 && s.CompanyCode == x.CompanyCode
@@ -44,6 +46,7 @@ internal static class TaktEcMfg1QueryHelper
                 && SqlFunc.ToString(s.EcModelCodeGroup) == SqlFunc.ToString(x.EcModelCodeGroup)
                 && SqlFunc.ToString(s.EcRootMaterialCodeGroup) == SqlFunc.ToString(x.EcRootMaterialCodeGroup)
                 && s.Id > x.Id)
-            .Any();
+            .Any());
+        return exp.ToExpression();
     }
 }

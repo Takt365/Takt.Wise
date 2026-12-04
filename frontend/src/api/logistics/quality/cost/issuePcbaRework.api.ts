@@ -19,6 +19,7 @@ import type {
   QualityIssuePcbaRework,
   QualityIssuePcbaReworkCreate,
   QualityIssuePcbaReworkObsolete,
+  QualityIssuePcbaReworkQuery,
   QualityIssuePcbaReworkUpdate
 } from '@/types/logistics/quality/cost/issuePcbaRework.types';
 
@@ -37,7 +38,7 @@ const QUALITY_ISSUE_PCBA_REWORK_API_BASE = 'TaktQualityIssuePcbaReworks';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QualityIssuePcbaRework>>} 分页结果
  */
-export function getQualityIssuePcbaReworkList(queryDto: any): Promise<TaktPagedResult<QualityIssuePcbaRework>> {
+export function getQualityIssuePcbaReworkList(queryDto: QualityIssuePcbaReworkQuery): Promise<TaktPagedResult<QualityIssuePcbaRework>> {
   return request<TaktPagedResult<QualityIssuePcbaRework>>({
     url: `${QUALITY_ISSUE_PCBA_REWORK_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importQualityIssuePcbaRework(file: globalThis.File, sheetName?: 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQualityIssuePcbaRework(
-  query?: any,
+  query?: QualityIssuePcbaReworkQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -18,8 +18,10 @@ import type {
 import type {
   EcPur,
   EcPurCreate,
-  EcPurObsolete,
   EcPurDiscontinuedStatus,
+  EcPurMasterQuery,
+  EcPurObsolete,
+  EcPurQuery,
   EcPurUpdate
 } from '@/types/logistics/manufacturing/engineering-change/ecPur.types';
 import type {
@@ -41,7 +43,7 @@ const EC_MP_API_BASE = 'TaktEcPurs';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcPur>>} 分页结果
  */
-export function getEcPurList(queryDto: any): Promise<TaktPagedResult<EcPur>> {
+export function getEcPurList(queryDto: EcPurQuery): Promise<TaktPagedResult<EcPur>> {
   return request<TaktPagedResult<EcPur>>({
     url: `${EC_MP_API_BASE}/list`,
     method: 'get',
@@ -54,7 +56,7 @@ export function getEcPurList(queryDto: any): Promise<TaktPagedResult<EcPur>> {
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcPurMaster>>} 分页结果
  */
-export function getEcPurMasterList(queryDto: any): Promise<TaktPagedResult<EcPurMaster>> {
+export function getEcPurMasterList(queryDto: EcPurMasterQuery): Promise<TaktPagedResult<EcPurMaster>> {
   return request<TaktPagedResult<EcPurMaster>>({
     url: `${EC_MP_API_BASE}/masters`,
     method: 'get',
@@ -226,7 +228,7 @@ export function importEcPur(file: globalThis.File, sheetName?: string): Promise<
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEcPur(
-  query?: any,
+  query?: EcPurQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

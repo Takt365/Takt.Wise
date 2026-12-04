@@ -19,6 +19,7 @@ import type {
   ApsOperation,
   ApsOperationCreate,
   ApsOperationObsolete,
+  ApsOperationQuery,
   ApsOperationStatus,
   ApsOperationUpdate
 } from '@/types/logistics/manufacturing/aps/operation.types';
@@ -38,7 +39,7 @@ const APS_OPERATION_API_BASE = 'TaktApsOperations';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ApsOperation>>} 分页结果
  */
-export function getApsOperationList(queryDto: any): Promise<TaktPagedResult<ApsOperation>> {
+export function getApsOperationList(queryDto: ApsOperationQuery): Promise<TaktPagedResult<ApsOperation>> {
   return request<TaktPagedResult<ApsOperation>>({
     url: `${APS_OPERATION_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importApsOperation(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportApsOperation(
-  query?: any,
+  query?: ApsOperationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

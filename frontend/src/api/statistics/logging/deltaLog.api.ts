@@ -18,6 +18,7 @@ import type {
 import type {
   DeltaLog,
   DeltaLogCreate,
+  DeltaLogQuery,
   DeltaLogUpdate
 } from '@/types/statistics/logging/deltaLog.types';
 
@@ -36,7 +37,7 @@ const DELTA_LOG_API_BASE = 'TaktDeltaLogs';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<DeltaLog>>} 分页结果
  */
-export function getDeltaLogList(queryDto: any): Promise<TaktPagedResult<DeltaLog>> {
+export function getDeltaLogList(queryDto: DeltaLogQuery): Promise<TaktPagedResult<DeltaLog>> {
   return request<TaktPagedResult<DeltaLog>>({
     url: `${DELTA_LOG_API_BASE}/list`,
     method: 'get',
@@ -145,7 +146,7 @@ export function getDeltaLogOptions(
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportDeltaLog(
-  query?: any,
+  query?: DeltaLogQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

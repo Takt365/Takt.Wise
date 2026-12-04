@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { GeneralLedgerVoucherLineUpdate } from '@/types/accounting/financial/generalLedgerVoucherLine.types';
 
 /**
  * 总账凭证主表（含分录明细）
@@ -144,7 +145,6 @@ export interface GeneralLedgerVoucherHeader extends CompanyDtoBase {
   generalLedgerVoucherLines?: GeneralLedgerVoucherLine[];
 
 }
-
 
 /**
  * GeneralLedgerVoucherHeader 分页查询 DTO
@@ -315,7 +315,6 @@ export interface GeneralLedgerVoucherHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建GeneralLedgerVoucherHeader DTO
  * 对应前端 GeneralLedgerVoucherHeaderCreate
@@ -474,7 +473,6 @@ export interface GeneralLedgerVoucherHeaderCreate {
 
 }
 
-
 /**
  * 更新GeneralLedgerVoucherHeader DTO
  * 继承 TaktGeneralLedgerVoucherHeaderCreateDto，添加 GeneralLedgerVoucherHeaderId 字段
@@ -490,10 +488,9 @@ export interface GeneralLedgerVoucherHeaderUpdate extends GeneralLedgerVoucherHe
   /**
    * 总账凭证分录明细列表（主子表关系）（子表，级联保存）
    */
-  generalLedgerVoucherLines?: any;
+  generalLedgerVoucherLines?: GeneralLedgerVoucherLineUpdate[];
 
 }
-
 
 /**
  * GeneralLedgerVoucherHeader 导入模板行 DTO
@@ -648,7 +645,6 @@ export interface GeneralLedgerVoucherHeaderTemplate {
 
 }
 
-
 /**
  * GeneralLedgerVoucherHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 GeneralLedgerVoucherHeaderImport
@@ -801,7 +797,6 @@ export interface GeneralLedgerVoucherHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * GeneralLedgerVoucherHeader 导出 DTO（独立实现，不继承响应 Dto）

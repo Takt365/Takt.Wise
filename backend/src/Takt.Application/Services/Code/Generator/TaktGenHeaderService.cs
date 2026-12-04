@@ -128,6 +128,7 @@ public class TaktGenHeaderService : TaktServiceBase, ITaktGenHeaderService
     public async Task<TaktGenHeaderDto> CreateGenHeaderAsync(TaktGenHeaderCreateDto dto)
     {
         var entity = dto.Adapt<TaktGenHeader>();
+        NormalizeEntityBaseTierForPersistence(entity);
         var isUnique_ix_gen_header_datasource_table_unique = await _uniqueValidator.IsUniqueAsync(
             _genHeaderRepository,
             x => x.DataSource == entity.DataSource
@@ -155,6 +156,7 @@ public class TaktGenHeaderService : TaktServiceBase, ITaktGenHeaderService
             throw new TaktBusinessException("代码生成数据表配置不存在");
         }
         dto.Adapt(entity);
+        NormalizeEntityBaseTierForPersistence(entity);
         var isUnique_ix_gen_header_datasource_table_unique = await _uniqueValidator.IsUniqueAsync(
             _genHeaderRepository,
             x => x.DataSource == entity.DataSource
@@ -1002,5 +1004,22 @@ public class TaktGenHeaderService : TaktServiceBase, ITaktGenHeaderService
             return true;
         }
         return false;
+    }
+
+    /// <summary>
+    /// 库表无法判断实体基类：持久化前清空 EntityBaseTier；非库表必填，非法或空则默认 company
+    /// </summary>
+    /// <param name="entity">代码生成主表实体</param>
+    private static void NormalizeEntityBaseTierForPersistence(TaktGenHeader entity)
+    {
+        if (entity.InDatabase == 1)
+        {
+            entity.EntityBaseTier = null;
+            return;
+        }
+        var tier = entity.EntityBaseTier?.Trim().ToLowerInvariant();
+        entity.EntityBaseTier = tier is "tenant-core" or "tenant-culture" or "tenant-plant" or "tenant" or "company" or "approval"
+            ? tier
+            : "company";
     }
 }

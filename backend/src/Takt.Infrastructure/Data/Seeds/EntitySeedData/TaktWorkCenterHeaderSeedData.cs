@@ -27,6 +27,11 @@ namespace Takt.Infrastructure.Data.Seeds.EntitySeedData;
 public class TaktWorkCenterHeaderSeedData : ITaktSeedDataCoordinator
 {
     private const int StatusEnabled = 1;
+    /// <summary>工作中心类别默认：工时（字典 logistics_manufacturing_work_center_category）</summary>
+    private const string DefaultWorkCenterCategory = "0003";
+    /// <summary>用途类别默认：所有任务单类型（字典 logistics_manufacturing_work_center_usage_category）</summary>
+    private const string DefaultUsageCategory = "009";
+    private static readonly DateTime DefaultValidTo = new(9999, 12, 31, 23, 59, 59);
 
     private static readonly HashSet<string> SeededPlantCodes = new(StringComparer.Ordinal)
     {
@@ -195,6 +200,10 @@ public class TaktWorkCenterHeaderSeedData : ITaktSeedDataCoordinator
                 PlantCode = plantCode,
                 WorkCenterCode = seed.WorkCenterCode,
                 WorkCenterDescription = seed.WorkCenterDescription,
+                WorkCenterCategory = DefaultWorkCenterCategory,
+                UsageCategory = DefaultUsageCategory,
+                ValidFrom = DateTime.Today,
+                ValidTo = DefaultValidTo,
                 WorkCenterStatus = StatusEnabled,
                 CultureCode = cultureCode
             };
@@ -205,6 +214,26 @@ public class TaktWorkCenterHeaderSeedData : ITaktSeedDataCoordinator
         if (workCenter.WorkCenterDescription != seed.WorkCenterDescription)
         {
             workCenter.WorkCenterDescription = seed.WorkCenterDescription;
+            needUpdate = true;
+        }
+        if (string.IsNullOrWhiteSpace(workCenter.WorkCenterCategory))
+        {
+            workCenter.WorkCenterCategory = DefaultWorkCenterCategory;
+            needUpdate = true;
+        }
+        if (string.IsNullOrWhiteSpace(workCenter.UsageCategory))
+        {
+            workCenter.UsageCategory = DefaultUsageCategory;
+            needUpdate = true;
+        }
+        if (workCenter.ValidFrom == default)
+        {
+            workCenter.ValidFrom = DateTime.Today;
+            needUpdate = true;
+        }
+        if (workCenter.ValidTo == default)
+        {
+            workCenter.ValidTo = DefaultValidTo;
             needUpdate = true;
         }
         if (workCenter.WorkCenterStatus != StatusEnabled)

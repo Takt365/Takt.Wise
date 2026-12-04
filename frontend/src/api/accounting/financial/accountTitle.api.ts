@@ -18,6 +18,7 @@ import type {
 import type {
   AccountTitle,
   AccountTitleCreate,
+  AccountTitleQuery,
   AccountTitleSort,
   AccountTitleStatus,
   AccountTitleTree,
@@ -39,7 +40,7 @@ const ACCOUNT_TITLE_API_BASE = 'TaktAccountTitles';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<AccountTitle>>} 分页结果
  */
-export function getAccountTitleList(queryDto: any): Promise<TaktPagedResult<AccountTitle>> {
+export function getAccountTitleList(queryDto: AccountTitleQuery): Promise<TaktPagedResult<AccountTitle>> {
   return request<TaktPagedResult<AccountTitle>>({
     url: `${ACCOUNT_TITLE_API_BASE}/list`,
     method: 'get',
@@ -226,7 +227,7 @@ export function importAccountTitle(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAccountTitle(
-  query?: any,
+  query?: AccountTitleQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

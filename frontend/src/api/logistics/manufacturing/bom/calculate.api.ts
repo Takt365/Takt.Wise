@@ -59,7 +59,7 @@ export function recalculateBomCalculateCost(queryDto: BomCalculateQuery): Promis
 
 /**
  * 计算平均成本（先回填空机种/空物料类型，再按类型+机种写月均；始终全部物料类型）
- * @param {BomCalculateAverageQuery} queryDto 工厂 + 核算期间；机种可选；materialType 忽略
+ * @param {BomCalculateAverageQuery} queryDto 工厂 + 核算期间；机种可选
  * @returns {Promise<BomCalculateAverageResult>} 平均结果
  */
 export function calculateBomCalculateAverage(

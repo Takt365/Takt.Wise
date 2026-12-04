@@ -19,6 +19,7 @@ import type {
   PcbaInspectionLine,
   PcbaInspectionLineCreate,
   PcbaInspectionLineObsolete,
+  PcbaInspectionLineQuery,
   PcbaInspectionLineStatus,
   PcbaInspectionLineUpdate
 } from '@/types/logistics/manufacturing/defect/pcbaInspectionLine.types';
@@ -38,7 +39,7 @@ const PCBA_INSPECTION_DETAIL_API_BASE = 'TaktPcbaInspectionLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PcbaInspectionLine>>} 分页结果
  */
-export function getPcbaInspectionLineList(queryDto: any): Promise<TaktPagedResult<PcbaInspectionLine>> {
+export function getPcbaInspectionLineList(queryDto: PcbaInspectionLineQuery): Promise<TaktPagedResult<PcbaInspectionLine>> {
   return request<TaktPagedResult<PcbaInspectionLine>>({
     url: `${PCBA_INSPECTION_DETAIL_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importPcbaInspectionLine(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPcbaInspectionLine(
-  query?: any,
+  query?: PcbaInspectionLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Manufacturing.Aps
 // 文件名称：TaktWorkCenterLineDtos.cs
-// 创建时间：2026-08-22
+// 创建时间：2026-11-26
 // 创建人：Takt365(Auto Generated)
 // 功能描述：WorkCenterLine 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktWorkCenterLine 生成，请按需审阅）
 // 
@@ -44,7 +44,7 @@ public class TaktWorkCenterLineDto : TaktCompanyDtoBase
     /// <summary>
     /// 工作中心 名称（填充字段）
     /// </summary>
-    public string? WorkCenterName { get; set; }
+    public string? WorkCenterHeaderName { get; set; }
 
     /// <summary>
     /// 工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，冗余；选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）
@@ -52,7 +52,7 @@ public class TaktWorkCenterLineDto : TaktCompanyDtoBase
     public string WorkCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源编码
+    /// 资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）
     /// </summary>
     public string ResourceCode { get; set; } = string.Empty;
 
@@ -125,7 +125,7 @@ public class TaktWorkCenterLineQueryDto : TaktPagedQuery
     public string? WorkCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源编码
+    /// 资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）
     /// </summary>
     public string? ResourceCode { get; set; } = string.Empty;
 
@@ -213,13 +213,19 @@ public class TaktWorkCenterLineCreateDto
     /// <summary>
     /// 工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，冗余；选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）
     /// </summary>
+    [Required(ErrorMessage = "工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，冗余；选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）不能为空")]
     public string WorkCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源编码
+    /// 资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）
     /// </summary>
-    [Required(ErrorMessage = "资源编码不能为空")]
+    [Required(ErrorMessage = "资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）不能为空")]
     public string ResourceCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+    /// </summary>
+    public string? NumberingRuleCode { get; set; }
 
     /// <summary>
     /// 资源名称
@@ -344,7 +350,7 @@ public class TaktWorkCenterLineTemplateDto
     public string? WorkCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源编码
+    /// 资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）
     /// </summary>
     public string? ResourceCode { get; set; } = string.Empty;
 
@@ -422,7 +428,7 @@ public class TaktWorkCenterLineImportDto
     public string? WorkCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源编码
+    /// 资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）
     /// </summary>
     public string? ResourceCode { get; set; } = string.Empty;
 
@@ -506,7 +512,7 @@ public class TaktWorkCenterLineExportDto
     public string WorkCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源编码
+    /// 资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）
     /// </summary>
     public string ResourceCode { get; set; } = string.Empty;
 

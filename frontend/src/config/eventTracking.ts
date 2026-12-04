@@ -166,10 +166,8 @@ export function isApiPerformanceTrackEnabled(): boolean {
  * @returns {boolean} 启用时为 true
  */
 export function isEventTrackingReportEnabled(): boolean {
-  const reportFlag = import.meta.env.VITE_EVENT_TRACKING_REPORT_ENABLED
-    ?? import.meta.env.VITE_LONG_TASK_REPORT_ENABLED;
   return isEventTrackingEnabled()
-    && parseEnvBoolean(reportFlag, true);
+    && parseEnvBoolean(import.meta.env.VITE_EVENT_TRACKING_REPORT_ENABLED, true);
 }
 
 /**
@@ -294,7 +292,6 @@ export function getApiErrorThresholdMs(): number {
 export function getEventTrackingBatchSize(): number {
   const raw = Number(
     import.meta.env.VITE_EVENT_TRACKING_BATCH_SIZE
-    || import.meta.env.VITE_LONG_TASK_REPORT_BATCH_SIZE
     || TAKT_EVENT_TRACK_BATCH_SIZE_DEFAULT
   );
   if (Number.isNaN(raw) || raw <= 0) {
@@ -418,7 +415,6 @@ export function getClsErrorThreshold(): number {
 export function getEventTrackingFlushMs(): number {
   const raw = Number(
     import.meta.env.VITE_EVENT_TRACKING_FLUSH_MS
-    || import.meta.env.VITE_LONG_TASK_REPORT_FLUSH_MS
     || TAKT_EVENT_TRACK_FLUSH_MS_DEFAULT
   );
   if (Number.isNaN(raw) || raw <= 0) {

@@ -74,7 +74,7 @@ import {
   RiArrowUpLine,
   RiListCheck,
 } from '@remixicon/vue'
-import { ensureTaktPaginationConfigAsync, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync } from '@/utils/taktPaged'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import EcMonthlyTrendQueryForm from './components/EcMonthlyTrendQueryForm.vue'
 import EcMonthlyTrendPanel from './components/EcMonthlyTrendPanel.vue'
@@ -87,8 +87,11 @@ import {
 
 const { t } = useI18n()
 
-/** 期间最多 12 个月，含本月（查询前校验） */
-const { assertPeriodRangeOk } = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, { allowCurrentMonth: true })
+/** 期间跨度不限，含本月（查询前仅禁未来月） */
+const { assertPeriodRangeOk } = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, {
+  allowCurrentMonth: true,
+  unlimitedSpan: true,
+})
 /** 静态 locales 前缀 */
 const localePrefix = 'logistics.manufacturing.engineering-change.ec-monthly-trend.page'
 const tenantStore = useTenantStore()
@@ -254,6 +257,5 @@ watch(
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
   await applyEcTrendQueryDefaults()
-  void getTaktDefaultPageSize()
 })
 </script>

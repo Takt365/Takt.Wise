@@ -292,12 +292,13 @@ const loginCultureSelectOptions = computed(() =>
 );
 
 /**
- * 登录页语言切换（用户手动选择后不再被预览覆盖）
+ * 登录页语言切换（用户手动选择后不再被预览覆盖；按新语言重判当日假日主题）
  * @param value 选中的 CultureCode
  */
 function handleCultureChange(value: string | number | (string | number)[] | undefined): void {
   if (typeof value === 'string' && value.trim()) {
     localeStore.setLocale(value);
+    void userStore.reloadLoginHolidayThemeAsync(value).catch(() => undefined);
   }
 }
 

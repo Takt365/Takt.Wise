@@ -59,6 +59,17 @@ import {
 
 const signalrLogger = createLogger('signalr');
 
+/**
+ * 与后端 HubOptions 对齐：
+ * - 连接保活 = 协议 KeepAlive / ping（与有没有点页面无关）
+ * - ClientTimeout = 服务端多久没收客户端帧就踢线
+ * - 业务 Heartbeat = 仅累计在线时长，不是保活
+ */
+const SIGNALR_KEEP_ALIVE_MS = 15_000;
+const SIGNALR_SERVER_TIMEOUT_MS = 120_000;
+/** 业务心跳（在线时长）；须明显短于 ClientTimeout */
+const SIGNALR_BUSINESS_HEARTBEAT_MS = 20_000;
+
 /** 断线重连间隔（毫秒）：0、2 秒、5 秒、10 秒，之后固定 30 秒 */
 const SIGNALR_RECONNECT_DELAYS_MS = [0, 2_000, 5_000, 10_000, 30_000] as const;
 
@@ -659,7 +670,14 @@ export class TaktSignalRManager {
 
   private heartbeatTimer: number | null = null;
 
-  private readonly heartbeatIntervalMs = 30_000;
+  /** 业务心跳（在线时长）；须明显短于服务端 ClientTimeoutInterval */
+  private readonly heartbeatIntervalMs = SIGNALR_BUSINESS_HEARTBEAT_MS;
+
+  /** 本页会话是否已提示过上线欢迎（重连不再弹，避免被当成整页刷新） */
+  private onlineWelcomeShown = false;
+
+  /** visibilitychange 监听是否已挂 */
+  private visibilityHookBound = false;
 
   /** 主动断开（登出、切换公司）时为 true，onclose 不再拉起 */
   private intentionalStop = false;
@@ -703,8 +721,22 @@ export class TaktSignalRManager {
         },
         headers,
       })
+      .withServerTimeout(SIGNALR_SERVER_TIMEOUT_MS)
+      .withKeepAliveInterval(SIGNALR_KEEP_ALIVE_MS)
       .configureLogging(signalR.LogLevel.Information)
       .build();
+  }
+
+  /**
+   * 本页会话是否还应展示上线欢迎（仅首次 true，之后重连静默）
+   * @returns {boolean} 尚未展示过欢迎时为 true
+   */
+  shouldShowOnlineWelcome(): boolean {
+    if (this.onlineWelcomeShown) {
+      return false;
+    }
+    this.onlineWelcomeShown = true;
+    return true;
   }
 
   /**
@@ -716,6 +748,7 @@ export class TaktSignalRManager {
     this.connectionGeneration += 1;
     this.clearReconnectTimer();
     this.stopHeartbeat();
+    this.resetSessionFlags();
   }
 
   /**
@@ -1037,24 +1070,36 @@ export class TaktSignalRManager {
   }
 
   /**
-   * 启动心跳
+   * 发送一次业务心跳（标签页隐藏时跳过，避免被浏览器节流后积压）
+   */
+  private sendBusinessHeartbeat(): void {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      return;
+    }
+    if (this.connectHub?.state !== signalR.HubConnectionState.Connected) {
+      return;
+    }
+    void this.connectHub.invoke('Heartbeat').catch((error: unknown) => {
+      signalrLogger.warn('SignalR 心跳失败', { action: 'heartbeat' }, error);
+    });
+  }
+
+  /**
+   * 启动业务心跳（累计在线时长；连接保活靠协议 KeepAlive）
    */
   private startHeartbeat(): void {
     if (this.heartbeatTimer) {
       return;
     }
-
+    this.bindVisibilityHook();
+    this.sendBusinessHeartbeat();
     this.heartbeatTimer = window.setInterval(() => {
-      if (this.connectHub?.state === signalR.HubConnectionState.Connected) {
-        void this.connectHub.invoke('Heartbeat').catch((error: unknown) => {
-          signalrLogger.warn('SignalR 心跳失败', { action: 'heartbeat' }, error);
-        });
-      }
+      this.sendBusinessHeartbeat();
     }, this.heartbeatIntervalMs);
   }
 
   /**
-   * 停止心跳
+   * 停止业务心跳
    */
   private stopHeartbeat(): void {
     if (this.heartbeatTimer) {
@@ -1064,12 +1109,29 @@ export class TaktSignalRManager {
   }
 
   /**
+   * 标签页重新可见时立刻补一次业务心跳（协议保活由 @microsoft/signalr 自行处理）
+   */
+  private bindVisibilityHook(): void {
+    if (this.visibilityHookBound || typeof document === 'undefined') {
+      return;
+    }
+    this.visibilityHookBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || this.intentionalStop || this.pageLeaving) {
+        return;
+      }
+      this.sendBusinessHeartbeat();
+    });
+  }
+
+  /**
    * 连接所有 Hub
    * @param callbacks 事件回调
    */
   async connectSignalRHubsAsync(callbacks?: TaktSignalRCallbacks): Promise<void> {
     await this.disconnectSignalRHubsAsync();
     this.intentionalStop = false;
+    this.pageLeaving = false;
     this.reconnectAttempt = 0;
     this.connectionCallbacks = callbacks;
     this.connectHub = this.createHubConnection(buildSignalRHubUrl('VITE_SIGNALR_HUB_CONNECT_PATH'));
@@ -1101,6 +1163,14 @@ export class TaktSignalRManager {
   /**
    * 断开所有 Hub
    */
+  /**
+   * 登出 / 整页离开：清会话级标记，下次登录可再提示欢迎
+   */
+  resetSessionFlags(): void {
+    this.onlineWelcomeShown = false;
+    this.connectFailureToastShown = false;
+  }
+
   async disconnectSignalRHubsAsync(): Promise<void> {
     this.connectionGeneration += 1;
     this.intentionalStop = true;

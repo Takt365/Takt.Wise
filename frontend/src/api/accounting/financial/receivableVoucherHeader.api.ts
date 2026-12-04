@@ -18,6 +18,7 @@ import type {
 import type {
   ReceivableVoucherHeader,
   ReceivableVoucherHeaderCreate,
+  ReceivableVoucherHeaderQuery,
   ReceivableVoucherHeaderUpdate
 } from '@/types/accounting/financial/receivableVoucherHeader.types';
 
@@ -36,7 +37,7 @@ const RECEIVABLE_VOUCHER_HEADER_API_BASE = 'TaktReceivableVoucherHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ReceivableVoucherHeader>>} 分页结果
  */
-export function getReceivableVoucherHeaderList(queryDto: any): Promise<TaktPagedResult<ReceivableVoucherHeader>> {
+export function getReceivableVoucherHeaderList(queryDto: ReceivableVoucherHeaderQuery): Promise<TaktPagedResult<ReceivableVoucherHeader>> {
   return request<TaktPagedResult<ReceivableVoucherHeader>>({
     url: `${RECEIVABLE_VOUCHER_HEADER_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importReceivableVoucherHeader(file: globalThis.File, sheetName?:
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportReceivableVoucherHeader(
-  query?: any,
+  query?: ReceivableVoucherHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

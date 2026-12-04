@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/identity
 // 文件名称：tenant.api.ts
-// 创建时间：2026-06-09
+// 创建时间：2026-11-27
 // 创建人：Takt365(Auto Generated)
 // 功能描述：identity 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -18,6 +18,7 @@ import type {
 import type {
   Tenant,
   TenantCreate,
+  TenantQuery,
   TenantStatus,
   TenantUpdate
 } from '@/types/identity/tenant.types';
@@ -37,7 +38,7 @@ const TENANT_API_BASE = 'TaktTenants';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Tenant>>} 分页结果
  */
-export function getTenantList(queryDto: any): Promise<TaktPagedResult<Tenant>> {
+export function getTenantList(queryDto: TenantQuery): Promise<TaktPagedResult<Tenant>> {
   return request<TaktPagedResult<Tenant>>({
     url: `${TENANT_API_BASE}/list`,
     method: 'get',
@@ -128,21 +129,17 @@ export function updateTenantStatus(dto: TenantStatus): Promise<Tenant> {
 
 /**
  * 获取当前登录会话的租户选项（仅一项，DictValue 为 TenantCode；登录后不可跨租户切换）
+ * @param {string} plantCode plantCode
+ * @param {string} keyword keyword
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getTenantOptions(
-  plantCode?: string,
-  keyword?: string
-): Promise<TaktSelectOption[]> {
-  const plant = plantCode?.trim()
-  const kw = keyword?.trim()
+export function getTenantOptions(plantCode?: string, keyword?: string): Promise<TaktSelectOption[]> {
   return request<TaktSelectOption[]>({
     url: `${TENANT_API_BASE}/options`,
     method: 'get',
     params: {
-      
-      ...(plant ? { plantCode: plant } : {}),
-      ...(kw ? { keyword: kw } : {}),
+      plantCode,
+      keyword
     },
   });
 }
@@ -200,7 +197,7 @@ export function importTenant(file: globalThis.File, sheetName?: string): Promise
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTenant(
-  query?: any,
+  query?: TenantQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

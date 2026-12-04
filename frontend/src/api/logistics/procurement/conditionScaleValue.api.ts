@@ -19,6 +19,7 @@ import type {
   PurchaseConditionScaleValue,
   PurchaseConditionScaleValueCreate,
   PurchaseConditionScaleValueObsolete,
+  PurchaseConditionScaleValueQuery,
   PurchaseConditionScaleValueUpdate
 } from '@/types/logistics/procurement/conditionScaleValue.types';
 
@@ -37,7 +38,7 @@ const PURCHASE_CONDITION_SCALE_VALUE_API_BASE = 'TaktPurchaseConditionScaleValue
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseConditionScaleValue>>} 分页结果
  */
-export function getPurchaseConditionScaleValueList(queryDto: any): Promise<TaktPagedResult<PurchaseConditionScaleValue>> {
+export function getPurchaseConditionScaleValueList(queryDto: PurchaseConditionScaleValueQuery): Promise<TaktPagedResult<PurchaseConditionScaleValue>> {
   return request<TaktPagedResult<PurchaseConditionScaleValue>>({
     url: `${PURCHASE_CONDITION_SCALE_VALUE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importPurchaseConditionScaleValue(file: globalThis.File, sheetNa
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseConditionScaleValue(
-  query?: any,
+  query?: PurchaseConditionScaleValueQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

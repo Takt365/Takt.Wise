@@ -70,6 +70,7 @@
  * 通用物料 / 专用物料表：服务端分页，用量清单悬停查看全文
  */
 import { message } from 'ant-design-vue'
+import { readErrorMessage, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -232,8 +233,7 @@ async function loadData() {
     rows.value = []
     total.value = 0
     hasRows.value = false
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${props.localePrefix}.queryFailed`))
+        message.error(readErrorMessage(error, t(`${props.localePrefix}.queryFailed`)))
   } finally {
     loading.value = false
     nextTick(() => recalcTableScrollY())
@@ -268,10 +268,11 @@ async function handleExport() {
       sheetTitle,
       buildBomExportFileName(sheetTitle, nameParts),
     )
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+    const download = readExportDownload(exportMeta)
+    const blob = download.blob
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase: exportBase,
     })
     const url = window.URL.createObjectURL(blob)
@@ -285,8 +286,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t(`${props.localePrefix}.exportSuccess`))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${props.localePrefix}.exportFailed`))
+    message.error(readErrorMessage(error, t(`${props.localePrefix}.exportFailed`)))
   }
 }
 

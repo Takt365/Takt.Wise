@@ -19,6 +19,7 @@ import type {
   PayableVoucherLine,
   PayableVoucherLineCreate,
   PayableVoucherLineObsolete,
+  PayableVoucherLineQuery,
   PayableVoucherLineUpdate
 } from '@/types/accounting/financial/payableVoucherLine.types';
 
@@ -37,7 +38,7 @@ const PAYABLE_VOUCHER_LINE_API_BASE = 'TaktPayableVoucherLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PayableVoucherLine>>} 分页结果
  */
-export function getPayableVoucherLineList(queryDto: any): Promise<TaktPagedResult<PayableVoucherLine>> {
+export function getPayableVoucherLineList(queryDto: PayableVoucherLineQuery): Promise<TaktPagedResult<PayableVoucherLine>> {
   return request<TaktPagedResult<PayableVoucherLine>>({
     url: `${PAYABLE_VOUCHER_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importPayableVoucherLine(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPayableVoucherLine(
-  query?: any,
+  query?: PayableVoucherLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -82,7 +82,7 @@
         @tree-drop="handleMenuTreeDrop"
       />
       <TaktTreeRightTable
-        entity-scope="tenant"
+        entity-scope="tenant-core"
         :columns="columns"
         :visible-column-keys="visibleColumnKeys"
         :id-column-key="'menuId'"
@@ -236,7 +236,7 @@
     />
 
     <TaktColumnDrawer
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
@@ -251,6 +251,7 @@
 
 <script setup lang="ts">
 import { message, Modal } from 'ant-design-vue'
+import { copyUnknownRecord, keepPresent, readErrorMessage, readObjectList } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -340,9 +341,7 @@ const getMenuId = (record: { menuId?: string; id?: string } | null | undefined):
 
 /** 从树 API 响应中取出一层节点 */
 function unwrapMenuTree(res: unknown): MenuTree[] {
-  const resAny = res as { data?: MenuTree[]; Data?: MenuTree[] }
-  if (Array.isArray(res)) return res as MenuTree[]
-  return resAny?.data ?? resAny?.Data ?? []
+  return readObjectList<MenuTree>(res)
 }
 
 /**
@@ -401,7 +400,7 @@ function filterTreeByKeyword(nodes: TaktLazyTreeNode[], keyword: string): TaktLa
         }
         return null
       })
-      .filter(Boolean) as TaktLazyTreeNode[]
+      .filter(keepPresent)
   }
   return filter(nodes)
 }
@@ -455,7 +454,7 @@ async function loadRightTree() {
   }
   listLoading.value = true
   try {
-    const detail = await getMenuById(selecmedId) as Record<string, unknown>
+    const detail = copyUnknownRecord(await getMenuById(selecmedId))
     const childRows = unwrapMenuTree(await getMenuTree(selecmedId, true))
     const mappedChildren = mapMenuRightTreeNodes(childRows)
     const children = mappedChildren.length > 0 ? mappedChildren : undefined
@@ -573,7 +572,7 @@ const tableDisplayTree = computed(() => {
   return tableTreeData.value
 })
 
-const getMenuField = (record: any, field: string): any => record?.[field]
+const getMenuField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 右侧查询条件过滤（仅影响表格展示） */
 function matchesMenuRightQuery(record: Record<string, unknown>): boolean {
@@ -684,6 +683,14 @@ watch(filteredTreeData, () => {
   }
 })
 
+/**
+ * keep-alive 切走后必须作废「全部展开」世代，否则后台继续打 TaktMenus/tree 拖垮 Vite 代理
+ */
+onDeactivated(() => {
+  leftExpandEpoch += 1
+  rightExpandEpoch += 1
+})
+
 /** 左侧树选中：右表展示该节点+直接子级；取消选中则右表清空 */
 const handleTreeSelect = (selecmedKeys: (string | number)[]) => {
   selecmedTreeKeys.value = selecmedKeys
@@ -728,7 +735,7 @@ const handleMenuTreeDrop = async (payload: TreeDropPayload) => {
     })
     message.success(t('identity.menu.page.msg.orderupdated'))
     await loadData()
-  } catch (error: any) {
+  } catch (error: unknown) {
     message.error(error?.message ?? t('common.feedback.failed'))
     await reloadLeftTreeRoots().catch(() => undefined)
   } finally {
@@ -758,7 +765,7 @@ async function handleMenuSwitch(record: Menu, field: 'isVisible' | 'isCached' | 
     })
     message.success(t('common.feedback.updated'))
     await refreshAfterMutation()
-  } catch (error: any) {
+  } catch (error: unknown) {
     message.error(error?.message ?? t('common.feedback.failed'))
   } finally {
     setSwitchLoading(id, field, false)
@@ -774,7 +781,7 @@ async function handleMenuStatusSwitch(record: any, menuStatus: number) {
     await updateMenuStatus({ menuId: id, menuStatus })
     message.success(t('common.feedback.updated'))
     await refreshAfterMutation()
-  } catch (error: any) {
+  } catch (error: unknown) {
     message.error(error?.message ?? t('common.feedback.failed'))
   } finally {
     setSwitchLoading(id, 'menuStatus', false)
@@ -1058,8 +1065,8 @@ const handleDeleteOne = (record: Menu) => {
         await deleteMenuById(getMenuId(record))
         message.success(t('common.feedback.deleted'))
         await refreshAfterMutation()
-      } catch (error: any) {
-        message.error(error?.message || t('common.feedback.delete.failed'))
+      } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.delete.failed')))
       } finally {
         loading.value = false
       }
@@ -1086,8 +1093,8 @@ const handleDelete = () => {
         selecmedRowKeys.value = []
         selecmedRow.value = null
         await refreshAfterMutation()
-      } catch (error: any) {
-        message.error(error?.message || t('common.feedback.delete.failed'))
+      } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.delete.failed')))
       } finally {
         loading.value = false
       }
@@ -1112,9 +1119,9 @@ const handleFormSubmit = async () => {
     formData.value = {}
     formVisible.value = false
     await refreshAfterMutation()
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error?.errorFields) return
-    message.error(error?.message || t('common.feedback.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.failed')))
   } finally {
     formLoading.value = false
   }
@@ -1162,8 +1169,8 @@ const handleExport = async () => {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success'))
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.export.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.export.failed')))
   } finally {
     loading.value = false
   }

@@ -18,6 +18,7 @@ import type {
 import type {
   DefectGroup,
   DefectGroupCreate,
+  DefectGroupQuery,
   DefectGroupSort,
   DefectGroupStatus,
   DefectGroupUpdate
@@ -38,7 +39,7 @@ const DEFECT_GROUP_API_BASE = 'TaktDefectGroups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<DefectGroup>>} 分页结果
  */
-export function getDefectGroupList(queryDto: any): Promise<TaktPagedResult<DefectGroup>> {
+export function getDefectGroupList(queryDto: DefectGroupQuery): Promise<TaktPagedResult<DefectGroup>> {
   return request<TaktPagedResult<DefectGroup>>({
     url: `${DEFECT_GROUP_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importDefectGroup(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportDefectGroup(
-  query?: any,
+  query?: DefectGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

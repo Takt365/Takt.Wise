@@ -71,7 +71,7 @@ export interface EmployeeSkill extends CompanyDtoBase {
   /**
    * 到期日期
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 员工主档（多对一） （主表：TaktEmployeeHeader）
@@ -79,7 +79,6 @@ export interface EmployeeSkill extends CompanyDtoBase {
   employee?: EmployeeHeader;
 
 }
-
 
 /**
  * EmployeeSkill 分页查询 DTO
@@ -156,12 +155,12 @@ export interface EmployeeSkillQuery extends TaktPagedQuery {
   /**
    * 到期日期（范围查询-开始）
    */
-  expiryDateStart?: string;
+  validToStart?: string;
 
   /**
    * 到期日期（范围查询-结束）
    */
-  expiryDateEnd?: string;
+  validToEnd?: string;
 
   /**
    * 创建时间（范围查询-开始）
@@ -184,7 +183,6 @@ export interface EmployeeSkillQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建EmployeeSkill DTO
@@ -255,7 +253,7 @@ export interface EmployeeSkillCreate {
   /**
    * 到期日期
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 扩展字段JSON
@@ -268,7 +266,6 @@ export interface EmployeeSkillCreate {
   remark?: string;
 
 }
-
 
 /**
  * 更新EmployeeSkill DTO
@@ -283,7 +280,6 @@ export interface EmployeeSkillUpdate extends EmployeeSkillCreate {
   employeeSkillId: string;
 
 }
-
 
 /**
  * EmployeeSkill 导入模板行 DTO
@@ -354,7 +350,7 @@ export interface EmployeeSkillTemplate {
   /**
    * 到期日期
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 扩展字段JSON
@@ -367,7 +363,6 @@ export interface EmployeeSkillTemplate {
   remark?: string;
 
 }
-
 
 /**
  * EmployeeSkill 导入 DTO（独立实现，不继承 TemplateDto）
@@ -438,7 +433,7 @@ export interface EmployeeSkillImport {
   /**
    * 到期日期
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 扩展字段JSON
@@ -451,7 +446,6 @@ export interface EmployeeSkillImport {
   remark?: string;
 
 }
-
 
 /**
  * EmployeeSkill 导出 DTO（独立实现，不继承响应 Dto）
@@ -522,7 +516,7 @@ export interface EmployeeSkillExport {
   /**
    * 到期日期
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 扩展字段JSON

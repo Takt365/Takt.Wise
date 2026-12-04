@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Manufacturing.Bom
 // 文件名称：TaktBomMaterialCostLineValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：BomMaterialCostLine 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktBomMaterialCostLine 生成，请按需审阅）
 // 
@@ -64,7 +64,7 @@ public class TaktBomMaterialCostLineCreateValidator : AbstractValidator<TaktBomM
             .MaximumLength(1).WithMessage("采购类型长度不能超过1个字符");
         RuleFor(x => x.ProfitCenterCode)
             .NotEmpty().WithMessage("利润中心不能为空")
-            .MaximumLength(4).WithMessage("利润中心长度不能超过4个字符");
+            .MaximumLength(10).WithMessage("利润中心长度不能超过10个字符");
         RuleFor(x => x.MovingPriceCurrencyCode)
             .NotEmpty().WithMessage("移动货币不能为空")
             .MaximumLength(3).WithMessage("移动货币长度不能超过3个字符");
@@ -74,18 +74,18 @@ public class TaktBomMaterialCostLineCreateValidator : AbstractValidator<TaktBomM
         RuleFor(x => x.PurchaseOrganization)
             .NotEmpty().WithMessage("采购组织不能为空")
             .MaximumLength(4).WithMessage("采购组织长度不能超过4个字符");
-        RuleFor(x => x.PurchaseGroup)
-            .NotEmpty().WithMessage("采购组不能为空")
-            .MaximumLength(3).WithMessage("采购组长度不能超过3个字符");
         RuleFor(x => x.SupplierCode)
             .NotEmpty().WithMessage("供应商编码不能为空")
             .MaximumLength(10).WithMessage("供应商编码长度不能超过10个字符");
+        RuleFor(x => x.PurchaseGroup)
+            .NotEmpty().WithMessage("采购组不能为空")
+            .MaximumLength(3).WithMessage("采购组长度不能超过3个字符");
         RuleFor(x => x.PurchaseCurrencyCode)
             .NotEmpty().WithMessage("采购货币不能为空")
             .MaximumLength(3).WithMessage("采购货币长度不能超过3个字符");
         RuleFor(x => x.PeriodCode)
-            .MaximumLength(7).WithMessage("会计期间长度不能超过7个字符")
-            .When(x => !string.IsNullOrWhiteSpace(x.PeriodCode));
+            .NotEmpty().WithMessage("会计期间不能为空")
+            .MaximumLength(7).WithMessage("会计期间长度不能超过7个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -144,7 +144,7 @@ public class TaktBomMaterialCostLineUpdateValidator : AbstractValidator<TaktBomM
             .MaximumLength(1).WithMessage("采购类型长度不能超过1个字符");
         RuleFor(x => x.ProfitCenterCode)
             .NotEmpty().WithMessage("利润中心不能为空")
-            .MaximumLength(4).WithMessage("利润中心长度不能超过4个字符");
+            .MaximumLength(10).WithMessage("利润中心长度不能超过10个字符");
         RuleFor(x => x.MovingPriceCurrencyCode)
             .NotEmpty().WithMessage("移动货币不能为空")
             .MaximumLength(3).WithMessage("移动货币长度不能超过3个字符");
@@ -154,18 +154,18 @@ public class TaktBomMaterialCostLineUpdateValidator : AbstractValidator<TaktBomM
         RuleFor(x => x.PurchaseOrganization)
             .NotEmpty().WithMessage("采购组织不能为空")
             .MaximumLength(4).WithMessage("采购组织长度不能超过4个字符");
-        RuleFor(x => x.PurchaseGroup)
-            .NotEmpty().WithMessage("采购组不能为空")
-            .MaximumLength(3).WithMessage("采购组长度不能超过3个字符");
         RuleFor(x => x.SupplierCode)
             .NotEmpty().WithMessage("供应商编码不能为空")
             .MaximumLength(10).WithMessage("供应商编码长度不能超过10个字符");
+        RuleFor(x => x.PurchaseGroup)
+            .NotEmpty().WithMessage("采购组不能为空")
+            .MaximumLength(3).WithMessage("采购组长度不能超过3个字符");
         RuleFor(x => x.PurchaseCurrencyCode)
             .NotEmpty().WithMessage("采购货币不能为空")
             .MaximumLength(3).WithMessage("采购货币长度不能超过3个字符");
         RuleFor(x => x.PeriodCode)
-            .MaximumLength(7).WithMessage("会计期间长度不能超过7个字符")
-            .When(x => !string.IsNullOrWhiteSpace(x.PeriodCode));
+            .NotEmpty().WithMessage("会计期间不能为空")
+            .MaximumLength(7).WithMessage("会计期间长度不能超过7个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -218,7 +218,7 @@ public class TaktBomMaterialCostLineImportValidator : AbstractValidator<TaktBomM
             .MaximumLength(1).WithMessage("采购类型长度不能超过1个字符");
         RuleFor(x => x.ProfitCenterCode)
             .NotEmpty().WithMessage("利润中心不能为空")
-            .MaximumLength(4).WithMessage("利润中心长度不能超过4个字符");
+            .MaximumLength(10).WithMessage("利润中心长度不能超过10个字符");
         RuleFor(x => x.MovingPriceCurrencyCode)
             .NotEmpty().WithMessage("移动货币不能为空")
             .MaximumLength(3).WithMessage("移动货币长度不能超过3个字符");
@@ -228,18 +228,18 @@ public class TaktBomMaterialCostLineImportValidator : AbstractValidator<TaktBomM
         RuleFor(x => x.PurchaseOrganization)
             .NotEmpty().WithMessage("采购组织不能为空")
             .MaximumLength(4).WithMessage("采购组织长度不能超过4个字符");
-        RuleFor(x => x.PurchaseGroup)
-            .NotEmpty().WithMessage("采购组不能为空")
-            .MaximumLength(3).WithMessage("采购组长度不能超过3个字符");
         RuleFor(x => x.SupplierCode)
             .NotEmpty().WithMessage("供应商编码不能为空")
             .MaximumLength(10).WithMessage("供应商编码长度不能超过10个字符");
+        RuleFor(x => x.PurchaseGroup)
+            .NotEmpty().WithMessage("采购组不能为空")
+            .MaximumLength(3).WithMessage("采购组长度不能超过3个字符");
         RuleFor(x => x.PurchaseCurrencyCode)
             .NotEmpty().WithMessage("采购货币不能为空")
             .MaximumLength(3).WithMessage("采购货币长度不能超过3个字符");
         RuleFor(x => x.PeriodCode)
-            .MaximumLength(7).WithMessage("会计期间长度不能超过7个字符")
-            .When(x => !string.IsNullOrWhiteSpace(x.PeriodCode));
+            .NotEmpty().WithMessage("会计期间不能为空")
+            .MaximumLength(7).WithMessage("会计期间长度不能超过7个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符").When(x => !string.IsNullOrWhiteSpace(x.ExtField));
         RuleFor(x => x.Remark)

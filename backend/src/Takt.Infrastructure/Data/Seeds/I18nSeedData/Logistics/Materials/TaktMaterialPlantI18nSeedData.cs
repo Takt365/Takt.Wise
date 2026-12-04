@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Materials
 // 文件名称：TaktMaterialPlantI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：MaterialPlant 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktMaterialPlant 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktMaterialPlantI18nSeedData : ITaktSeedDataCoordinator
             // entity.materialplant._self
             new CultureLineSeedItem("entity.materialplant._self", "en-US", "Material Plant Information_us", "实体名称"),
             // entity.materialplant._self
-            new CultureLineSeedItem("entity.materialplant._self", "ja-JP", "Takt工厂物料信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.materialplant._self", "ja-JP", "工厂物料信息_jp", "实体名称"),
             // entity.materialplant._self
-            new CultureLineSeedItem("entity.materialplant._self", "zh-CN", "Takt工厂物料信息", "实体名称"),
+            new CultureLineSeedItem("entity.materialplant._self", "zh-CN", "工厂物料信息", "实体名称"),
             // entity.materialplant._self
-            new CultureLineSeedItem("entity.materialplant._self", "zh-HK", "Takt工厂物料信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.materialplant._self", "zh-HK", "工厂物料信息_hk", "实体名称"),
 
             // entity.materialplant.materialcode
             new CultureLineSeedItem("entity.materialplant.materialcode", "en-US", "物料编码_us", "物料编码（选项 TaktGeneralMaterials/options；DictValue=MaterialCode）"),

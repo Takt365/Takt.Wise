@@ -37,7 +37,7 @@ const LEAVE_API_BASE = 'TaktLeaves';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Leave>>} 分页结果
  */
-export function getLeaveList(queryDto: any): Promise<TaktPagedResult<Leave>> {
+export function getLeaveList(queryDto: LeaveQuery): Promise<TaktPagedResult<Leave>> {
   return request<TaktPagedResult<Leave>>({
     url: `${LEAVE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +200,7 @@ export function importLeave(file: globalThis.File, sheetName?: string): Promise<
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportLeave(
-  query?: any,
+  query?: LeaveQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

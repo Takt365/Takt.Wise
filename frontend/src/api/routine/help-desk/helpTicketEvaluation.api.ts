@@ -18,6 +18,7 @@ import type {
 import type {
   HelpTicketEvaluation,
   TicketEvaluationCreate,
+  TicketEvaluationQuery,
   TicketEvaluationUpdate
 } from '@/types/routine/help-desk/helpTicketEvaluation.types';
 
@@ -36,7 +37,7 @@ const TICKET_EVALUATION_API_BASE = 'TaktHelpTicketEvaluations';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<HelpTicketEvaluation>>} 分页结果
  */
-export function getTicketEvaluationList(queryDto: any): Promise<TaktPagedResult<HelpTicketEvaluation>> {
+export function getTicketEvaluationList(queryDto: TicketEvaluationQuery): Promise<TaktPagedResult<HelpTicketEvaluation>> {
   return request<TaktPagedResult<HelpTicketEvaluation>>({
     url: `${TICKET_EVALUATION_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importTicketEvaluation(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTicketEvaluation(
-  query?: any,
+  query?: TicketEvaluationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

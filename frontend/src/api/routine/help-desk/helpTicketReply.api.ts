@@ -18,6 +18,7 @@ import type {
 import type {
   HelpTicketReply,
   TicketReplyCreate,
+  TicketReplyQuery,
   TicketReplyUpdate
 } from '@/types/routine/help-desk/helpTicketReply.types';
 
@@ -36,7 +37,7 @@ const TICKET_REPLY_API_BASE = 'TaktHelpTicketReplies';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<HelpTicketReply>>} 分页结果
  */
-export function getTicketReplyList(queryDto: any): Promise<TaktPagedResult<HelpTicketReply>> {
+export function getTicketReplyList(queryDto: TicketReplyQuery): Promise<TaktPagedResult<HelpTicketReply>> {
   return request<TaktPagedResult<HelpTicketReply>>({
     url: `${TICKET_REPLY_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importTicketReply(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTicketReply(
-  query?: any,
+  query?: TicketReplyQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

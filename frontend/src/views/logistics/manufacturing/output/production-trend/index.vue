@@ -84,16 +84,23 @@ import {
   RiArrowUpLine,
   RiListCheck,
 } from '@remixicon/vue'
-import { ensureTaktPaginationConfigAsync, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync } from '@/utils/taktPaged'
 import ProductionMonthlyQueryForm from '../production-monthly/components/ProductionMonthlyQueryForm.vue'
 import ProductionMonthlyPanel from '../production-monthly/components/ProductionMonthlyPanel.vue'
 import { useAnalysisPeriodRangeLimit } from '@/composables/useAnalysisPeriodRangeLimit'
 import { useAnalysisQueryDefaults } from '@/composables/useAnalysisQueryDefaults'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
+import {
+  TAKT_ANALYSIS_PERIOD_MAX_MONTHS,
+  buildDefaultThroughCurrentPeriodRange,
+} from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 
 const { t } = useI18n()
-/** 期间最多 12 个月 */
-const { assertPeriodRangeOk } = useAnalysisPeriodRangeLimit()
+/** 本月可选；起止跨度不限（仅禁未来月） */
+const { assertPeriodRangeOk } = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, {
+  allowCurrentMonth: true,
+  unlimitedSpan: true,
+})
 /** 静态文案前缀 */
 const localePrefix = 'logistics.manufacturing.output.production-trend.page'
 const tenantStore = useTenantStore()
@@ -102,7 +109,21 @@ const tenantStore = useTenantStore()
 const plantCode = ref<string | undefined>()
 /** 期间 */
 const periodRange = ref<[string, string] | null>(null)
-const { applyDefaultPlantFromCompany, applyAnalysisQueryDefaults } = useAnalysisQueryDefaults(plantCode, periodRange)
+const { applyDefaultPlantFromCompany } = useAnalysisQueryDefaults(plantCode, periodRange)
+
+/** 默认期间：截止本月共 3 个月 */
+function applyDefaultPeriodRange(): void {
+  periodRange.value = buildDefaultThroughCurrentPeriodRange(3)
+}
+
+/**
+ * 同时写入默认期间与默认工厂
+ * @returns {Promise<void>}
+ */
+async function applyAnalysisQueryDefaults(): Promise<void> {
+  applyDefaultPeriodRange()
+  await applyDefaultPlantFromCompany()
+}
 /** 页签（每个页签自带查询、工具栏和表格） */
 const statTabs = [
   { key: 'assy-model', label: 'assy' },
@@ -250,6 +271,5 @@ watch(
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
   await applyAnalysisQueryDefaults()
-  void getTaktDefaultPageSize()
 })
 </script>

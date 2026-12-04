@@ -87,7 +87,8 @@ function collectFields(
 
 /** 生成单个表单项的模板（a-form-item + 控件） */
 function renderField(item: FormDesignerRuleItem): string {
-  const field = item.field!
+  const field = item.field
+  if (!field) return ''
   const label = escapeAttr((item.title as string) ?? '')
   const props = item.props ?? {}
   const t = (item.type ?? '').toLowerCase()

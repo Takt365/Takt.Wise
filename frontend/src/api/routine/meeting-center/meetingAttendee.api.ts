@@ -18,6 +18,7 @@ import type {
 import type {
   MeetingAttendee,
   MeetingAttendeeCreate,
+  MeetingAttendeeQuery,
   MeetingAttendeeStatus,
   MeetingAttendeeUpdate
 } from '@/types/routine/meeting-center/meetingAttendee.types';
@@ -37,7 +38,7 @@ const MEETING_ATTENDEE_API_BASE = 'TaktMeetingAttendees';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MeetingAttendee>>} 分页结果
  */
-export function getMeetingAttendeeList(queryDto: any): Promise<TaktPagedResult<MeetingAttendee>> {
+export function getMeetingAttendeeList(queryDto: MeetingAttendeeQuery): Promise<TaktPagedResult<MeetingAttendee>> {
   return request<TaktPagedResult<MeetingAttendee>>({
     url: `${MEETING_ATTENDEE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importMeetingAttendee(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMeetingAttendee(
-  query?: any,
+  query?: MeetingAttendeeQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

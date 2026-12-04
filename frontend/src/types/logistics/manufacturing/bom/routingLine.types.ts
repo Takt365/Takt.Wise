@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { RoutingLineArgumentUpdate } from '@/types/logistics/manufacturing/bom/routingLineArgument.types';
 
 /**
  * 工艺路线明细表实体（工序序列）
@@ -139,7 +140,6 @@ export interface RoutingLine extends CompanyDtoBase {
   arguments?: RoutingLineArgument[];
 
 }
-
 
 /**
  * RoutingLine 分页查询 DTO
@@ -285,7 +285,6 @@ export interface RoutingLineQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建RoutingLine DTO
  * 对应前端 RoutingLineCreate
@@ -419,7 +418,6 @@ export interface RoutingLineCreate {
 
 }
 
-
 /**
  * 更新RoutingLine DTO
  * 继承 TaktRoutingLineCreateDto，添加 RoutingLineId 字段
@@ -435,10 +433,9 @@ export interface RoutingLineUpdate extends RoutingLineCreate {
   /**
    * 工序参数定义（子表，级联保存）
    */
-  arguments?: any;
+  arguments?: RoutingLineArgumentUpdate[];
 
 }
-
 
 /**
  * RoutingLine 排序更新 DTO
@@ -458,7 +455,6 @@ export interface RoutingLineSort {
 
 }
 
-
 /**
  * RoutingLine 作废/撤销作废 DTO
  * 对应前端 RoutingLineObsolete
@@ -476,7 +472,6 @@ export interface RoutingLineObsolete {
   isObsolete: number;
 
 }
-
 
 /**
  * RoutingLine 导入模板行 DTO
@@ -611,7 +606,6 @@ export interface RoutingLineTemplate {
 
 }
 
-
 /**
  * RoutingLine 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 RoutingLineImport
@@ -744,7 +738,6 @@ export interface RoutingLineImport {
   remark?: string;
 
 }
-
 
 /**
  * RoutingLine 导出 DTO（独立实现，不继承响应 Dto）

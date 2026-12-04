@@ -19,6 +19,7 @@ import type {
   AssyDefectLine,
   AssyDefectLineCreate,
   AssyDefectLineObsolete,
+  AssyDefectLineQuery,
   AssyDefectLineUpdate
 } from '@/types/logistics/manufacturing/defect/assyDefectLine.types';
 
@@ -37,7 +38,7 @@ const ASSY_DEFECT_LINE_API_BASE = 'TaktAssyDefectLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<AssyDefectLine>>} 分页结果
  */
-export function getAssyDefectLineList(queryDto: any): Promise<TaktPagedResult<AssyDefectLine>> {
+export function getAssyDefectLineList(queryDto: AssyDefectLineQuery): Promise<TaktPagedResult<AssyDefectLine>> {
   return request<TaktPagedResult<AssyDefectLine>>({
     url: `${ASSY_DEFECT_LINE_API_BASE}/list`,
     method: 'get',
@@ -196,7 +197,7 @@ export function importAssyDefectLine(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAssyDefectLine(
-  query?: any,
+  query?: AssyDefectLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

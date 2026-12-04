@@ -35,7 +35,7 @@ public class TaktBudgetActual : TaktCompanyEntityBase
     /// <summary>
     /// 成本中心编码（选项 TaktCostCenters/options；空串表示公司级）
     /// </summary>
-    [SugarColumn(ColumnName = "cost_center_code", ColumnDescription = "成本中心编码", ColumnDataType = "nvarchar", Length = 6, IsNullable = false, DefaultValue = "")]
+    [SugarColumn(ColumnName = "cost_center_code", ColumnDescription = "成本中心编码", ColumnDataType = "nvarchar", Length = 10, IsNullable = false, DefaultValue = "")]
     public string CostCenterCode { get; set; } = string.Empty;
     /// <summary>
     /// 成本中心名称（冗余）

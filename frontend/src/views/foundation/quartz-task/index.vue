@@ -142,7 +142,9 @@
     <!-- 立即执行：核算月份 + 目标库（BOM / PCB SECT） -->
     <TaktModal
       v-model:open="executeMonthVisible"
-      :title="t('foundation.quartz-task.page.executeMonth.modalTitle')"
+      :title="executeMonthPicksSource
+        ? t('foundation.quartz-task.page.executeMonth.sourceModalTitle')
+        : t('foundation.quartz-task.page.executeMonth.modalTitle')"
       :use-viewport-size="false"
       width="25vw"
       :confirm-loading="executeSubmitting"
@@ -153,7 +155,12 @@
         <a-typography-text v-if="executeScopeText" type="secondary" class="mb-3 block">
           {{ executeScopeText }}
         </a-typography-text>
-        <a-form-item :label="t('foundation.quartz-task.page.executeDb.targetDatabase')" required>
+        <a-form-item
+          :label="executeMonthPicksSource
+            ? t('foundation.quartz-task.page.executeDb.sourceDatabase')
+            : t('foundation.quartz-task.page.executeDb.targetDatabase')"
+          required
+        >
           <a-select
             v-model:value="executeTargetDatabase"
             :options="databaseSelectOptions"
@@ -161,21 +168,34 @@
             allow-clear
             show-search
             option-filter-prop="label"
-            :placeholder="t('foundation.quartz-task.page.executeDb.targetDatabase')"
+            :placeholder="executeMonthPicksSource
+              ? t('foundation.quartz-task.page.executeDb.sourceDatabase')
+              : t('foundation.quartz-task.page.executeDb.targetDatabase')"
           />
         </a-form-item>
-        <a-form-item :label="t('foundation.quartz-task.page.executeMonth.costingMonth')" required>
+        <a-form-item
+          :label="executeMonthPicksSource
+            ? t('foundation.quartz-task.page.executeMonth.accountingPeriod')
+            : t('foundation.quartz-task.page.executeMonth.costingMonth')"
+          required
+        >
           <a-date-picker
             v-model:value="executeCostingMonth"
             picker="month"
             format="YYYY-MM"
             value-format="YYYY-MM"
             class="w-full"
-            :placeholder="t('foundation.quartz-task.page.executeMonth.costingMonthPlaceholder')"
+            :placeholder="executeMonthPicksSource
+              ? t('foundation.quartz-task.page.executeMonth.accountingPeriodPlaceholder')
+              : t('foundation.quartz-task.page.executeMonth.costingMonthPlaceholder')"
           />
         </a-form-item>
         <a-typography-text type="secondary">
-          {{ t('foundation.quartz-task.page.executeMonth.hint') }}
+          {{
+            executeMonthPicksSource
+              ? t('foundation.quartz-task.page.executeMonth.sourceHint')
+              : t('foundation.quartz-task.page.executeMonth.hint')
+          }}
         </a-typography-text>
       </a-form>
     </TaktModal>
@@ -649,6 +669,7 @@
  * @module views/foundation/quartz-task
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -683,8 +704,10 @@ import { useDatabaseInfoCatalog } from '@/composables/useDatabaseInfoCatalog'
 import {
   DEFAULT_STAGING_SOURCE_DATABASE,
   buildBomDbAndMonthExecuteParams,
+  buildMaterialCostBackfillExecuteParams,
   buildSyncExecuteParams,
   needsBomDbAndMonthPicker,
+  needsMaterialCostSourcePeriodPicker,
   needsSyncSourceTargetPicker,
   needsSyncTargetOnlyFromTask,
   parseSyncExecuteDatabaseParams,
@@ -776,6 +799,8 @@ const executeScopeText = computed(() => {
 })
 /** 核算月份弹窗 */
 const executeMonthVisible = ref(false)
+/** 核算月份弹窗改选源库与会计期间（按期间新增材料费） */
+const executeMonthPicksSource = ref(false)
 /** 核算月份 YYYY-MM */
 const executeCostingMonth = ref<string | undefined>(undefined)
 /** 同步库弹窗 */
@@ -799,9 +824,9 @@ const relationSourceDatabase = ref('')
 /** orphan 或 empty */
 const relationKind = ref<'orphan' | 'empty'>('orphan')
 /** 当前页 */
-const relationPage = ref(1)
+const relationPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
-const relationPageSize = ref(20)
+const relationPageSize = ref(getTaktDefaultPageSize())
 /** 总行数 */
 const relationTotal = ref(0)
 /** 当前页行 */
@@ -998,7 +1023,7 @@ function handleQuartzExecuted(event: QuartzTaskExecutedEvent): void {
   relationScript.value = parsed.script
   relationSourceDatabase.value = parsed.sourceDatabase
   relationKind.value = 'orphan'
-  relationPage.value = 1
+  relationPage.value = getTaktDefaultPageIndex()
   relationVisible.value = true
   void loadRelationPage()
 }
@@ -1038,7 +1063,7 @@ async function loadRelationPage(): Promise<void> {
  * 切换孤儿明细 / 空头凭证
  */
 function handleRelationKindChange(): void {
-  relationPage.value = 1
+  relationPage.value = getTaktDefaultPageIndex()
   void loadRelationPage()
 }
 
@@ -1046,9 +1071,9 @@ function handleRelationKindChange(): void {
  * 翻页
  * @param pag 表格分页
  */
-function handleRelationTableChange(pag: { current?: number; pageSize?: number }): void {
-  relationPage.value = pag.current ?? 1
-  relationPageSize.value = pag.pageSize ?? relationPageSize.value
+function handleRelationTableChange(pag: { current: number; pageSize: number }): void {
+  relationPage.value = pag.current
+  relationPageSize.value = pag.pageSize
   void loadRelationPage()
 }
 
@@ -1062,7 +1087,8 @@ async function handleRelationExport(): Promise<void> {
   relationExporting.value = true
   try {
     const exportMeta = await exportQuartzRelationIssue(relationScript.value, relationSourceDatabase.value)
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+    const download = readExportDownload(exportMeta)
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1169,8 +1195,7 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getQuartzTaskId = (record: QuartzTaskRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
@@ -1181,7 +1206,7 @@ const getQuartzTaskDictValue = (
   record: QuartzTaskRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -1237,9 +1262,9 @@ async function loadData() {
     const res = await getQuartzTaskList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[QuartzTask] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1311,7 +1336,21 @@ async function handleExecuteNow(record: QuartzTaskRowRecord): Promise<void> {
     return
   }
   executeTargetTask.value = task
+  if (needsMaterialCostSourcePeriodPicker(task)) {
+    executeMonthPicksSource.value = true
+    executeCostingMonth.value = buildPreviousCostingMonth()
+    const parsed = parseSyncExecuteDatabaseParams(task.executeParams)
+    try {
+      await loadDatabaseInfoList()
+    } catch {
+      // catalog 失败时仍打开弹窗，由用户重试
+    }
+    executeTargetDatabase.value = parsed.sourceDatabase || parsed.targetDatabase
+    executeMonthVisible.value = true
+    return
+  }
   if (needsBomCostingMonthPicker(task)) {
+    executeMonthPicksSource.value = false
     executeCostingMonth.value = buildPreviousCostingMonth()
     const parsed = parseSyncExecuteDatabaseParams(task.executeParams)
     try {
@@ -1379,18 +1418,22 @@ async function handleExecuteMonthSubmit(): Promise<void> {
     return
   }
   if (!targetDatabase) {
-    message.warning(t('foundation.quartz-task.page.executeDb.targetRequired'))
+    message.warning(t(executeMonthPicksSource.value
+      ? 'foundation.quartz-task.page.executeDb.sourceRequired'
+      : 'foundation.quartz-task.page.executeDb.targetRequired'))
     return
   }
   if (!month) {
-    message.warning(t('foundation.quartz-task.page.executeMonth.costingMonthRequired'))
+    message.warning(t(executeMonthPicksSource.value
+      ? 'foundation.quartz-task.page.executeMonth.accountingPeriodRequired'
+      : 'foundation.quartz-task.page.executeMonth.costingMonthRequired'))
     return
   }
   executeMonthVisible.value = false
-  await submitExecuteNow(
-    id,
-    buildBomDbAndMonthExecuteParams({ targetDatabase, costingPeriod: month }),
-  )
+  const executeParams = executeMonthPicksSource.value
+    ? buildMaterialCostBackfillExecuteParams({ sourceDatabase: targetDatabase, costingPeriod: month })
+    : buildBomDbAndMonthExecuteParams({ targetDatabase, costingPeriod: month })
+  await submitExecuteNow(id, executeParams)
   executeTargetTask.value = null
 }
 
@@ -1518,13 +1561,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateQuartzTask(id, payload as any)
+      await updateQuartzTask(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createQuartzTask(payload as any)
+      await createQuartzTask(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1550,7 +1593,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getQuartzTaskTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1586,12 +1629,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1602,9 +1646,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[QuartzTask] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1617,7 +1661,9 @@ async function handleDeleteOne(record: QuartzTaskRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteQuartzTaskById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteQuartzTaskById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       loadData()
     }
@@ -1635,7 +1681,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteQuartzTaskBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       loadData()

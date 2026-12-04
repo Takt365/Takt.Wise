@@ -18,6 +18,7 @@ import type {
 import type {
   FlowAddSign,
   FlowAddSignCreate,
+  FlowAddSignQuery,
   FlowAddSignUpdate
 } from '@/types/workflow/flowAddSign.types';
 
@@ -36,7 +37,7 @@ const FLOW_ADD_SIGN_API_BASE = 'TaktFlowAddSigns';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<FlowAddSign>>} 分页结果
  */
-export function getFlowAddSignList(queryDto: any): Promise<TaktPagedResult<FlowAddSign>> {
+export function getFlowAddSignList(queryDto: FlowAddSignQuery): Promise<TaktPagedResult<FlowAddSign>> {
   return request<TaktPagedResult<FlowAddSign>>({
     url: `${FLOW_ADD_SIGN_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importFlowAddSign(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportFlowAddSign(
-  query?: any,
+  query?: FlowAddSignQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Sales
 // 文件名称：TaktSalesQuotationOperationI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SalesQuotationOperation 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSalesQuotationOperation 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -127,13 +127,13 @@ public class TaktSalesQuotationOperationI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesquotationoperation.linenumber", "zh-HK", "行号_hk", "行号（步长 10）"),
 
             // entity.salesquotationoperation.routingcode
-            new CultureLineSeedItem("entity.salesquotationoperation.routingcode", "en-US", "工艺路线编码_us", "工艺路线编码（快照；无路由时为空）"),
+            new CultureLineSeedItem("entity.salesquotationoperation.routingcode", "en-US", "工艺路线编码_us", "工艺路线编码（快照自动生成：成品物料编码 + 工作中心；标准工时源无此字段；Length=30≠主数据 routing_code 的 8）"),
             // entity.salesquotationoperation.routingcode
-            new CultureLineSeedItem("entity.salesquotationoperation.routingcode", "ja-JP", "工艺路线编码_jp", "工艺路线编码（快照；无路由时为空）"),
+            new CultureLineSeedItem("entity.salesquotationoperation.routingcode", "ja-JP", "工艺路线编码_jp", "工艺路线编码（快照自动生成：成品物料编码 + 工作中心；标准工时源无此字段；Length=30≠主数据 routing_code 的 8）"),
             // entity.salesquotationoperation.routingcode
-            new CultureLineSeedItem("entity.salesquotationoperation.routingcode", "zh-CN", "工艺路线编码", "工艺路线编码（快照；无路由时为空）"),
+            new CultureLineSeedItem("entity.salesquotationoperation.routingcode", "zh-CN", "工艺路线编码", "工艺路线编码（快照自动生成：成品物料编码 + 工作中心；标准工时源无此字段；Length=30≠主数据 routing_code 的 8）"),
             // entity.salesquotationoperation.routingcode
-            new CultureLineSeedItem("entity.salesquotationoperation.routingcode", "zh-HK", "工艺路线编码_hk", "工艺路线编码（快照；无路由时为空）"),
+            new CultureLineSeedItem("entity.salesquotationoperation.routingcode", "zh-HK", "工艺路线编码_hk", "工艺路线编码（快照自动生成：成品物料编码 + 工作中心；标准工时源无此字段；Length=30≠主数据 routing_code 的 8）"),
 
             // entity.salesquotationoperation.workcenter
             new CultureLineSeedItem("entity.salesquotationoperation.workcenter", "en-US", "工作中心_us", "工作中心（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）"),
@@ -180,23 +180,14 @@ public class TaktSalesQuotationOperationI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesquotationoperation.convertedminutes
             new CultureLineSeedItem("entity.salesquotationoperation.convertedminutes", "zh-HK", "转换工时_hk", "转换后标准工时（分钟）"),
 
-            // entity.salesquotationoperation.laborcost
-            new CultureLineSeedItem("entity.salesquotationoperation.laborcost", "en-US", "人工费_us", "人工费（本工序；分钟小时 × Header.LaborHourRate）"),
-            // entity.salesquotationoperation.laborcost
-            new CultureLineSeedItem("entity.salesquotationoperation.laborcost", "ja-JP", "人工费_jp", "人工费（本工序；分钟小时 × Header.LaborHourRate）"),
-            // entity.salesquotationoperation.laborcost
-            new CultureLineSeedItem("entity.salesquotationoperation.laborcost", "zh-CN", "人工费", "人工费（本工序；分钟小时 × Header.LaborHourRate）"),
-            // entity.salesquotationoperation.laborcost
-            new CultureLineSeedItem("entity.salesquotationoperation.laborcost", "zh-HK", "人工费_hk", "人工费（本工序；分钟小时 × Header.LaborHourRate）"),
-
-            // entity.salesquotationoperation.manufacturingcost
-            new CultureLineSeedItem("entity.salesquotationoperation.manufacturingcost", "en-US", "制造费_us", "制造费（本工序；分钟小时 × Header.ManufacturingHourRate）"),
-            // entity.salesquotationoperation.manufacturingcost
-            new CultureLineSeedItem("entity.salesquotationoperation.manufacturingcost", "ja-JP", "制造费_jp", "制造费（本工序；分钟小时 × Header.ManufacturingHourRate）"),
-            // entity.salesquotationoperation.manufacturingcost
-            new CultureLineSeedItem("entity.salesquotationoperation.manufacturingcost", "zh-CN", "制造费", "制造费（本工序；分钟小时 × Header.ManufacturingHourRate）"),
-            // entity.salesquotationoperation.manufacturingcost
-            new CultureLineSeedItem("entity.salesquotationoperation.manufacturingcost", "zh-HK", "制造费_hk", "制造费（本工序；分钟小时 × Header.ManufacturingHourRate）"),
+            // entity.salesquotationoperation.costingdate
+            new CultureLineSeedItem("entity.salesquotationoperation.costingdate", "en-US", "核算日期_us", "核算日期（快照：匹配工艺路线/标准工时所用核算日；必填；默认当天）"),
+            // entity.salesquotationoperation.costingdate
+            new CultureLineSeedItem("entity.salesquotationoperation.costingdate", "ja-JP", "核算日期_jp", "核算日期（快照：匹配工艺路线/标准工时所用核算日；必填；默认当天）"),
+            // entity.salesquotationoperation.costingdate
+            new CultureLineSeedItem("entity.salesquotationoperation.costingdate", "zh-CN", "核算日期", "核算日期（快照：匹配工艺路线/标准工时所用核算日；必填；默认当天）"),
+            // entity.salesquotationoperation.costingdate
+            new CultureLineSeedItem("entity.salesquotationoperation.costingdate", "zh-HK", "核算日期_hk", "核算日期（快照：匹配工艺路线/标准工时所用核算日；必填；默认当天）"),
 
             // entity.salesquotationoperation.salesquotationheader
             new CultureLineSeedItem("entity.salesquotationoperation.salesquotationheader", "en-US", "销售报价主表_us", "销售报价主表"),

@@ -120,7 +120,6 @@ export interface Post extends CompanyDtoBase {
 
 }
 
-
 /**
  * Post 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -260,7 +259,6 @@ export interface PostQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建Post DTO
  * 对应前端 PostCreate
@@ -375,7 +373,7 @@ export interface PostCreate {
   /**
    * 关联该岗位的员工 ID 列表（RBAC 反向合并）
    */
-  employeeIds?: any;
+  employeeIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -388,7 +386,6 @@ export interface PostCreate {
   remark?: string;
 
 }
-
 
 /**
  * 更新Post DTO
@@ -403,7 +400,6 @@ export interface PostUpdate extends PostCreate {
   postId: string;
 
 }
-
 
 /**
  * Post 状态更新 DTO
@@ -423,7 +419,6 @@ export interface PostStatus {
 
 }
 
-
 /**
  * Post 排序更新 DTO
  * 对应前端 PostSort
@@ -441,7 +436,6 @@ export interface PostSort {
   sortOrder: number;
 
 }
-
 
 /**
  * Post 导入模板行 DTO
@@ -557,7 +551,7 @@ export interface PostTemplate {
   /**
    * 关联该岗位的员工 ID 列表（RBAC 反向合并）
    */
-  employeeIds?: any;
+  employeeIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -570,7 +564,6 @@ export interface PostTemplate {
   remark?: string;
 
 }
-
 
 /**
  * Post 导入 DTO（独立实现，不继承 TemplateDto）
@@ -686,7 +679,7 @@ export interface PostImport {
   /**
    * 关联该岗位的员工 ID 列表（RBAC 反向合并）
    */
-  employeeIds?: any;
+  employeeIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -699,7 +692,6 @@ export interface PostImport {
   remark?: string;
 
 }
-
 
 /**
  * Post 导出 DTO（独立实现，不继承响应 Dto）

@@ -19,6 +19,7 @@ import type {
   SupplierEvaluationLine,
   SupplierEvaluationLineCreate,
   SupplierEvaluationLineObsolete,
+  SupplierEvaluationLineQuery,
   SupplierEvaluationLineStatus,
   SupplierEvaluationLineUpdate
 } from '@/types/logistics/quality/complaint/supplierEvaluationLine.types';
@@ -38,7 +39,7 @@ const SUPPLIER_EVALUATION_ITEM_API_BASE = 'TaktSupplierEvaluationLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SupplierEvaluationLine>>} 分页结果
  */
-export function getSupplierEvaluationLineList(queryDto: any): Promise<TaktPagedResult<SupplierEvaluationLine>> {
+export function getSupplierEvaluationLineList(queryDto: SupplierEvaluationLineQuery): Promise<TaktPagedResult<SupplierEvaluationLine>> {
   return request<TaktPagedResult<SupplierEvaluationLine>>({
     url: `${SUPPLIER_EVALUATION_ITEM_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importSupplierEvaluationLine(file: globalThis.File, sheetName?: 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSupplierEvaluationLine(
-  query?: any,
+  query?: SupplierEvaluationLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

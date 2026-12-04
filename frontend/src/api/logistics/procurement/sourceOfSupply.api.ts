@@ -18,6 +18,7 @@ import type {
 import type {
   SourceOfSupply,
   SourceOfSupplyCreate,
+  SourceOfSupplyQuery,
   SourceOfSupplyUpdate
 } from '@/types/logistics/procurement/sourceOfSupply.types';
 
@@ -36,7 +37,7 @@ const SOURCE_OF_SUPPLY_API_BASE = 'TaktSourceOfSupplies';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SourceOfSupply>>} 分页结果
  */
-export function getSourceOfSupplyList(queryDto: any): Promise<TaktPagedResult<SourceOfSupply>> {
+export function getSourceOfSupplyList(queryDto: SourceOfSupplyQuery): Promise<TaktPagedResult<SourceOfSupply>> {
   return request<TaktPagedResult<SourceOfSupply>>({
     url: `${SOURCE_OF_SUPPLY_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importSourceOfSupply(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSourceOfSupply(
-  query?: any,
+  query?: SourceOfSupplyQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

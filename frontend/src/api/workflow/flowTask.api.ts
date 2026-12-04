@@ -18,6 +18,7 @@ import type {
 import type {
   FlowTask,
   FlowTaskCreate,
+  FlowTaskQuery,
   FlowTaskSort,
   FlowTaskStatus,
   FlowTaskUpdate
@@ -38,7 +39,7 @@ const FLOW_TASK_API_BASE = 'TaktFlowTasks';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<FlowTask>>} 分页结果
  */
-export function getFlowTaskList(queryDto: any): Promise<TaktPagedResult<FlowTask>> {
+export function getFlowTaskList(queryDto: FlowTaskQuery): Promise<TaktPagedResult<FlowTask>> {
   return request<TaktPagedResult<FlowTask>>({
     url: `${FLOW_TASK_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importFlowTask(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportFlowTask(
-  query?: any,
+  query?: FlowTaskQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

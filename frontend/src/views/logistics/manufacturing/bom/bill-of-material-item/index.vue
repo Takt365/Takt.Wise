@@ -421,6 +421,7 @@
  * @module views/logistics/manufacturing/bom/bill-of-material-item
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -659,7 +660,7 @@ function syncMasterSelection(record: BillOfMaterialLineRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as BillOfMaterialLineRowRecord
+  const row = adaptGeneratedRecord<BillOfMaterialLineRowRecord>(record)
   const key = getBillOfMaterialLineId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -689,8 +690,8 @@ async function loadBillOfMaterialLineDetail(record: BillOfMaterialLineRowRecord)
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as BillOfMaterialLine
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -705,7 +706,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'billOfMaterialLineId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'billOfMaterialLineId') ?? ''
   },
   {
     title: pi.label('billOfMaterialHeaderId'),
@@ -714,7 +715,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'billOfMaterialHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'billOfMaterialHeaderId') ?? ''
   },
   {
     title: pi.label('bomCode'),
@@ -723,7 +724,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'bomCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'bomCode') ?? ''
   },
   {
     title: pi.label('lineNumber'),
@@ -732,7 +733,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'lineNumber') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'lineNumber') ?? ''
   },
   {
     title: pi.label('materialCode'),
@@ -741,7 +742,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'materialCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'materialCode') ?? ''
   },
   {
     title: pi.label('materialDescription'),
@@ -750,7 +751,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'materialDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'materialDescription') ?? ''
   },
   {
     title: pi.label('usageQuantity'),
@@ -759,7 +760,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'usageQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'usageQuantity') ?? ''
   },
   {
     title: pi.label('materialUnit'),
@@ -776,7 +777,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'scrapRate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'scrapRate') ?? ''
   },
   {
     title: pi.label('actualUsageQuantity'),
@@ -785,7 +786,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'actualUsageQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'actualUsageQuantity') ?? ''
   },
   {
     title: pi.label('operationSeq'),
@@ -794,7 +795,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'operationSeq') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'operationSeq') ?? ''
   },
   {
     title: pi.label('workCenter'),
@@ -803,7 +804,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'workCenter') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'workCenter') ?? ''
   },
   {
     title: pi.label('position'),
@@ -812,7 +813,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'position') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'position') ?? ''
   },
   {
     title: pi.label('substituteGroup'),
@@ -821,7 +822,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'substituteGroup') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'substituteGroup') ?? ''
   },
   {
     title: pi.label('substitutePriority'),
@@ -830,7 +831,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getBillOfMaterialLineField(record, 'substitutePriority') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getBillOfMaterialLineField(record, 'substitutePriority') ?? ''
   },
   {
     title: pi.label('isOptional'),
@@ -880,15 +881,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getBillOfMaterialLineId = (record: BillOfMaterialLineRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getBillOfMaterialLineField = (record: any, field: string): any => record?.[field]
+const getBillOfMaterialLineField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -898,7 +898,7 @@ const getBillOfMaterialLineDictValue = (
   record: BillOfMaterialLineRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -944,9 +944,9 @@ async function loadData() {
     const res = await getBillOfMaterialLineList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[BillOfMaterialLine] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1034,13 +1034,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateBillOfMaterialLine(id, payload as any)
+      await updateBillOfMaterialLine(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createBillOfMaterialLine(payload as any)
+      await createBillOfMaterialLine(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1069,7 +1069,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getBillOfMaterialLineTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1109,12 +1109,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1125,9 +1126,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[BillOfMaterialLine] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1140,7 +1141,9 @@ async function handleDeleteOne(record: BillOfMaterialLineRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteBillOfMaterialLineById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteBillOfMaterialLineById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1162,7 +1165,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteBillOfMaterialLineBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []

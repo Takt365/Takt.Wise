@@ -19,6 +19,7 @@ import type {
   InspectionStandardLine,
   InspectionStandardLineCreate,
   InspectionStandardLineObsolete,
+  InspectionStandardLineQuery,
   InspectionStandardLineUpdate
 } from '@/types/logistics/quality/operation/inspectionStandardLine.types';
 
@@ -37,7 +38,7 @@ const INSPECTION_STANDARD_ITEM_API_BASE = 'TaktInspectionStandardLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<InspectionStandardLine>>} 分页结果
  */
-export function getInspectionStandardLineList(queryDto: any): Promise<TaktPagedResult<InspectionStandardLine>> {
+export function getInspectionStandardLineList(queryDto: InspectionStandardLineQuery): Promise<TaktPagedResult<InspectionStandardLine>> {
   return request<TaktPagedResult<InspectionStandardLine>>({
     url: `${INSPECTION_STANDARD_ITEM_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importInspectionStandardLine(file: globalThis.File, sheetName?: 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportInspectionStandardLine(
-  query?: any,
+  query?: InspectionStandardLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

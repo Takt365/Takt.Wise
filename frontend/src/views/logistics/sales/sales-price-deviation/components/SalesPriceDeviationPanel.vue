@@ -26,9 +26,9 @@
       class="min-h-0 flex-1"
     >
       <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'soNormalizedUnitPrice' || column.key === 'closestScrNormalizedUnitPrice'">
+        <template v-if="column.key === 'soNormalizedUnitPrice'">
           <span class="tabular-nums">
-            {{ formatUnitPrice((record as SalesPriceDeviationRow)[column.key as 'soNormalizedUnitPrice' | 'closestScrNormalizedUnitPrice']) }}
+            {{ formatUnitPrice((record as SalesPriceDeviationRow).soNormalizedUnitPrice) }}
           </span>
         </template>
         <template v-else-if="column.key === 'deviationAmount'">
@@ -44,14 +44,20 @@
         <template v-else-if="column.key === 'matchReason'">
           {{ matchReasonLabel((record as SalesPriceDeviationRow).matchReason) }}
         </template>
+        <template v-else-if="column.key === 'scrSalesConditionCodes'">
+          <span>{{ (record as SalesPriceDeviationRow).scrSalesConditionCodes || '—' }}</span>
+        </template>
         <template v-else-if="column.key === 'scrPricesText'">
-          <span class="whitespace-pre-wrap break-all text-xs">{{ (record as SalesPriceDeviationRow).scrPricesText || '—' }}</span>
+          <span class="tabular-nums">{{ formatUnitPrice((record as SalesPriceDeviationRow).closestScrNormalizedUnitPrice) }}</span>
         </template>
         <template v-else-if="column.key === 'customerCode'">
           <span>{{ (record as SalesPriceDeviationRow).customerCode }} {{ (record as SalesPriceDeviationRow).customerName }}</span>
         </template>
         <template v-else-if="column.key === 'materialCode'">
-          <span>{{ (record as SalesPriceDeviationRow).materialCode }} {{ (record as SalesPriceDeviationRow).materialDescription }}</span>
+          <span>{{ (record as SalesPriceDeviationRow).materialCode }}</span>
+        </template>
+        <template v-else-if="column.key === 'materialDescription'">
+          <span>{{ (record as SalesPriceDeviationRow).materialDescription || '—' }}</span>
         </template>
       </template>
     </TaktSingleTable>
@@ -69,6 +75,7 @@
  * 销售价偏离明细面板（同周期价目不存在）
  */
 import { message } from 'ant-design-vue'
+import { readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -80,11 +87,7 @@ import type {
   SalesPriceDeviationRow,
 } from '@/types/logistics/sales/salesPriceDeviation.types'
 import { useTableRefresh } from '@/composables/useTableRefresh'
-import {
-  ensureTaktPaginationConfigAsync,
-  getTaktDefaultPageIndex,
-  getTaktDefaultPageSize,
-} from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { taktTrendExportFileNames } from '@/utils/naming'
 
@@ -97,6 +100,8 @@ const props = defineProps<{
   customerCode?: string
   /** 物料 */
   materialCode?: string
+  /** 涨跌筛选 */
+  trendFilter?: string
 }>()
 
 /** 外层 loading */
@@ -111,9 +116,9 @@ const localePrefix = 'logistics.sales.sales-price-deviation.page'
 /** 列表数据 */
 const dataSource = ref<SalesPriceDeviationRow[]>([])
 /** 当前页 */
-const currentPage = ref(1)
+const currentPage = ref(getTaktDefaultPageIndex())
 /** 页大小 */
-const pageSize = ref(20)
+const pageSize = ref(getTaktDefaultPageSize())
 /** 总数 */
 const total = ref(0)
 /** 命中总数 */
@@ -132,13 +137,13 @@ const visibleColumnKeys = [
   'pricingDate',
   'customerCode',
   'materialCode',
+  'materialDescription',
   'orderQuantity',
   'soNormalizedUnitPrice',
   'matchReason',
-  'scrValidFrom',
-  'scrValidTo',
   'scrPricesText',
-  'closestScrNormalizedUnitPrice',
+  'scrSalesConditionCodes',
+  'scrValidPeriod',
   'deviationAmount',
   'deviationTrend',
 ]
@@ -151,14 +156,14 @@ const columns = computed<TableColumnType[]>(() => [
   { title: t(`${localePrefix}.columns.orderDate`), dataIndex: 'orderDate', key: 'orderDate', width: 110 },
   { title: t(`${localePrefix}.columns.pricingDate`), dataIndex: 'pricingDate', key: 'pricingDate', width: 110 },
   { title: t(`${localePrefix}.columns.customerCode`), dataIndex: 'customerCode', key: 'customerCode', width: 160, ellipsis: true },
-  { title: t(`${localePrefix}.columns.materialCode`), dataIndex: 'materialCode', key: 'materialCode', width: 180, ellipsis: true },
+  { title: t(`${localePrefix}.columns.materialCode`), dataIndex: 'materialCode', key: 'materialCode', width: 120, ellipsis: true },
+  { title: t(`${localePrefix}.columns.materialDescription`), dataIndex: 'materialDescription', key: 'materialDescription', width: 160, ellipsis: true },
   { title: t(`${localePrefix}.columns.orderQuantity`), dataIndex: 'orderQuantity', key: 'orderQuantity', width: 100, align: 'right' },
   { title: t(`${localePrefix}.columns.soNormalizedUnitPrice`), dataIndex: 'soNormalizedUnitPrice', key: 'soNormalizedUnitPrice', width: 120, align: 'right' },
   { title: t(`${localePrefix}.columns.matchReason`), dataIndex: 'matchReason', key: 'matchReason', width: 120 },
-  { title: t(`${localePrefix}.columns.scrValidFrom`), dataIndex: 'scrValidFrom', key: 'scrValidFrom', width: 110 },
-  { title: t(`${localePrefix}.columns.scrValidTo`), dataIndex: 'scrValidTo', key: 'scrValidTo', width: 110 },
-  { title: t(`${localePrefix}.columns.scrPricesText`), dataIndex: 'scrPricesText', key: 'scrPricesText', width: 360, ellipsis: true },
-  { title: t(`${localePrefix}.columns.closestScrNormalizedUnitPrice`), dataIndex: 'closestScrNormalizedUnitPrice', key: 'closestScrNormalizedUnitPrice', width: 130, align: 'right' },
+  { title: t(`${localePrefix}.columns.scrPricesText`), dataIndex: 'closestScrNormalizedUnitPrice', key: 'scrPricesText', width: 120, align: 'right' },
+  { title: t(`${localePrefix}.columns.scrSalesConditionCodes`), dataIndex: 'scrSalesConditionCodes', key: 'scrSalesConditionCodes', width: 130, ellipsis: true },
+  { title: t(`${localePrefix}.columns.scrValidPeriod`), dataIndex: 'scrValidPeriod', key: 'scrValidPeriod', width: 200, ellipsis: true },
   { title: t(`${localePrefix}.columns.deviationAmount`), dataIndex: 'deviationAmount', key: 'deviationAmount', width: 110, align: 'right' },
   { title: t(`${localePrefix}.columns.deviationTrend`), dataIndex: 'deviationTrend', key: 'deviationTrend', width: 80 },
 ])
@@ -230,6 +235,21 @@ function trendClass(trend: string): string {
 }
 
 /**
+ * 期间跨月数（含首尾月）
+ * @param {string} start 开始年月
+ * @param {string} end 结束年月
+ * @returns {number} 月数
+ */
+function periodMonthCount(start: string, end: string): number {
+  const [startYear, startMonth] = start.split('-').map(Number)
+  const [endYear, endMonth] = end.split('-').map(Number)
+  if (!startYear || !startMonth || !endYear || !endMonth) {
+    return 0
+  }
+  return ((endYear - startYear) * 12) + endMonth - startMonth + 1
+}
+
+/**
  * 组装查询 DTO
  * @returns {SalesPriceDeviationQuery | null} 查询；缺必填则为 null
  */
@@ -242,12 +262,16 @@ function buildQuery(): SalesPriceDeviationQuery | null {
   if (!range?.[0] || !range?.[1]) {
     return null
   }
+  if (periodMonthCount(range[0], range[1]) > 1 && (!props.customerCode?.trim() || !props.materialCode?.trim())) {
+    return null
+  }
   return {
     plantCode: plant,
     periodDateStart: `${range[0]}-01`,
     periodDateEnd: `${range[1]}-01`,
     customerCode: props.customerCode?.trim() || undefined,
     materialCode: props.materialCode?.trim() || undefined,
+    trendFilter: props.trendFilter?.trim() || undefined,
     pageIndex: currentPage.value,
     pageSize: pageSize.value,
   }
@@ -343,10 +367,11 @@ async function handleExport(): Promise<void> {
       sheetName,
       exportName,
     )
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+    const download = readExportDownload(exportMeta)
+    const blob = download.blob
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase,
     })
     const url = window.URL.createObjectURL(blob)
@@ -362,6 +387,20 @@ async function handleExport(): Promise<void> {
 }
 
 useTableRefresh(loadData)
+
+watch(
+  () => props.trendFilter,
+  () => {
+    const range = props.periodRange
+    if (!range?.[0] || !range?.[1]) {
+      return
+    }
+    if (periodMonthCount(range[0], range[1]) > 1 && (!props.customerCode?.trim() || !props.materialCode?.trim())) {
+      return
+    }
+    void reload()
+  },
+)
 
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()

@@ -35,8 +35,6 @@ export const SALESORDERLINE_LIST_FIELDS = [
   'shippedQuantity',
   'salesPerUnit',
   'salesUnitPrice',
-  'discountRate',
-  'discountAmount',
   'taxIncludedAmount',
   'untaxedAmount',
   'taxAmount',
@@ -68,8 +66,6 @@ export const SALESORDERLINE_DEFAULT_VISIBLE_COLUMN_KEYS = [
   'shippedQuantity',
   'salesPerUnit',
   'salesUnitPrice',
-  'discountRate',
-  'discountAmount',
   'taxIncludedAmount',
   'untaxedAmount',
   'taxAmount',
@@ -92,8 +88,6 @@ export const SALESORDERLINE_SUMMARY_SUM_FIELDS = [
   'shippedQuantity',
   'salesPerUnit',
   'salesUnitPrice',
-  'discountRate',
-  'discountAmount',
   'taxIncludedAmount',
   'untaxedAmount',
   'taxAmount',
@@ -124,8 +118,6 @@ export const SALESORDERLINE_PLACEHOLDER = {
   shippedQuantity: 'select',
   salesPerUnit: 'select',
   salesUnitPrice: 'select',
-  discountRate: 'select',
-  discountAmount: 'select',
   taxIncludedAmount: 'select',
   untaxedAmount: 'select',
   taxAmount: 'select',
@@ -163,7 +155,7 @@ export const SALESORDERLINE_QUERY_STRING_FIELDS = [
 
 export type SalesOrderLineQueryField =
   | (typeof SALESORDERLINE_QUERY_STRING_FIELDS)[number]
-  | 'lineNumber' | 'pricingConditionLineNumber' | 'orderQuantity' | 'targetQuantity' | 'shippedQuantity' | 'salesPerUnit' | 'salesUnitPrice' | 'discountRate' | 'discountAmount' | 'taxIncludedAmount' | 'untaxedAmount' | 'taxAmount' | 'salesAmount' | 'grossWeight' | 'netWeight' | 'volume' | 'deliveryStatus' | 'isObsolete'
+  | 'lineNumber' | 'pricingConditionLineNumber' | 'orderQuantity' | 'targetQuantity' | 'shippedQuantity' | 'salesPerUnit' | 'salesUnitPrice' | 'taxIncludedAmount' | 'untaxedAmount' | 'taxAmount' | 'salesAmount' | 'grossWeight' | 'netWeight' | 'volume' | 'deliveryStatus' | 'isObsolete'
 
 /** 高级查询抽屉全部字段（含数值） */
 export const SALESORDERLINE_QUERY_FIELDS: readonly SalesOrderLineQueryField[] = [
@@ -175,8 +167,6 @@ export const SALESORDERLINE_QUERY_FIELDS: readonly SalesOrderLineQueryField[] = 
   'shippedQuantity',
   'salesPerUnit',
   'salesUnitPrice',
-  'discountRate',
-  'discountAmount',
   'taxIncludedAmount',
   'untaxedAmount',
   'taxAmount',

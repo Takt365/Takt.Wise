@@ -144,3 +144,235 @@ export interface SocialInsuranceExport {
 
 }
 
+/**
+ * SocialInsuranceQuery
+ * @description 对应后端 TaktSocialInsuranceQueryDto
+ */
+export interface SocialInsuranceQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 关联福利项目 ID（通常对应 humanresource_benefits_benefit_type 为社保/公积金的 TaktBenefitItem） ///
+   */
+  benefitItemId?: string;
+
+  /**
+   * /// 员工 ID ///
+   */
+  employeeHeaderId?: string;
+
+  /**
+   * /// 员工姓名 ///
+   */
+  employeeName?: string;
+
+  /**
+   * /// 缴纳期间（如 2026-06） ///
+   */
+  payPeriod?: string;
+
+  /**
+   * /// 社保缴纳基数（元） ///
+   */
+  socialSecurityBase?: number;
+
+  /**
+   * /// 养老保险（元） ///
+   */
+  pensionAmount?: number;
+
+  /**
+   * /// 医疗保险（元） ///
+   */
+  medicalAmount?: number;
+
+  /**
+   * /// 失业保险（元） ///
+   */
+  unemploymentAmount?: number;
+
+  /**
+   * /// 工伤保险（元） ///
+   */
+  injuryAmount?: number;
+
+  /**
+   * /// 生育保险（元） ///
+   */
+  maternityAmount?: number;
+
+  /**
+   * /// 公积金缴纳基数（元） ///
+   */
+  housingFundBase?: number;
+
+  /**
+   * /// 公积金（元） ///
+   */
+  housingFundAmount?: number;
+
+  /**
+   * /// 缴纳合计（元） ///
+   */
+  totalAmount?: number;
+
+  /**
+   * /// 关联工厂 ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 缴纳状态（字典 humanresource_benefits_social_insurance_pay_status：0=待缴纳 1=已缴纳 2=已补缴） ///
+   */
+  payStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * SocialInsuranceCreate
+ * @description 对应后端 TaktSocialInsuranceCreateDto
+ */
+export interface SocialInsuranceCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 关联福利项目 ID（通常对应 humanresource_benefits_benefit_type 为社保/公积金的 TaktBenefitItem） ///
+   */
+  benefitItemId?: string;
+
+  /**
+   * /// 员工 ID ///
+   */
+  employeeHeaderId: string;
+
+  /**
+   * /// 员工姓名 ///
+   */
+  employeeName: string;
+
+  /**
+   * /// 缴纳期间（如 2026-06） ///
+   */
+  payPeriod: string;
+
+  /**
+   * /// 社保缴纳基数（元） ///
+   */
+  socialSecurityBase: number;
+
+  /**
+   * /// 养老保险（元） ///
+   */
+  pensionAmount: number;
+
+  /**
+   * /// 医疗保险（元） ///
+   */
+  medicalAmount: number;
+
+  /**
+   * /// 失业保险（元） ///
+   */
+  unemploymentAmount: number;
+
+  /**
+   * /// 工伤保险（元） ///
+   */
+  injuryAmount: number;
+
+  /**
+   * /// 生育保险（元） ///
+   */
+  maternityAmount: number;
+
+  /**
+   * /// 公积金缴纳基数（元） ///
+   */
+  housingFundBase: number;
+
+  /**
+   * /// 公积金（元） ///
+   */
+  housingFundAmount: number;
+
+  /**
+   * /// 缴纳合计（元） ///
+   */
+  totalAmount: number;
+
+  /**
+   * /// 关联工厂 ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 缴纳状态（字典 humanresource_benefits_social_insurance_pay_status：0=待缴纳 1=已缴纳 2=已补缴） ///
+   */
+  payStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * SocialInsuranceUpdate
+ * @description 对应后端 TaktSocialInsuranceUpdateDto
+ */
+export interface SocialInsuranceUpdate extends SocialInsuranceCreate {
+  /**
+   * /// SocialInsuranceID（标识要更新的实体） ///
+   */
+  socialInsuranceId: string;
+}

@@ -18,6 +18,7 @@ import type {
 import type {
   TalentHiring,
   TalentHiringCreate,
+  TalentHiringQuery,
   TalentHiringUpdate
 } from '@/types/human-resource/talent/hiring.types';
 
@@ -36,7 +37,7 @@ const TALENT_HIRING_API_BASE = 'TaktTalentHirings';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<TalentHiring>>} 分页结果
  */
-export function getTalentHiringList(queryDto: any): Promise<TaktPagedResult<TalentHiring>> {
+export function getTalentHiringList(queryDto: TalentHiringQuery): Promise<TaktPagedResult<TalentHiring>> {
   return request<TaktPagedResult<TalentHiring>>({
     url: `${TALENT_HIRING_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importTalentHiring(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTalentHiring(
-  query?: any,
+  query?: TalentHiringQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -1,0 +1,52 @@
+/* ========================================
+ * 项目名称：节拍智控·TaktWise
+ * 命名空间：frontend/src/styles
+ * 文件名称：fonts.css
+ * 创建时间：2026-12-01
+ * 创建人：Takt365(Cursor AI)
+ * 功能描述：全站开源字体（OFL-1.1）；按 html[data-locale] 切换文种
+ *
+ * 英文 / Latin：Inter Variable（SIL OFL-1.1）
+ * 简体中文：Noto Sans SC Variable（SIL OFL-1.1）
+ * 繁体中文：Source Han Sans TC（Noto Sans TC Variable；SIL OFL-1.1）
+ * 日文：Source Han Sans JP（Noto Sans JP Variable；SIL OFL-1.1）
+ * 等宽：JetBrains Mono（SIL OFL-1.1）
+ * 版权信息：Copyright (c) 2025 Takt  All rights reserved.
+ * 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+ * ======================================== */
+
+:root {
+  --takt-font-sans-sc: 'Inter Variable', Inter, 'Noto Sans SC Variable', 'Noto Sans SC', sans-serif;
+  --takt-font-sans-tc: 'Inter Variable', Inter, 'Noto Sans TC Variable', 'Noto Sans TC', 'Source Han Sans TC', sans-serif;
+  --takt-font-sans-jp: 'Inter Variable', Inter, 'Noto Sans JP Variable', 'Noto Sans JP', 'Source Han Sans JP', 'Source Han Sans', sans-serif;
+  --takt-font-sans: var(--takt-font-sans-sc);
+  --takt-font-mono: 'JetBrains Mono', monospace;
+}
+
+html[data-locale='zh-CN'],
+html[data-locale='zh-SG'],
+html[lang='zh-CN'],
+html[lang='zh-SG'] {
+  --takt-font-sans: var(--takt-font-sans-sc);
+}
+
+html[data-locale='zh-HK'],
+html[data-locale='zh-TW'],
+html[lang='zh-HK'],
+html[lang='zh-TW'] {
+  --takt-font-sans: var(--takt-font-sans-tc);
+}
+
+html[data-locale='ja-JP'],
+html[data-locale='ja'],
+html[lang='ja-JP'],
+html[lang='ja'] {
+  --takt-font-sans: var(--takt-font-sans-jp);
+}
+
+html[data-locale='en-US'],
+html[data-locale='en'],
+html[lang='en-US'],
+html[lang='en'] {
+  --takt-font-sans: 'Inter Variable', Inter, sans-serif;
+}

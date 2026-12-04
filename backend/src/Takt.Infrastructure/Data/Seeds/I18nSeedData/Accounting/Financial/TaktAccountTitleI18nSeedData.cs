@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Accounting.Financial
 // 文件名称：TaktAccountTitleI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：AccountTitle 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktAccountTitle 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -208,22 +208,22 @@ public class TaktAccountTitleI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.accounttitle.isbank", "zh-HK", "银行科目_hk", "银行科目（字典 sys_yes_no；1=是，0=否）"),
 
             // entity.accounttitle.validfrom
-            new CultureLineSeedItem("entity.accounttitle.validfrom", "en-US", "生效日期_us", "生效日期"),
+            new CultureLineSeedItem("entity.accounttitle.validfrom", "en-US", "有效起始日_us", "有效起始日"),
             // entity.accounttitle.validfrom
-            new CultureLineSeedItem("entity.accounttitle.validfrom", "ja-JP", "生效日期_jp", "生效日期"),
+            new CultureLineSeedItem("entity.accounttitle.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
             // entity.accounttitle.validfrom
-            new CultureLineSeedItem("entity.accounttitle.validfrom", "zh-CN", "生效日期", "生效日期"),
+            new CultureLineSeedItem("entity.accounttitle.validfrom", "zh-CN", "有效起始日", "有效起始日"),
             // entity.accounttitle.validfrom
-            new CultureLineSeedItem("entity.accounttitle.validfrom", "zh-HK", "生效日期_hk", "生效日期"),
+            new CultureLineSeedItem("entity.accounttitle.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
             // entity.accounttitle.validto
-            new CultureLineSeedItem("entity.accounttitle.validto", "en-US", "失效日期_us", "失效日期"),
+            new CultureLineSeedItem("entity.accounttitle.validto", "en-US", "有效截止日_us", "有效截止日"),
             // entity.accounttitle.validto
-            new CultureLineSeedItem("entity.accounttitle.validto", "ja-JP", "失效日期_jp", "失效日期"),
+            new CultureLineSeedItem("entity.accounttitle.validto", "ja-JP", "有效截止日_jp", "有效截止日"),
             // entity.accounttitle.validto
-            new CultureLineSeedItem("entity.accounttitle.validto", "zh-CN", "失效日期", "失效日期"),
+            new CultureLineSeedItem("entity.accounttitle.validto", "zh-CN", "有效截止日", "有效截止日"),
             // entity.accounttitle.validto
-            new CultureLineSeedItem("entity.accounttitle.validto", "zh-HK", "失效日期_hk", "失效日期"),
+            new CultureLineSeedItem("entity.accounttitle.validto", "zh-HK", "有效截止日_hk", "有效截止日"),
 
             // entity.accounttitle.sortorder
             new CultureLineSeedItem("entity.accounttitle.sortorder", "en-US", "排序号_us", "排序号（回填）"),

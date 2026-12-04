@@ -19,6 +19,7 @@ import type {
   MeetingMinutes,
   MeetingMinutesCreate,
   MeetingMinutesObsolete,
+  MeetingMinutesQuery,
   MeetingMinutesUpdate
 } from '@/types/routine/meeting-center/meetingMinutes.types';
 
@@ -37,7 +38,7 @@ const MEETING_MINUTES_API_BASE = 'TaktMeetingMinutes';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MeetingMinutes>>} 分页结果
  */
-export function getMeetingMinutesList(queryDto: any): Promise<TaktPagedResult<MeetingMinutes>> {
+export function getMeetingMinutesList(queryDto: MeetingMinutesQuery): Promise<TaktPagedResult<MeetingMinutes>> {
   return request<TaktPagedResult<MeetingMinutes>>({
     url: `${MEETING_MINUTES_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importMeetingMinutes(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMeetingMinutes(
-  query?: any,
+  query?: MeetingMinutesQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

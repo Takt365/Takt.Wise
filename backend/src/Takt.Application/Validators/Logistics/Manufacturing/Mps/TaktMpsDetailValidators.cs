@@ -1,0 +1,149 @@
+// ========================================
+// 项目名称：节拍智控·TaktWise
+// 命名空间：Takt.Application.Validators.Logistics.Manufacturing.Mps
+// 文件名称：TaktMpsDetailValidators.cs
+// 创建时间：2026-12-04
+// 创建人：Takt365(Auto Generated)
+// 功能描述：MpsDetail 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktMpsDetail 生成，请按需审阅）
+// 
+// 版权信息：Copyright (c) 2025 Takt  All rights reserved.
+// 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+// ========================================
+
+using FluentValidation;
+using Takt.Application.Dtos.Logistics.Manufacturing.Mps;
+
+namespace Takt.Application.Validators.Logistics.Manufacturing.Mps;
+
+// ========================================
+// 创建MpsDetail 验证器
+// ========================================
+
+/// <summary>
+/// 创建MpsDetail DTO 验证器
+/// </summary>
+public class TaktMpsDetailCreateValidator : AbstractValidator<TaktMpsDetailCreateDto>
+{
+    /// <summary>
+    /// 初始化 创建MpsDetail 校验规则
+    /// </summary>
+    public TaktMpsDetailCreateValidator()
+    {
+        RuleFor(x => x.TenantCode)
+            .NotEmpty().WithMessage("租户编码不能为空")
+            .MaximumLength(3).WithMessage("租户编码长度不能超过3个字符");
+        RuleFor(x => x.CompanyCode)
+            .NotEmpty().WithMessage("公司代码不能为空")
+            .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
+        RuleFor(x => x.CultureCode)
+            .NotEmpty().WithMessage("区域文化编码不能为空")
+            .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
+        RuleFor(x => x.PlantCode)
+            .NotEmpty().WithMessage("工厂代码不能为空")
+            .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
+        RuleFor(x => x.DetailCode)
+            .NotEmpty().WithMessage("明细编码不能为空")
+            .MaximumLength(20).WithMessage("明细编码长度不能超过20个字符");
+        RuleFor(x => x.MpsCode)
+            .NotEmpty().WithMessage("MPS 编码不能为空")
+            .MaximumLength(20).WithMessage("MPS 编码长度不能超过20个字符");
+        RuleFor(x => x.MaterialCode)
+            .NotEmpty().WithMessage("物料编码不能为空")
+            .MaximumLength(20).WithMessage("物料编码长度不能超过20个字符");
+        RuleFor(x => x.UnitOfMeasure)
+            .NotEmpty().WithMessage("计量单位不能为空")
+            .MaximumLength(40).WithMessage("计量单位长度不能超过40个字符");
+        RuleFor(x => x.ExtField)
+            .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
+        RuleFor(x => x.Remark)
+            .MaximumLength(500).WithMessage("备注长度不能超过500个字符");
+    }
+}
+
+// ========================================
+// 更新MpsDetail 验证器
+// ========================================
+
+/// <summary>
+/// 更新MpsDetail DTO 验证器
+/// </summary>
+public class TaktMpsDetailUpdateValidator : AbstractValidator<TaktMpsDetailUpdateDto>
+{
+    /// <summary>
+    /// 初始化 更新MpsDetail 校验规则
+    /// </summary>
+    public TaktMpsDetailUpdateValidator()
+    {
+        RuleFor(x => x.MpsDetailId)
+            .GreaterThan(0).WithMessage("MpsDetailID无效");
+        RuleFor(x => x.TenantCode)
+            .NotEmpty().WithMessage("租户编码不能为空")
+            .MaximumLength(3).WithMessage("租户编码长度不能超过3个字符");
+        RuleFor(x => x.CompanyCode)
+            .NotEmpty().WithMessage("公司代码不能为空")
+            .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符");
+        RuleFor(x => x.CultureCode)
+            .NotEmpty().WithMessage("区域文化编码不能为空")
+            .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符");
+        RuleFor(x => x.PlantCode)
+            .NotEmpty().WithMessage("工厂代码不能为空")
+            .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
+        RuleFor(x => x.DetailCode)
+            .NotEmpty().WithMessage("明细编码不能为空")
+            .MaximumLength(20).WithMessage("明细编码长度不能超过20个字符");
+        RuleFor(x => x.MpsCode)
+            .NotEmpty().WithMessage("MPS 编码不能为空")
+            .MaximumLength(20).WithMessage("MPS 编码长度不能超过20个字符");
+        RuleFor(x => x.MaterialCode)
+            .NotEmpty().WithMessage("物料编码不能为空")
+            .MaximumLength(20).WithMessage("物料编码长度不能超过20个字符");
+        RuleFor(x => x.UnitOfMeasure)
+            .NotEmpty().WithMessage("计量单位不能为空")
+            .MaximumLength(40).WithMessage("计量单位长度不能超过40个字符");
+        RuleFor(x => x.ExtField)
+            .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
+        RuleFor(x => x.Remark)
+            .MaximumLength(500).WithMessage("备注长度不能超过500个字符");
+    }
+}
+
+// ========================================
+// 导入MpsDetail 验证器
+// ========================================
+
+/// <summary>
+/// 导入MpsDetail DTO 验证器
+/// </summary>
+public class TaktMpsDetailImportValidator : AbstractValidator<TaktMpsDetailImportDto>
+{
+    /// <summary>
+    /// 初始化 导入MpsDetail 校验规则
+    /// </summary>
+    public TaktMpsDetailImportValidator()
+    {
+        RuleFor(x => x.TenantCode)
+            .MaximumLength(3).WithMessage("租户编码长度不能超过3个字符").When(x => !string.IsNullOrWhiteSpace(x.TenantCode));
+        RuleFor(x => x.CompanyCode)
+            .MaximumLength(4).WithMessage("公司代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.CompanyCode));
+        RuleFor(x => x.CultureCode)
+            .MaximumLength(5).WithMessage("区域文化编码长度不能超过5个字符").When(x => !string.IsNullOrWhiteSpace(x.CultureCode));
+        RuleFor(x => x.PlantCode)
+            .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
+        RuleFor(x => x.DetailCode)
+            .NotEmpty().WithMessage("明细编码不能为空")
+            .MaximumLength(20).WithMessage("明细编码长度不能超过20个字符");
+        RuleFor(x => x.MpsCode)
+            .NotEmpty().WithMessage("MPS 编码不能为空")
+            .MaximumLength(20).WithMessage("MPS 编码长度不能超过20个字符");
+        RuleFor(x => x.MaterialCode)
+            .NotEmpty().WithMessage("物料编码不能为空")
+            .MaximumLength(20).WithMessage("物料编码长度不能超过20个字符");
+        RuleFor(x => x.UnitOfMeasure)
+            .NotEmpty().WithMessage("计量单位不能为空")
+            .MaximumLength(40).WithMessage("计量单位长度不能超过40个字符");
+        RuleFor(x => x.ExtField)
+            .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符").When(x => !string.IsNullOrWhiteSpace(x.ExtField));
+        RuleFor(x => x.Remark)
+            .MaximumLength(500).WithMessage("备注长度不能超过500个字符").When(x => !string.IsNullOrWhiteSpace(x.Remark));
+    }
+}

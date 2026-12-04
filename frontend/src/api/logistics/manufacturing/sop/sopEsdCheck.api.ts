@@ -18,6 +18,7 @@ import type {
 import type {
   SopEsdCheck,
   SopEsdCheckCreate,
+  SopEsdCheckQuery,
   SopEsdCheckUpdate
 } from '@/types/logistics/manufacturing/sop/sopEsdCheck.types';
 
@@ -36,7 +37,7 @@ const SOP_ESD_CHECK_API_BASE = 'TaktSopEsdChecks';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopEsdCheck>>} 分页结果
  */
-export function getSopEsdCheckList(queryDto: any): Promise<TaktPagedResult<SopEsdCheck>> {
+export function getSopEsdCheckList(queryDto: SopEsdCheckQuery): Promise<TaktPagedResult<SopEsdCheck>> {
   return request<TaktPagedResult<SopEsdCheck>>({
     url: `${SOP_ESD_CHECK_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importSopEsdCheck(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopEsdCheck(
-  query?: any,
+  query?: SopEsdCheckQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

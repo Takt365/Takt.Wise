@@ -18,6 +18,7 @@ import type {
 import type {
   EmployeeAddress,
   EmployeeAddressCreate,
+  EmployeeAddressQuery,
   EmployeeAddressUpdate
 } from '@/types/human-resource/personnel/employeeAddress.types';
 
@@ -36,7 +37,7 @@ const EMPLOYEE_ADDRESS_API_BASE = 'TaktEmployeeAddresses';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeAddress>>} 分页结果
  */
-export function getEmployeeAddressList(queryDto: any): Promise<TaktPagedResult<EmployeeAddress>> {
+export function getEmployeeAddressList(queryDto: EmployeeAddressQuery): Promise<TaktPagedResult<EmployeeAddress>> {
   return request<TaktPagedResult<EmployeeAddress>>({
     url: `${EMPLOYEE_ADDRESS_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importEmployeeAddress(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeAddress(
-  query?: any,
+  query?: EmployeeAddressQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

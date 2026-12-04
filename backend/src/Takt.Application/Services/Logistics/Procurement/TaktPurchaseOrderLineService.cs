@@ -30,7 +30,9 @@ namespace Takt.Application.Services.Logistics.Procurement;
 public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderLineService
 {
     private readonly ITaktCompanyRepository<TaktPurchaseOrderLine> _purchaseOrderLineRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseOrderHeader> _purchaseOrderHeaderRepository;
     private readonly ITaktApprovalRepository<TaktPurchaseRequestHeader> _purchaseRequestHeaderRepository;
+    private readonly ITaktProcurementRoundingService _procurementRoundingService;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -38,24 +40,30 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
     /// 构造函数
     /// </summary>
     /// <param name="purchaseOrderLineRepository">采购订单明细仓储</param>
+    /// <param name="purchaseOrderHeaderRepository">采购订单仓储</param>
     /// <param name="purchaseRequestHeaderRepository">采购申请仓储</param>
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="procurementRoundingService">采购舍入服务</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktPurchaseOrderLineService(
         ITaktCompanyRepository<TaktPurchaseOrderLine> purchaseOrderLineRepository,
+        ITaktCompanyRepository<TaktPurchaseOrderHeader> purchaseOrderHeaderRepository,
         ITaktApprovalRepository<TaktPurchaseRequestHeader> purchaseRequestHeaderRepository,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
+        ITaktProcurementRoundingService procurementRoundingService,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
         _purchaseOrderLineRepository = purchaseOrderLineRepository;
+        _purchaseOrderHeaderRepository = purchaseOrderHeaderRepository;
         _purchaseRequestHeaderRepository = purchaseRequestHeaderRepository;
         _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
+        _procurementRoundingService = procurementRoundingService;
     }
 
     /// <summary>
@@ -148,6 +156,7 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
         entity = await _purchaseOrderLineRepository.CreateAsync(entity);
+        await RefreshPurchaseOrderTaxTotalAsync(entity.PurchaseOrderHeaderId);
         return await GetPurchaseOrderLineByIdAsync(entity.Id) ?? entity.Adapt<TaktPurchaseOrderLineDto>();
     }
 
@@ -177,6 +186,7 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
             throw new TaktBusinessException("采购订单明细的PurchaseOrderHeaderId、LineNumber、MaterialCode已存在");
         }
         await _purchaseOrderLineRepository.UpdateAsync(entity);
+        await RefreshPurchaseOrderTaxTotalAsync(entity.PurchaseOrderHeaderId);
         return await GetPurchaseOrderLineByIdAsync(id) ?? throw new TaktBusinessException("采购订单明细不存在");
     }
 
@@ -202,6 +212,7 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
         }
         entity.IsObsolete = 1;
         await _purchaseOrderLineRepository.UpdateAsync(entity);
+        await RefreshPurchaseOrderTaxTotalAsync(entity.PurchaseOrderHeaderId);
     }
 
     /// <summary>
@@ -257,6 +268,7 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
         }
         entity.IsObsolete = dto.IsObsolete;
         await _purchaseOrderLineRepository.UpdateAsync(entity);
+        await RefreshPurchaseOrderTaxTotalAsync(entity.PurchaseOrderHeaderId);
         return await GetPurchaseOrderLineByIdAsync(dto.PurchaseOrderLineId) ?? throw new TaktBusinessException("采购订单明细不存在");
     }
 
@@ -320,6 +332,7 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
                 await _purchaseOrderLineRepository.CreateAsync(entity);
+                await RefreshPurchaseOrderTaxTotalAsync(entity.PurchaseOrderHeaderId);
                 success += 1;
             }
             catch (Exception ex)
@@ -397,7 +410,7 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
                 || (x.MaterialCode != null && x.MaterialCode.Contains(keywords))
                 || (x.MaterialDescription != null && x.MaterialDescription.Contains(keywords))
                 || (x.MaterialSpecification != null && x.MaterialSpecification.Contains(keywords))
-                || (x.PurchaseConditionCode != null && x.PurchaseConditionCode.Contains(keywords))
+                || (x.PricingConditionCode != null && x.PricingConditionCode.Contains(keywords))
                 || (x.SupplierMaterialCode != null && x.SupplierMaterialCode.Contains(keywords))
                 || (x.PurchaseUnit != null && x.PurchaseUnit.Contains(keywords))
                 || (x.TaxCode != null && x.TaxCode.Contains(keywords))
@@ -469,18 +482,6 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
             exp = exp.And(x => x.MaterialSpecification != null && x.MaterialSpecification.Contains(materialSpecification));
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto?.PurchaseConditionCode))
-        {
-            var purchaseConditionCode = queryDto.PurchaseConditionCode;
-            exp = exp.And(x => x.PurchaseConditionCode != null && x.PurchaseConditionCode.Contains(purchaseConditionCode));
-        }
-
-        if (queryDto?.PurchaseConditionLineNumber.HasValue == true)
-        {
-            var purchaseConditionLineNumber = queryDto.PurchaseConditionLineNumber.Value;
-            exp = exp.And(x => x.PurchaseConditionLineNumber == purchaseConditionLineNumber);
-        }
-
         if (!string.IsNullOrWhiteSpace(queryDto?.PricingConditionCode))
         {
             var pricingConditionCode = queryDto.PricingConditionCode;
@@ -527,18 +528,6 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
         {
             var purchaseUnitPrice = queryDto.PurchaseUnitPrice.Value;
             exp = exp.And(x => x.PurchaseUnitPrice == purchaseUnitPrice);
-        }
-
-        if (queryDto?.DiscountRate.HasValue == true)
-        {
-            var discountRate = queryDto.DiscountRate.Value;
-            exp = exp.And(x => x.DiscountRate == discountRate);
-        }
-
-        if (queryDto?.DiscountAmount.HasValue == true)
-        {
-            var discountAmount = queryDto.DiscountAmount.Value;
-            exp = exp.And(x => x.DiscountAmount == discountAmount);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.TaxCode))
@@ -707,14 +696,6 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.PurchaseConditionCode))
-        {
-            return true;
-        }
-        if (queryDto.PurchaseConditionLineNumber.HasValue)
-        {
-            return true;
-        }
         if (!string.IsNullOrWhiteSpace(queryDto.PricingConditionCode))
         {
             return true;
@@ -744,14 +725,6 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
             return true;
         }
         if (queryDto.PurchaseUnitPrice.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.DiscountRate.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.DiscountAmount.HasValue)
         {
             return true;
         }
@@ -827,11 +800,43 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
     }
 
     /// <summary>
+    /// 按未作废明细回填订单总数量、订单总金额、税费总金额
+    /// </summary>
+    /// <param name="purchaseOrderHeaderId">采购订单主键</param>
+    /// <returns>任务</returns>
+    private async Task RefreshPurchaseOrderTaxTotalAsync(long purchaseOrderHeaderId)
+    {
+        if (purchaseOrderHeaderId <= 0)
+        {
+            return;
+        }
+        var header = await _purchaseOrderHeaderRepository.GetByIdAsync(purchaseOrderHeaderId);
+        if (header == null)
+        {
+            return;
+        }
+        var lines = await _purchaseOrderLineRepository.GetListAsync(x => x.PurchaseOrderHeaderId == purchaseOrderHeaderId && x.IsObsolete == 0);
+        _procurementRoundingService.ApplyPurchaseOrderHeader(header, lines);
+        await _purchaseOrderHeaderRepository.UpdateAsync(header);
+    }
+
+    /// <summary>
     /// 行上补齐来源采购申请编码，并给计划交货时间默认 30 天
     /// </summary>
     /// <param name="line">采购订单行</param>
     private async Task PreparePurchaseOrderLineAsync(TaktPurchaseOrderLine line)
     {
+        if (line.PurchaseOrderHeaderId <= 0)
+        {
+            throw new TaktBusinessException("采购订单不存在");
+        }
+        var header = await _purchaseOrderHeaderRepository.GetByIdAsync(line.PurchaseOrderHeaderId);
+        if (header == null)
+        {
+            throw new TaktBusinessException("采购订单不存在");
+        }
+        var taxRatePercent = await _procurementRoundingService.ResolveRatePercentAsync(header.TaxCode);
+        _procurementRoundingService.ApplyPurchaseLine(line, header.TaxCode, taxRatePercent);
         if (line.PlannedDeliveryTime <= 0)
         {
             line.PlannedDeliveryTime = 30;
@@ -840,11 +845,6 @@ public class TaktPurchaseOrderLineService : TaktServiceBase, ITaktPurchaseOrderL
         if (line.PricingConditionCode == null)
         {
             line.PricingConditionLineNumber = null;
-        }
-        line.PurchaseConditionCode = string.IsNullOrWhiteSpace(line.PurchaseConditionCode) ? null : line.PurchaseConditionCode.Trim();
-        if (line.PurchaseConditionCode == null)
-        {
-            line.PurchaseConditionLineNumber = null;
         }
         if (string.IsNullOrWhiteSpace(line.PurchaseRequestCode))
         {

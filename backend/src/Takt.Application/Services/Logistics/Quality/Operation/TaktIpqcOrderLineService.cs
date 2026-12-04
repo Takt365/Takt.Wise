@@ -30,7 +30,9 @@ namespace Takt.Application.Services.Logistics.Quality.Operation;
 public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineService
 {
     private readonly ITaktCompanyRepository<TaktIpqcOrderLine> _ipqcOrderLineRepository;
+    private readonly ITaktCompanyRepository<TaktIpqcOrderHeader> _ipqcOrderHeaderRepository;
     private readonly ITaktCompanyRepository<TaktIpqcDefectHandling> _ipqcDefectHandlingRepository;
+    private readonly ITaktOperationRoundingService _operationRoundingService;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -38,14 +40,18 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
     /// 构造函数
     /// </summary>
     /// <param name="ipqcOrderLineRepository">制程检验单明细仓储</param>
+    /// <param name="ipqcOrderHeaderRepository">制程检验单仓储</param>
     /// <param name="ipqcDefectHandlingRepository">IpqcDefectHandling仓储</param>
+    /// <param name="operationRoundingService">品质作业舍入服务</param>
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktIpqcOrderLineService(
         ITaktCompanyRepository<TaktIpqcOrderLine> ipqcOrderLineRepository,
+        ITaktCompanyRepository<TaktIpqcOrderHeader> ipqcOrderHeaderRepository,
         ITaktCompanyRepository<TaktIpqcDefectHandling> ipqcDefectHandlingRepository,
+        ITaktOperationRoundingService operationRoundingService,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
@@ -53,7 +59,9 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
         : base(userContext, localizationService)
     {
         _ipqcOrderLineRepository = ipqcOrderLineRepository;
+        _ipqcOrderHeaderRepository = ipqcOrderHeaderRepository;
         _ipqcDefectHandlingRepository = ipqcDefectHandlingRepository;
+        _operationRoundingService = operationRoundingService;
         _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
     }
@@ -130,6 +138,7 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
     {
         var entity = dto.Adapt<TaktIpqcOrderLine>();
         entity.IsObsolete = 0;
+        _operationRoundingService.ApplyIpqcOrderLine(entity);
         var isUnique_ix_takt_logistics_quality_ipqc_order_item_order_line_unique = await _uniqueValidator.IsUniqueAsync(
             _ipqcOrderLineRepository,
             x => x.IpqcOrderHeaderId == entity.IpqcOrderHeaderId
@@ -148,6 +157,7 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
         }
         entity = await _ipqcOrderLineRepository.CreateAsync(entity);
                 await SaveIpqcOrderLineChildrenAsync(entity, dto);
+        await RefreshIpqcOrderQuantityAsync(entity.IpqcOrderHeaderId);
         return await GetIpqcOrderLineByIdAsync(entity.Id) ?? entity.Adapt<TaktIpqcOrderLineDto>();
     }
 
@@ -165,6 +175,7 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
             throw new TaktBusinessException("制程检验单明细不存在");
         }
         dto.Adapt(entity);
+        _operationRoundingService.ApplyIpqcOrderLine(entity);
         var isUnique_ix_takt_logistics_quality_ipqc_order_item_order_line_unique = await _uniqueValidator.IsUniqueAsync(
             _ipqcOrderLineRepository,
             x => x.IpqcOrderHeaderId == entity.IpqcOrderHeaderId
@@ -176,6 +187,7 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
         }
         await _ipqcOrderLineRepository.UpdateAsync(entity);
                 await SaveIpqcOrderLineChildrenAsync(entity, dto);
+        await RefreshIpqcOrderQuantityAsync(entity.IpqcOrderHeaderId);
         return await GetIpqcOrderLineByIdAsync(id) ?? throw new TaktBusinessException("制程检验单明细不存在");
     }
 
@@ -191,12 +203,14 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
         {
             throw new TaktBusinessException("制程检验单明细不存在或已删除");
         }
+        var headerId = entity.IpqcOrderHeaderId;
         await _ipqcDefectHandlingRepository.DeleteAsync(x => x.IpqcOrderLineId == entity.Id);
         var deleted = await _ipqcOrderLineRepository.DeleteAsync(id);
         if (!deleted)
         {
             throw new TaktBusinessException("制程检验单明细不存在或已删除");
         }
+        await RefreshIpqcOrderQuantityAsync(headerId);
     }
 
     /// <summary>
@@ -252,6 +266,7 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
         }
         entity.IsObsolete = dto.IsObsolete;
         await _ipqcOrderLineRepository.UpdateAsync(entity);
+        await RefreshIpqcOrderQuantityAsync(entity.IpqcOrderHeaderId);
         return await GetIpqcOrderLineByIdAsync(dto.IpqcOrderLineId) ?? throw new TaktBusinessException("制程检验单明细不存在");
     }
 
@@ -286,6 +301,7 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
             return (0, 0, errors);
         }
         var importSeenKeys = new HashSet<string>(StringComparer.Ordinal);
+        var touchedHeaderIds = new HashSet<long>();
         for (var i = 0; i < rows.Count; i++)
         {
             try
@@ -312,7 +328,9 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
                     var businessCode = !string.IsNullOrWhiteSpace(entity.IpqcOrderCode) ? entity.IpqcOrderCode : entity.IpqcOrderHeaderId.ToString();
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
+                _operationRoundingService.ApplyIpqcOrderLine(entity);
                 await _ipqcOrderLineRepository.CreateAsync(entity);
+                touchedHeaderIds.Add(entity.IpqcOrderHeaderId);
                 success += 1;
             }
             catch (Exception ex)
@@ -320,6 +338,10 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
                 fail += 1;
                 errors.Add($"第{i + 2}行: {ex.Message}");
             }
+        }
+        foreach (var headerId in touchedHeaderIds)
+        {
+            await RefreshIpqcOrderQuantityAsync(headerId);
         }
         return (success, fail, errors);
     }
@@ -503,6 +525,27 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
             }
         }
     }
+    /// <summary>
+    /// 按未作废明细回填生产总数、总抽样数量、总合格数量、总不合格数量、总验退数量。
+    /// </summary>
+    /// <param name="ipqcOrderHeaderId">制程检验单主键</param>
+    /// <returns>任务</returns>
+    private async Task RefreshIpqcOrderQuantityAsync(long ipqcOrderHeaderId)
+    {
+        if (ipqcOrderHeaderId <= 0)
+        {
+            return;
+        }
+        var header = await _ipqcOrderHeaderRepository.GetByIdAsync(ipqcOrderHeaderId);
+        if (header == null)
+        {
+            return;
+        }
+        var lines = await _ipqcOrderLineRepository.GetListAsync(x => x.IpqcOrderHeaderId == ipqcOrderHeaderId);
+        _operationRoundingService.ApplyIpqcOrderHeader(header, lines);
+        await _ipqcOrderHeaderRepository.UpdateAsync(header);
+    }
+
     // ========================================
     // 查询表达式
     // ========================================

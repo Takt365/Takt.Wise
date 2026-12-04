@@ -18,6 +18,7 @@ import type {
 import type {
   ChangeoverMatrix,
   ChangeoverMatrixCreate,
+  ChangeoverMatrixQuery,
   ChangeoverMatrixStatus,
   ChangeoverMatrixUpdate
 } from '@/types/logistics/manufacturing/aps/changeoverMatrix.types';
@@ -37,7 +38,7 @@ const CHANGEOVER_MATRIX_API_BASE = 'TaktChangeoverMatrixes';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ChangeoverMatrix>>} 分页结果
  */
-export function getChangeoverMatrixList(queryDto: any): Promise<TaktPagedResult<ChangeoverMatrix>> {
+export function getChangeoverMatrixList(queryDto: ChangeoverMatrixQuery): Promise<TaktPagedResult<ChangeoverMatrix>> {
   return request<TaktPagedResult<ChangeoverMatrix>>({
     url: `${CHANGEOVER_MATRIX_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importChangeoverMatrix(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportChangeoverMatrix(
-  query?: any,
+  query?: ChangeoverMatrixQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Manufacturing.Mds
 // 文件名称：TaktSalesForecastLineValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：SalesForecastLine 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktSalesForecastLine 生成，请按需审阅）
 // 
@@ -46,9 +46,6 @@ public class TaktSalesForecastLineCreateValidator : AbstractValidator<TaktSalesF
         RuleFor(x => x.SalesForecastCode)
             .NotEmpty().WithMessage("销售预测编码不能为空")
             .MaximumLength(20).WithMessage("销售预测编码长度不能超过20个字符");
-        RuleFor(x => x.FiscalYear)
-            .NotEmpty().WithMessage("财年不能为空")
-            .MaximumLength(6).WithMessage("财年长度不能超过6个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -89,9 +86,6 @@ public class TaktSalesForecastLineUpdateValidator : AbstractValidator<TaktSalesF
         RuleFor(x => x.SalesForecastCode)
             .NotEmpty().WithMessage("销售预测编码不能为空")
             .MaximumLength(20).WithMessage("销售预测编码长度不能超过20个字符");
-        RuleFor(x => x.FiscalYear)
-            .NotEmpty().WithMessage("财年不能为空")
-            .MaximumLength(6).WithMessage("财年长度不能超过6个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -126,9 +120,6 @@ public class TaktSalesForecastLineImportValidator : AbstractValidator<TaktSalesF
         RuleFor(x => x.SalesForecastCode)
             .NotEmpty().WithMessage("销售预测编码不能为空")
             .MaximumLength(20).WithMessage("销售预测编码长度不能超过20个字符");
-        RuleFor(x => x.FiscalYear)
-            .NotEmpty().WithMessage("财年不能为空")
-            .MaximumLength(6).WithMessage("财年长度不能超过6个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符").When(x => !string.IsNullOrWhiteSpace(x.ExtField));
         RuleFor(x => x.Remark)

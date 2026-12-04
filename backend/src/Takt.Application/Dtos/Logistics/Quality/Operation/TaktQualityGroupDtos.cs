@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Quality.Operation
 // 文件名称：TaktQualityGroupDtos.cs
-// 创建时间：2026-08-11
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：QualityGroup 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktQualityGroup 生成，请按需审阅）
 // 
@@ -22,7 +22,7 @@ namespace Takt.Application.Dtos.Logistics.Quality.Operation;
 // ========================================
 
 /// <summary>
-/// 质量组主数据实体（公司级；按质量组类别区分的质量业务组织分组）
+/// 质量组主数据实体（公司级；按质量组类别 IQC组、QA组、IPQC组、责任组、处理组、质量负责人组 区分的质量业务组织分组）
 /// 对应前端 TaktQualityGroupDto
 /// 继承 TaktCompanyDtoBase
 /// </summary>
@@ -36,7 +36,7 @@ public class TaktQualityGroupDto : TaktCompanyDtoBase
     public long QualityGroupId { get; set; }
 
     /// <summary>
-    /// 质量组编码（3）
+    /// 质量组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 质量组编码规则生成并展示，非手输；单据类型菜单：质量组）
     /// </summary>
     public string QualityGroupCode { get; set; } = string.Empty;
 
@@ -98,7 +98,7 @@ public class TaktQualityGroupQueryDto : TaktPagedQuery
     public string? TenantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司代码
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
     /// </summary>
     public string? CompanyCode { get; set; } = string.Empty;
 
@@ -113,7 +113,7 @@ public class TaktQualityGroupQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 质量组编码（3）
+    /// 质量组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 质量组编码规则生成并展示，非手输；单据类型菜单：质量组）
     /// </summary>
     public string? QualityGroupCode { get; set; } = string.Empty;
 
@@ -203,16 +203,20 @@ public class TaktQualityGroupCreateDto
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
-    [Required(ErrorMessage = "工厂代码（选项 TaktPlants/options；DictValue=PlantCode）不能为空")]
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 质量组编码（3）
+    /// 质量组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 质量组编码规则生成并展示，非手输；单据类型菜单：质量组）
     /// </summary>
-    [Required(ErrorMessage = "质量组编码（3）不能为空")]
+    [Required(ErrorMessage = "质量组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 质量组编码规则生成并展示，非手输；单据类型菜单：质量组）不能为空")]
     public string QualityGroupCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+    /// </summary>
+    public string? NumberingRuleCode { get; set; }
 
     /// <summary>
     /// 质量组名称
@@ -326,8 +330,32 @@ public class TaktQualityGroupSortDto
     /// <summary>
     /// 排序号（回填）（越小越靠前）
     /// </summary>
-    [Required(ErrorMessage = "排序号（越小越靠前）不能为空")]
+    [Required(ErrorMessage = "排序号（回填）（越小越靠前）不能为空")]
     public int SortOrder { get; set; } = 0;
+}
+
+// ========================================
+// QualityGroup 内置 DTO
+// ========================================
+
+/// <summary>
+/// QualityGroup 内置更新 DTO
+/// </summary>
+public class TaktQualityGroupBuiltInDto
+{
+    /// <summary>
+    /// QualityGroupID
+    /// </summary>
+    [Required(ErrorMessage = "ID不能为空")]
+    [AdaptMember("Id")]
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long QualityGroupId { get; set; }
+
+    /// <summary>
+    /// 内置（字典 sys_yes_no；1=是，0=否）
+    /// </summary>
+    [Required(ErrorMessage = "内置不能为空")]
+    public int IsBuiltIn { get; set; } = 0;
 }
 
 // ========================================
@@ -355,12 +383,12 @@ public class TaktQualityGroupTemplateDto
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 质量组编码（3）
+    /// 质量组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 质量组编码规则生成并展示，非手输；单据类型菜单：质量组）
     /// </summary>
     public string? QualityGroupCode { get; set; } = string.Empty;
 
@@ -432,12 +460,12 @@ public class TaktQualityGroupImportDto
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 质量组编码（3）
+    /// 质量组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 质量组编码规则生成并展示，非手输；单据类型菜单：质量组）
     /// </summary>
     public string? QualityGroupCode { get; set; } = string.Empty;
 
@@ -515,7 +543,12 @@ public class TaktQualityGroupExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 质量组编码（3）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 质量组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 质量组编码规则生成并展示，非手输；单据类型菜单：质量组）
     /// </summary>
     public string QualityGroupCode { get; set; } = string.Empty;
 

@@ -18,6 +18,7 @@ import type {
 import type {
   PurchaseForecastHeader,
   PurchaseForecastHeaderCreate,
+  PurchaseForecastHeaderQuery,
   PurchaseForecastHeaderStatus,
   PurchaseForecastHeaderUpdate
 } from '@/types/logistics/procurement/purchaseForecastHeader.types';
@@ -37,7 +38,7 @@ const PURCHASE_FORECAST_HEADER_API_BASE = 'TaktPurchaseForecastHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseForecastHeader>>} 分页结果
  */
-export function getPurchaseForecastHeaderList(queryDto: any): Promise<TaktPagedResult<PurchaseForecastHeader>> {
+export function getPurchaseForecastHeaderList(queryDto: PurchaseForecastHeaderQuery): Promise<TaktPagedResult<PurchaseForecastHeader>> {
   return request<TaktPagedResult<PurchaseForecastHeader>>({
     url: `${PURCHASE_FORECAST_HEADER_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importPurchaseForecastHeader(file: globalThis.File, sheetName?: 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseForecastHeader(
-  query?: any,
+  query?: PurchaseForecastHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

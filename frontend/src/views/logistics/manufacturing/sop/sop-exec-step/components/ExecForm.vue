@@ -344,6 +344,7 @@
  * @module views/logistics/manufacturing/sop/sop-exec-step/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { SopExecCreate } from '@/types/logistics/manufacturing/sop/execHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
@@ -448,7 +449,7 @@ const sopExecStepFormColumns = computed<TaktEditableTableColumn[]>(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<SopExecCreate & { sopExecHeaderId?: string }> | null | undefined) {
-  childSopExecStepRows.value = ((val as any)?.steps ?? []) as Record<string, unknown>[]
+  childSopExecStepRows.value = readUnknownRecordList(copyUnknownRecord(val).steps)
 }
 
 function createDefaultSopExecStepRow(): Record<string, unknown> {
@@ -494,7 +495,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   processSegmentType: 1,
@@ -520,9 +521,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.sopExecHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).steps
+    delete next.steps
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -533,7 +534,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -659,7 +660,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('processSegmentType' in payload) {
     const rawprocessSegmentType = payload.processSegmentType
@@ -684,7 +685,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopExecHeaderId)
+  applyScopeDefaults(formState, !props.formData?.sopExecHeaderId)
   childSopExecStepRows.value = []
   sopExecStepTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

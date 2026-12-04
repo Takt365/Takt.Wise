@@ -19,6 +19,7 @@ import type {
   CountersignLine,
   CountersignLineCreate,
   CountersignLineObsolete,
+  CountersignLineQuery,
   CountersignLineUpdate
 } from '@/types/accounting/financial/countersignLine.types';
 
@@ -37,7 +38,7 @@ const COUNTERSIGN_DETAIL_API_BASE = 'TaktCountersignLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CountersignLine>>} 分页结果
  */
-export function getCountersignLineList(queryDto: any): Promise<TaktPagedResult<CountersignLine>> {
+export function getCountersignLineList(queryDto: CountersignLineQuery): Promise<TaktPagedResult<CountersignLine>> {
   return request<TaktPagedResult<CountersignLine>>({
     url: `${COUNTERSIGN_DETAIL_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importCountersignLine(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCountersignLine(
-  query?: any,
+  query?: CountersignLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

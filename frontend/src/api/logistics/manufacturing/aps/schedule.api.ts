@@ -18,6 +18,7 @@ import type {
 import type {
   ApsScheduleHeader,
   ApsScheduleHeaderCreate,
+  ApsScheduleHeaderQuery,
   ApsScheduleHeaderStatus,
   ApsScheduleHeaderUpdate
 } from '@/types/logistics/manufacturing/aps/schedule.types';
@@ -37,7 +38,7 @@ const APS_SCHEDULE_API_BASE = 'TaktApsScheduleHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ApsScheduleHeader>>} 分页结果
  */
-export function getApsScheduleHeaderList(queryDto: any): Promise<TaktPagedResult<ApsScheduleHeader>> {
+export function getApsScheduleHeaderList(queryDto: ApsScheduleHeaderQuery): Promise<TaktPagedResult<ApsScheduleHeader>> {
   return request<TaktPagedResult<ApsScheduleHeader>>({
     url: `${APS_SCHEDULE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importApsScheduleHeader(file: globalThis.File, sheetName?: strin
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportApsScheduleHeader(
-  query?: any,
+  query?: ApsScheduleHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

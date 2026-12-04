@@ -49,7 +49,7 @@
     <!-- 表格 -->
     <TaktSingleTable
       :columns="columns"
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       :visible-column-keys="visibleColumnKeys"
       :id-column-key="'tenantId'"
       table-mode="single"
@@ -250,10 +250,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('ExtField')">
+      <div v-show="isFieldVisible('extField')">
       <a-form-item :label="t('common.page.entity.extfield')">
         <a-input
-          v-model:value="advancedQueryForm.ExtField"
+          v-model:value="advancedQueryForm.extField"
           :placeholder="t('common.page.form.placeholder.required', { field: t('common.page.entity.extfield') })"
           allow-clear
         />
@@ -279,7 +279,7 @@
       :checked-keys="visibleColumnKeys"
       :id-column-key="'tenantId'"
       :action-column-key="'action'"
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       table-mode="single"
       @update:checked-keys="handleColumnKeysChange"
       @reset="handleColumnSettingReset"
@@ -289,6 +289,7 @@
 
 <script setup lang="ts">
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readExportDownload } from '@/utils/taktExternalNormalize'
 /**
  * 租户实体 代表系统中的独立租户管理页 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
  * @module views/identity/tenant
@@ -363,7 +364,7 @@ const advancedQueryForm = ref({
   tenantStatus: undefined as number | undefined,
   createdAtStart: '',
   createdAtEnd: '',
-  ExtField: '',
+  extField: '',
   remark: '',
 })
 /** 高级查询字段元数据（列显隐配置） */
@@ -380,7 +381,7 @@ const queryFieldsMeta = computed(() => [
   { key: 'tenantStatus', label: t('entity.tenant.status') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
-  { key: 'ExtField', label: t('common.page.entity.extfield') },
+  { key: 'extField', label: t('common.page.entity.extfield') },
   { key: 'remark', label: t('common.page.entity.remark') }])
 /** 高级查询当前可见字段 key */
 const visibleQueryFieldKeys = ref<string[]>([])
@@ -416,7 +417,7 @@ type TenantQueryTrimmedKey =
   | 'contactEmail'
   | 'createdAtStart'
   | 'createdAtEnd'
-  | 'ExtField'
+  | 'extField'
   | 'remark'
 
 function buildListQuery(overrides?: Partial<TenantQuery>): TenantQuery {
@@ -446,7 +447,7 @@ function buildListQuery(overrides?: Partial<TenantQuery>): TenantQuery {
   assignTrimmed('contactEmail', form.contactEmail)
   assignTrimmed('createdAtStart', form.createdAtStart)
   assignTrimmed('createdAtEnd', form.createdAtEnd)
-  assignTrimmed('ExtField', form.ExtField)
+  assignTrimmed('extField', form.extField)
   assignTrimmed('remark', form.remark)
   if (form.isBuiltIn !== undefined && form.isBuiltIn !== null) {
     query.isBuiltIn = form.isBuiltIn
@@ -473,7 +474,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getTenantField(record, 'tenantId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTenantField(record, 'tenantId') ?? ''
   },
   {
     title: t('entity.tenant.name'),
@@ -482,7 +483,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTenantField(record, 'tenantName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTenantField(record, 'tenantName') ?? ''
   },
   {
     title: t('entity.tenant.subscriptionstarttime'),
@@ -491,7 +492,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTenantField(record, 'subscriptionStartTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTenantField(record, 'subscriptionStartTime') ?? ''
   },
   {
     title: t('entity.tenant.subscriptionendtime'),
@@ -500,7 +501,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTenantField(record, 'subscriptionEndTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTenantField(record, 'subscriptionEndTime') ?? ''
   },
   {
     title: t('entity.tenant.contactname'),
@@ -509,7 +510,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTenantField(record, 'contactName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTenantField(record, 'contactName') ?? ''
   },
   {
     title: t('entity.tenant.contactphone'),
@@ -518,7 +519,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTenantField(record, 'contactPhone') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTenantField(record, 'contactPhone') ?? ''
   },
   {
     title: t('entity.tenant.contactemail'),
@@ -527,7 +528,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTenantField(record, 'contactEmail') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTenantField(record, 'contactEmail') ?? ''
   },
   {
     title: t('entity.tenant.isbuiltin'),
@@ -584,13 +585,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getTenantId = (record: any): string => record?.[entityIdName] ?? ''
+const getTenantId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getTenantField = (record: any, field: string): any => record?.[field]
+const getTenantField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /**
  * 列表展示：可访问该租户的用户数量
@@ -690,9 +691,9 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
     void loadTenantUserCounts(dataSource.value)
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[Tenant] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -725,7 +726,7 @@ function handleReset() {
   tenantStatus: undefined as number | undefined,
   createdAtStart: '',
   createdAtEnd: '',
-  ExtField: '',
+  extField: '',
   remark: '',
   }
   currentPage.value = getTaktDefaultPageIndex()
@@ -764,13 +765,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateTenant(id, payload as any)
+      await updateTenant(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.tenant._self') }))
     } else {
-      await createTenant(payload as any)
+      await createTenant(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.tenant._self') }))
     }
     formVisible.value = false
@@ -797,12 +798,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -813,9 +815,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.tenant._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[Tenant] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.tenant._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.tenant._self') })))
   } finally {
     loading.value = false
   }
@@ -828,7 +830,9 @@ async function handleDeleteOne(record: Tenant) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteTenantById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteTenantById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.tenant._self') }))
       loadData()
     }
@@ -846,7 +850,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteTenantBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.tenant._self') }))
       loadData()
@@ -879,7 +883,7 @@ function handleAdvancedQueryReset() {
   tenantStatus: undefined as number | undefined,
   createdAtStart: '',
   createdAtEnd: '',
-  ExtField: '',
+  extField: '',
   remark: '',
   }
 }

@@ -158,3 +158,175 @@ export interface EcAttachmentExport {
 
 }
 
+/**
+ * EcAttachmentQuery
+ * @description 对应后端 TaktEcAttachmentQueryDto
+ */
+export interface EcAttachmentQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 设变主表ID ///
+   */
+  ecTeId?: string;
+
+  /**
+   * /// 设变单号（冗余字段,便于查询） ///
+   */
+  ecCode?: string;
+
+  /**
+   * /// 行号（项号/序号，固定步长=10） ///
+   */
+  lineNumber?: number;
+
+  /**
+   * /// 文件类别（字典 logistics_manufacturing_ec_attachment_type；TL=联络，EPP=EPP，FPP=FPP，EL=外部联络，TCJ=TCJ，源PDF=源PDF，EC=EC） ///
+   */
+  attachmentType?: string;
+
+  /**
+   * /// 文件编码（如联络编码等） ///
+   */
+  docCode?: string;
+
+  /**
+   * /// 文件名称 ///
+   */
+  fileName?: string;
+
+  /**
+   * /// 访问地址（URL） ///
+   */
+  accessUrl?: string;
+
+  /**
+   * /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废） ///
+   */
+  isObsolete?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * EcAttachmentCreate
+ * @description 对应后端 TaktEcAttachmentCreateDto
+ */
+export interface EcAttachmentCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 设变主表ID ///
+   */
+  ecTeId: string;
+
+  /**
+   * /// 设变单号（冗余字段,便于查询） ///
+   */
+  ecCode: string;
+
+  /**
+   * /// 行号（项号/序号，固定步长=10） ///
+   */
+  lineNumber: number;
+
+  /**
+   * /// 文件类别（字典 logistics_manufacturing_ec_attachment_type；TL=联络，EPP=EPP，FPP=FPP，EL=外部联络，TCJ=TCJ，源PDF=源PDF，EC=EC） ///
+   */
+  attachmentType: string;
+
+  /**
+   * /// 文件编码（如联络编码等） ///
+   */
+  docCode: string;
+
+  /**
+   * /// 文件名称（上传后强制等于文件编码 DocCode + 原扩展名，与源文件名无关） ///
+   */
+  fileName: string;
+
+  /**
+   * /// 访问地址（URL） ///
+   */
+  accessUrl: string;
+
+  /**
+   * /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废） ///
+   */
+  isObsolete: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * EcAttachmentUpdate
+ * @description 对应后端 TaktEcAttachmentUpdateDto
+ */
+export interface EcAttachmentUpdate extends EcAttachmentCreate {
+  /**
+   * /// EcAttachmentID（标识要更新的实体） ///
+   */
+  ecAttachmentId: string;
+}

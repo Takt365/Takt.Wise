@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.HumanResource.Compensation
 // 文件名称：TaktSalaryDeterminationI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SalaryDetermination 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSalaryDetermination 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -171,14 +171,14 @@ public class TaktSalaryDeterminationI18nSeedData : ITaktSeedDataCoordinator
             // entity.salarydetermination.sharecount
             new CultureLineSeedItem("entity.salarydetermination.sharecount", "zh-HK", "授予股数_hk", "授予股数/份数（股权激励定薪时使用）"),
 
-            // entity.salarydetermination.effectivedate
-            new CultureLineSeedItem("entity.salarydetermination.effectivedate", "en-US", "生效日期_us", "生效日期"),
-            // entity.salarydetermination.effectivedate
-            new CultureLineSeedItem("entity.salarydetermination.effectivedate", "ja-JP", "生效日期_jp", "生效日期"),
-            // entity.salarydetermination.effectivedate
-            new CultureLineSeedItem("entity.salarydetermination.effectivedate", "zh-CN", "生效日期", "生效日期"),
-            // entity.salarydetermination.effectivedate
-            new CultureLineSeedItem("entity.salarydetermination.effectivedate", "zh-HK", "生效日期_hk", "生效日期"),
+            // entity.salarydetermination.validfrom
+            new CultureLineSeedItem("entity.salarydetermination.validfrom", "en-US", "有效起始日_us", "有效起始日"),
+            // entity.salarydetermination.validfrom
+            new CultureLineSeedItem("entity.salarydetermination.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
+            // entity.salarydetermination.validfrom
+            new CultureLineSeedItem("entity.salarydetermination.validfrom", "zh-CN", "有效起始日", "有效起始日"),
+            // entity.salarydetermination.validfrom
+            new CultureLineSeedItem("entity.salarydetermination.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
             // entity.salarydetermination.status
             new CultureLineSeedItem("entity.salarydetermination.status", "en-US", "状态_us", "状态（字典 sys_normal_disable；0=禁用 1=启用 2=锁定）"),

@@ -14,6 +14,7 @@ import type {
   ApprovalDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { RoutingLineUpdate } from '@/types/logistics/manufacturing/bom/routingLine.types';
 
 /**
  * 工艺路线主表实体
@@ -60,14 +61,14 @@ export interface RoutingHeader extends ApprovalDtoBase {
   routingStatus: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 工艺路线说明
@@ -80,7 +81,6 @@ export interface RoutingHeader extends ApprovalDtoBase {
   items?: RoutingLine[];
 
 }
-
 
 /**
  * RoutingHeader 分页查询 DTO
@@ -155,24 +155,24 @@ export interface RoutingHeaderQuery extends TaktPagedQuery {
   routingStatus?: number;
 
   /**
-   * 生效日期（范围查询-开始）
+   * 有效起始日（范围查询-开始）
    */
-  effectiveDateStart?: string;
+  validFromStart?: string;
 
   /**
-   * 生效日期（范围查询-结束）
+   * 有效起始日（范围查询-结束）
    */
-  effectiveDateEnd?: string;
+  validFromEnd?: string;
 
   /**
-   * 失效日期（范围查询-开始）
+   * 有效截止日（范围查询-开始）
    */
-  expiryDateStart?: string;
+  validToStart?: string;
 
   /**
-   * 失效日期（范围查询-结束）
+   * 有效截止日（范围查询-结束）
    */
-  expiryDateEnd?: string;
+  validToEnd?: string;
 
   /**
    * 工艺路线说明
@@ -241,7 +241,6 @@ export interface RoutingHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建RoutingHeader DTO
  * 对应前端 RoutingHeaderCreate
@@ -304,14 +303,14 @@ export interface RoutingHeaderCreate {
   routingStatus: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 工艺路线说明
@@ -335,7 +334,6 @@ export interface RoutingHeaderCreate {
 
 }
 
-
 /**
  * 更新RoutingHeader DTO
  * 继承 TaktRoutingHeaderCreateDto，添加 RoutingHeaderId 字段
@@ -351,10 +349,9 @@ export interface RoutingHeaderUpdate extends RoutingHeaderCreate {
   /**
    * 工艺路线明细列表（主子表关系）（子表，级联保存）
    */
-  items?: any;
+  items?: RoutingLineUpdate[];
 
 }
-
 
 /**
  * RoutingHeader 状态更新 DTO
@@ -373,7 +370,6 @@ export interface RoutingStatus {
   routingStatus: number;
 
 }
-
 
 /**
  * RoutingHeader 导入模板行 DTO
@@ -447,14 +443,14 @@ export interface RoutingHeaderTemplate {
   routingStatus?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 工艺路线说明
@@ -477,7 +473,6 @@ export interface RoutingHeaderTemplate {
   remark?: string;
 
 }
-
 
 /**
  * RoutingHeader 导入 DTO（独立实现，不继承 TemplateDto）
@@ -551,14 +546,14 @@ export interface RoutingHeaderImport {
   routingStatus?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 工艺路线说明
@@ -581,7 +576,6 @@ export interface RoutingHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * RoutingHeader 导出 DTO（独立实现，不继承响应 Dto）
@@ -635,14 +629,14 @@ export interface RoutingHeaderExport {
   routingStatus: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 工艺路线说明

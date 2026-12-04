@@ -1179,7 +1179,7 @@ const pi = ${hookName}()
  */
 
 /** 查询栏期间优先的业务日期（小写属性名，不含 Start/End） */
-const LIST_PERIOD_PRIORITY = ['proddate', 'inspectiondate', 'incidentdate', 'issuedate', 'effectivedate', 'validfrom'];
+const LIST_PERIOD_PRIORITY = ['proddate', 'inspectiondate', 'incidentdate', 'issuedate', 'validfrom', 'validfrom'];
 
 /** 不作为查询栏期间的审计时间 */
 const LIST_PERIOD_SKIP_BASES = new Set(['updatedat', 'deletedat', 'modifiedat', 'lastmodifiedat']);
@@ -2058,14 +2058,14 @@ function isDateTimeField(field) {
   if (/^(created|updated|deleted|approved|published|submitted|completed|closed|opened)at$/i.test(name)) {
     return true;
   }
-  if (/日期|datetime|dateonly|生效日期|失效日期|年月日/.test(doc.toLowerCase())) {
+  if (/日期|datetime|dateonly|有效起始日|有效截止日|年月日/.test(doc.toLowerCase())) {
     return true;
   }
   return false;
 }
 
 /**
- * 表单/查询 DatePicker 是否带时分秒（审计时间等；业务生效/失效日期仅选日）
+ * 表单/查询 DatePicker 是否带时分秒（审计时间等；业务有效起始日/有效截止日仅选日）
  * @param {{ name?: string }} field
  * @returns {boolean}
  */
@@ -4164,7 +4164,7 @@ function buildFormSubmitNormalizerScriptBlock(formFields, options = {}) {
   let script = '';
   if (hasResetPeriod) {
     script += buildResetPeriodNormalizerScriptBlock();
-    editNormalizeLines.push('      if (\'resetPeriod\' in next) next.resetPeriod = normalizeResetPeriodForForm((next as Record<string, unknown>).resetPeriod)');
+    editNormalizeLines.push('      if (\'resetPeriod\' in next) next.resetPeriod = normalizeResetPeriodForForm(next.resetPeriod)');
     coerceLines.push('  if (\'resetPeriod\' in payload) payload.resetPeriod = normalizeResetPeriodForSubmit(payload.resetPeriod)');
   }
   numberFields.forEach((f) => {
@@ -4226,17 +4226,19 @@ const DEFAULT_VISIBLE_BUSINESS_FIELD_COUNT = {
   masterDetailDetail: 4,
 };
 
-const TENANT_CORE_AUDIT_FIELDS = [
-  'tenantCode', 'extField', 'remark', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt',
+/** 对齐 Domain CreateTableFieldSort / tableColumns.ts（不含 id） */
+const TENANT_CORE_TAIL_FIELDS = [
+  'extField', 'remark', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt',
   'isDeleted', 'deletedBy', 'deletedAt',
 ];
+const TENANT_CORE_FIELDS = ['tenantCode', ...TENANT_CORE_TAIL_FIELDS];
 
 /** 与 table-columns.ts ENTITY_BASE_FIELDS 对齐（小写键，不含 id；有工厂时 plant 居首） */
 const ENTITY_BASE_FIELDS_BY_SCOPE = {
-  tenant: ['relatedPlant', 'cultureCode', ...TENANT_CORE_AUDIT_FIELDS],
-  'tenant-core': [...TENANT_CORE_AUDIT_FIELDS],
-  'tenant-culture': ['cultureCode', ...TENANT_CORE_AUDIT_FIELDS],
-  'tenant-plant': ['relatedPlant', ...TENANT_CORE_AUDIT_FIELDS],
+  'tenant-core': [...TENANT_CORE_FIELDS],
+  'tenant-culture': ['tenantCode', 'cultureCode', ...TENANT_CORE_TAIL_FIELDS],
+  'tenant-plant': ['relatedPlant', 'tenantCode', ...TENANT_CORE_TAIL_FIELDS],
+  tenant: ['relatedPlant', 'tenantCode', 'cultureCode', ...TENANT_CORE_TAIL_FIELDS],
   company: [
     'plantCode', 'tenantCode', 'companyCode', 'cultureCode', 'extField', 'remark', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt',
     'isDeleted', 'deletedBy', 'deletedAt',
@@ -4429,7 +4431,7 @@ const get${entityPascal}DictValue = (
   record: ${rowRecordType},
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -4750,7 +4752,7 @@ function buildFormDataWatchBlock(options) {
     editNormalizeLines = [],
   } = options;
   const scopeOnCreate = hasScopeContextFields
-    ? `      applyScopeDefaults(formState as Record<string, unknown>, true)
+    ? `      applyScopeDefaults(formState, true)
 `
     : '';
   const scopeOnEdit = hasScopeContextFields
@@ -4765,7 +4767,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.${entityIdField}) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 ${childFieldStrip}
 ${editNormalizeBlock}${scopeOnEdit}      Object.assign(formState, next)
@@ -4929,7 +4931,7 @@ function buildGeneratedFormVueScriptFragments(options) {
   });
   return {
     // vue / pinia 等由 unplugin-auto-import 注入（auto-imports.d.ts）；.vue 禁止再写 import { ref, … } from 'vue'
-    vueImportLine: '',
+    vueImportLine: "import { copyUnknownRecord } from '@/utils/taktExternalNormalize'\n",
     dictImportLine: needsDictSelect ? buildDictLineStoreImportLine() : '',
     dictBootstrap: needsDictSelect ? buildDictLineStoreFormBootstrap() : '',
     fileUploadImportLine,
@@ -5072,7 +5074,7 @@ function buildFormResetScopeDefaultsBlock(entityIdField, hasScopeContextFields) 
   if (!hasScopeContextFields) {
     return '';
   }
-  return `  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.${entityIdField})
+  return `  applyScopeDefaults(formState, !props.formData?.${entityIdField})
 `;
 }
 
@@ -5090,6 +5092,19 @@ function buildServerPagedIndexStyleBlock() {
  */
 function buildVueImportResultUtilImportLine() {
   return "import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'\n";
+}
+
+/**
+ * 生成页外部输入归一化 import（只引入本文件会用到的符号）
+ * @param {string[]} names
+ * @returns {string}
+ */
+function buildExternalNormalizeImportLine(names) {
+  const unique = [...new Set(names)].filter(Boolean);
+  if (unique.length === 0) {
+    return '';
+  }
+  return `import { ${unique.join(', ')} } from '@/utils/taktExternalNormalize'\n`;
 }
 
 /** 表单弹窗宽度 import（与 ec-te 来源导入/主表/附件弹窗一致） */
@@ -5174,7 +5189,7 @@ ${openPrefixLines}  importVisible.value = true
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await ${apiGetTemplate}(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -5360,6 +5375,7 @@ module.exports = {
   buildServerPagedIndexStyleBlock,
   buildFormResetScopeDefaultsBlock,
   buildVueImportResultUtilImportLine,
+  buildExternalNormalizeImportLine,
   TAKT_FORM_MODAL_WIDTH_IMPORT,
   TAKT_FORM_MODAL_WIDTH_ATTR,
   buildFormModalWidthStateBlock,

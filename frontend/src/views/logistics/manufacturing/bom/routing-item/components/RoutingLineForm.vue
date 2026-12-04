@@ -392,6 +392,7 @@
  * @module views/logistics/manufacturing/bom/routing-item/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useRoutingLineI18n } from '../composables/useRoutingLineI18n'
 
@@ -494,7 +495,7 @@ const routingLineArgumentFormColumns = computed<TaktEditableTableColumn[]>(() =>
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<RoutingLineCreate & { routingLineId?: string }> | null | undefined) {
-  const rows_routingLineArgument = ((val as any)?.arguments ?? []) as Record<string, unknown>[]
+  const rows_routingLineArgument = readUnknownRecordList(copyUnknownRecord(val).arguments)
   childRoutingLineArgumentRows.value = rows_routingLineArgument
 }
 
@@ -540,7 +541,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   timeUnit: "MIN",
@@ -567,9 +568,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.routingLineId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).arguments
+    delete next.arguments
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -580,7 +581,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -782,7 +783,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -835,7 +836,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.routingLineId)
+  applyScopeDefaults(formState, !props.formData?.routingLineId)
   childRoutingLineArgumentRows.value = []
   routingLineArgumentTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

@@ -171,7 +171,7 @@ export interface EcDetail extends CompanyDtoBase {
   ecNewRequiresInspection: number;
 
   /**
-   * BOM生效日期
+   * BOM有效起始日
    */
   ecBomDate: string;
 
@@ -201,7 +201,6 @@ export interface EcDetail extends CompanyDtoBase {
   isObsolete: number;
 
 }
-
 
 /**
  * EcDetail 分页查询 DTO
@@ -370,12 +369,12 @@ export interface EcDetailQuery extends TaktPagedQuery {
   ecNewRequiresInspection?: number;
 
   /**
-   * BOM生效日期（范围查询-开始）
+   * BOM有效起始日（范围查询-开始）
    */
   ecBomDateStart?: string;
 
   /**
-   * BOM生效日期（范围查询-结束）
+   * BOM有效起始日（范围查询-结束）
    */
   ecBomDateEnd?: string;
 
@@ -425,7 +424,6 @@ export interface EcDetailQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建EcDetail DTO
@@ -593,7 +591,7 @@ export interface EcDetailCreate {
   ecNewRequiresInspection: number;
 
   /**
-   * BOM生效日期
+   * BOM有效起始日
    */
   ecBomDate: string;
 
@@ -634,7 +632,6 @@ export interface EcDetailCreate {
 
 }
 
-
 /**
  * 更新EcDetail DTO
  * 继承 TaktEcDetailCreateDto，添加 EcDetailId 字段
@@ -648,7 +645,6 @@ export interface EcDetailUpdate extends EcDetailCreate {
   ecDetailId: string;
 
 }
-
 
 /**
  * EcDetail 作废/撤销作废 DTO
@@ -667,7 +663,6 @@ export interface EcDetailObsolete {
   isObsolete: number;
 
 }
-
 
 /**
  * EcDetail 导入模板行 DTO
@@ -835,7 +830,7 @@ export interface EcDetailTemplate {
   ecNewRequiresInspection?: number;
 
   /**
-   * BOM生效日期
+   * BOM有效起始日
    */
   ecBomDate?: string;
 
@@ -875,7 +870,6 @@ export interface EcDetailTemplate {
   remark?: string;
 
 }
-
 
 /**
  * EcDetail 导入 DTO（独立实现，不继承 TemplateDto）
@@ -1043,7 +1037,7 @@ export interface EcDetailImport {
   ecNewRequiresInspection?: number;
 
   /**
-   * BOM生效日期
+   * BOM有效起始日
    */
   ecBomDate?: string;
 
@@ -1083,7 +1077,6 @@ export interface EcDetailImport {
   remark?: string;
 
 }
-
 
 /**
  * EcDetail 导出 DTO（独立实现，不继承响应 Dto）
@@ -1251,7 +1244,7 @@ export interface EcDetailExport {
   ecNewRequiresInspection: number;
 
   /**
-   * BOM生效日期
+   * BOM有效起始日
    */
   ecBomDate: string;
 

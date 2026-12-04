@@ -19,6 +19,7 @@ import type {
   QualityIssueAssyRework,
   QualityIssueAssyReworkCreate,
   QualityIssueAssyReworkObsolete,
+  QualityIssueAssyReworkQuery,
   QualityIssueAssyReworkUpdate
 } from '@/types/logistics/quality/cost/issueAssyRework.types';
 
@@ -37,7 +38,7 @@ const QUALITY_ISSUE_ASSY_REWORK_API_BASE = 'TaktQualityIssueAssyReworks';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QualityIssueAssyRework>>} 分页结果
  */
-export function getQualityIssueAssyReworkList(queryDto: any): Promise<TaktPagedResult<QualityIssueAssyRework>> {
+export function getQualityIssueAssyReworkList(queryDto: QualityIssueAssyReworkQuery): Promise<TaktPagedResult<QualityIssueAssyRework>> {
   return request<TaktPagedResult<QualityIssueAssyRework>>({
     url: `${QUALITY_ISSUE_ASSY_REWORK_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importQualityIssueAssyRework(file: globalThis.File, sheetName?: 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQualityIssueAssyRework(
-  query?: any,
+  query?: QualityIssueAssyReworkQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

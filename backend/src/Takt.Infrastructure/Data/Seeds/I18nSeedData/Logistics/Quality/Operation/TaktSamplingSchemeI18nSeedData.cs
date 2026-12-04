@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Quality.Operation
 // 文件名称：TaktSamplingSchemeI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SamplingScheme 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSamplingScheme 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktSamplingSchemeI18nSeedData : ITaktSeedDataCoordinator
             // entity.samplingscheme._self
             new CultureLineSeedItem("entity.samplingscheme._self", "en-US", "Sampling Scheme Information_us", "实体名称"),
             // entity.samplingscheme._self
-            new CultureLineSeedItem("entity.samplingscheme._self", "ja-JP", "Takt抽样方案信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.samplingscheme._self", "ja-JP", "抽样方案信息_jp", "实体名称"),
             // entity.samplingscheme._self
-            new CultureLineSeedItem("entity.samplingscheme._self", "zh-CN", "Takt抽样方案信息", "实体名称"),
+            new CultureLineSeedItem("entity.samplingscheme._self", "zh-CN", "抽样方案信息", "实体名称"),
             // entity.samplingscheme._self
-            new CultureLineSeedItem("entity.samplingscheme._self", "zh-HK", "Takt抽样方案信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.samplingscheme._self", "zh-HK", "抽样方案信息_hk", "实体名称"),
 
             // entity.samplingscheme.code
             new CultureLineSeedItem("entity.samplingscheme.code", "en-US", "抽样方案编码_us", "抽样方案编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 抽样方案编码规则生成并展示，非手输；单据类型菜单：抽样方案）"),
@@ -109,22 +109,22 @@ public class TaktSamplingSchemeI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.samplingscheme.name", "zh-HK", "抽样方案名称_hk", "抽样方案名称"),
 
             // entity.samplingscheme.type
-            new CultureLineSeedItem("entity.samplingscheme.type", "en-US", "抽样方案类型_us", "抽样方案类型（字典 logistics_quality_sampling_scheme_type）"),
+            new CultureLineSeedItem("entity.samplingscheme.type", "en-US", "抽样方案类型_us", "抽样方案类型（0=计数型 1=计量型 2=计数调整型 3=计量调整型；非字典，表单静态选项）"),
             // entity.samplingscheme.type
-            new CultureLineSeedItem("entity.samplingscheme.type", "ja-JP", "抽样方案类型_jp", "抽样方案类型（字典 logistics_quality_sampling_scheme_type）"),
+            new CultureLineSeedItem("entity.samplingscheme.type", "ja-JP", "抽样方案类型_jp", "抽样方案类型（0=计数型 1=计量型 2=计数调整型 3=计量调整型；非字典，表单静态选项）"),
             // entity.samplingscheme.type
-            new CultureLineSeedItem("entity.samplingscheme.type", "zh-CN", "抽样方案类型", "抽样方案类型（字典 logistics_quality_sampling_scheme_type）"),
+            new CultureLineSeedItem("entity.samplingscheme.type", "zh-CN", "抽样方案类型", "抽样方案类型（0=计数型 1=计量型 2=计数调整型 3=计量调整型；非字典，表单静态选项）"),
             // entity.samplingscheme.type
-            new CultureLineSeedItem("entity.samplingscheme.type", "zh-HK", "抽样方案类型_hk", "抽样方案类型（字典 logistics_quality_sampling_scheme_type）"),
+            new CultureLineSeedItem("entity.samplingscheme.type", "zh-HK", "抽样方案类型_hk", "抽样方案类型（0=计数型 1=计量型 2=计数调整型 3=计量调整型；非字典，表单静态选项）"),
 
             // entity.samplingscheme.samplingstandard
-            new CultureLineSeedItem("entity.samplingscheme.samplingstandard", "en-US", "抽样标准_us", "抽样标准（字典 logistics_quality_sampling_standard）"),
+            new CultureLineSeedItem("entity.samplingscheme.samplingstandard", "en-US", "抽样标准_us", "抽样标准（标准名称全文，如 GB/T 2828.1-2012、ISO 2859-1:2026；存业务表非字典）"),
             // entity.samplingscheme.samplingstandard
-            new CultureLineSeedItem("entity.samplingscheme.samplingstandard", "ja-JP", "抽样标准_jp", "抽样标准（字典 logistics_quality_sampling_standard）"),
+            new CultureLineSeedItem("entity.samplingscheme.samplingstandard", "ja-JP", "抽样标准_jp", "抽样标准（标准名称全文，如 GB/T 2828.1-2012、ISO 2859-1:2026；存业务表非字典）"),
             // entity.samplingscheme.samplingstandard
-            new CultureLineSeedItem("entity.samplingscheme.samplingstandard", "zh-CN", "抽样标准", "抽样标准（字典 logistics_quality_sampling_standard）"),
+            new CultureLineSeedItem("entity.samplingscheme.samplingstandard", "zh-CN", "抽样标准", "抽样标准（标准名称全文，如 GB/T 2828.1-2012、ISO 2859-1:2026；存业务表非字典）"),
             // entity.samplingscheme.samplingstandard
-            new CultureLineSeedItem("entity.samplingscheme.samplingstandard", "zh-HK", "抽样标准_hk", "抽样标准（字典 logistics_quality_sampling_standard）"),
+            new CultureLineSeedItem("entity.samplingscheme.samplingstandard", "zh-HK", "抽样标准_hk", "抽样标准（标准名称全文，如 GB/T 2828.1-2012、ISO 2859-1:2026；存业务表非字典）"),
 
             // entity.samplingscheme.inspectionlevel
             new CultureLineSeedItem("entity.samplingscheme.inspectionlevel", "en-US", "检验水平_us", "检验水平（字典 logistics_quality_inspection_level）"),

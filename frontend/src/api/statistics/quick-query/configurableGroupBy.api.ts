@@ -18,6 +18,7 @@ import type {
 import type {
   ConfigurableGroupBy,
   ConfigurableGroupByCreate,
+  ConfigurableGroupByQuery,
   ConfigurableGroupBySort,
   ConfigurableGroupByUpdate
 } from '@/types/statistics/quick-query/configurableGroupBy.types';
@@ -37,7 +38,7 @@ const CONFIGURABLE_GROUP_BY_API_BASE = 'TaktConfigurableGroupBies';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ConfigurableGroupBy>>} 分页结果
  */
-export function getConfigurableGroupByList(queryDto: any): Promise<TaktPagedResult<ConfigurableGroupBy>> {
+export function getConfigurableGroupByList(queryDto: ConfigurableGroupByQuery): Promise<TaktPagedResult<ConfigurableGroupBy>> {
   return request<TaktPagedResult<ConfigurableGroupBy>>({
     url: `${CONFIGURABLE_GROUP_BY_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importConfigurableGroupBy(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportConfigurableGroupBy(
-  query?: any,
+  query?: ConfigurableGroupByQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

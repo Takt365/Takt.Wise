@@ -18,6 +18,7 @@ import type {
 import type {
   Announcement,
   AnnouncementCreate,
+  AnnouncementQuery,
   AnnouncementStatus,
   AnnouncementUpdate
 } from '@/types/routine/announcement.types';
@@ -37,7 +38,7 @@ const ANNOUNCEMENT_API_BASE = 'TaktAnnouncements';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Announcement>>} 分页结果
  */
-export function getAnnouncementList(queryDto: any): Promise<TaktPagedResult<Announcement>> {
+export function getAnnouncementList(queryDto: AnnouncementQuery): Promise<TaktPagedResult<Announcement>> {
   return request<TaktPagedResult<Announcement>>({
     url: `${ANNOUNCEMENT_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importAnnouncement(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAnnouncement(
-  query?: any,
+  query?: AnnouncementQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -59,6 +59,7 @@ const {
   buildServerPagedPaginationHandlersBlock,
   buildFormResetScopeDefaultsBlock,
   buildVueImportResultUtilImportLine,
+  buildExternalNormalizeImportLine,
   TAKT_FORM_MODAL_WIDTH_IMPORT,
   TAKT_FORM_MODAL_WIDTH_ATTR,
   buildImportModalVueBlock,
@@ -347,7 +348,7 @@ function generateMasterDetailIndexVue(ctx) {
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => get${entityPascal}Field(record, '${f.name}') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => get${entityPascal}Field(record, '${f.name}') ?? ''
   },`;
   }).join('\n');
   const actionItems = [];
@@ -408,6 +409,16 @@ function generateMasterDetailIndexVue(ctx) {
   const importResultImport = (caps.hasImport && caps.hasGetTemplate)
     ? buildVueImportResultUtilImportLine()
     : '';
+  const externalNormalizeImport = buildExternalNormalizeImportLine([
+    'readRecordId',
+    'readErrorMessage',
+    (dictTagListCols.length > 0 || switchListCols.length > 0) ? 'readRecordField' : '',
+    (caps.hasCreate || caps.hasUpdate) ? 'copyUnknownRecord' : '',
+    ((caps.hasCreate || caps.hasUpdate) || (mdParts.lrScript && mdParts.lrScript.includes('adaptGeneratedRecord'))) ? 'adaptGeneratedRecord' : '',
+    caps.hasDeleteBatch ? 'readRecordIdList' : '',
+    caps.hasExport ? 'readExportDownload' : '',
+    (caps.hasImport && caps.hasGetTemplate) ? 'readTemplateBlob' : '',
+  ]);
   const excelConst = (caps.hasImport || caps.hasExport)
     ? `/** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('${caps.entityClassName}')
@@ -482,12 +493,12 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-${caps.hasUpdate ? `      await ${caps.apiUpdate}(id, payload as any)\n      message.success(t('common.feedback.updated', { target: pi.self() }))` : ''}
+${caps.hasUpdate ? `      await ${caps.apiUpdate}(id, adaptGeneratedRecord(payload))\n      message.success(t('common.feedback.updated', { target: pi.self() }))` : ''}
     } else {
-${caps.hasCreate ? `      await ${caps.apiCreate}(payload as any)\n      message.success(t('common.feedback.created', { target: pi.self() }))` : ''}
+${caps.hasCreate ? `      await ${caps.apiCreate}(adaptGeneratedRecord(payload))\n      message.success(t('common.feedback.created', { target: pi.self() }))` : ''}
     }
     formVisible.value = false
     formData.value = null${INDEX_FORM_RESET_NEXT_TICK}${mdParts.formSubmitReload}
@@ -518,12 +529,13 @@ ${buildServerPagedExportApiCall(caps.apiExport)}
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = \`\${excelNames.fileBase}_\${ts.getFullYear()}\${pad(ts.getMonth() + 1)}\${pad(ts.getDate())}\${pad(ts.getHours())}\${pad(ts.getMinutes())}\${pad(ts.getSeconds())}\`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -534,9 +546,9 @@ ${buildServerPagedExportApiCall(caps.apiExport)}
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[${entityPascal}] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -550,7 +562,9 @@ async function handleDeleteOne(record: ${rowRecordType}) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await ${caps.apiDelete}((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await ${caps.apiDelete}(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
 ${mdParts.deleteClearSelection}
       loadData()
@@ -570,7 +584,8 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
+      if (ids.length === 0) return
       await ${caps.apiDeleteBatch}(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
 ${mdParts.deleteClearSelection}
@@ -702,7 +717,7 @@ ${(caps.hasCreate || caps.hasUpdate) ? TAKT_FORM_MODAL_WIDTH_IMPORT : ''}${formI
 ${mdParts.composableImport}
 import { ${importApiNames.join(', ')} } from '@/api/${modulePath}/${toFrontendEntityFileCamel(entityKebab)}.api'
 import type { ${typeImports.join(', ')} } from '@/types/${modulePath}/${toFrontendEntityFileCamel(entityKebab)}.types'
-${indexDictImport}${excelImport}${exportImport}${importResultImport}${iconImports}
+${indexDictImport}${excelImport}${exportImport}${importResultImport}${externalNormalizeImport}${iconImports}
 ${entityI18nIndexImport}
 ${singleStateBlock}${listPeriodFragments.stateBlock}
 ${indexDictSetup}${mdParts.composableSetup}
@@ -720,7 +735,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => get${entityPascal}Field(record, '${caps.entityIdName}') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => get${entityPascal}Field(record, '${caps.entityIdName}') ?? ''
   },
 ${columnBlocks}
   CreateActionColumn({
@@ -731,16 +746,13 @@ ${actionItems.join('\n')}
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const get${entityPascal}Id = (record: ${rowRecordType}): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
-}
+const get${entityPascal}Id = (record: ${rowRecordType}): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const get${entityPascal}Field = (record: any, field: string): any => record?.[field]
+const get${entityPascal}Field = (record: Record<string, unknown>, field: string): unknown => record[field]
 ${dictValueHelperBlock}
 ${resetPeriodListMapperBlock}
 
@@ -773,9 +785,9 @@ async function loadData() {
   loading.value = true
   try {
 ${loadDataBody}
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[${entityPascal}] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -904,7 +916,7 @@ ${mdFormParts.editableBlocks}`;
     modulePath,
   });
   const childFieldStrip = hasMasterDetailChildren
-    ? masterDetailChildren.map((c) => `    delete (next as any).${c.fieldName}`).join('\n')
+    ? masterDetailChildren.map((c) => `    delete next.${c.fieldName}`).join('\n')
     : '';
   const watchSyncChild = hasMasterDetailChildren ? '    syncChildRowsFromFormData(val)\n' : '';
   const resetChildRows = hasMasterDetailChildren
@@ -940,7 +952,9 @@ ${mdFormParts.editableBlocks}`;
     ? buildMasterDetailFormHalfPaneStyleBlock(viewEntityKebab)
     : buildFormTabsScopedStyleBlock(useFormTabs);
   // vue API 由 auto-import 注入；禁止再拼 import { … } from 'vue'
-  const vueImportNormalized = '';
+  const vueImportNormalized = hasMasterDetailChildren
+    ? "import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'\n"
+    : "import { copyUnknownRecord } from '@/utils/taktExternalNormalize'\n";
   const activeTabReset = useFormTabs ? "  activeTab.value = 'tab-0'\n" : '';
   const halfPaneFormDataWatchHook = hasMasterDetailChildren
     ? `
@@ -1010,7 +1024,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
 ${getValuesBody}
 }
 

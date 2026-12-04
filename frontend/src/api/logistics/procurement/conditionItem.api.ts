@@ -37,7 +37,7 @@ const PURCHASE_CONDITION_ITEM_API_BASE = 'TaktPurchaseConditionLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseConditionLine>>} 分页结果
  */
-export function getPurchaseConditionLineList(queryDto: any): Promise<TaktPagedResult<PurchaseConditionLine>> {
+export function getPurchaseConditionLineList(queryDto: PurchaseConditionLineQuery): Promise<TaktPagedResult<PurchaseConditionLine>> {
   return request<TaktPagedResult<PurchaseConditionLine>>({
     url: `${PURCHASE_CONDITION_ITEM_API_BASE}/list`,
     method: 'get',
@@ -199,7 +199,7 @@ export function importPurchaseConditionLine(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseConditionLine(
-  query?: any,
+  query?: PurchaseConditionLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

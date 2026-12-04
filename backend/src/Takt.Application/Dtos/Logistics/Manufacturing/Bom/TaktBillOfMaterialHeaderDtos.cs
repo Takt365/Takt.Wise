@@ -71,14 +71,14 @@ public class TaktBillOfMaterialHeaderDto : TaktCompanyDtoBase
     public string AlternativeBomNumber { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期（为空表示永久有效）
+    /// 有效截止日（为空表示永久有效）
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 父物料单位（字典 logistics_materials_unit_of_measure_code）
@@ -189,24 +189,24 @@ public class TaktBillOfMaterialHeaderQueryDto : TaktPagedQuery
     public string? AlternativeBomNumber { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生效日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
-    public DateTime? EffectiveDateStart { get; set; }
+    public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
-    public DateTime? EffectiveDateEnd { get; set; }
+    public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 失效日期（为空表示永久有效）（范围查询-开始）
+    /// 有效截止日（为空表示永久有效）（范围查询-开始）
     /// </summary>
-    public DateTime? ExpiryDateStart { get; set; }
+    public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 失效日期（为空表示永久有效）（范围查询-结束）
+    /// 有效截止日（为空表示永久有效）（范围查询-结束）
     /// </summary>
-    public DateTime? ExpiryDateEnd { get; set; }
+    public DateTime? ValidToEnd { get; set; }
 
     /// <summary>
     /// 父物料单位（字典 logistics_materials_unit_of_measure_code）
@@ -334,14 +334,14 @@ public class TaktBillOfMaterialHeaderCreateDto
     public string AlternativeBomNumber { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期（为空表示永久有效）
+    /// 有效截止日（为空表示永久有效）
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 父物料单位（字典 logistics_materials_unit_of_measure_code）
@@ -529,14 +529,14 @@ public class TaktBillOfMaterialHeaderTemplateDto
     public string? AlternativeBomNumber { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期（为空表示永久有效）
+    /// 有效截止日（为空表示永久有效）
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 父物料单位（字典 logistics_materials_unit_of_measure_code）
@@ -646,14 +646,14 @@ public class TaktBillOfMaterialHeaderImportDto
     public string? AlternativeBomNumber { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期（为空表示永久有效）
+    /// 有效截止日（为空表示永久有效）
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 父物料单位（字典 logistics_materials_unit_of_measure_code）
@@ -769,14 +769,14 @@ public class TaktBillOfMaterialHeaderExportDto
     public string AlternativeBomNumber { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期（为空表示永久有效）
+    /// 有效截止日（为空表示永久有效）
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 父物料单位（字典 logistics_materials_unit_of_measure_code）

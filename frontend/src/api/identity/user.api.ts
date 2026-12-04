@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/identity
 // 文件名称：user.api.ts
-// 创建时间：2026-09-11
+// 创建时间：2026-11-27
 // 创建人：Takt365(Auto Generated)
 // 功能描述：identity 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -12,7 +12,6 @@
 
 import request from '@/api/request';
 import type {
-  TaktBinaryDownload,
   TaktPagedResult,
   TaktSelectOption
 } from '@/types/common.types';
@@ -132,6 +131,32 @@ export function updateUserStatus(id: string, dto: UserStatus): Promise<User> {
   });
 }
 
+/**
+ * 更新当前登录用户头像（个人中心；写入关联员工 Avatar；无需管理端 update 权限）
+ * @param {UpdateMyAvatar} dto 头像 DTO
+ * @returns {Promise<string>} 更新后的头像 URL
+ */
+export function updateMyAvatar(dto: UpdateMyAvatar): Promise<string> {
+  return request<string>({
+    url: `${USER_API_BASE}/me/avatar`,
+    method: 'put',
+    data: dto,
+  });
+}
+
+/**
+ * 更新当前登录用户个人资料（NickName→用户表；手机/邮箱→当前公司员工表；姓名/性别不可改）
+ * @param {UpdateMyProfile} dto 个人资料 DTO
+ * @returns {Promise<UpdateMyProfileResult>} 更新后的可展示字段
+ */
+export function updateMyProfile(dto: UpdateMyProfile): Promise<UpdateMyProfileResult> {
+  return request<UpdateMyProfileResult>({
+    url: `${USER_API_BASE}/me/profile`,
+    method: 'put',
+    data: dto,
+  });
+}
+
 // ========================================
 // 选项
 // ========================================
@@ -192,32 +217,6 @@ export function resetPassword(dto: ResetPassword): Promise<void> {
 export function changePassword(dto: ChangePassword): Promise<void> {
   return request({
     url: `${USER_API_BASE}/change-password`,
-    method: 'put',
-    data: dto,
-  });
-}
-
-/**
- * 更新当前登录用户头像（个人中心；写入关联员工 Avatar）
- * @param dto 头像 DTO（空串清除）
- * @returns {Promise<string | null>} 更新后的头像 URL
- */
-export function updateMyAvatar(dto: UpdateMyAvatar): Promise<string | null> {
-  return request<string | null>({
-    url: `${USER_API_BASE}/me/avatar`,
-    method: 'put',
-    data: dto,
-  });
-}
-
-/**
- * 更新当前登录用户个人资料（昵称→用户表；手机/邮箱→员工表）
- * @param dto 个人资料 DTO
- * @returns {Promise<UpdateMyProfileResult>} 更新后的可展示字段
- */
-export function updateMyProfile(dto: UpdateMyProfile): Promise<UpdateMyProfileResult> {
-  return request<UpdateMyProfileResult>({
-    url: `${USER_API_BASE}/me/profile`,
     method: 'put',
     data: dto,
   });
@@ -314,14 +313,14 @@ export function importUserData(file: globalThis.File, sheetName?: string): Promi
  * @param {any} query 查询DTO
  * @param {string} sheetName 工作表名称
  * @param {string} exportName exportName
- * @returns {Promise<TaktBinaryDownload>} Excel/ZIP 文件及响应头
+ * @returns {Promise<Blob>} Excel文件
  */
 export function exportUserData(
   query: any,
   sheetName?: string,
   exportName?: string
-): Promise<TaktBinaryDownload> {
-  return request<TaktBinaryDownload>({
+): Promise<Blob> {
+  return request<Blob>({
     url: `${USER_API_BASE}/export`,
     method: 'get',
     params: {
@@ -330,6 +329,5 @@ export function exportUserData(
       exportName
     },
     responseType: 'blob',
-    returnBinaryMeta: true,
   });
 }

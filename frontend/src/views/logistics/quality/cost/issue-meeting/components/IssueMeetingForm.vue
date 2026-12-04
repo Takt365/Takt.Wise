@@ -135,6 +135,7 @@
  * @module views/logistics/quality/cost/issue-meeting/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { QualityIssueMeetingCreate } from '@/types/logistics/quality/cost/issueMeeting.types'
 
@@ -165,7 +166,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   void target
@@ -176,7 +177,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.qualityIssueMeetingId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       Object.assign(formState, next)
@@ -295,7 +296,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（含主表外键 qualityIssueHeaderId） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber

@@ -229,8 +229,8 @@ public class TaktEquipment : TaktCompanyEntityBase
     /// <summary>
     /// 维保到期日
     /// </summary>
-    [SugarColumn(ColumnName = "maintenance_expiry_date", ColumnDescription = "维保到期日", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? MaintenanceExpiryDate { get; set; }
+    [SugarColumn(ColumnName = "maintenance_valid_to", ColumnDescription = "维保到期日", ColumnDataType = "datetime", IsNullable = true)]
+    public DateTime? MaintenanceValidTo { get; set; }
 
     /// <summary>
     /// 上次维保日期

@@ -122,6 +122,7 @@
  * @module views/logistics/manufacturing/defect/pcba-repair/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { usePcbaRepairHeaderI18n } from '../composables/usePcbaRepairHeaderI18n'
 
@@ -272,7 +273,7 @@ const pcbaRepairLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<PcbaRepairHeaderCreate & { pcbaRepairHeaderId?: string }> | null | undefined) {
-  const rows_pcbaRepairHeaderDetail = ((val as any)?.pcbaRepairDetails ?? []) as Record<string, unknown>[]
+  const rows_pcbaRepairHeaderDetail = readUnknownRecordList(copyUnknownRecord(val).pcbaRepairDetails)
   childPcbaRepairLineRows.value = rows_pcbaRepairHeaderDetail
 }
 
@@ -333,7 +334,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   void target
@@ -344,9 +345,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.pcbaRepairHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).pcbaRepairDetails
+    delete next.pcbaRepairDetails
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -357,7 +358,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -387,7 +388,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('sortOrder' in payload) delete payload.sortOrder
 
@@ -404,7 +405,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.pcbaRepairHeaderId)
+  applyScopeDefaults(formState, !props.formData?.pcbaRepairHeaderId)
   childPcbaRepairLineRows.value = []
   pcbaRepairLineTableRef.value?.resetRows?.()
   formRef.value?.clearValidate()

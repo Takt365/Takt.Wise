@@ -25,7 +25,7 @@ namespace Takt.Infrastructure.Services;
 /// </summary>
 public sealed class TaktApprovalFlowDataGateway : ITaktApprovalFlowDataGateway
 {
-    private readonly TaktSqlSugarContext _dbContext;
+    private readonly TaktCoreContext _dbContext;
     private readonly PrimaryKeyTypeOptions _primaryKeyTypeOptions;
 
     /// <summary>
@@ -34,7 +34,7 @@ public sealed class TaktApprovalFlowDataGateway : ITaktApprovalFlowDataGateway
     /// <param name="dbContext">SqlSugar 上下文</param>
     /// <param name="primaryKeyTypeOptions">主键策略</param>
     public TaktApprovalFlowDataGateway(
-        TaktSqlSugarContext dbContext,
+        TaktCoreContext dbContext,
         IOptions<PrimaryKeyTypeOptions> primaryKeyTypeOptions)
     {
         _dbContext = dbContext;

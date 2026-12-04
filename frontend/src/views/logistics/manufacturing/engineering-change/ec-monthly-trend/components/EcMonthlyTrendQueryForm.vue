@@ -41,8 +41,11 @@ import { useI18n } from 'vue-i18n'
 import { useAnalysisPeriodRangeLimit } from '@/composables/useAnalysisPeriodRangeLimit'
 import { TAKT_ANALYSIS_PERIOD_MAX_MONTHS } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 
-/** 期间最多 12 个月，可选到本月 */
-const { disabledDate, onCalendarChange, onOpenChange } = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, { allowCurrentMonth: true })
+/** 期间跨度不限，可选到本月 */
+const { disabledDate, onCalendarChange, onOpenChange } = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, {
+  allowCurrentMonth: true,
+  unlimitedSpan: true,
+})
 
 /** 年月区间，对应录入期间 */
 const periodRange = defineModel<[string, string] | null>('periodRange')

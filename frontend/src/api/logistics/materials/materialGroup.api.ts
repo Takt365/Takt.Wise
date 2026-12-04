@@ -18,6 +18,7 @@ import type {
 import type {
   MaterialGroup,
   MaterialGroupCreate,
+  MaterialGroupQuery,
   MaterialGroupSort,
   MaterialGroupUpdate
 } from '@/types/logistics/materials/materialGroup.types';
@@ -37,7 +38,7 @@ const MATERIAL_GROUP_API_BASE = 'TaktMaterialGroups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaterialGroup>>} 分页结果
  */
-export function getMaterialGroupList(queryDto: any): Promise<TaktPagedResult<MaterialGroup>> {
+export function getMaterialGroupList(queryDto: MaterialGroupQuery): Promise<TaktPagedResult<MaterialGroup>> {
   return request<TaktPagedResult<MaterialGroup>>({
     url: `${MATERIAL_GROUP_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importMaterialGroup(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaterialGroup(
-  query?: any,
+  query?: MaterialGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

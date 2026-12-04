@@ -442,16 +442,16 @@ public class TaktEmployeeReassignmentService : TaktServiceBase, ITaktEmployeeRea
             exp = exp.And(x => x.Remark != null && x.Remark.Contains(remark));
         }
 
-        if (queryDto?.EffectiveDateStart.HasValue == true)
+        if (queryDto?.ValidFromStart.HasValue == true)
         {
-            var effectiveDateStart = queryDto.EffectiveDateStart.Value;
-            exp = exp.And(x => x.EffectiveDate >= effectiveDateStart);
+            var validFromStart = queryDto.ValidFromStart.Value;
+            exp = exp.And(x => x.ValidFrom >= validFromStart);
         }
 
-        if (queryDto?.EffectiveDateEnd.HasValue == true)
+        if (queryDto?.ValidFromEnd.HasValue == true)
         {
-            var effectiveDateEnd = queryDto.EffectiveDateEnd.Value;
-            exp = exp.And(x => x.EffectiveDate <= effectiveDateEnd);
+            var validFromEnd = queryDto.ValidFromEnd.Value;
+            exp = exp.And(x => x.ValidFrom <= validFromEnd);
         }
 
         if (queryDto?.CreatedAtStart.HasValue == true)
@@ -552,7 +552,7 @@ public class TaktEmployeeReassignmentService : TaktServiceBase, ITaktEmployeeRea
         {
             return true;
         }
-        if (queryDto.EffectiveDateStart.HasValue || queryDto.EffectiveDateEnd.HasValue)
+        if (queryDto.ValidFromStart.HasValue || queryDto.ValidFromEnd.HasValue)
         {
             return true;
         }

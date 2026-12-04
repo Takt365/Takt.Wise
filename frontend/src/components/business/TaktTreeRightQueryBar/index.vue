@@ -117,9 +117,16 @@ const handleReset = () => {
   emit('reset')
 }
 
+function readInputEventValue(event: Event): string {
+  const target = event.target
+  if (!(target instanceof HTMLInputElement) && !(target instanceof HTMLTextAreaElement)) {
+    return ''
+  }
+  return target.value
+}
+
 const handleChange = (e: Event) => {
-  const value = (e.target as HTMLInputElement).value
-  emit('change', value)
+  emit('change', readInputEventValue(e))
 }
 
 defineExpose({

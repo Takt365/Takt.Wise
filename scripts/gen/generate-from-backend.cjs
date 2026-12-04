@@ -209,7 +209,14 @@ function csharpToTsType(csharpType, isNullable = false) {
     'DateTimeOffset?': 'string',
     'Guid': 'string',
     'Guid?': 'string',
-    'object': 'any',
+    'object': 'unknown',
+    'TimeSpan': 'string',
+    'TimeSpan?': 'string',
+    'byte': 'number',
+    'short': 'number',
+    'ushort': 'number',
+    'uint': 'number',
+    'ulong': 'string',
     'void': 'void',
   };
 
@@ -227,9 +234,14 @@ function csharpToTsType(csharpType, isNullable = false) {
     return inner ? `${csharpToTsType(inner)}[]` : 'string[]';
   }
 
-  // 处理List<T>
-  if (csharpType.startsWith('List<')) {
-    const innerType = csharpType.match(/List<(.+)>/)?.[1];
+  // List / IEnumerable / 数组（long[] 与雪花 long 一样用 string）
+  const listMatch = csharpType.match(/^(?:List|IEnumerable|IList|ICollection|IReadOnlyList|IReadOnlyCollection)<(.+)>$/);
+  if (listMatch) {
+    const innerType = listMatch[1].trim();
+    return innerType ? `${csharpToTsType(innerType)}[]` : 'unknown[]';
+  }
+  if (csharpType.endsWith('[]')) {
+    const innerType = csharpType.slice(0, -2).trim();
     return innerType ? `${csharpToTsType(innerType)}[]` : 'unknown[]';
   }
 
@@ -248,7 +260,7 @@ function csharpToTsType(csharpType, isNullable = false) {
     return 'number';
   }
 
-  return typeMap[csharpType] || 'any';
+  return typeMap[csharpType] || 'unknown';
 }
 
 /**
@@ -362,15 +374,31 @@ function parseDtoClass(content, className) {
   const properties = [];
   // 匹配模式：单个属性的summary注释 + 可选的特性标签 + 类型 + 属性名 + { get; set; }
   const propertyRegex =
-    /\/\/\/\s*<summary>([\s\S]*?)<\/summary>[\s\S]*?public\s+(?:required\s+)?(.+?)\s+(\w+)\s*\{[\s\S]*?get;\s*set;/g;
+    /\/\/\/\s*<summary>([\s\S]*?)<\/summary>[\s\S]*?public\s+(?:required\s+)?([A-Za-z0-9_.<>,?\[\]\s]+?)\s+(\w+)\s*\{\s*get;\s*set;/g;
+  const expressionRegex =
+    /\/\/\/\s*<summary>([\s\S]*?)<\/summary>[\s\S]*?public\s+(?:required\s+)?([A-Za-z0-9_.<>,?\[\]\s]+?)\s+(\w+)\s*=>/g;
   let propMatch;
 
   while ((propMatch = propertyRegex.exec(classBody)) !== null) {
     const summary = normalizeDocText(propMatch[1]);
-    const type = propMatch[2].trim();
+    const type = propMatch[2].trim().replace(/^new\s+/, '');
     const name = propMatch[3];
     const isNullable = type.includes('?');
     
+    properties.push({
+      name: pascalToCamel(name),
+      type: csharpToTsType(type.replace('?', ''), isNullable),
+      isNullable: isNullable || type.includes('?'),
+      summary,
+      csharpType: type,
+    });
+  }
+  while ((propMatch = expressionRegex.exec(classBody)) !== null) {
+    const summary = normalizeDocText(propMatch[1]);
+    const type = propMatch[2].trim().replace(/^new\s+/, '');
+    const name = propMatch[3];
+    if (properties.some((item) => item.name === pascalToCamel(name))) continue;
+    const isNullable = type.includes('?');
     properties.push({
       name: pascalToCamel(name),
       type: csharpToTsType(type.replace('?', ''), isNullable),
@@ -753,6 +781,10 @@ function csharpParamToTsType(csharpType) {
   if (csharpType.startsWith('Takt') && csharpType.includes('Dto')) {
     return dtoClassToFrontendTypeName(csharpType);
   }
+  // normalizeControllerMethodParams 已把 QueryDto 换成前端类型名（如 ProductionOrderQuery，不再以 Takt 开头）
+  if (/^[A-Z][A-Za-z0-9]*$/.test(csharpType) && !csharpType.startsWith('Takt')) {
+    return csharpType;
+  }
   return csharpToTsType(csharpType);
 }
 
@@ -1048,8 +1080,9 @@ function collectDtoTypes(methods) {
   const types = new Set();
   methods.forEach((method) => {
     method.params.forEach((p) => {
-      if (p.csharpType.startsWith('Takt') && p.csharpType.includes('Dto')) {
-        types.add(dtoClassToFrontendTypeName(p.csharpType));
+      const tsType = csharpParamToTsType(p.csharpType);
+      if (/^[A-Z][A-Za-z0-9]*$/.test(tsType)) {
+        types.add(tsType);
       }
     });
   });

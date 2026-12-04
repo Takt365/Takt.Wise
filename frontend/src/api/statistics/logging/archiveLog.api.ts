@@ -18,6 +18,7 @@ import type {
 import type {
   ArchiveLog,
   ArchiveLogCreate,
+  ArchiveLogQuery,
   ArchiveLogStatus,
   ArchiveLogUpdate
 } from '@/types/statistics/logging/archiveLog.types';
@@ -37,7 +38,7 @@ const ARCHIVE_LOG_API_BASE = 'TaktArchiveLogs';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ArchiveLog>>} 分页结果
  */
-export function getArchiveLogList(queryDto: any): Promise<TaktPagedResult<ArchiveLog>> {
+export function getArchiveLogList(queryDto: ArchiveLogQuery): Promise<TaktPagedResult<ArchiveLog>> {
   return request<TaktPagedResult<ArchiveLog>>({
     url: `${ARCHIVE_LOG_API_BASE}/list`,
     method: 'get',
@@ -159,7 +160,7 @@ export function getArchiveLogOptions(
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportArchiveLog(
-  query?: any,
+  query?: ArchiveLogQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

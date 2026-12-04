@@ -19,6 +19,7 @@ import type {
   EcDetail,
   EcDetailCreate,
   EcDetailObsolete,
+  EcDetailQuery,
   EcDetailUpdate
 } from '@/types/logistics/manufacturing/engineering-change/ecDetail.types';
 
@@ -37,7 +38,7 @@ const EC_DETAIL_API_BASE = 'TaktEcDetails';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcDetail>>} 分页结果
  */
-export function getEcDetailList(queryDto: any): Promise<TaktPagedResult<EcDetail>> {
+export function getEcDetailList(queryDto: EcDetailQuery): Promise<TaktPagedResult<EcDetail>> {
   return request<TaktPagedResult<EcDetail>>({
     url: `${EC_DETAIL_API_BASE}/list`,
     method: 'get',
@@ -196,7 +197,7 @@ export function importEcDetail(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEcDetail(
-  query?: any,
+  query?: EcDetailQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -77,6 +77,7 @@ export default {
       theme: "テーマ",
       themecolor: "テーマ色",
       thememode: "テーマモード",
+      holidaythemelocked: "祝日テーマ適用中のため、テーマ設定は読み取り専用です",
       title: "設定",
       titlehint: "展開時のタイトル（常に表示）",
       titlelabel: "タイトル",

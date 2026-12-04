@@ -260,10 +260,10 @@ public class TaktSalesQuotationProduct : TaktCompanyEntityBase
     public decimal SuggestedUnitPricePurchase { get; set; } = 0;
 
     /// <summary>
-    /// 实际命中的 BOM 核算日
+    /// 核算日期（实际命中的 BOM 核算日；必填）
     /// </summary>
-    [SugarColumn(ColumnName = "costing_date", ColumnDescription = "核算日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? CostingDate { get; set; }
+    [SugarColumn(ColumnName = "costing_date", ColumnDescription = "核算日期", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime CostingDate { get; set; } = DateTime.Today;
 
     /// <summary>
     /// 是否手工覆盖单价（字典 sys_yes_no；0=否 1=是；为 1 时重算不覆盖 QuotationUnitPrice）
@@ -326,12 +326,6 @@ public class TaktSalesQuotationProduct : TaktCompanyEntityBase
     public decimal QuotationAmountPurchase { get; set; } = 0;
 
     /// <summary>
-    /// 价格日期
-    /// </summary>
-    [SugarColumn(ColumnName = "pricing_date", ColumnDescription = "价格日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? PricingDate { get; set; }
-
-    /// <summary>
     /// 毛重
     /// </summary>
     [SugarColumn(ColumnName = "gross_weight", ColumnDescription = "毛重", ColumnDataType = "decimal", Length = 18, DecimalDigits = 10, IsNullable = true, DefaultValue = "0")]
@@ -364,7 +358,7 @@ public class TaktSalesQuotationProduct : TaktCompanyEntityBase
     /// <summary>
     /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
     /// </summary>
-    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 4, IsNullable = true)]
+    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 10, IsNullable = true)]
     public string? ProfitCenterCode { get; set; }
 
     /// <summary>

@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Procurement
 // 文件名称：TaktVendorI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：Vendor 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktVendor 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,29 +84,29 @@ public class TaktVendorI18nSeedData : ITaktSeedDataCoordinator
             // entity.vendor._self
             new CultureLineSeedItem("entity.vendor._self", "en-US", "Vendor Information_us", "实体名称"),
             // entity.vendor._self
-            new CultureLineSeedItem("entity.vendor._self", "ja-JP", "Takt经销商信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.vendor._self", "ja-JP", "经销商信息_jp", "实体名称"),
             // entity.vendor._self
-            new CultureLineSeedItem("entity.vendor._self", "zh-CN", "Takt经销商信息", "实体名称"),
+            new CultureLineSeedItem("entity.vendor._self", "zh-CN", "经销商信息", "实体名称"),
             // entity.vendor._self
-            new CultureLineSeedItem("entity.vendor._self", "zh-HK", "Takt经销商信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.vendor._self", "zh-HK", "经销商信息_hk", "实体名称"),
 
             // entity.vendor.code
-            new CultureLineSeedItem("entity.vendor.code", "en-US", "经销商_us", "经销商（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）"),
+            new CultureLineSeedItem("entity.vendor.code", "en-US", "经销商_us", "经销商编码（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）"),
             // entity.vendor.code
-            new CultureLineSeedItem("entity.vendor.code", "ja-JP", "经销商_jp", "经销商（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）"),
+            new CultureLineSeedItem("entity.vendor.code", "ja-JP", "经销商_jp", "经销商编码（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）"),
             // entity.vendor.code
-            new CultureLineSeedItem("entity.vendor.code", "zh-CN", "经销商", "经销商（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）"),
+            new CultureLineSeedItem("entity.vendor.code", "zh-CN", "经销商", "经销商编码（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）"),
             // entity.vendor.code
-            new CultureLineSeedItem("entity.vendor.code", "zh-HK", "经销商_hk", "经销商（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）"),
+            new CultureLineSeedItem("entity.vendor.code", "zh-HK", "经销商_hk", "经销商编码（与租户、公司、采购组织共同唯一；按账户组取号：V10 国内、V20 亚洲、V30 欧洲、V40 非洲、V50 美洲、V60 大洋洲，均为前缀+4 位序号；创建时生成，非手输）"),
 
             // entity.vendor.accountgroup
-            new CultureLineSeedItem("entity.vendor.accountgroup", "en-US", "账户组_us", "账户组"),
+            new CultureLineSeedItem("entity.vendor.accountgroup", "en-US", "账户组_us", "账户组（字典 logistics_procurement_vendor_account_group；V10=国内，V20=亚洲，V30=欧洲，V40=非洲，V50=美洲，V60=大洋洲）"),
             // entity.vendor.accountgroup
-            new CultureLineSeedItem("entity.vendor.accountgroup", "ja-JP", "账户组_jp", "账户组"),
+            new CultureLineSeedItem("entity.vendor.accountgroup", "ja-JP", "账户组_jp", "账户组（字典 logistics_procurement_vendor_account_group；V10=国内，V20=亚洲，V30=欧洲，V40=非洲，V50=美洲，V60=大洋洲）"),
             // entity.vendor.accountgroup
-            new CultureLineSeedItem("entity.vendor.accountgroup", "zh-CN", "账户组", "账户组"),
+            new CultureLineSeedItem("entity.vendor.accountgroup", "zh-CN", "账户组", "账户组（字典 logistics_procurement_vendor_account_group；V10=国内，V20=亚洲，V30=欧洲，V40=非洲，V50=美洲，V60=大洋洲）"),
             // entity.vendor.accountgroup
-            new CultureLineSeedItem("entity.vendor.accountgroup", "zh-HK", "账户组_hk", "账户组"),
+            new CultureLineSeedItem("entity.vendor.accountgroup", "zh-HK", "账户组_hk", "账户组（字典 logistics_procurement_vendor_account_group；V10=国内，V20=亚洲，V30=欧洲，V40=非洲，V50=美洲，V60=大洋洲）"),
 
             // entity.vendor.title
             new CultureLineSeedItem("entity.vendor.title", "en-US", "称谓_us", "称谓（字典 logistics_sales_customer_title；1=公司 2=先生 3=夫人 4=先生和夫人）"),

@@ -487,6 +487,7 @@
  * @module views/logistics/quality/complaint/customer-complaint/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useCustomerComplaintHeaderI18n } from '../composables/useCustomerComplaintHeaderI18n'
 
@@ -678,7 +679,7 @@ const customerComplaintLineFormColumns = computed<TaktEditableTableColumn[]>(() 
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<CustomerComplaintHeaderCreate & { customerComplaintHeaderId?: string }> | null | undefined) {
-  const rows_customerComplaintHeaderItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
+  const rows_customerComplaintHeaderItem = readUnknownRecordList(copyUnknownRecord(val).items)
   childCustomerComplaintLineRows.value = rows_customerComplaintHeaderItem
 }
 
@@ -746,7 +747,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 import {
   TAKT_TABLE_HEADER_FALLBACK_PX,
@@ -845,9 +846,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.customerComplaintHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).items
+    delete next.items
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -858,7 +859,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -977,7 +978,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('complaintMethod' in payload) {
     const rawcomplaintMethod = payload.complaintMethod
@@ -1050,7 +1051,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.customerComplaintHeaderId)
+  applyScopeDefaults(formState, !props.formData?.customerComplaintHeaderId)
   childCustomerComplaintLineRows.value = []
   customerComplaintLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

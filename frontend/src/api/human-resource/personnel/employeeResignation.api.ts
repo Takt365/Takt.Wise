@@ -18,6 +18,7 @@ import type {
 import type {
   EmployeeResignation,
   EmployeeResignationCreate,
+  EmployeeResignationQuery,
   EmployeeResignationUpdate
 } from '@/types/human-resource/personnel/employeeResignation.types';
 
@@ -36,7 +37,7 @@ const EMPLOYEE_RESIGNATION_API_BASE = 'TaktEmployeeResignations';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeResignation>>} 分页结果
  */
-export function getEmployeeResignationList(queryDto: any): Promise<TaktPagedResult<EmployeeResignation>> {
+export function getEmployeeResignationList(queryDto: EmployeeResignationQuery): Promise<TaktPagedResult<EmployeeResignation>> {
   return request<TaktPagedResult<EmployeeResignation>>({
     url: `${EMPLOYEE_RESIGNATION_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importEmployeeResignation(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeResignation(
-  query?: any,
+  query?: EmployeeResignationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

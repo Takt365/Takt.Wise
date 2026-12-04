@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Aps
 // 文件名称：TaktApsScheduleHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：ApsScheduleHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktApsScheduleHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -233,6 +233,15 @@ public class TaktApsScheduleHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.apsscheduleheader.optimizationobjective", "zh-CN", "优化目标", "优化目标（0=交期优先，1=产能优先，2=成本优先，3=均衡生产）"),
             // entity.apsscheduleheader.optimizationobjective
             new CultureLineSeedItem("entity.apsscheduleheader.optimizationobjective", "zh-HK", "优化目标_hk", "优化目标（0=交期优先，1=产能优先，2=成本优先，3=均衡生产）"),
+
+            // entity.apsscheduleheader.scheduleversionno
+            new CultureLineSeedItem("entity.apsscheduleheader.scheduleversionno", "en-US", "排程版本号_us", "排程版本号（从 1 起；数量、时间、优先级、插单、移除须审批，通过后加 1）"),
+            // entity.apsscheduleheader.scheduleversionno
+            new CultureLineSeedItem("entity.apsscheduleheader.scheduleversionno", "ja-JP", "排程版本号_jp", "排程版本号（从 1 起；数量、时间、优先级、插单、移除须审批，通过后加 1）"),
+            // entity.apsscheduleheader.scheduleversionno
+            new CultureLineSeedItem("entity.apsscheduleheader.scheduleversionno", "zh-CN", "排程版本号", "排程版本号（从 1 起；数量、时间、优先级、插单、移除须审批，通过后加 1）"),
+            // entity.apsscheduleheader.scheduleversionno
+            new CultureLineSeedItem("entity.apsscheduleheader.scheduleversionno", "zh-HK", "排程版本号_hk", "排程版本号（从 1 起；数量、时间、优先级、插单、移除须审批，通过后加 1）"),
 
             // entity.apsscheduleheader.schedulestatus
             new CultureLineSeedItem("entity.apsscheduleheader.schedulestatus", "en-US", "排程状态_us", "排程状态（0=草稿，1=计算中，2=已计算，3=已发布，4=执行中，5=已完成，6=已取消）"),

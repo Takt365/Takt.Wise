@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Procurement
 // 文件名称：TaktVendorValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：Vendor 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktVendor 生成，请按需审阅）
 // 
@@ -42,8 +42,8 @@ public class TaktVendorCreateValidator : AbstractValidator<TaktVendorCreateDto>
             .NotEmpty().WithMessage("工厂代码不能为空")
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.VendorCode)
-            .NotEmpty().WithMessage("经销商不能为空")
-            .MaximumLength(10).WithMessage("经销商长度不能超过10个字符");
+            .NotEmpty().WithMessage("经销商编码不能为空")
+            .MaximumLength(10).WithMessage("经销商编码长度不能超过10个字符");
         RuleFor(x => x.AccountGroup)
             .NotEmpty().WithMessage("账户组不能为空")
             .MaximumLength(4).WithMessage("账户组长度不能超过4个字符");
@@ -116,8 +116,8 @@ public class TaktVendorUpdateValidator : AbstractValidator<TaktVendorUpdateDto>
             .NotEmpty().WithMessage("工厂代码不能为空")
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.VendorCode)
-            .NotEmpty().WithMessage("经销商不能为空")
-            .MaximumLength(10).WithMessage("经销商长度不能超过10个字符");
+            .NotEmpty().WithMessage("经销商编码不能为空")
+            .MaximumLength(10).WithMessage("经销商编码长度不能超过10个字符");
         RuleFor(x => x.AccountGroup)
             .NotEmpty().WithMessage("账户组不能为空")
             .MaximumLength(4).WithMessage("账户组长度不能超过4个字符");
@@ -184,8 +184,8 @@ public class TaktVendorImportValidator : AbstractValidator<TaktVendorImportDto>
         RuleFor(x => x.PlantCode)
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
         RuleFor(x => x.VendorCode)
-            .NotEmpty().WithMessage("经销商不能为空")
-            .MaximumLength(10).WithMessage("经销商长度不能超过10个字符");
+            .NotEmpty().WithMessage("经销商编码不能为空")
+            .MaximumLength(10).WithMessage("经销商编码长度不能超过10个字符");
         RuleFor(x => x.AccountGroup)
             .NotEmpty().WithMessage("账户组不能为空")
             .MaximumLength(4).WithMessage("账户组长度不能超过4个字符");

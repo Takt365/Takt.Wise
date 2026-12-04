@@ -18,6 +18,7 @@ import type {
 import type {
   EmployeeDelegation,
   EmployeeDelegationCreate,
+  EmployeeDelegationQuery,
   EmployeeDelegationUpdate
 } from '@/types/human-resource/personnel/employeeDelegation.types';
 
@@ -36,7 +37,7 @@ const EMPLOYEE_DELEGATION_API_BASE = 'TaktEmployeeDelegations';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeDelegation>>} 分页结果
  */
-export function getEmployeeDelegationList(queryDto: any): Promise<TaktPagedResult<EmployeeDelegation>> {
+export function getEmployeeDelegationList(queryDto: EmployeeDelegationQuery): Promise<TaktPagedResult<EmployeeDelegation>> {
   return request<TaktPagedResult<EmployeeDelegation>>({
     url: `${EMPLOYEE_DELEGATION_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importEmployeeDelegation(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeDelegation(
-  query?: any,
+  query?: EmployeeDelegationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

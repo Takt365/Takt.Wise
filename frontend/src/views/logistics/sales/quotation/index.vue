@@ -148,9 +148,6 @@
         <template v-else-if="column.key === 'taxCode'">
           {{ record.taxCode }}
         </template>
-        <template v-else-if="column.key === 'taxRate'">
-          {{ record.taxRate }}
-        </template>
         <template v-else-if="column.key === 'hasSalesOrder'">
           <TaktDictTag
             :value="getSalesQuotationDictValue(record, 'hasSalesOrder')"
@@ -326,7 +323,7 @@
           v-model:value="advancedQueryForm.minOrderQuantity"
           :placeholder="pi.queryPh('minOrderQuantity', 'optional')"
           :min="0"
-          :precision="4"
+          :precision="0"
           style="width: 100%"
         />
       </a-form-item>
@@ -406,18 +403,9 @@
       <a-form-item :label="pi.queryLabel('taxCode')">
         <TaktSelect
           v-model:value="advancedQueryForm.taxCode"
-          api-url="TaktTaxCodes/options"
+          dict-type="accounting_tax_code"
           :placeholder="pi.queryPh('taxCode', 'select')"
           allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('taxRate')">
-      <a-form-item :label="pi.queryLabel('taxRate')">
-        <a-input-number
-          v-model:value="advancedQueryForm.taxRate"
-          :placeholder="pi.queryPh('taxRate', 'required')"
-          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -571,6 +559,7 @@
  * @module views/logistics/sales/quotation
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readExportDownload, readRecordField, readRecordId, readRecordIdList, readTemplateBlob } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -685,9 +674,6 @@ function hasAnyListQueryFilter(): boolean {
   if (form.discountAmount !== undefined && form.discountAmount !== null) {
     return true
   }
-  if (form.taxRate !== undefined && form.taxRate !== null) {
-    return true
-  }
   if (form.taxAmount !== undefined && form.taxAmount !== null) {
     return true
   }
@@ -723,7 +709,6 @@ function createEmptyAdvancedQueryForm() {
     salesQuotationType: undefined as number | undefined,
     totalQuantity: undefined as number | undefined,
     discountAmount: undefined as number | undefined,
-    taxRate: undefined as number | undefined,
     taxAmount: undefined as number | undefined,
     plannedDeliveryTime: undefined as number | undefined,
   minOrderQuantity: undefined as number | undefined,
@@ -789,9 +774,6 @@ function buildListQuery(overrides?: Partial<SalesQuotationQuery>): SalesQuotatio
   if (form.discountAmount !== undefined && form.discountAmount !== null) {
     query.discountAmount = form.discountAmount
   }
-  if (form.taxRate !== undefined && form.taxRate !== null) {
-    query.taxRate = form.taxRate
-  }
   if (form.taxAmount !== undefined && form.taxAmount !== null) {
     query.taxAmount = form.taxAmount
   }
@@ -833,7 +815,7 @@ function syncMasterSelection(record: SalesQuotationRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as SalesQuotationRowRecord
+  const row = adaptGeneratedRecord<SalesQuotationRowRecord>(record)
   const key = getSalesQuotationId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -863,8 +845,8 @@ async function loadSalesQuotationDetail(record: SalesQuotationRowRecord): Promis
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as SalesQuotationHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -879,7 +861,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'salesQuotationHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'salesQuotationHeaderId') ?? ''
   },
   {
     title: pi.label('salesQuotationCode'),
@@ -888,7 +870,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'salesQuotationCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'salesQuotationCode') ?? ''
   },
   {
     title: pi.label('customerCode'),
@@ -897,7 +879,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'customerCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'customerCode') ?? ''
   },
   {
     title: pi.label('customerName1'),
@@ -906,7 +888,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'customerName1') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'customerName1') ?? ''
   },
   {
     title: pi.label('quotationDate'),
@@ -915,7 +897,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'quotationDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'quotationDate') ?? ''
   },
   {
     title: pi.label('validFrom'),
@@ -924,7 +906,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'validFrom') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'validFrom') ?? ''
   },
   {
     title: pi.label('validTo'),
@@ -933,7 +915,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'validTo') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'validTo') ?? ''
   },
   {
     title: pi.label('plannedDeliveryTime'),
@@ -942,7 +924,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'plannedDeliveryTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'plannedDeliveryTime') ?? ''
   },
   {
     title: pi.label('minOrderQuantity'),
@@ -951,7 +933,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'minOrderQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'minOrderQuantity') ?? ''
   },
   {
     title: pi.label('salesGroup'),
@@ -960,7 +942,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'salesGroup') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'salesGroup') ?? ''
   },
   {
     title: pi.label('salesQuotationType'),
@@ -985,7 +967,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'pricingConditionCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'pricingConditionCode') ?? ''
   },
   {
     title: pi.label('totalQuantity'),
@@ -994,7 +976,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'totalQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'totalQuantity') ?? ''
   },
   {
     title: pi.label('discountAmount'),
@@ -1003,7 +985,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'discountAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'discountAmount') ?? ''
   },
   {
     title: pi.label('currencyCode'),
@@ -1022,21 +1004,13 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: pi.label('taxRate'),
-    dataIndex: 'taxRate',
-    key: 'taxRate',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-  },
-  {
     title: pi.label('taxAmount'),
     dataIndex: 'taxAmount',
     key: 'taxAmount',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'taxAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'taxAmount') ?? ''
   },
   {
     title: pi.label('quotationAmountMoving'),
@@ -1045,7 +1019,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 130,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'quotationAmountMoving') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'quotationAmountMoving') ?? ''
   },
   {
     title: pi.label('totalAmountMoving'),
@@ -1054,7 +1028,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'totalAmountMoving') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'totalAmountMoving') ?? ''
   },
   {
     title: pi.label('actualAmountMoving'),
@@ -1063,7 +1037,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 150,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'actualAmountMoving') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'actualAmountMoving') ?? ''
   },
   {
     title: pi.label('quotationAmountStandard'),
@@ -1072,7 +1046,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 130,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'quotationAmountStandard') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'quotationAmountStandard') ?? ''
   },
   {
     title: pi.label('totalAmountStandard'),
@@ -1081,7 +1055,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'totalAmountStandard') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'totalAmountStandard') ?? ''
   },
   {
     title: pi.label('actualAmountStandard'),
@@ -1090,7 +1064,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 150,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'actualAmountStandard') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'actualAmountStandard') ?? ''
   },
   {
     title: pi.label('quotationAmountPurchase'),
@@ -1099,7 +1073,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 130,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'quotationAmountPurchase') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'quotationAmountPurchase') ?? ''
   },
   {
     title: pi.label('totalAmountPurchase'),
@@ -1108,7 +1082,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'totalAmountPurchase') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'totalAmountPurchase') ?? ''
   },
   {
     title: pi.label('actualAmountPurchase'),
@@ -1117,7 +1091,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 150,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'actualAmountPurchase') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'actualAmountPurchase') ?? ''
   },
   {
     title: pi.label('laborHourRate'),
@@ -1126,7 +1100,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'laborHourRate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'laborHourRate') ?? ''
   },
   {
     title: pi.label('manufacturingHourRate'),
@@ -1135,16 +1109,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'manufacturingHourRate') ?? ''
-  },
-  {
-    title: pi.label('costingDate'),
-    dataIndex: 'costingDate',
-    key: 'costingDate',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesQuotationField(record, 'costingDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesQuotationField(record, 'manufacturingHourRate') ?? ''
   },
   {
     title: pi.label('hasSalesOrder'),
@@ -1194,15 +1159,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getSalesQuotationId = (record: SalesQuotationRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getSalesQuotationField = (record: any, field: string): any => record?.[field]
+const getSalesQuotationField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -1212,7 +1176,7 @@ const getSalesQuotationDictValue = (
   record: SalesQuotationRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -1258,9 +1222,9 @@ async function loadData() {
     const res = await getSalesQuotationList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SalesQuotationHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1302,7 +1266,6 @@ function handleReset() {
   discountAmount: undefined as number | undefined,
   currencyCode: '',
   taxCode: '',
-  taxRate: undefined as number | undefined,
   taxAmount: undefined as number | undefined,
   hasSalesOrder: undefined as number | undefined,
   quotationStatus: undefined as number | undefined,
@@ -1318,6 +1281,7 @@ function handleReset() {
 /** 打开新增弹窗 */
 function handleCreate() {
   formTitle.value = t('common.dialog.title.create', { entity: pi.self() })
+  formLoading.value = false
   formData.value = null
   formVisible.value = true
   nextTick(() => formRef.value?.resetFields())
@@ -1354,13 +1318,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateSalesQuotationHeader(id, payload as any)
+      await updateSalesQuotationHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createSalesQuotationHeader(payload as any)
+      await createSalesQuotationHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1375,11 +1339,12 @@ async function handleFormSubmit() {
   }
 }
 
-/** 关闭新增/编辑弹窗（不提交） */
+/** 关闭新增/编辑弹窗（不提交；同步 reset 作废异步并清 loading，再关窗） */
 function handleFormCancel() {
+  formLoading.value = false
+  formRef.value?.resetFields()
   formVisible.value = false
   formData.value = null
-  nextTick(() => formRef.value?.resetFields())
 }
 /** 打开导入对话框 */
 function handleImport() {
@@ -1389,7 +1354,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getSalesQuotationTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1429,12 +1394,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1445,9 +1411,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SalesQuotationHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1460,7 +1426,9 @@ async function handleDeleteOne(record: SalesQuotationRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteSalesQuotationById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteSalesQuotationById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1482,7 +1450,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteSalesQuotationBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
@@ -1528,7 +1496,6 @@ function handleAdvancedQueryReset() {
   discountAmount: undefined as number | undefined,
   currencyCode: '',
   taxCode: '',
-  taxRate: undefined as number | undefined,
   taxAmount: undefined as number | undefined,
   hasSalesOrder: undefined as number | undefined,
   quotationStatus: undefined as number | undefined,

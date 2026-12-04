@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/logistics/manufacturing/aps
 // 文件名称：workCenterLine.types.ts
-// 创建时间：2026-11-10
+// 创建时间：2026-11-26
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/manufacturing/aps 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -36,7 +36,7 @@ export interface WorkCenterLine extends CompanyDtoBase {
   /**
    * 工作中心 名称（填充字段）
    */
-  workCenterName?: string;
+  workCenterHeaderName?: string;
 
   /**
    * 工作中心编码（关联 TaktWorkCenterHeader.WorkCenterCode，冗余；选项 TaktWorkCenterHeaders/options，DictValue=WorkCenterCode）
@@ -44,7 +44,7 @@ export interface WorkCenterLine extends CompanyDtoBase {
   workCenterCode: string;
 
   /**
-   * 资源编码
+   * 资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）
    */
   resourceCode: string;
 
@@ -74,7 +74,6 @@ export interface WorkCenterLine extends CompanyDtoBase {
   resourceStatus: number;
 
 }
-
 
 /**
  * WorkCenterLine 分页查询 DTO
@@ -114,7 +113,7 @@ export interface WorkCenterLineQuery extends TaktPagedQuery {
   workCenterCode?: string;
 
   /**
-   * 资源编码
+   * 资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）
    */
   resourceCode?: string;
 
@@ -165,7 +164,6 @@ export interface WorkCenterLineQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建WorkCenterLine DTO
  * 对应前端 WorkCenterLineCreate
@@ -203,9 +201,14 @@ export interface WorkCenterLineCreate {
   workCenterCode: string;
 
   /**
-   * 资源编码
+   * 资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）
    */
   resourceCode: string;
+
+  /**
+   * 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+   */
+  numberingRuleCode?: string;
 
   /**
    * 资源名称
@@ -244,7 +247,6 @@ export interface WorkCenterLineCreate {
 
 }
 
-
 /**
  * 更新WorkCenterLine DTO
  * 继承 TaktWorkCenterLineCreateDto，添加 WorkCenterLineId 字段
@@ -258,7 +260,6 @@ export interface WorkCenterLineUpdate extends WorkCenterLineCreate {
   workCenterLineId: string;
 
 }
-
 
 /**
  * WorkCenterLine 状态更新 DTO
@@ -277,7 +278,6 @@ export interface WorkCenterLineStatus {
   resourceStatus: number;
 
 }
-
 
 /**
  * WorkCenterLine 导入模板行 DTO
@@ -316,7 +316,7 @@ export interface WorkCenterLineTemplate {
   workCenterCode?: string;
 
   /**
-   * 资源编码
+   * 资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）
    */
   resourceCode?: string;
 
@@ -356,7 +356,6 @@ export interface WorkCenterLineTemplate {
   remark?: string;
 
 }
-
 
 /**
  * WorkCenterLine 导入 DTO（独立实现，不继承 TemplateDto）
@@ -395,7 +394,7 @@ export interface WorkCenterLineImport {
   workCenterCode?: string;
 
   /**
-   * 资源编码
+   * 资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）
    */
   resourceCode?: string;
 
@@ -436,7 +435,6 @@ export interface WorkCenterLineImport {
 
 }
 
-
 /**
  * WorkCenterLine 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 WorkCenterLineExport
@@ -474,7 +472,7 @@ export interface WorkCenterLineExport {
   workCenterCode: string;
 
   /**
-   * 资源编码
+   * 资源编码（前端表单选择编码规则后自动通过 TaktNumbering 资源编码规则生成并展示，非手输；单据类型菜单：工作中心）
    */
   resourceCode: string;
 

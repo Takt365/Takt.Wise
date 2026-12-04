@@ -332,8 +332,12 @@ const countTextFileRows = async (file: File): Promise<number> => {
     const reader = new FileReader()
     reader.onload = (e) => {
       try {
-        const text = e.target?.result as string
-        const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0)
+        const result = e.target?.result
+        if (typeof result !== 'string') {
+          reject(new Error('file text is empty'))
+          return
+        }
+        const lines = result.split(/\r?\n/).filter(line => line.trim().length > 0)
         resolve(lines.length)
       } catch (error) {
         reject(error)
@@ -350,8 +354,12 @@ const countCsvFileRows = async (file: File): Promise<number> => {
     const reader = new FileReader()
     reader.onload = (e) => {
       try {
-        const text = e.target?.result as string
-        const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0)
+        const result = e.target?.result
+        if (typeof result !== 'string') {
+          reject(new Error('file text is empty'))
+          return
+        }
+        const lines = result.split(/\r?\n/).filter(line => line.trim().length > 0)
         // CSV 第一行可能是标题行，所以实际数据行数可能减1
         const dataRows = lines.length > 0 ? lines.length - 1 : 0
         resolve(dataRows)

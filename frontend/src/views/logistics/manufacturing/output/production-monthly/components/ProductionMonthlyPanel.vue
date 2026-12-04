@@ -89,6 +89,7 @@
  * 生产统计转置表：当前页签一行一个班组或一个机种
  */
 import { formatAnalysisVariancePercent } from '@/utils/analysisPercent'
+import { readErrorMessage, readExportDownload } from '@/utils/taktExternalNormalize'
 import { message } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
@@ -395,8 +396,7 @@ async function loadData() {
     hasRows.value = rows.value.length > 0
   } catch (error: unknown) {
     clear()
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix.value}.exportFailed`))
+        message.error(readErrorMessage(error, t(`${localePrefix.value}.exportFailed`)))
   } finally {
     loading.value = false
     await nextTick()
@@ -449,10 +449,11 @@ async function handleExport() {
       sheetName,
       exportName,
     )
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+    const download = readExportDownload(exportMeta)
+    const blob = download.blob
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase,
     })
     const url = window.URL.createObjectURL(blob)
@@ -466,8 +467,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t(`${localePrefix.value}.exportSuccess`))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix.value}.exportFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix.value}.exportFailed`)))
   }
 }
 

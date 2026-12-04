@@ -14,6 +14,12 @@ import type {
   ProductionOrderFormFillDefaultDetail,
 } from '@/types/logistics/manufacturing/aps/productionOrderFormFill.types'
 
+/**
+ * 生产班次默认：白班
+ * @description 字典 logistics_manufacturing_shift_category；1=早 2=中 3=晚 4=白班 5=夜班
+ */
+export const MANUFACTURING_DEFAULT_SHIFT_DAY = 4
+
 /** 回填选项 */
 export interface ApplyProductionOrderFormFillOptions {
   /**
@@ -78,11 +84,13 @@ export function mapFormFillDefaultDetailsToPcbaRows(
     prodOrderCode,
     lineNumber: row.lineNumber,
     timePeriod: row.workCenter,
+    /** 工序描述（仅前端校验用：手插修/制一验工时，其它验点数；不入库） */
+    operationDesc: row.operationDesc ?? '',
     teamCode: '',
     prodEquipCode: '',
     directLabor: 0,
     indirectLabor: 0,
-    shiftNo: 1,
+    shiftNo: MANUFACTURING_DEFAULT_SHIFT_DAY,
     stdMinutes: Number(row.standardMinutes) || 0,
     stdLaborCapacity: 0,
     stdShorts: row.standardShorts ?? 0,
@@ -103,6 +111,8 @@ export function mapFormFillDefaultDetailsToPcbaRows(
     inputMinutes: 0,
     actualMinutes: 0,
     repairMinutes: 0,
+    handInsertLossMinutes: 0,
+    correctionLossMinutes: 0,
     switchCount: 0,
     switchTime: 0,
     stopTime: 0,

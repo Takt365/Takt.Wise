@@ -18,6 +18,7 @@ import type {
 import type {
   ComplaintGroup,
   ComplaintGroupCreate,
+  ComplaintGroupQuery,
   ComplaintGroupSort,
   ComplaintGroupStatus,
   ComplaintGroupUpdate
@@ -38,7 +39,7 @@ const COMPLAINT_GROUP_API_BASE = 'TaktComplaintGroups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ComplaintGroup>>} 分页结果
  */
-export function getComplaintGroupList(queryDto: any): Promise<TaktPagedResult<ComplaintGroup>> {
+export function getComplaintGroupList(queryDto: ComplaintGroupQuery): Promise<TaktPagedResult<ComplaintGroup>> {
   return request<TaktPagedResult<ComplaintGroup>>({
     url: `${COMPLAINT_GROUP_API_BASE}/list`,
     method: 'get',
@@ -219,7 +220,7 @@ export function importComplaintGroup(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportComplaintGroup(
-  query?: any,
+  query?: ComplaintGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

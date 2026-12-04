@@ -207,26 +207,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('purchaseConditionCode')">
-      <a-form-item :label="pi.queryLabel('purchaseConditionCode')">
-        <a-input
-          v-model:value="advancedQueryForm.purchaseConditionCode"
-          :placeholder="pi.queryPh('purchaseConditionCode', 'required')"
-          show-count
-          :maxlength="20"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('purchaseConditionLineNumber')">
-      <a-form-item :label="pi.queryLabel('purchaseConditionLineNumber')">
-        <a-input-number
-          v-model:value="advancedQueryForm.purchaseConditionLineNumber"
-          :placeholder="pi.queryPh('purchaseConditionLineNumber', 'optional')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('pricingConditionCode')">
       <a-form-item :label="pi.queryLabel('pricingConditionCode')">
         <a-input
@@ -301,25 +281,6 @@
         <a-input-number
           v-model:value="advancedQueryForm.purchaseUnitPrice"
           :placeholder="pi.queryPh('purchaseUnitPrice', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('discountRate')">
-      <a-form-item :label="pi.queryLabel('discountRate')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.discountRate"
-          dict-type="logistics_sales_discount_rate_param"
-          :placeholder="pi.queryPh('discountRate', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('discountAmount')">
-      <a-form-item :label="pi.queryLabel('discountAmount')">
-        <a-input-number
-          v-model:value="advancedQueryForm.discountAmount"
-          :placeholder="pi.queryPh('discountAmount', 'required')"
           style="width: 100%"
         />
       </a-form-item>
@@ -574,6 +535,7 @@
  * @module views/logistics/procurement/purchase-order/components
  */
 import { message, Modal } from 'ant-design-vue'
+import { readTemplateBlob, readErrorMessage } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
@@ -697,7 +659,6 @@ const formRef = ref()
 /** 表单弹窗宽度：（视口 − 左侧菜单）× 80% */
 const formModalWidthPx = useTaktContentModalWidth()
 
-
 const advancedQueryVisible = ref(false)
 /**
  * 是否存在任一业务查询条件（分页除外）；无参时不请求列表/导出
@@ -723,9 +684,6 @@ function hasAnyListQueryFilter(): boolean {
   if (form.purchaseRequestLineNumber !== undefined && form.purchaseRequestLineNumber !== null) {
     return true
   }
-  if (form.purchaseConditionLineNumber !== undefined && form.purchaseConditionLineNumber !== null) {
-    return true
-  }
   if (form.pricingConditionLineNumber !== undefined && form.pricingConditionLineNumber !== null) {
     return true
   }
@@ -739,12 +697,6 @@ function hasAnyListQueryFilter(): boolean {
     return true
   }
   if (form.purchaseUnitPrice !== undefined && form.purchaseUnitPrice !== null) {
-    return true
-  }
-  if (form.discountRate !== undefined && form.discountRate !== null) {
-    return true
-  }
-  if (form.discountAmount !== undefined && form.discountAmount !== null) {
     return true
   }
   if (form.taxIncludedAmount !== undefined && form.taxIncludedAmount !== null) {
@@ -790,14 +742,11 @@ function createEmptyAdvancedQueryForm() {
     ...form,
     lineNumber: undefined as number | undefined,
     purchaseRequestLineNumber: undefined as number | undefined,
-    purchaseConditionLineNumber: undefined as number | undefined,
     pricingConditionLineNumber: undefined as number | undefined,
     orderQuantity: undefined as number | undefined,
     receivedQuantity: undefined as number | undefined,
     purchasePerUnit: undefined as number | undefined,
     purchaseUnitPrice: undefined as number | undefined,
-    discountRate: undefined as number | undefined,
-    discountAmount: undefined as number | undefined,
     taxIncludedAmount: undefined as number | undefined,
     untaxedAmount: undefined as number | undefined,
     taxAmount: undefined as number | undefined,
@@ -1006,26 +955,6 @@ const columns = computed<TableColumnsType>(() => [
       String(getPurchaseOrderLineField(record, 'materialSpecification') ?? ''),
   },
   {
-    title: pi.label('purchaseConditionCode'),
-    dataIndex: 'purchaseConditionCode',
-    key: 'purchaseConditionCode',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: PurchaseOrderLine }) =>
-      String(getPurchaseOrderLineField(record, 'purchaseConditionCode') ?? ''),
-  },
-  {
-    title: pi.label('purchaseConditionLineNumber'),
-    dataIndex: 'purchaseConditionLineNumber',
-    key: 'purchaseConditionLineNumber',
-    width: 140,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: PurchaseOrderLine }) =>
-      String(getPurchaseOrderLineField(record, 'purchaseConditionLineNumber') ?? ''),
-  },
-  {
     title: pi.label('supplierMaterialCode'),
     dataIndex: 'supplierMaterialCode',
     key: 'supplierMaterialCode',
@@ -1124,26 +1053,6 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
     customRender: ({ record }: { record: PurchaseOrderLine }) =>
       String(getPurchaseOrderLineField(record, 'purchaseUnitPrice') ?? ''),
-  },
-  {
-    title: pi.label('discountRate'),
-    dataIndex: 'discountRate',
-    key: 'discountRate',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: PurchaseOrderLine }) =>
-      String(getPurchaseOrderLineField(record, 'discountRate') ?? ''),
-  },
-  {
-    title: pi.label('discountAmount'),
-    dataIndex: 'discountAmount',
-    key: 'discountAmount',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: PurchaseOrderLine }) =>
-      String(getPurchaseOrderLineField(record, 'discountAmount') ?? ''),
   },
   {
     title: pi.label('taxCode'),
@@ -1445,9 +1354,6 @@ function buildListQuery(overrides?: Partial<PurchaseOrderLineQuery>): PurchaseOr
   if (form.purchaseRequestLineNumber !== undefined && form.purchaseRequestLineNumber !== null) {
     query.purchaseRequestLineNumber = form.purchaseRequestLineNumber
   }
-  if (form.purchaseConditionLineNumber !== undefined && form.purchaseConditionLineNumber !== null) {
-    query.purchaseConditionLineNumber = form.purchaseConditionLineNumber
-  }
   if (form.pricingConditionLineNumber !== undefined && form.pricingConditionLineNumber !== null) {
     query.pricingConditionLineNumber = form.pricingConditionLineNumber
   }
@@ -1462,12 +1368,6 @@ function buildListQuery(overrides?: Partial<PurchaseOrderLineQuery>): PurchaseOr
   }
   if (form.purchaseUnitPrice !== undefined && form.purchaseUnitPrice !== null) {
     query.purchaseUnitPrice = form.purchaseUnitPrice
-  }
-  if (form.discountRate !== undefined && form.discountRate !== null) {
-    query.discountRate = form.discountRate
-  }
-  if (form.discountAmount !== undefined && form.discountAmount !== null) {
-    query.discountAmount = form.discountAmount
   }
   if (form.taxIncludedAmount !== undefined && form.taxIncludedAmount !== null) {
     query.taxIncludedAmount = form.taxIncludedAmount
@@ -1515,8 +1415,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1700,7 +1599,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getPurchaseOrderLineTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1756,8 +1655,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }

@@ -19,6 +19,7 @@ import type {
   QualityIncidentLine,
   QualityIncidentLineCreate,
   QualityIncidentLineObsolete,
+  QualityIncidentLineQuery,
   QualityIncidentLineUpdate
 } from '@/types/logistics/quality/cost/incidentItem.types';
 
@@ -37,7 +38,7 @@ const QUALITY_INCIDENT_ITEM_API_BASE = 'TaktQualityIncidentLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QualityIncidentLine>>} 分页结果
  */
-export function getQualityIncidentLineList(queryDto: any): Promise<TaktPagedResult<QualityIncidentLine>> {
+export function getQualityIncidentLineList(queryDto: QualityIncidentLineQuery): Promise<TaktPagedResult<QualityIncidentLine>> {
   return request<TaktPagedResult<QualityIncidentLine>>({
     url: `${QUALITY_INCIDENT_ITEM_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importQualityIncidentLine(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQualityIncidentLine(
-  query?: any,
+  query?: QualityIncidentLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

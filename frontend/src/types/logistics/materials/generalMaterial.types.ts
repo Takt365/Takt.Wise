@@ -379,14 +379,14 @@ export interface GeneralMaterial extends TenantCoreDtoBase {
   authorizationGroup?: string;
 
   /**
-   * 有效起始日期
+   * 有效起始日
    */
-  validFromDate?: string;
+  validFrom?: string;
 
   /**
-   * 有效至/删除日期
+   * 有效截止日
    */
-  validToDate?: string;
+  validTo?: string;
 
   /**
    * 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -444,12 +444,12 @@ export interface GeneralMaterial extends TenantCoreDtoBase {
   crossDistributionChainStatus?: string;
 
   /**
-   * 跨工厂状态生效日期
+   * 跨工厂状态有效起始日
    */
   crossPlantStatusValidFrom?: string;
 
   /**
-   * 跨分销链状态生效日期
+   * 跨分销链状态有效起始日
    */
   crossDistributionStatusValidFrom?: string;
 
@@ -1055,7 +1055,6 @@ export interface GeneralMaterial extends TenantCoreDtoBase {
 
 }
 
-
 /**
  * GeneralMaterial 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -1419,24 +1418,24 @@ export interface GeneralMaterialQuery extends TaktPagedQuery {
   authorizationGroup?: string;
 
   /**
-   * 有效起始日期（范围查询-开始）
+   * 有效起始日（范围查询-开始）
    */
-  validFromDateStart?: string;
+  validFromStart?: string;
 
   /**
-   * 有效起始日期（范围查询-结束）
+   * 有效起始日（范围查询-结束）
    */
-  validFromDateEnd?: string;
+  validFromEnd?: string;
 
   /**
-   * 有效至/删除日期（范围查询-开始）
+   * 有效截止日（范围查询-开始）
    */
-  validToDateStart?: string;
+  validToStart?: string;
 
   /**
-   * 有效至/删除日期（范围查询-结束）
+   * 有效截止日（范围查询-结束）
    */
-  validToDateEnd?: string;
+  validToEnd?: string;
 
   /**
    * 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -1494,22 +1493,22 @@ export interface GeneralMaterialQuery extends TaktPagedQuery {
   crossDistributionChainStatus?: string;
 
   /**
-   * 跨工厂状态生效日期（范围查询-开始）
+   * 跨工厂状态有效起始日（范围查询-开始）
    */
   crossPlantStatusValidFromStart?: string;
 
   /**
-   * 跨工厂状态生效日期（范围查询-结束）
+   * 跨工厂状态有效起始日（范围查询-结束）
    */
   crossPlantStatusValidFromEnd?: string;
 
   /**
-   * 跨分销链状态生效日期（范围查询-开始）
+   * 跨分销链状态有效起始日（范围查询-开始）
    */
   crossDistributionStatusValidFromStart?: string;
 
   /**
-   * 跨分销链状态生效日期（范围查询-结束）
+   * 跨分销链状态有效起始日（范围查询-结束）
    */
   crossDistributionStatusValidFromEnd?: string;
 
@@ -2120,7 +2119,6 @@ export interface GeneralMaterialQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建GeneralMaterial DTO
  * 对应前端 GeneralMaterialCreate
@@ -2483,14 +2481,14 @@ export interface GeneralMaterialCreate {
   authorizationGroup?: string;
 
   /**
-   * 有效起始日期
+   * 有效起始日
    */
-  validFromDate?: string;
+  validFrom?: string;
 
   /**
-   * 有效至/删除日期
+   * 有效截止日
    */
-  validToDate?: string;
+  validTo?: string;
 
   /**
    * 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -2548,12 +2546,12 @@ export interface GeneralMaterialCreate {
   crossDistributionChainStatus?: string;
 
   /**
-   * 跨工厂状态生效日期
+   * 跨工厂状态有效起始日
    */
   crossPlantStatusValidFrom?: string;
 
   /**
-   * 跨分销链状态生效日期
+   * 跨分销链状态有效起始日
    */
   crossDistributionStatusValidFrom?: string;
 
@@ -3154,7 +3152,6 @@ export interface GeneralMaterialCreate {
 
 }
 
-
 /**
  * 更新GeneralMaterial DTO
  * 继承 TaktGeneralMaterialCreateDto，添加 GeneralMaterialId 字段
@@ -3168,7 +3165,6 @@ export interface GeneralMaterialUpdate extends GeneralMaterialCreate {
   generalMaterialId: string;
 
 }
-
 
 /**
  * GeneralMaterial 状态更新 DTO
@@ -3187,7 +3183,6 @@ export interface GeneralMaterialStatus {
   completeMaintenanceStatus: string;
 
 }
-
 
 /**
  * GeneralMaterial 导入模板行 DTO
@@ -3551,14 +3546,14 @@ export interface GeneralMaterialTemplate {
   authorizationGroup?: string;
 
   /**
-   * 有效起始日期
+   * 有效起始日
    */
-  validFromDate?: string;
+  validFrom?: string;
 
   /**
-   * 有效至/删除日期
+   * 有效截止日
    */
-  validToDate?: string;
+  validTo?: string;
 
   /**
    * 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -3616,12 +3611,12 @@ export interface GeneralMaterialTemplate {
   crossDistributionChainStatus?: string;
 
   /**
-   * 跨工厂状态生效日期
+   * 跨工厂状态有效起始日
    */
   crossPlantStatusValidFrom?: string;
 
   /**
-   * 跨分销链状态生效日期
+   * 跨分销链状态有效起始日
    */
   crossDistributionStatusValidFrom?: string;
 
@@ -4221,7 +4216,6 @@ export interface GeneralMaterialTemplate {
   remark?: string;
 
 }
-
 
 /**
  * GeneralMaterial 导入 DTO（独立实现，不继承 TemplateDto）
@@ -4585,14 +4579,14 @@ export interface GeneralMaterialImport {
   authorizationGroup?: string;
 
   /**
-   * 有效起始日期
+   * 有效起始日
    */
-  validFromDate?: string;
+  validFrom?: string;
 
   /**
-   * 有效至/删除日期
+   * 有效截止日
    */
-  validToDate?: string;
+  validTo?: string;
 
   /**
    * 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -4650,12 +4644,12 @@ export interface GeneralMaterialImport {
   crossDistributionChainStatus?: string;
 
   /**
-   * 跨工厂状态生效日期
+   * 跨工厂状态有效起始日
    */
   crossPlantStatusValidFrom?: string;
 
   /**
-   * 跨分销链状态生效日期
+   * 跨分销链状态有效起始日
    */
   crossDistributionStatusValidFrom?: string;
 
@@ -5256,7 +5250,6 @@ export interface GeneralMaterialImport {
 
 }
 
-
 /**
  * GeneralMaterial 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 GeneralMaterialExport
@@ -5619,14 +5612,14 @@ export interface GeneralMaterialExport {
   authorizationGroup?: string;
 
   /**
-   * 有效起始日期
+   * 有效起始日
    */
-  validFromDate?: string;
+  validFrom?: string;
 
   /**
-   * 有效至/删除日期
+   * 有效截止日
    */
-  validToDate?: string;
+  validTo?: string;
 
   /**
    * 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -5684,12 +5677,12 @@ export interface GeneralMaterialExport {
   crossDistributionChainStatus?: string;
 
   /**
-   * 跨工厂状态生效日期
+   * 跨工厂状态有效起始日
    */
   crossPlantStatusValidFrom?: string;
 
   /**
-   * 跨分销链状态生效日期
+   * 跨分销链状态有效起始日
    */
   crossDistributionStatusValidFrom?: string;
 

@@ -234,6 +234,16 @@ public static class TaktEcScopeConstants
     public const string NonFertBatchMarker = "HALB/ROH";
 
     /// <summary>
+    /// EOL / HALB/ROH 自动关闭：制一课（及品管冗余）全部组立班组 TeamCode（种子 1～15；分号分隔；Length≤200）
+    /// </summary>
+    public const string Mfg1AllProductionTeams = "1;2;3;4;5;6;7;8;9;10;11;12;13;14;15";
+
+    /// <summary>
+    /// EOL / HALB/ROH 自动关闭：制二课全部 PCBA 一线班组 TeamCode（SMT1;AI1;MI1;RWC1；Length≤200）
+    /// </summary>
+    public const string Mfg2AllProductionTeams = "SMT1;AI1;MI1;RWC1";
+
+    /// <summary>
     /// 尚未填写时的执行内容后缀
     /// </summary>
     public const string NotApplicableExecSuffix = "N/A";
@@ -251,6 +261,35 @@ public static class TaktEcScopeConstants
         }
         return TryReadScopeDeptSuffix(content.Trim(), out var suffix)
             && string.Equals(suffix, EolExecContent, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// 看板/执行列表应排除：ExecContent 含 EOL 或 HALB/ROH（及历史单独 HALB、ROH）标识；空内容不排除
+    /// </summary>
+    /// <param name="content">执行内容</param>
+    /// <returns>应排除则为 true</returns>
+    public static bool IsExcludedAutoMarkerExecContent(string? content)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            return false;
+        }
+        var value = content.Trim();
+        if (value.Contains(EolExecContent, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        if (value.Contains(NonFertBatchMarker, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        // 历史三段「…:HALB」「…:ROH」或单独物料类型
+        if (value.Contains("HALB", StringComparison.OrdinalIgnoreCase)
+            || value.Contains("ROH", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        return false;
     }
 
     /// <summary>

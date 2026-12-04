@@ -36,7 +36,7 @@ const SALES_CONDITION_API_BASE = 'TaktSalesConditionHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesConditionHeader>>} 分页结果
  */
-export function getSalesConditionList(queryDto: any): Promise<TaktPagedResult<SalesConditionHeader>> {
+export function getSalesConditionList(queryDto: SalesConditionQuery): Promise<TaktPagedResult<SalesConditionHeader>> {
   return request<TaktPagedResult<SalesConditionHeader>>({
     url: `${SALES_CONDITION_API_BASE}/list`,
     method: 'get',
@@ -185,7 +185,7 @@ export function importSalesConditionHeader(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalesConditionHeader(
-  query?: any,
+  query?: SalesConditionHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

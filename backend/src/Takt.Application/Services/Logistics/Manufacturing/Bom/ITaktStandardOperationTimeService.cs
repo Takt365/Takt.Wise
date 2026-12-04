@@ -44,6 +44,20 @@ public interface ITaktStandardOperationTimeService
     Task<List<TaktSelectOption>> GetStandardOperationTimeOptionsAsync(string? plantCode = null, string? keyword = null);
 
     /// <summary>
+    /// 获取标准工时物料编码去重选项（工序描述包含关键字，默认「制一」；组立返工等场景）
+    /// </summary>
+    /// <param name="plantCode">工厂代码（可选）</param>
+    /// <param name="operationDescContains">工序描述包含（默认 制一）</param>
+    /// <param name="keyword">物料编码模糊关键字（可选）</param>
+    /// <param name="prodDate">生产日期（可选；未传按当天过滤有效期）</param>
+    /// <returns>下拉选项（DictValue/DictLabel=MaterialCode，ExtValue=PlantCode）</returns>
+    Task<List<TaktSelectOption>> GetStandardOperationTimeMaterialOptionsAsync(
+        string? plantCode = null,
+        string? operationDescContains = null,
+        string? keyword = null,
+        DateTime? prodDate = null);
+
+    /// <summary>
     /// 根据物料编码获取当前有效的标准工时列表
     /// </summary>
     /// <param name="materialCode">物料编码</param>
@@ -51,6 +65,18 @@ public interface ITaktStandardOperationTimeService
     /// <param name="prodDate">生产日期（可选；未传时按当天解析有效期）</param>
     /// <returns>标准工时 DTO 列表</returns>
     Task<List<TaktStandardOperationTimeDto>> GetStandardOperationTimeByMaterialAsync(string materialCode, string? plantCode = null, DateTime? prodDate = null);
+
+    /// <summary>
+    /// 按多物料一次取当前有效标准工时（单次查询；禁止对同一连接 Task.WhenAll）
+    /// </summary>
+    /// <param name="materialCodes">物料编码集合</param>
+    /// <param name="plantCode">工厂代码（可选）</param>
+    /// <param name="prodDate">生产日期（可选；未传时按当天）</param>
+    /// <returns>物料编码 → 有效标准工时 DTO</returns>
+    Task<Dictionary<string, List<TaktStandardOperationTimeDto>>> GetStandardOperationTimeByMaterialsAsync(
+        IReadOnlyCollection<string> materialCodes,
+        string? plantCode = null,
+        DateTime? prodDate = null);
 
     /// <summary>
     /// 根据物料编码获取当前有效的标准工时选项列表

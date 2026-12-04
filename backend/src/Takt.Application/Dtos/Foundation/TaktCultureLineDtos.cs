@@ -42,6 +42,11 @@ public class TaktCultureLineDto : TaktTenantCoreDtoBase
     public long CultureHeaderId { get; set; }
 
     /// <summary>
+    /// 区域文化编码（选项 TaktCultureHeaders/options；DictValue=CultureCode）
+    /// </summary>
+    public string CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 区域文化（选项 TaktCultureHeaders/options；DictValue=Id）
     /// </summary>
     public string? CultureName { get; set; }
@@ -99,6 +104,11 @@ public class TaktCultureLineQueryDto : TaktPagedQuery
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long? CultureHeaderId { get; set; }
+
+    /// <summary>
+    /// 区域文化编码（选项 TaktCultureHeaders/options；DictValue=CultureCode）
+    /// </summary>
+    public string? CultureCode { get; set; }
 
     /// <summary>
     /// 翻译键（唯一索引：租户内键+文化唯一，见 ix_culture_line_key_code_unique；如 common.confirm）
@@ -358,6 +368,11 @@ public class TaktCultureLineExportDto
     /// </summary>
     [JsonConverter(typeof(ValueToStringConverter))]
     public long CultureHeaderId { get; set; }
+
+    /// <summary>
+    /// 区域文化编码（选项 TaktCultureHeaders/options；DictValue=CultureCode）
+    /// </summary>
+    public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 翻译键（唯一索引：租户内键+文化唯一，见 ix_culture_line_key_code_unique；如 common.confirm）

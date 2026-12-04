@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Procurement
 // 文件名称：TaktPurchaseOrderHeaderValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：PurchaseOrderHeader 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktPurchaseOrderHeader 生成，请按需审阅）
 // 
@@ -53,6 +53,9 @@ public class TaktPurchaseOrderHeaderCreateValidator : AbstractValidator<TaktPurc
         RuleFor(x => x.CurrencyCode)
             .NotEmpty().WithMessage("结算币种不能为空")
             .MaximumLength(3).WithMessage("结算币种长度不能超过3个字符");
+        RuleFor(x => x.TaxCode)
+            .NotEmpty().WithMessage("税码不能为空")
+            .MaximumLength(4).WithMessage("税码长度不能超过4个字符");
         RuleFor(x => x.PaymentMethod)
             .NotEmpty().WithMessage("支付方式不能为空")
             .MaximumLength(40).WithMessage("支付方式长度不能超过40个字符");
@@ -103,6 +106,9 @@ public class TaktPurchaseOrderHeaderUpdateValidator : AbstractValidator<TaktPurc
         RuleFor(x => x.CurrencyCode)
             .NotEmpty().WithMessage("结算币种不能为空")
             .MaximumLength(3).WithMessage("结算币种长度不能超过3个字符");
+        RuleFor(x => x.TaxCode)
+            .NotEmpty().WithMessage("税码不能为空")
+            .MaximumLength(4).WithMessage("税码长度不能超过4个字符");
         RuleFor(x => x.PaymentMethod)
             .NotEmpty().WithMessage("支付方式不能为空")
             .MaximumLength(40).WithMessage("支付方式长度不能超过40个字符");
@@ -147,6 +153,9 @@ public class TaktPurchaseOrderHeaderImportValidator : AbstractValidator<TaktPurc
         RuleFor(x => x.CurrencyCode)
             .NotEmpty().WithMessage("结算币种不能为空")
             .MaximumLength(3).WithMessage("结算币种长度不能超过3个字符");
+        RuleFor(x => x.TaxCode)
+            .NotEmpty().WithMessage("税码不能为空")
+            .MaximumLength(4).WithMessage("税码长度不能超过4个字符");
         RuleFor(x => x.PaymentMethod)
             .NotEmpty().WithMessage("支付方式不能为空")
             .MaximumLength(40).WithMessage("支付方式长度不能超过40个字符");

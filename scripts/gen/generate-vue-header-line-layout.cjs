@@ -553,7 +553,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（含主表外键 ${child.masterFkField}） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
 ${getValuesBody}
 }
 
@@ -851,12 +851,13 @@ ${buildServerPagedExportApiCall(childCaps.apiExport)}
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = \`\${excelNames.fileBase}_\${ts.getFullYear()}\${pad(ts.getMonth() + 1)}\${pad(ts.getDate())}\${pad(ts.getHours())}\${pad(ts.getMinutes())}\${pad(ts.getSeconds())}\`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase,
     })
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as Blob)
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -868,8 +869,7 @@ ${buildServerPagedExportApiCall(childCaps.apiExport)}
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -914,6 +914,8 @@ ${queryFields.length ? `      @advanced-query="handleAdvancedQuery"
         : []),
     ].join('\n')
     : '';
+  const normalizeNames = ['readErrorMessage', ...(childCaps.hasExport ? ['readExportDownload'] : [])];
+  const normalizeImportLine = `import { ${normalizeNames.join(', ')} } from '@/utils/taktExternalNormalize'`;
   const advancedQueryScript = queryFields.length ? `
 const advancedQueryVisible = ref(false)
 ${queryFactoryBlock}
@@ -1067,7 +1069,8 @@ import { useI18n } from 'vue-i18n'
 ${listPeriodFragments.importLine}import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 ${TAKT_FORM_MODAL_WIDTH_IMPORT}import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-${excelImportLine ? `${excelImportLine}\n` : ''}${summaryParts.importLines ? `${summaryParts.importLines}\n` : ''}import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
+${excelImportLine ? `${excelImportLine}\n` : ''}${normalizeImportLine}
+${summaryParts.importLines ? `${summaryParts.importLines}\n` : ''}import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 ${remixIconImport}import ${child.childPascal}Form from './${child.childPascal}Form.vue'
 import { use${entityPascal}MasterContext } from '../composables/${entityMasterContextComposableFileName(entityPascal).replace(/\.ts$/, '')}'
 ${apiImportStatement}
@@ -1207,8 +1210,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1440,8 +1442,8 @@ async function load${entityPascal}Detail(record: ${rowRecordType}): Promise<${en
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as ${entityPascal}
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }` : '';
@@ -1468,7 +1470,7 @@ function syncMasterSelection(record: ${rowRecordType} | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as ${rowRecordType}
+  const row = adaptGeneratedRecord<${rowRecordType}>(record)
   const key = get${entityPascal}Id(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -1702,7 +1704,7 @@ ${cols},
   const syncFromForm = children.map((child, index) => {
     const parts = lineNumberParts[index];
     const rowsVar = `rows_${child.childCamel}`;
-    let block = `  const ${rowsVar} = ((val as any)?.${child.fieldName} ?? []) as Record<string, unknown>[]`;
+    let block = `  const ${rowsVar} = readUnknownRecordList(copyUnknownRecord(val).${child.fieldName})`;
     if (parts.syncLines) {
       block += `\n${parts.syncLines}`;
     }

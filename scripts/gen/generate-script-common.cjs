@@ -855,22 +855,24 @@ function resolveTaktModuleInt(moduleName) {
 /**
  * 三个实体基类字段（与 frontend/src/utils/tableColumns.ts ENTITY_BASE_FIELDS 保持同步，不含 id）
  */
-const TENANT_CORE_AUDIT_FIELDS = [
-  'tenantCode', 'ExtField', 'remark',
+/** 对齐 Domain CreateTableFieldSort / frontend tableColumns（JSON camelCase；不含 id） */
+const TENANT_CORE_TAIL_FIELDS = [
+  'extField', 'remark',
   'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'isDeleted', 'deletedBy', 'deletedAt',
 ];
+const TENANT_CORE_FIELDS = ['tenantCode', ...TENANT_CORE_TAIL_FIELDS];
 
 const ENTITY_BASE_FIELDS = {
-  tenant: ['relatedPlant', 'cultureCode', ...TENANT_CORE_AUDIT_FIELDS],
-  'tenant-core': [...TENANT_CORE_AUDIT_FIELDS],
-  'tenant-culture': ['cultureCode', ...TENANT_CORE_AUDIT_FIELDS],
-  'tenant-plant': ['relatedPlant', ...TENANT_CORE_AUDIT_FIELDS],
+  'tenant-core': [...TENANT_CORE_FIELDS],
+  'tenant-culture': ['tenantCode', 'cultureCode', ...TENANT_CORE_TAIL_FIELDS],
+  'tenant-plant': ['relatedPlant', 'tenantCode', ...TENANT_CORE_TAIL_FIELDS],
+  tenant: ['relatedPlant', 'tenantCode', 'cultureCode', ...TENANT_CORE_TAIL_FIELDS],
   company: [
-    'tenantCode', 'companyCode', 'cultureCode', 'plantCode', 'ExtField', 'remark',
+    'plantCode', 'tenantCode', 'companyCode', 'cultureCode', 'extField', 'remark',
     'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'isDeleted', 'deletedBy', 'deletedAt',
   ],
   approval: [
-    'tenantCode', 'companyCode', 'cultureCode', 'plantCode', 'ExtField', 'remark',
+    'plantCode', 'tenantCode', 'companyCode', 'cultureCode', 'extField', 'remark',
     'approvalStatus', 'initiatorId', 'initiatedAt', 'approvalOpinion', 'approvedBy', 'approvedAt',
     'flowInstanceId',
     'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'isDeleted', 'deletedBy', 'deletedAt',

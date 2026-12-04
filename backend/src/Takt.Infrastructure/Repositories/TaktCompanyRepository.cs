@@ -34,7 +34,7 @@ public class TaktCompanyRepository<TEntity> : ITaktCompanyRepository<TEntity> wh
     /// <summary>
     /// SqlSugar 数据库上下文
     /// </summary>
-    private readonly TaktSqlSugarContext _dbContext;
+    private readonly TaktCoreContext _dbContext;
 
     /// <summary>
     /// 用户上下文
@@ -155,7 +155,7 @@ public class TaktCompanyRepository<TEntity> : ITaktCompanyRepository<TEntity> wh
     /// <param name="excelOptions">Excel 导入导出配置</param>
     /// <param name="databaseOptions">Database 配置</param>
     public TaktCompanyRepository(
-        TaktSqlSugarContext dbContext,
+        TaktCoreContext dbContext,
         ITaktUserContext userContext,
         IOptions<PrimaryKeyTypeOptions> primaryKeyTypeOptions,
         IOptions<TaktExcelOptions> excelOptions,

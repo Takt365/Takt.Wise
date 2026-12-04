@@ -25,7 +25,7 @@
       master-table-mode="masterDetailMaster"
       master-scroll-layout="headerLineLr"
       :master-total="total"
-      master-entity-scope="tenant"
+      master-entity-scope="tenant-core"
       @master-change="handleTableChange"
       @master-resize-column="handleResizeColumn"
       @master-pagination-change="handleMasterPaginationChange"
@@ -792,7 +792,7 @@
       :checked-keys="visibleColumnKeys"
       :id-column-key="'genHeaderId'"
       :action-column-key="'action'"
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       table-mode="masterDetailMaster"
       @update:checked-keys="handleColumnKeysChange"
       @reset="handleColumnSettingReset"
@@ -806,6 +806,7 @@
  * @module views/code/generator/gen-header
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -1065,7 +1066,7 @@ function syncMasterSelection(record: GenHeaderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as GenHeaderRowRecord
+  const row = adaptGeneratedRecord<GenHeaderRowRecord>(record)
   const key = getGenHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -1095,8 +1096,8 @@ async function loadGenHeaderDetail(record: GenHeaderRowRecord): Promise<GenHeade
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as GenHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -1111,7 +1112,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'genHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'genHeaderId') ?? ''
   },
   {
     title: pi.label('dataSource'),
@@ -1120,7 +1121,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'dataSource') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'dataSource') ?? ''
   },
   {
     title: pi.label('tableName'),
@@ -1129,7 +1130,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'tableName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'tableName') ?? ''
   },
   {
     title: pi.label('tableComment'),
@@ -1138,7 +1139,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'tableComment') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'tableComment') ?? ''
   },
   {
     title: pi.label('subTableName'),
@@ -1147,7 +1148,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'subTableName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'subTableName') ?? ''
   },
   {
     title: pi.label('subTableFkName'),
@@ -1156,7 +1157,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'subTableFkName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'subTableFkName') ?? ''
   },
   {
     title: pi.label('treeCode'),
@@ -1165,7 +1166,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'treeCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'treeCode') ?? ''
   },
   {
     title: pi.label('treeParentCode'),
@@ -1174,7 +1175,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'treeParentCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'treeParentCode') ?? ''
   },
   {
     title: pi.label('treeName'),
@@ -1183,7 +1184,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'treeName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'treeName') ?? ''
   },
   {
     title: pi.label('inDatabase'),
@@ -1208,7 +1209,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'genModuleName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'genModuleName') ?? ''
   },
   {
     title: pi.label('genBusinessName'),
@@ -1217,7 +1218,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'genBusinessName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'genBusinessName') ?? ''
   },
   {
     title: pi.label('genFunctionName'),
@@ -1226,7 +1227,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'genFunctionName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'genFunctionName') ?? ''
   },
   {
     title: pi.label('permsPrefix'),
@@ -1235,7 +1236,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'permsPrefix') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'permsPrefix') ?? ''
   },
   {
     title: pi.label('menuButtonGroup'),
@@ -1252,7 +1253,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'namePrefix') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'namePrefix') ?? ''
   },
   {
     title: pi.label('entityNamespace'),
@@ -1261,7 +1262,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'entityNamespace') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'entityNamespace') ?? ''
   },
   {
     title: pi.label('entityClassName'),
@@ -1270,7 +1271,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'entityClassName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'entityClassName') ?? ''
   },
   {
     title: pi.label('dtoNamespace'),
@@ -1279,7 +1280,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'dtoNamespace') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'dtoNamespace') ?? ''
   },
   {
     title: pi.label('dtoClassName'),
@@ -1288,7 +1289,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'dtoClassName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'dtoClassName') ?? ''
   },
   {
     title: pi.label('serviceNamespace'),
@@ -1297,7 +1298,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'serviceNamespace') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'serviceNamespace') ?? ''
   },
   {
     title: pi.label('iServiceClassName'),
@@ -1306,7 +1307,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'iServiceClassName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'iServiceClassName') ?? ''
   },
   {
     title: pi.label('serviceClassName'),
@@ -1315,7 +1316,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'serviceClassName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'serviceClassName') ?? ''
   },
   {
     title: pi.label('controllerNamespace'),
@@ -1324,7 +1325,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'controllerNamespace') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'controllerNamespace') ?? ''
   },
   {
     title: pi.label('controllerClassName'),
@@ -1333,7 +1334,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'controllerClassName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'controllerClassName') ?? ''
   },
   {
     title: pi.label('isRepository'),
@@ -1350,7 +1351,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'repositoryInterfaceNamespace') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'repositoryInterfaceNamespace') ?? ''
   },
   {
     title: pi.label('iRepositoryClassName'),
@@ -1359,7 +1360,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'iRepositoryClassName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'iRepositoryClassName') ?? ''
   },
   {
     title: pi.label('repositoryNamespace'),
@@ -1368,7 +1369,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'repositoryNamespace') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'repositoryNamespace') ?? ''
   },
   {
     title: pi.label('repositoryClassName'),
@@ -1377,7 +1378,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'repositoryClassName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'repositoryClassName') ?? ''
   },
   {
     title: pi.label('genFunction'),
@@ -1418,7 +1419,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'parentMenuId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'parentMenuId') ?? ''
   },
   {
     title: pi.label('parentMenuName'),
@@ -1427,7 +1428,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'parentMenuName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'parentMenuName') ?? ''
   },
   {
     title: pi.label('isGenTranslation'),
@@ -1444,7 +1445,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'sortField') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'sortField') ?? ''
   },
   {
     title: pi.label('sortType'),
@@ -1493,7 +1494,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'genCodeCount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'genCodeCount') ?? ''
   },
   {
     title: pi.label('isUseTabs'),
@@ -1510,7 +1511,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'tabsFieldCount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'tabsFieldCount') ?? ''
   },
   {
     title: pi.label('genAuthor'),
@@ -1519,7 +1520,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'genAuthor') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'genAuthor') ?? ''
   },
   {
     title: pi.label('otherGenOptions'),
@@ -1528,7 +1529,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getGenHeaderField(record, 'otherGenOptions') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getGenHeaderField(record, 'otherGenOptions') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -1554,15 +1555,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getGenHeaderId = (record: GenHeaderRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getGenHeaderField = (record: any, field: string): any => record?.[field]
+const getGenHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -1572,7 +1572,7 @@ const getGenHeaderDictValue = (
   record: GenHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -1618,9 +1618,9 @@ async function loadData() {
     const res = await getGenHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[GenHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1736,13 +1736,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateGenHeader(id, payload as any)
+      await updateGenHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createGenHeader(payload as any)
+      await createGenHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1771,7 +1771,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getGenHeaderTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1811,12 +1811,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1827,9 +1828,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[GenHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1842,7 +1843,9 @@ async function handleDeleteOne(record: GenHeaderRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteGenHeaderById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteGenHeaderById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1864,7 +1867,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteGenHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []

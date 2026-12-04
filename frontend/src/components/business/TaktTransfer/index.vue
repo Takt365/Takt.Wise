@@ -88,6 +88,7 @@ import {
   type TaktAssignTransferDirection,
   type TaktTransferRecord,
 } from '@/utils/taktTransfer'
+import { getTaktDefaultPageIndex } from '@/utils/taktPaged'
 
 /** 单侧默认分页大小（大数据） */
 const DEFAULT_PANEL_PAGE_SIZE = 50
@@ -142,15 +143,15 @@ const targetKeys = computed({
  * @param value 关键字
  */
 function handleSearch(direction: TaktAssignTransferDirection, value: string): void {
-  if (direction === 'left') leftPage.value = 1
-  else rightPage.value = 1
+  if (direction === 'left') leftPage.value = getTaktDefaultPageIndex()
+  else rightPage.value = getTaktDefaultPageIndex()
   emit('search', direction, value)
 }
 
 /** 左侧页码 */
-const leftPage = ref(1)
+const leftPage = ref(getTaktDefaultPageIndex())
 /** 右侧页码 */
-const rightPage = ref(1)
+const rightPage = ref(getTaktDefaultPageIndex())
 
 /**
  * 当前列页码
@@ -191,15 +192,15 @@ function pageItems(
 watch(
   () => props.dataSource?.length,
   () => {
-    leftPage.value = 1
-    rightPage.value = 1
+    leftPage.value = getTaktDefaultPageIndex()
+    rightPage.value = getTaktDefaultPageIndex()
   },
 )
 
 watch(
   () => props.targetKeys?.length,
   () => {
-    rightPage.value = 1
+    rightPage.value = getTaktDefaultPageIndex()
   },
 )
 
@@ -230,7 +231,8 @@ function handleItemClick(
   onItemSelect: (itemKey: string, selecmed: boolean) => void,
   listDisabled?: boolean,
 ): void {
-  taktAssignTransferHandleItemClick(item.key!, selecmedKeys, onItemSelect, listDisabled, item.disabled)
+  if (item.key == null) return
+  taktAssignTransferHandleItemClick(item.key, selecmedKeys, onItemSelect, listDisabled, item.disabled)
 }
 
 /**
@@ -263,8 +265,9 @@ function handleItemDblClick(
   onItemSelect: (itemKey: string, selecmed: boolean) => void,
   listDisabled?: boolean,
 ): void {
+  if (item.key == null) return
   taktAssignTransferShuttleByDblClick(
-    item.key!,
+    item.key,
     direction,
     () => targetKeys.value,
     (keys) => { targetKeys.value = keys },

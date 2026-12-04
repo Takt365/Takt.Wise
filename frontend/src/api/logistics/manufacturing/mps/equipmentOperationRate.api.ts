@@ -18,6 +18,7 @@ import type {
 import type {
   EquipmentOperationRate,
   EquipmentOperationRateCreate,
+  EquipmentOperationRateQuery,
   EquipmentOperationRateStatus,
   EquipmentOperationRateUpdate
 } from '@/types/logistics/manufacturing/mps/equipmentOperationRate.types';
@@ -37,7 +38,7 @@ const EQUIPMENT_OPERATION_RATE_API_BASE = 'TaktEquipmentOperationRates';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EquipmentOperationRate>>} 分页结果
  */
-export function getEquipmentOperationRateList(queryDto: any): Promise<TaktPagedResult<EquipmentOperationRate>> {
+export function getEquipmentOperationRateList(queryDto: EquipmentOperationRateQuery): Promise<TaktPagedResult<EquipmentOperationRate>> {
   return request<TaktPagedResult<EquipmentOperationRate>>({
     url: `${EQUIPMENT_OPERATION_RATE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importEquipmentOperationRate(file: globalThis.File, sheetName?: 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEquipmentOperationRate(
-  query?: any,
+  query?: EquipmentOperationRateQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -48,7 +48,7 @@ const EC_ENG_API_BASE = 'TaktEcTes';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcTe>>} 分页结果
  */
-export function getEcTeList(queryDto: any): Promise<TaktPagedResult<EcTe>> {
+export function getEcTeList(queryDto: EcTeQuery): Promise<TaktPagedResult<EcTe>> {
   return request<TaktPagedResult<EcTe>>({
     url: `${EC_ENG_API_BASE}/list`,
     method: 'get',
@@ -210,7 +210,7 @@ export function importEcTe(file: globalThis.File, sheetName?: string): Promise<{
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEcTe(
-  query?: any,
+  query?: EcTeQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

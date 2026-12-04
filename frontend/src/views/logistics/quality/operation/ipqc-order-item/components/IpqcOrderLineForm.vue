@@ -218,7 +218,8 @@
               >
                 <a-input-number
                   v-model:value="formState.unqualifiedQuantity"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.unqualifiedquantity') })"
+                  disabled
+                  :precision="0"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -230,7 +231,8 @@
               >
                 <a-input-number
                   v-model:value="formState.inspectionReturnQuantity"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.inspectionreturnquantity') })"
+                  disabled
+                  :precision="0"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -263,12 +265,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('entity.ipqcorderline.inspectorby')"
+                :label="t('entity.ipqcorderline.inspectorname')"
                 name="inspectorBy"
               >
                 <a-input
                   v-model:value="formState.inspectorBy"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.inspectorby') })"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.inspectorname') })"
                   show-count
                   :maxlength="50"
                   allow-clear
@@ -376,6 +378,7 @@
  * @module views/logistics/quality/operation/ipqc-order-item/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { IpqcOrderLineCreate } from '@/types/logistics/quality/operation/ipqcOrderLine.types'
 import { RiQuestionLine } from '@remixicon/vue'
@@ -481,7 +484,7 @@ const ipqcDefectHandlingFormColumns = computed<TaktEditableTableColumn[]>(() => 
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<IpqcOrderLineCreate & { ipqcOrderLineId?: string }> | null | undefined) {
-  childIpqcDefectHandlingRows.value = ((val as any)?.defectHandlings ?? []) as Record<string, unknown>[]
+  childIpqcDefectHandlingRows.value = readUnknownRecordList(copyUnknownRecord(val).defectHandlings)
 }
 
 function createDefaultIpqcDefectHandlingRow(): Record<string, unknown> {
@@ -527,7 +530,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   void target
@@ -538,9 +541,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.ipqcOrderLineId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).defectHandlings
+    delete next.defectHandlings
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -551,7 +554,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -707,7 +710,7 @@ const rules = computed<Record<string, Rule[]>>(() => ({
   inspectorBy: [
     {
       required: true,
-      message: t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.inspectorby') }),
+      message: t('common.page.form.placeholder.required', { field: t('entity.ipqcorderline.inspectorname') }),
       trigger: 'blur'
     }
   ],
@@ -741,7 +744,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -786,12 +789,26 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.ipqcOrderLineId)
+  applyScopeDefaults(formState, !props.formData?.ipqcOrderLineId)
   childIpqcDefectHandlingRows.value = []
   ipqcDefectHandlingTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }
+
+/** 不合格数量、验退数量 = 抽样数量 - 合格数量 */
+watch(
+  () => [formState.sampleQuantity, formState.qualifiedQuantity] as const,
+  () => {
+    const sample = Math.trunc(Number(formState.sampleQuantity ?? 0))
+    const qualified = Math.trunc(Number(formState.qualifiedQuantity ?? 0))
+    if (!Number.isInteger(sample) || !Number.isInteger(qualified) || sample < 0 || qualified < 0 || qualified > sample) {
+      return
+    }
+    formState.unqualifiedQuantity = sample - qualified
+    formState.inspectionReturnQuantity = sample - qualified
+  },
+)
 
 defineExpose({ validate, getValues, resetFields })
 </script>

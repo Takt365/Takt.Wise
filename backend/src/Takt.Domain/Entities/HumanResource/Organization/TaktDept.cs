@@ -73,7 +73,7 @@ public class TaktDept : TaktCompanyEntityBase
     /// <summary>
     /// 成本中心编码（关联 TaktCostCenter.CostCenterCode，选项 TaktCostCenters/tree-options；默认与部门编码一致，长度 6）
     /// </summary>
-    [SugarColumn(ColumnName = "cost_center_code", ColumnDescription = "成本中心编码", ColumnDataType = "varchar", Length = 6, IsNullable = false, DefaultValue = "")]
+    [SugarColumn(ColumnName = "cost_center_code", ColumnDescription = "成本中心编码", ColumnDataType = "varchar", Length = 10, IsNullable = false, DefaultValue = "")]
     public string CostCenterCode { get; set; } = string.Empty;
     /// <summary>
     /// 费用类别（字典 humanresource_organization_dept_cost_category；1=直接 2=间接）

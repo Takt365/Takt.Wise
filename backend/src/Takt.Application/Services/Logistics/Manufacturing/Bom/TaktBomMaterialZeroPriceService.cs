@@ -978,13 +978,13 @@ public class TaktBomMaterialZeroPriceService : TaktServiceBase, ITaktBomMaterial
                 var effectiveCurrency = string.IsNullOrWhiteSpace(writeCurrency)
                     ? header.CurrencyCode
                     : writeCurrency.Trim();
-                var effectiveDate = writeDate ?? header.CostingDate;
+                var validFrom = writeDate ?? header.CostingDate;
                 if (currentCost != nextCost
                     || !string.Equals(
                         header.CurrencyCode?.Trim() ?? string.Empty,
                         effectiveCurrency?.Trim() ?? string.Empty,
                         StringComparison.OrdinalIgnoreCase)
-                    || header.CostingDate != effectiveDate)
+                    || header.CostingDate != validFrom)
                 {
                     foreach (var (componentCode, source) in sources)
                     {
@@ -1002,7 +1002,7 @@ public class TaktBomMaterialZeroPriceService : TaktServiceBase, ITaktBomMaterial
                 }
                 header.ProductMonthlyCalculation = nextCost;
                 header.CurrencyCode = effectiveCurrency ?? string.Empty;
-                header.CostingDate = effectiveDate;
+                header.CostingDate = validFrom;
                 header.PeriodCode = costingPeriod;
                 headersToUpdate.Add(header);
                 productCostUpdated = checked(productCostUpdated + 1);

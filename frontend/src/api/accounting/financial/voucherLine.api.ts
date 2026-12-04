@@ -19,6 +19,7 @@ import type {
   AccountingVoucherLine,
   AccountingVoucherLineCreate,
   AccountingVoucherLineObsolete,
+  AccountingVoucherLineQuery,
   AccountingVoucherLineUpdate
 } from '@/types/accounting/financial/voucherLine.types';
 
@@ -37,7 +38,7 @@ const ACCOUNTING_VOUCHER_LINE_API_BASE = 'TaktAccountingVoucherLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<AccountingVoucherLine>>} 分页结果
  */
-export function getAccountingVoucherLineList(queryDto: any): Promise<TaktPagedResult<AccountingVoucherLine>> {
+export function getAccountingVoucherLineList(queryDto: AccountingVoucherLineQuery): Promise<TaktPagedResult<AccountingVoucherLine>> {
   return request<TaktPagedResult<AccountingVoucherLine>>({
     url: `${ACCOUNTING_VOUCHER_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importAccountingVoucherLine(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAccountingVoucherLine(
-  query?: any,
+  query?: AccountingVoucherLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Aps
 // 文件名称：TaktPlannedOrderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：PlannedOrder 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPlannedOrder 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -189,7 +189,7 @@ public class TaktPlannedOrderI18nSeedData : ITaktSeedDataCoordinator
             // entity.plannedorder.routingcode
             new CultureLineSeedItem("entity.plannedorder.routingcode", "zh-HK", "工艺路线编码_hk", "工艺路线编码（选项 TaktRoutingHeaders/options；DictValue=RoutingCode）"),
 
-                        // entity.plannedorder.plannedproductiontime
+            // entity.plannedorder.plannedproductiontime
             new CultureLineSeedItem("entity.plannedorder.plannedproductiontime", "en-US", "计划生产时间_us", "计划生产时间（天数，整数）"),
             // entity.plannedorder.plannedproductiontime
             new CultureLineSeedItem("entity.plannedorder.plannedproductiontime", "ja-JP", "计划生产时间_jp", "计划生产时间（天数，整数）"),
@@ -197,15 +197,17 @@ public class TaktPlannedOrderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.plannedorder.plannedproductiontime", "zh-CN", "计划生产时间", "计划生产时间（天数，整数）"),
             // entity.plannedorder.plannedproductiontime
             new CultureLineSeedItem("entity.plannedorder.plannedproductiontime", "zh-HK", "计划生产时间_hk", "计划生产时间（天数，整数）"),
+
             // entity.plannedorder.minorderquantity
-            new CultureLineSeedItem("entity.plannedorder.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.plannedorder.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量，整数）"),
             // entity.plannedorder.minorderquantity
-            new CultureLineSeedItem("entity.plannedorder.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.plannedorder.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量，整数）"),
             // entity.plannedorder.minorderquantity
-            new CultureLineSeedItem("entity.plannedorder.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.plannedorder.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量，整数）"),
             // entity.plannedorder.minorderquantity
-            new CultureLineSeedItem("entity.plannedorder.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量）"),
-// entity.plannedorder.orderstatus
+            new CultureLineSeedItem("entity.plannedorder.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量，整数）"),
+
+            // entity.plannedorder.orderstatus
             new CultureLineSeedItem("entity.plannedorder.orderstatus", "en-US", "计划订单状态_us", "计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）"),
             // entity.plannedorder.orderstatus
             new CultureLineSeedItem("entity.plannedorder.orderstatus", "ja-JP", "计划订单状态_jp", "计划订单状态（字典 planned_order_status；0=计划，1=确认，2=已释放，3=已关闭）"),

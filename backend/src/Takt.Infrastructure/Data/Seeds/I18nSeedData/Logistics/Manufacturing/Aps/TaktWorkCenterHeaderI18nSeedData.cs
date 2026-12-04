@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Aps
 // 文件名称：TaktWorkCenterHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：WorkCenterHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktWorkCenterHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -107,6 +107,42 @@ public class TaktWorkCenterHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.workcenterheader.workcenterdescription", "zh-CN", "工作中心描述", "工作中心描述"),
             // entity.workcenterheader.workcenterdescription
             new CultureLineSeedItem("entity.workcenterheader.workcenterdescription", "zh-HK", "工作中心描述_hk", "工作中心描述"),
+
+            // entity.workcenterheader.workcentercategory
+            new CultureLineSeedItem("entity.workcenterheader.workcentercategory", "en-US", "工作中心类别_us", "工作中心类别（字典 logistics_manufacturing_work_center_category；DictValue=0001～0015；默认 0003=工时；0001=机器 0002=机器组 0003=工时 0004=工时组 0005=工厂维护 0006=项目管理 0007=生产线 0008=加工单位 0009=人员资源 0010=生产线 0011=地区 0012=站 0014=存储资源 0015=处理单位/存储资源）"),
+            // entity.workcenterheader.workcentercategory
+            new CultureLineSeedItem("entity.workcenterheader.workcentercategory", "ja-JP", "工作中心类别_jp", "工作中心类别（字典 logistics_manufacturing_work_center_category；DictValue=0001～0015；默认 0003=工时；0001=机器 0002=机器组 0003=工时 0004=工时组 0005=工厂维护 0006=项目管理 0007=生产线 0008=加工单位 0009=人员资源 0010=生产线 0011=地区 0012=站 0014=存储资源 0015=处理单位/存储资源）"),
+            // entity.workcenterheader.workcentercategory
+            new CultureLineSeedItem("entity.workcenterheader.workcentercategory", "zh-CN", "工作中心类别", "工作中心类别（字典 logistics_manufacturing_work_center_category；DictValue=0001～0015；默认 0003=工时；0001=机器 0002=机器组 0003=工时 0004=工时组 0005=工厂维护 0006=项目管理 0007=生产线 0008=加工单位 0009=人员资源 0010=生产线 0011=地区 0012=站 0014=存储资源 0015=处理单位/存储资源）"),
+            // entity.workcenterheader.workcentercategory
+            new CultureLineSeedItem("entity.workcenterheader.workcentercategory", "zh-HK", "工作中心类别_hk", "工作中心类别（字典 logistics_manufacturing_work_center_category；DictValue=0001～0015；默认 0003=工时；0001=机器 0002=机器组 0003=工时 0004=工时组 0005=工厂维护 0006=项目管理 0007=生产线 0008=加工单位 0009=人员资源 0010=生产线 0011=地区 0012=站 0014=存储资源 0015=处理单位/存储资源）"),
+
+            // entity.workcenterheader.usagecategory
+            new CultureLineSeedItem("entity.workcenterheader.usagecategory", "en-US", "用途类别_us", "用途类别（字典 logistics_manufacturing_work_center_usage_category；DictValue=000～010；默认 009=所有任务单类型）"),
+            // entity.workcenterheader.usagecategory
+            new CultureLineSeedItem("entity.workcenterheader.usagecategory", "ja-JP", "用途类别_jp", "用途类别（字典 logistics_manufacturing_work_center_usage_category；DictValue=000～010；默认 009=所有任务单类型）"),
+            // entity.workcenterheader.usagecategory
+            new CultureLineSeedItem("entity.workcenterheader.usagecategory", "zh-CN", "用途类别", "用途类别（字典 logistics_manufacturing_work_center_usage_category；DictValue=000～010；默认 009=所有任务单类型）"),
+            // entity.workcenterheader.usagecategory
+            new CultureLineSeedItem("entity.workcenterheader.usagecategory", "zh-HK", "用途类别_hk", "用途类别（字典 logistics_manufacturing_work_center_usage_category；DictValue=000～010；默认 009=所有任务单类型）"),
+
+            // entity.workcenterheader.validfrom
+            new CultureLineSeedItem("entity.workcenterheader.validfrom", "en-US", "有效起始日_us", "有效起始日"),
+            // entity.workcenterheader.validfrom
+            new CultureLineSeedItem("entity.workcenterheader.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
+            // entity.workcenterheader.validfrom
+            new CultureLineSeedItem("entity.workcenterheader.validfrom", "zh-CN", "有效起始日", "有效起始日"),
+            // entity.workcenterheader.validfrom
+            new CultureLineSeedItem("entity.workcenterheader.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
+
+            // entity.workcenterheader.validto
+            new CultureLineSeedItem("entity.workcenterheader.validto", "en-US", "有效截止日_us", "有效截止日"),
+            // entity.workcenterheader.validto
+            new CultureLineSeedItem("entity.workcenterheader.validto", "ja-JP", "有效截止日_jp", "有效截止日"),
+            // entity.workcenterheader.validto
+            new CultureLineSeedItem("entity.workcenterheader.validto", "zh-CN", "有效截止日", "有效截止日"),
+            // entity.workcenterheader.validto
+            new CultureLineSeedItem("entity.workcenterheader.validto", "zh-HK", "有效截止日_hk", "有效截止日"),
 
             // entity.workcenterheader.workcenterstatus
             new CultureLineSeedItem("entity.workcenterheader.workcenterstatus", "en-US", "工作中心状态_us", "状态（字典 sys_normal_disable；1=启用，0=禁用）"),

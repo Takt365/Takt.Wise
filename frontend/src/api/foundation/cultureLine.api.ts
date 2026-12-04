@@ -19,6 +19,8 @@ import type {
   CultureLine,
   CultureLineCreate,
   CultureLineMessages,
+  CultureLineQuery,
+  CultureLineTransposedQuery,
   CultureLineTransposedResult,
   CultureLineUpdate
 } from '@/types/foundation/cultureLine.types';
@@ -54,7 +56,7 @@ export function getCultureLineMessages(cultureCode: string): Promise<CultureLine
  * 获取翻译转置列表（分页）
  * @param {any} queryDto queryDto
  */
-export function getCultureLineTransposedList(queryDto: any): Promise<CultureLineTransposedResult> {
+export function getCultureLineTransposedList(queryDto: CultureLineTransposedQuery): Promise<CultureLineTransposedResult> {
   return request<CultureLineTransposedResult>({
     url: `${TRANSLATION_API_BASE}/transposed`,
     method: 'get',
@@ -83,7 +85,7 @@ export function saveCultureLineTransposedBatch(dto: any): Promise<number> {
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CultureLine>>} 分页结果
  */
-export function getCultureLineList(queryDto: any): Promise<TaktPagedResult<CultureLine>> {
+export function getCultureLineList(queryDto: CultureLineQuery): Promise<TaktPagedResult<CultureLine>> {
   return request<TaktPagedResult<CultureLine>>({
     url: `${TRANSLATION_API_BASE}/list`,
     method: 'get',
@@ -233,7 +235,7 @@ export function importCultureLine(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCultureLine(
-  query?: any,
+  query?: CultureLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

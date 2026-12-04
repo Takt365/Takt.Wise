@@ -15,9 +15,13 @@ import type {
   TaktPagedQuery
 } from '@/types/common.types';
 import type { SalesQuotationComponent } from '@/types/logistics/sales/quotationComponent.types';
-import type { SalesQuotationProduct } from '@/types/logistics/sales/quotationProduct.types';
 import type { SalesQuotationMold } from '@/types/logistics/sales/quotationMold.types';
 import type { SalesQuotationOperation } from '@/types/logistics/sales/quotationOperation.types';
+import type {
+  SalesQuotationProduct,
+  SalesQuotationProductCreate,
+  SalesQuotationProductUpdate
+} from '@/types/logistics/sales/quotationProduct.types';
 
 /**
  * Takt销售报价实体
@@ -53,14 +57,14 @@ export interface SalesQuotationHeader extends CompanyDtoBase {
   quotationDate: string;
 
   /**
-   * 有效起始日（空则创建时取报价日期）
+   * 有效起始日（必填；创建缺省取报价日期）
    */
-  validFrom?: string;
+  validFrom: string;
 
   /**
-   * 有效截至日（空则创建时取报价日期加一个月再减一天）
+   * 有效截止日（必填；创建缺省取报价日期加一个月再减一天）
    */
-  validTo?: string;
+  validTo: string;
 
   /**
    * 计划交货时间（天数，整数；默认 30）
@@ -108,10 +112,6 @@ export interface SalesQuotationHeader extends CompanyDtoBase {
    */
   taxCode?: string;
 
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
 
   /**
    * 税费
@@ -172,11 +172,6 @@ export interface SalesQuotationHeader extends CompanyDtoBase {
    * 制造费率（元/小时）
    */
   manufacturingHourRate: number;
-
-  /**
-   * 核算日期
-   */
-  costingDate?: string;
 
   /**
    * 是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后回填）
@@ -272,12 +267,12 @@ export interface SalesQuotationQuery extends TaktPagedQuery {
   validFromEnd?: string;
 
   /**
-   * 有效截至日（范围查询-开始）
+   * 有效截止日（范围查询-开始）
    */
   validToStart?: string;
 
   /**
-   * 有效截至日（范围查询-结束）
+   * 有效截止日（范围查询-结束）
    */
   validToEnd?: string;
 
@@ -327,10 +322,6 @@ export interface SalesQuotationQuery extends TaktPagedQuery {
    */
   taxCode?: string;
 
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
 
   /**
    * 税费
@@ -427,14 +418,14 @@ export interface SalesQuotationHeaderCreate {
   quotationDate: string;
 
   /**
-   * 有效起始日（空则创建时取报价日期）
+   * 有效起始日（必填；创建缺省取报价日期）
    */
-  validFrom?: string;
+  validFrom: string;
 
   /**
-   * 有效截至日（空则创建时取报价日期加一个月再减一天）
+   * 有效截止日（必填；创建缺省取报价日期加一个月再减一天）
    */
-  validTo?: string;
+  validTo: string;
 
   /**
    * 计划交货时间（天数，整数；默认 30）
@@ -482,10 +473,6 @@ export interface SalesQuotationHeaderCreate {
    */
   taxCode?: string;
 
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
 
   /**
    * 税费
@@ -548,11 +535,6 @@ export interface SalesQuotationHeaderCreate {
   manufacturingHourRate: number;
 
   /**
-   * 核算日期
-   */
-  costingDate?: string;
-
-  /**
    * 是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后回填）
    */
   hasSalesOrder?: number;
@@ -599,7 +581,7 @@ export interface SalesQuotationHeaderUpdate extends SalesQuotationHeaderCreate {
   /**
    * 销售报价明细列表（主子表关系）（子表，级联保存）
    */
-  items?: any;
+  items?: SalesQuotationProductUpdate[];
 
 }
 
@@ -674,14 +656,14 @@ export interface SalesQuotationTemplate {
   quotationDate?: string;
 
   /**
-   * 有效起始日（空则创建时取报价日期）
+   * 有效起始日（必填；创建缺省取报价日期）
    */
-  validFrom?: string;
+  validFrom: string;
 
   /**
-   * 有效截至日（空则创建时取报价日期加一个月再减一天）
+   * 有效截止日（必填；创建缺省取报价日期加一个月再减一天）
    */
-  validTo?: string;
+  validTo: string;
 
   /**
    * 计划交货时间（天数，整数；默认 30）
@@ -729,10 +711,6 @@ export interface SalesQuotationTemplate {
    */
   taxCode?: string;
 
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
 
   /**
    * 税费
@@ -814,14 +792,14 @@ export interface SalesQuotationImport {
   quotationDate?: string;
 
   /**
-   * 有效起始日（空则创建时取报价日期）
+   * 有效起始日（必填；创建缺省取报价日期）
    */
-  validFrom?: string;
+  validFrom: string;
 
   /**
-   * 有效截至日（空则创建时取报价日期加一个月再减一天）
+   * 有效截止日（必填；创建缺省取报价日期加一个月再减一天）
    */
-  validTo?: string;
+  validTo: string;
 
   /**
    * 计划交货时间（天数，整数；默认 30）
@@ -869,10 +847,6 @@ export interface SalesQuotationImport {
    */
   taxCode?: string;
 
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
 
   /**
    * 税费
@@ -954,14 +928,14 @@ export interface SalesQuotationExport {
   quotationDate: string;
 
   /**
-   * 有效起始日（空则创建时取报价日期）
+   * 有效起始日（必填；创建缺省取报价日期）
    */
-  validFrom?: string;
+  validFrom: string;
 
   /**
-   * 有效截至日（空则创建时取报价日期加一个月再减一天）
+   * 有效截止日（必填；创建缺省取报价日期加一个月再减一天）
    */
-  validTo?: string;
+  validTo: string;
 
   /**
    * 计划交货时间（天数，整数；默认 30）
@@ -1009,10 +983,6 @@ export interface SalesQuotationExport {
    */
   taxCode?: string;
 
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
 
   /**
    * 税费
@@ -1073,11 +1043,6 @@ export interface SalesQuotationExport {
    * 制造费率（元/小时）
    */
   manufacturingHourRate: number;
-
-  /**
-   * 核算日期
-   */
-  costingDate?: string;
 
   /**
    * 是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后回填）
@@ -1178,8 +1143,14 @@ export interface SalesQuotationModelBreakdown {
   modelCode: string
   /** 成品/半成品行 */
   products: SalesQuotationProduct[]
-  /** 各成品 BOM */
+  /** 构成当前页（服务端分页，禁止一次灌 10万+） */
   components: SalesQuotationComponent[]
+  /** 构成总行数 */
+  componentTotal?: number
+  /** 构成页码 */
+  componentPageIndex?: number
+  /** 构成每页大小 */
+  componentPageSize?: number
   /** 各成品工序 */
   operations: SalesQuotationOperation[]
   /** 去重后的模具 */

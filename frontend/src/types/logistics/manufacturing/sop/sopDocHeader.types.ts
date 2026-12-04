@@ -545,3 +545,216 @@ export interface SopDocExport {
 
 }
 
+
+/**
+ * SopDocHeaderQuery
+ * @description 对应后端 TaktSopDocHeaderQueryDto
+ */
+export interface SopDocHeaderQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// SOP 编码 ///
+   */
+  sopCode?: string;
+
+  /**
+   * /// SOP 名称 ///
+   */
+  sopName?: string;
+
+  /**
+   * /// 产品/物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode） ///
+   */
+  materialCode?: string;
+
+  /**
+   * /// 工艺路线明细 ID（选项 TaktRoutingLines/options；DictValue=Id） ///
+   */
+  routingLineId?: string;
+
+  /**
+   * /// 工位 ID（选项 TaktSopWorkstations/options；DictValue=Id） ///
+   */
+  workstationId?: string;
+
+  /**
+   * /// 当前生效版本 ID（选项 TaktSopDocRevisions/options；DictValue=Id） ///
+   */
+  currentSopDocRevisionId?: string;
+
+  /**
+   * /// 状态（字典 sys_normal_disable；0=禁用，1=启用，2=锁定） ///
+   */
+  sopStatus?: number;
+
+  /**
+   * /// 审批状态（字典 sys_approval_status；与 TaktApprovalEntityBase.ApprovalStatus 一致） ///
+   */
+  approvalStatus?: number;
+
+  /**
+   * /// 发起人ID ///
+   */
+  initiatorId?: string;
+
+  /**
+   * /// 发起时间（范围查询-开始） ///
+   */
+  initiatedAtStart?: string;
+
+  /**
+   * /// 发起时间（范围查询-结束） ///
+   */
+  initiatedAtEnd?: string;
+
+  /**
+   * /// 最终审批人ID ///
+   */
+  approvedBy?: string;
+
+  /**
+   * /// 最终审批时间（范围查询-开始） ///
+   */
+  approvedAtStart?: string;
+
+  /**
+   * /// 最终审批时间（范围查询-结束） ///
+   */
+  approvedAtEnd?: string;
+
+  /**
+   * /// 流程实例 ID ///
+   */
+  flowInstanceId?: string;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * SopDocHeaderCreate
+ * @description 对应后端 TaktSopDocHeaderCreateDto
+ */
+export interface SopDocHeaderCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// SOP 编码 ///
+   */
+  sopCode: string;
+
+  /**
+   * /// SOP 名称 ///
+   */
+  sopName: string;
+
+  /**
+   * /// 产品/物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode） ///
+   */
+  materialCode: string;
+
+  /**
+   * /// 工艺路线明细 ID（选项 TaktRoutingLines/options；DictValue=Id） ///
+   */
+  routingLineId: string;
+
+  /**
+   * /// 工位 ID（选项 TaktSopWorkstations/options；DictValue=Id） ///
+   */
+  workstationId?: string;
+
+  /**
+   * /// 当前生效版本 ID（选项 TaktSopDocRevisions/options；DictValue=Id） ///
+   */
+  currentSopDocRevisionId?: string;
+
+  /**
+   * /// 状态（字典 sys_normal_disable；0=禁用，1=启用，2=锁定） ///
+   */
+  sopStatus: number;
+
+  /**
+   * /// 版本列表（子表，级联保存） ///
+   */
+  revisions?: SopDocRevisionCreate[];
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * SopDocHeaderUpdate
+ * @description 对应后端 TaktSopDocHeaderUpdateDto
+ */
+export interface SopDocHeaderUpdate extends SopDocHeaderCreate {
+  /**
+   * /// SopDocID（标识要更新的实体） ///
+   */
+  sopDocHeaderId: string;
+
+  /**
+   * /// 版本列表（子表，级联保存） ///
+   */
+  revisions?: SopDocRevisionUpdate[];
+}

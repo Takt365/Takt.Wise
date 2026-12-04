@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/components/business/TaktEditableTable -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：主子表表单内嵌可编辑子表；增删行、行校验、汇总、Excel 风格键盘单元格导航；defineExpose validate/getRows -->
+<!-- 功能描述：主子表表单内嵌可编辑子表；增删行、行校验、汇总、列宽拖拽、Excel 风格键盘单元格导航；defineExpose validate/getRows -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -47,6 +47,7 @@
       :locale="tableLocale"
       :virtual="shouldUseVirtual"
       :custom-row="resolveCustomRow"
+      @resize-column="handleResizeColumn"
     >
       <template #emptyText>
         <div class="py-8 text-center text-sm text-text-secondary">
@@ -204,6 +205,8 @@ import { useI18n } from 'vue-i18n'
 import { Tooltip } from 'ant-design-vue'
 import { RiDeleteRow, RiInsertRowBottom, RiQuestionLine } from '@remixicon/vue'
 import type { TableColumnsType } from 'ant-design-vue'
+import type { ColumnType } from 'ant-design-vue/es/table/interface'
+import { useTableColumnResize } from '@/composables/useTableColumnResize'
 import {
   computeEditableSummaryMap,
   formatSummaryValue,
@@ -308,8 +311,6 @@ interface Props {
   scrollLayout?: TaktTableScrollLayout
   /** 是否启用表体纵向 scroll.y（弹窗内嵌子表可关，与外层表单共用滚动条） */
   enableVerticalScroll?: boolean
-  /** @deprecated 请用 scroll.y；显式覆盖纵向滚动高度（px） */
-  scrollY?: number
   /** 表格 bordered */
   bordered?: boolean
   /** 表格尺寸 */
@@ -337,6 +338,10 @@ interface Props {
    * @see TAKT_TABLE_AUTO_VIRTUAL_ROW_THRESHOLD
    */
   virtual?: boolean
+  /**
+   * 是否开启列宽拖拽（默认 true；业务列 resizable，操作列除外）
+   */
+  resizable?: boolean
   /** validate 最少行数 */
   minRows?: number
   /** 是否启用方向键 / 回车键在可编辑单元格间导航（Excel 风格） */
@@ -372,6 +377,7 @@ const props = withDefaults(defineProps<Props>(), {
   summaryLabel: '',
   footerRemark: '',
   virtual: true,
+  resizable: true,
   minRows: 0,
   enableArrowNavigation: true,
   obsoleteField: '',
@@ -389,6 +395,8 @@ const emit = defineEmits<{
   revoke: [payload: { index: number; row: TaktEditableRow }]
   /** 单元格值变更（v-model 已同步后发出，供派生计算等） */
   cellValueChange: [payload: { record: TaktEditableRow; columnKey: string; value: unknown }]
+  /** 列宽拖拽 */
+  'resize-column': [width: number, column: ColumnType<unknown>]
 }>()
 
 /** 父级透传的单元格具名插槽（动态名 cell-{columnKey}） */
@@ -509,13 +517,12 @@ const summaryCells = computed(() => {
   return cells
 })
 
-/** 合并视图传入的 scroll 与兼容 scrollY */
+/** 视图传入的 scroll */
 const mergedScroll = computed(() => {
-  const config = props.scroll ? { ...props.scroll } : {}
-  if (config.y == null && props.scrollY != null && props.scrollY > 0) {
-    config.y = props.scrollY
+  if (!props.scroll) {
+    return undefined
   }
-  return Object.keys(config).length > 0 ? config : undefined
+  return { ...props.scroll }
 })
 
 /** 视口动态 scroll.y（px）；editable 场景默认固定 240，仍走统一计算入口 */
@@ -525,6 +532,70 @@ const viewportScrollYPx = useTaktTableViewportScrollY(() => props.scrollLayout)
 const shouldUseVirtual = computed(() =>
   shouldUseTableVirtualScroll(innerRows.value.length, props.virtual),
 )
+
+/**
+ * 由 props.columns 生成 a-table 列源（含 resizable）
+ * @returns 列配置
+ */
+function buildEditableTableColumnSource(): TableColumnsType {
+  const enableResize = props.resizable !== false
+  const cols: TableColumnsType = props.columns.map((col) => {
+    const columnResizable = enableResize && col.resizable !== false
+    return {
+      title: buildColumnTitle(col.title, col.titleHint, col.required),
+      dataIndex: col.dataIndex ?? col.key,
+      key: col.key,
+      width: col.width,
+      fixed: col.fixed,
+      ellipsis: true,
+      resizable: columnResizable,
+    }
+  })
+  if (props.showDelete) {
+    cols.push({
+      title: t('common.table.actions'),
+      key: ACTION_COLUMN_KEY,
+      width: props.obsoleteField ? 72 : 56,
+      align: 'center',
+      fixed: 'right',
+      resizable: false,
+    })
+  }
+  return cols
+}
+
+/** 列宽拖拽：稳定列引用，拖动时就地改 width（不重建列数组） */
+const {
+  displayColumns: tableColumns,
+  rebuildDisplayColumns,
+  handleResizeColumn: applyResizeColumnWidth,
+} = useTableColumnResize()
+
+watch(
+  () =>
+    [
+      props.columns,
+      props.showDelete,
+      props.resizable,
+      props.obsoleteField,
+    ] as const,
+  () => {
+    rebuildDisplayColumns(buildEditableTableColumnSource(), true)
+  },
+  { immediate: true, deep: true },
+)
+
+/**
+ * a-table 列宽拖拽
+ * @param width 新宽度
+ * @param column 当前列
+ */
+function handleResizeColumn(width: number, column: ColumnType<unknown>): void {
+  if (!applyResizeColumnWidth(width, column)) {
+    return
+  }
+  emit('resize-column', width, column)
+}
 
 /** 表格 scroll */
 const scrollConfig = computed(() =>
@@ -536,28 +607,6 @@ const scrollConfig = computed(() =>
     verticalScrollHeight: resolveVerticalScrollY(mergedScroll.value?.y, viewportScrollYPx.value),
   }),
 )
-
-/** a-table columns */
-const tableColumns = computed<TableColumnsType>(() => {
-  const cols: TableColumnsType = props.columns.map((col) => ({
-    title: buildColumnTitle(col.title, col.titleHint, col.required),
-    dataIndex: col.dataIndex ?? col.key,
-    key: col.key,
-    width: col.width,
-    fixed: col.fixed,
-    ellipsis: true,
-  }))
-  if (props.showDelete) {
-    cols.push({
-      title: t('common.table.actions'),
-      key: ACTION_COLUMN_KEY,
-      width: props.obsoleteField ? 72 : 56,
-      align: 'center',
-      fixed: 'right',
-    })
-  }
-  return cols
-})
 
 /**
  * row-key 解析
@@ -676,7 +725,7 @@ function handleCellNavKeydown(event: KeyboardEvent, rowIndex: number, columnKey:
     return
   }
   const column = resolveColumn(columnKey)
-  let direction: TaktEditableNavDirection | null = null
+  let direction: TaktEditableNavDirection | null
   if (event.key === 'Enter') {
     if (!shouldNavigateOnEnterKey(event, column)) {
       return
@@ -902,6 +951,8 @@ function resolveDatePickerProps(key: string, row: TaktEditableRow): Record<strin
     size: props.size,
     disabled: isRowEditingDisabled(row),
     style: { width: '100%' },
+    ...(col?.disabledDate ? { disabledDate: col.disabledDate } : {}),
+    ...(col?.getPopupContainer ? { getPopupContainer: col.getPopupContainer } : {}),
   }
 }
 

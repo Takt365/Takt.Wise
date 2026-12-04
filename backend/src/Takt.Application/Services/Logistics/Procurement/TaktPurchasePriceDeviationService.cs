@@ -22,7 +22,7 @@ using Takt.Shared.Options;
 namespace Takt.Application.Services.Logistics.Procurement;
 
 /// <summary>
-/// 采购价偏离 分析服务（读采购订单/物料凭证 + 采购价格及等级；与 CRUD 分离）
+/// 采购价偏离 分析服务（读采购订单/采购发票 + 采购价格及等级；与 CRUD 分离）
 /// </summary>
 public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchasePriceDeviationService
 {
@@ -52,8 +52,9 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
     private readonly ITaktCompanyRepository<TaktPurchaseConditionLine> _purchaseConditionLineRepository;
     private readonly ITaktCompanyRepository<TaktPurchaseConditionScaleQuantity> _scaleQuantityRepository;
     private readonly ITaktCompanyRepository<TaktPurchaseConditionScaleValue> _scaleValueRepository;
-    private readonly ITaktCompanyRepository<TaktMaterialDocumentHeader> _materialDocumentHeaderRepository;
-    private readonly ITaktCompanyRepository<TaktMaterialDocumentLine> _materialDocumentLineRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseInvoiceHeader> _purchaseInvoiceHeaderRepository;
+    private readonly ITaktCompanyRepository<TaktPurchaseInvoiceLine> _purchaseInvoiceLineRepository;
+    private readonly ITaktCompanyRepository<TaktMaterialPlant> _materialPlantRepository;
 
     /// <summary>
     /// 构造函数
@@ -64,8 +65,9 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
     /// <param name="purchaseConditionLineRepository">采购条件行仓储</param>
     /// <param name="scaleQuantityRepository">数量等级仓储</param>
     /// <param name="scaleValueRepository">价值等级仓储</param>
-    /// <param name="materialDocumentHeaderRepository">物料凭证主表仓储</param>
-    /// <param name="materialDocumentLineRepository">物料凭证行仓储</param>
+    /// <param name="purchaseInvoiceHeaderRepository">采购发票主表仓储</param>
+    /// <param name="purchaseInvoiceLineRepository">采购发票明细仓储</param>
+    /// <param name="materialPlantRepository">工厂物料仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktPurchasePriceDeviationService(
@@ -75,8 +77,9 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         ITaktCompanyRepository<TaktPurchaseConditionLine> purchaseConditionLineRepository,
         ITaktCompanyRepository<TaktPurchaseConditionScaleQuantity> scaleQuantityRepository,
         ITaktCompanyRepository<TaktPurchaseConditionScaleValue> scaleValueRepository,
-        ITaktCompanyRepository<TaktMaterialDocumentHeader> materialDocumentHeaderRepository,
-        ITaktCompanyRepository<TaktMaterialDocumentLine> materialDocumentLineRepository,
+        ITaktCompanyRepository<TaktPurchaseInvoiceHeader> purchaseInvoiceHeaderRepository,
+        ITaktCompanyRepository<TaktPurchaseInvoiceLine> purchaseInvoiceLineRepository,
+        ITaktCompanyRepository<TaktMaterialPlant> materialPlantRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -87,8 +90,9 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         _purchaseConditionLineRepository = purchaseConditionLineRepository;
         _scaleQuantityRepository = scaleQuantityRepository;
         _scaleValueRepository = scaleValueRepository;
-        _materialDocumentHeaderRepository = materialDocumentHeaderRepository;
-        _materialDocumentLineRepository = materialDocumentLineRepository;
+        _purchaseInvoiceHeaderRepository = purchaseInvoiceHeaderRepository;
+        _purchaseInvoiceLineRepository = purchaseInvoiceLineRepository;
+        _materialPlantRepository = materialPlantRepository;
     }
 
     /// <inheritdoc />
@@ -236,6 +240,11 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
                 break;
             }
         }
+        var plantDescriptions = await LoadPlantMaterialDescriptionsAsync(plant, map.Keys);
+        foreach (var code in map.Keys.ToList())
+        {
+            map[code] = ResolveDisplayedMaterialDescription(code, map[code], plantDescriptions);
+        }
         return map
             .OrderBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)
             .Take(MaxMaterialOptions)
@@ -279,14 +288,14 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         {
             "plantCode", "purchaseOrderCode", "lineNumber", "orderDate",
             "supplierCode", "supplierName", "materialCode", "materialDescription",
-            "orderQuantity", "poUnitPrice", "pirValidPeriod", "pirPricesText",
+            "orderQuantity", "poUnitPrice", "pirPricesText", "pirPurchaseConditionCodes", "pirValidPeriod",
             "deviationAmount", "deviationPercent",
         };
         var columnLabels = new[]
         {
             "工厂", "采购订单", "行号", "订单日期",
             "供应商编码", "供应商名称", "物料编码", "物料描述",
-            "数量", "PO单价", "PCR生效周期", "PCR价格",
+            "数量", "PO单价", "PCR价格", "PCR条件", "PCR生效周期",
             "价差", "价差比%",
         };
         var exportRows = built.Rows.Select(row => (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?>(StringComparer.Ordinal)
@@ -302,7 +311,8 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
             ["orderQuantity"] = row.OrderQuantity,
             ["poUnitPrice"] = row.PoUnitPrice,
             ["pirValidPeriod"] = row.PirValidPeriod,
-            ["pirPricesText"] = row.PirPricesText,
+            ["pirPurchaseConditionCodes"] = row.PirPurchaseConditionCodes,
+            ["pirPricesText"] = row.ClosestPirNormalizedUnitPrice,
             ["deviationAmount"] = row.DeviationAmount,
             ["deviationPercent"] = row.DeviationPercent.HasValue
                 ? Math.Round(row.DeviationPercent.Value * 100m, 4, MidpointRounding.AwayFromZero)
@@ -320,14 +330,15 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
                 ["purchaseOrderCode"] = 14d,
                 ["materialCode"] = 14d,
                 ["poUnitPrice"] = 12d,
-                ["pirPricesText"] = 48d,
+                ["pirPurchaseConditionCodes"] = 16d,
+                ["pirPricesText"] = 14d,
                 ["deviationAmount"] = 12d,
                 ["deviationPercent"] = 12d,
             });
     }
 
     /// <summary>
-    /// 构建命中行（PO 折算单价 ≠ 同周期 PIR 按订购数量解析的适用价）
+    /// 构建命中行（仅当订单日已生效条件的折算单价与采购单价不一致时输出）
     /// </summary>
     /// <param name="queryDto">查询</param>
     /// <returns>命中行与汇总</returns>
@@ -342,6 +353,7 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         var (rangeStart, rangeEnd) = TaktPriceTrendAnalysisHelper.ResolveTrendDateRange(
             queryDto.PeriodDateStart,
             queryDto.PeriodDateEnd);
+        EnsureSupplierAndMaterialWhenPeriodExceedsOneMonth(rangeStart, rangeEnd, queryDto.SupplierCode, queryDto.MaterialCode);
 
         var orders = await _purchaseOrderHeaderRepository.GetListAsync(x =>
             x.PlantCode == plant
@@ -378,6 +390,9 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         {
             return (new List<TaktPurchasePriceDeviationDto>(), 0, 0);
         }
+        var plantMaterialDescriptions = await LoadPlantMaterialDescriptionsAsync(
+            plant,
+            items.Select(x => x.MaterialCode ?? string.Empty));
 
         var prices = await _purchaseConditionHeaderRepository.GetListAsync(x => x.PlantCode == plant);
         if (!string.IsNullOrWhiteSpace(queryDto.PriceType))
@@ -413,9 +428,6 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
             .GroupBy(x => x.PurchaseConditionLineId)
             .ToDictionary(g => g.Key, g => g.OrderBy(x => x.PurchaseScaleSeq).ToList());
 
-        var pricesByCode = prices
-            .GroupBy(x => x.PurchaseConditionCode, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
         var pricesBySupplierMaterial = prices
             .GroupBy(
                 x => $"{x.SupplierCode}\u001f{x.MaterialCode}",
@@ -434,47 +446,34 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
             {
                 continue;
             }
-            var pricingDate = (item.PricingDate ?? order.OrderDate).Date;
+            var orderDate = order.OrderDate.Date;
             var poNorm = TaktPriceTrendAnalysisHelper.NormalizeUnitPrice(item.PurchaseUnitPrice, item.PurchasePerUnit);
-            var pirsInPeriod = ResolvePirsInPeriod(
-                item,
+            var effectiveCondition = ResolvePirsInPeriod(
                 order,
-                pricingDate,
-                pricesByCode,
+                item.MaterialCode,
+                orderDate,
                 pricesBySupplierMaterial);
-            // 与 BOM 采购价回填同规则：按订购数量取适用档位价，再折算为单位单价
-            var applicablePrices = CollectApplicablePeriodPrices(
-                pirsInPeriod,
+            var applicablePrice = CollectApplicablePeriodPrices(
+                effectiveCondition,
                 item.OrderQuantity,
                 priceItemsByPriceId,
                 scaleQtyByItemId,
-                scaleValByItemId);
-            // 展示用：生效周期内全部价目（条件行 + 数量/价值等级）
-            var periodPrices = CollectPeriodPrices(
-                pirsInPeriod,
-                priceItemsByPriceId,
-                scaleQtyByItemId,
-                scaleValByItemId);
+                scaleValByItemId).FirstOrDefault();
 
-            if (applicablePrices.Count > 0
-                && applicablePrices.Any(p => Math.Abs(p.NormalizedUnitPrice - poNorm) <= UnitPriceEpsilon))
+            if (applicablePrice == null
+                || Math.Abs(applicablePrice.NormalizedUnitPrice - poNorm) <= UnitPriceEpsilon)
             {
                 continue;
             }
 
-            var matchReason = applicablePrices.Count == 0 ? "no_pir" : "price_absent";
-
-            decimal? closest = null;
+            var periodPrices = new List<TaktPurchasePricePeriodPriceDto> { applicablePrice };
+            var matchReason = "price_absent";
+            decimal? closest = applicablePrice?.NormalizedUnitPrice;
             decimal? deviation = null;
             decimal? deviationPercent = null;
             var trend = "none";
-            if (applicablePrices.Count > 0)
+            if (closest.HasValue)
             {
-                closest = applicablePrices
-                    .OrderBy(p => Math.Abs(p.NormalizedUnitPrice - poNorm))
-                    .ThenByDescending(p => p.ValidFrom)
-                    .Select(p => p.NormalizedUnitPrice)
-                    .First();
                 deviation = Math.Round(poNorm - closest.Value, 5, MidpointRounding.AwayFromZero);
                 if (Math.Abs(closest.Value) > UnitPriceEpsilon)
                 {
@@ -491,18 +490,14 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
                 {
                     trend = "down";
                 }
-                else
-                {
-                    trend = "none";
-                }
             }
 
-            DateTime? pirFrom = pirsInPeriod.Count == 0
+            DateTime? pirFrom = effectiveCondition.Count == 0
                 ? null
-                : pirsInPeriod.Min(p => p.ValidFrom.Date);
-            DateTime? pirTo = pirsInPeriod.Count == 0
+                : effectiveCondition[0].ValidFrom.Date;
+            DateTime? pirTo = effectiveCondition.Count == 0
                 ? null
-                : pirsInPeriod.Max(p => p.ValidTo.Date);
+                : effectiveCondition[0].ValidTo.Date;
             var pirValidPeriod = pirFrom.HasValue && pirTo.HasValue
                 ? $"{pirFrom.Value:yyyy-MM-dd}~{pirTo.Value:yyyy-MM-dd}"
                 : string.Empty;
@@ -512,25 +507,28 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
                 PlantCode = order.PlantCode,
                 PurchaseOrderCode = order.PurchaseOrderCode,
                 LineNumber = item.LineNumber,
-                OrderDate = order.OrderDate.Date,
-                PricingDate = pricingDate,
+                OrderDate = orderDate,
+                PricingDate = orderDate,
                 SupplierCode = order.SupplierCode,
                 SupplierName = order.SupplierName1,
                 MaterialCode = item.MaterialCode!,
-                MaterialDescription = item.MaterialDescription,
+                MaterialDescription = ResolveDisplayedMaterialDescription(
+                    item.MaterialCode!,
+                    item.MaterialDescription,
+                    plantMaterialDescriptions),
                 CurrencyCode = order.CurrencyCode,
                 OrderQuantity = item.OrderQuantity,
                 PoUnitPrice = item.PurchaseUnitPrice,
                 PoPerUnit = item.PurchasePerUnit,
                 PoNormalizedUnitPrice = poNorm,
-                PurchaseConditionCode = item.PurchaseConditionCode,
+                PurchaseConditionCode = item.PricingConditionCode,
                 MatchReason = matchReason,
                 PirPriceCount = periodPrices.Count,
                 PirPricesInPeriod = periodPrices,
                 PirPricesText = FormatPeriodPricesText(periodPrices),
-                PirPurchaseConditionCodes = string.Join(
-                    ";",
-                    pirsInPeriod.Select(p => p.PurchaseConditionCode).Distinct(StringComparer.OrdinalIgnoreCase)),
+                PirPurchaseConditionCodes = effectiveCondition.Count == 0
+                    ? string.Empty
+                    : effectiveCondition[0].PurchaseConditionCode,
                 PirValidFrom = pirFrom,
                 PirValidTo = pirTo,
                 PirValidPeriod = pirValidPeriod,
@@ -591,68 +589,19 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
     }
 
     /// <summary>
-    /// 解析价格日期落在 ValidFrom～ValidTo 内的一条 PIR。
-    /// 优先采购条件编码；该编码在周期内无命中时回退供应商+物料。
-    /// 周期内多条时只取 PB00 中 ValidFrom 最晚的一条（无 PB00 则取最晚一条）。
+    /// 按订单日取已生效的一条采购条件：同一供应商+物料中，订单日落在 ValidFrom～ValidTo 内的最晚一笔。
+    /// 一笔订单行只对这一笔，不把同月其他条件拼在一起。
     /// </summary>
     private static List<TaktPurchaseConditionHeader> ResolvePirsInPeriod(
-        TaktPurchaseOrderLine item,
         TaktPurchaseOrderHeader order,
-        DateTime pricingDate,
-        IReadOnlyDictionary<string, List<TaktPurchaseConditionHeader>> pricesByCode,
+        string materialCode,
+        DateTime orderDate,
         IReadOnlyDictionary<string, List<TaktPurchaseConditionHeader>> pricesBySupplierMaterial)
     {
-        static List<TaktPurchaseConditionHeader> FilterInPeriod(
-            IEnumerable<TaktPurchaseConditionHeader> source,
-            DateTime day)
-        {
-            return source
-                .Where(p => p.ValidFrom.Date <= day && p.ValidTo.Date >= day)
-                .OrderByDescending(p => p.ValidFrom)
-                .ThenByDescending(p => p.Id)
-                .ToList();
-        }
-
-        if (!string.IsNullOrWhiteSpace(item.PurchaseConditionCode)
-            && pricesByCode.TryGetValue(item.PurchaseConditionCode.Trim(), out var byCode))
-        {
-            var byCodeInPeriod = PickApplicable(FilterInPeriod(byCode, pricingDate));
-            if (byCodeInPeriod.Count > 0)
-            {
-                return byCodeInPeriod;
-            }
-        }
-
-        var key = $"{order.SupplierCode}\u001f{item.MaterialCode}";
-        if (!pricesBySupplierMaterial.TryGetValue(key, out var bySm))
-        {
-            return new List<TaktPurchaseConditionHeader>();
-        }
-        return PickApplicable(FilterInPeriod(bySm, pricingDate));
-    }
-
-    /// <summary>
-    /// 周期内多条 PIR 只保留一条适用价：PB00 优先，再取 ValidFrom、Id 最晚
-    /// </summary>
-    /// <param name="inPeriod">已落在价格日期内的采购条件</param>
-    /// <returns>0 或 1 条</returns>
-    private static List<TaktPurchaseConditionHeader> PickApplicable(List<TaktPurchaseConditionHeader> inPeriod)
-    {
-        if (inPeriod.Count == 0)
-        {
-            return inPeriod;
-        }
-        var picked = inPeriod
-            .OrderBy(p => string.Equals(
-                p.PriceType,
-                TaktBomCalculatePurchaseConditionHeaderHelper.GrossPriceType,
-                StringComparison.OrdinalIgnoreCase)
-                ? 0
-                : 1)
-            .ThenByDescending(p => p.ValidFrom)
-            .ThenByDescending(p => p.Id)
-            .First();
-        return new List<TaktPurchaseConditionHeader> { picked };
+        pricesBySupplierMaterial.TryGetValue(
+            $"{order.SupplierCode}\u001f{materialCode}",
+            out var bySupplierMaterial);
+        return ResolveEffectiveOnDay(bySupplierMaterial, orderDate);
     }
 
     /// <summary>
@@ -692,83 +641,7 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
     }
 
     /// <summary>
-    /// 收集同周期 PIR 的全部价目点（条件行 + 数量等级 + 价值等级；用于展示）
-    /// </summary>
-    private static List<TaktPurchasePricePeriodPriceDto> CollectPeriodPrices(
-        IReadOnlyList<TaktPurchaseConditionHeader> pirs,
-        IReadOnlyDictionary<long, List<TaktPurchaseConditionLine>> priceItemsByPriceId,
-        IReadOnlyDictionary<long, List<TaktPurchaseConditionScaleQuantity>> scaleQtyByItemId,
-        IReadOnlyDictionary<long, List<TaktPurchaseConditionScaleValue>> scaleValByItemId)
-    {
-        var result = new List<TaktPurchasePricePeriodPriceDto>();
-        foreach (var pir in pirs)
-        {
-            if (!priceItemsByPriceId.TryGetValue(pir.Id, out var pirItems))
-            {
-                continue;
-            }
-            foreach (var pirItem in pirItems)
-            {
-                var unit = pirItem.PriceUnit <= 0 ? 1 : pirItem.PriceUnit;
-                result.Add(new TaktPurchasePricePeriodPriceDto
-                {
-                    PurchaseConditionCode = pir.PurchaseConditionCode,
-                    PriceType = pir.PriceType,
-                    ValidFrom = pir.ValidFrom.Date,
-                    ValidTo = pir.ValidTo.Date,
-                    PriceSource = "item",
-                    PurchaseConditionSeq = pirItem.PurchaseConditionSeq,
-                    Price = pirItem.Price,
-                    PriceUnit = unit,
-                    NormalizedUnitPrice = TaktPriceTrendAnalysisHelper.NormalizeUnitPrice(pirItem.Price, unit),
-                });
-                if (scaleQtyByItemId.TryGetValue(pirItem.Id, out var qtyScales))
-                {
-                    foreach (var scale in qtyScales)
-                    {
-                        result.Add(new TaktPurchasePricePeriodPriceDto
-                        {
-                            PurchaseConditionCode = pir.PurchaseConditionCode,
-                            PriceType = pir.PriceType,
-                            ValidFrom = pir.ValidFrom.Date,
-                            ValidTo = pir.ValidTo.Date,
-                            PriceSource = "scaleQuantity",
-                            PurchaseConditionSeq = pirItem.PurchaseConditionSeq,
-                            PurchaseScaleSeq = scale.PurchaseScaleSeq,
-                            ScaleQuantity = scale.ScaleQuantity,
-                            Price = scale.Price,
-                            PriceUnit = unit,
-                            NormalizedUnitPrice = TaktPriceTrendAnalysisHelper.NormalizeUnitPrice(scale.Price, unit),
-                        });
-                    }
-                }
-                if (scaleValByItemId.TryGetValue(pirItem.Id, out var valScales))
-                {
-                    foreach (var scale in valScales)
-                    {
-                        result.Add(new TaktPurchasePricePeriodPriceDto
-                        {
-                            PurchaseConditionCode = pir.PurchaseConditionCode,
-                            PriceType = pir.PriceType,
-                            ValidFrom = pir.ValidFrom.Date,
-                            ValidTo = pir.ValidTo.Date,
-                            PriceSource = "scaleValue",
-                            PurchaseConditionSeq = pirItem.PurchaseConditionSeq,
-                            PurchaseScaleSeq = scale.PurchaseScaleSeq,
-                            ScaleValue = scale.ScaleValue,
-                            Price = scale.Price,
-                            PriceUnit = unit,
-                            NormalizedUnitPrice = TaktPriceTrendAnalysisHelper.NormalizeUnitPrice(scale.Price, unit),
-                        });
-                    }
-                }
-            }
-        }
-        return result;
-    }
-
-    /// <summary>
-    /// 收集同周期各 PIR 按订购数量解析的适用折算单价（与 BOM 采购价回填同档规则）
+    /// 取这一笔已生效条件按数量解析出的那一个折算单价
     /// </summary>
     private static List<TaktPurchasePricePeriodPriceDto> CollectApplicablePeriodPrices(
         IReadOnlyList<TaktPurchaseConditionHeader> pirs,
@@ -902,7 +775,7 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         string? plantCode = null,
         string? keyword = null)
     {
-        var list = await _materialDocumentLineRepository.GetListAsync(x => x.IsObsolete == 0);
+        var list = await _purchaseInvoiceLineRepository.GetListAsync(x => x.IsObsolete == 0);
         var codes = list
             .Select(x => x.PlantCode)
             .Where(c => !string.IsNullOrWhiteSpace(c))
@@ -941,30 +814,32 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         var plant = plantCode.Trim();
         var (rangeStart, rangeEnd) = TaktPriceTrendAnalysisHelper.ResolveTrendDateRange(
             periodDateStart, periodDateEnd);
-        var headers = await _materialDocumentHeaderRepository.GetListAsync(x =>
-            x.PostingDate >= rangeStart && x.PostingDate <= rangeEnd);
+        var headers = await _purchaseInvoiceHeaderRepository.GetListAsync(x =>
+            x.PostingDate >= rangeStart && x.PostingDate <= rangeEnd
+            && x.SupplierCode != string.Empty);
         if (headers.Count == 0)
         {
             return new List<TaktSelectOption>();
         }
-        var headerIds = headers.Select(x => x.Id).ToList();
+        var headerById = headers.ToDictionary(x => x.Id);
+        var headerIds = headerById.Keys.ToList();
         var items = await LoadInChunksAsync(
             headerIds,
-            chunk => _materialDocumentLineRepository.GetListAsync(
-                x => chunk.Contains(x.MaterialDocumentHeaderId)
+            chunk => _purchaseInvoiceLineRepository.GetListAsync(
+                x => chunk.Contains(x.PurchaseInvoiceHeaderId)
                     && x.IsObsolete == 0
-                    && x.PlantCode == plant
-                    && x.SupplierCode != null
-                    && x.SupplierCode != string.Empty));
-        IEnumerable<TaktMaterialDocumentLine> filtered = items;
+                    && x.PlantCode == plant));
+        IEnumerable<TaktPurchaseInvoiceHeader> matchedHeaders = items
+            .Where(x => headerById.ContainsKey(x.PurchaseInvoiceHeaderId))
+            .Select(x => headerById[x.PurchaseInvoiceHeaderId]);
         if (!string.IsNullOrWhiteSpace(keyword))
         {
             var kw = keyword.Trim();
-            filtered = items.Where(x =>
-                x.SupplierCode!.Contains(kw, StringComparison.OrdinalIgnoreCase));
+            matchedHeaders = matchedHeaders.Where(x =>
+                x.SupplierCode.Contains(kw, StringComparison.OrdinalIgnoreCase));
         }
-        return filtered
-            .GroupBy(x => x.SupplierCode!, StringComparer.OrdinalIgnoreCase)
+        return matchedHeaders
+            .GroupBy(x => x.SupplierCode, StringComparer.OrdinalIgnoreCase)
             .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
             .Take(MaxPartnerOptions)
             .Select(g => new TaktSelectOption
@@ -990,8 +865,15 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         var plant = plantCode.Trim();
         var (rangeStart, rangeEnd) = TaktPriceTrendAnalysisHelper.ResolveTrendDateRange(
             periodDateStart, periodDateEnd);
-        var headers = await _materialDocumentHeaderRepository.GetListAsync(x =>
+        var headers = await _purchaseInvoiceHeaderRepository.GetListAsync(x =>
             x.PostingDate >= rangeStart && x.PostingDate <= rangeEnd);
+        if (!string.IsNullOrWhiteSpace(supplierCode))
+        {
+            var supplier = supplierCode.Trim();
+            headers = headers
+                .Where(x => string.Equals(x.SupplierCode, supplier, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
         if (headers.Count == 0)
         {
             return new List<TaktSelectOption>();
@@ -1003,36 +885,27 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         {
             var take = Math.Min(OrderIdChunkSize, headerIds.Count - offset);
             var chunkIds = headerIds.GetRange(offset, take);
-            var items = await _materialDocumentLineRepository.GetListAsync(
-                x => chunkIds.Contains(x.MaterialDocumentHeaderId)
+            var items = await _purchaseInvoiceLineRepository.GetListAsync(
+                x => chunkIds.Contains(x.PurchaseInvoiceHeaderId)
                     && x.IsObsolete == 0
                     && x.PlantCode == plant
                     && x.MaterialCode != null
                     && x.MaterialCode != string.Empty);
-            if (!string.IsNullOrWhiteSpace(supplierCode))
-            {
-                var supplier = supplierCode.Trim();
-                items = items
-                    .Where(x => string.Equals(x.SupplierCode, supplier, StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-            }
             foreach (var item in items)
             {
-                var code = item.MaterialCode.Trim();
+                var code = item.MaterialCode!.Trim();
                 if (string.IsNullOrEmpty(code))
                 {
                     continue;
                 }
-                var desc = item.ItemText?.Trim() ?? string.Empty;
                 if (!string.IsNullOrEmpty(kw)
-                    && !code.Contains(kw, StringComparison.OrdinalIgnoreCase)
-                    && !desc.Contains(kw, StringComparison.OrdinalIgnoreCase))
+                    && !code.Contains(kw, StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }
                 if (!map.ContainsKey(code))
                 {
-                    map[code] = desc;
+                    map[code] = item.MaterialDescription?.Trim() ?? string.Empty;
                 }
                 if (map.Count >= MaxMaterialOptions)
                 {
@@ -1043,6 +916,11 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
             {
                 break;
             }
+        }
+        var plantDescriptions = await LoadPlantMaterialDescriptionsAsync(plant, map.Keys);
+        foreach (var code in map.Keys.ToList())
+        {
+            map[code] = ResolveDisplayedMaterialDescription(code, map[code], plantDescriptions);
         }
         return map
             .OrderBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)
@@ -1087,14 +965,14 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         {
             "plantCode", "materialDocumentCode", "lineNumber", "postingDate",
             "supplierCode", "supplierName", "materialCode", "materialDescription",
-            "quantity", "miroUnitPrice", "pirValidPeriod", "pirPricesText",
+            "quantity", "miroUnitPrice", "pirPricesText", "pirPurchaseConditionCodes", "pirValidPeriod",
             "deviationAmount", "deviationPercent",
         };
         var columnLabels = new[]
         {
             "工厂", "物料凭证", "行号", "过账日期",
             "供应商编码", "供应商名称", "物料编码", "物料描述",
-            "数量", "MIRO单价", "PCR生效周期", "PCR价格",
+            "数量", "MIRO单价", "PCR价格", "PCR条件", "PCR生效周期",
             "价差", "价差比%",
         };
         var exportRows = built.Rows.Select(row => (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?>(StringComparer.Ordinal)
@@ -1110,7 +988,8 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
             ["quantity"] = row.Quantity,
             ["miroUnitPrice"] = row.MiroUnitPrice,
             ["pirValidPeriod"] = row.PirValidPeriod,
-            ["pirPricesText"] = row.PirPricesText,
+            ["pirPurchaseConditionCodes"] = row.PirPurchaseConditionCodes,
+            ["pirPricesText"] = row.ClosestPirNormalizedUnitPrice,
             ["deviationAmount"] = row.DeviationAmount,
             ["deviationPercent"] = row.DeviationPercent.HasValue
                 ? Math.Round(row.DeviationPercent.Value * 100m, 4, MidpointRounding.AwayFromZero)
@@ -1128,14 +1007,15 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
                 ["materialDocumentCode"] = 14d,
                 ["materialCode"] = 14d,
                 ["miroUnitPrice"] = 12d,
-                ["pirPricesText"] = 48d,
+                ["pirPurchaseConditionCodes"] = 16d,
+                ["pirPricesText"] = 14d,
                 ["deviationAmount"] = 12d,
                 ["deviationPercent"] = 12d,
             });
     }
 
     /// <summary>
-    /// 构建 MIRO 命中行（本位币单价 ≠ 同周期 PCR 按数量解析的适用价）
+    /// 构建 MIRO 命中行（仅当过账日已生效条件的折算单价与发票单价不一致时输出）
     /// </summary>
     /// <param name="queryDto">查询</param>
     /// <returns>命中行与汇总</returns>
@@ -1150,9 +1030,17 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         var (rangeStart, rangeEnd) = TaktPriceTrendAnalysisHelper.ResolveTrendDateRange(
             queryDto.PeriodDateStart,
             queryDto.PeriodDateEnd);
+        EnsureSupplierAndMaterialWhenPeriodExceedsOneMonth(rangeStart, rangeEnd, queryDto.SupplierCode, queryDto.MaterialCode);
 
-        var headers = await _materialDocumentHeaderRepository.GetListAsync(x =>
+        var headers = await _purchaseInvoiceHeaderRepository.GetListAsync(x =>
             x.PostingDate >= rangeStart && x.PostingDate <= rangeEnd);
+        if (!string.IsNullOrWhiteSpace(queryDto.SupplierCode))
+        {
+            var supplier = queryDto.SupplierCode.Trim();
+            headers = headers
+                .Where(x => string.Equals(x.SupplierCode, supplier, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
         if (headers.Count == 0)
         {
             return (new List<TaktMiroPricePcrDeviationDto>(), 0, 0);
@@ -1161,17 +1049,10 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         var headerIds = headerById.Keys.ToList();
         var items = await LoadInChunksAsync(
             headerIds,
-            chunk => _materialDocumentLineRepository.GetListAsync(
-                x => chunk.Contains(x.MaterialDocumentHeaderId)
+            chunk => _purchaseInvoiceLineRepository.GetListAsync(
+                x => chunk.Contains(x.PurchaseInvoiceHeaderId)
                     && x.IsObsolete == 0
                     && x.PlantCode == plant));
-        if (!string.IsNullOrWhiteSpace(queryDto.SupplierCode))
-        {
-            var supplier = queryDto.SupplierCode.Trim();
-            items = items
-                .Where(x => string.Equals(x.SupplierCode, supplier, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-        }
         if (!string.IsNullOrWhiteSpace(queryDto.MaterialCode))
         {
             var material = queryDto.MaterialCode.Trim();
@@ -1185,6 +1066,9 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         {
             return (new List<TaktMiroPricePcrDeviationDto>(), 0, 0);
         }
+        var plantMaterialDescriptions = await LoadPlantMaterialDescriptionsAsync(
+            plant,
+            items.Select(x => x.MaterialCode ?? string.Empty));
 
         var prices = await _purchaseConditionHeaderRepository.GetListAsync(x => x.PlantCode == plant);
         if (!string.IsNullOrWhiteSpace(queryDto.PriceType))
@@ -1228,57 +1112,48 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         var rows = new List<TaktMiroPricePcrDeviationDto>();
         foreach (var item in items)
         {
-            if (!headerById.TryGetValue(item.MaterialDocumentHeaderId, out var header))
+            if (!headerById.TryGetValue(item.PurchaseInvoiceHeaderId, out var header))
             {
                 continue;
             }
-            if (string.IsNullOrWhiteSpace(item.MaterialCode) || string.IsNullOrWhiteSpace(item.SupplierCode))
+            if (string.IsNullOrWhiteSpace(item.MaterialCode) || string.IsNullOrWhiteSpace(header.SupplierCode))
             {
                 continue;
             }
-            var qtyAbs = Math.Abs(item.Quantity);
+            var qtyAbs = Math.Abs(item.Quantity ?? 0m);
             if (qtyAbs <= UnitPriceEpsilon)
             {
                 continue;
             }
-            var amountAbs = Math.Abs(item.LocalCurrencyAmount);
+            var amountAbs = Math.Abs(item.Amount ?? 0m);
             var miroUnit = Math.Round(amountAbs / qtyAbs, 5, MidpointRounding.AwayFromZero);
             var postingDate = header.PostingDate.Date;
-            var pirsInPeriod = ResolveMiroPcrsInPeriod(
-                item.SupplierCode!,
+            var effectiveCondition = ResolveMiroPcrsInPeriod(
+                header.SupplierCode,
                 item.MaterialCode,
                 postingDate,
                 pricesBySupplierMaterial);
-            var applicablePrices = CollectApplicablePeriodPrices(
-                pirsInPeriod,
+            var applicablePrice = CollectApplicablePeriodPrices(
+                effectiveCondition,
                 qtyAbs,
                 priceItemsByPriceId,
                 scaleQtyByItemId,
-                scaleValByItemId);
-            var periodPrices = CollectPeriodPrices(
-                pirsInPeriod,
-                priceItemsByPriceId,
-                scaleQtyByItemId,
-                scaleValByItemId);
+                scaleValByItemId).FirstOrDefault();
 
-            if (applicablePrices.Count > 0
-                && applicablePrices.Any(p => Math.Abs(p.NormalizedUnitPrice - miroUnit) <= UnitPriceEpsilon))
+            if (applicablePrice == null
+                || Math.Abs(applicablePrice.NormalizedUnitPrice - miroUnit) <= UnitPriceEpsilon)
             {
                 continue;
             }
 
-            var matchReason = applicablePrices.Count == 0 ? "no_pir" : "price_absent";
-            decimal? closest = null;
+            var periodPrices = new List<TaktPurchasePricePeriodPriceDto> { applicablePrice };
+            var matchReason = "price_absent";
+            decimal? closest = applicablePrice?.NormalizedUnitPrice;
             decimal? deviation = null;
             decimal? deviationPercent = null;
             var trend = "none";
-            if (applicablePrices.Count > 0)
+            if (closest.HasValue)
             {
-                closest = applicablePrices
-                    .OrderBy(p => Math.Abs(p.NormalizedUnitPrice - miroUnit))
-                    .ThenByDescending(p => p.ValidFrom)
-                    .Select(p => p.NormalizedUnitPrice)
-                    .First();
                 deviation = Math.Round(miroUnit - closest.Value, 5, MidpointRounding.AwayFromZero);
                 if (Math.Abs(closest.Value) > UnitPriceEpsilon)
                 {
@@ -1297,12 +1172,12 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
                 }
             }
 
-            DateTime? pirFrom = pirsInPeriod.Count == 0
+            DateTime? pirFrom = effectiveCondition.Count == 0
                 ? null
-                : pirsInPeriod.Min(p => p.ValidFrom.Date);
-            DateTime? pirTo = pirsInPeriod.Count == 0
+                : effectiveCondition[0].ValidFrom.Date;
+            DateTime? pirTo = effectiveCondition.Count == 0
                 ? null
-                : pirsInPeriod.Max(p => p.ValidTo.Date);
+                : effectiveCondition[0].ValidTo.Date;
             var pirValidPeriod = pirFrom.HasValue && pirTo.HasValue
                 ? $"{pirFrom.Value:yyyy-MM-dd}~{pirTo.Value:yyyy-MM-dd}"
                 : string.Empty;
@@ -1310,16 +1185,19 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
             rows.Add(new TaktMiroPricePcrDeviationDto
             {
                 PlantCode = item.PlantCode,
-                MaterialDocumentCode = string.IsNullOrWhiteSpace(item.MaterialDocumentCode)
-                    ? header.MaterialDocumentCode
-                    : item.MaterialDocumentCode,
+                MaterialDocumentCode = string.IsNullOrWhiteSpace(item.PurchaseInvoiceCode)
+                    ? header.PurchaseInvoiceCode
+                    : item.PurchaseInvoiceCode,
                 LineNumber = item.LineNumber,
                 PostingDate = postingDate,
-                SupplierCode = item.SupplierCode!,
+                SupplierCode = header.SupplierCode,
                 SupplierName = string.Empty,
                 MaterialCode = item.MaterialCode,
-                MaterialDescription = item.ItemText?.Trim() ?? string.Empty,
-                CurrencyCode = item.CurrencyCode ?? string.Empty,
+                MaterialDescription = ResolveDisplayedMaterialDescription(
+                    item.MaterialCode!,
+                    item.MaterialDescription,
+                    plantMaterialDescriptions),
+                CurrencyCode = header.CurrencyCode ?? string.Empty,
                 Quantity = qtyAbs,
                 MiroUnitPrice = miroUnit,
                 PurchaseOrderCode = item.PurchaseOrderCode,
@@ -1327,9 +1205,9 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
                 PirPriceCount = periodPrices.Count,
                 PirPricesInPeriod = periodPrices,
                 PirPricesText = FormatPeriodPricesText(periodPrices),
-                PirPurchaseConditionCodes = string.Join(
-                    ";",
-                    pirsInPeriod.Select(p => p.PurchaseConditionCode).Distinct(StringComparer.OrdinalIgnoreCase)),
+                PirPurchaseConditionCodes = effectiveCondition.Count == 0
+                    ? string.Empty
+                    : effectiveCondition[0].PurchaseConditionCode,
                 PirValidFrom = pirFrom,
                 PirValidTo = pirTo,
                 PirValidPeriod = pirValidPeriod,
@@ -1353,7 +1231,8 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
     }
 
     /// <summary>
-    /// MIRO：按供应商+物料+过账日落在 ValidFrom～ValidTo 解析 PCR（无采购条件编码优先路径）
+    /// 按过账日取已生效的一条 PCR：同一供应商+物料中，过账日落在 ValidFrom～ValidTo 内的最晚一笔。
+    /// 晚于过账日的条件不用。每张发票按自己的过账日取值，同月多笔发票各自对应各自的条件。
     /// </summary>
     private static List<TaktPurchaseConditionHeader> ResolveMiroPcrsInPeriod(
         string supplierCode,
@@ -1362,16 +1241,43 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         IReadOnlyDictionary<string, List<TaktPurchaseConditionHeader>> pricesBySupplierMaterial)
     {
         var key = $"{supplierCode}\u001f{materialCode}";
-        if (!pricesBySupplierMaterial.TryGetValue(key, out var bySm))
+        if (!pricesBySupplierMaterial.TryGetValue(key, out var bySupplierMaterial))
         {
             return new List<TaktPurchaseConditionHeader>();
         }
-        var inPeriod = bySm
-            .Where(p => p.ValidFrom.Date <= postingDate && p.ValidTo.Date >= postingDate)
+        return ResolveEffectiveOnDay(bySupplierMaterial, postingDate);
+    }
+
+    /// <summary>
+    /// 取该日已生效的一条采购条件（单据日落在 ValidFrom～ValidTo 内，取 ValidFrom 最晚的一笔；同日 PB00 优先）
+    /// </summary>
+    /// <param name="source">候选采购条件；空则无生效价</param>
+    /// <param name="day">订单日或发票过账日</param>
+    /// <returns>0 或 1 条</returns>
+    private static List<TaktPurchaseConditionHeader> ResolveEffectiveOnDay(
+        IEnumerable<TaktPurchaseConditionHeader>? source,
+        DateTime day)
+    {
+        if (source == null)
+        {
+            return new List<TaktPurchaseConditionHeader>();
+        }
+        var picked = source
+            .Where(p => p.ValidFrom.Date <= day && p.ValidTo.Date >= day)
             .OrderByDescending(p => p.ValidFrom)
+            .ThenBy(p => string.Equals(
+                p.PriceType,
+                TaktBomCalculatePurchaseConditionHeaderHelper.GrossPriceType,
+                StringComparison.OrdinalIgnoreCase)
+                ? 0
+                : 1)
             .ThenByDescending(p => p.Id)
-            .ToList();
-        return PickApplicable(inPeriod);
+            .FirstOrDefault();
+        if (picked == null)
+        {
+            return new List<TaktPurchaseConditionHeader>();
+        }
+        return new List<TaktPurchaseConditionHeader> { picked };
     }
 
     /// <summary>
@@ -1408,5 +1314,105 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
                 .ToList();
         }
         return rows;
+    }
+
+    /// <summary>
+    /// 单据行描述为空或与物料编码相同时，改用工厂物料描述。工厂描述同样与编码相同时留空，避免两列显示成同一串编码。
+    /// </summary>
+    /// <param name="materialCode">物料编码</param>
+    /// <param name="documentDescription">采购订单行上的物料描述；发票行没有该字段时传空</param>
+    /// <param name="plantDescriptions">工厂物料描述</param>
+    /// <returns>用于展示的物料描述</returns>
+    private static string ResolveDisplayedMaterialDescription(
+        string materialCode,
+        string? documentDescription,
+        IReadOnlyDictionary<string, string> plantDescriptions)
+    {
+        var code = materialCode.Trim();
+        var fromDocument = documentDescription?.Trim() ?? string.Empty;
+        if (IsDistinctMaterialDescription(code, fromDocument))
+        {
+            return fromDocument;
+        }
+        if (plantDescriptions.TryGetValue(code, out var plantDescription)
+            && IsDistinctMaterialDescription(code, plantDescription))
+        {
+            return plantDescription.Trim();
+        }
+        return string.Empty;
+    }
+
+    /// <summary>
+    /// 描述是否为可展示文本（非空，且不是物料编码本身）
+    /// </summary>
+    /// <param name="materialCode">物料编码</param>
+    /// <param name="description">候选描述</param>
+    /// <returns>可展示时为 true</returns>
+    private static bool IsDistinctMaterialDescription(string materialCode, string? description)
+    {
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            return false;
+        }
+        return !string.Equals(description.Trim(), materialCode, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// 按工厂 + 物料编码取工厂物料描述
+    /// </summary>
+    /// <param name="plant">工厂代码</param>
+    /// <param name="materialCodes">物料编码</param>
+    /// <returns>物料编码 → 物料描述</returns>
+    private async Task<Dictionary<string, string>> LoadPlantMaterialDescriptionsAsync(
+        string plant,
+        IEnumerable<string> materialCodes)
+    {
+        var codes = materialCodes
+            .Where(code => !string.IsNullOrWhiteSpace(code))
+            .Select(code => code.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        for (var offset = 0; offset < codes.Count; offset = checked(offset + OrderIdChunkSize))
+        {
+            var take = Math.Min(OrderIdChunkSize, codes.Count - offset);
+            var chunk = codes.GetRange(offset, take);
+            var rows = await _materialPlantRepository.GetListAsync(x =>
+                x.PlantCode == plant && chunk.Contains(x.MaterialCode));
+            foreach (var row in rows)
+            {
+                var code = row.MaterialCode?.Trim();
+                if (string.IsNullOrEmpty(code) || map.ContainsKey(code))
+                {
+                    continue;
+                }
+                map[code] = row.MaterialDescription?.Trim() ?? string.Empty;
+            }
+        }
+        return map;
+    }
+
+    /// <summary>
+    /// 期间跨月超过 1 个月时，供应商和物料都必填
+    /// </summary>
+    /// <param name="rangeStart">区间起</param>
+    /// <param name="rangeEnd">区间止</param>
+    /// <param name="supplierCode">供应商</param>
+    /// <param name="materialCode">物料</param>
+    private void EnsureSupplierAndMaterialWhenPeriodExceedsOneMonth(
+        DateTime rangeStart,
+        DateTime rangeEnd,
+        string? supplierCode,
+        string? materialCode)
+    {
+        var monthCount = ((rangeEnd.Year - rangeStart.Year) * 12) + rangeEnd.Month - rangeStart.Month + 1;
+        if (monthCount <= 1)
+        {
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(supplierCode) || string.IsNullOrWhiteSpace(materialCode))
+        {
+            ThrowBusinessException("期间超过一个月时，请选择供应商和物料");
+        }
     }
 }

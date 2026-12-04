@@ -19,6 +19,7 @@ import { EventBus } from '@/utils/eventBus';
 import { TAKT_THEME_COLOR_STORAGE_KEY } from '@/utils/common';
 import {
   getThemeColorValue,
+  isHolidayThemeActive,
   presetToAppSettingThemeColor,
   readStoredThemeColorPreset,
   resolveEffectiveColorPreset,
@@ -44,7 +45,7 @@ export const useThemeColorStore = defineStore('theme-color', () => {
   const preset = ref<TaktThemeColorPreset>(readStoredThemeColorPreset());
 
   /**
-   * 实际生效主色（叠加：系统默认 → 假日适配 → 用户自定义）
+   * 实际生效主色（假日主题优先，否则 AppSetting.themeColor）
    */
   const colorPrimary = computed(() => {
     const settingStore = useSettingStore();
@@ -78,9 +79,19 @@ export const useThemeColorStore = defineStore('theme-color', () => {
   function setColorPreset(next: TaktThemeColorPreset, options?: TaktSetColorPresetOptions): void {
     const userInitiated = options?.userInitiated !== false;
     const silent = options?.silent === true;
+    // 假日主题生效时禁止用户改主色（静默同步仍允许）
+    if (userInitiated && isHolidayThemeActive(useUserStore().holidayFromToken)) {
+      return;
+    }
     const settingStore = useSettingStore();
+    const shortKey = presetToAppSettingThemeColor[next];
+    const currentType = settingStore.setting.themeColor.type;
+    /** 仍停在自定义色，或短键与目标不一致时，即使 preset 未变也要写回 AppSetting */
+    const needsSettingSync =
+      !!shortKey
+      && (currentType === 'custom' || currentType !== shortKey);
 
-    if (preset.value === next) {
+    if (preset.value === next && !needsSettingSync) {
       if (userInitiated && !settingStore.setting.appearanceUserOverride) {
         settingStore.patchSetting({ appearanceUserOverride: true });
       }
@@ -90,13 +101,12 @@ export const useThemeColorStore = defineStore('theme-color', () => {
     preset.value = next;
     localStorage.setItem(TAKT_THEME_COLOR_STORAGE_KEY, next);
 
-    const shortKey = presetToAppSettingThemeColor[next];
     if (shortKey && userInitiated) {
       settingStore.patchSetting({
         themeColor: { type: shortKey as ThemeColor },
         appearanceUserOverride: true,
       });
-    } else if (shortKey && !userInitiated && settingStore.setting.themeColor.type !== shortKey) {
+    } else if (shortKey && !userInitiated && needsSettingSync) {
       settingStore.patchSetting({
         themeColor: { type: shortKey as ThemeColor },
       });

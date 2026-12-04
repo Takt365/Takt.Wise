@@ -27,7 +27,7 @@ export const defaultSetting: AppSetting = {
   layout: 'side',
   theme: 'dark',
   themeColor: { type: 'blue' },
-  /** 仅主题外观：true 表示用户手动选过明暗/主色，假日主题不再覆盖主色 */
+  /** 仅主题外观：true 表示用户手动选过明暗/主色；当日有假日主题时仍以假日为准 */
   appearanceUserOverride: false,
   borderRadius: 5,
   fontSize: 15,
@@ -103,12 +103,12 @@ export function getThemeColorValue(config: ThemeColorConfig): string {
 }
 
 /**
- * 校验字号范围（15–22）
+ * 校验字号范围（15–22）；非法值回落默认 15
  * @param {number} size 字号
  * @returns {number} 合法字号
  */
 export function validateFontSize(size: number): number {
-  if (size < 15) {
+  if (typeof size !== 'number' || !Number.isFinite(size) || size < 15) {
     return 15;
   }
   if (size > 22) {

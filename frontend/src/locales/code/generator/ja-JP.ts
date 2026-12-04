@@ -81,6 +81,15 @@ export default {
       },
       label: {
         currentprojectpath: "現在のプロジェクトパス",
+        entitybase: "エンティティ基底クラス継承",
+      },
+      entitybase: {
+        tenantcore: "組合せ4 工場なし/言語なし（TaktTenantCoreEntityBase）",
+        tenantculture: "組合せ2 工場なし/言語あり（TaktTenantCultureEntityBase）",
+        tenantplant: "組合せ3 工場あり/言語なし（TaktTenantPlantEntityBase）",
+        tenant: "組合せ1 工場あり/言語あり（TaktTenantEntityBase）",
+        company: "会社級（TaktCompanyEntityBase）",
+        approval: "承認級（TaktApprovalEntityBase）",
       },
       placeholder: {
         tablenamenew: "テーブル名を選択または入力（スネークケース）",
@@ -111,7 +120,8 @@ export default {
         frontformlayout: "フォームレイアウトを選択",
         frontbtnstyle: "ボタンスタイルを選択",
         genauthor: "作者を入力",
-        othergenoptions: '任意 JSON、例 {"entityBaseTier":"tenant"}；tenant/company/approval は各エンティティ基底クラス',
+        entitybase: "エンティティ基底クラス継承を選択（InitTables の分離列を決定）",
+        othergenoptions: '任意 JSON；entityBaseTier=tenant-core|tenant-culture|tenant-plant|tenant|company|approval',
         columndbtype: "DB 型",
         columncsharptype: "C# 型",
         columnquerytype: "検索方式",
@@ -164,6 +174,7 @@ export default {
         nameprefixpascal: "命名プレフィックスは PascalCase である必要があります",
         columnsnake: "{row} 行目: DB 列名「{value}」はスネークケースである必要があります",
         columnpascal: "{row} 行目: C# 列名「{value}」は PascalCase である必要があります",
+        entitybaserequired: "非DBテーブルではエンティティ基底クラス継承が必須です",
       },
     },
   },

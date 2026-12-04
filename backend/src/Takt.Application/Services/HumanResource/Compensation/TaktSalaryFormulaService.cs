@@ -353,8 +353,8 @@ public class TaktSalaryFormulaService : TaktServiceBase, ITaktSalaryFormulaServi
                 || (x.CultureCode != null && x.CultureCode.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
-                || SqlFunc.ToString(x.EffectiveDate).Contains(keywords)
-                || SqlFunc.ToString(x.ExpiryDate).Contains(keywords)
+                || SqlFunc.ToString(x.ValidFrom).Contains(keywords)
+                || SqlFunc.ToString(x.ValidTo).Contains(keywords)
                 || SqlFunc.ToString(x.CreatedAt).Contains(keywords)
             );
         }
@@ -434,24 +434,24 @@ public class TaktSalaryFormulaService : TaktServiceBase, ITaktSalaryFormulaServi
             exp = exp.And(x => x.Remark != null && x.Remark.Contains(queryDto.Remark));
         }
 
-        if (queryDto?.EffectiveDateStart.HasValue == true)
+        if (queryDto?.ValidFromStart.HasValue == true)
         {
-            exp = exp.And(x => x.EffectiveDate >= queryDto.EffectiveDateStart);
+            exp = exp.And(x => x.ValidFrom >= queryDto.ValidFromStart);
         }
 
-        if (queryDto?.EffectiveDateEnd.HasValue == true)
+        if (queryDto?.ValidFromEnd.HasValue == true)
         {
-            exp = exp.And(x => x.EffectiveDate <= queryDto.EffectiveDateEnd);
+            exp = exp.And(x => x.ValidFrom <= queryDto.ValidFromEnd);
         }
 
-        if (queryDto?.ExpiryDateStart.HasValue == true)
+        if (queryDto?.ValidToStart.HasValue == true)
         {
-            exp = exp.And(x => x.ExpiryDate >= queryDto.ExpiryDateStart);
+            exp = exp.And(x => x.ValidTo >= queryDto.ValidToStart);
         }
 
-        if (queryDto?.ExpiryDateEnd.HasValue == true)
+        if (queryDto?.ValidToEnd.HasValue == true)
         {
-            exp = exp.And(x => x.ExpiryDate <= queryDto.ExpiryDateEnd);
+            exp = exp.And(x => x.ValidTo <= queryDto.ValidToEnd);
         }
 
         if (queryDto?.CreatedAtStart.HasValue == true)

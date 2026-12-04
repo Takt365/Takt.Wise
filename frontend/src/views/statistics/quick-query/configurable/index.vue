@@ -306,6 +306,7 @@
 
 <script setup lang="ts">
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readExportDownload, readRecordId, readRecordIdList, readTemplateBlob } from '@/utils/taktExternalNormalize'
 /**
  * 定制报表主实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/statistics/quick-query/configurable
@@ -448,8 +449,8 @@ async function loadConfigurableDetail(record: Configurable): Promise<Configurabl
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as Configurable
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -464,7 +465,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getConfigurableField(record, 'configurableId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getConfigurableField(record, 'configurableId') ?? ''
   },
   {
     title: t('entity.configurable.code'),
@@ -473,7 +474,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getConfigurableField(record, 'configurableCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getConfigurableField(record, 'configurableCode') ?? ''
   },
   {
     title: t('entity.configurable.name'),
@@ -482,7 +483,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getConfigurableField(record, 'configurableName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getConfigurableField(record, 'configurableName') ?? ''
   },
   {
     title: t('entity.configurable.domain'),
@@ -499,7 +500,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) =>
+    customRender: ({ record }: { record: Record<string, unknown> }) =>
       resolveSubCategoryLabel(
         getConfigurableField(record, 'configurableDomain') as number | undefined,
         getConfigurableField(record, 'configurableSubCategory') as string | undefined
@@ -512,7 +513,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getConfigurableField(record, 'distinctRows') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getConfigurableField(record, 'distinctRows') ?? ''
   },
   {
     title: t('entity.configurable.maxexportrows'),
@@ -521,7 +522,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getConfigurableField(record, 'maxExportRows') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getConfigurableField(record, 'maxExportRows') ?? ''
   },
   {
     title: t('entity.configurable.maxqueryrows'),
@@ -530,7 +531,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getConfigurableField(record, 'maxQueryRows') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getConfigurableField(record, 'maxQueryRows') ?? ''
   },
   {
     title: t('entity.configurable.ispublic'),
@@ -555,14 +556,14 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getConfigurableField(record, 'configurableDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getConfigurableField(record, 'configurableDescription') ?? ''
   },
   CreateActionColumn({
     width: 200,
     actions: [
       {
         key: 'run',
-        label: t('statistics.quickquery.configurable.page.run'),
+        label: t('statistics.quick-query.configurable.page.run'),
         shape: 'plain',
         icon: RiPlayLine,
         buttonClass: 'takt-button-run',
@@ -591,13 +592,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getConfigurableId = (record: any): string => record?.[entityIdName] ?? ''
+const getConfigurableId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getConfigurableField = (record: any, field: string): any => record?.[field]
+const getConfigurableField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -653,9 +654,9 @@ async function loadData() {
     const res = await getConfigurableList(params)
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[Configurable] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -684,7 +685,7 @@ function handleRunConfigurable(record: Configurable) {
 
 /** 快捷查询 */
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -707,7 +708,7 @@ function handleReset() {
   createdAtEnd: '',
   remark: '',
   }
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -749,13 +750,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateConfigurable(id, payload as any)
+      await updateConfigurable(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.configurable._self') }))
     } else {
-      await createConfigurable(payload as any)
+      await createConfigurable(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.configurable._self') }))
     }
     formVisible.value = false
@@ -778,7 +779,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getConfigurableTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件 */
@@ -813,12 +814,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -829,9 +831,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.configurable._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[Configurable] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.configurable._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.configurable._self') })))
   } finally {
     loading.value = false
   }
@@ -844,7 +846,9 @@ async function handleDeleteOne(record: Configurable) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteConfigurableById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteConfigurableById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.configurable._self') }))
       loadData()
     }
@@ -862,7 +866,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteConfigurableBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.configurable._self') }))
       loadData()
@@ -877,7 +881,7 @@ function handleAdvancedQuery() {
 /** 高级查询提交：关闭抽屉并重置分页 */
 function handleAdvancedQuerySubmit() {
   advancedQueryVisible.value = false
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -932,7 +936,7 @@ function handlePaginationChange(page: number) {
 /** 分页每页条数变更 */
 function handlePaginationSizeChange(_current: number, size: number) {
   pageSize.value = size
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 </script>

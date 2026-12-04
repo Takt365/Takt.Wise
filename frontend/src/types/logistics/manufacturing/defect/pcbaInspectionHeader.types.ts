@@ -165,3 +165,94 @@ export interface PcbaInspectionHeaderQuery extends TaktPagedQuery {
   prodDateEnd?: string;
 }
 
+/**
+ * PcbaInspectionHeaderCreate
+ * @description 对应后端 TaktPcbaInspectionHeaderCreateDto
+ */
+export interface PcbaInspectionHeaderCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 生产类别（字典 logistics_manufacturing_prod_category；存 DictValue：EPP/FPP/RWP/MDP/CPP） ///
+   */
+  prodCategory: string;
+
+  /**
+   * /// 工单类别（回填：随工单） ///
+   */
+  prodOrderType?: string;
+
+  /**
+   * /// 工单号（选项 TaktProductionOrders/options；DictValue=ProdOrderCode，ExtValue=PlantCode） ///
+   */
+  prodOrderCode: string;
+
+  /**
+   * /// 工单数量 ///
+   */
+  prodOrderQty: number;
+
+  /**
+   * /// 机种 ///
+   */
+  modelCode: string;
+
+  /**
+   * /// 批次 ///
+   */
+  prodBatch?: string;
+
+  /**
+   * /// 物料编码 ///
+   */
+  materialCode: string;
+
+  /**
+   * /// PCBA检查明细列表（子表，级联保存） ///
+   */
+  pcbaInspectionDetails?: PcbaInspectionLineCreate[];
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * PcbaInspectionHeaderUpdate
+ * @description 对应后端 TaktPcbaInspectionHeaderUpdateDto
+ */
+export interface PcbaInspectionHeaderUpdate extends PcbaInspectionHeaderCreate {
+  /**
+   * /// PcbaInspectionHeaderID（标识要更新的实体） ///
+   */
+  pcbaInspectionHeaderId: string;
+
+  /**
+   * /// PCBA检查明细列表（子表，级联保存） ///
+   */
+  pcbaInspectionDetails?: PcbaInspectionLineUpdate[];
+}

@@ -18,6 +18,7 @@ import type {
 import type {
   AssyOutputHeader,
   AssyOutputHeaderCreate,
+  AssyOutputHeaderQuery,
   AssyOutputHeaderUpdate
 } from '@/types/logistics/manufacturing/output/assyOutputHeader.types';
 import type {
@@ -39,7 +40,7 @@ const ASSY_OUTPUT_HEADER_API_BASE = 'TaktAssyOutputHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<AssyOutputHeader>>} 分页结果
  */
-export function getAssyOutputHeaderList(queryDto: any): Promise<TaktPagedResult<AssyOutputHeader>> {
+export function getAssyOutputHeaderList(queryDto: AssyOutputHeaderQuery): Promise<TaktPagedResult<AssyOutputHeader>> {
   return request<TaktPagedResult<AssyOutputHeader>>({
     url: `${ASSY_OUTPUT_HEADER_API_BASE}/list`,
     method: 'get',
@@ -68,6 +69,22 @@ export function getAssyOutputHeaderDefaultTimePeriods(): Promise<string[]> {
     url: `${ASSY_OUTPUT_HEADER_API_BASE}/default-time-periods`,
     method: 'get',
   });
+}
+
+/**
+ * 预览下一组立返工虚拟工单号（RWP+yyMMdd+序号；不落库）
+ * @param prodDate 生产日期 YYYY-MM-DD（可选）
+ * @returns {Promise<string>} 工单号
+ */
+export function getAssyOutputHeaderNextReworkProdOrderCode(prodDate?: string): Promise<string> {
+  const date = prodDate?.trim()?.slice(0, 10)
+  return request<string>({
+    url: `${ASSY_OUTPUT_HEADER_API_BASE}/next-rework-prod-order-code`,
+    method: 'get',
+    params: {
+      ...(date ? { prodDate: date } : {}),
+    },
+  })
 }
 
 /**
@@ -196,7 +213,7 @@ export function importAssyOutputHeader(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAssyOutputHeader(
-  query?: any,
+  query?: AssyOutputHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

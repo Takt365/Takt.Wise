@@ -148,15 +148,15 @@ public class TaktCustomerServiceStatService : TaktServiceBase, ITaktCustomerServ
         ArgumentNullException.ThrowIfNull(queryDto);
         EnsureThreeLayerContext();
         var (start, end, statMonth) = TaktStatMonthRangeHelper.ResolveMonthRange(
-            queryDto.EffectiveDateStart,
-            queryDto.EffectiveDateEnd);
+            queryDto.ValidFromStart,
+            queryDto.ValidFromEnd);
         var tenantCode = CurrentTenantCode;
         var companyCode = CurrentCompanyCode;
         Expression<Func<TaktCustomerServiceContractHeader, bool>> predicate = x =>
             x.TenantCode == tenantCode
             && x.CompanyCode == companyCode
-            && x.EffectiveDate >= start
-            && x.EffectiveDate <= end;
+            && x.ValidFrom >= start
+            && x.ValidFrom <= end;
         var monthContractCount = await _customerServiceContractRepository.CountAsync(predicate);
         var monthContractAmount = await _customerServiceContractRepository.SumAsync(x => x.ContractAmount, predicate);
         return new TaktServiceContractStatDto

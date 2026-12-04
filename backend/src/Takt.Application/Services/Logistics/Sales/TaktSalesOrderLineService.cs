@@ -33,6 +33,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
     private readonly ITaktCompanyRepository<TaktSalesOrderHeader> _salesOrderHeaderRepository;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
+    private readonly ITaktSalesRoundingService _salesRoundingService;
 
     /// <summary>
     /// 构造函数
@@ -41,6 +42,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
     /// <param name="salesOrderHeaderRepository">销售订单仓储</param>
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="salesRoundingService">销售舍入服务</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktSalesOrderLineService(
@@ -48,6 +50,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
         ITaktCompanyRepository<TaktSalesOrderHeader> salesOrderHeaderRepository,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
+        ITaktSalesRoundingService salesRoundingService,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -56,6 +59,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
         _salesOrderHeaderRepository = salesOrderHeaderRepository;
         _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
+        _salesRoundingService = salesRoundingService;
     }
 
     /// <summary>
@@ -148,6 +152,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
         entity = await _salesOrderLineRepository.CreateAsync(entity);
+        await RefreshSalesOrderTaxTotalAsync(entity.SalesOrderHeaderId);
         return await GetSalesOrderLineByIdAsync(entity.Id) ?? entity.Adapt<TaktSalesOrderLineDto>();
     }
 
@@ -177,6 +182,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
             throw new TaktBusinessException("销售订单明细的SalesOrderHeaderId、LineNumber已存在");
         }
         await _salesOrderLineRepository.UpdateAsync(entity);
+        await RefreshSalesOrderTaxTotalAsync(entity.SalesOrderHeaderId);
         return await GetSalesOrderLineByIdAsync(id) ?? throw new TaktBusinessException("销售订单明细不存在");
     }
 
@@ -215,6 +221,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
         }
         entity.IsObsolete = 1;
         await _salesOrderLineRepository.UpdateAsync(entity);
+        await RefreshSalesOrderTaxTotalAsync(entity.SalesOrderHeaderId);
     }
 
     /// <summary>
@@ -270,6 +277,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
         }
         entity.IsObsolete = dto.IsObsolete;
         await _salesOrderLineRepository.UpdateAsync(entity);
+        await RefreshSalesOrderTaxTotalAsync(entity.SalesOrderHeaderId);
         return await GetSalesOrderLineByIdAsync(dto.SalesOrderLineId) ?? throw new TaktBusinessException("销售订单明细不存在");
     }
 
@@ -333,6 +341,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
                 await _salesOrderLineRepository.CreateAsync(entity);
+                await RefreshSalesOrderTaxTotalAsync(entity.SalesOrderHeaderId);
                 success += 1;
             }
             catch (Exception ex)
@@ -377,6 +386,27 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
             fileName ?? "销售订单明细导出.xlsx");
     }
 
+    /// <summary>
+    /// 按未作废明细回填订单总数量、订单总金额、税费总金额
+    /// </summary>
+    /// <param name="salesOrderHeaderId">销售订单主键</param>
+    /// <returns>任务</returns>
+    private async Task RefreshSalesOrderTaxTotalAsync(long salesOrderHeaderId)
+    {
+        if (salesOrderHeaderId <= 0)
+        {
+            return;
+        }
+        var header = await _salesOrderHeaderRepository.GetByIdAsync(salesOrderHeaderId);
+        if (header == null)
+        {
+            return;
+        }
+        var lines = await _salesOrderLineRepository.GetListAsync(x => x.SalesOrderHeaderId == salesOrderHeaderId && x.IsObsolete == 0);
+        _salesRoundingService.ApplySalesOrderHeader(header, lines);
+        await _salesOrderHeaderRepository.UpdateAsync(header);
+    }
+
     // ========================================
     // 主表外键同步（ManyToOne）
     // ========================================
@@ -391,7 +421,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
     {
         if (dto.SalesOrderHeaderId <= 0)
         {
-            return;
+            throw new TaktBusinessException("销售订单不存在");
         }
         var master = await _salesOrderHeaderRepository.GetByIdAsync(dto.SalesOrderHeaderId);
         if (master == null)
@@ -419,6 +449,8 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
         {
             entity.SalesOrderCode = master.SalesOrderCode;
         }
+        var taxRatePercent = await _salesRoundingService.ResolveRatePercentAsync(master.TaxCode);
+        _salesRoundingService.ApplySalesLine(entity, taxRatePercent);
     }
     // ========================================
     // 查询表达式
@@ -555,18 +587,6 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
         {
             var salesUnitPrice = queryDto.SalesUnitPrice.Value;
             exp = exp.And(x => x.SalesUnitPrice == salesUnitPrice);
-        }
-
-        if (queryDto?.DiscountRate.HasValue == true)
-        {
-            var discountRate = queryDto.DiscountRate.Value;
-            exp = exp.And(x => x.DiscountRate == discountRate);
-        }
-
-        if (queryDto?.DiscountAmount.HasValue == true)
-        {
-            var discountAmount = queryDto.DiscountAmount.Value;
-            exp = exp.And(x => x.DiscountAmount == discountAmount);
         }
 
         if (queryDto?.TaxIncludedAmount.HasValue == true)
@@ -738,14 +758,6 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
             return true;
         }
         if (queryDto.SalesUnitPrice.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.DiscountRate.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.DiscountAmount.HasValue)
         {
             return true;
         }

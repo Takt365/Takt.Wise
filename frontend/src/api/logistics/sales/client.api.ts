@@ -18,6 +18,7 @@ import type {
 import type {
   Client,
   ClientCreate,
+  ClientQuery,
   ClientSort,
   ClientStatus,
   ClientUpdate
@@ -38,7 +39,7 @@ const CLIENT_API_BASE = 'TaktClients';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Client>>} 分页结果
  */
-export function getClientList(queryDto: any): Promise<TaktPagedResult<Client>> {
+export function getClientList(queryDto: ClientQuery): Promise<TaktPagedResult<Client>> {
   return request<TaktPagedResult<Client>>({
     url: `${CLIENT_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importClient(file: globalThis.File, sheetName?: string): Promise
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportClient(
-  query?: any,
+  query?: ClientQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -18,6 +18,7 @@ import type {
 import type {
   ShiftSchedule,
   ShiftScheduleCreate,
+  ShiftScheduleQuery,
   ShiftScheduleUpdate
 } from '@/types/human-resource/attendance/shiftSchedule.types';
 
@@ -36,7 +37,7 @@ const SHIFT_SCHEDULE_API_BASE = 'TaktShiftSchedules';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ShiftSchedule>>} 分页结果
  */
-export function getShiftScheduleList(queryDto: any): Promise<TaktPagedResult<ShiftSchedule>> {
+export function getShiftScheduleList(queryDto: ShiftScheduleQuery): Promise<TaktPagedResult<ShiftSchedule>> {
   return request<TaktPagedResult<ShiftSchedule>>({
     url: `${SHIFT_SCHEDULE_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importShiftSchedule(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportShiftSchedule(
-  query?: any,
+  query?: ShiftScheduleQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

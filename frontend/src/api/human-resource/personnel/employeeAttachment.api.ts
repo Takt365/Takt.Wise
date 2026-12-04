@@ -18,6 +18,7 @@ import type {
 import type {
   EmployeeAttachment,
   EmployeeAttachmentCreate,
+  EmployeeAttachmentQuery,
   EmployeeAttachmentUpdate
 } from '@/types/human-resource/personnel/employeeAttachment.types';
 
@@ -36,7 +37,7 @@ const EMPLOYEE_ATTACHMENT_API_BASE = 'TaktEmployeeAttachments';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeAttachment>>} 分页结果
  */
-export function getEmployeeAttachmentList(queryDto: any): Promise<TaktPagedResult<EmployeeAttachment>> {
+export function getEmployeeAttachmentList(queryDto: EmployeeAttachmentQuery): Promise<TaktPagedResult<EmployeeAttachment>> {
   return request<TaktPagedResult<EmployeeAttachment>>({
     url: `${EMPLOYEE_ATTACHMENT_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importEmployeeAttachment(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeAttachment(
-  query?: any,
+  query?: EmployeeAttachmentQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

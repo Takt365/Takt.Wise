@@ -64,7 +64,7 @@
       <TaktFlowAddNode
         v-if="!readonly"
         :child-node-p="nodeConfig.childNode ?? null"
-        @update:child-node-p="(v) => (nodeConfig!.childNode = v)"
+        @update:child-node-p="updateChildNode"
       />
       <TaktFlowNodeWrap
         v-if="nodeConfig.childNode != null && depth < MAX_FLOW_DEPTH"
@@ -72,7 +72,7 @@
         :node-config="nodeConfig.childNode ?? null"
         :drawer="drawer"
         :readonly="readonly"
-        @update:node-config="(v) => (nodeConfig!.childNode = v)"
+        @update:node-config="updateChildNode"
       />
     </div>
   </template>
@@ -159,7 +159,7 @@
         <TaktFlowAddNode
           v-if="!readonly"
           :child-node-p="nodeConfig.childNode ?? null"
-          @update:child-node-p="(v) => (nodeConfig!.childNode = v)"
+          @update:child-node-p="updateChildNode"
         />
       </div>
     </div>
@@ -256,7 +256,7 @@
         <TaktFlowAddNode
           v-if="!readonly"
           :child-node-p="nodeConfig.childNode ?? null"
-          @update:child-node-p="(v) => (nodeConfig!.childNode = v)"
+          @update:child-node-p="updateChildNode"
         />
       </div>
     </div>
@@ -304,6 +304,16 @@ const MAX_FLOW_DEPTH = 10
 const MAX_BRANCH_COUNT = 20
 
 const emit = defineEmits<{ 'update:nodeConfig': [value: FlowTreeNode | null] }>()
+
+/**
+ * 写回当前节点的子节点（nodeConfig 为空时不改）
+ * @param value 子节点
+ */
+function updateChildNode(value: FlowTreeNode | null) {
+  const current = props.nodeConfig
+  if (!current) return
+  current.childNode = value
+}
 
 const bgColors: Record<number, string> = {
   1: '64, 158, 255',

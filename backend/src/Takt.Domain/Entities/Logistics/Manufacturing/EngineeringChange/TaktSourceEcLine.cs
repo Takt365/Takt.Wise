@@ -136,10 +136,10 @@ public class TaktSourceEcLine : TaktCompanyEntityBase
     public string? SourceOldPartDisposition { get; set; }
 
     /// <summary>
-    /// BOM生效日期
+    /// BOM有效起始日
     /// </summary>
-    [SugarColumn(ColumnName = "source_bom_effective_date", ColumnDescription = "BOM生效日期", ColumnDataType = "date", IsNullable = true)]
-    public DateTime? SourceBomEffectiveDate { get; set; }
+    [SugarColumn(ColumnName = "source_bom_valid_from", ColumnDescription = "BOM有效起始日", ColumnDataType = "date", IsNullable = true)]
+    public DateTime? SourceBomValidFrom { get; set; }
 
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）

@@ -135,6 +135,14 @@ public class TaktDictLineSeedData : ITaktSeedDataCoordinator
                 softDeletedEcImplScopes);
         }
 
+        var softDeletedWorkCenterCategories = await SoftDeleteObsoleteWorkCenterCategoriesAsync(seedContext, tenantCode);
+        if (softDeletedWorkCenterCategories > 0)
+        {
+            TaktLogger.Information(
+                "logistics_manufacturing_work_center_category 非 VERWE 标准项已软删除 {Count} 条（仅保留 0001～0012/0014/0015）",
+                softDeletedWorkCenterCategories);
+        }
+
         TaktLogger.Information("字典数据种子数据初始化完成: 插入 {InsertCount} 条，更新 {UpdateCount} 条", insertCount, updateCount);
 
         return (insertCount, updateCount);
@@ -625,6 +633,8 @@ public class TaktDictLineSeedData : ITaktSeedDataCoordinator
             ("sys_numbering_date_format","年月(YYYYMM)","YYYYMM","dict.sys.numbering.date.format.yyyymm",3,3,0,"编码日期格式.年月",3,"mul","","",""),
             ("sys_numbering_date_format","年月日(YYYYMMDD)","YYYYMMDD","dict.sys.numbering.date.format.yyyymmdd",4,4,0,"编码日期格式.年月日",4,"mul","","",""),
             ("sys_numbering_date_format","年月日时(YYYYMMDDHH)","YYYYMMDDHH","dict.sys.numbering.date.format.yyyymmddhh",5,5,1,"编码日期格式.年月日时",5,"mul","","",""),
+            ("sys_numbering_date_format","年周(YYYYWW)","yyyyww","dict.sys.numbering.date.format.yyyyww",6,6,0,"编码日期格式.年周",6,"mul","","",""),
+            ("sys_numbering_date_format","年季(YYYYQ)","yyyyq","dict.sys.numbering.date.format.yyyyq",7,7,0,"编码日期格式.年季",7,"mul","","",""),
             ("sys_online_status","在线","0","dict.sys.online.status.0",1,1,0,"在线状态.在线",1,"mul","","",""),
             ("sys_online_status","离线","1","dict.sys.online.status.1",2,2,0,"在线状态.离线",2,"mul","","",""),
             ("sys_online_status","离开","2","dict.sys.online.status.2",3,3,0,"在线状态.离开",3,"mul","","",""),
@@ -680,6 +690,8 @@ public class TaktDictLineSeedData : ITaktSeedDataCoordinator
             ("sys_reset_period","按年","Annually","dict.sys.reset.period.annually",2,2,0,"重置周期.Annually",2,"mul","","",""),
             ("sys_reset_period","按月","Monthly","dict.sys.reset.period.monthly",3,3,0,"重置周期.Monthly",3,"mul","","",""),
             ("sys_reset_period","按日","Daily","dict.sys.reset.period.daily",4,4,0,"重置周期.Daily",4,"mul","","",""),
+            ("sys_reset_period","按周","Weekly","dict.sys.reset.period.weekly",5,5,0,"重置周期.Weekly",5,"mul","","",""),
+            ("sys_reset_period","按季","Quarterly","dict.sys.reset.period.quarterly",6,6,0,"重置周期.Quarterly",6,"mul","","",""),
             ("sys_resource_type","前端","FRONTEND","dict.sys.resource.type.frontend",1,1,0,"资源类型.前端（frontend）",1,"mul","","",""),
             ("sys_resource_type","后端","BACKEND","dict.sys.resource.type.backend",2,2,0,"资源类型.后端（backend）",2,"mul","","",""),
             ("sys_scheme_status","草稿","0","dict.sys.scheme.status.0",1,1,0,"方案状态.草稿",1,"mul","","",""),
@@ -2416,6 +2428,18 @@ public class TaktDictLineSeedData : ITaktSeedDataCoordinator
             ("logistics_manufacturing_mds_product_category","CAD","CAD","dict.logistics.manufacturing.mds.product.category.cad",1,1,0,"销售预测产品类别.CAD",1,"mul","","",""),
             ("logistics_manufacturing_mds_product_category","ISD","ISD","dict.logistics.manufacturing.mds.product.category.isd",2,2,0,"销售预测产品类别.ISD",2,"mul","","",""),
             ("logistics_manufacturing_mds_product_category","PAD","PAD","dict.logistics.manufacturing.mds.product.category.pad",3,3,0,"销售预测产品类别.PAD",3,"mul","","",""),
+            ("logistics_manufacturing_mds_plan_version","4月计划","001","dict.logistics.manufacturing.mds.plan.version.001",1,1,0,"销售预测计划版本.4月计划",1,"mul","","",""),
+            ("logistics_manufacturing_mds_plan_version","5月计划","002","dict.logistics.manufacturing.mds.plan.version.002",1,1,0,"销售预测计划版本.5月计划",2,"mul","","",""),
+            ("logistics_manufacturing_mds_plan_version","6月计划","003","dict.logistics.manufacturing.mds.plan.version.003",1,1,0,"销售预测计划版本.6月计划",3,"mul","","",""),
+            ("logistics_manufacturing_mds_plan_version","7月计划","004","dict.logistics.manufacturing.mds.plan.version.004",1,1,0,"销售预测计划版本.7月计划",4,"mul","","",""),
+            ("logistics_manufacturing_mds_plan_version","8月计划","005","dict.logistics.manufacturing.mds.plan.version.005",1,1,0,"销售预测计划版本.8月计划",5,"mul","","",""),
+            ("logistics_manufacturing_mds_plan_version","9月计划","006","dict.logistics.manufacturing.mds.plan.version.006",1,1,0,"销售预测计划版本.9月计划",6,"mul","","",""),
+            ("logistics_manufacturing_mds_plan_version","10月计划","007","dict.logistics.manufacturing.mds.plan.version.007",1,1,0,"销售预测计划版本.10月计划",7,"mul","","",""),
+            ("logistics_manufacturing_mds_plan_version","11月计划","008","dict.logistics.manufacturing.mds.plan.version.008",1,1,0,"销售预测计划版本.11月计划",8,"mul","","",""),
+            ("logistics_manufacturing_mds_plan_version","12月计划","009","dict.logistics.manufacturing.mds.plan.version.009",1,1,0,"销售预测计划版本.12月计划",9,"mul","","",""),
+            ("logistics_manufacturing_mds_plan_version","1月计划","010","dict.logistics.manufacturing.mds.plan.version.010",1,1,0,"销售预测计划版本.1月计划",10,"mul","","",""),
+            ("logistics_manufacturing_mds_plan_version","2月计划","011","dict.logistics.manufacturing.mds.plan.version.011",1,1,0,"销售预测计划版本.2月计划",11,"mul","","",""),
+            ("logistics_manufacturing_mds_plan_version","3月计划","012","dict.logistics.manufacturing.mds.plan.version.012",1,1,0,"销售预测计划版本.3月计划",12,"mul","","",""),
             ("logistics_manufacturing_nonachievement_reason","清机","1","dict.logistics.manufacturing.nonachievement.reason.1",1,1,0,"未达成原因.清机",1,"mul","","",""),
             ("logistics_manufacturing_nonachievement_reason","测试慢,测试修理机","2","dict.logistics.manufacturing.nonachievement.reason.2",2,2,0,"未达成原因.测试慢,测试修理机",2,"mul","","",""),
             ("logistics_manufacturing_nonachievement_reason","修理试机","3","dict.logistics.manufacturing.nonachievement.reason.3",3,3,0,"未达成原因.修理试机",3,"mul","","",""),
@@ -2794,26 +2818,30 @@ public class TaktDictLineSeedData : ITaktSeedDataCoordinator
             ("logistics_manufacturing_time_unit","秒","S","dict.logistics.manufacturing.time.unit.s",3,3,0,"工时单位.秒",3,"mul","","",""),
             ("logistics_manufacturing_visual_inspection_line_category","1","1","dict.logistics.manufacturing.visual.inspection.line.category.1",1,1,0,"目视线别.1",1,"mul","","",""),
             ("logistics_manufacturing_visual_inspection_line_category","2","2","dict.logistics.manufacturing.visual.inspection.line.category.2",2,2,0,"目视线别.2",2,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","生产","0001","dict.logistics.manufacturing.work.center.category.0001",1,1,0,"工作中心类别.生产（成品/半成品加工）",1,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","装配","0002","dict.logistics.manufacturing.work.center.category.0002",2,2,0,"工作中心类别.装配（最终装配、总装线）",2,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","机加工","0003","dict.logistics.manufacturing.work.center.category.0003",3,3,0,"工作中心类别.机加工（CNC、铣床、车床、磨床）",3,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","冲压","0004","dict.logistics.manufacturing.work.center.category.0004",4,4,0,"工作中心类别.冲压（冲床、钣金成型）",4,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","焊接","0005","dict.logistics.manufacturing.work.center.category.0005",5,5,0,"工作中心类别.焊接（点焊、弧焊、激光焊）",5,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","喷涂","0006","dict.logistics.manufacturing.work.center.category.0006",6,6,0,"工作中心类别.喷涂（喷漆、电泳、粉末喷涂）",6,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","热处理","0007","dict.logistics.manufacturing.work.center.category.0007",7,7,0,"工作中心类别.热处理（淬火、回火、渗碳）",7,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","表面处理","0008","dict.logistics.manufacturing.work.center.category.0008",8,8,0,"工作中心类别.表面处理（电镀、阳极氧化、化成）",8,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","检测 / QC","0009","dict.logistics.manufacturing.work.center.category.0009",9,9,0,"工作中心类别.检测/QC（IQC/IPQC/FQC、测量室）",9,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","测试","0010","dict.logistics.manufacturing.work.center.category.0010",10,10,0,"工作中心类别.测试（电气测试、功能测试、老化）",10,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","包装","0011","dict.logistics.manufacturing.work.center.category.0011",11,11,0,"工作中心类别.包装（成品包装、贴标）",11,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","返工","0012","dict.logistics.manufacturing.work.center.category.0012",12,12,0,"工作中心类别.返工（返工中心、维修站）",12,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","仓储 / 搬运","0013","dict.logistics.manufacturing.work.center.category.0013",13,13,0,"工作中心类别.仓储/搬运（仓库、AGV、叉车作业）",13,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","模具 / 工装","0014","dict.logistics.manufacturing.work.center.category.0014",14,14,0,"工作中心类别.模具/工装（模具车间、工装维护）",14,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","外协 / 委外","0015","dict.logistics.manufacturing.work.center.category.0015",15,15,0,"工作中心类别.外协/委外（发外加工、委外工序）",15,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","维护 / 保养","0016","dict.logistics.manufacturing.work.center.category.0016",16,16,0,"工作中心类别.维护/保养（设备维修、TPM）",16,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","报废 / 处置","0017","dict.logistics.manufacturing.work.center.category.0017",17,17,0,"工作中心类别.报废/处置（报废处理、回收）",17,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","人工","0018","dict.logistics.manufacturing.work.center.category.0018",18,18,0,"工作中心类别.人工（纯人工工位）",18,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","机器","0019","dict.logistics.manufacturing.work.center.category.0019",19,19,0,"工作中心类别.机器（纯设备工位）",19,"mul","","",""),
-            ("logistics_manufacturing_work_center_category","混合（人机）","0020","dict.logistics.manufacturing.work.center.category.0020",20,20,0,"工作中心类别.混合（人机联合作业）",20,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","机器","0001","dict.logistics.manufacturing.work.center.category.0001",1,1,0,"工作中心类别.机器",1,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","机器组","0002","dict.logistics.manufacturing.work.center.category.0002",2,2,0,"工作中心类别.机器组",2,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","工时","0003","dict.logistics.manufacturing.work.center.category.0003",3,3,1,"工作中心类别.工时",3,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","工时组","0004","dict.logistics.manufacturing.work.center.category.0004",4,4,0,"工作中心类别.工时组",4,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","工厂维护","0005","dict.logistics.manufacturing.work.center.category.0005",5,5,0,"工作中心类别.工厂维护",5,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","项目管理","0006","dict.logistics.manufacturing.work.center.category.0006",6,6,0,"工作中心类别.项目管理",6,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","生产线","0007","dict.logistics.manufacturing.work.center.category.0007",7,7,0,"工作中心类别.生产线",7,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","加工单位","0008","dict.logistics.manufacturing.work.center.category.0008",8,8,0,"工作中心类别.加工单位",8,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","人员资源","0009","dict.logistics.manufacturing.work.center.category.0009",9,9,0,"工作中心类别.人员资源",9,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","生产线","0010","dict.logistics.manufacturing.work.center.category.0010",10,10,0,"工作中心类别.生产线（0010）",10,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","地区","0011","dict.logistics.manufacturing.work.center.category.0011",11,11,0,"工作中心类别.地区",11,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","站","0012","dict.logistics.manufacturing.work.center.category.0012",12,12,0,"工作中心类别.站",12,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","存储资源","0014","dict.logistics.manufacturing.work.center.category.0014",13,13,0,"工作中心类别.存储资源",13,"mul","","",""),
+            ("logistics_manufacturing_work_center_category","处理单位/存储资源","0015","dict.logistics.manufacturing.work.center.category.0015",14,14,0,"工作中心类别.处理单位/存储资源",14,"mul","","",""),
+            ("logistics_manufacturing_work_center_usage_category","无任务单类型","000","dict.logistics.manufacturing.work.center.usage.category.000",1,1,0,"用途类别.无任务单类型",1,"mul","","",""),
+            ("logistics_manufacturing_work_center_usage_category","仅有工艺路线","001","dict.logistics.manufacturing.work.center.usage.category.001",2,2,0,"用途类别.仅有工艺路线",2,"mul","","",""),
+            ("logistics_manufacturing_work_center_usage_category","仅有检验计划","002","dict.logistics.manufacturing.work.center.usage.category.002",3,3,0,"用途类别.仅有检验计划",3,"mul","","",""),
+            ("logistics_manufacturing_work_center_usage_category","仅有网络","003","dict.logistics.manufacturing.work.center.usage.category.003",4,4,0,"用途类别.仅有网络",4,"mul","","",""),
+            ("logistics_manufacturing_work_center_usage_category","仅有维护任务单","004","dict.logistics.manufacturing.work.center.usage.category.004",5,5,0,"用途类别.仅有维护任务单",5,"mul","","",""),
+            ("logistics_manufacturing_work_center_usage_category","生产率计划","005","dict.logistics.manufacturing.work.center.usage.category.005",6,6,0,"用途类别.生产率计划",6,"mul","","",""),
+            ("logistics_manufacturing_work_center_usage_category","仅有定额工艺路线","007","dict.logistics.manufacturing.work.center.usage.category.007",7,7,0,"用途类别.仅有定额工艺路线",7,"mul","","",""),
+            ("logistics_manufacturing_work_center_usage_category","主配方 ＋ 作业定单","008","dict.logistics.manufacturing.work.center.usage.category.008",8,8,0,"用途类别.主配方＋作业定单",8,"mul","","",""),
+            ("logistics_manufacturing_work_center_usage_category","所有任务单类型","009","dict.logistics.manufacturing.work.center.usage.category.009",9,9,1,"用途类别.所有任务单类型",9,"mul","","",""),
+            ("logistics_manufacturing_work_center_usage_category","粗计划","010","dict.logistics.manufacturing.work.center.usage.category.010",10,10,0,"用途类别.粗计划",10,"mul","","",""),
             ("logistics_material_price_type","移动价","1","dict.logistics.material.price.type.1",1,1,1,"材料价类型.移动价",1,"mul","","",""),
             ("logistics_material_price_type","采购价","2","dict.logistics.material.price.type.2",2,2,0,"材料价类型.采购价",2,"mul","","",""),
             ("logistics_material_price_type","标准价","3","dict.logistics.material.price.type.3",3,3,0,"材料价类型.标准价",3,"mul","","",""),
@@ -3355,23 +3383,11 @@ public class TaktDictLineSeedData : ITaktSeedDataCoordinator
             ("logistics_quality_rectification_status","整改中","2","dict.logistics.quality.rectification.status.2",3,3,0,"整改跟进状态.整改中",3,"mul","","",""),
             ("logistics_quality_rectification_status","已完成","3","dict.logistics.quality.rectification.status.3",4,4,0,"整改跟进状态.已完成",4,"mul","","",""),
             ("logistics_quality_rectification_status","未通过","4","dict.logistics.quality.rectification.status.4",5,5,0,"整改跟进状态.未通过",5,"mul","","",""),
-            ("logistics_quality_sampling_scheme_type","计数型","0","dict.logistics.quality.sampling.scheme.type.0",1,1,1,"抽样方案类型.计数型",1,"mul","","",""),
-            ("logistics_quality_sampling_scheme_type","GT/B 2828.1","GB2828","dict.logistics.quality.sampling.scheme.type.gb2828",1,1,0,"抽样方案类型.gt/b 2828.1",1,"mul","","",""),
-            ("logistics_quality_sampling_scheme_type","计量型","1","dict.logistics.quality.sampling.scheme.type.1",2,2,0,"抽样方案类型.计量型",2,"mul","","",""),
-            ("logistics_quality_sampling_scheme_type","MIL-STD-105E","MIL105E","dict.logistics.quality.sampling.scheme.type.mil105e",2,2,0,"抽样方案类型.mil-std-105e",2,"mul","","",""),
-            ("logistics_quality_sampling_scheme_type","计数调整型","2","dict.logistics.quality.sampling.scheme.type.2",3,3,0,"抽样方案类型.计数调整型",3,"mul","","",""),
-            ("logistics_quality_sampling_scheme_type","ISO 2859-1","ISO2859","dict.logistics.quality.sampling.scheme.type.iso2859",3,3,0,"抽样方案类型.iso 2859-1",3,"mul","","",""),
-            ("logistics_quality_sampling_scheme_type","计量调整型","3","dict.logistics.quality.sampling.scheme.type.3",4,4,0,"抽样方案类型.计量调整型",4,"mul","","",""),
-            ("logistics_quality_sampling_scheme_type","GT/B 2829","GB2829","dict.logistics.quality.sampling.scheme.type.gb2829",4,4,0,"抽样方案类型.gt/b 2829",4,"mul","","",""),
-            ("logistics_quality_sampling_scheme_type","C=0抽样","C_ZERO","dict.logistics.quality.sampling.scheme.type.c_zero",5,5,0,"抽样方案类型.c=0抽样",5,"mul","","",""),
-            ("logistics_quality_sampling_scheme_type","连续抽样","CONTINUOUS","dict.logistics.quality.sampling.scheme.type.continuous",6,6,0,"抽样方案类型.连续抽样",6,"mul","","",""),
-            ("logistics_quality_sampling_scheme_type","跳批抽样","SKIP_LOT","dict.logistics.quality.sampling.scheme.type.skip_lot",7,7,0,"抽样方案类型.跳批抽样",7,"mul","","",""),
-            ("logistics_quality_sampling_standard","GT/B 2828.1","0","dict.logistics.quality.sampling.standard.0",1,1,1,"抽样标准.Gt/b 2828.1",1,"mul","","",""),
-            ("logistics_quality_sampling_standard","GT/B 6378","1","dict.logistics.quality.sampling.standard.1",2,2,0,"抽样标准.Gt/b 6378",2,"mul","","",""),
-            ("logistics_quality_sampling_standard","MIL-STD-105E","2","dict.logistics.quality.sampling.standard.2",3,3,0,"抽样标准.MIL-STD-105E",3,"mul","","",""),
-            ("logistics_quality_sampling_standard","ANSI/ASQ Z1.4","3","dict.logistics.quality.sampling.standard.3",4,4,0,"抽样标准.ANSI/ASQ Z1.4",4,"mul","","",""),
-            ("logistics_quality_sampling_standard","ISO 2859-1","4","dict.logistics.quality.sampling.standard.4",5,5,0,"抽样标准.ISO 2859-1",5,"mul","","",""),
-            ("logistics_quality_sampling_standard","自定义","5","dict.logistics.quality.sampling.standard.5",6,6,0,"抽样标准.自定义",6,"mul","","",""),
+
+
+
+
+
             ("logistics_quality_satisfaction_category","产品质量","0","dict.logistics.quality.satisfaction.category.0",1,1,1,"满意度调查类别.产品质量",1,"mul","","",""),
             ("logistics_quality_satisfaction_category","交付服务","1","dict.logistics.quality.satisfaction.category.1",2,2,0,"满意度调查类别.交付服务",2,"mul","","",""),
             ("logistics_quality_satisfaction_category","售后服务","2","dict.logistics.quality.satisfaction.category.2",3,3,0,"满意度调查类别.售后服务",3,"mul","","",""),
@@ -4053,6 +4069,37 @@ public class TaktDictLineSeedData : ITaktSeedDataCoordinator
             .Where(d =>
                 d.TenantCode == tenantCode &&
                 d.DictHeaderCode == "logistics_manufacturing_ec_impl_scope_category" &&
+                d.IsDeleted == 0 &&
+                !supported.Contains(d.DictValue))
+            .ExecuteCommandAsync();
+    }
+
+    /// <summary>
+    /// 软删除工作中心类别中已不在 VERWE 标准定义内的项（仅保留 0001～0012/0014/0015；业务理由：对齐 SAP 工作中心类别，替换旧生产/装配等非标准项）
+    /// </summary>
+    /// <param name="seedContext">种子上下文</param>
+    /// <param name="tenantCode">租户编码</param>
+    /// <returns>软删除条数</returns>
+    private static async Task<int> SoftDeleteObsoleteWorkCenterCategoriesAsync(
+        TaktSeedContext seedContext,
+        string tenantCode)
+    {
+        var now = DateTime.Now;
+        string[] supported =
+        [
+            "0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008", "0009",
+            "0010", "0011", "0012", "0014", "0015",
+        ];
+        return await seedContext.Db.Updateable<TaktDictLine>()
+            .SetColumns(d => new TaktDictLine
+            {
+                IsDeleted = 1,
+                UpdatedAt = now,
+                DeletedAt = now,
+            })
+            .Where(d =>
+                d.TenantCode == tenantCode &&
+                d.DictHeaderCode == "logistics_manufacturing_work_center_category" &&
                 d.IsDeleted == 0 &&
                 !supported.Contains(d.DictValue))
             .ExecuteCommandAsync();

@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.EngineeringChange
 // 文件名称：TaktEcDetailI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：EcDetail 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktEcDetail 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -325,13 +325,13 @@ public class TaktEcDetailI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.ecdetail.ecnewrequiresinspection", "zh-HK", "新品检验_hk", "新品检验（按新物料编码 EcNewMaterialCode 查询工厂物料回填）"),
 
             // entity.ecdetail.ecbomdate
-            new CultureLineSeedItem("entity.ecdetail.ecbomdate", "en-US", "BOM生效日期_us", "BOM生效日期"),
+            new CultureLineSeedItem("entity.ecdetail.ecbomdate", "en-US", "BOM有效起始日_us", "BOM有效起始日"),
             // entity.ecdetail.ecbomdate
-            new CultureLineSeedItem("entity.ecdetail.ecbomdate", "ja-JP", "BOM生效日期_jp", "BOM生效日期"),
+            new CultureLineSeedItem("entity.ecdetail.ecbomdate", "ja-JP", "BOM有效起始日_jp", "BOM有效起始日"),
             // entity.ecdetail.ecbomdate
-            new CultureLineSeedItem("entity.ecdetail.ecbomdate", "zh-CN", "BOM生效日期", "BOM生效日期"),
+            new CultureLineSeedItem("entity.ecdetail.ecbomdate", "zh-CN", "BOM有效起始日", "BOM有效起始日"),
             // entity.ecdetail.ecbomdate
-            new CultureLineSeedItem("entity.ecdetail.ecbomdate", "zh-HK", "BOM生效日期_hk", "BOM生效日期"),
+            new CultureLineSeedItem("entity.ecdetail.ecbomdate", "zh-HK", "BOM有效起始日_hk", "BOM有效起始日"),
 
             // entity.ecdetail.eciscompatible
             new CultureLineSeedItem("entity.ecdetail.eciscompatible", "en-US", "兼容性_us", "兼容性"),

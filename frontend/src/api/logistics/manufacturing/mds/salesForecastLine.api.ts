@@ -19,6 +19,7 @@ import type {
   SalesForecastLine,
   SalesForecastLineCreate,
   SalesForecastLineObsolete,
+  SalesForecastLineQuery,
   SalesForecastLineUpdate
 } from '@/types/logistics/manufacturing/mds/salesForecastLine.types';
 
@@ -37,7 +38,7 @@ const SALES_FORECAST_LINE_API_BASE = 'TaktSalesForecastLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesForecastLine>>} 分页结果
  */
-export function getSalesForecastLineList(queryDto: any): Promise<TaktPagedResult<SalesForecastLine>> {
+export function getSalesForecastLineList(queryDto: SalesForecastLineQuery): Promise<TaktPagedResult<SalesForecastLine>> {
   return request<TaktPagedResult<SalesForecastLine>>({
     url: `${SALES_FORECAST_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importSalesForecastLine(file: globalThis.File, sheetName?: strin
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalesForecastLine(
-  query?: any,
+  query?: SalesForecastLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

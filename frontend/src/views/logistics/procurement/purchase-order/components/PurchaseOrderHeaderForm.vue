@@ -290,7 +290,8 @@
               >
                 <a-input-number
                   v-model:value="formState.totalQuantity"
-                  :placeholder="pi.ph('totalQuantity')"
+                  disabled
+                  :precision="4"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -302,19 +303,8 @@
               >
                 <a-input-number
                   v-model:value="formState.totalAmount"
-                  :placeholder="pi.ph('totalAmount')"
-                  style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('discountAmount')"
-                name="discountAmount"
-              >
-                <a-input-number
-                  v-model:value="formState.discountAmount"
-                  :placeholder="pi.ph('discountAmount')"
+                  disabled
+                  :precision="2"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -361,21 +351,8 @@
               >
                 <TaktSelect
                   v-model:value="formState.taxCode"
-                  api-url="TaktTaxCodes/options"
+                  dict-type="accounting_tax_code"
                   :placeholder="pi.ph('taxCode')"
-                  :disabled="!!formData?.purchaseOrderHeaderId"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('taxRate')"
-                name="taxRate"
-              >
-                <a-input-number
-                  v-model:value="formState.taxRate"
-                  :placeholder="pi.ph('taxRate')"
-                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -386,7 +363,8 @@
               >
                 <a-input-number
                   v-model:value="formState.taxAmount"
-                  :placeholder="pi.ph('taxAmount')"
+                  disabled
+                  :precision="2"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -398,7 +376,8 @@
               >
                 <a-input-number
                   v-model:value="formState.actualAmount"
-                  :placeholder="pi.ph('actualAmount')"
+                  disabled
+                  :precision="2"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -609,17 +588,6 @@
           allow-clear
         />
       </template>
-      <template #cell-discountRate="{ record }">
-        <TaktSelect
-          v-model:value="record.discountRate"
-          dict-type="logistics_sales_discount_rate_param"
-          class="w-full"
-          :get-popup-container="getSelectPopupContainer"
-          :placeholder="purchaseOrderLinePi.ph('discountRate')"
-          :disabled="loading"
-          allow-clear
-        />
-      </template>
       <template #cell-weightUnit="{ record }">
         <TaktSelect
           v-model:value="record.weightUnit"
@@ -687,6 +655,7 @@
  */
 
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { usePurchaseOrderHeaderI18n } from '../composables/usePurchaseOrderI18n'
 
@@ -695,6 +664,7 @@ const pi = usePurchaseOrderHeaderI18n()
 
 import type { PurchaseOrderHeaderCreate } from '@/types/logistics/procurement/purchaseOrderHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
+import { calculatePurchaseOrderRounding } from '@/api/logistics/procurement/purchaseOrderHeader.api'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
@@ -735,8 +705,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","numberingRuleCode","purchaseOrderCode","supplierCode","supplierName1","orderDate","purchaseGroup","purchaseOrderType","paymentTerms","pricingProcedure","totalQuantity","totalAmount","discountAmount","currencyCode","exchangeRate","taxCode","taxRate","taxAmount","actualAmount","paymentMethod","deliveryMethod","deliveryAddress","orderStatus","deliveryStatus","extField","remark"]
-
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","numberingRuleCode","purchaseOrderCode","supplierCode","supplierName1","orderDate","purchaseGroup","purchaseOrderType","paymentTerms","pricingProcedure","totalQuantity","totalAmount","currencyCode","exchangeRate","taxCode","taxAmount","actualAmount","paymentMethod","deliveryMethod","deliveryAddress","orderStatus","deliveryStatus","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveNextDetailLineNumber } from '@/utils/taktSequence'
@@ -825,6 +794,7 @@ const purchaseOrderLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
     title: purchaseOrderLinePi.label('minOrderQuantity'),
     editor: 'inputNumber',
     min: 0,
+    precision: 0,
     width: 140,
     placeholder: purchaseOrderLinePi.ph('minOrderQuantity'),
   },
@@ -832,19 +802,6 @@ const purchaseOrderLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
     key: 'materialCode',
     title: purchaseOrderLinePi.label('materialCode'),
     width: 140,
-  },
-  {
-    key: 'purchaseConditionCode',
-    title: purchaseOrderLinePi.label('purchaseConditionCode'),
-    editor: 'input',
-    width: 140, allowClear: true, placeholder: purchaseOrderLinePi.ph('purchaseConditionCode'),
-  },
-  {
-    key: 'purchaseConditionLineNumber',
-    title: purchaseOrderLinePi.label('purchaseConditionLineNumber'),
-    editor: 'inputNumber',
-    width: 140,
-    placeholder: purchaseOrderLinePi.ph('purchaseConditionLineNumber'),
   },
   {
     key: 'supplierMaterialCode',
@@ -906,16 +863,6 @@ const purchaseOrderLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
   {
     key: 'purchaseUnitPrice',
     title: purchaseOrderLinePi.label('purchaseUnitPrice'),
-    width: 140,
-  },
-  {
-    key: 'discountRate',
-    title: purchaseOrderLinePi.label('discountRate'),
-    width: 140,
-  },
-  {
-    key: 'discountAmount',
-    title: purchaseOrderLinePi.label('discountAmount'),
     width: 140,
   },
   {
@@ -989,7 +936,7 @@ const purchaseOrderLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<PurchaseOrderHeaderCreate & { purchaseOrderHeaderId?: string }> | null | undefined) {
-  const rows_purchaseOrderLine = ((val as any)?.lines ?? []) as Record<string, unknown>[]
+  const rows_purchaseOrderLine = readUnknownRecordList(copyUnknownRecord(val).lines)
   childPurchaseOrderLineRows.value = rows_purchaseOrderLine
 }
 
@@ -998,8 +945,6 @@ function createDefaultPurchaseOrderLineRow(): Record<string, unknown> {
     lineNumber: allocateNextPurchaseOrderLineLineNumber(),
     purchaseRequestLineNumber: 0,
     materialCode: '',
-    purchaseConditionCode: '',
-    purchaseConditionLineNumber: undefined,
     supplierMaterialCode: '',
     purchaseUnit: '',
     orderQuantity: 0,
@@ -1016,8 +961,6 @@ function createDefaultPurchaseOrderLineRow(): Record<string, unknown> {
     paidAmount: 0,
     purchasePerUnit: 0,
     purchaseUnitPrice: 0,
-    discountRate: 0,
-    discountAmount: 0,
     taxIncludedAmount: 0,
     untaxedAmount: 0,
     taxAmount: 0,
@@ -1075,7 +1018,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 import {
   TAKT_TABLE_HEADER_FALLBACK_PX,
@@ -1154,6 +1097,10 @@ const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   paymentTerms: "PREPAYSHIP",
   pricingProcedure: "ZRM001",
   currencyCode: "CNY",
+  taxCode: "J2",
+  totalQuantity: 0,
+  totalAmount: 0,
+  taxAmount: 0,
   paymentMethod: 'H',
   deliveryMethod: 0,
   orderStatus: 1,
@@ -1173,6 +1120,65 @@ onMounted(() => {
   void dictLineStore.loadAllDictLineAsync()
 })
 
+/** 金额计算序号，丢弃过期响应 */
+let purchaseOrderAmountSeq = 0
+
+/**
+ * 调用采购订单金额接口，回填表头合计与明细未税、税费、含税、采购金额
+ * @returns {Promise<void>}
+ */
+async function applyOrderTaxAmounts() {
+  const taxCode = String(formState.taxCode ?? '').trim()
+  if (!taxCode) {
+    return
+  }
+  const rows = purchaseOrderLineTableRef.value?.getRows?.() ?? childPurchaseOrderLineRows.value
+  const current = ++purchaseOrderAmountSeq
+  try {
+    const result = await calculatePurchaseOrderRounding({
+      taxCode,
+      lines: rows.map((row) => ({
+        orderQuantity: Number(row.orderQuantity ?? 0),
+        purchasePerUnit: Number(row.purchasePerUnit ?? 1000),
+        purchaseUnitPrice: Number(row.purchaseUnitPrice ?? 0),
+        isObsolete: Number(row.isObsolete ?? 0),
+      })),
+    })
+    if (current !== purchaseOrderAmountSeq) {
+      return
+    }
+    formState.totalQuantity = result.totalQuantity
+    formState.totalAmount = result.totalAmount
+    formState.taxAmount = result.taxAmount
+    formState.actualAmount = result.actualAmount
+    result.lines.forEach((line, index) => {
+      const row = rows[index]
+      if (!row) {
+        return
+      }
+      row.taxCode = taxCode
+      row.untaxedAmount = line.untaxedAmount
+      row.taxAmount = line.taxAmount
+      row.taxIncludedAmount = line.taxIncludedAmount
+      row.purchaseAmount = line.purchaseAmount
+    })
+  } catch {
+    // 税码未配置时保留原值，保存时由后端提示
+  }
+}
+
+watch(
+  () => {
+    const rows = purchaseOrderLineTableRef.value?.getRows?.() ?? childPurchaseOrderLineRows.value
+    return [
+      formState.taxCode,
+      rows.map((row) => [row.orderQuantity, row.purchasePerUnit, row.purchaseUnitPrice, row.isObsolete].join(',')).join('|'),
+    ]
+  },
+  () => {
+    void applyOrderTaxAmounts()
+  },
+)
 
 /** 是否编辑态（编码规则取号仅新增） */
 const isEditMode = computed(() => !!props.formData?.purchaseOrderHeaderId)
@@ -1188,9 +1194,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.purchaseOrderHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).lines
+    delete next.lines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -1201,7 +1207,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -1217,7 +1223,6 @@ watch(
     })
   },
 )
-
 
 /** 公司/租户切换时，新增态表单同步隔离字段 */
 watch(
@@ -1295,19 +1300,6 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  discountAmount: [{
-    validator: async (_rule, value) => {
-      if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('discountAmount'))
-      }
-      const num = typeof value === 'number' ? value : Number(value)
-      if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('discountAmount'))
-      }
-      return Promise.resolve()
-    },
-    trigger: 'change'
-  }],
   currencyCode: [
     {
       required: true,
@@ -1328,19 +1320,13 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  taxRate: [{
-    validator: async (_rule, value) => {
-      if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('taxRate'))
-      }
-      const num = typeof value === 'number' ? value : Number(value)
-      if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('taxRate'))
-      }
-      return Promise.resolve()
-    },
-    trigger: 'change'
-  }],
+  taxCode: [
+    {
+      required: true,
+      message: pi.ph('taxCode'),
+      trigger: 'change'
+    }
+  ],
   taxAmount: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
@@ -1429,7 +1415,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('totalQuantity' in payload) {
     const rawtotalQuantity = payload.totalQuantity
@@ -1451,16 +1437,6 @@ function getValues(): Record<string, any> {
       else delete payload.totalAmount
     }
   }
-  if ('discountAmount' in payload) {
-    const rawdiscountAmount = payload.discountAmount
-    if (rawdiscountAmount === undefined || rawdiscountAmount === null || rawdiscountAmount === '') {
-      delete payload.discountAmount
-    } else {
-      const numdiscountAmount = typeof rawdiscountAmount === 'number' ? rawdiscountAmount : Number(rawdiscountAmount)
-      if (Number.isFinite(numdiscountAmount)) payload.discountAmount = numdiscountAmount
-      else delete payload.discountAmount
-    }
-  }
   if ('exchangeRate' in payload) {
     const rawexchangeRate = payload.exchangeRate
     if (rawexchangeRate === undefined || rawexchangeRate === null || rawexchangeRate === '') {
@@ -1469,16 +1445,6 @@ function getValues(): Record<string, any> {
       const numexchangeRate = typeof rawexchangeRate === 'number' ? rawexchangeRate : Number(rawexchangeRate)
       if (Number.isFinite(numexchangeRate)) payload.exchangeRate = numexchangeRate
       else delete payload.exchangeRate
-    }
-  }
-  if ('taxRate' in payload) {
-    const rawtaxRate = payload.taxRate
-    if (rawtaxRate === undefined || rawtaxRate === null || rawtaxRate === '') {
-      delete payload.taxRate
-    } else {
-      const numtaxRate = typeof rawtaxRate === 'number' ? rawtaxRate : Number(rawtaxRate)
-      if (Number.isFinite(numtaxRate)) payload.taxRate = numtaxRate
-      else delete payload.taxRate
     }
   }
   if ('taxAmount' in payload) {
@@ -1562,7 +1528,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.purchaseOrderHeaderId)
+  applyScopeDefaults(formState, !props.formData?.purchaseOrderHeaderId)
   childPurchaseOrderLineRows.value = []
   purchaseOrderLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

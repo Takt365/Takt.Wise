@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Sales
 // 文件名称：TaktSalesConditionScaleValueI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SalesConditionScaleValue 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSalesConditionScaleValue 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktSalesConditionScaleValueI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesconditionscalevalue._self
             new CultureLineSeedItem("entity.salesconditionscalevalue._self", "en-US", "Sales Condition Scale Value Information_us", "实体名称"),
             // entity.salesconditionscalevalue._self
-            new CultureLineSeedItem("entity.salesconditionscalevalue._self", "ja-JP", "Takt销售阶梯价格信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.salesconditionscalevalue._self", "ja-JP", "销售阶梯价格信息_jp", "实体名称"),
             // entity.salesconditionscalevalue._self
-            new CultureLineSeedItem("entity.salesconditionscalevalue._self", "zh-CN", "Takt销售阶梯价格信息", "实体名称"),
+            new CultureLineSeedItem("entity.salesconditionscalevalue._self", "zh-CN", "销售阶梯价格信息", "实体名称"),
             // entity.salesconditionscalevalue._self
-            new CultureLineSeedItem("entity.salesconditionscalevalue._self", "zh-HK", "Takt销售阶梯价格信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.salesconditionscalevalue._self", "zh-HK", "销售阶梯价格信息_hk", "实体名称"),
 
             // entity.salesconditionscalevalue.salesconditionlineid
             new CultureLineSeedItem("entity.salesconditionscalevalue.salesconditionlineid", "en-US", "销售条件行ID_us", "销售条件行 ID（主子表关系；选项 TaktSalesConditionLines/options，DictValue=Id）"),

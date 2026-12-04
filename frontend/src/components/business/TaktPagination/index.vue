@@ -78,7 +78,8 @@ const pageSize = ref(props.pageSize)
 
 // 计算总页数
 const totalPages = computed(() => {
-  return Math.ceil(props.total / pageSize.value) || 1
+  const pages = Math.ceil(props.total / pageSize.value)
+  return pages > 0 ? pages : getTaktDefaultPageIndex()
 })
 
 // 计算 showQuickJumper：根据总页数自动显隐（少于等于5页不显示，6页及以上显示）

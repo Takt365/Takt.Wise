@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Mps
 // 文件名称：TaktStandardOperationRateI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：StandardOperationRate 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktStandardOperationRate 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -117,23 +117,23 @@ public class TaktStandardOperationRateI18nSeedData : ITaktSeedDataCoordinator
             // entity.standardoperationrate.operationrate
             new CultureLineSeedItem("entity.standardoperationrate.operationrate", "zh-HK", "稼动率_hk", "稼动率（比例，如 0.85 表示 85%）"),
 
-            // entity.standardoperationrate.effectivedate
-            new CultureLineSeedItem("entity.standardoperationrate.effectivedate", "en-US", "生效日期_us", "生效日期"),
-            // entity.standardoperationrate.effectivedate
-            new CultureLineSeedItem("entity.standardoperationrate.effectivedate", "ja-JP", "生效日期_jp", "生效日期"),
-            // entity.standardoperationrate.effectivedate
-            new CultureLineSeedItem("entity.standardoperationrate.effectivedate", "zh-CN", "生效日期", "生效日期"),
-            // entity.standardoperationrate.effectivedate
-            new CultureLineSeedItem("entity.standardoperationrate.effectivedate", "zh-HK", "生效日期_hk", "生效日期"),
+            // entity.standardoperationrate.validfrom
+            new CultureLineSeedItem("entity.standardoperationrate.validfrom", "en-US", "有效起始日_us", "有效起始日"),
+            // entity.standardoperationrate.validfrom
+            new CultureLineSeedItem("entity.standardoperationrate.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
+            // entity.standardoperationrate.validfrom
+            new CultureLineSeedItem("entity.standardoperationrate.validfrom", "zh-CN", "有效起始日", "有效起始日"),
+            // entity.standardoperationrate.validfrom
+            new CultureLineSeedItem("entity.standardoperationrate.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
-            // entity.standardoperationrate.expirydate
-            new CultureLineSeedItem("entity.standardoperationrate.expirydate", "en-US", "失效日期_us", "失效日期"),
-            // entity.standardoperationrate.expirydate
-            new CultureLineSeedItem("entity.standardoperationrate.expirydate", "ja-JP", "失效日期_jp", "失效日期"),
-            // entity.standardoperationrate.expirydate
-            new CultureLineSeedItem("entity.standardoperationrate.expirydate", "zh-CN", "失效日期", "失效日期"),
-            // entity.standardoperationrate.expirydate
-            new CultureLineSeedItem("entity.standardoperationrate.expirydate", "zh-HK", "失效日期_hk", "失效日期"),
+            // entity.standardoperationrate.validto
+            new CultureLineSeedItem("entity.standardoperationrate.validto", "en-US", "有效截止日_us", "有效截止日"),
+            // entity.standardoperationrate.validto
+            new CultureLineSeedItem("entity.standardoperationrate.validto", "ja-JP", "有效截止日_jp", "有效截止日"),
+            // entity.standardoperationrate.validto
+            new CultureLineSeedItem("entity.standardoperationrate.validto", "zh-CN", "有效截止日", "有效截止日"),
+            // entity.standardoperationrate.validto
+            new CultureLineSeedItem("entity.standardoperationrate.validto", "zh-HK", "有效截止日_hk", "有效截止日"),
 
             // entity.standardoperationrate.ratestatus
             new CultureLineSeedItem("entity.standardoperationrate.ratestatus", "en-US", "状态_us", "状态（字典 sys_normal_disable；0=禁用，1=启用）"),

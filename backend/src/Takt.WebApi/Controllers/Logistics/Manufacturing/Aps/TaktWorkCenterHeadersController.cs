@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Logistics.Manufacturing.Aps
 // 文件名称：TaktWorkCenterHeadersController.cs
-// 创建时间：2026-07-24
+// 创建时间：2026-11-26
 // 创建人：Takt365(Cursor AI)
 // 功能描述：工作中心控制器
 // 
@@ -30,10 +30,10 @@ public class TaktWorkCenterHeadersController : TaktControllerBase
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="workCenterService">工作中心服务</param>
-    public TaktWorkCenterHeadersController(ITaktWorkCenterHeaderService workCenterService)
+    /// <param name="workCenterHeaderService">工作中心服务</param>
+    public TaktWorkCenterHeadersController(ITaktWorkCenterHeaderService workCenterHeaderService)
     {
-        _workCenterHeaderService = workCenterService;
+        _workCenterHeaderService = workCenterHeaderService;
     }
 
     /// <summary>
@@ -62,7 +62,7 @@ public class TaktWorkCenterHeadersController : TaktControllerBase
     /// <param name="id">工作中心ID</param>
     /// <returns>工作中心DTO</returns>
     [TaktPermission("logistics:manufacturing:aps:work:center:query", "工作中心详情")]
-    [HttpGet("{id}")]
+    [HttpGet("{id:long}")]
     public async Task<IActionResult> GetWorkCenterHeaderByIdAsync(long id)
     {
         try
@@ -83,6 +83,8 @@ public class TaktWorkCenterHeadersController : TaktControllerBase
     /// <summary>
     /// 获取工作中心选项列表
     /// </summary>
+    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
+    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
     /// <returns>下拉选项</returns>
     [TaktPermission("logistics:manufacturing:aps:work:center:query", "工作中心选项")]
     [HttpGet("options")]

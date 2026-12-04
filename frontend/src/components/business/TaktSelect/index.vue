@@ -11,7 +11,7 @@
 <!-- ======================================== -->
 
 <template>
-  <!-- 字典数量 3 个及以下且非多选模式下，使用 Radio 单选 -->
+  <!-- 字典数量 3 个及以下且非多选时默认 Radio；force-select 时仍用 Select -->
   <a-radio-group
     v-if="shouldUseRadio && !multiple"
     :value="effectiveModelValue"
@@ -135,6 +135,10 @@ interface Props {
    * 字典组（与 TaktDictLine.DictGroup 一致；dict-type 时按组过滤，如销售凭证订单=0、报价=2）
    */
   dictGroup?: string | undefined
+  /**
+   * 强制使用 Select（跳过「字典 ≤3 项且数值型时自动 Radio」）
+   */
+  forceSelect?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -164,6 +168,7 @@ const props = withDefaults(defineProps<Props>(), {
   cultureCode: undefined,
   dictGroup: undefined,
   includeValues: undefined,
+  forceSelect: false,
 })
 
 /**
@@ -523,8 +528,7 @@ const options = computed(() => {
   // 如果提供了 dictType，从字典 store 加载数据
   if (props.dictType) {
     const labelField = props.fieldNames?.label
-    const valueField = props.fieldNames?.value
-    
+
     // 转换 fieldNames 为 getDictOptions 需要的格式
     const dictLabelField: 'dictLabel' | 'extLabel' = (labelField === 'extLabel' ? 'extLabel' : 'dictLabel')
     const valueFieldKey = props.fieldNames?.value
@@ -617,8 +621,11 @@ const shouldUseVirtual = computed(() => {
   return count >= TAKT_LARGE_DATA_AUTO_THRESHOLD || autoLargeRemoteSearch.value
 })
 
-// 判断是否应该使用 Radio 单选（字典数量 3 个及以下且非多选模式，且值必须是数值类型）
+// 判断是否应该使用 Radio 单选（字典数量 3 个及以下且非多选模式，且值必须是数值类型；forceSelect 时禁用）
 const shouldUseRadio = computed(() => {
+  if (props.forceSelect) {
+    return false
+  }
   if (!props.dictType || props.multiple || options.value.length === 0 || options.value.length > 3) {
     return false
   }

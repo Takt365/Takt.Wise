@@ -18,6 +18,7 @@ import type {
 import type {
   EmployeeExperience,
   EmployeeExperienceCreate,
+  EmployeeExperienceQuery,
   EmployeeExperienceUpdate
 } from '@/types/human-resource/personnel/employeeExperience.types';
 
@@ -36,7 +37,7 @@ const EMPLOYEE_EXPERIENCE_API_BASE = 'TaktEmployeeExperiences';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeExperience>>} 分页结果
  */
-export function getEmployeeExperienceList(queryDto: any): Promise<TaktPagedResult<EmployeeExperience>> {
+export function getEmployeeExperienceList(queryDto: EmployeeExperienceQuery): Promise<TaktPagedResult<EmployeeExperience>> {
   return request<TaktPagedResult<EmployeeExperience>>({
     url: `${EMPLOYEE_EXPERIENCE_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importEmployeeExperience(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeExperience(
-  query?: any,
+  query?: EmployeeExperienceQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

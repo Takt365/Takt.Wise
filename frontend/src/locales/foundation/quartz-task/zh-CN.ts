@@ -19,6 +19,11 @@ export default {
       costingMonthPlaceholder: '请选择核算月份',
       costingMonthRequired: '请选择核算月份',
       hint: '须同时选择目标库与核算月；Cron 未传参时核算月默认当月、库取任务 ExecuteParams。',
+      sourceModalTitle: '选择源库与会计期间',
+      accountingPeriod: '会计期间',
+      accountingPeriodPlaceholder: '请选择会计期间',
+      accountingPeriodRequired: '请选择会计期间',
+      sourceHint: '在所选源库按会计期间汇总利润中心凭证并计算总材料费与比率。新增只写新行；重算覆盖已有行，并把改前、改后完整字段记入扩展字段。',
       scope: '当前任务只过滤公司 {company}、工厂 {plant}。',
     },
     executeDb: {

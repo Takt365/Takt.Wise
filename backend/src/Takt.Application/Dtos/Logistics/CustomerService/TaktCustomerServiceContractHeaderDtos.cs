@@ -71,14 +71,14 @@ public class TaktCustomerServiceContractHeaderDto : TaktCompanyDtoBase
     public DateTime? SignDate { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
     /// 到期日期
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 合同金额
@@ -193,24 +193,24 @@ public class TaktCustomerServiceContractHeaderQueryDto : TaktPagedQuery
     public DateTime? SignDateEnd { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
-    public DateTime? EffectiveDateStart { get; set; }
+    public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
-    public DateTime? EffectiveDateEnd { get; set; }
+    public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
     /// 到期日期（范围查询-开始）
     /// </summary>
-    public DateTime? ExpiryDateStart { get; set; }
+    public DateTime? ValidToStart { get; set; }
 
     /// <summary>
     /// 到期日期（范围查询-结束）
     /// </summary>
-    public DateTime? ExpiryDateEnd { get; set; }
+    public DateTime? ValidToEnd { get; set; }
 
     /// <summary>
     /// 合同金额
@@ -342,14 +342,14 @@ public class TaktCustomerServiceContractHeaderCreateDto
     public DateTime? SignDate { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
     /// 到期日期
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 合同金额
@@ -532,14 +532,14 @@ public class TaktCustomerServiceContractHeaderTemplateDto
     public DateTime? SignDate { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
     /// 到期日期
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 合同金额
@@ -649,14 +649,14 @@ public class TaktCustomerServiceContractHeaderImportDto
     public DateTime? SignDate { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
     /// 到期日期
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 合同金额
@@ -772,14 +772,14 @@ public class TaktCustomerServiceContractHeaderExportDto
     public DateTime? SignDate { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
     /// 到期日期
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 合同金额

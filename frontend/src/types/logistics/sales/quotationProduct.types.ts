@@ -169,8 +169,8 @@ export interface SalesQuotationProduct extends CompanyDtoBase {
   /** 采购建议单价 */
   suggestedUnitPricePurchase: number;
 
-  /** 核算日期 */
-  costingDate?: string;
+  /** 核算日期（必填） */
+  costingDate: string;
 
   /** 是否手工覆盖单价 */
   isPriceOverridden: number;
@@ -215,11 +215,6 @@ export interface SalesQuotationProduct extends CompanyDtoBase {
   quotationAmountPurchase: number;
 
   /**
-   * 价格日期
-   */
-  pricingDate?: string;
-
-  /**
    * 毛重
    */
   grossWeight?: number;
@@ -260,7 +255,6 @@ export interface SalesQuotationProduct extends CompanyDtoBase {
   salesQuotationHeader?: SalesQuotationHeader;
 
 }
-
 
 /**
  * SalesQuotationProduct 分页查询 DTO
@@ -389,16 +383,6 @@ export interface SalesQuotationProductQuery extends TaktPagedQuery {
   quotationAmountPurchase?: number;
 
   /**
-   * 价格日期（范围查询-开始）
-   */
-  pricingDateStart?: string;
-
-  /**
-   * 价格日期（范围查询-结束）
-   */
-  pricingDateEnd?: string;
-
-  /**
    * 毛重
    */
   grossWeight?: number;
@@ -454,7 +438,6 @@ export interface SalesQuotationProductQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建SalesQuotationProduct DTO
@@ -623,8 +606,8 @@ export interface SalesQuotationProductCreate {
   /** 采购建议单价 */
   suggestedUnitPricePurchase: number;
 
-  /** 核算日期 */
-  costingDate?: string;
+  /** 核算日期（必填） */
+  costingDate: string;
 
   /** 是否手工覆盖单价 */
   isPriceOverridden: number;
@@ -667,11 +650,6 @@ export interface SalesQuotationProductCreate {
 
   /** 采购报价金额 */
   quotationAmountPurchase: number;
-
-  /**
-   * 价格日期
-   */
-  pricingDate?: string;
 
   /**
    * 毛重
@@ -720,7 +698,6 @@ export interface SalesQuotationProductCreate {
 
 }
 
-
 /**
  * 更新SalesQuotationProduct DTO
  * 继承 TaktSalesQuotationProductCreateDto，添加 SalesQuotationProductId 字段
@@ -734,7 +711,6 @@ export interface SalesQuotationProductUpdate extends SalesQuotationProductCreate
   salesQuotationProductId: string;
 
 }
-
 
 /**
  * SalesQuotationProduct 作废/撤销作废 DTO
@@ -753,7 +729,6 @@ export interface SalesQuotationProductObsolete {
   isObsolete: number;
 
 }
-
 
 /**
  * SalesQuotationProduct 导入模板行 DTO
@@ -881,11 +856,6 @@ export interface SalesQuotationProductTemplate {
   quotationAmountPurchase?: number;
 
   /**
-   * 价格日期
-   */
-  pricingDate?: string;
-
-  /**
    * 毛重
    */
   grossWeight?: number;
@@ -931,7 +901,6 @@ export interface SalesQuotationProductTemplate {
   remark?: string;
 
 }
-
 
 /**
  * SalesQuotationProduct 导入 DTO（独立实现，不继承 TemplateDto）
@@ -1059,11 +1028,6 @@ export interface SalesQuotationProductImport {
   quotationAmountPurchase?: number;
 
   /**
-   * 价格日期
-   */
-  pricingDate?: string;
-
-  /**
    * 毛重
    */
   grossWeight?: number;
@@ -1109,7 +1073,6 @@ export interface SalesQuotationProductImport {
   remark?: string;
 
 }
-
 
 /**
  * SalesQuotationProduct 导出 DTO（独立实现，不继承响应 Dto）
@@ -1278,8 +1241,8 @@ export interface SalesQuotationProductExport {
   /** 采购建议单价 */
   suggestedUnitPricePurchase: number;
 
-  /** 核算日期 */
-  costingDate?: string;
+  /** 核算日期（必填） */
+  costingDate: string;
 
   /** 是否手工覆盖单价 */
   isPriceOverridden: number;
@@ -1322,11 +1285,6 @@ export interface SalesQuotationProductExport {
 
   /** 采购报价金额 */
   quotationAmountPurchase: number;
-
-  /**
-   * 价格日期
-   */
-  pricingDate?: string;
 
   /**
    * 毛重

@@ -18,6 +18,7 @@ import type {
 import type {
   InspectionStandardHeader,
   InspectionStandardHeaderCreate,
+  InspectionStandardHeaderQuery,
   InspectionStandardHeaderStatus,
   InspectionStandardHeaderUpdate
 } from '@/types/logistics/quality/operation/inspectionStandardHeader.types';
@@ -37,7 +38,7 @@ const INSPECTION_STANDARD_API_BASE = 'TaktInspectionStandardHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<InspectionStandardHeader>>} 分页结果
  */
-export function getInspectionStandardHeaderList(queryDto: any): Promise<TaktPagedResult<InspectionStandardHeader>> {
+export function getInspectionStandardHeaderList(queryDto: InspectionStandardHeaderQuery): Promise<TaktPagedResult<InspectionStandardHeader>> {
   return request<TaktPagedResult<InspectionStandardHeader>>({
     url: `${INSPECTION_STANDARD_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importInspectionStandardHeader(file: globalThis.File, sheetName?
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportInspectionStandardHeader(
-  query?: any,
+  query?: InspectionStandardHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

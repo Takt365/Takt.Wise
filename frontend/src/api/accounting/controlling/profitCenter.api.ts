@@ -18,6 +18,7 @@ import type {
 import type {
   ProfitCenter,
   ProfitCenterCreate,
+  ProfitCenterQuery,
   ProfitCenterSort,
   ProfitCenterStatus,
   ProfitCenterTree,
@@ -39,7 +40,7 @@ const PROFIT_CENTER_API_BASE = 'TaktProfitCenters';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ProfitCenter>>} 分页结果
  */
-export function getProfitCenterList(queryDto: any): Promise<TaktPagedResult<ProfitCenter>> {
+export function getProfitCenterList(queryDto: ProfitCenterQuery): Promise<TaktPagedResult<ProfitCenter>> {
   return request<TaktPagedResult<ProfitCenter>>({
     url: `${PROFIT_CENTER_API_BASE}/list`,
     method: 'get',
@@ -234,7 +235,7 @@ export function importProfitCenter(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportProfitCenter(
-  query?: any,
+  query?: ProfitCenterQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -74,9 +74,9 @@ public class TaktPurchasePricePeriodPriceDto
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 价目来源：item / scaleQuantity / scaleValue
@@ -288,12 +288,12 @@ public class TaktPurchasePriceDeviationResultDto
 }
 
 /// <summary>
-/// MIRO 价偏离 PCR 查询（按物料凭证过账日期区间；本位币单价 vs 同周期采购条件）
+/// MIRO 价偏离 PCR 查询（按采购发票过账日期区间；发票单价 vs 该日已生效采购条件）
 /// </summary>
 public class TaktMiroPricePcrDeviationQueryDto : TaktPagedQuery
 {
     /// <summary>
-    /// 工厂代码（必填；物料凭证行 PlantCode）
+    /// 工厂代码（必填；采购发票行 PlantCode）
     /// </summary>
     public string PlantCode { get; set; } = string.Empty;
 
@@ -329,7 +329,7 @@ public class TaktMiroPricePcrDeviationQueryDto : TaktPagedQuery
 }
 
 /// <summary>
-/// MIRO（物料凭证行）价相对同周期 PCR 的偏离明细
+/// MIRO（采购发票行）价相对该过账日已生效 PCR 的偏离明细
 /// </summary>
 public class TaktMiroPricePcrDeviationDto
 {
@@ -339,7 +339,7 @@ public class TaktMiroPricePcrDeviationDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料凭证编码
+    /// 发票凭证编号
     /// </summary>
     public string MaterialDocumentCode { get; set; } = string.Empty;
 
@@ -384,7 +384,7 @@ public class TaktMiroPricePcrDeviationDto
     public decimal Quantity { get; set; }
 
     /// <summary>
-    /// MIRO 折算单价（|本位币金额|/|数量|）
+    /// MIRO 折算单价（|发票金额|/|数量|）
     /// </summary>
     public decimal MiroUnitPrice { get; set; }
 

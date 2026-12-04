@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Bom
 // 文件名称：TaktRoutingHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：RoutingHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktRoutingHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -171,23 +171,23 @@ public class TaktRoutingHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.routingheader.routingstatus
             new CultureLineSeedItem("entity.routingheader.routingstatus", "zh-HK", "状态_hk", "状态（字典 logistics_manufacturing_routing_status：1=生成的，2=对订单下达，3=对成本核算下达，4=下达的）"),
 
-            // entity.routingheader.effectivedate
-            new CultureLineSeedItem("entity.routingheader.effectivedate", "en-US", "生效日期_us", "生效日期"),
-            // entity.routingheader.effectivedate
-            new CultureLineSeedItem("entity.routingheader.effectivedate", "ja-JP", "生效日期_jp", "生效日期"),
-            // entity.routingheader.effectivedate
-            new CultureLineSeedItem("entity.routingheader.effectivedate", "zh-CN", "生效日期", "生效日期"),
-            // entity.routingheader.effectivedate
-            new CultureLineSeedItem("entity.routingheader.effectivedate", "zh-HK", "生效日期_hk", "生效日期"),
+            // entity.routingheader.validfrom
+            new CultureLineSeedItem("entity.routingheader.validfrom", "en-US", "有效起始日_us", "有效起始日"),
+            // entity.routingheader.validfrom
+            new CultureLineSeedItem("entity.routingheader.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
+            // entity.routingheader.validfrom
+            new CultureLineSeedItem("entity.routingheader.validfrom", "zh-CN", "有效起始日", "有效起始日"),
+            // entity.routingheader.validfrom
+            new CultureLineSeedItem("entity.routingheader.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
-            // entity.routingheader.expirydate
-            new CultureLineSeedItem("entity.routingheader.expirydate", "en-US", "失效日期_us", "失效日期"),
-            // entity.routingheader.expirydate
-            new CultureLineSeedItem("entity.routingheader.expirydate", "ja-JP", "失效日期_jp", "失效日期"),
-            // entity.routingheader.expirydate
-            new CultureLineSeedItem("entity.routingheader.expirydate", "zh-CN", "失效日期", "失效日期"),
-            // entity.routingheader.expirydate
-            new CultureLineSeedItem("entity.routingheader.expirydate", "zh-HK", "失效日期_hk", "失效日期"),
+            // entity.routingheader.validto
+            new CultureLineSeedItem("entity.routingheader.validto", "en-US", "有效截止日_us", "有效截止日"),
+            // entity.routingheader.validto
+            new CultureLineSeedItem("entity.routingheader.validto", "ja-JP", "有效截止日_jp", "有效截止日"),
+            // entity.routingheader.validto
+            new CultureLineSeedItem("entity.routingheader.validto", "zh-CN", "有效截止日", "有效截止日"),
+            // entity.routingheader.validto
+            new CultureLineSeedItem("entity.routingheader.validto", "zh-HK", "有效截止日_hk", "有效截止日"),
 
             // entity.routingheader.routingdescription
             new CultureLineSeedItem("entity.routingheader.routingdescription", "en-US", "工艺路线说明_us", "工艺路线说明"),

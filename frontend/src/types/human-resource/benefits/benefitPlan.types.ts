@@ -59,9 +59,9 @@ export interface BenefitPlan extends CompanyDtoBase {
   enrollmentDate: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 状态（字典 humanresource_benefits_benefit_plan_status；0=待生效 1=生效中 2=已失效）
@@ -69,7 +69,6 @@ export interface BenefitPlan extends CompanyDtoBase {
   benefitPlanStatus: number;
 
 }
-
 
 /**
  * BenefitPlan 分页查询 DTO
@@ -129,14 +128,14 @@ export interface BenefitPlanQuery extends TaktPagedQuery {
   enrollmentDateEnd?: string;
 
   /**
-   * 失效日期（范围查询-开始）
+   * 有效截止日（范围查询-开始）
    */
-  expiryDateStart?: string;
+  validToStart?: string;
 
   /**
-   * 失效日期（范围查询-结束）
+   * 有效截止日（范围查询-结束）
    */
-  expiryDateEnd?: string;
+  validToEnd?: string;
 
   /**
    * 状态（字典 humanresource_benefits_benefit_plan_status；0=待生效 1=生效中 2=已失效）
@@ -164,7 +163,6 @@ export interface BenefitPlanQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建BenefitPlan DTO
@@ -218,9 +216,9 @@ export interface BenefitPlanCreate {
   enrollmentDate: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 状态（字典 humanresource_benefits_benefit_plan_status；0=待生效 1=生效中 2=已失效）
@@ -239,7 +237,6 @@ export interface BenefitPlanCreate {
 
 }
 
-
 /**
  * 更新BenefitPlan DTO
  * 继承 TaktBenefitPlanCreateDto，添加 BenefitPlanId 字段
@@ -253,7 +250,6 @@ export interface BenefitPlanUpdate extends BenefitPlanCreate {
   benefitPlanId: string;
 
 }
-
 
 /**
  * BenefitPlan 状态更新 DTO
@@ -272,7 +268,6 @@ export interface BenefitPlanStatus {
   benefitPlanStatus: number;
 
 }
-
 
 /**
  * BenefitPlan 导入模板行 DTO
@@ -326,9 +321,9 @@ export interface BenefitPlanTemplate {
   enrollmentDate?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 状态（字典 humanresource_benefits_benefit_plan_status；0=待生效 1=生效中 2=已失效）
@@ -346,7 +341,6 @@ export interface BenefitPlanTemplate {
   remark?: string;
 
 }
-
 
 /**
  * BenefitPlan 导入 DTO（独立实现，不继承 TemplateDto）
@@ -400,9 +394,9 @@ export interface BenefitPlanImport {
   enrollmentDate?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 状态（字典 humanresource_benefits_benefit_plan_status；0=待生效 1=生效中 2=已失效）
@@ -420,7 +414,6 @@ export interface BenefitPlanImport {
   remark?: string;
 
 }
-
 
 /**
  * BenefitPlan 导出 DTO（独立实现，不继承响应 Dto）
@@ -474,9 +467,9 @@ export interface BenefitPlanExport {
   enrollmentDate: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 状态（字典 humanresource_benefits_benefit_plan_status；0=待生效 1=生效中 2=已失效）

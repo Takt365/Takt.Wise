@@ -66,10 +66,8 @@ export interface EcTeSourceEcHeaderInputQuery extends TaktPagedQuery {
 export interface EcTeImportFromSource {
   /** 目标工厂代码（可选；服务端按来源设变公司代码 1:1 映射） */
   plantCode?: string;
-  /** 区域文化编码（写入设变主表 CultureCode；优先于 companyDefaultCulture） */
+  /** 区域文化编码（写入设变主表 CultureCode） */
   cultureCode?: string;
-  /** @deprecated 请传 cultureCode；兼容旧入参 */
-  companyDefaultCulture?: string;
   /** 待导入来源设变 ID 列表 */
   sourceEcHeaderIds: string[];
 }
@@ -96,8 +94,6 @@ export interface EcTeDraftFromSource {
   plantCode?: string;
   /** 来源设变主表 ID */
   sourceEcHeaderId: string;
-  /** 区域文化编码（写入设变主表 CultureCode；优先于 companyDefaultCulture） */
+  /** 区域文化编码（写入设变主表 CultureCode） */
   cultureCode?: string;
-  /** @deprecated 请传 cultureCode；兼容旧入参 */
-  companyDefaultCulture?: string;
 }

@@ -45,15 +45,6 @@ export const useWorkspaceShortcutStore = defineStore('workspaceShortcut', () => 
     const current = selecmedPaths.value
     if (current.length === 0) {
       setPaths(allMenuPaths.slice(0, TAKT_WORKSPACE_MAX_SHORTCUTS));
-      return
-    }
-    // 已有数据但不足 16 个时补足（兼容旧版只存了 8 个的情况）
-    if (current.length < TAKT_WORKSPACE_MAX_SHORTCUTS) {
-      const existing = new Set(current);
-      const toAdd = allMenuPaths.filter((p) => !existing.has(p)).slice(0, TAKT_WORKSPACE_MAX_SHORTCUTS - current.length);
-      if (toAdd.length > 0) {
-        setPaths([...current, ...toAdd])
-      }
     }
   }
 

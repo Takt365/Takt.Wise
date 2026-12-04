@@ -168,3 +168,195 @@ export interface SopRevisionExport {
 
 }
 
+/**
+ * SopDocRevisionQuery
+ * @description 对应后端 TaktSopDocRevisionQueryDto
+ */
+export interface SopDocRevisionQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// SOP 文档头 ID（选项 TaktSopDocHeaders/options；DictValue=Id） ///
+   */
+  sopDocHeaderId?: string;
+
+  /**
+   * /// 版本号（主版本.次版本，如 1.0、A.01） ///
+   */
+  revision?: string;
+
+  /**
+   * /// 受控 PDF URL ///
+   */
+  fileUrl?: string;
+
+  /**
+   * /// 变更说明 ///
+   */
+  changeDesc?: string;
+
+  /**
+   * /// 关联 ECN 主表 ID（选项 TaktEcs/options；DictValue=Id） ///
+   */
+  ecnId?: string;
+
+  /**
+   * /// 是否锁定（字典 sys_yes_no；0=否，1=是） ///
+   */
+  isLocked?: number;
+
+  /**
+   * /// 是否强制班组长确认（字典 sys_yes_no；0=否，1=是） ///
+   */
+  forceLeaderAck?: number;
+
+  /**
+   * /// 版本状态（字典 sys_lifecycle_status；1=编制中，2=审核中，3=已生效，4=已废止） ///
+   */
+  revisionStatus?: number;
+
+  /**
+   * /// 生效规则（字典 logistics_sop_effective_rule；1=立即生效，2=按工单生效） ///
+   */
+  effectiveRule?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * SopDocRevisionCreate
+ * @description 对应后端 TaktSopDocRevisionCreateDto
+ */
+export interface SopDocRevisionCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// SOP 文档头 ID（选项 TaktSopDocHeaders/options；DictValue=Id） ///
+   */
+  sopDocHeaderId: string;
+
+  /**
+   * /// 版本号（主版本.次版本，如 1.0、A.01） ///
+   */
+  revision: string;
+
+  /**
+   * /// 受控 PDF URL ///
+   */
+  fileUrl?: string;
+
+  /**
+   * /// 变更说明 ///
+   */
+  changeDesc?: string;
+
+  /**
+   * /// 关联 ECN 主表 ID（选项 TaktEcs/options；DictValue=Id） ///
+   */
+  ecnId?: string;
+
+  /**
+   * /// 是否锁定（字典 sys_yes_no；0=否，1=是） ///
+   */
+  isLocked: number;
+
+  /**
+   * /// 是否强制班组长确认（字典 sys_yes_no；0=否，1=是） ///
+   */
+  forceLeaderAck: number;
+
+  /**
+   * /// 版本状态（字典 sys_lifecycle_status；1=编制中，2=审核中，3=已生效，4=已废止） ///
+   */
+  revisionStatus: number;
+
+  /**
+   * /// 生效规则（字典 logistics_sop_effective_rule；1=立即生效，2=按工单生效） ///
+   */
+  effectiveRule: number;
+
+  /**
+   * /// 多语言正文（子表，级联保存） ///
+   */
+  contents?: SopDocContentCreate[];
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * SopDocRevisionUpdate
+ * @description 对应后端 TaktSopDocRevisionUpdateDto
+ */
+export interface SopDocRevisionUpdate extends SopDocRevisionCreate {
+  /**
+   * /// SopRevisionID（标识要更新的实体） ///
+   */
+  sopDocRevisionId: string;
+
+  /**
+   * /// 多语言正文（子表，级联保存） ///
+   */
+  contents?: SopDocContentUpdate[];
+}

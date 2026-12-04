@@ -14,6 +14,7 @@ import type {
   ApprovalDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { PurchaseRequestLineUpdate } from '@/types/logistics/procurement/purchaseRequestLine.types';
 
 /**
  * Takt采购申请实体
@@ -32,14 +33,6 @@ export interface PurchaseRequestHeader extends ApprovalDtoBase {
    * 采购申请编码（唯一索引）
    */
   purchaseRequestCode: string;
-
-
-
-
-
-
-
-
 
   /**
    * 采购链路方案（字典 logistics_procurement_chain_scheme；1=方案一，2=方案二）
@@ -122,11 +115,6 @@ export interface PurchaseRequestHeader extends ApprovalDtoBase {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
-
-  /**
    * 税费（精确到分）
    */
   taxAmount: number;
@@ -173,7 +161,6 @@ export interface PurchaseRequestHeader extends ApprovalDtoBase {
 
 }
 
-
 /**
  * PurchaseRequestHeader 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -205,12 +192,6 @@ export interface PurchaseRequestHeaderQuery extends TaktPagedQuery {
    * 采购申请编码（唯一索引）
    */
   purchaseRequestCode?: string;
-
-
-
-
-
-
 
   /**
    * 采购链路方案（字典 logistics_procurement_chain_scheme；1=方案一，2=方案二）
@@ -296,11 +277,6 @@ export interface PurchaseRequestHeaderQuery extends TaktPagedQuery {
    * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
    */
   taxCode?: string;
-
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
 
   /**
    * 税费（精确到分）
@@ -406,7 +382,6 @@ export interface PurchaseRequestHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建PurchaseRequestHeader DTO
  * 对应前端 PurchaseRequestHeaderCreate
@@ -442,12 +417,6 @@ export interface PurchaseRequestHeaderCreate {
    * 编码规则编码（新增时选择采购申请编码规则后取号；不落库）
    */
   numberingRuleCode?: string;
-
-
-
-
-
-
 
   /**
    * 采购链路方案（字典 logistics_procurement_chain_scheme；1=方案一，2=方案二）
@@ -523,11 +492,6 @@ export interface PurchaseRequestHeaderCreate {
    * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
    */
   taxCode?: string;
-
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
 
   /**
    * 税费（精确到分）
@@ -586,7 +550,6 @@ export interface PurchaseRequestHeaderCreate {
 
 }
 
-
 /**
  * 更新PurchaseRequestHeader DTO
  * 继承 TaktPurchaseRequestHeaderCreateDto，添加 PurchaseRequestHeaderId 字段
@@ -602,10 +565,9 @@ export interface PurchaseRequestHeaderUpdate extends PurchaseRequestHeaderCreate
   /**
    * 采购申请明细列表（主子表关系，一个申请可以有多个明细）（子表，级联保存）
    */
-  items?: any;
+  items?: PurchaseRequestLineUpdate[];
 
 }
-
 
 /**
  * PurchaseRequestHeader 状态更新 DTO
@@ -624,7 +586,6 @@ export interface PurchaseRequestHeaderStatus {
   requestStatus: number;
 
 }
-
 
 /**
  * PurchaseRequestHeader 导入模板行 DTO
@@ -657,12 +618,6 @@ export interface PurchaseRequestHeaderTemplate {
    */
   purchaseRequestCode?: string;
 
-
-
-
-
-
-
   /**
    * 采购链路方案（字典 logistics_procurement_chain_scheme；1=方案一，2=方案二）
    */
@@ -739,11 +694,6 @@ export interface PurchaseRequestHeaderTemplate {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
-
-  /**
    * 税费（精确到分）
    */
   taxAmount?: number;
@@ -801,7 +751,6 @@ export interface PurchaseRequestHeaderTemplate {
   remark?: string;
 
 }
-
 
 /**
  * PurchaseRequestHeader 导入 DTO（独立实现，不继承 TemplateDto）
@@ -834,12 +783,6 @@ export interface PurchaseRequestHeaderImport {
    */
   purchaseRequestCode?: string;
 
-
-
-
-
-
-
   /**
    * 采购链路方案（字典 logistics_procurement_chain_scheme；1=方案一，2=方案二）
    */
@@ -916,11 +859,6 @@ export interface PurchaseRequestHeaderImport {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
-
-  /**
    * 税费（精确到分）
    */
   taxAmount?: number;
@@ -979,7 +917,6 @@ export interface PurchaseRequestHeaderImport {
 
 }
 
-
 /**
  * PurchaseRequestHeader 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 PurchaseRequestHeaderExport
@@ -1010,12 +947,6 @@ export interface PurchaseRequestHeaderExport {
    * 采购申请编码（唯一索引）
    */
   purchaseRequestCode: string;
-
-
-
-
-
-
 
   /**
    * 采购链路方案（字典 logistics_procurement_chain_scheme；1=方案一，2=方案二）
@@ -1091,11 +1022,6 @@ export interface PurchaseRequestHeaderExport {
    * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
    */
   taxCode?: string;
-
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
 
   /**
    * 税费（精确到分）

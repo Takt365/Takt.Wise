@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Materials
 // 文件名称：TaktMaterialPlantValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：MaterialPlant 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktMaterialPlant 生成，请按需审阅）
 // 
@@ -73,7 +73,7 @@ public class TaktMaterialPlantCreateValidator : AbstractValidator<TaktMaterialPl
             .MaximumLength(4).WithMessage("评估类别长度不能超过4个字符");
         RuleFor(x => x.ProfitCenter)
             .NotEmpty().WithMessage("利润中心不能为空")
-            .MaximumLength(4).WithMessage("利润中心长度不能超过4个字符");
+            .MaximumLength(10).WithMessage("利润中心长度不能超过10个字符");
         RuleFor(x => x.ProductionWarehouseCode)
             .NotEmpty().WithMessage("生产仓库编码不能为空")
             .MaximumLength(4).WithMessage("生产仓库编码长度不能超过4个字符");
@@ -153,7 +153,7 @@ public class TaktMaterialPlantUpdateValidator : AbstractValidator<TaktMaterialPl
             .MaximumLength(4).WithMessage("评估类别长度不能超过4个字符");
         RuleFor(x => x.ProfitCenter)
             .NotEmpty().WithMessage("利润中心不能为空")
-            .MaximumLength(4).WithMessage("利润中心长度不能超过4个字符");
+            .MaximumLength(10).WithMessage("利润中心长度不能超过10个字符");
         RuleFor(x => x.ProductionWarehouseCode)
             .NotEmpty().WithMessage("生产仓库编码不能为空")
             .MaximumLength(4).WithMessage("生产仓库编码长度不能超过4个字符");
@@ -227,7 +227,7 @@ public class TaktMaterialPlantImportValidator : AbstractValidator<TaktMaterialPl
             .MaximumLength(4).WithMessage("评估类别长度不能超过4个字符");
         RuleFor(x => x.ProfitCenter)
             .NotEmpty().WithMessage("利润中心不能为空")
-            .MaximumLength(4).WithMessage("利润中心长度不能超过4个字符");
+            .MaximumLength(10).WithMessage("利润中心长度不能超过10个字符");
         RuleFor(x => x.ProductionWarehouseCode)
             .NotEmpty().WithMessage("生产仓库编码不能为空")
             .MaximumLength(4).WithMessage("生产仓库编码长度不能超过4个字符");

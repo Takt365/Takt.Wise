@@ -19,7 +19,9 @@ import type {
   EcMfg1,
   EcMfg1Create,
   EcMfg1DiscontinuedStatus,
+  EcMfg1MasterQuery,
   EcMfg1Obsolete,
+  EcMfg1Query,
   EcMfg1Update
 } from '@/types/logistics/manufacturing/engineering-change/ecMfg1.types';
 import type {
@@ -41,7 +43,7 @@ const EC_MFG1_API_BASE = 'TaktEcMfg1s';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcMfg1>>} 分页结果
  */
-export function getEcMfg1List(queryDto: any): Promise<TaktPagedResult<EcMfg1>> {
+export function getEcMfg1List(queryDto: EcMfg1Query): Promise<TaktPagedResult<EcMfg1>> {
   return request<TaktPagedResult<EcMfg1>>({
     url: `${EC_MFG1_API_BASE}/list`,
     method: 'get',
@@ -54,7 +56,7 @@ export function getEcMfg1List(queryDto: any): Promise<TaktPagedResult<EcMfg1>> {
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcMfg1Master>>} 分页结果
  */
-export function getEcMfg1MasterList(queryDto: any): Promise<TaktPagedResult<EcMfg1Master>> {
+export function getEcMfg1MasterList(queryDto: EcMfg1MasterQuery): Promise<TaktPagedResult<EcMfg1Master>> {
   return request<TaktPagedResult<EcMfg1Master>>({
     url: `${EC_MFG1_API_BASE}/masters`,
     method: 'get',
@@ -226,7 +228,7 @@ export function importEcMfg1(file: globalThis.File, sheetName?: string): Promise
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEcMfg1(
-  query?: any,
+  query?: EcMfg1Query,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

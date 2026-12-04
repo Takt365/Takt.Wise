@@ -18,6 +18,7 @@ import type {
 import type {
   PurchaseConditionHeader,
   PurchaseConditionHeaderCreate,
+  PurchaseConditionHeaderQuery,
   PurchaseConditionHeaderUpdate
 } from '@/types/logistics/procurement/purchaseConditionHeader.types';
 
@@ -36,7 +37,7 @@ const PURCHASE_CONDITION_API_BASE = 'TaktPurchaseConditionHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseConditionHeader>>} 分页结果
  */
-export function getPurchaseConditionHeaderList(queryDto: any): Promise<TaktPagedResult<PurchaseConditionHeader>> {
+export function getPurchaseConditionHeaderList(queryDto: PurchaseConditionHeaderQuery): Promise<TaktPagedResult<PurchaseConditionHeader>> {
   return request<TaktPagedResult<PurchaseConditionHeader>>({
     url: `${PURCHASE_CONDITION_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importPurchaseConditionHeader(file: globalThis.File, sheetName?:
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseConditionHeader(
-  query?: any,
+  query?: PurchaseConditionHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

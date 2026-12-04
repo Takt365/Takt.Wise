@@ -743,6 +743,7 @@
  */
 
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useReceivableVoucherHeaderI18n } from '../composables/useReceivableVoucherI18n'
 
@@ -982,7 +983,7 @@ const receivableVoucherLineFormColumns = computed<TaktEditableTableColumn[]>(() 
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<ReceivableVoucherHeaderCreate & { receivableVoucherHeaderId?: string }> | null | undefined) {
-  const rows_receivableVoucherLine = ((val as any)?.receivableVoucherLines ?? []) as Record<string, unknown>[]
+  const rows_receivableVoucherLine = readUnknownRecordList(copyUnknownRecord(val).receivableVoucherLines)
   childReceivableVoucherLineRows.value = rows_receivableVoucherLine
 }
 
@@ -1060,7 +1061,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 import {
   TAKT_TABLE_HEADER_FALLBACK_PX,
@@ -1171,9 +1172,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.receivableVoucherHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).receivableVoucherLines
+    delete next.receivableVoucherLines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -1184,7 +1185,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -1388,7 +1389,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -1491,7 +1492,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.receivableVoucherHeaderId)
+  applyScopeDefaults(formState, !props.formData?.receivableVoucherHeaderId)
   childReceivableVoucherLineRows.value = []
   receivableVoucherLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

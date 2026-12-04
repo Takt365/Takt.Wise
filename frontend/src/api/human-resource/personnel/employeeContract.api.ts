@@ -18,6 +18,7 @@ import type {
 import type {
   EmployeeContract,
   EmployeeContractCreate,
+  EmployeeContractQuery,
   EmployeeContractStatus,
   EmployeeContractUpdate
 } from '@/types/human-resource/personnel/employeeContract.types';
@@ -37,7 +38,7 @@ const EMPLOYEE_CONTRACT_API_BASE = 'TaktEmployeeContracts';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeContract>>} 分页结果
  */
-export function getEmployeeContractList(queryDto: any): Promise<TaktPagedResult<EmployeeContract>> {
+export function getEmployeeContractList(queryDto: EmployeeContractQuery): Promise<TaktPagedResult<EmployeeContract>> {
   return request<TaktPagedResult<EmployeeContract>>({
     url: `${EMPLOYEE_CONTRACT_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importEmployeeContract(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeContract(
-  query?: any,
+  query?: EmployeeContractQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

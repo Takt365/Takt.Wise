@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Aps
 // 文件名称：ITaktWorkCenterHeaderService.cs
-// 创建时间：2026-08-22
+// 创建时间：2026-11-26
 // 创建人：Takt365(Cursor AI)
 // 功能描述：工作中心应用服务接口
 // 

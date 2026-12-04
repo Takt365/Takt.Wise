@@ -182,6 +182,7 @@
  * @module views/logistics/maintenance/ticket
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -359,7 +360,7 @@ function syncMasterSelection(record: MaintenanceTicketHeaderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as MaintenanceTicketHeaderRowRecord
+  const row = adaptGeneratedRecord<MaintenanceTicketHeaderRowRecord>(record)
   const key = getMaintenanceTicketHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -389,8 +390,8 @@ async function loadMaintenanceTicketHeaderDetail(record: MaintenanceTicketHeader
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as MaintenanceTicketHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -405,7 +406,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'maintenanceTicketHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'maintenanceTicketHeaderId') ?? ''
   },
   {
     title: pi.label('ticketCode'),
@@ -414,7 +415,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'ticketCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'ticketCode') ?? ''
   },
   {
     title: pi.label('maintenanceNotificationId'),
@@ -423,7 +424,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'maintenanceNotificationId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'maintenanceNotificationId') ?? ''
   },
   {
     title: pi.label('notificationCode'),
@@ -432,7 +433,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'notificationCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'notificationCode') ?? ''
   },
   {
     title: pi.label('equipmentId'),
@@ -441,7 +442,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'equipmentId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'equipmentId') ?? ''
   },
   {
     title: pi.label('EquipCode'),
@@ -450,7 +451,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'EquipCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'EquipCode') ?? ''
   },
   {
     title: pi.label('equipmentName'),
@@ -459,7 +460,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'equipmentName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'equipmentName') ?? ''
   },
   {
     title: pi.label('maintenanceCategory'),
@@ -492,7 +493,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'priority') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'priority') ?? ''
   },
   {
     title: pi.label('workCenter'),
@@ -501,7 +502,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'workCenter') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'workCenter') ?? ''
   },
   {
     title: pi.label('assignedTechnician'),
@@ -510,7 +511,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'assignedTechnician') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'assignedTechnician') ?? ''
   },
   {
     title: pi.label('maintenanceCompany'),
@@ -519,7 +520,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'maintenanceCompany') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'maintenanceCompany') ?? ''
   },
   {
     title: pi.label('plannedStartTime'),
@@ -528,7 +529,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'plannedStartTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'plannedStartTime') ?? ''
   },
   {
     title: pi.label('plannedEndTime'),
@@ -537,7 +538,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'plannedEndTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'plannedEndTime') ?? ''
   },
   {
     title: pi.label('actualStartTime'),
@@ -546,7 +547,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'actualStartTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'actualStartTime') ?? ''
   },
   {
     title: pi.label('actualEndTime'),
@@ -555,7 +556,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'actualEndTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'actualEndTime') ?? ''
   },
   {
     title: pi.label('faultDescription'),
@@ -564,7 +565,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'faultDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'faultDescription') ?? ''
   },
   {
     title: pi.label('maintenanceContent'),
@@ -573,7 +574,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'maintenanceContent') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'maintenanceContent') ?? ''
   },
   {
     title: pi.label('solution'),
@@ -582,7 +583,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'solution') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'solution') ?? ''
   },
   {
     title: pi.label('costCenterId'),
@@ -591,7 +592,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'costCenterId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'costCenterId') ?? ''
   },
   {
     title: pi.label('costCenterCode'),
@@ -600,7 +601,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'costCenterCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'costCenterCode') ?? ''
   },
   {
     title: pi.label('costElementId'),
@@ -609,7 +610,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'costElementId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'costElementId') ?? ''
   },
   {
     title: pi.label('costElementCode'),
@@ -618,7 +619,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'costElementCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'costElementCode') ?? ''
   },
   {
     title: pi.label('totalMaterialCost'),
@@ -627,7 +628,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'totalMaterialCost') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'totalMaterialCost') ?? ''
   },
   {
     title: pi.label('totalLaborCost'),
@@ -636,7 +637,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'totalLaborCost') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'totalLaborCost') ?? ''
   },
   {
     title: pi.label('totalOtherCost'),
@@ -645,7 +646,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'totalOtherCost') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'totalOtherCost') ?? ''
   },
   {
     title: pi.label('totalCost'),
@@ -654,7 +655,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'totalCost') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'totalCost') ?? ''
   },
   {
     title: pi.label('settlementStatus'),
@@ -663,7 +664,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'settlementStatus') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'settlementStatus') ?? ''
   },
   {
     title: pi.label('settlementTime'),
@@ -672,7 +673,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'settlementTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'settlementTime') ?? ''
   },
   {
     title: pi.label('completedAt'),
@@ -681,7 +682,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'completedAt') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'completedAt') ?? ''
   },
   {
     title: pi.label('acceptedBy'),
@@ -690,7 +691,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'acceptedBy') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'acceptedBy') ?? ''
   },
   {
     title: pi.label('acceptedAt'),
@@ -699,7 +700,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'acceptedAt') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'acceptedAt') ?? ''
   },
   {
     title: pi.label('maintenanceResult'),
@@ -708,7 +709,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'maintenanceResult') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'maintenanceResult') ?? ''
   },
   {
     title: pi.label('nextMaintenanceDate'),
@@ -717,7 +718,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'nextMaintenanceDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'nextMaintenanceDate') ?? ''
   },
   {
     title: pi.label('maintenanceCycleDays'),
@@ -726,7 +727,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'maintenanceCycleDays') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'maintenanceCycleDays') ?? ''
   },
   {
     title: pi.label('maintenanceImages'),
@@ -735,7 +736,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'maintenanceImages') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'maintenanceImages') ?? ''
   },
   {
     title: pi.label('maintenanceDocuments'),
@@ -744,7 +745,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'maintenanceDocuments') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'maintenanceDocuments') ?? ''
   },
   {
     title: pi.label('acceptedSummary'),
@@ -753,7 +754,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'acceptedSummary') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'acceptedSummary') ?? ''
   },
   {
     title: pi.label('isHistoryArchived'),
@@ -770,7 +771,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMaintenanceTicketHeaderField(record, 'remark') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMaintenanceTicketHeaderField(record, 'remark') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -796,15 +797,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getMaintenanceTicketHeaderId = (record: MaintenanceTicketHeaderRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getMaintenanceTicketHeaderField = (record: any, field: string): any => record?.[field]
+const getMaintenanceTicketHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -814,7 +814,7 @@ const getMaintenanceTicketHeaderDictValue = (
   record: MaintenanceTicketHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -860,9 +860,9 @@ async function loadData() {
     const res = await getMaintenanceTicketHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[MaintenanceTicketHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -928,13 +928,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateMaintenanceTicketHeader(id, payload as any)
+      await updateMaintenanceTicketHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createMaintenanceTicketHeader(payload as any)
+      await createMaintenanceTicketHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -963,7 +963,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getMaintenanceTicketHeaderTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1003,12 +1003,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1019,9 +1020,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[MaintenanceTicketHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1034,7 +1035,9 @@ async function handleDeleteOne(record: MaintenanceTicketHeaderRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteMaintenanceTicketHeaderById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteMaintenanceTicketHeaderById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1056,7 +1059,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteMaintenanceTicketHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []

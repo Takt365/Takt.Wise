@@ -19,6 +19,7 @@ import type {
   PcbaRepairLine,
   PcbaRepairLineCreate,
   PcbaRepairLineObsolete,
+  PcbaRepairLineQuery,
   PcbaRepairLineUpdate
 } from '@/types/logistics/manufacturing/defect/pcbaRepairLine.types';
 
@@ -37,7 +38,7 @@ const PCBA_REPAIR_DETAIL_API_BASE = 'TaktPcbaRepairLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PcbaRepairLine>>} 分页结果
  */
-export function getPcbaRepairLineList(queryDto: any): Promise<TaktPagedResult<PcbaRepairLine>> {
+export function getPcbaRepairLineList(queryDto: PcbaRepairLineQuery): Promise<TaktPagedResult<PcbaRepairLine>> {
   return request<TaktPagedResult<PcbaRepairLine>>({
     url: `${PCBA_REPAIR_DETAIL_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importPcbaRepairLine(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPcbaRepairLine(
-  query?: any,
+  query?: PcbaRepairLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -433,7 +433,7 @@ async function loadList() {
 
 /** 查询：页码置 1 并重新拉取 */
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadList()
 }
 
@@ -449,7 +449,7 @@ function handleReset() {
     startUserName: ''
   }
   startTimeRange.value = undefined
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadList()
 }
 
@@ -460,7 +460,7 @@ function handleAdvancedQuery() {
 
 /** 高级查询提交 */
 function handleAdvancedQuerySubmit() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadList()
   advancedQueryVisible.value = false
 }

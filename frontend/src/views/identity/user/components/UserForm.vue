@@ -402,7 +402,7 @@ const loadBusinessOptions = async () => {
     ])
     roleOptions.value = roles
     employeeOptions.value = employees
-  } catch (error: any) {
+  } catch (error: unknown) {
     userFormLogger.error(
       '加载业务选项数据失败',
       {

@@ -1693,28 +1693,28 @@ public class TaktGeneralMaterialService : TaktServiceBase, ITaktGeneralMaterialS
             exp = exp.And(x => x.Remark != null && x.Remark.Contains(remark));
         }
 
-        if (queryDto?.ValidFromDateStart.HasValue == true)
+        if (queryDto?.ValidFromStart.HasValue == true)
         {
-            var validFromDateStart = queryDto.ValidFromDateStart.Value;
-            exp = exp.And(x => x.ValidFromDate >= validFromDateStart);
+            var validFromStart = queryDto.ValidFromStart.Value;
+            exp = exp.And(x => x.ValidFrom >= validFromStart);
         }
 
-        if (queryDto?.ValidFromDateEnd.HasValue == true)
+        if (queryDto?.ValidFromEnd.HasValue == true)
         {
-            var validFromDateEnd = queryDto.ValidFromDateEnd.Value;
-            exp = exp.And(x => x.ValidFromDate <= validFromDateEnd);
+            var validFromEnd = queryDto.ValidFromEnd.Value;
+            exp = exp.And(x => x.ValidFrom <= validFromEnd);
         }
 
-        if (queryDto?.ValidToDateStart.HasValue == true)
+        if (queryDto?.ValidToStart.HasValue == true)
         {
-            var validToDateStart = queryDto.ValidToDateStart.Value;
-            exp = exp.And(x => x.ValidToDate >= validToDateStart);
+            var validToStart = queryDto.ValidToStart.Value;
+            exp = exp.And(x => x.ValidTo >= validToStart);
         }
 
-        if (queryDto?.ValidToDateEnd.HasValue == true)
+        if (queryDto?.ValidToEnd.HasValue == true)
         {
-            var validToDateEnd = queryDto.ValidToDateEnd.Value;
-            exp = exp.And(x => x.ValidToDate <= validToDateEnd);
+            var validToEnd = queryDto.ValidToEnd.Value;
+            exp = exp.And(x => x.ValidTo <= validToEnd);
         }
 
         if (queryDto?.CrossPlantStatusValidFromStart.HasValue == true)
@@ -2571,11 +2571,11 @@ public class TaktGeneralMaterialService : TaktServiceBase, ITaktGeneralMaterialS
         {
             return true;
         }
-        if (queryDto.ValidFromDateStart.HasValue || queryDto.ValidFromDateEnd.HasValue)
+        if (queryDto.ValidFromStart.HasValue || queryDto.ValidFromEnd.HasValue)
         {
             return true;
         }
-        if (queryDto.ValidToDateStart.HasValue || queryDto.ValidToDateEnd.HasValue)
+        if (queryDto.ValidToStart.HasValue || queryDto.ValidToEnd.HasValue)
         {
             return true;
         }

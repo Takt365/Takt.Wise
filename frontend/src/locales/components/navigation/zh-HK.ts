@@ -80,6 +80,7 @@ export default {
       theme: "主題設置",
       themecolor: "主題顏色",
       thememode: "主題模式",
+      holidaythemelocked: "當前為假日主題，主題配置唯讀不可選",
       title: "設置",
       titlehint: "未摺疊時顯示的標題文本（始終顯示）",
       titlelabel: "標題",

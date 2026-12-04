@@ -250,7 +250,6 @@ export interface Company extends TenantDtoBase {
 
 }
 
-
 /**
  * Company 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -525,7 +524,6 @@ export interface CompanyQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建Company DTO
  * 对应前端 CompanyCreate
@@ -765,12 +763,12 @@ export interface CompanyCreate {
   /**
    * 可访问该公司的角色 ID 列表（RBAC 反向合并）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 可访问该公司的用户 ID 列表（RBAC 反向合并）
    */
-  userIds?: any;
+  userIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -783,7 +781,6 @@ export interface CompanyCreate {
   remark?: string;
 
 }
-
 
 /**
  * 更新Company DTO
@@ -798,7 +795,6 @@ export interface CompanyUpdate extends CompanyCreate {
   companyId: string;
 
 }
-
 
 /**
  * Company 状态更新 DTO
@@ -818,7 +814,6 @@ export interface CompanyStatus {
 
 }
 
-
 /**
  * Company 排序更新 DTO
  * 对应前端 CompanySort
@@ -836,7 +831,6 @@ export interface CompanySort {
   sortOrder: number;
 
 }
-
 
 /**
  * Company 导入模板行 DTO
@@ -1077,12 +1071,12 @@ export interface CompanyTemplate {
   /**
    * 可访问该公司的角色 ID 列表（RBAC 反向合并）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 可访问该公司的用户 ID 列表（RBAC 反向合并）
    */
-  userIds?: any;
+  userIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -1095,7 +1089,6 @@ export interface CompanyTemplate {
   remark?: string;
 
 }
-
 
 /**
  * Company 导入 DTO（独立实现，不继承 TemplateDto）
@@ -1336,12 +1329,12 @@ export interface CompanyImport {
   /**
    * 可访问该公司的角色 ID 列表（RBAC 反向合并）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 可访问该公司的用户 ID 列表（RBAC 反向合并）
    */
-  userIds?: any;
+  userIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -1354,7 +1347,6 @@ export interface CompanyImport {
   remark?: string;
 
 }
-
 
 /**
  * Company 导出 DTO（独立实现，不继承响应 Dto）

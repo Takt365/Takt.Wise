@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Accounting.Controlling
 // 文件名称：TaktCostCenterI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：CostCenter 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktCostCenter 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -91,13 +91,13 @@ public class TaktCostCenterI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.costcenter._self", "zh-HK", "成本中心信息_hk", "实体名称"),
 
             // entity.costcenter.code
-            new CultureLineSeedItem("entity.costcenter.code", "en-US", "成本中心编码_us", "成本中心编码（6 位，与部门编码同长；租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本中心编码规则生成并展示，非手输；单据类型菜单：成本中心）"),
+            new CultureLineSeedItem("entity.costcenter.code", "en-US", "成本中心编码_us", "成本中心编码（10 位；租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本中心编码规则生成并展示，非手输；单据类型菜单：成本中心）"),
             // entity.costcenter.code
-            new CultureLineSeedItem("entity.costcenter.code", "ja-JP", "成本中心编码_jp", "成本中心编码（6 位，与部门编码同长；租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本中心编码规则生成并展示，非手输；单据类型菜单：成本中心）"),
+            new CultureLineSeedItem("entity.costcenter.code", "ja-JP", "成本中心编码_jp", "成本中心编码（10 位；租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本中心编码规则生成并展示，非手输；单据类型菜单：成本中心）"),
             // entity.costcenter.code
-            new CultureLineSeedItem("entity.costcenter.code", "zh-CN", "成本中心编码", "成本中心编码（6 位，与部门编码同长；租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本中心编码规则生成并展示，非手输；单据类型菜单：成本中心）"),
+            new CultureLineSeedItem("entity.costcenter.code", "zh-CN", "成本中心编码", "成本中心编码（10 位；租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本中心编码规则生成并展示，非手输；单据类型菜单：成本中心）"),
             // entity.costcenter.code
-            new CultureLineSeedItem("entity.costcenter.code", "zh-HK", "成本中心编码_hk", "成本中心编码（6 位，与部门编码同长；租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本中心编码规则生成并展示，非手输；单据类型菜单：成本中心）"),
+            new CultureLineSeedItem("entity.costcenter.code", "zh-HK", "成本中心编码_hk", "成本中心编码（10 位；租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本中心编码规则生成并展示，非手输；单据类型菜单：成本中心）"),
 
             // entity.costcenter.name
             new CultureLineSeedItem("entity.costcenter.name", "en-US", "成本中心名称_us", "成本中心名称"),
@@ -172,22 +172,22 @@ public class TaktCostCenterI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.costcenter.level", "zh-HK", "成本中心层级_hk", "成本中心层级"),
 
             // entity.costcenter.validfrom
-            new CultureLineSeedItem("entity.costcenter.validfrom", "en-US", "生效日期_us", "生效日期"),
+            new CultureLineSeedItem("entity.costcenter.validfrom", "en-US", "有效起始日_us", "有效起始日"),
             // entity.costcenter.validfrom
-            new CultureLineSeedItem("entity.costcenter.validfrom", "ja-JP", "生效日期_jp", "生效日期"),
+            new CultureLineSeedItem("entity.costcenter.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
             // entity.costcenter.validfrom
-            new CultureLineSeedItem("entity.costcenter.validfrom", "zh-CN", "生效日期", "生效日期"),
+            new CultureLineSeedItem("entity.costcenter.validfrom", "zh-CN", "有效起始日", "有效起始日"),
             // entity.costcenter.validfrom
-            new CultureLineSeedItem("entity.costcenter.validfrom", "zh-HK", "生效日期_hk", "生效日期"),
+            new CultureLineSeedItem("entity.costcenter.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
             // entity.costcenter.validto
-            new CultureLineSeedItem("entity.costcenter.validto", "en-US", "失效日期_us", "失效日期"),
+            new CultureLineSeedItem("entity.costcenter.validto", "en-US", "有效截止日_us", "有效截止日"),
             // entity.costcenter.validto
-            new CultureLineSeedItem("entity.costcenter.validto", "ja-JP", "失效日期_jp", "失效日期"),
+            new CultureLineSeedItem("entity.costcenter.validto", "ja-JP", "有效截止日_jp", "有效截止日"),
             // entity.costcenter.validto
-            new CultureLineSeedItem("entity.costcenter.validto", "zh-CN", "失效日期", "失效日期"),
+            new CultureLineSeedItem("entity.costcenter.validto", "zh-CN", "有效截止日", "有效截止日"),
             // entity.costcenter.validto
-            new CultureLineSeedItem("entity.costcenter.validto", "zh-HK", "失效日期_hk", "失效日期"),
+            new CultureLineSeedItem("entity.costcenter.validto", "zh-HK", "有效截止日_hk", "有效截止日"),
 
             // entity.costcenter.sortorder
             new CultureLineSeedItem("entity.costcenter.sortorder", "en-US", "排序号_us", "排序号（回填）"),

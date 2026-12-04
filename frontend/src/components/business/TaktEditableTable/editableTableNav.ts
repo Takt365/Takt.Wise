@@ -82,12 +82,15 @@ export function resolveNextEditableCell(
     return rowIndex < rowCount - 1 ? { rowIndex: rowIndex + 1, columnKey } : null
   }
   if (direction === 'left') {
-    return colIdx > 0 ? { rowIndex, columnKey: navigableKeys[colIdx - 1]! } : null
+    const previousKey = navigableKeys[colIdx - 1]
+    if (colIdx <= 0 || !previousKey) return null
+    return { rowIndex, columnKey: previousKey }
   }
-  if (colIdx < navigableKeys.length - 1) {
-    return { rowIndex, columnKey: navigableKeys[colIdx + 1]! }
+  const nextKey = navigableKeys[colIdx + 1]
+  if (colIdx >= navigableKeys.length - 1 || !nextKey) {
+    return null
   }
-  return null
+  return { rowIndex, columnKey: nextKey }
 }
 
 /**

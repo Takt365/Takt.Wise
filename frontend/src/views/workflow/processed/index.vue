@@ -141,7 +141,6 @@ import FlowInstanceDetailForm from '@/views/workflow/processed/components/FlowIn
 import type { FlowInstanceListItem, FlowInstanceDetail, FlowTodoQuery } from '@/types/workflow/flowEngine.types'
 import { useWorkflowSignalRRefresh, WORKFLOW_TABLE_NAMES } from '@/composables/useWorkflowSignalrRefresh'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-
 const { t } = useI18n()
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
@@ -250,7 +249,7 @@ async function loadList() {
 
 /** 查询：页码置 1 并重新拉取 */
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadList()
 }
 
@@ -266,7 +265,7 @@ function handleReset() {
     startUserName: ''
   }
   startTimeRange.value = undefined
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadList()
 }
 
@@ -277,7 +276,7 @@ function handleAdvancedQuery() {
 
 /** 高级查询提交 */
 function handleAdvancedQuerySubmit() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadList()
   advancedQueryVisible.value = false
 }

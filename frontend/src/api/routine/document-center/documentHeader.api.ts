@@ -18,9 +18,10 @@ import type {
 import type {
   DocumentHeader,
   DocumentHeaderCreate,
+  DocumentHeaderQuery,
+  DocumentHeaderUpdate,
   DocumentSort,
-  DocumentStatus,
-  DocumentHeaderUpdate
+  DocumentStatus
 } from '@/types/routine/document-center/documentHeader.types';
 
 /**
@@ -38,7 +39,7 @@ const DOCUMENT_API_BASE = 'TaktDocumentHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<DocumentHeader>>} 分页结果
  */
-export function getDocumentHeaderList(queryDto: any): Promise<TaktPagedResult<DocumentHeader>> {
+export function getDocumentHeaderList(queryDto: DocumentHeaderQuery): Promise<TaktPagedResult<DocumentHeader>> {
   return request<TaktPagedResult<DocumentHeader>>({
     url: `${DOCUMENT_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importDocumentHeader(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportDocumentHeader(
-  query?: any,
+  query?: DocumentHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

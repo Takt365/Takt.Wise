@@ -19,7 +19,7 @@ namespace {{ table.entity_namespace }};
 /// {{ table.comment }}实体
 /// </summary>
 [SugarTable("{{ table.table_name }}", "{{ table.comment }}")]
-public class {{ table.entity_class_name }} : TaktCompanyEntityBase
+public class {{ table.entity_class_name }} : {{ table.entity_base_class }}
 {
 {{~ for col in columns ~}}
 {{~ if col.csharp_column_name != "Id" ~}}

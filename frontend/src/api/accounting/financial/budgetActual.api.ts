@@ -18,6 +18,7 @@ import type {
 import type {
   BudgetActual,
   BudgetActualCreate,
+  BudgetActualQuery,
   BudgetActualSort,
   BudgetActualStatus,
   BudgetActualUpdate
@@ -38,7 +39,7 @@ const BUDGET_ACTUAL_API_BASE = 'TaktBudgetActuals';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<BudgetActual>>} 分页结果
  */
-export function getBudgetActualList(queryDto: any): Promise<TaktPagedResult<BudgetActual>> {
+export function getBudgetActualList(queryDto: BudgetActualQuery): Promise<TaktPagedResult<BudgetActual>> {
   return request<TaktPagedResult<BudgetActual>>({
     url: `${BUDGET_ACTUAL_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importBudgetActual(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportBudgetActual(
-  query?: any,
+  query?: BudgetActualQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

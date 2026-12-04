@@ -200,14 +200,22 @@ public class TaktSalesQuotationHeadersController : TaktControllerBase
     /// <param name="plantCode">工厂代码</param>
     /// <param name="laborHourRate">人工小时费率</param>
     /// <param name="manufacturingHourRate">制造小时费率</param>
-    /// <returns>成品行、组件、工序、模具</returns>
+    /// <param name="includeBomDetails">是否返回构成/工序/模具；false 仅成品行</param>
+    /// <param name="componentPageIndex">构成页码（从 1）</param>
+    /// <param name="componentPageSize">构成每页大小（clamp）</param>
+    /// <param name="shareJudgmentOnly">true=仅采购件 F 判定行</param>
+    /// <returns>成品行、组件（当前页）、工序、模具</returns>
     [TaktPermission("logistics:sales:quotation:query", "销售报价机种分解预览")]
     [HttpGet("model-breakdown")]
     public async Task<IActionResult> PreviewSalesQuotationModelBreakdownAsync(
         [FromQuery] string modelCode,
         [FromQuery] string plantCode,
         [FromQuery] decimal laborHourRate = 0,
-        [FromQuery] decimal manufacturingHourRate = 0)
+        [FromQuery] decimal manufacturingHourRate = 0,
+        [FromQuery] bool includeBomDetails = true,
+        [FromQuery] int componentPageIndex = 1,
+        [FromQuery] int componentPageSize = 100,
+        [FromQuery] bool shareJudgmentOnly = false)
     {
         try
         {
@@ -215,7 +223,11 @@ public class TaktSalesQuotationHeadersController : TaktControllerBase
                 modelCode,
                 plantCode,
                 laborHourRate,
-                manufacturingHourRate);
+                manufacturingHourRate,
+                includeBomDetails,
+                componentPageIndex,
+                componentPageSize,
+                shareJudgmentOnly);
             return Success(result, "查询成功");
         }
         catch (Exception ex)

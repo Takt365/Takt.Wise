@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Procurement
 // 文件名称：TaktPurchaseInvoiceHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：PurchaseInvoiceHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPurchaseInvoiceHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktPurchaseInvoiceHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.purchaseinvoiceheader._self
             new CultureLineSeedItem("entity.purchaseinvoiceheader._self", "en-US", "Purchase Invoice Header Information_us", "实体名称"),
             // entity.purchaseinvoiceheader._self
-            new CultureLineSeedItem("entity.purchaseinvoiceheader._self", "ja-JP", "Takt采购发票主表信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseinvoiceheader._self", "ja-JP", "采购发票主表信息_jp", "实体名称"),
             // entity.purchaseinvoiceheader._self
-            new CultureLineSeedItem("entity.purchaseinvoiceheader._self", "zh-CN", "Takt采购发票主表信息", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseinvoiceheader._self", "zh-CN", "采购发票主表信息", "实体名称"),
             // entity.purchaseinvoiceheader._self
-            new CultureLineSeedItem("entity.purchaseinvoiceheader._self", "zh-HK", "Takt采购发票主表信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseinvoiceheader._self", "zh-HK", "采购发票主表信息_hk", "实体名称"),
 
             // entity.purchaseinvoiceheader.purchaseinvoicecode
             new CultureLineSeedItem("entity.purchaseinvoiceheader.purchaseinvoicecode", "en-US", "发票凭证编号_us", "发票凭证编号（前端表单选择编码规则后自动通过 TaktNumbering 发票凭证编号规则生成并展示，非手输；单据类型菜单：采购发票）"),

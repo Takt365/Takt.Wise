@@ -18,6 +18,7 @@ import {
   calculateAssyIndirectMinutes,
   calculateAssyInputMinutes,
   calculateStdMinutesFromOperationTimes,
+  shouldForceAssyStdCapacityEqualProdActualQty,
 } from '@/utils/taktProductionStat'
 
 /** 主表派生计算所需快照 */
@@ -27,6 +28,8 @@ export interface AssyOutputHeaderMasterCalcSnapshot {
   stdCapacity: number
   stdMinutes: number
   operationRatePercent: number
+  /** 生产类别 DictValue（EPP/FPP/RWP/MDP/CPP） */
+  prodCategory?: string
 }
 
 /** 明细派生计算入参 */
@@ -96,7 +99,7 @@ export async function resolveStdMinutesByMaterial(
 }
 
 /**
- * 计算单条组立日报明细派生字段（预览；MixedProd 编辑态沿用服务端值）
+ * 计算单条组立日报明细派生字段（预览；试产/返工/改修/清机或常规且 MixedProd≠0 时标准产能=实际产量）
  * @param master 主表快照
  * @param input 明细输入
  * @returns 派生结果
@@ -111,14 +114,18 @@ export function calculateAssyOutputLineDerived(
   const masterHourlyStdCapacity = Number.isFinite(master.stdCapacity) ? master.stdCapacity : 0
   const confirmMinutes = Number(input.confirmMinutes) || 0
   const prodActualQty = Number(input.prodActualQty) || 0
+  const mixedProd = Number(input.mixedProd) || 0
   const inputMinutes = calculateAssyInputMinutes(directLabor, confirmMinutes, prodActualQty)
-  const stdCapacity = calculateAssyDetailStdCapacity(
+  let stdCapacity = calculateAssyDetailStdCapacity(
     stdMinutes,
     masterHourlyStdCapacity,
     confirmMinutes,
     Number.isFinite(master.operationRatePercent) ? master.operationRatePercent : 0,
     prodActualQty
   )
+  if (shouldForceAssyStdCapacityEqualProdActualQty(master.prodCategory, mixedProd)) {
+    stdCapacity = prodActualQty
+  }
   const actualMinutes = calculateAssyActualMinutes(
     inputMinutes,
     confirmMinutes,

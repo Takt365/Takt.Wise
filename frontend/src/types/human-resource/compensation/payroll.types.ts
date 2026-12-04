@@ -73,14 +73,14 @@ export interface PayrollExport {
   formulaSetCode?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate: string;
+  validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 状态（字典 sys_normal_disable）
@@ -114,3 +114,185 @@ export interface PayrollExport {
 
 }
 
+/**
+ * PayrollQuery
+ * @description 对应后端 TaktPayrollQueryDto
+ */
+export interface PayrollQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 薪酬体系编码（租户+公司内唯一） ///
+   */
+  payrollCode?: string;
+
+  /**
+   * /// 薪酬体系名称 ///
+   */
+  payrollName?: string;
+
+  /**
+   * /// 关联薪级表 ID ///
+   */
+  payScaleId?: string;
+
+  /**
+   * /// 默认公式方案编码（整单工资核算，见 TaktSalaryFormula.set_code） ///
+   */
+  formulaSetCode?: string;
+
+  /**
+   * /// 有效起始日（范围查询-开始） ///
+   */
+  validFromStart?: string;
+
+  /**
+   * /// 有效起始日（范围查询-结束） ///
+   */
+  validFromEnd?: string;
+
+  /**
+   * /// 有效截止日（范围查询-开始） ///
+   */
+  validToStart?: string;
+
+  /**
+   * /// 有效截止日（范围查询-结束） ///
+   */
+  validToEnd?: string;
+
+  /**
+   * /// 说明 ///
+   */
+  payrollDescription?: string;
+
+  /**
+   * /// 关联工厂 ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 状态（字典 sys_normal_disable） ///
+   */
+  payrollStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * PayrollCreate
+ * @description 对应后端 TaktPayrollCreateDto
+ */
+export interface PayrollCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 薪酬体系编码（租户+公司内唯一） ///
+   */
+  payrollCode: string;
+
+  /**
+   * /// 薪酬体系名称 ///
+   */
+  payrollName: string;
+
+  /**
+   * /// 关联薪级表 ID ///
+   */
+  payScaleId?: string;
+
+  /**
+   * /// 默认公式方案编码（整单工资核算，见 TaktSalaryFormula.set_code） ///
+   */
+  formulaSetCode?: string;
+
+  /**
+   * /// 有效起始日 ///
+   */
+  validFrom: string;
+
+  /**
+   * /// 有效截止日 ///
+   */
+  validTo?: string;
+
+  /**
+   * /// 说明 ///
+   */
+  payrollDescription?: string;
+
+  /**
+   * /// 关联工厂 ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 状态（字典 sys_normal_disable） ///
+   */
+  payrollStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * PayrollUpdate
+ * @description 对应后端 TaktPayrollUpdateDto
+ */
+export interface PayrollUpdate extends PayrollCreate {
+  /**
+   * /// PayrollID（标识要更新的实体） ///
+   */
+  payrollId: string;
+}

@@ -18,6 +18,7 @@ import type {
 import type {
   HelpTicketCategoryAssign,
   TicketCategoryAssignCreate,
+  TicketCategoryAssignQuery,
   TicketCategoryAssignSort,
   TicketCategoryAssignUpdate
 } from '@/types/routine/help-desk/helpTicketCategoryAssign.types';
@@ -37,7 +38,7 @@ const TICKET_CATEGORY_ASSIGN_API_BASE = 'TaktHelpTicketCategoryAssigns';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<HelpTicketCategoryAssign>>} 分页结果
  */
-export function getTicketCategoryAssignList(queryDto: any): Promise<TaktPagedResult<HelpTicketCategoryAssign>> {
+export function getTicketCategoryAssignList(queryDto: TicketCategoryAssignQuery): Promise<TaktPagedResult<HelpTicketCategoryAssign>> {
   return request<TaktPagedResult<HelpTicketCategoryAssign>>({
     url: `${TICKET_CATEGORY_ASSIGN_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importTicketCategoryAssign(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTicketCategoryAssign(
-  query?: any,
+  query?: TicketCategoryAssignQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

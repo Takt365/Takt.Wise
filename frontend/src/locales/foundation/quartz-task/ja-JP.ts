@@ -19,6 +19,11 @@ export default {
       costingMonthPlaceholder: '原価計算月を選択',
       costingMonthRequired: '原価計算月を選択してください',
       hint: 'ターゲット DB と原価計算月の両方が必須です。パラメータなしの Cron は当月、DB はタスク ExecuteParams を使用します。',
+      sourceModalTitle: 'ソース DB と会計期間を選択',
+      accountingPeriod: '会計期間',
+      accountingPeriodPlaceholder: '会計期間を選択',
+      accountingPeriodRequired: '会計期間を選択してください',
+      sourceHint: '選択したソース DB の会計期間で利益センター伝票を集計し材料費を計算します。新規は未登録行のみ。再計算は既存行を上書きし、変更前後の全項目を拡張フィールドへ追記します。',
       scope: 'このタスクは会社 {company}、工場 {plant} のみを対象にします。',
     },
     executeDb: {

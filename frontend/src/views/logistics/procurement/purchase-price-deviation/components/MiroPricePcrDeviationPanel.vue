@@ -49,8 +49,17 @@
               {{ formatDeviationPercent((record as MiroPricePcrDeviationRow).deviationPercent) }}
             </span>
           </template>
+          <template v-else-if="column.key === 'pirPurchaseConditionCodes'">
+            <span>{{ (record as MiroPricePcrDeviationRow).pirPurchaseConditionCodes || '—' }}</span>
+          </template>
           <template v-else-if="column.key === 'pirPricesText'">
-            <span class="whitespace-pre-wrap break-all text-xs">{{ (record as MiroPricePcrDeviationRow).pirPricesText || '—' }}</span>
+            <span class="tabular-nums">{{ formatUnitPrice((record as MiroPricePcrDeviationRow).closestPirNormalizedUnitPrice) }}</span>
+          </template>
+          <template v-else-if="column.key === 'materialCode'">
+            <span>{{ (record as MiroPricePcrDeviationRow).materialCode }}</span>
+          </template>
+          <template v-else-if="column.key === 'materialDescription'">
+            <span>{{ (record as MiroPricePcrDeviationRow).materialDescription || '—' }}</span>
           </template>
           <template v-else-if="column.key === 'supplierCode'">
             <span>{{ (record as MiroPricePcrDeviationRow).supplierCode }} {{ (record as MiroPricePcrDeviationRow).supplierName }}</span>
@@ -73,6 +82,7 @@
  * MIRO价偏离明细面板
  */
 import { message } from 'ant-design-vue'
+import { readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -84,11 +94,7 @@ import type {
   MiroPricePcrDeviationRow,
 } from '@/types/logistics/procurement/purchasePriceDeviation.types'
 import { useTableRefresh } from '@/composables/useTableRefresh'
-import {
-  ensureTaktPaginationConfigAsync,
-  getTaktDefaultPageIndex,
-  getTaktDefaultPageSize,
-} from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { taktTrendExportFileNames } from '@/utils/naming'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
@@ -118,9 +124,9 @@ const localePrefix = 'logistics.procurement.purchase-price-deviation.page'
 /** 列表数据 */
 const dataSource = ref<MiroPricePcrDeviationRow[]>([])
 /** 当前页 */
-const currentPage = ref(1)
+const currentPage = ref(getTaktDefaultPageIndex())
 /** 页大小 */
-const pageSize = ref(20)
+const pageSize = ref(getTaktDefaultPageSize())
 /** 总数 */
 const total = ref(0)
 /** 命中总数 */
@@ -147,8 +153,9 @@ const visibleColumnKeys = [
   'materialDescription',
   'quantity',
   'miroUnitPrice',
-  'pirValidPeriod',
   'pirPricesText',
+  'pirPurchaseConditionCodes',
+  'pirValidPeriod',
   'deviationAmount',
   'deviationPercent',
 ]
@@ -164,8 +171,9 @@ const columns = computed<TableColumnType[]>(() => [
   { title: t(`${localePrefix}.columns.materialDescription`), dataIndex: 'materialDescription', key: 'materialDescription', width: 160, ellipsis: true },
   { title: t(`${localePrefix}.columns.quantity`), dataIndex: 'quantity', key: 'quantity', width: 100, align: 'right' },
   { title: t(`${localePrefix}.columns.miroUnitPrice`), dataIndex: 'miroUnitPrice', key: 'miroUnitPrice', width: 110, align: 'right' },
+  { title: t(`${localePrefix}.columns.pirPricesText`), dataIndex: 'closestPirNormalizedUnitPrice', key: 'pirPricesText', width: 120, align: 'right' },
+  { title: t(`${localePrefix}.columns.pirPurchaseConditionCodes`), dataIndex: 'pirPurchaseConditionCodes', key: 'pirPurchaseConditionCodes', width: 130, ellipsis: true },
   { title: t(`${localePrefix}.columns.pirValidPeriod`), dataIndex: 'pirValidPeriod', key: 'pirValidPeriod', width: 200, ellipsis: true },
-  { title: t(`${localePrefix}.columns.pirPricesText`), dataIndex: 'pirPricesText', key: 'pirPricesText', width: 360, ellipsis: true },
   { title: t(`${localePrefix}.columns.deviationAmount`), dataIndex: 'deviationAmount', key: 'deviationAmount', width: 110, align: 'right' },
   { title: t(`${localePrefix}.columns.deviationPercent`), dataIndex: 'deviationPercent', key: 'deviationPercent', width: 100, align: 'right' },
 ])
@@ -253,6 +261,21 @@ function stopTableScrollObserve(): void {
 }
 
 /**
+ * 期间跨月数（含首尾月）
+ * @param {string} start 开始年月 YYYY-MM
+ * @param {string} end 结束年月 YYYY-MM
+ * @returns {number} 月数
+ */
+function periodMonthCount(start: string, end: string): number {
+  const [startYear, startMonth] = start.split('-').map(Number)
+  const [endYear, endMonth] = end.split('-').map(Number)
+  if (!startYear || !startMonth || !endYear || !endMonth) {
+    return 0
+  }
+  return ((endYear - startYear) * 12) + endMonth - startMonth + 1
+}
+
+/**
  * 组装查询 DTO
  * @returns {MiroPricePcrDeviationQuery | null} 查询；缺必填则为 null
  */
@@ -263,6 +286,9 @@ function buildQuery(): MiroPricePcrDeviationQuery | null {
   }
   const range = props.periodRange
   if (!range?.[0] || !range?.[1]) {
+    return null
+  }
+  if (periodMonthCount(range[0], range[1]) > 1 && (!props.supplierCode?.trim() || !props.materialCode?.trim())) {
     return null
   }
   return {
@@ -369,10 +395,11 @@ async function handleExport(): Promise<void> {
       sheetName,
       exportName,
     )
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+    const download = readExportDownload(exportMeta)
+    const blob = download.blob
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase,
     })
     const url = window.URL.createObjectURL(blob)
@@ -392,7 +419,11 @@ useTableRefresh(loadData)
 watch(
   () => props.trendFilter,
   () => {
-    if (!props.plantCode?.trim()) {
+    const range = props.periodRange
+    if (!range?.[0] || !range?.[1]) {
+      return
+    }
+    if (periodMonthCount(range[0], range[1]) > 1 && (!props.supplierCode?.trim() || !props.materialCode?.trim())) {
       return
     }
     void reload()

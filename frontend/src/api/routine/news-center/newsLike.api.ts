@@ -19,6 +19,7 @@ import type {
   NewsLike,
   NewsLikeCreate,
   NewsLikeObsolete,
+  NewsLikeQuery,
   NewsLikeUpdate
 } from '@/types/routine/news-center/newsLike.types';
 
@@ -37,7 +38,7 @@ const NEWS_LIKE_API_BASE = 'TaktNewsLikes';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<NewsLike>>} 分页结果
  */
-export function getNewsLikeList(queryDto: any): Promise<TaktPagedResult<NewsLike>> {
+export function getNewsLikeList(queryDto: NewsLikeQuery): Promise<TaktPagedResult<NewsLike>> {
   return request<TaktPagedResult<NewsLike>>({
     url: `${NEWS_LIKE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importNewsLike(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportNewsLike(
-  query?: any,
+  query?: NewsLikeQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -29,7 +29,7 @@ export interface CostElement extends CompanyDtoBase {
   costElementId: string;
 
   /**
-   * 成本要素编码（4位，租户+公司内唯一）
+   * 成本要素编码（20位，租户+公司内唯一）
    */
   costElementCode: string;
 
@@ -59,12 +59,12 @@ export interface CostElement extends CompanyDtoBase {
   costElementLevel: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 
@@ -80,7 +80,6 @@ export interface CostElement extends CompanyDtoBase {
 
 }
 
-
 /**
  * CostElement 树形列表/树选择 DTO（含子节点）
  * 对应 GetCostElementTreeAsync 等接口
@@ -94,7 +93,6 @@ export interface CostElementTree extends CostElement {
   children: CostElementTree[];
 
 }
-
 
 /**
  * CostElement 分页查询 DTO
@@ -124,7 +122,7 @@ export interface CostElementQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 成本要素编码（4位，租户+公司内唯一）
+   * 成本要素编码（20位，租户+公司内唯一）
    */
   costElementCode?: string;
 
@@ -154,22 +152,22 @@ export interface CostElementQuery extends TaktPagedQuery {
   costElementLevel?: number;
 
   /**
-   * 生效日期（范围查询-开始）
+   * 有效起始日（范围查询-开始）
    */
   validFromStart?: string;
 
   /**
-   * 生效日期（范围查询-结束）
+   * 有效起始日（范围查询-结束）
    */
   validFromEnd?: string;
 
   /**
-   * 失效日期（范围查询-开始）
+   * 有效截止日（范围查询-开始）
    */
   validToStart?: string;
 
   /**
-   * 失效日期（范围查询-结束）
+   * 有效截止日（范围查询-结束）
    */
   validToEnd?: string;
 
@@ -205,7 +203,6 @@ export interface CostElementQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建CostElement DTO
  * 对应前端 CostElementCreate
@@ -233,7 +230,7 @@ export interface CostElementCreate {
   plantCode: string;
 
   /**
-   * 成本要素编码（4位，租户+公司内唯一）
+   * 成本要素编码（20位，租户+公司内唯一）
    */
   costElementCode: string;
 
@@ -263,12 +260,12 @@ export interface CostElementCreate {
   costElementLevel: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 
@@ -289,7 +286,6 @@ export interface CostElementCreate {
 
 }
 
-
 /**
  * 更新CostElement DTO
  * 继承 TaktCostElementCreateDto，添加 CostElementId 字段
@@ -303,7 +299,6 @@ export interface CostElementUpdate extends CostElementCreate {
   costElementId: string;
 
 }
-
 
 /**
  * CostElement 状态更新 DTO
@@ -323,7 +318,6 @@ export interface CostElementStatus {
 
 }
 
-
 /**
  * CostElement 排序更新 DTO
  * 对应前端 CostElementSort
@@ -341,7 +335,6 @@ export interface CostElementSort {
   sortOrder: number;
 
 }
-
 
 /**
  * CostElement 导入模板行 DTO
@@ -370,7 +363,7 @@ export interface CostElementTemplate {
   plantCode?: string;
 
   /**
-   * 成本要素编码（4位，租户+公司内唯一）
+   * 成本要素编码（20位，租户+公司内唯一）
    */
   costElementCode?: string;
 
@@ -400,12 +393,12 @@ export interface CostElementTemplate {
   costElementLevel?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo?: string;
 
@@ -425,7 +418,6 @@ export interface CostElementTemplate {
   remark?: string;
 
 }
-
 
 /**
  * CostElement 导入 DTO（独立实现，不继承 TemplateDto）
@@ -454,7 +446,7 @@ export interface CostElementImport {
   plantCode?: string;
 
   /**
-   * 成本要素编码（4位，租户+公司内唯一）
+   * 成本要素编码（20位，租户+公司内唯一）
    */
   costElementCode?: string;
 
@@ -484,12 +476,12 @@ export interface CostElementImport {
   costElementLevel?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo?: string;
 
@@ -509,7 +501,6 @@ export interface CostElementImport {
   remark?: string;
 
 }
-
 
 /**
  * CostElement 导出 DTO（独立实现，不继承响应 Dto）
@@ -538,7 +529,7 @@ export interface CostElementExport {
   cultureCode: string;
 
   /**
-   * 成本要素编码（4位，租户+公司内唯一）
+   * 成本要素编码（20位，租户+公司内唯一）
    */
   costElementCode: string;
 
@@ -568,12 +559,12 @@ export interface CostElementExport {
   costElementLevel: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 

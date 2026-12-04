@@ -33,8 +33,8 @@ export const BILLOFMATERIALLINESUBSTITUTE_LIST_FIELDS = [
   'materialUnit',
   'usageRatio',
   'isEnabled',
-  'effectiveDate',
-  'expiryDate',
+  'validFrom',
+  'validTo',
   'isObsolete',
 ] as const
 
@@ -53,8 +53,8 @@ export const BILLOFMATERIALLINESUBSTITUTE_DEFAULT_VISIBLE_COLUMN_KEYS = [
   'materialUnit',
   'usageRatio',
   'isEnabled',
-  'effectiveDate',
-  'expiryDate',
+  'validFrom',
+  'validTo',
   'isObsolete',
   'action',
 ] as const
@@ -86,8 +86,8 @@ export const BILLOFMATERIALLINESUBSTITUTE_PLACEHOLDER = {
   materialUnit: 'select',
   usageRatio: 'select',
   isEnabled: 'select',
-  effectiveDate: 'optional',
-  expiryDate: 'optional',
+  validFrom: 'optional',
+  validTo: 'optional',
   isObsolete: 'select',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
@@ -104,10 +104,10 @@ export const BILLOFMATERIALLINESUBSTITUTE_QUERY_STRING_FIELDS = [
   'substituteMaterialCode',
   'substituteGroup',
   'materialUnit',
-  'effectiveDateStart',
-  'effectiveDateEnd',
-  'expiryDateStart',
-  'expiryDateEnd',
+  'validFromStart',
+  'validFromEnd',
+  'validToStart',
+  'validToEnd',
   'createdAtStart',
   'createdAtEnd',
   'extField',

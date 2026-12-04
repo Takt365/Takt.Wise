@@ -256,7 +256,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})`;
+const formState = reactive<Record<string, unknown>>({})`;
 }
 
 module.exports = {

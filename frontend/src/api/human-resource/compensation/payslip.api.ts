@@ -18,6 +18,7 @@ import type {
 import type {
   Payslip,
   PayslipCreate,
+  PayslipQuery,
   PayslipStatus,
   PayslipUpdate
 } from '@/types/human-resource/compensation/payslip.types';
@@ -37,7 +38,7 @@ const PAYSLIP_API_BASE = 'TaktPayslips';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Payslip>>} 分页结果
  */
-export function getPayslipList(queryDto: any): Promise<TaktPagedResult<Payslip>> {
+export function getPayslipList(queryDto: PayslipQuery): Promise<TaktPagedResult<Payslip>> {
   return request<TaktPagedResult<Payslip>>({
     url: `${PAYSLIP_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importPayslip(file: globalThis.File, sheetName?: string): Promis
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPayslip(
-  query?: any,
+  query?: PayslipQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -19,6 +19,7 @@ import type {
   TripLine,
   TripLineCreate,
   TripLineObsolete,
+  TripLineQuery,
   TripLineUpdate
 } from '@/types/human-resource/attendance/tripLine.types';
 
@@ -37,7 +38,7 @@ const TRIP_LINE_API_BASE = 'TaktTripLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<TripLine>>} 分页结果
  */
-export function getTripLineList(queryDto: any): Promise<TaktPagedResult<TripLine>> {
+export function getTripLineList(queryDto: TripLineQuery): Promise<TaktPagedResult<TripLine>> {
   return request<TaktPagedResult<TripLine>>({
     url: `${TRIP_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importTripLine(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTripLine(
-  query?: any,
+  query?: TripLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

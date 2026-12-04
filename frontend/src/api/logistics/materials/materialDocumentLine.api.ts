@@ -19,6 +19,7 @@ import type {
   MaterialDocumentLine,
   MaterialDocumentLineCreate,
   MaterialDocumentLineObsolete,
+  MaterialDocumentLineQuery,
   MaterialDocumentLineUpdate
 } from '@/types/logistics/materials/materialDocumentLine.types';
 
@@ -37,7 +38,7 @@ const MATERIAL_DOCUMENT_LINE_API_BASE = 'TaktMaterialDocumentLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaterialDocumentLine>>} 分页结果
  */
-export function getMaterialDocumentLineList(queryDto: any): Promise<TaktPagedResult<MaterialDocumentLine>> {
+export function getMaterialDocumentLineList(queryDto: MaterialDocumentLineQuery): Promise<TaktPagedResult<MaterialDocumentLine>> {
   return request<TaktPagedResult<MaterialDocumentLine>>({
     url: `${MATERIAL_DOCUMENT_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importMaterialDocumentLine(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaterialDocumentLine(
-  query?: any,
+  query?: MaterialDocumentLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

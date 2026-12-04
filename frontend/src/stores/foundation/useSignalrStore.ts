@@ -510,6 +510,10 @@ export const useSignalRStore = defineStore('signalr', () => {
           });
         },
         onOnlineMessage: (event) => {
+          // 仅本页会话首次连接提示；自动重连再弹「欢迎上线」会被当成整页刷新
+          if (!taktSignalRManager.shouldShowOnlineWelcome()) {
+            return;
+          }
           notify({
             type: 'success',
             message: translateLocaleMessage('common.feedback.connect.success'),
@@ -622,6 +626,7 @@ export const useSignalRStore = defineStore('signalr', () => {
    * 重置 SignalR 状态
    */
   function resetSignalRState(): void {
+    taktSignalRManager.resetSessionFlags();
     connectHubState.value = signalR.HubConnectionState.Disconnected;
     notificationHubState.value = signalR.HubConnectionState.Disconnected;
     ecChangeHubState.value = signalR.HubConnectionState.Disconnected;

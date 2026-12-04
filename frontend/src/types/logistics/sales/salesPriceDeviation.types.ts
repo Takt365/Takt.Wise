@@ -29,6 +29,8 @@ export interface SalesPriceDeviationQuery extends TaktPagedQuery {
   materialCode?: string;
   /** SCR 条件类型 */
   priceType?: string;
+  /** 涨跌筛选：空 / changed / up / down */
+  trendFilter?: string;
 }
 
 /**
@@ -42,7 +44,7 @@ export interface SalesPricePeriodPrice {
   priceType: string;
   /** 有效起始日 */
   validFrom: string;
-  /** 有效截至日 */
+  /** 有效截止日 */
   validTo: string;
   /** item / scaleQuantity / scaleValue */
   priceSource: string;
@@ -105,6 +107,8 @@ export interface SalesPriceDeviationRow {
   scrPricesText: string;
   /** SCR 记录号（分号拼接） */
   scrSalesConditionCodes: string;
+  /** SCR 生效周期 ValidFrom~ValidTo */
+  scrValidPeriod?: string;
   /** SCR 有效起 */
   scrValidFrom?: string | null;
   /** SCR 有效止 */
@@ -129,5 +133,71 @@ export interface SalesPriceDeviationResult {
   /** 同周期无 SCR */
   noScrCount: number;
   /** 有 SCR 但单价不在价目中 */
+  priceAbsentCount: number;
+}
+
+/**
+ * billing 价偏离查询
+ * @description 对应后端 TaktSalesBillingPriceDeviationQueryDto
+ */
+export type SalesBillingPriceDeviationQuery = SalesPriceDeviationQuery
+
+/**
+ * billing 价偏离行
+ * @description 对应后端 TaktSalesBillingPriceDeviationDto
+ */
+export interface SalesBillingPriceDeviationRow {
+  /** 工厂 */
+  plantCode: string;
+  /** 开票凭证 */
+  billingDocumentCode: string;
+  /** 行号 */
+  lineNumber: number;
+  /** 开票日期 */
+  billingDate: string;
+  /** 客户 */
+  customerCode: string;
+  /** 物料 */
+  materialCode: string;
+  /** 物料描述 */
+  materialDescription: string;
+  /** 币种 */
+  currencyCode: string;
+  /** 数量 */
+  quantity: number;
+  /** 开票单价 */
+  billingUnitPrice: number;
+  /** 销售订单 */
+  salesDocumentCode?: string | null;
+  /** no_scr / price_absent */
+  matchReason: string;
+  /** 条件价目文案 */
+  scrPricesText: string;
+  /** 这一笔销售条件编码 */
+  scrSalesConditionCodes: string;
+  /** 生效周期 */
+  scrValidPeriod: string;
+  /** 条件折算单价 */
+  closestScrNormalizedUnitPrice?: number | null;
+  /** 价差 */
+  deviationAmount?: number | null;
+  /** 价差比 */
+  deviationPercent?: number | null;
+  /** up / down / none */
+  deviationTrend: string;
+}
+
+/**
+ * billing 价偏离分析结果
+ * @description 对应后端 TaktSalesBillingPriceDeviationResultDto
+ */
+export interface SalesBillingPriceDeviationResult {
+  /** 分页明细 */
+  paged: TaktPagedResult<SalesBillingPriceDeviationRow>;
+  /** 命中行总数 */
+  deviationCount: number;
+  /** 无条件 */
+  noScrCount: number;
+  /** 偏离适用价 */
   priceAbsentCount: number;
 }

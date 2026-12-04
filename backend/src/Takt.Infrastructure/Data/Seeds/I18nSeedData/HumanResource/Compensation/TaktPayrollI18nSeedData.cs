@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.HumanResource.Compensation
 // 文件名称：TaktPayrollI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：Payroll 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPayroll 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -126,23 +126,23 @@ public class TaktPayrollI18nSeedData : ITaktSeedDataCoordinator
             // entity.payroll.formulasetcode
             new CultureLineSeedItem("entity.payroll.formulasetcode", "zh-HK", "公式方案编码_hk", "公式方案编码（关联 TaktSalaryFormula.SetCode，同编码多行步骤；整单工资核算时使用）"),
 
-            // entity.payroll.effectivedate
-            new CultureLineSeedItem("entity.payroll.effectivedate", "en-US", "生效日期_us", "生效日期"),
-            // entity.payroll.effectivedate
-            new CultureLineSeedItem("entity.payroll.effectivedate", "ja-JP", "生效日期_jp", "生效日期"),
-            // entity.payroll.effectivedate
-            new CultureLineSeedItem("entity.payroll.effectivedate", "zh-CN", "生效日期", "生效日期"),
-            // entity.payroll.effectivedate
-            new CultureLineSeedItem("entity.payroll.effectivedate", "zh-HK", "生效日期_hk", "生效日期"),
+            // entity.payroll.validfrom
+            new CultureLineSeedItem("entity.payroll.validfrom", "en-US", "有效起始日_us", "有效起始日"),
+            // entity.payroll.validfrom
+            new CultureLineSeedItem("entity.payroll.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
+            // entity.payroll.validfrom
+            new CultureLineSeedItem("entity.payroll.validfrom", "zh-CN", "有效起始日", "有效起始日"),
+            // entity.payroll.validfrom
+            new CultureLineSeedItem("entity.payroll.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
-            // entity.payroll.expirydate
-            new CultureLineSeedItem("entity.payroll.expirydate", "en-US", "失效日期_us", "失效日期"),
-            // entity.payroll.expirydate
-            new CultureLineSeedItem("entity.payroll.expirydate", "ja-JP", "失效日期_jp", "失效日期"),
-            // entity.payroll.expirydate
-            new CultureLineSeedItem("entity.payroll.expirydate", "zh-CN", "失效日期", "失效日期"),
-            // entity.payroll.expirydate
-            new CultureLineSeedItem("entity.payroll.expirydate", "zh-HK", "失效日期_hk", "失效日期"),
+            // entity.payroll.validto
+            new CultureLineSeedItem("entity.payroll.validto", "en-US", "有效截止日_us", "有效截止日"),
+            // entity.payroll.validto
+            new CultureLineSeedItem("entity.payroll.validto", "ja-JP", "有效截止日_jp", "有效截止日"),
+            // entity.payroll.validto
+            new CultureLineSeedItem("entity.payroll.validto", "zh-CN", "有效截止日", "有效截止日"),
+            // entity.payroll.validto
+            new CultureLineSeedItem("entity.payroll.validto", "zh-HK", "有效截止日_hk", "有效截止日"),
 
             // entity.payroll.description
             new CultureLineSeedItem("entity.payroll.description", "en-US", "说明_us", "说明"),

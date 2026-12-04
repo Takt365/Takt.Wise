@@ -55,26 +55,852 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>
-    /// 获取设变看板列表（分页）
+    /// 获取设变看板列表（分页）。SqlSugar 执行表 InnerJoin 主表，CountAsync + Skip/Take；仅页内主表 BuildRows
     /// </summary>
-    /// <param name="queryDto">查询 DTO</param>
+    /// <param name="queryDto">查询 DTO（PageIndex/PageSize/PanelKey + 录入起止）</param>
     /// <returns>分页结果</returns>
     public async Task<TaktPagedResult<TaktEcKanbanDto>> GetEcKanbanListAsync(TaktEcKanbanQueryDto queryDto)
     {
         EnsureThreeLayerContext();
+        ArgumentNullException.ThrowIfNull(queryDto);
         var pageIndex = TaktPagedClamp.NormalizePageIndex(queryDto.PageIndex);
         var pageSize = TaktPagedClamp.NormalizePageSize(queryDto.PageSize);
-        var (masters, total) = await _ecTeRepository.GetPagedAsync(
-            ListExpression(queryDto),
-            pageIndex,
-            pageSize,
-            x => x.EcIssueDate,
-            true,
-            thenBy: x => x.EcCode,
-            thenByDesc: false);
-        var page = await BuildRowsAsync(masters);
+        var panelKey = NormalizeKanbanPanelKey(queryDto.PanelKey);
+        if (!HasKanbanListScope(queryDto))
+        {
+            return TaktPagedResult<TaktEcKanbanDto>.Create([], 0, pageIndex, pageSize);
+        }
+        // 与敏感词/系统属性一致：谓词 → Count → Skip/Take → 本页键 1:1 映射；禁止 BuildRows 后再内存过滤丢行
+        var skip = TaktPagedClamp.ComputeSkip(pageIndex, pageSize);
+        var (pageKeys, total) = await QueryKanbanDisplayPageAsync(queryDto, panelKey, skip, pageSize);
+        if (pageKeys.Count == 0)
+        {
+            return TaktPagedResult<TaktEcKanbanDto>.Create([], total, pageIndex, pageSize);
+        }
+        var page = panelKey is "pur" or "iqc" or "mc" or "mtl"
+            ? await MapDeptPanelPageByExecIdsAsync(pageKeys, panelKey)
+            : await MapProductionPanelPageByExecIdsAsync(pageKeys);
         FillIdentityFromPcLines(page);
         return TaktPagedResult<TaktEcKanbanDto>.Create(page, total, pageIndex, pageSize);
+    }
+
+    /// <summary>
+    /// 列表是否具备查询范围（须录入起止）
+    /// </summary>
+    /// <param name="queryDto">查询</param>
+    /// <returns>可查则为 true</returns>
+    private static bool HasKanbanListScope(TaktEcKanbanQueryDto queryDto)
+    {
+        return queryDto.EcEntryDateStart.HasValue && queryDto.EcEntryDateEnd.HasValue;
+    }
+
+    /// <summary>
+    /// 看板列表页签键规范化
+    /// </summary>
+    /// <param name="panelKey">原始页签</param>
+    /// <returns>production / pur / iqc / mc / mtl</returns>
+    private static string NormalizeKanbanPanelKey(string? panelKey)
+    {
+        var key = (panelKey ?? string.Empty).Trim().ToLowerInvariant();
+        return key switch
+        {
+            "pur" or "iqc" or "mc" or "mtl" => key,
+            _ => "production",
+        };
+    }
+
+    /// <summary>
+    /// Join 分页行（执行行主键 + 主表；须 set，供 SqlSugar Select 投影）
+    /// </summary>
+    private sealed class KanbanJoinPageRow
+    {
+        /// <summary>主表 Id</summary>
+        public long MasterId { get; set; }
+        /// <summary>设变单号</summary>
+        public string EcCode { get; set; } = string.Empty;
+        /// <summary>执行行主键</summary>
+        public long ExecId { get; set; }
+        /// <summary>执行行号</summary>
+        public int LineNumber { get; set; }
+        /// <summary>录入日期（排序用；与列表筛选期间一致）</summary>
+        public DateTime? EcEntryDate { get; set; }
+        /// <summary>发行日期（次排序）</summary>
+        public DateTime? EcIssueDate { get; set; }
+    }
+
+    /// <summary>
+    /// 执行表 InnerJoin 主表后 Count + Skip/Take（对齐 TaktEcStatService：直接 Join，禁止嵌套 masters 子查询 / ntext CAST）
+    /// </summary>
+    /// <param name="queryDto">查询</param>
+    /// <param name="panelKey">页签</param>
+    /// <param name="skip">跳过</param>
+    /// <param name="take">本页条数</param>
+    /// <returns>本页键与总行数</returns>
+    private async Task<(List<KanbanJoinPageRow> Rows, int Total)> QueryKanbanDisplayPageAsync(
+        TaktEcKanbanQueryDto queryDto,
+        string panelKey,
+        int skip,
+        int take)
+    {
+        var planned = TaktEcScopeConstants.PlannedMaterialStatus;
+        return panelKey switch
+        {
+            "pur" => await QueryPurDisplayPageAsync(queryDto, planned, skip, take),
+            "iqc" => await QueryIqcDisplayPageAsync(queryDto, planned, skip, take),
+            "mc" => await QueryMcDisplayPageAsync(queryDto, planned, skip, take),
+            "mtl" => await QueryMtlDisplayPageAsync(queryDto, planned, skip, take),
+            _ => await QueryPcDisplayPageAsync(queryDto, planned, skip, take),
+        };
+    }
+
+    /// <summary>
+    /// 生管脊柱 Join 分页（本表 ExecContent 排除 EOL/HALB/ROH，禁止查明细）
+    /// </summary>
+    private Task<(List<KanbanJoinPageRow> Rows, int Total)> QueryPcDisplayPageAsync(
+        TaktEcKanbanQueryDto queryDto, string planned, int skip, int take)
+    {
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        // Join 首别名必须为 x（与 ReadKanbanJoinPageAsync OrderBy / TaktEcStatService 一致）
+        var query = _db.Queryable<TaktEcPc>()
+            .InnerJoin<TaktEcTe>((x, te) =>
+                x.TenantCode == te.TenantCode
+                && x.CompanyCode == te.CompanyCode
+                && x.PlantCode == te.PlantCode
+                && x.EcCode == te.EcCode)
+            .Where((x, te) =>
+                x.TenantCode == tenant
+                && x.CompanyCode == company
+                && x.IsDeleted == 0
+                && x.IsObsolete == 0
+                && te.IsDeleted == 0)
+            .Where((x, te) =>
+                x.DiscontinuedStatus == null
+                || x.DiscontinuedStatus == ""
+                || x.DiscontinuedStatus == planned);
+        query = ApplyKanbanExecContentExclude(query);
+        query = ApplyKanbanTeFilters(query, queryDto);
+        return ReadKanbanJoinPageAsync(query, skip, take);
+    }
+
+    /// <summary>采购 Join 分页</summary>
+    private Task<(List<KanbanJoinPageRow> Rows, int Total)> QueryPurDisplayPageAsync(
+        TaktEcKanbanQueryDto queryDto, string planned, int skip, int take)
+    {
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var query = _db.Queryable<TaktEcPur>()
+            .InnerJoin<TaktEcTe>((x, te) =>
+                x.TenantCode == te.TenantCode
+                && x.CompanyCode == te.CompanyCode
+                && x.PlantCode == te.PlantCode
+                && x.EcCode == te.EcCode)
+            .Where((x, te) =>
+                x.TenantCode == tenant
+                && x.CompanyCode == company
+                && x.IsDeleted == 0
+                && x.IsObsolete == 0
+                && te.IsDeleted == 0)
+            .Where((x, te) =>
+                x.DiscontinuedStatus == null
+                || x.DiscontinuedStatus == ""
+                || x.DiscontinuedStatus == planned);
+        query = ApplyKanbanExecContentExclude(query);
+        query = ApplyKanbanTeFilters(query, queryDto);
+        return ReadKanbanJoinPageAsync(query, skip, take);
+    }
+
+    /// <summary>受检 Join 分页</summary>
+    private Task<(List<KanbanJoinPageRow> Rows, int Total)> QueryIqcDisplayPageAsync(
+        TaktEcKanbanQueryDto queryDto, string planned, int skip, int take)
+    {
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var query = _db.Queryable<TaktEcIqc>()
+            .InnerJoin<TaktEcTe>((x, te) =>
+                x.TenantCode == te.TenantCode
+                && x.CompanyCode == te.CompanyCode
+                && x.PlantCode == te.PlantCode
+                && x.EcCode == te.EcCode)
+            .Where((x, te) =>
+                x.TenantCode == tenant
+                && x.CompanyCode == company
+                && x.IsDeleted == 0
+                && x.IsObsolete == 0
+                && te.IsDeleted == 0)
+            .Where((x, te) =>
+                x.DiscontinuedStatus == null
+                || x.DiscontinuedStatus == ""
+                || x.DiscontinuedStatus == planned);
+        query = ApplyKanbanExecContentExclude(query);
+        query = ApplyKanbanTeFilters(query, queryDto);
+        return ReadKanbanJoinPageAsync(query, skip, take);
+    }
+
+    /// <summary>部管 Join 分页</summary>
+    private Task<(List<KanbanJoinPageRow> Rows, int Total)> QueryMcDisplayPageAsync(
+        TaktEcKanbanQueryDto queryDto, string planned, int skip, int take)
+    {
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var query = _db.Queryable<TaktEcMc>()
+            .InnerJoin<TaktEcTe>((x, te) =>
+                x.TenantCode == te.TenantCode
+                && x.CompanyCode == te.CompanyCode
+                && x.PlantCode == te.PlantCode
+                && x.EcCode == te.EcCode)
+            .Where((x, te) =>
+                x.TenantCode == tenant
+                && x.CompanyCode == company
+                && x.IsDeleted == 0
+                && x.IsObsolete == 0
+                && te.IsDeleted == 0)
+            .Where((x, te) =>
+                x.DiscontinuedStatus == null
+                || x.DiscontinuedStatus == ""
+                || x.DiscontinuedStatus == planned);
+        query = ApplyKanbanExecContentExclude(query);
+        query = ApplyKanbanTeFilters(query, queryDto);
+        return ReadKanbanJoinPageAsync(query, skip, take);
+    }
+
+    /// <summary>物料 Join 分页</summary>
+    private Task<(List<KanbanJoinPageRow> Rows, int Total)> QueryMtlDisplayPageAsync(
+        TaktEcKanbanQueryDto queryDto, string planned, int skip, int take)
+    {
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var query = _db.Queryable<TaktEcMtl>()
+            .InnerJoin<TaktEcTe>((x, te) =>
+                x.TenantCode == te.TenantCode
+                && x.CompanyCode == te.CompanyCode
+                && x.PlantCode == te.PlantCode
+                && x.EcCode == te.EcCode)
+            .Where((x, te) =>
+                x.TenantCode == tenant
+                && x.CompanyCode == company
+                && x.IsDeleted == 0
+                && x.IsObsolete == 0
+                && te.IsDeleted == 0)
+            .Where((x, te) =>
+                x.DiscontinuedStatus == null
+                || x.DiscontinuedStatus == ""
+                || x.DiscontinuedStatus == planned);
+        query = ApplyKanbanExecContentExclude(query);
+        query = ApplyKanbanTeFilters(query, queryDto);
+        return ReadKanbanJoinPageAsync(query, skip, take);
+    }
+
+    /// <summary>
+    /// Join 上排除 ExecContent 含 EOL / HALB/ROH（本表 nvarchar，禁止查明细）
+    /// </summary>
+    /// <typeparam name="TExec">执行实体</typeparam>
+    /// <param name="query">已 Join 查询</param>
+    /// <returns>叠加后查询</returns>
+    private static ISugarQueryable<TExec, TaktEcTe> ApplyKanbanExecContentExclude<TExec>(
+        ISugarQueryable<TExec, TaktEcTe> query)
+        where TExec : class, ITaktEcDeptExecEntity, new()
+    {
+        var eol = TaktEcScopeConstants.EolExecContent;
+        var halbRoh = TaktEcScopeConstants.NonFertBatchMarker;
+        return query.Where((x, te) =>
+            x.ExecContent == null
+            || x.ExecContent == ""
+            || (!x.ExecContent.Contains(eol)
+                && !x.ExecContent.Contains(halbRoh)
+                && !x.ExecContent.Contains("HALB")
+                && !x.ExecContent.Contains("ROH")));
+    }
+
+    /// <summary>
+    /// 叠加看板主表筛选（录入期间/关键字/实施范围等；与 ListExpression 同源，作用在 Join 的 te）
+    /// </summary>
+    /// <typeparam name="TExec">执行实体</typeparam>
+    /// <param name="query">已 Join 查询</param>
+    /// <param name="queryDto">查询</param>
+    /// <returns>叠加后查询</returns>
+    private static ISugarQueryable<TExec, TaktEcTe> ApplyKanbanTeFilters<TExec>(
+        ISugarQueryable<TExec, TaktEcTe> query,
+        TaktEcKanbanQueryDto queryDto)
+        where TExec : class, new()
+    {
+        var allDestination = TaktEcScopeConstants.AllDestination;
+        var materialControl = TaktEcScopeConstants.MaterialControl;
+        query = query.Where((x, te) =>
+            te.EcImplScope == allDestination || te.EcImplScope == materialControl);
+        if (queryDto.EcEntryDateStart.HasValue)
+        {
+            var start = queryDto.EcEntryDateStart.Value.Date;
+            query = query.Where((x, te) => te.EcEntryDate >= start);
+        }
+        if (queryDto.EcEntryDateEnd.HasValue)
+        {
+            var endExclusive = queryDto.EcEntryDateEnd.Value.Date.AddDays(1);
+            query = query.Where((x, te) => te.EcEntryDate < endExclusive);
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.EcCode))
+        {
+            var ecCode = queryDto.EcCode;
+            query = query.Where((x, te) => te.EcCode != null && te.EcCode.Contains(ecCode));
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
+        {
+            var keywords = queryDto.KeyWords;
+            query = query.Where((x, te) =>
+                (te.EcCode != null && te.EcCode.Contains(keywords))
+                || (te.EcTitle != null && te.EcTitle.Contains(keywords))
+                || (te.EcLeader != null && te.EcLeader.Contains(keywords)));
+        }
+        if (queryDto.ChangeStatus.HasValue)
+        {
+            var changeStatus = queryDto.ChangeStatus.Value;
+            query = query.Where((x, te) => te.ChangeStatus == changeStatus);
+        }
+        if (queryDto.EcStatus.HasValue)
+        {
+            var ecStatus = queryDto.EcStatus.Value;
+            query = query.Where((x, te) => te.EcStatus == ecStatus);
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.CultureCode))
+        {
+            var cultureCode = queryDto.CultureCode;
+            query = query.Where((x, te) => te.CultureCode != null && te.CultureCode.Contains(cultureCode));
+        }
+        return query;
+    }
+
+    /// <summary>
+    /// Join 查询统一 Count + 本页 Id + 投影（对齐 TaktEcStatService.ReadPageAsync；禁止 MergeTable / Select 后按投影属性 OrderBy）
+    /// </summary>
+    /// <typeparam name="TExec">执行实体</typeparam>
+    /// <param name="query">已过滤 Join</param>
+    /// <param name="skip">跳过</param>
+    /// <param name="take">本页</param>
+    /// <returns>本页与总数</returns>
+    private static async Task<(List<KanbanJoinPageRow> Rows, int Total)> ReadKanbanJoinPageAsync<TExec>(
+        ISugarQueryable<TExec, TaktEcTe> query,
+        int skip,
+        int take)
+        where TExec : class, ITaktEcDeptExecEntity, new()
+    {
+        var total = await query.CountAsync();
+        if (take <= 0 || total == 0 || skip >= total)
+        {
+            return ([], total);
+        }
+        // Join 上不能 Select 后再按投影属性 OrderBy（无效列名）；也不能 Skip 后再 Select。先取本页 ExecId，再投影。
+        var pageIds = await query
+            .OrderBy((x, te) => te.EcEntryDate, OrderByType.Desc)
+            .OrderBy((x, te) => te.EcIssueDate, OrderByType.Desc)
+            .OrderBy((x, te) => te.EcCode, OrderByType.Asc)
+            .OrderBy((x, te) => x.LineNumber, OrderByType.Asc)
+            .OrderBy((x, te) => x.Id, OrderByType.Asc)
+            .Select((x, te) => x.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync();
+        if (pageIds.Count == 0)
+        {
+            return ([], total);
+        }
+        var rows = await query
+            .Where((x, te) => pageIds.Contains(x.Id))
+            .Select((x, te) => new KanbanJoinPageRow
+            {
+                MasterId = te.Id,
+                EcCode = te.EcCode ?? string.Empty,
+                ExecId = x.Id,
+                LineNumber = x.LineNumber,
+                EcEntryDate = te.EcEntryDate,
+                EcIssueDate = te.EcIssueDate,
+            })
+            .ToListAsync();
+        var orderIndex = pageIds
+            .Select((id, index) => (id, index))
+            .ToDictionary(t => t.id, t => t.index);
+        rows = rows
+            .OrderBy(row => orderIndex.GetValueOrDefault(row.ExecId, int.MaxValue))
+            .ToList();
+        return (rows, total);
+    }
+
+    /// <summary>
+    /// 采购/受检/部管/物料页：按本页 ExecId 拉行并 1:1 映射（对齐 GetVocabularyListAsync；禁止再按 FERT 根组丢行）
+    /// </summary>
+    /// <param name="pageKeys">本页 Join 键</param>
+    /// <param name="panelKey">页签</param>
+    /// <returns>与 pageKeys 同序同长的 DTO</returns>
+    private async Task<List<TaktEcKanbanDto>> MapDeptPanelPageByExecIdsAsync(
+        IReadOnlyList<KanbanJoinPageRow> pageKeys,
+        string panelKey)
+    {
+        var masterIds = pageKeys.Select(x => x.MasterId).Where(x => x > 0).Distinct().ToList();
+        var codes = pageKeys.Select(x => x.EcCode).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var execIds = pageKeys.Select(x => x.ExecId).Where(x => x > 0).Distinct().ToList();
+        List<TaktEcTe> masters;
+        if (masterIds.Count > 0 && codes.Count > 0)
+        {
+            masters = await _db.Queryable<TaktEcTe>()
+                .Where(x => masterIds.Contains(x.Id) || codes.Contains(x.EcCode!))
+                .ToListAsync();
+        }
+        else if (masterIds.Count > 0)
+        {
+            masters = await _db.Queryable<TaktEcTe>()
+                .Where(x => masterIds.Contains(x.Id))
+                .ToListAsync();
+        }
+        else if (codes.Count > 0)
+        {
+            masters = await _db.Queryable<TaktEcTe>()
+                .Where(x => codes.Contains(x.EcCode!))
+                .ToListAsync();
+        }
+        else
+        {
+            masters = [];
+        }
+        var teById = masters.ToDictionary(x => x.Id);
+        var teByCode = masters
+            .Where(x => !string.IsNullOrWhiteSpace(x.EcCode))
+            .GroupBy(x => x.EcCode!, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        return panelKey switch
+        {
+            "pur" => MapPurPage(pageKeys, teById, teByCode, await QueryPurFullByIdsAsync(execIds)),
+            "iqc" => MapIqcPage(pageKeys, teById, teByCode, await QueryIqcFullByIdsAsync(execIds)),
+            "mc" => MapMcPage(pageKeys, teById, teByCode, await QueryMcFullByIdsAsync(execIds)),
+            _ => MapMtlPage(pageKeys, teById, teByCode, await QueryMtlFullByIdsAsync(execIds)),
+        };
+    }
+
+    /// <summary>
+    /// 按 MasterId / EcCode 解析主表（禁止因投影字段错位丢行）
+    /// </summary>
+    private static TaktEcTe? ResolveTeForPageKey(
+        KanbanJoinPageRow key,
+        IReadOnlyDictionary<long, TaktEcTe> teById,
+        IReadOnlyDictionary<string, TaktEcTe> teByCode)
+    {
+        if (key.MasterId > 0 && teById.TryGetValue(key.MasterId, out var byId))
+        {
+            return byId;
+        }
+        if (!string.IsNullOrWhiteSpace(key.EcCode) && teByCode.TryGetValue(key.EcCode, out var byCode))
+        {
+            return byCode;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// 生管脊柱页：本页 PC ExecId 1:1 映射并对齐制一/制二/品管/制技（不做脊柱 FERT 二次丢弃）
+    /// </summary>
+    /// <param name="pageKeys">本页 Join 键</param>
+    /// <returns>与 pageKeys 同序同长的 DTO</returns>
+    private async Task<List<TaktEcKanbanDto>> MapProductionPanelPageByExecIdsAsync(
+        IReadOnlyList<KanbanJoinPageRow> pageKeys)
+    {
+        var masterIds = pageKeys.Select(x => x.MasterId).Distinct().ToList();
+        var execIds = pageKeys.Select(x => x.ExecId).Distinct().ToList();
+        var codes = pageKeys.Select(x => x.EcCode).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var masters = await _db.Queryable<TaktEcTe>()
+            .Where(x => masterIds.Contains(x.Id))
+            .ToListAsync();
+        var teById = masters.ToDictionary(x => x.Id);
+        var detailsByCode = await LoadKanbanDetailsByCodeAsync(codes);
+        var pcById = (await QueryPcRawsByIdsAsync(execIds)).ToDictionary(x => x.Id);
+        var mfg2ByCode = GroupExec(await QueryMfg2RawsAsync(codes, _db));
+        var mfg1ByCode = GroupExec(await QueryMfg1RawsAsync(codes, _db));
+        var qcByCode = GroupExec(await QueryQcRawsAsync(codes, _db));
+        var meByCode = GroupExec(await QueryMeRawsAsync(codes, _db));
+        var page = new List<TaktEcKanbanDto>(pageKeys.Count);
+        foreach (var key in pageKeys)
+        {
+            if (!teById.TryGetValue(key.MasterId, out var master) || !pcById.TryGetValue(key.ExecId, out var pc))
+            {
+                continue;
+            }
+            detailsByCode.TryGetValue(key.EcCode ?? string.Empty, out var details);
+            details ??= [];
+            page.Add(MapProductionOneRow(
+                master,
+                pc,
+                details,
+                Lookup(mfg2ByCode, key.EcCode),
+                Lookup(mfg1ByCode, key.EcCode),
+                Lookup(qcByCode, key.EcCode),
+                Lookup(meByCode, key.EcCode)));
+        }
+        return page;
+    }
+
+    /// <summary>
+    /// 单条生管执行行 → 看板生产页签 DTO（强制纳入本页键，禁止 IsKanbanPcSpineRow 丢弃）
+    /// </summary>
+    private static TaktEcKanbanDto MapProductionOneRow(
+        TaktEcTe master,
+        KanbanExecRaw pc,
+        IReadOnlyList<TaktEcDetail> details,
+        IReadOnlyList<KanbanExecRaw> mfg2s,
+        IReadOnlyList<KanbanExecRaw> mfg1s,
+        IReadOnlyList<KanbanExecRaw> qcs,
+        IReadOnlyList<KanbanExecRaw> mes)
+    {
+        var scope = master.EcControlScope;
+        var pcDetails = DetailsForPcRow(details, pc, scope);
+        var mfg2Index = IndexByGrain(mfg2s);
+        var mfg1Index = IndexByGrain(mfg1s);
+        var qcIndex = IndexByGrain(qcs);
+        var meIndex = IndexByGrain(mes);
+        var pcLine = ToPcDeptLine(pc);
+        var mfg2Line = PickDirect(pcDetails, TaktEcDeptCodes.Mfg2, scope, mfg2Index, mfg2s, 0);
+        var mfg1Line = PickDirect(pcDetails, TaktEcDeptCodes.Mfg1, scope, mfg1Index, mfg1s, 0);
+        var qcLine = PickDirect(pcDetails, TaktEcDeptCodes.Qc, scope, qcIndex, qcs, 0);
+        var meLine = AggregateDeptForPc(pc, pcDetails, TaktEcDeptCodes.Me, scope, mes, meIndex);
+        return new TaktEcKanbanDto
+        {
+            EcTeId = master.Id,
+            EcIssueDate = master.EcIssueDate,
+            EcLeader = master.EcLeader ?? string.Empty,
+            EcCode = master.EcCode ?? string.Empty,
+            EcEntryDate = master.EcEntryDate,
+            PcLines = [pcLine],
+            Mfg2Lines = [mfg2Line],
+            Mfg1Lines = [mfg1Line],
+            QcLines = [qcLine],
+            MeLines = [meLine],
+            PcImplemented = [pcLine.IsImplemented],
+            Mfg2Implemented = [mfg2Line.IsImplemented],
+            Mfg1Implemented = [mfg1Line.IsImplemented],
+            QcImplemented = [qcLine.IsImplemented],
+            MeImplemented = [meLine.IsImplemented],
+        };
+    }
+
+    /// <summary>采购本页 1:1</summary>
+    private static List<TaktEcKanbanDto> MapPurPage(
+        IReadOnlyList<KanbanJoinPageRow> pageKeys,
+        IReadOnlyDictionary<long, TaktEcTe> teById,
+        IReadOnlyDictionary<string, TaktEcTe> teByCode,
+        IReadOnlyList<KanbanPurFullRaw> rows)
+    {
+        var byId = rows.ToDictionary(x => x.Id);
+        var page = new List<TaktEcKanbanDto>(pageKeys.Count);
+        foreach (var key in pageKeys)
+        {
+            var te = ResolveTeForPageKey(key, teById, teByCode);
+            if (te == null || !byId.TryGetValue(key.ExecId, out var raw))
+            {
+                continue;
+            }
+            var detail = ToPurDetailLine(raw);
+            var line = ToAsStoredDeptLine(FlattenPurFullToExecOne(raw));
+            page.Add(new TaktEcKanbanDto
+            {
+                EcTeId = te.Id,
+                EcIssueDate = te.EcIssueDate,
+                EcLeader = te.EcLeader ?? string.Empty,
+                EcCode = te.EcCode ?? string.Empty,
+                EcEntryDate = te.EcEntryDate,
+                PurDetailLines = [detail],
+                PurLines = [line],
+                PurImplemented = [detail.IsImplemented == 1 ? 1 : 0],
+            });
+        }
+        return page;
+    }
+
+    /// <summary>受检本页 1:1</summary>
+    private static List<TaktEcKanbanDto> MapIqcPage(
+        IReadOnlyList<KanbanJoinPageRow> pageKeys,
+        IReadOnlyDictionary<long, TaktEcTe> teById,
+        IReadOnlyDictionary<string, TaktEcTe> teByCode,
+        IReadOnlyList<KanbanIqcFullRaw> rows)
+    {
+        var byId = rows.ToDictionary(x => x.Id);
+        var page = new List<TaktEcKanbanDto>(pageKeys.Count);
+        foreach (var key in pageKeys)
+        {
+            var te = ResolveTeForPageKey(key, teById, teByCode);
+            if (te == null || !byId.TryGetValue(key.ExecId, out var raw))
+            {
+                continue;
+            }
+            var detail = ToIqcDetailLine(raw);
+            var line = ToAsStoredDeptLine(FlattenIqcFullToExecOne(raw));
+            page.Add(new TaktEcKanbanDto
+            {
+                EcTeId = te.Id,
+                EcIssueDate = te.EcIssueDate,
+                EcLeader = te.EcLeader ?? string.Empty,
+                EcCode = te.EcCode ?? string.Empty,
+                EcEntryDate = te.EcEntryDate,
+                IqcDetailLines = [detail],
+                IqcLines = [line],
+                IqcImplemented = [detail.IsImplemented == 1 ? 1 : 0],
+            });
+        }
+        return page;
+    }
+
+    /// <summary>部管本页 1:1</summary>
+    private static List<TaktEcKanbanDto> MapMcPage(
+        IReadOnlyList<KanbanJoinPageRow> pageKeys,
+        IReadOnlyDictionary<long, TaktEcTe> teById,
+        IReadOnlyDictionary<string, TaktEcTe> teByCode,
+        IReadOnlyList<KanbanMcFullRaw> rows)
+    {
+        var byId = rows.ToDictionary(x => x.Id);
+        var page = new List<TaktEcKanbanDto>(pageKeys.Count);
+        foreach (var key in pageKeys)
+        {
+            var te = ResolveTeForPageKey(key, teById, teByCode);
+            if (te == null || !byId.TryGetValue(key.ExecId, out var raw))
+            {
+                continue;
+            }
+            var detail = ToMcDetailLine(raw);
+            var line = ToAsStoredDeptLine(FlattenMcFullToExecOne(raw));
+            page.Add(new TaktEcKanbanDto
+            {
+                EcTeId = te.Id,
+                EcIssueDate = te.EcIssueDate,
+                EcLeader = te.EcLeader ?? string.Empty,
+                EcCode = te.EcCode ?? string.Empty,
+                EcEntryDate = te.EcEntryDate,
+                McDetailLines = [detail],
+                McLines = [line],
+                McImplemented = [detail.IsImplemented == 1 ? 1 : 0],
+            });
+        }
+        return page;
+    }
+
+    /// <summary>物料本页 1:1</summary>
+    private static List<TaktEcKanbanDto> MapMtlPage(
+        IReadOnlyList<KanbanJoinPageRow> pageKeys,
+        IReadOnlyDictionary<long, TaktEcTe> teById,
+        IReadOnlyDictionary<string, TaktEcTe> teByCode,
+        IReadOnlyList<KanbanMtlFullRaw> rows)
+    {
+        var byId = rows.ToDictionary(x => x.Id);
+        var page = new List<TaktEcKanbanDto>(pageKeys.Count);
+        foreach (var key in pageKeys)
+        {
+            var te = ResolveTeForPageKey(key, teById, teByCode);
+            if (te == null || !byId.TryGetValue(key.ExecId, out var raw))
+            {
+                continue;
+            }
+            var detail = ToMtlDetailLine(raw);
+            var line = ToAsStoredDeptLine(FlattenMtlFullToExecOne(raw));
+            page.Add(new TaktEcKanbanDto
+            {
+                EcTeId = te.Id,
+                EcIssueDate = te.EcIssueDate,
+                EcLeader = te.EcLeader ?? string.Empty,
+                EcCode = te.EcCode ?? string.Empty,
+                EcEntryDate = te.EcEntryDate,
+                MtlDetailLines = [detail],
+                MtlLines = [line],
+                MtlImplemented = [detail.IsImplemented == 1 ? 1 : 0],
+            });
+        }
+        return page;
+    }
+
+    /// <summary>采购完整行 → 单条 ExecRaw</summary>
+    private static KanbanExecRaw FlattenPurFullToExecOne(KanbanPurFullRaw x) => new()
+    {
+        Id = x.Id,
+        EcCode = x.EcCode,
+        EcGrainKey = x.EcGrainKey,
+        EcModelCodeGroup = x.EcModelCodeGroup,
+        EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup,
+        LineNumber = x.LineNumber,
+        IsImplemented = x.IsImplemented,
+        StageDate = x.InboundDate,
+        ProdBatch = string.Empty,
+        DiscontinuedStatus = x.DiscontinuedStatus,
+        ExecContent = x.ExecContent,
+    };
+
+    /// <summary>受检完整行 → 单条 ExecRaw</summary>
+    private static KanbanExecRaw FlattenIqcFullToExecOne(KanbanIqcFullRaw x) => new()
+    {
+        Id = x.Id,
+        EcCode = x.EcCode,
+        EcGrainKey = x.EcGrainKey,
+        EcModelCodeGroup = x.EcModelCodeGroup,
+        EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup,
+        LineNumber = x.LineNumber,
+        IsImplemented = x.IsImplemented,
+        StageDate = x.InspectionDate,
+        ProdBatch = null,
+        DiscontinuedStatus = x.DiscontinuedStatus,
+        ExecContent = x.ExecContent,
+    };
+
+    /// <summary>部管完整行 → 单条 ExecRaw</summary>
+    private static KanbanExecRaw FlattenMcFullToExecOne(KanbanMcFullRaw x) => new()
+    {
+        Id = x.Id,
+        EcCode = x.EcCode,
+        EcGrainKey = x.EcGrainKey,
+        EcModelCodeGroup = x.EcModelCodeGroup,
+        EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup,
+        LineNumber = x.LineNumber,
+        IsImplemented = x.IsImplemented,
+        StageDate = x.OutboundDate,
+        ProdBatch = x.OutboundBatch,
+        DiscontinuedStatus = x.DiscontinuedStatus,
+        ExecContent = x.ExecContent,
+    };
+
+    /// <summary>物料完整行 → 单条 ExecRaw</summary>
+    private static KanbanExecRaw FlattenMtlFullToExecOne(KanbanMtlFullRaw x) => new()
+    {
+        Id = x.Id,
+        EcCode = x.EcCode,
+        EcGrainKey = x.EcGrainKey,
+        EcModelCodeGroup = x.EcModelCodeGroup,
+        EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup,
+        LineNumber = x.LineNumber,
+        IsImplemented = x.IsImplemented,
+        StageDate = x.OutboundDate,
+        ProdBatch = x.OutboundBatch,
+        DiscontinuedStatus = x.DiscontinuedStatus,
+        ExecContent = x.ExecContent,
+    };
+
+    /// <summary>采购完整行 → DTO（无二次 FERT 过滤）</summary>
+    private static TaktEcKanbanPurLineDto ToPurDetailLine(KanbanPurFullRaw x) => new()
+    {
+        EcPurId = x.Id,
+        LineNumber = x.LineNumber,
+        DiscontinuedStatus = x.DiscontinuedStatus,
+        EcCode = x.EcCode,
+        EcModelCodeGroup = x.EcModelCodeGroup,
+        EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup,
+        EcNewMaterialCodeGroup = x.EcNewMaterialCodeGroup,
+        EcNewPurchaseType = x.EcNewPurchaseType,
+        IsImplemented = x.IsImplemented,
+        ExecContent = x.ExecContent,
+        EcOldPartBalance = x.EcOldPartBalance,
+        InboundDate = x.InboundDate,
+        DeptCode = x.DeptCode,
+        DeptName = x.DeptName,
+        EcImplScope = x.EcImplScope,
+        EcControlScope = x.EcControlScope,
+        EcGrainKey = x.EcGrainKey,
+        IsObsolete = x.IsObsolete,
+    };
+
+    /// <summary>受检完整行 → DTO（无二次 FERT 过滤）</summary>
+    private static TaktEcKanbanIqcLineDto ToIqcDetailLine(KanbanIqcFullRaw x) => new()
+    {
+        EcIqcId = x.Id,
+        LineNumber = x.LineNumber,
+        DiscontinuedStatus = x.DiscontinuedStatus,
+        EcCode = x.EcCode,
+        EcModelCodeGroup = x.EcModelCodeGroup,
+        EcNewMaterialCodeGroup = x.EcNewMaterialCodeGroup,
+        EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup,
+        EcNewRequiresInspection = x.EcNewRequiresInspection,
+        IsImplemented = x.IsImplemented,
+        ExecContent = x.ExecContent,
+        InspectionDate = x.InspectionDate,
+        DeptCode = x.DeptCode,
+        DeptName = x.DeptName,
+        EcImplScope = x.EcImplScope,
+        EcControlScope = x.EcControlScope,
+        EcGrainKey = x.EcGrainKey,
+        IsObsolete = x.IsObsolete,
+    };
+
+    /// <summary>部管完整行 → DTO（无二次 FERT 过滤）</summary>
+    private static TaktEcKanbanMcLineDto ToMcDetailLine(KanbanMcFullRaw x) => new()
+    {
+        EcMcId = x.Id,
+        LineNumber = x.LineNumber,
+        EcCode = x.EcCode,
+        DiscontinuedStatus = x.DiscontinuedStatus,
+        EcModelCodeGroup = x.EcModelCodeGroup,
+        EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup,
+        EcNewMaterialCodeGroup = x.EcNewMaterialCodeGroup,
+        EcNewPurchaseType = x.EcNewPurchaseType,
+        EcNewWarehouse = x.EcNewWarehouse,
+        IsImplemented = x.IsImplemented,
+        ScheduledDate = x.ScheduledDate,
+        ScheduledBatch = x.ScheduledBatch,
+        ExecContent = x.ExecContent,
+        OutboundBatch = x.OutboundBatch,
+        OutboundDate = x.OutboundDate,
+        DeptCode = x.DeptCode,
+        DeptName = x.DeptName,
+        EcImplScope = x.EcImplScope,
+        EcControlScope = x.EcControlScope,
+        EcGrainKey = x.EcGrainKey,
+        IsObsolete = x.IsObsolete,
+    };
+
+    /// <summary>物料完整行 → DTO（无二次 FERT 过滤）</summary>
+    private static TaktEcKanbanMtlLineDto ToMtlDetailLine(KanbanMtlFullRaw x) => new()
+    {
+        EcMtlId = x.Id,
+        LineNumber = x.LineNumber,
+        EcCode = x.EcCode,
+        DiscontinuedStatus = x.DiscontinuedStatus,
+        EcModelCodeGroup = x.EcModelCodeGroup,
+        EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup,
+        EcParentMaterialCode = x.EcParentMaterialCode,
+        EcParentMaterialDescription = x.EcParentMaterialDescription,
+        EcNewMaterialCodeGroup = x.EcNewMaterialCodeGroup,
+        EcNewPurchaseType = x.EcNewPurchaseType,
+        EcNewWarehouse = x.EcNewWarehouse,
+        IsImplemented = x.IsImplemented,
+        ScheduledDate = x.ScheduledDate,
+        ScheduledBatch = x.ScheduledBatch,
+        ExecContent = x.ExecContent,
+        OutboundBatch = x.OutboundBatch,
+        OutboundDate = x.OutboundDate,
+        DeptCode = x.DeptCode,
+        DeptName = x.DeptName,
+        EcImplScope = x.EcImplScope,
+        EcControlScope = x.EcControlScope,
+        EcGrainKey = x.EcGrainKey,
+        IsObsolete = x.IsObsolete,
+    };
+
+    /// <summary>
+    /// 按设变号批量加载明细（投影列，供脊柱/部门过滤）
+    /// </summary>
+    /// <param name="codes">设变单号</param>
+    /// <returns>设变号 → 明细</returns>
+    private async Task<Dictionary<string, IReadOnlyList<TaktEcDetail>>> LoadKanbanDetailsByCodeAsync(
+        IReadOnlyList<string> codes)
+    {
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var details = await _db.Queryable<TaktEcDetail>()
+            .Where(x => x.TenantCode == tenant && x.CompanyCode == company && codes.Contains(x.EcCode) && x.IsDeleted == 0 && x.IsObsolete == 0)
+            .Select(x => new TaktEcDetail
+            {
+                EcCode = x.EcCode,
+                EcModelCode = x.EcModelCode,
+                EcRootMaterialCode = x.EcRootMaterialCode,
+                EcNewMaterialCode = x.EcNewMaterialCode,
+                EcNewPurchaseType = x.EcNewPurchaseType,
+                EcNewRequiresInspection = x.EcNewRequiresInspection,
+                EcRootMaterialType = x.EcRootMaterialType,
+                DiscontinuedStatus = x.DiscontinuedStatus,
+                EcImplScope = x.EcImplScope,
+            })
+            .ToListAsync();
+        return details
+            .GroupBy(x => x.EcCode, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<TaktEcDetail>)g.ToList(), StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -126,7 +952,7 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>
-    /// 获取设变看板统计。主表按实施状态计数；明细/部门执行仅计 FERT 根物料且停产状态=计划物料（Z0）；录入期间按月计数
+    /// 获取设变看板统计。部门执行：计划物料且 ExecContent 不含 EOL/HALB/ROH；明细仍计 FERT+计划物料行数
     /// </summary>
     /// <param name="queryDto">查询条件</param>
     /// <returns>看板统计</returns>
@@ -140,18 +966,17 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
         var fully = await CountByStatusAsync(baseQuery, TaktEcImplementationStatusConstants.FullyCompleted);
         // 旭日图：内围主表、中围明细、外围各部门执行行 —— 均限定在当前查询主表设变号内
         var masterCodes = await LoadBoardMasterEcCodesAsync(baseQuery);
-        var fertPlannedRootsByEc = await LoadFertPlannedRootCodesByEcAsync(masterCodes);
         var detailTotal = await CountFertPlannedDetailRowsByEcCodesAsync(masterCodes);
         var depts = new List<TaktEcKanbanDeptStatDto>
         {
-            await CountDeptBoardByCodesAsync<TaktEcPc>(TaktEcDeptCodes.Pc, masterCodes, fertPlannedRootsByEc),
-            await CountDeptBoardByCodesAsync<TaktEcMfg2>(TaktEcDeptCodes.Mfg2, masterCodes, fertPlannedRootsByEc),
-            await CountDeptBoardByCodesAsync<TaktEcMfg1>(TaktEcDeptCodes.Mfg1, masterCodes, fertPlannedRootsByEc),
-            await CountDeptBoardByCodesAsync<TaktEcQc>(TaktEcDeptCodes.Qc, masterCodes, fertPlannedRootsByEc),
-            await CountDeptBoardByCodesAsync<TaktEcPur>(TaktEcDeptCodes.Pur, masterCodes, fertPlannedRootsByEc),
-            await CountDeptBoardByCodesAsync<TaktEcIqc>(TaktEcDeptCodes.Iqc, masterCodes, fertPlannedRootsByEc),
-            await CountDeptBoardByCodesAsync<TaktEcMc>(TaktEcDeptCodes.Mc, masterCodes, fertPlannedRootsByEc),
-            await CountDeptBoardByCodesAsync<TaktEcMtl>(TaktEcDeptCodes.Mtl, masterCodes, fertPlannedRootsByEc),
+            await CountDeptBoardByCodesAsync<TaktEcPc>(TaktEcDeptCodes.Pc, masterCodes),
+            await CountDeptBoardByCodesAsync<TaktEcMfg2>(TaktEcDeptCodes.Mfg2, masterCodes),
+            await CountDeptBoardByCodesAsync<TaktEcMfg1>(TaktEcDeptCodes.Mfg1, masterCodes),
+            await CountDeptBoardByCodesAsync<TaktEcQc>(TaktEcDeptCodes.Qc, masterCodes),
+            await CountDeptBoardByCodesAsync<TaktEcPur>(TaktEcDeptCodes.Pur, masterCodes),
+            await CountDeptBoardByCodesAsync<TaktEcIqc>(TaktEcDeptCodes.Iqc, masterCodes),
+            await CountDeptBoardByCodesAsync<TaktEcMc>(TaktEcDeptCodes.Mc, masterCodes),
+            await CountDeptBoardByCodesAsync<TaktEcMtl>(TaktEcDeptCodes.Mtl, masterCodes),
         };
         return new TaktEcKanbanBoardStatDto
         {
@@ -225,63 +1050,15 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>
-    /// 按设变号加载 FERT 且计划物料（Z0）的根物料编码集合（看板统计/过滤共用）
-    /// </summary>
-    /// <param name="ecCodes">设变单号</param>
-    /// <returns>EcCode → 根物料编码集合</returns>
-    private async Task<Dictionary<string, HashSet<string>>> LoadFertPlannedRootCodesByEcAsync(
-        IReadOnlyList<string> ecCodes)
-    {
-        var result = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
-        if (ecCodes.Count == 0)
-        {
-            return result;
-        }
-        var tenant = CurrentTenantCode;
-        var company = CurrentCompanyCode;
-        var fert = TaktEcMfg1Constants.FertMaterialType;
-        var planned = TaktEcScopeConstants.PlannedMaterialStatus;
-        var rows = await _db.Queryable<TaktEcDetail>()
-            .Where(x => x.TenantCode == tenant
-                && x.CompanyCode == company
-                && ecCodes.Contains(x.EcCode)
-                && x.IsDeleted == 0
-                && x.IsObsolete == 0
-                && x.EcRootMaterialType == fert
-                && (x.DiscontinuedStatus == null
-                    || x.DiscontinuedStatus == ""
-                    || x.DiscontinuedStatus == planned))
-            .Select(x => new { x.EcCode, x.EcRootMaterialCode })
-            .ToListAsync();
-        foreach (var row in rows)
-        {
-            if (string.IsNullOrWhiteSpace(row.EcCode) || string.IsNullOrWhiteSpace(row.EcRootMaterialCode))
-            {
-                continue;
-            }
-            if (!result.TryGetValue(row.EcCode, out var set))
-            {
-                set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                result[row.EcCode] = set;
-            }
-            set.Add(row.EcRootMaterialCode.Trim());
-        }
-        return result;
-    }
-
-    /// <summary>
-    /// 部门统计：仅 FERT+计划物料执行行；行级已实施/未实施 + 设变单级未开始/实施中/完成
-    /// （完成 = 该部门在该设变下有执行行且明细全部已实施）
+    /// 部门统计：计划物料且 ExecContent 不含 EOL/HALB/ROH；行级已实施/未实施 + 设变单级未开始/实施中/完成
     /// </summary>
     /// <typeparam name="TEntity">部门执行实体</typeparam>
     /// <param name="deptCode">部门编码</param>
     /// <param name="ecCodes">当前查询主表设变号</param>
-    /// <param name="fertPlannedRootsByEc">FERT 计划物料根编码</param>
     /// <returns>部门统计</returns>
     private async Task<TaktEcKanbanDeptStatDto> CountDeptBoardByCodesAsync<TEntity>(
         string deptCode,
-        IReadOnlyList<string> ecCodes,
-        IReadOnlyDictionary<string, HashSet<string>> fertPlannedRootsByEc)
+        IReadOnlyList<string> ecCodes)
         where TEntity : TaktCompanyEntityBase, ITaktEcDeptExecEntity, new()
     {
         if (ecCodes.Count == 0)
@@ -300,7 +1077,7 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
         var rows = entities
             .Select(ProjectDeptExecForKanbanStat)
             .Where(x => IsKanbanPlannedMaterial(x.DiscontinuedStatus)
-                && IsRootGroupAllInFertPlannedSet(x.EcCode, x.RootGroup, fertPlannedRootsByEc))
+                && !TaktEcScopeConstants.IsExcludedAutoMarkerExecContent(x.ExecContent))
             .ToList();
         var implemented = rows.Count(x => x.IsImplemented == 1);
         var notImplemented = rows.Count - implemented;
@@ -344,49 +1121,22 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     /// </summary>
     /// <param name="entity">执行实体</param>
     /// <returns>统计用字段</returns>
-    private static (string EcCode, int IsImplemented, string DiscontinuedStatus, string RootGroup)
+    private static (string EcCode, int IsImplemented, string DiscontinuedStatus, string? ExecContent)
         ProjectDeptExecForKanbanStat(ITaktEcDeptExecEntity entity)
     {
         return entity switch
         {
-            TaktEcPc e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.EcRootMaterialCodeGroup ?? string.Empty),
-            TaktEcMfg2 e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.EcRootMaterialCodeGroup ?? string.Empty),
-            TaktEcMfg1 e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.EcRootMaterialCodeGroup ?? string.Empty),
-            TaktEcQc e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.EcRootMaterialCodeGroup ?? string.Empty),
-            TaktEcPur e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.EcRootMaterialCodeGroup ?? string.Empty),
-            TaktEcIqc e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.EcRootMaterialCodeGroup ?? string.Empty),
-            TaktEcMc e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.EcRootMaterialCodeGroup ?? string.Empty),
-            TaktEcMtl e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.EcRootMaterialCodeGroup ?? string.Empty),
-            _ => (entity.EcCode, entity.IsImplemented, string.Empty, string.Empty),
+            TaktEcPc e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.ExecContent),
+            TaktEcMfg2 e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.ExecContent),
+            TaktEcMfg1 e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.ExecContent),
+            TaktEcQc e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.ExecContent),
+            TaktEcPur e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.ExecContent),
+            TaktEcIqc e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.ExecContent),
+            TaktEcMc e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.ExecContent),
+            TaktEcMtl e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.ExecContent),
+            TaktEcMe e => (e.EcCode, e.IsImplemented, e.DiscontinuedStatus ?? string.Empty, e.ExecContent),
+            _ => (entity.EcCode, entity.IsImplemented, string.Empty, entity.ExecContent),
         };
-    }
-
-    /// <summary>
-    /// 根物料编码组是否全部落在该设变的 FERT 计划物料集合内
-    /// </summary>
-    /// <param name="ecCode">设变单号</param>
-    /// <param name="rootGroup">根物料编码组</param>
-    /// <param name="fertPlannedRootsByEc">FERT 计划物料根编码</param>
-    /// <returns>全部命中则为 true</returns>
-    private static bool IsRootGroupAllInFertPlannedSet(
-        string? ecCode,
-        string? rootGroup,
-        IReadOnlyDictionary<string, HashSet<string>> fertPlannedRootsByEc)
-    {
-        if (string.IsNullOrWhiteSpace(ecCode))
-        {
-            return false;
-        }
-        var roots = SplitGroupCodes(rootGroup);
-        if (roots.Count == 0)
-        {
-            return false;
-        }
-        if (!fertPlannedRootsByEc.TryGetValue(ecCode, out var set) || set.Count == 0)
-        {
-            return false;
-        }
-        return roots.All(r => set.Contains(r));
     }
 
     /// <summary>
@@ -412,7 +1162,7 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>
-    /// 录入期间内按月统计设变单数（最多 12 个月）
+    /// 录入期间内按月统计设变单数（跨度不限；硬上限 600 月防死循环）
     /// </summary>
     /// <param name="queryDto">查询条件</param>
     /// <returns>按月序列</returns>
@@ -425,8 +1175,9 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
         }
         var cursor = new DateTime(queryDto.EcEntryDateStart.Value.Year, queryDto.EcEntryDateStart.Value.Month, 1);
         var endMonth = new DateTime(queryDto.EcEntryDateEnd.Value.Year, queryDto.EcEntryDateEnd.Value.Month, 1);
+        const int maxMonths = 600;
         var guard = 0;
-        while (cursor <= endMonth && guard < 12)
+        while (cursor <= endMonth && guard < maxMonths)
         {
             var monthStart = cursor;
             var monthEnd = cursor.AddMonths(1).AddDays(-1);
@@ -456,12 +1207,14 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>
-    /// 为一页设变主表组装看板行。以生管执行行为标准行序；制一/制二/品管按去重键直接对齐；
-    /// 采购/受检/部管/物料/制技按成品组反向∪明细去重键聚合到对应生管行；多物料须全部实施才为是
+    /// 为一页设变主表组装看板行。panelKey 非空时只查该页签所需部门表；导出/详情传 null 拉全量
     /// </summary>
     /// <param name="masters">当前页或导出范围内的主表</param>
-    /// <returns>转置行，顺序与主表一致；各部门 *Lines 长度均等于生管行数</returns>
-    private async Task<List<TaktEcKanbanDto>> BuildRowsAsync(IReadOnlyList<TaktEcTe> masters)
+    /// <param name="panelKey">列表页签；null=全部门（导出/详情）</param>
+    /// <returns>转置行</returns>
+    private async Task<List<TaktEcKanbanDto>> BuildRowsAsync(
+        IReadOnlyList<TaktEcTe> masters,
+        string? panelKey = null)
     {
         if (masters.Count == 0)
         {
@@ -472,44 +1225,74 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
             .Where(x => !string.IsNullOrWhiteSpace(x))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-        var tenant = CurrentTenantCode;
-        var company = CurrentCompanyCode;
-        var details = await _db.Queryable<TaktEcDetail>()
-            .Where(x => x.TenantCode == tenant && x.CompanyCode == company && codes.Contains(x.EcCode) && x.IsDeleted == 0 && x.IsObsolete == 0)
-            .Select(x => new TaktEcDetail
-            {
-                EcCode = x.EcCode,
-                EcModelCode = x.EcModelCode,
-                EcRootMaterialCode = x.EcRootMaterialCode,
-                EcNewMaterialCode = x.EcNewMaterialCode,
-                EcNewPurchaseType = x.EcNewPurchaseType,
-                EcNewRequiresInspection = x.EcNewRequiresInspection,
-                EcRootMaterialType = x.EcRootMaterialType,
-                DiscontinuedStatus = x.DiscontinuedStatus,
-                EcImplScope = x.EcImplScope,
-            })
-            .ToListAsync();
-        var detailsByCode = details
-            .GroupBy(x => x.EcCode, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(g => g.Key, g => (IReadOnlyList<TaktEcDetail>)g.ToList(), StringComparer.OrdinalIgnoreCase);
-        var pcByCode = GroupExec(await QueryPcRawsAsync(codes));
-        var purFullByCode = GroupPurFull(await QueryPurFullAsync(codes));
-        var purByCode = GroupExec(FlattenPurFullToExec(purFullByCode));
-        var iqcFullByCode = GroupIqcFull(await QueryIqcFullAsync(codes));
-        var iqcByCode = GroupExec(FlattenIqcFullToExec(iqcFullByCode));
-        var mcFullByCode = GroupMcFull(await QueryMcFullAsync(codes));
-        var mcByCode = GroupExec(FlattenMcFullToExec(mcFullByCode));
-        var mtlFullByCode = GroupMtlFull(await QueryMtlFullAsync(codes));
-        var mtlByCode = GroupExec(FlattenMtlFullToExec(mtlFullByCode));
-        var mfg2ByCode = GroupExec(await QueryMfg2RawsAsync(codes));
-        var mfg1ByCode = GroupExec(await QueryMfg1RawsAsync(codes));
-        var qcByCode = GroupExec(await QueryQcRawsAsync(codes));
-        var meByCode = GroupExec(await QueryMeRawsAsync(codes));
+        var detailsByCode = await LoadKanbanDetailsByCodeAsync(codes);
+        var loadAll = string.IsNullOrWhiteSpace(panelKey);
+        var panel = loadAll ? null : NormalizeKanbanPanelKey(panelKey);
+        var needPc = loadAll || panel == "production";
+        var needPur = loadAll || panel == "pur";
+        var needIqc = loadAll || panel == "iqc";
+        var needMc = loadAll || panel == "mc";
+        var needMtl = loadAll || panel == "mtl";
+        var needMfg2 = loadAll || panel == "production";
+        var needMfg1 = loadAll || panel == "production";
+        var needQc = loadAll || panel == "production";
+        var needMe = loadAll || panel == "production";
+        var emptyExec = new Dictionary<string, List<KanbanExecRaw>>(StringComparer.OrdinalIgnoreCase);
+        var emptyPur = new Dictionary<string, List<KanbanPurFullRaw>>(StringComparer.OrdinalIgnoreCase);
+        var emptyIqc = new Dictionary<string, List<KanbanIqcFullRaw>>(StringComparer.OrdinalIgnoreCase);
+        var emptyMc = new Dictionary<string, List<KanbanMcFullRaw>>(StringComparer.OrdinalIgnoreCase);
+        var emptyMtl = new Dictionary<string, List<KanbanMtlFullRaw>>(StringComparer.OrdinalIgnoreCase);
+        var pcTask = needPc
+            ? RunOnDbCopyAsync(db => QueryPcRawsAsync(codes, db))
+            : Task.FromResult(new List<KanbanExecRaw>());
+        var purTask = needPur
+            ? RunOnDbCopyAsync(db => QueryPurFullAsync(codes, db))
+            : Task.FromResult(new List<KanbanPurFullRaw>());
+        var iqcTask = needIqc
+            ? RunOnDbCopyAsync(db => QueryIqcFullAsync(codes, db))
+            : Task.FromResult(new List<KanbanIqcFullRaw>());
+        var mcTask = needMc
+            ? RunOnDbCopyAsync(db => QueryMcFullAsync(codes, db))
+            : Task.FromResult(new List<KanbanMcFullRaw>());
+        var mtlTask = needMtl
+            ? RunOnDbCopyAsync(db => QueryMtlFullAsync(codes, db))
+            : Task.FromResult(new List<KanbanMtlFullRaw>());
+        var mfg2Task = needMfg2
+            ? RunOnDbCopyAsync(db => QueryMfg2RawsAsync(codes, db))
+            : Task.FromResult(new List<KanbanExecRaw>());
+        var mfg1Task = needMfg1
+            ? RunOnDbCopyAsync(db => QueryMfg1RawsAsync(codes, db))
+            : Task.FromResult(new List<KanbanExecRaw>());
+        var qcTask = needQc
+            ? RunOnDbCopyAsync(db => QueryQcRawsAsync(codes, db))
+            : Task.FromResult(new List<KanbanExecRaw>());
+        var meTask = needMe
+            ? RunOnDbCopyAsync(db => QueryMeRawsAsync(codes, db))
+            : Task.FromResult(new List<KanbanExecRaw>());
+        await Task.WhenAll(pcTask, purTask, iqcTask, mcTask, mtlTask, mfg2Task, mfg1Task, qcTask, meTask);
+        var pcByCode = needPc ? GroupExec(await pcTask) : emptyExec;
+        var purFullByCode = needPur ? GroupPurFull(await purTask) : emptyPur;
+        var purByCode = needPur ? GroupExec(FlattenPurFullToExec(purFullByCode)) : emptyExec;
+        var iqcFullByCode = needIqc ? GroupIqcFull(await iqcTask) : emptyIqc;
+        var iqcByCode = needIqc ? GroupExec(FlattenIqcFullToExec(iqcFullByCode)) : emptyExec;
+        var mcFullByCode = needMc ? GroupMcFull(await mcTask) : emptyMc;
+        var mcByCode = needMc ? GroupExec(FlattenMcFullToExec(mcFullByCode)) : emptyExec;
+        var mtlFullByCode = needMtl ? GroupMtlFull(await mtlTask) : emptyMtl;
+        var mtlByCode = needMtl ? GroupExec(FlattenMtlFullToExec(mtlFullByCode)) : emptyExec;
+        var mfg2ByCode = needMfg2 ? GroupExec(await mfg2Task) : emptyExec;
+        var mfg1ByCode = needMfg1 ? GroupExec(await mfg1Task) : emptyExec;
+        var qcByCode = needQc ? GroupExec(await qcTask) : emptyExec;
+        var meByCode = needMe ? GroupExec(await meTask) : emptyExec;
         var rows = new List<TaktEcKanbanDto>(masters.Count);
         foreach (var master in masters)
         {
             detailsByCode.TryGetValue(master.EcCode ?? string.Empty, out var codeDetails);
             codeDetails ??= [];
+            if (panel is "pur" or "iqc" or "mc" or "mtl")
+            {
+                rows.Add(BuildDeptPanelRow(master, codeDetails, panel, purFullByCode, iqcFullByCode, mcFullByCode, mtlFullByCode, purByCode, iqcByCode, mcByCode, mtlByCode));
+                continue;
+            }
             pcByCode.TryGetValue(master.EcCode ?? string.Empty, out var pcs);
             pcs ??= [];
             var purFull = LookupPurFull(purFullByCode, master.EcCode);
@@ -537,10 +1320,10 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
                 EcEntryDate = master.EcEntryDate,
                 PcLines = aligned.Pc,
                 PurLines = aligned.Pur,
-                PurDetailLines = ToPurDetailLines(purFull, codeDetails),
-                IqcDetailLines = ToIqcDetailLines(iqcFull, codeDetails),
-                McDetailLines = ToMcDetailLines(mcFull, codeDetails),
-                MtlDetailLines = ToMtlDetailLines(mtlFull, codeDetails),
+                PurDetailLines = needPur ? ToPurDetailLines(purFull) : [],
+                IqcDetailLines = needIqc ? ToIqcDetailLines(iqcFull) : [],
+                McDetailLines = needMc ? ToMcDetailLines(mcFull) : [],
+                MtlDetailLines = needMtl ? ToMtlDetailLines(mtlFull) : [],
                 IqcLines = aligned.Iqc,
                 McLines = aligned.Mc,
                 MtlLines = aligned.Mtl,
@@ -560,6 +1343,61 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
             });
         }
         return rows;
+    }
+
+    /// <summary>
+    /// 采购/受检/部管/物料页签：只填本部门行，不走生管脊柱对齐
+    /// </summary>
+    private static TaktEcKanbanDto BuildDeptPanelRow(
+        TaktEcTe master,
+        IReadOnlyList<TaktEcDetail> codeDetails,
+        string panel,
+        IReadOnlyDictionary<string, List<KanbanPurFullRaw>> purFullByCode,
+        IReadOnlyDictionary<string, List<KanbanIqcFullRaw>> iqcFullByCode,
+        IReadOnlyDictionary<string, List<KanbanMcFullRaw>> mcFullByCode,
+        IReadOnlyDictionary<string, List<KanbanMtlFullRaw>> mtlFullByCode,
+        IReadOnlyDictionary<string, List<KanbanExecRaw>> purByCode,
+        IReadOnlyDictionary<string, List<KanbanExecRaw>> iqcByCode,
+        IReadOnlyDictionary<string, List<KanbanExecRaw>> mcByCode,
+        IReadOnlyDictionary<string, List<KanbanExecRaw>> mtlByCode)
+    {
+        var dto = new TaktEcKanbanDto
+        {
+            EcTeId = master.Id,
+            EcIssueDate = master.EcIssueDate,
+            EcLeader = master.EcLeader ?? string.Empty,
+            EcCode = master.EcCode ?? string.Empty,
+            EcEntryDate = master.EcEntryDate,
+        };
+        if (panel == "pur")
+        {
+            var purFull = LookupPurFull(purFullByCode, master.EcCode);
+            dto.PurDetailLines = ToPurDetailLines(purFull);
+            dto.PurLines = ToAsStoredDeptLines(Lookup(purByCode, master.EcCode));
+            dto.PurImplemented = ToFlags(dto.PurLines);
+            return dto;
+        }
+        if (panel == "iqc")
+        {
+            var iqcFull = LookupIqcFull(iqcFullByCode, master.EcCode);
+            dto.IqcDetailLines = ToIqcDetailLines(iqcFull);
+            dto.IqcLines = ToAsStoredDeptLines(Lookup(iqcByCode, master.EcCode));
+            dto.IqcImplemented = ToFlags(dto.IqcLines);
+            return dto;
+        }
+        if (panel == "mc")
+        {
+            var mcFull = LookupMcFull(mcFullByCode, master.EcCode);
+            dto.McDetailLines = ToMcDetailLines(mcFull);
+            dto.McLines = ToAsStoredDeptLines(Lookup(mcByCode, master.EcCode));
+            dto.McImplemented = ToFlags(dto.McLines);
+            return dto;
+        }
+        var mtlFull = LookupMtlFull(mtlFullByCode, master.EcCode);
+        dto.MtlDetailLines = ToMtlDetailLines(mtlFull);
+        dto.MtlLines = ToAsStoredDeptLines(Lookup(mtlByCode, master.EcCode));
+        dto.MtlImplemented = ToFlags(dto.MtlLines);
+        return dto;
     }
 
     /// <summary>
@@ -601,6 +1439,8 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
         public string? ProdBatch { get; init; }
         /// <summary>停产状态（空或 Z0=计划物料）</summary>
         public string DiscontinuedStatus { get; init; } = string.Empty;
+        /// <summary>执行内容（含 EOL / HALB/ROH 标识时排除）</summary>
+        public string? ExecContent { get; init; }
     }
 
     /// <summary>
@@ -647,7 +1487,7 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>
-    /// 以生管行为脊柱对齐制一/制二/品管/制技（脊柱仅 FERT+计划物料）；采购/受检/部管/物料按本部门库表行过滤后回填（独立页签）
+    /// 以生管行为脊柱对齐制一/制二/品管/制技（脊柱：计划物料且 ExecContent 不含 EOL/HALB/ROH）；采购/受检/部管/物料按本部门库表行过滤后回填（独立页签）
     /// </summary>
     /// <param name="masterControlScope">技术主表控制范围</param>
     /// <param name="details">该设变明细</param>
@@ -674,14 +1514,14 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
         IReadOnlyList<KanbanExecRaw> qcs,
         IReadOnlyList<KanbanExecRaw> mes)
     {
-        // 采购等与生管粒度不同：仅 FERT+计划物料的本部门库表行
-        var purLines = ToAsStoredDeptLines(purs, details);
-        var iqcLines = ToAsStoredDeptLines(iqcs, details);
-        var mcLines = ToAsStoredDeptLines(mcs, details);
-        var mtlLines = ToAsStoredDeptLines(mtls, details);
-        // 批次标签脊柱：FERT 且计划物料（空/Z0）；禁止按空 EcGrainKey 去重
+        // 采购等与生管粒度不同：计划物料且 ExecContent 不含 EOL/HALB/ROH
+        var purLines = ToAsStoredDeptLines(purs);
+        var iqcLines = ToAsStoredDeptLines(iqcs);
+        var mcLines = ToAsStoredDeptLines(mcs);
+        var mtlLines = ToAsStoredDeptLines(mtls);
+        // 批次标签脊柱：计划物料且 ExecContent 不含 EOL/HALB/ROH
         var spine = pcs
-            .Where(pc => IsKanbanPcSpineRow(details, pc, masterControlScope))
+            .Where(IsKanbanPcSpineRow)
             .Take(KanbanDeptLineCap)
             .ToList();
         if (spine.Count == 0)
@@ -732,18 +1572,15 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>
-    /// 部门执行行按库表顺序映射（采购/受检/部管/物料：仅 FERT+计划物料）
+    /// 部门执行行按库表顺序映射（采购/受检/部管/物料：计划物料且 ExecContent 不含 EOL/HALB/ROH）
     /// </summary>
     /// <param name="rows">同设变部门执行行</param>
-    /// <param name="details">该设变明细</param>
     /// <returns>看板行</returns>
-    private static List<TaktEcKanbanDeptLineDto> ToAsStoredDeptLines(
-        IReadOnlyList<KanbanExecRaw> rows,
-        IReadOnlyList<TaktEcDetail> details)
+    private static List<TaktEcKanbanDeptLineDto> ToAsStoredDeptLines(IReadOnlyList<KanbanExecRaw> rows)
     {
         return rows
             .Where(x => IsKanbanPlannedMaterial(x.DiscontinuedStatus)
-                && IsKanbanFertPlannedRootGroup(details, x.EcRootMaterialCodeGroup))
+                && !TaktEcScopeConstants.IsExcludedAutoMarkerExecContent(x.ExecContent))
             .OrderBy(x => x.LineNumber)
             .ThenBy(x => x.Id)
             .Take(KanbanDeptLineCap)
@@ -792,19 +1629,6 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>
-    /// 根物料类型是否为成品 FERT
-    /// </summary>
-    /// <param name="materialType">明细 EcRootMaterialType</param>
-    /// <returns>是 FERT 则为 true</returns>
-    private static bool IsFertMaterialType(string? materialType)
-    {
-        return string.Equals(
-            materialType?.Trim(),
-            TaktEcMfg1Constants.FertMaterialType,
-            StringComparison.OrdinalIgnoreCase);
-    }
-
-    /// <summary>
     /// 是否计划物料停产状态（空或 Z0；非 EOL）
     /// </summary>
     /// <param name="discontinuedStatus">停产状态</param>
@@ -815,79 +1639,14 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>
-    /// 明细是否为看板纳入范围：FERT 根物料且计划物料
+    /// 批次/脊柱：计划物料且 ExecContent 不含 EOL/HALB/ROH（本表标识，禁止再查明细）
     /// </summary>
-    /// <param name="detail">设变明细</param>
-    /// <returns>纳入则为 true</returns>
-    private static bool IsKanbanFertPlannedDetail(TaktEcDetail detail)
-    {
-        return IsFertMaterialType(detail.EcRootMaterialType)
-            && IsKanbanPlannedMaterial(detail.DiscontinuedStatus);
-    }
-
-    /// <summary>
-    /// 根物料编码组是否全部对应 FERT+计划物料明细
-    /// </summary>
-    /// <param name="details">该设变明细</param>
-    /// <param name="rootGroup">根物料编码组</param>
-    /// <returns>全部命中则为 true</returns>
-    private static bool IsKanbanFertPlannedRootGroup(
-        IReadOnlyList<TaktEcDetail> details,
-        string? rootGroup)
-    {
-        var roots = SplitGroupCodes(rootGroup);
-        if (roots.Count == 0)
-        {
-            return false;
-        }
-        foreach (var root in roots)
-        {
-            var related = details
-                .Where(d => string.Equals(d.EcRootMaterialCode, root, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-            if (related.Count == 0 || !related.All(IsKanbanFertPlannedDetail))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /// <summary>
-    /// 批次/脊柱：该生管行关联明细须均为 FERT+计划物料（无明细时按根物料编码组回查）
-    /// </summary>
-    /// <param name="details">该设变明细</param>
     /// <param name="pc">生管执行行</param>
-    /// <param name="masterControlScope">主表控制范围</param>
     /// <returns>可进入脊柱则为 true</returns>
-    private static bool IsKanbanPcSpineRow(
-        IReadOnlyList<TaktEcDetail> details,
-        KanbanExecRaw pc,
-        int masterControlScope)
+    private static bool IsKanbanPcSpineRow(KanbanExecRaw pc)
     {
-        if (!IsKanbanPlannedMaterial(pc.DiscontinuedStatus))
-        {
-            return false;
-        }
-        var pcDetails = DetailsForPcRow(details, pc, masterControlScope);
-        IReadOnlyList<TaktEcDetail> typed = pcDetails;
-        if (typed.Count == 0)
-        {
-            var roots = SplitGroupCodes(pc.EcRootMaterialCodeGroup);
-            if (roots.Count == 0)
-            {
-                return false;
-            }
-            typed = details
-                .Where(d => roots.Any(r =>
-                    string.Equals(d.EcRootMaterialCode, r, StringComparison.OrdinalIgnoreCase)))
-                .ToList();
-        }
-        if (typed.Count == 0)
-        {
-            return false;
-        }
-        return typed.All(IsKanbanFertPlannedDetail);
+        return IsKanbanPlannedMaterial(pc.DiscontinuedStatus)
+            && !TaktEcScopeConstants.IsExcludedAutoMarkerExecContent(pc.ExecContent);
     }
 
     /// <summary>
@@ -1185,6 +1944,7 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     private static TaktEcKanbanDeptLineDto ToPcDeptLine(KanbanExecRaw pc)
     {
         var line = ToDeptLine(pc);
+        line.EcExecId = pc.Id;
         line.EcModelCode = DisplayPcGroupAsStored(pc.EcModelCodeGroup);
         line.EcRootMaterialCode = DisplayPcGroupAsStored(pc.EcRootMaterialCodeGroup);
         return line;
@@ -1233,15 +1993,36 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>
+    /// 在独立 SqlSugar 连接上执行查询，供 BuildRowsAsync 并行拉取部门表
+    /// </summary>
+    /// <typeparam name="T">结果类型</typeparam>
+    /// <param name="work">使用 CopyNew 客户端的查询</param>
+    /// <returns>查询结果</returns>
+    private async Task<T> RunOnDbCopyAsync<T>(Func<ISqlSugarClient, Task<T>> work)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        var copy = _db.CopyNew();
+        try
+        {
+            return await work(copy);
+        }
+        finally
+        {
+            (copy as IDisposable)?.Dispose();
+        }
+    }
+
+    /// <summary>
     /// 生管原始行
     /// </summary>
     /// <param name="codes">设变单号</param>
+    /// <param name="db">SqlSugar 客户端（并行时用 CopyNew）</param>
     /// <returns>原始行</returns>
-    private async Task<List<KanbanExecRaw>> QueryPcRawsAsync(IReadOnlyList<string> codes)
+    private async Task<List<KanbanExecRaw>> QueryPcRawsAsync(IReadOnlyList<string> codes, ISqlSugarClient db)
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var rows = await _db.Queryable<TaktEcPc>()
+        var rows = await db.Queryable<TaktEcPc>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && codes.Contains(x.EcCode) && x.IsDeleted == 0 && x.IsObsolete == 0)
             .OrderBy(x => x.LineNumber)
             .Select(x => new
@@ -1256,6 +2037,7 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
                 x.ScheduledDate,
                 x.ScheduledBatch,
                 x.DiscontinuedStatus,
+                x.ExecContent,
             })
             .ToListAsync();
         return rows.Select(x => new KanbanExecRaw
@@ -1270,6 +2052,7 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
             StageDate = x.ScheduledDate,
             ProdBatch = x.ScheduledBatch,
             DiscontinuedStatus = x.DiscontinuedStatus ?? string.Empty,
+            ExecContent = x.ExecContent,
         }).ToList();
     }
 
@@ -1351,23 +2134,21 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
                 StageDate = x.InboundDate,
                 ProdBatch = string.Empty,
                 DiscontinuedStatus = x.DiscontinuedStatus,
+                ExecContent = x.ExecContent,
             })
             .ToList();
     }
 
     /// <summary>
-    /// 采购完整行 → 看板采购页签 DTO（仅 FERT+计划物料）
+    /// 采购完整行 → 看板采购页签 DTO（计划物料且 ExecContent 不含 EOL/HALB/ROH）
     /// </summary>
     /// <param name="rows">完整行</param>
-    /// <param name="details">该设变明细</param>
     /// <returns>DTO 列表</returns>
-    private static List<TaktEcKanbanPurLineDto> ToPurDetailLines(
-        IReadOnlyList<KanbanPurFullRaw> rows,
-        IReadOnlyList<TaktEcDetail> details)
+    private static List<TaktEcKanbanPurLineDto> ToPurDetailLines(IReadOnlyList<KanbanPurFullRaw> rows)
     {
         return rows
             .Where(x => IsKanbanPlannedMaterial(x.DiscontinuedStatus)
-                && IsKanbanFertPlannedRootGroup(details, x.EcRootMaterialCodeGroup))
+                && !TaktEcScopeConstants.IsExcludedAutoMarkerExecContent(x.ExecContent))
             .Take(KanbanDeptLineCap)
             .Select(x => new TaktEcKanbanPurLineDto
             {
@@ -1397,12 +2178,13 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     /// 采购完整业务行查询（TaktEcPur 原样）
     /// </summary>
     /// <param name="codes">设变单号</param>
+    /// <param name="db">SqlSugar 客户端（并行时用 CopyNew）</param>
     /// <returns>完整行</returns>
-    private async Task<List<KanbanPurFullRaw>> QueryPurFullAsync(IReadOnlyList<string> codes)
+    private async Task<List<KanbanPurFullRaw>> QueryPurFullAsync(IReadOnlyList<string> codes, ISqlSugarClient db)
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var rows = await _db.Queryable<TaktEcPur>()
+        var rows = await db.Queryable<TaktEcPur>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && codes.Contains(x.EcCode) && x.IsDeleted == 0 && x.IsObsolete == 0)
             .OrderBy(x => x.LineNumber)
             .Select(x => new
@@ -1560,6 +2342,7 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
             StageDate = x.InspectionDate,
             ProdBatch = null,
             DiscontinuedStatus = x.DiscontinuedStatus,
+            ExecContent = x.ExecContent,
         }).ToList();
 
     private static List<KanbanExecRaw> FlattenMcFullToExec(IReadOnlyDictionary<string, List<KanbanMcFullRaw>> map) =>
@@ -1575,6 +2358,7 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
             StageDate = x.OutboundDate,
             ProdBatch = x.OutboundBatch,
             DiscontinuedStatus = x.DiscontinuedStatus,
+            ExecContent = x.ExecContent,
         }).ToList();
 
     private static List<KanbanExecRaw> FlattenMtlFullToExec(IReadOnlyDictionary<string, List<KanbanMtlFullRaw>> map) =>
@@ -1590,17 +2374,16 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
             StageDate = x.OutboundDate,
             ProdBatch = x.OutboundBatch,
             DiscontinuedStatus = x.DiscontinuedStatus,
+            ExecContent = x.ExecContent,
         }).ToList();
 
     /// <summary>
-    /// 受检完整行 → 看板受检页签 DTO（仅 FERT+计划物料）
+    /// 受检完整行 → 看板受检页签 DTO（计划物料且 ExecContent 不含 EOL/HALB/ROH）
     /// </summary>
-    private static List<TaktEcKanbanIqcLineDto> ToIqcDetailLines(
-        IReadOnlyList<KanbanIqcFullRaw> rows,
-        IReadOnlyList<TaktEcDetail> details) =>
+    private static List<TaktEcKanbanIqcLineDto> ToIqcDetailLines(IReadOnlyList<KanbanIqcFullRaw> rows) =>
         rows
             .Where(x => IsKanbanPlannedMaterial(x.DiscontinuedStatus)
-                && IsKanbanFertPlannedRootGroup(details, x.EcRootMaterialCodeGroup))
+                && !TaktEcScopeConstants.IsExcludedAutoMarkerExecContent(x.ExecContent))
             .Take(KanbanDeptLineCap)
             .Select(x => new TaktEcKanbanIqcLineDto
             {
@@ -1624,14 +2407,12 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
             }).ToList();
 
     /// <summary>
-    /// 部管完整行 → 看板部管页签 DTO（仅 FERT+计划物料）
+    /// 部管完整行 → 看板部管页签 DTO（计划物料且 ExecContent 不含 EOL/HALB/ROH）
     /// </summary>
-    private static List<TaktEcKanbanMcLineDto> ToMcDetailLines(
-        IReadOnlyList<KanbanMcFullRaw> rows,
-        IReadOnlyList<TaktEcDetail> details) =>
+    private static List<TaktEcKanbanMcLineDto> ToMcDetailLines(IReadOnlyList<KanbanMcFullRaw> rows) =>
         rows
             .Where(x => IsKanbanPlannedMaterial(x.DiscontinuedStatus)
-                && IsKanbanFertPlannedRootGroup(details, x.EcRootMaterialCodeGroup))
+                && !TaktEcScopeConstants.IsExcludedAutoMarkerExecContent(x.ExecContent))
             .Take(KanbanDeptLineCap)
             .Select(x => new TaktEcKanbanMcLineDto
             {
@@ -1659,14 +2440,12 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
             }).ToList();
 
     /// <summary>
-    /// 物料完整行 → 看板物料页签 DTO（仅 FERT+计划物料）
+    /// 物料完整行 → 看板物料页签 DTO（计划物料且 ExecContent 不含 EOL/HALB/ROH）
     /// </summary>
-    private static List<TaktEcKanbanMtlLineDto> ToMtlDetailLines(
-        IReadOnlyList<KanbanMtlFullRaw> rows,
-        IReadOnlyList<TaktEcDetail> details) =>
+    private static List<TaktEcKanbanMtlLineDto> ToMtlDetailLines(IReadOnlyList<KanbanMtlFullRaw> rows) =>
         rows
             .Where(x => IsKanbanPlannedMaterial(x.DiscontinuedStatus)
-                && IsKanbanFertPlannedRootGroup(details, x.EcRootMaterialCodeGroup))
+                && !TaktEcScopeConstants.IsExcludedAutoMarkerExecContent(x.ExecContent))
             .Take(KanbanDeptLineCap)
             .Select(x => new TaktEcKanbanMtlLineDto
             {
@@ -1696,11 +2475,14 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
             }).ToList();
 
     /// <summary>受检完整业务行查询</summary>
-    private async Task<List<KanbanIqcFullRaw>> QueryIqcFullAsync(IReadOnlyList<string> codes)
+    /// <param name="codes">设变单号</param>
+    /// <param name="db">SqlSugar 客户端（并行时用 CopyNew）</param>
+    /// <returns>完整行</returns>
+    private async Task<List<KanbanIqcFullRaw>> QueryIqcFullAsync(IReadOnlyList<string> codes, ISqlSugarClient db)
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var rows = await _db.Queryable<TaktEcIqc>()
+        var rows = await db.Queryable<TaktEcIqc>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && codes.Contains(x.EcCode) && x.IsDeleted == 0 && x.IsObsolete == 0)
             .OrderBy(x => x.LineNumber)
             .Select(x => new
@@ -1747,11 +2529,14 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>部管完整业务行查询</summary>
-    private async Task<List<KanbanMcFullRaw>> QueryMcFullAsync(IReadOnlyList<string> codes)
+    /// <param name="codes">设变单号</param>
+    /// <param name="db">SqlSugar 客户端（并行时用 CopyNew）</param>
+    /// <returns>完整行</returns>
+    private async Task<List<KanbanMcFullRaw>> QueryMcFullAsync(IReadOnlyList<string> codes, ISqlSugarClient db)
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var rows = await _db.Queryable<TaktEcMc>()
+        var rows = await db.Queryable<TaktEcMc>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && codes.Contains(x.EcCode) && x.IsDeleted == 0 && x.IsObsolete == 0)
             .OrderBy(x => x.LineNumber)
             .Select(x => new
@@ -1806,11 +2591,14 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>物料完整业务行查询</summary>
-    private async Task<List<KanbanMtlFullRaw>> QueryMtlFullAsync(IReadOnlyList<string> codes)
+    /// <param name="codes">设变单号</param>
+    /// <param name="db">SqlSugar 客户端（并行时用 CopyNew）</param>
+    /// <returns>完整行</returns>
+    private async Task<List<KanbanMtlFullRaw>> QueryMtlFullAsync(IReadOnlyList<string> codes, ISqlSugarClient db)
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var rows = await _db.Queryable<TaktEcMtl>()
+        var rows = await db.Queryable<TaktEcMtl>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && codes.Contains(x.EcCode) && x.IsDeleted == 0 && x.IsObsolete == 0)
             .OrderBy(x => x.LineNumber)
             .Select(x => new
@@ -1869,15 +2657,316 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     }
 
     /// <summary>
+    /// 按主键批量拉生管原始行（列表页 1:1 映射，禁止按 EcCode 拉全量子行）
+    /// </summary>
+    /// <param name="ids">执行行主键</param>
+    /// <returns>原始行</returns>
+    private async Task<List<KanbanExecRaw>> QueryPcRawsByIdsAsync(IReadOnlyList<long> ids)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var rows = await _db.Queryable<TaktEcPc>()
+            .Where(x => x.TenantCode == tenant && x.CompanyCode == company && ids.Contains(x.Id) && x.IsDeleted == 0)
+            .Select(x => new
+            {
+                x.Id,
+                x.EcCode,
+                EcGrainKey = SqlFunc.ToString(x.EcGrainKey),
+                EcModelCodeGroup = SqlFunc.ToString(x.EcModelCodeGroup),
+                EcRootMaterialCodeGroup = SqlFunc.ToString(x.EcRootMaterialCodeGroup),
+                x.LineNumber,
+                x.IsImplemented,
+                x.ScheduledDate,
+                x.ScheduledBatch,
+                x.DiscontinuedStatus,
+                x.ExecContent,
+            })
+            .ToListAsync();
+        return rows.Select(x => new KanbanExecRaw
+        {
+            Id = x.Id,
+            EcCode = x.EcCode,
+            EcGrainKey = x.EcGrainKey ?? string.Empty,
+            EcModelCodeGroup = x.EcModelCodeGroup ?? string.Empty,
+            EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup ?? string.Empty,
+            LineNumber = x.LineNumber,
+            IsImplemented = x.IsImplemented,
+            StageDate = x.ScheduledDate,
+            ProdBatch = x.ScheduledBatch,
+            DiscontinuedStatus = x.DiscontinuedStatus ?? string.Empty,
+            ExecContent = x.ExecContent,
+        }).ToList();
+    }
+
+    /// <summary>
+    /// 按主键批量拉采购完整行（本页 ExecId）
+    /// </summary>
+    /// <param name="ids">执行行主键</param>
+    /// <returns>完整行</returns>
+    private async Task<List<KanbanPurFullRaw>> QueryPurFullByIdsAsync(IReadOnlyList<long> ids)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var rows = await _db.Queryable<TaktEcPur>()
+            .Where(x => x.TenantCode == tenant && x.CompanyCode == company && ids.Contains(x.Id) && x.IsDeleted == 0)
+            .Select(x => new
+            {
+                x.Id,
+                x.LineNumber,
+                x.DiscontinuedStatus,
+                x.EcCode,
+                EcModelCodeGroup = SqlFunc.ToString(x.EcModelCodeGroup),
+                EcRootMaterialCodeGroup = SqlFunc.ToString(x.EcRootMaterialCodeGroup),
+                EcNewMaterialCodeGroup = SqlFunc.ToString(x.EcNewMaterialCodeGroup),
+                x.EcNewPurchaseType,
+                x.IsImplemented,
+                x.ExecContent,
+                x.EcOldPartBalance,
+                x.InboundDate,
+                x.DeptCode,
+                x.DeptName,
+                x.EcImplScope,
+                x.EcControlScope,
+                EcGrainKey = SqlFunc.ToString(x.EcGrainKey),
+                x.IsObsolete,
+            })
+            .ToListAsync();
+        return rows.Select(x => new KanbanPurFullRaw
+        {
+            Id = x.Id,
+            LineNumber = x.LineNumber,
+            DiscontinuedStatus = x.DiscontinuedStatus ?? string.Empty,
+            EcCode = x.EcCode ?? string.Empty,
+            EcModelCodeGroup = x.EcModelCodeGroup ?? string.Empty,
+            EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup ?? string.Empty,
+            EcNewMaterialCodeGroup = x.EcNewMaterialCodeGroup ?? string.Empty,
+            EcNewPurchaseType = x.EcNewPurchaseType ?? string.Empty,
+            IsImplemented = x.IsImplemented,
+            ExecContent = x.ExecContent,
+            EcOldPartBalance = x.EcOldPartBalance,
+            InboundDate = x.InboundDate,
+            DeptCode = x.DeptCode ?? string.Empty,
+            DeptName = x.DeptName ?? string.Empty,
+            EcImplScope = x.EcImplScope,
+            EcControlScope = x.EcControlScope,
+            EcGrainKey = x.EcGrainKey ?? string.Empty,
+            IsObsolete = x.IsObsolete,
+        }).ToList();
+    }
+
+    /// <summary>
+    /// 按主键批量拉受检完整行（本页 ExecId）
+    /// </summary>
+    /// <param name="ids">执行行主键</param>
+    /// <returns>完整行</returns>
+    private async Task<List<KanbanIqcFullRaw>> QueryIqcFullByIdsAsync(IReadOnlyList<long> ids)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var rows = await _db.Queryable<TaktEcIqc>()
+            .Where(x => x.TenantCode == tenant && x.CompanyCode == company && ids.Contains(x.Id) && x.IsDeleted == 0)
+            .Select(x => new
+            {
+                x.Id,
+                x.LineNumber,
+                x.DiscontinuedStatus,
+                x.EcCode,
+                EcModelCodeGroup = SqlFunc.ToString(x.EcModelCodeGroup),
+                EcNewMaterialCodeGroup = SqlFunc.ToString(x.EcNewMaterialCodeGroup),
+                EcRootMaterialCodeGroup = SqlFunc.ToString(x.EcRootMaterialCodeGroup),
+                x.EcNewRequiresInspection,
+                x.IsImplemented,
+                x.ExecContent,
+                x.InspectionDate,
+                x.DeptCode,
+                x.DeptName,
+                x.EcImplScope,
+                x.EcControlScope,
+                EcGrainKey = SqlFunc.ToString(x.EcGrainKey),
+                x.IsObsolete,
+            })
+            .ToListAsync();
+        return rows.Select(x => new KanbanIqcFullRaw
+        {
+            Id = x.Id,
+            LineNumber = x.LineNumber,
+            DiscontinuedStatus = x.DiscontinuedStatus ?? string.Empty,
+            EcCode = x.EcCode ?? string.Empty,
+            EcModelCodeGroup = x.EcModelCodeGroup ?? string.Empty,
+            EcNewMaterialCodeGroup = x.EcNewMaterialCodeGroup ?? string.Empty,
+            EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup ?? string.Empty,
+            EcNewRequiresInspection = x.EcNewRequiresInspection,
+            IsImplemented = x.IsImplemented,
+            ExecContent = x.ExecContent,
+            InspectionDate = x.InspectionDate,
+            DeptCode = x.DeptCode ?? string.Empty,
+            DeptName = x.DeptName ?? string.Empty,
+            EcImplScope = x.EcImplScope,
+            EcControlScope = x.EcControlScope,
+            EcGrainKey = x.EcGrainKey ?? string.Empty,
+            IsObsolete = x.IsObsolete,
+        }).ToList();
+    }
+
+    /// <summary>
+    /// 按主键批量拉部管完整行（本页 ExecId）
+    /// </summary>
+    /// <param name="ids">执行行主键</param>
+    /// <returns>完整行</returns>
+    private async Task<List<KanbanMcFullRaw>> QueryMcFullByIdsAsync(IReadOnlyList<long> ids)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var rows = await _db.Queryable<TaktEcMc>()
+            .Where(x => x.TenantCode == tenant && x.CompanyCode == company && ids.Contains(x.Id) && x.IsDeleted == 0)
+            .Select(x => new
+            {
+                x.Id,
+                x.LineNumber,
+                x.EcCode,
+                x.DiscontinuedStatus,
+                EcModelCodeGroup = SqlFunc.ToString(x.EcModelCodeGroup),
+                EcRootMaterialCodeGroup = SqlFunc.ToString(x.EcRootMaterialCodeGroup),
+                EcNewMaterialCodeGroup = SqlFunc.ToString(x.EcNewMaterialCodeGroup),
+                x.EcNewPurchaseType,
+                x.EcNewWarehouse,
+                x.IsImplemented,
+                x.ScheduledDate,
+                x.ScheduledBatch,
+                x.ExecContent,
+                x.OutboundBatch,
+                x.OutboundDate,
+                x.DeptCode,
+                x.DeptName,
+                x.EcImplScope,
+                x.EcControlScope,
+                EcGrainKey = SqlFunc.ToString(x.EcGrainKey),
+                x.IsObsolete,
+            })
+            .ToListAsync();
+        return rows.Select(x => new KanbanMcFullRaw
+        {
+            Id = x.Id,
+            LineNumber = x.LineNumber,
+            EcCode = x.EcCode ?? string.Empty,
+            DiscontinuedStatus = x.DiscontinuedStatus ?? string.Empty,
+            EcModelCodeGroup = x.EcModelCodeGroup ?? string.Empty,
+            EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup ?? string.Empty,
+            EcNewMaterialCodeGroup = x.EcNewMaterialCodeGroup ?? string.Empty,
+            EcNewPurchaseType = x.EcNewPurchaseType ?? string.Empty,
+            EcNewWarehouse = x.EcNewWarehouse ?? string.Empty,
+            IsImplemented = x.IsImplemented,
+            ScheduledDate = x.ScheduledDate,
+            ScheduledBatch = x.ScheduledBatch,
+            ExecContent = x.ExecContent,
+            OutboundBatch = x.OutboundBatch,
+            OutboundDate = x.OutboundDate,
+            DeptCode = x.DeptCode ?? string.Empty,
+            DeptName = x.DeptName ?? string.Empty,
+            EcImplScope = x.EcImplScope,
+            EcControlScope = x.EcControlScope,
+            EcGrainKey = x.EcGrainKey ?? string.Empty,
+            IsObsolete = x.IsObsolete,
+        }).ToList();
+    }
+
+    /// <summary>
+    /// 按主键批量拉物料完整行（本页 ExecId）
+    /// </summary>
+    /// <param name="ids">执行行主键</param>
+    /// <returns>完整行</returns>
+    private async Task<List<KanbanMtlFullRaw>> QueryMtlFullByIdsAsync(IReadOnlyList<long> ids)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var rows = await _db.Queryable<TaktEcMtl>()
+            .Where(x => x.TenantCode == tenant && x.CompanyCode == company && ids.Contains(x.Id) && x.IsDeleted == 0)
+            .Select(x => new
+            {
+                x.Id,
+                x.LineNumber,
+                x.EcCode,
+                x.DiscontinuedStatus,
+                EcModelCodeGroup = SqlFunc.ToString(x.EcModelCodeGroup),
+                EcRootMaterialCodeGroup = SqlFunc.ToString(x.EcRootMaterialCodeGroup),
+                x.EcParentMaterialCode,
+                x.EcParentMaterialDescription,
+                EcNewMaterialCodeGroup = SqlFunc.ToString(x.EcNewMaterialCodeGroup),
+                x.EcNewPurchaseType,
+                x.EcNewWarehouse,
+                x.IsImplemented,
+                x.ScheduledDate,
+                x.ScheduledBatch,
+                x.ExecContent,
+                x.OutboundBatch,
+                x.OutboundDate,
+                x.DeptCode,
+                x.DeptName,
+                x.EcImplScope,
+                x.EcControlScope,
+                EcGrainKey = SqlFunc.ToString(x.EcGrainKey),
+                x.IsObsolete,
+            })
+            .ToListAsync();
+        return rows.Select(x => new KanbanMtlFullRaw
+        {
+            Id = x.Id,
+            LineNumber = x.LineNumber,
+            EcCode = x.EcCode ?? string.Empty,
+            DiscontinuedStatus = x.DiscontinuedStatus ?? string.Empty,
+            EcModelCodeGroup = x.EcModelCodeGroup ?? string.Empty,
+            EcRootMaterialCodeGroup = x.EcRootMaterialCodeGroup ?? string.Empty,
+            EcParentMaterialCode = x.EcParentMaterialCode ?? string.Empty,
+            EcParentMaterialDescription = x.EcParentMaterialDescription ?? string.Empty,
+            EcNewMaterialCodeGroup = x.EcNewMaterialCodeGroup ?? string.Empty,
+            EcNewPurchaseType = x.EcNewPurchaseType ?? string.Empty,
+            EcNewWarehouse = x.EcNewWarehouse ?? string.Empty,
+            IsImplemented = x.IsImplemented,
+            ScheduledDate = x.ScheduledDate,
+            ScheduledBatch = x.ScheduledBatch,
+            ExecContent = x.ExecContent,
+            OutboundBatch = x.OutboundBatch,
+            OutboundDate = x.OutboundDate,
+            DeptCode = x.DeptCode ?? string.Empty,
+            DeptName = x.DeptName ?? string.Empty,
+            EcImplScope = x.EcImplScope,
+            EcControlScope = x.EcControlScope,
+            EcGrainKey = x.EcGrainKey ?? string.Empty,
+            IsObsolete = x.IsObsolete,
+        }).ToList();
+    }
+
+    /// <summary>
     /// 制二原始行
     /// </summary>
     /// <param name="codes">设变单号</param>
+    /// <param name="db">SqlSugar 客户端（并行时用 CopyNew）</param>
     /// <returns>原始行</returns>
-    private async Task<List<KanbanExecRaw>> QueryMfg2RawsAsync(IReadOnlyList<string> codes)
+    private async Task<List<KanbanExecRaw>> QueryMfg2RawsAsync(IReadOnlyList<string> codes, ISqlSugarClient db)
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var rows = await _db.Queryable<TaktEcMfg2>()
+        var rows = await db.Queryable<TaktEcMfg2>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && codes.Contains(x.EcCode) && x.IsDeleted == 0 && x.IsObsolete == 0)
             .OrderBy(x => x.LineNumber)
             .Select(x => new
@@ -1907,12 +2996,13 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     /// 制一原始行
     /// </summary>
     /// <param name="codes">设变单号</param>
+    /// <param name="db">SqlSugar 客户端（并行时用 CopyNew）</param>
     /// <returns>原始行</returns>
-    private async Task<List<KanbanExecRaw>> QueryMfg1RawsAsync(IReadOnlyList<string> codes)
+    private async Task<List<KanbanExecRaw>> QueryMfg1RawsAsync(IReadOnlyList<string> codes, ISqlSugarClient db)
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var rows = await _db.Queryable<TaktEcMfg1>()
+        var rows = await db.Queryable<TaktEcMfg1>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && codes.Contains(x.EcCode) && x.IsDeleted == 0 && x.IsObsolete == 0)
             .OrderBy(x => x.LineNumber)
             .Select(x => new
@@ -1942,12 +3032,13 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     /// 品管原始行
     /// </summary>
     /// <param name="codes">设变单号</param>
+    /// <param name="db">SqlSugar 客户端（并行时用 CopyNew）</param>
     /// <returns>原始行</returns>
-    private async Task<List<KanbanExecRaw>> QueryQcRawsAsync(IReadOnlyList<string> codes)
+    private async Task<List<KanbanExecRaw>> QueryQcRawsAsync(IReadOnlyList<string> codes, ISqlSugarClient db)
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var rows = await _db.Queryable<TaktEcQc>()
+        var rows = await db.Queryable<TaktEcQc>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && codes.Contains(x.EcCode) && x.IsDeleted == 0 && x.IsObsolete == 0)
             .OrderBy(x => x.LineNumber)
             .Select(x => new
@@ -1977,12 +3068,13 @@ public class TaktEcKanbanService : TaktServiceBase, ITaktEcKanbanService
     /// 制技原始行
     /// </summary>
     /// <param name="codes">设变单号</param>
+    /// <param name="db">SqlSugar 客户端（并行时用 CopyNew）</param>
     /// <returns>原始行</returns>
-    private async Task<List<KanbanExecRaw>> QueryMeRawsAsync(IReadOnlyList<string> codes)
+    private async Task<List<KanbanExecRaw>> QueryMeRawsAsync(IReadOnlyList<string> codes, ISqlSugarClient db)
     {
         var tenant = CurrentTenantCode;
         var company = CurrentCompanyCode;
-        var rows = await _db.Queryable<TaktEcMe>()
+        var rows = await db.Queryable<TaktEcMe>()
             .Where(x => x.TenantCode == tenant && x.CompanyCode == company && codes.Contains(x.EcCode) && x.IsDeleted == 0 && x.IsObsolete == 0)
             .OrderBy(x => x.LineNumber)
             .Select(x => new

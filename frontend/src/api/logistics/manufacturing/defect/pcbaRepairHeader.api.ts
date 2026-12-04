@@ -18,6 +18,7 @@ import type {
 import type {
   PcbaRepairHeader,
   PcbaRepairHeaderCreate,
+  PcbaRepairHeaderQuery,
   PcbaRepairHeaderUpdate
 } from '@/types/logistics/manufacturing/defect/pcbaRepairHeader.types';
 
@@ -36,7 +37,7 @@ const PCBA_REPAIR_API_BASE = 'TaktPcbaRepairHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PcbaRepairHeader>>} 分页结果
  */
-export function getPcbaRepairHeaderList(queryDto: any): Promise<TaktPagedResult<PcbaRepairHeader>> {
+export function getPcbaRepairHeaderList(queryDto: PcbaRepairHeaderQuery): Promise<TaktPagedResult<PcbaRepairHeader>> {
   return request<TaktPagedResult<PcbaRepairHeader>>({
     url: `${PCBA_REPAIR_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importPcbaRepairHeader(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPcbaRepairHeader(
-  query?: any,
+  query?: PcbaRepairHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

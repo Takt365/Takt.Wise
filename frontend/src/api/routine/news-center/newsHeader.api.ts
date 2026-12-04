@@ -16,8 +16,9 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  NewsHeader,
   NewsCreate,
+  NewsHeader,
+  NewsHeaderQuery,
   NewsSort,
   NewsStatus,
   NewsUpdate
@@ -38,7 +39,7 @@ const NEWS_API_BASE = 'TaktNewsHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<NewsHeader>>} 分页结果
  */
-export function getNewsHeaderList(queryDto: any): Promise<TaktPagedResult<NewsHeader>> {
+export function getNewsHeaderList(queryDto: NewsHeaderQuery): Promise<TaktPagedResult<NewsHeader>> {
   return request<TaktPagedResult<NewsHeader>>({
     url: `${NEWS_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importNewsHeader(file: globalThis.File, sheetName?: string): Pro
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportNewsHeader(
-  query?: any,
+  query?: NewsHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

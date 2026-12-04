@@ -219,6 +219,14 @@ public class TaktAssyOutputHeaderService : TaktServiceBase, ITaktAssyOutputHeade
         return options;
     }
 
+    /// <inheritdoc />
+    public async Task<string> GetAssyOutputHeaderNextReworkProdOrderCodeAsync(DateTime? prodDate = null)
+    {
+        EnsureThreeLayerContext();
+        var date = (prodDate ?? DateTime.Today).Date;
+        return await AllocateAssyReworkProdOrderCodeAsync(date);
+    }
+
     /// <summary>
     /// 创建组立日报
     /// </summary>
@@ -230,7 +238,27 @@ public class TaktAssyOutputHeaderService : TaktServiceBase, ITaktAssyOutputHeade
         ApplyDefaultAssyOutputHeaderProdDateIfMissing(entity);
         EnsureAssyOutputHeaderProdDateEditable(entity.ProdDate);
         EnsureThreeLayerContext();
-        await ApplyPlantCodeFromProdOrderAsync(entity);
+        if (TaktProductionStatHelper.IsAssyReworkProdCategory(entity.ProdCategory))
+        {
+            entity.ProdOrderType = TaktProductionStatHelper.AssyReworkProdOrderType;
+            entity.ProdOrderCode = await AllocateAssyReworkProdOrderCodeAsync(entity.ProdDate);
+            if (string.IsNullOrWhiteSpace(entity.ProdBatch))
+            {
+                entity.ProdBatch = TaktProductionStatHelper.BuildAssyReworkProdBatch(
+                    entity.ModelCode,
+                    entity.ProdDate);
+            }
+            if (string.IsNullOrWhiteSpace(entity.SerialCode) && entity.ProdOrderQty >= 1)
+            {
+                entity.SerialCode = TaktProductionStatHelper.BuildAssyReworkSerialCode(
+                    entity.ModelCode,
+                    entity.ProdOrderQty);
+            }
+        }
+        else
+        {
+            await ApplyPlantCodeFromProdOrderAsync(entity);
+        }
         var isUnique_ix_takt_logistics_manufacturing_output_assy_header_unique = await _uniqueValidator.IsUniqueAsync(
             _assyOutputHeaderRepository,
             x => x.TeamCode == entity.TeamCode
@@ -273,6 +301,10 @@ public class TaktAssyOutputHeaderService : TaktServiceBase, ITaktAssyOutputHeade
         entity.ProdOrderCode = oldOutputSnapshot.ProdOrderCode;
         EnsureAssyOutputHeaderProdDateEditable(entity.ProdDate);
         EnsureThreeLayerContext();
+        if (TaktProductionStatHelper.IsAssyReworkProdCategory(entity.ProdCategory))
+        {
+            entity.ProdOrderType = TaktProductionStatHelper.AssyReworkProdOrderType;
+        }
         await ApplyPlantCodeFromProdOrderAsync(entity);
         var isUnique_ix_takt_logistics_manufacturing_output_assy_header_unique = await _uniqueValidator.IsUniqueAsync(
             _assyOutputHeaderRepository,
@@ -444,12 +476,60 @@ public class TaktAssyOutputHeaderService : TaktServiceBase, ITaktAssyOutputHeade
     // ========================================
 
     /// <summary>
-    /// 按工单号回填工厂代码
+    /// 分配组立返工工单号（对齐 LG-APS-ASSY-RWP：64+5位序号，1～29999，不重置；取组立日报与生产工单已占最大序号 +1）
+    /// </summary>
+    /// <param name="prodDate">生产日期（保留参数；序号不重置）</param>
+    /// <returns>工单号</returns>
+    private async Task<string> AllocateAssyReworkProdOrderCodeAsync(DateTime prodDate)
+    {
+        _ = prodDate;
+        var prefix = TaktProductionStatHelper.BuildAssyReworkProdOrderCodePrefix();
+        var existingHeaders = await _assyOutputHeaderRepository.GetListAsync(x =>
+            x.TenantCode == CurrentTenantCode
+            && x.CompanyCode == CurrentCompanyCode
+            && x.ProdCategory == TaktProductionStatHelper.AssyProdCategoryRework
+            && x.ProdOrderCode.StartsWith(prefix));
+        var existingOrders = await _productionOrderRepository.GetListAsync(x =>
+            x.TenantCode == CurrentTenantCode
+            && x.CompanyCode == CurrentCompanyCode
+            && x.ProdOrderCode.StartsWith(prefix));
+        var maxSequence = 0;
+        foreach (var row in existingHeaders)
+        {
+            var sequence = TaktProductionStatHelper.TryParseAssyReworkProdOrderSequence(row.ProdOrderCode);
+            if (sequence > maxSequence)
+            {
+                maxSequence = sequence;
+            }
+        }
+        foreach (var order in existingOrders)
+        {
+            var sequence = TaktProductionStatHelper.TryParseAssyReworkProdOrderSequence(order.ProdOrderCode);
+            if (sequence > maxSequence)
+            {
+                maxSequence = sequence;
+            }
+        }
+        var next = checked(maxSequence + 1);
+        if (next > TaktProductionStatHelper.CategoryProdOrderSequenceMax)
+        {
+            throw new TaktBusinessException(
+                $"组立返工工单号已用尽（最多 {TaktProductionStatHelper.CategoryProdOrderSequenceMax}）");
+        }
+        return TaktProductionStatHelper.BuildAssyReworkProdOrderCode(next);
+    }
+
+    /// <summary>
+    /// 按工单号回填工厂代码（返工虚拟工单跳过）
     /// </summary>
     /// <param name="entity">组立日报主表</param>
     /// <returns>任务</returns>
     private async Task ApplyPlantCodeFromProdOrderAsync(TaktAssyOutputHeader entity)
     {
+        if (TaktProductionStatHelper.IsAssyReworkProdCategory(entity.ProdCategory))
+        {
+            return;
+        }
         await TaktProductionOrderBackfillHelper.ApplyPlantCodeAsync(
             _productionOrderRepository,
             CurrentTenantCode,

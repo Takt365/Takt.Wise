@@ -18,6 +18,7 @@ import type {
 import type {
   Dept,
   DeptCreate,
+  DeptQuery,
   DeptSort,
   DeptStatus,
   DeptTree,
@@ -39,7 +40,7 @@ const DEPT_API_BASE = 'TaktDepts';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Dept>>} 分页结果
  */
-export function getDeptList(queryDto: any): Promise<TaktPagedResult<Dept>> {
+export function getDeptList(queryDto: DeptQuery): Promise<TaktPagedResult<Dept>> {
   return request<TaktPagedResult<Dept>>({
     url: `${DEPT_API_BASE}/list`,
     method: 'get',
@@ -241,7 +242,7 @@ export function importDept(file: globalThis.File, sheetName?: string): Promise<{
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportDept(
-  query?: any,
+  query?: DeptQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -38,7 +38,7 @@ export const SOURCEECDETAIL_LIST_FIELDS = [
   'source2ndVendor',
   'sourceInstruction',
   'sourceOldPartDisposition',
-  'sourceBomEffectiveDate',
+  'sourceBomValidFrom',
   'isObsolete',
 ] as const
 
@@ -62,7 +62,7 @@ export const SOURCEECDETAIL_DEFAULT_VISIBLE_COLUMN_KEYS = [
   'source2ndVendor',
   'sourceInstruction',
   'sourceOldPartDisposition',
-  'sourceBomEffectiveDate',
+  'sourceBomValidFrom',
   'isObsolete',
 ] as const
 
@@ -95,7 +95,7 @@ export const SOURCEECDETAIL_PLACEHOLDER = {
   source2ndVendor: 'optional',
   sourceInstruction: 'optional',
   sourceOldPartDisposition: 'optional',
-  sourceBomEffectiveDate: 'optional',
+  sourceBomValidFrom: 'optional',
   isObsolete: 'select',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
@@ -119,8 +119,8 @@ export const SOURCEECDETAIL_QUERY_STRING_FIELDS = [
   'source2ndVendor',
   'sourceInstruction',
   'sourceOldPartDisposition',
-  'sourceBomEffectiveDateStart',
-  'sourceBomEffectiveDateEnd',
+  'sourceBomValidFromStart',
+  'sourceBomValidFromEnd',
   'createdAtStart',
   'createdAtEnd',
   'extField',

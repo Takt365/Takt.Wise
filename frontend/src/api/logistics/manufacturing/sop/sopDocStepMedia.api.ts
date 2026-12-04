@@ -17,7 +17,9 @@ import type {
 } from '@/types/common.types';
 import type {
   SopDocStepMedia,
+  SopDocStepMediaQuery,
   SopStepMediaCreate,
+  SopStepMediaQuery,
   SopStepMediaSort,
   SopStepMediaUpdate
 } from '@/types/logistics/manufacturing/sop/sopDocStepMedia.types';
@@ -37,7 +39,7 @@ const SOP_STEP_MEDIA_API_BASE = 'TaktSopDocStepMedias';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopDocStepMedia>>} 分页结果
  */
-export function getSopStepMediaList(queryDto: any): Promise<TaktPagedResult<SopDocStepMedia>> {
+export function getSopStepMediaList(queryDto: SopStepMediaQuery): Promise<TaktPagedResult<SopDocStepMedia>> {
   return request<TaktPagedResult<SopDocStepMedia>>({
     url: `${SOP_STEP_MEDIA_API_BASE}/list`,
     method: 'get',
@@ -200,7 +202,7 @@ export function importSopDocStepMedia(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopDocStepMedia(
-  query?: any,
+  query?: SopDocStepMediaQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

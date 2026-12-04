@@ -18,6 +18,7 @@ import type {
 import type {
   ConfigurableSelection,
   ConfigurableSelectionCreate,
+  ConfigurableSelectionQuery,
   ConfigurableSelectionSort,
   ConfigurableSelectionUpdate
 } from '@/types/statistics/quick-query/configurableSelection.types';
@@ -37,7 +38,7 @@ const CONFIGURABLE_SELECTION_API_BASE = 'TaktConfigurableSelections';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ConfigurableSelection>>} 分页结果
  */
-export function getConfigurableSelectionList(queryDto: any): Promise<TaktPagedResult<ConfigurableSelection>> {
+export function getConfigurableSelectionList(queryDto: ConfigurableSelectionQuery): Promise<TaktPagedResult<ConfigurableSelection>> {
   return request<TaktPagedResult<ConfigurableSelection>>({
     url: `${CONFIGURABLE_SELECTION_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importConfigurableSelection(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportConfigurableSelection(
-  query?: any,
+  query?: ConfigurableSelectionQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

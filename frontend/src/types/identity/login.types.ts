@@ -10,7 +10,6 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-
 /**
  * 登录密码 RSA 公钥响应
  * 对应前端 LoginPublicKeyResponse
@@ -28,7 +27,6 @@ export interface LoginPublicKeyResponse {
   publicKeyPem: string;
 
 }
-
 
 /**
  * 用户登录请求 DTO
@@ -83,7 +81,6 @@ export interface LoginRequest {
 
 }
 
-
 /**
  * 登录预检请求 DTO（点登录：先租户用户权限，再密码；通过后决定是否弹验证码）
  * 对应前端 SessionVerifyPasswordRequest
@@ -117,7 +114,6 @@ export interface SessionVerifyPasswordRequest {
 
 }
 
-
 /**
  * 登录预检响应 DTO（密码已通过；captchaRequired 为 true 时前端弹验证码后再 signin）
  * 对应前端 SessionVerifyPasswordResponse
@@ -140,7 +136,6 @@ export interface SessionVerifyPasswordResponse {
   loginTicket: string;
 
 }
-
 
 /**
  * 用户登录响应 DTO
@@ -225,7 +220,6 @@ export interface LoginResponse {
 
 }
 
-
 /**
  * 刷新令牌请求 DTO
  * 对应前端 RefreshTokenRequest
@@ -238,7 +232,6 @@ export interface RefreshTokenRequest {
   refreshToken: string;
 
 }
-
 
 /**
  * 用户信息响应 DTO
@@ -270,7 +263,7 @@ export interface UserInfoResponse {
   /**
    * 用户类型名称
    */
-  switch: any;
+  userTypeName: string;
 
   /**
    * 关联的员工 ID（序列化为 string 以避免 Javascript 精度问题）
@@ -423,7 +416,6 @@ export interface UserInfoResponse {
   updatedAt: string;
 
 }
-
 
 /**
  * 登录前预览：用户默认公司与用户 CultureCode

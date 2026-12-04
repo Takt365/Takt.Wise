@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Maintenance
 // 文件名称：TaktEquipmentI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：Equipment 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktEquipment 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktEquipmentI18nSeedData : ITaktSeedDataCoordinator
             // entity.equipment._self
             new CultureLineSeedItem("entity.equipment._self", "en-US", "Equipment Information_us", "实体名称"),
             // entity.equipment._self
-            new CultureLineSeedItem("entity.equipment._self", "ja-JP", "Takt工厂设备信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.equipment._self", "ja-JP", "工厂设备信息_jp", "实体名称"),
             // entity.equipment._self
-            new CultureLineSeedItem("entity.equipment._self", "zh-CN", "Takt工厂设备信息", "实体名称"),
+            new CultureLineSeedItem("entity.equipment._self", "zh-CN", "工厂设备信息", "实体名称"),
             // entity.equipment._self
-            new CultureLineSeedItem("entity.equipment._self", "zh-HK", "Takt工厂设备信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.equipment._self", "zh-HK", "工厂设备信息_hk", "实体名称"),
 
             // entity.equipment.equipcode
             new CultureLineSeedItem("entity.equipment.equipcode", "en-US", "设备编码_us", "设备编码（唯一索引：租户+公司+工厂内唯一，见 ix_equipment_code_unique；前端表单选择编码规则后自动通过 TaktNumbering 设备编码规则生成并展示，非手输；单据类型菜单：设备信息）"),
@@ -387,14 +387,14 @@ public class TaktEquipmentI18nSeedData : ITaktSeedDataCoordinator
             // entity.equipment.serviceemail
             new CultureLineSeedItem("entity.equipment.serviceemail", "zh-HK", "服务邮箱_hk", "服务邮箱（Length=100：邮箱地址）"),
 
-            // entity.equipment.maintenanceexpirydate
-            new CultureLineSeedItem("entity.equipment.maintenanceexpirydate", "en-US", "维保到期日_us", "维保到期日"),
-            // entity.equipment.maintenanceexpirydate
-            new CultureLineSeedItem("entity.equipment.maintenanceexpirydate", "ja-JP", "维保到期日_jp", "维保到期日"),
-            // entity.equipment.maintenanceexpirydate
-            new CultureLineSeedItem("entity.equipment.maintenanceexpirydate", "zh-CN", "维保到期日", "维保到期日"),
-            // entity.equipment.maintenanceexpirydate
-            new CultureLineSeedItem("entity.equipment.maintenanceexpirydate", "zh-HK", "维保到期日_hk", "维保到期日"),
+            // entity.equipment.maintenancevalidto
+            new CultureLineSeedItem("entity.equipment.maintenancevalidto", "en-US", "维保到期日_us", "维保到期日"),
+            // entity.equipment.maintenancevalidto
+            new CultureLineSeedItem("entity.equipment.maintenancevalidto", "ja-JP", "维保到期日_jp", "维保到期日"),
+            // entity.equipment.maintenancevalidto
+            new CultureLineSeedItem("entity.equipment.maintenancevalidto", "zh-CN", "维保到期日", "维保到期日"),
+            // entity.equipment.maintenancevalidto
+            new CultureLineSeedItem("entity.equipment.maintenancevalidto", "zh-HK", "维保到期日_hk", "维保到期日"),
 
             // entity.equipment.lastmaintenancedate
             new CultureLineSeedItem("entity.equipment.lastmaintenancedate", "en-US", "上次维保日期_us", "上次维保日期"),

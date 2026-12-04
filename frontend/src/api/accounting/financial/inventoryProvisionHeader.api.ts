@@ -18,6 +18,7 @@ import type {
 import type {
   InventoryProvisionHeader,
   InventoryProvisionHeaderCreate,
+  InventoryProvisionHeaderQuery,
   InventoryProvisionHeaderStatus,
   InventoryProvisionHeaderUpdate
 } from '@/types/accounting/financial/inventoryProvisionHeader.types';
@@ -37,7 +38,7 @@ const INVENTORY_PROVISION_HEADER_API_BASE = 'TaktInventoryProvisionHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<InventoryProvisionHeader>>} 分页结果
  */
-export function getInventoryProvisionHeaderList(queryDto: any): Promise<TaktPagedResult<InventoryProvisionHeader>> {
+export function getInventoryProvisionHeaderList(queryDto: InventoryProvisionHeaderQuery): Promise<TaktPagedResult<InventoryProvisionHeader>> {
   return request<TaktPagedResult<InventoryProvisionHeader>>({
     url: `${INVENTORY_PROVISION_HEADER_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importInventoryProvisionHeader(file: globalThis.File, sheetName?
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportInventoryProvisionHeader(
-  query?: any,
+  query?: InventoryProvisionHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

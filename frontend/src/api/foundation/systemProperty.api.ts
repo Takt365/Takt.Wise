@@ -18,6 +18,7 @@ import type {
 import type {
   SystemProperty,
   SystemPropertyCreate,
+  SystemPropertyQuery,
   SystemPropertySort,
   SystemPropertyStatus,
   SystemPropertyUpdate
@@ -38,7 +39,7 @@ const SYSTEM_PROPERTY_API_BASE = 'TaktSystemProperties';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SystemProperty>>} 分页结果
  */
-export function getSystemPropertyList(queryDto: any): Promise<TaktPagedResult<SystemProperty>> {
+export function getSystemPropertyList(queryDto: SystemPropertyQuery): Promise<TaktPagedResult<SystemProperty>> {
   return request<TaktPagedResult<SystemProperty>>({
     url: `${SYSTEM_PROPERTY_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importSystemProperty(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSystemProperty(
-  query?: any,
+  query?: SystemPropertyQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

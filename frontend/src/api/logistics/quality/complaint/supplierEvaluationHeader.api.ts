@@ -18,6 +18,7 @@ import type {
 import type {
   SupplierEvaluationHeader,
   SupplierEvaluationHeaderCreate,
+  SupplierEvaluationHeaderQuery,
   SupplierEvaluationHeaderSort,
   SupplierEvaluationHeaderStatus,
   SupplierEvaluationHeaderUpdate
@@ -38,7 +39,7 @@ const SUPPLIER_EVALUATION_API_BASE = 'TaktSupplierEvaluationHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SupplierEvaluationHeader>>} 分页结果
  */
-export function getSupplierEvaluationHeaderList(queryDto: any): Promise<TaktPagedResult<SupplierEvaluationHeader>> {
+export function getSupplierEvaluationHeaderList(queryDto: SupplierEvaluationHeaderQuery): Promise<TaktPagedResult<SupplierEvaluationHeader>> {
   return request<TaktPagedResult<SupplierEvaluationHeader>>({
     url: `${SUPPLIER_EVALUATION_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importSupplierEvaluationHeader(file: globalThis.File, sheetName?
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSupplierEvaluationHeader(
-  query?: any,
+  query?: SupplierEvaluationHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

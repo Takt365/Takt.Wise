@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Materials
 // 文件名称：TaktGeneralMaterialI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：GeneralMaterial 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktGeneralMaterial 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktGeneralMaterialI18nSeedData : ITaktSeedDataCoordinator
             // entity.generalmaterial._self
             new CultureLineSeedItem("entity.generalmaterial._self", "en-US", "General Material Information_us", "实体名称"),
             // entity.generalmaterial._self
-            new CultureLineSeedItem("entity.generalmaterial._self", "ja-JP", "Takt全局物料信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.generalmaterial._self", "ja-JP", "全局物料信息_jp", "实体名称"),
             // entity.generalmaterial._self
-            new CultureLineSeedItem("entity.generalmaterial._self", "zh-CN", "Takt全局物料信息", "实体名称"),
+            new CultureLineSeedItem("entity.generalmaterial._self", "zh-CN", "全局物料信息", "实体名称"),
             // entity.generalmaterial._self
-            new CultureLineSeedItem("entity.generalmaterial._self", "zh-HK", "Takt全局物料信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.generalmaterial._self", "zh-HK", "全局物料信息_hk", "实体名称"),
 
             // entity.generalmaterial.materialcode
             new CultureLineSeedItem("entity.generalmaterial.materialcode", "en-US", "物料编码_us", "物料编码（租户内唯一；前端表单选择编码规则后自动通过 TaktNumbering 物料编码规则生成并展示，非手输；单据类型菜单：全局物料）"),
@@ -720,23 +720,23 @@ public class TaktGeneralMaterialI18nSeedData : ITaktSeedDataCoordinator
             // entity.generalmaterial.authorizationgroup
             new CultureLineSeedItem("entity.generalmaterial.authorizationgroup", "zh-HK", "权限组_hk", "权限组（字典 logistics_authorization_group；DictValue=权限组编码）"),
 
-            // entity.generalmaterial.validfromdate
-            new CultureLineSeedItem("entity.generalmaterial.validfromdate", "en-US", "有效起始日期_us", "有效起始日期"),
-            // entity.generalmaterial.validfromdate
-            new CultureLineSeedItem("entity.generalmaterial.validfromdate", "ja-JP", "有效起始日期_jp", "有效起始日期"),
-            // entity.generalmaterial.validfromdate
-            new CultureLineSeedItem("entity.generalmaterial.validfromdate", "zh-CN", "有效起始日期", "有效起始日期"),
-            // entity.generalmaterial.validfromdate
-            new CultureLineSeedItem("entity.generalmaterial.validfromdate", "zh-HK", "有效起始日期_hk", "有效起始日期"),
+            // entity.generalmaterial.validfrom
+            new CultureLineSeedItem("entity.generalmaterial.validfrom", "en-US", "有效起始日_us", "有效起始日"),
+            // entity.generalmaterial.validfrom
+            new CultureLineSeedItem("entity.generalmaterial.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
+            // entity.generalmaterial.validfrom
+            new CultureLineSeedItem("entity.generalmaterial.validfrom", "zh-CN", "有效起始日", "有效起始日"),
+            // entity.generalmaterial.validfrom
+            new CultureLineSeedItem("entity.generalmaterial.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
-            // entity.generalmaterial.validtodate
-            new CultureLineSeedItem("entity.generalmaterial.validtodate", "en-US", "有效至/删除日期_us", "有效至/删除日期"),
-            // entity.generalmaterial.validtodate
-            new CultureLineSeedItem("entity.generalmaterial.validtodate", "ja-JP", "有效至/删除日期_jp", "有效至/删除日期"),
-            // entity.generalmaterial.validtodate
-            new CultureLineSeedItem("entity.generalmaterial.validtodate", "zh-CN", "有效至/删除日期", "有效至/删除日期"),
-            // entity.generalmaterial.validtodate
-            new CultureLineSeedItem("entity.generalmaterial.validtodate", "zh-HK", "有效至/删除日期_hk", "有效至/删除日期"),
+            // entity.generalmaterial.validto
+            new CultureLineSeedItem("entity.generalmaterial.validto", "en-US", "有效截止日_us", "有效截止日"),
+            // entity.generalmaterial.validto
+            new CultureLineSeedItem("entity.generalmaterial.validto", "ja-JP", "有效截止日_jp", "有效截止日"),
+            // entity.generalmaterial.validto
+            new CultureLineSeedItem("entity.generalmaterial.validto", "zh-CN", "有效截止日", "有效截止日"),
+            // entity.generalmaterial.validto
+            new CultureLineSeedItem("entity.generalmaterial.validto", "zh-HK", "有效截止日_hk", "有效截止日"),
 
             // entity.generalmaterial.seasonyear
             new CultureLineSeedItem("entity.generalmaterial.seasonyear", "en-US", "季节年份_us", "季节年份（字典 logistics_season_year；DictValue=季节年份）"),
@@ -838,22 +838,22 @@ public class TaktGeneralMaterialI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.generalmaterial.crossdistributionchainstatus", "zh-HK", "跨分销链物料状态_hk", "跨分销链物料状态（字典 logistics_cross_distribution_chain_status；DictValue=物料状态编码）"),
 
             // entity.generalmaterial.crossplantstatusvalidfrom
-            new CultureLineSeedItem("entity.generalmaterial.crossplantstatusvalidfrom", "en-US", "跨工厂状态生效日期_us", "跨工厂状态生效日期"),
+            new CultureLineSeedItem("entity.generalmaterial.crossplantstatusvalidfrom", "en-US", "跨工厂状态有效起始日_us", "跨工厂状态有效起始日"),
             // entity.generalmaterial.crossplantstatusvalidfrom
-            new CultureLineSeedItem("entity.generalmaterial.crossplantstatusvalidfrom", "ja-JP", "跨工厂状态生效日期_jp", "跨工厂状态生效日期"),
+            new CultureLineSeedItem("entity.generalmaterial.crossplantstatusvalidfrom", "ja-JP", "跨工厂状态有效起始日_jp", "跨工厂状态有效起始日"),
             // entity.generalmaterial.crossplantstatusvalidfrom
-            new CultureLineSeedItem("entity.generalmaterial.crossplantstatusvalidfrom", "zh-CN", "跨工厂状态生效日期", "跨工厂状态生效日期"),
+            new CultureLineSeedItem("entity.generalmaterial.crossplantstatusvalidfrom", "zh-CN", "跨工厂状态有效起始日", "跨工厂状态有效起始日"),
             // entity.generalmaterial.crossplantstatusvalidfrom
-            new CultureLineSeedItem("entity.generalmaterial.crossplantstatusvalidfrom", "zh-HK", "跨工厂状态生效日期_hk", "跨工厂状态生效日期"),
+            new CultureLineSeedItem("entity.generalmaterial.crossplantstatusvalidfrom", "zh-HK", "跨工厂状态有效起始日_hk", "跨工厂状态有效起始日"),
 
             // entity.generalmaterial.crossdistributionstatusvalidfrom
-            new CultureLineSeedItem("entity.generalmaterial.crossdistributionstatusvalidfrom", "en-US", "跨分销链状态生效日期_us", "跨分销链状态生效日期"),
+            new CultureLineSeedItem("entity.generalmaterial.crossdistributionstatusvalidfrom", "en-US", "跨分销链状态有效起始日_us", "跨分销链状态有效起始日"),
             // entity.generalmaterial.crossdistributionstatusvalidfrom
-            new CultureLineSeedItem("entity.generalmaterial.crossdistributionstatusvalidfrom", "ja-JP", "跨分销链状态生效日期_jp", "跨分销链状态生效日期"),
+            new CultureLineSeedItem("entity.generalmaterial.crossdistributionstatusvalidfrom", "ja-JP", "跨分销链状态有效起始日_jp", "跨分销链状态有效起始日"),
             // entity.generalmaterial.crossdistributionstatusvalidfrom
-            new CultureLineSeedItem("entity.generalmaterial.crossdistributionstatusvalidfrom", "zh-CN", "跨分销链状态生效日期", "跨分销链状态生效日期"),
+            new CultureLineSeedItem("entity.generalmaterial.crossdistributionstatusvalidfrom", "zh-CN", "跨分销链状态有效起始日", "跨分销链状态有效起始日"),
             // entity.generalmaterial.crossdistributionstatusvalidfrom
-            new CultureLineSeedItem("entity.generalmaterial.crossdistributionstatusvalidfrom", "zh-HK", "跨分销链状态生效日期_hk", "跨分销链状态生效日期"),
+            new CultureLineSeedItem("entity.generalmaterial.crossdistributionstatusvalidfrom", "zh-HK", "跨分销链状态有效起始日_hk", "跨分销链状态有效起始日"),
 
             // entity.generalmaterial.taxclassification
             new CultureLineSeedItem("entity.generalmaterial.taxclassification", "en-US", "物料税分类_us", "物料税分类（字典 logistics_material_tax_classification；DictValue=税分类编码）"),

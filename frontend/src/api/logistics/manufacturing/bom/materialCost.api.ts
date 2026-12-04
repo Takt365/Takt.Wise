@@ -18,6 +18,7 @@ import type {
 import type {
   BomMaterialCostHeader,
   BomMaterialCostHeaderCreate,
+  BomMaterialCostHeaderQuery,
   BomMaterialCostHeaderUpdate
 } from '@/types/logistics/manufacturing/bom/materialCost.types';
 
@@ -36,7 +37,7 @@ const BOM_MATERIAL_COST_API_BASE = 'TaktBomMaterialCostHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<BomMaterialCostHeader>>} 分页结果
  */
-export function getBomMaterialCostHeaderList(queryDto: any): Promise<TaktPagedResult<BomMaterialCostHeader>> {
+export function getBomMaterialCostHeaderList(queryDto: BomMaterialCostHeaderQuery): Promise<TaktPagedResult<BomMaterialCostHeader>> {
   return request<TaktPagedResult<BomMaterialCostHeader>>({
     url: `${BOM_MATERIAL_COST_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importBomMaterialCostHeader(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportBomMaterialCostHeader(
-  query?: any,
+  query?: BomMaterialCostHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

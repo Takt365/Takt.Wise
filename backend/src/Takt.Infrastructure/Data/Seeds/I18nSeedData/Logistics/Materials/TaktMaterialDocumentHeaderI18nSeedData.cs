@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Materials
 // 文件名称：TaktMaterialDocumentHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：MaterialDocumentHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktMaterialDocumentHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktMaterialDocumentHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.materialdocumentheader._self
             new CultureLineSeedItem("entity.materialdocumentheader._self", "en-US", "Material Document Header Information_us", "实体名称"),
             // entity.materialdocumentheader._self
-            new CultureLineSeedItem("entity.materialdocumentheader._self", "ja-JP", "Takt物料凭证主表信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.materialdocumentheader._self", "ja-JP", "物料凭证主表信息_jp", "实体名称"),
             // entity.materialdocumentheader._self
-            new CultureLineSeedItem("entity.materialdocumentheader._self", "zh-CN", "Takt物料凭证主表信息", "实体名称"),
+            new CultureLineSeedItem("entity.materialdocumentheader._self", "zh-CN", "物料凭证主表信息", "实体名称"),
             // entity.materialdocumentheader._self
-            new CultureLineSeedItem("entity.materialdocumentheader._self", "zh-HK", "Takt物料凭证主表信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.materialdocumentheader._self", "zh-HK", "物料凭证主表信息_hk", "实体名称"),
 
             // entity.materialdocumentheader.materialdocumentcode
             new CultureLineSeedItem("entity.materialdocumentheader.materialdocumentcode", "en-US", "物料凭证_us", "物料凭证（前端表单选择编码规则后自动通过 TaktNumbering 物料凭证规则生成并展示，非手输；单据类型菜单：物料凭证）"),

@@ -80,6 +80,7 @@ export default {
       theme: "Theme",
       themecolor: "Theme Color",
       thememode: "Theme Mode",
+      holidaythemelocked: "Holiday theme is active; theme settings are read-only",
       title: "Settings",
       titlehint: "Title when expanded (always visible)",
       titlelabel: "Title",

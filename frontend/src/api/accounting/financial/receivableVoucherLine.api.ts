@@ -19,6 +19,7 @@ import type {
   ReceivableVoucherLine,
   ReceivableVoucherLineCreate,
   ReceivableVoucherLineObsolete,
+  ReceivableVoucherLineQuery,
   ReceivableVoucherLineUpdate
 } from '@/types/accounting/financial/receivableVoucherLine.types';
 
@@ -37,7 +38,7 @@ const RECEIVABLE_VOUCHER_LINE_API_BASE = 'TaktReceivableVoucherLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ReceivableVoucherLine>>} 分页结果
  */
-export function getReceivableVoucherLineList(queryDto: any): Promise<TaktPagedResult<ReceivableVoucherLine>> {
+export function getReceivableVoucherLineList(queryDto: ReceivableVoucherLineQuery): Promise<TaktPagedResult<ReceivableVoucherLine>> {
   return request<TaktPagedResult<ReceivableVoucherLine>>({
     url: `${RECEIVABLE_VOUCHER_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importReceivableVoucherLine(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportReceivableVoucherLine(
-  query?: any,
+  query?: ReceivableVoucherLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

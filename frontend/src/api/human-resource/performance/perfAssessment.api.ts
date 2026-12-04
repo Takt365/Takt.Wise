@@ -18,6 +18,7 @@ import type {
 import type {
   PerfAssessment,
   PerfAssessmentCreate,
+  PerfAssessmentQuery,
   PerfAssessmentStatus,
   PerfAssessmentUpdate
 } from '@/types/human-resource/performance/perfAssessment.types';
@@ -37,7 +38,7 @@ const PERF_ASSESSMENT_API_BASE = 'TaktPerfAssessments';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PerfAssessment>>} 分页结果
  */
-export function getPerfAssessmentList(queryDto: any): Promise<TaktPagedResult<PerfAssessment>> {
+export function getPerfAssessmentList(queryDto: PerfAssessmentQuery): Promise<TaktPagedResult<PerfAssessment>> {
   return request<TaktPagedResult<PerfAssessment>>({
     url: `${PERF_ASSESSMENT_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importPerfAssessment(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPerfAssessment(
-  query?: any,
+  query?: PerfAssessmentQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Materials
 // 文件名称：TaktMaterialValuationValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：MaterialValuation 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktMaterialValuation 生成，请按需审阅）
 // 
@@ -47,8 +47,6 @@ public class TaktMaterialValuationCreateValidator : AbstractValidator<TaktMateri
         RuleFor(x => x.MaterialCode)
             .NotEmpty().WithMessage("物料不能为空")
             .MaximumLength(20).WithMessage("物料长度不能超过20个字符");
-        RuleFor(x => x.MaterialDescription)
-            .MaximumLength(40).WithMessage("物料描述长度不能超过40个字符");
         RuleFor(x => x.PriceControl)
             .NotEmpty().WithMessage("价格控制不能为空")
             .MaximumLength(1).WithMessage("价格控制长度不能超过1个字符");
@@ -99,8 +97,6 @@ public class TaktMaterialValuationUpdateValidator : AbstractValidator<TaktMateri
         RuleFor(x => x.MaterialCode)
             .NotEmpty().WithMessage("物料不能为空")
             .MaximumLength(20).WithMessage("物料长度不能超过20个字符");
-        RuleFor(x => x.MaterialDescription)
-            .MaximumLength(40).WithMessage("物料描述长度不能超过40个字符");
         RuleFor(x => x.PriceControl)
             .NotEmpty().WithMessage("价格控制不能为空")
             .MaximumLength(1).WithMessage("价格控制长度不能超过1个字符");
@@ -145,8 +141,6 @@ public class TaktMaterialValuationImportValidator : AbstractValidator<TaktMateri
         RuleFor(x => x.MaterialCode)
             .NotEmpty().WithMessage("物料不能为空")
             .MaximumLength(20).WithMessage("物料长度不能超过20个字符");
-        RuleFor(x => x.MaterialDescription)
-            .MaximumLength(40).WithMessage("物料描述长度不能超过40个字符");
         RuleFor(x => x.PriceControl)
             .NotEmpty().WithMessage("价格控制不能为空")
             .MaximumLength(1).WithMessage("价格控制长度不能超过1个字符");

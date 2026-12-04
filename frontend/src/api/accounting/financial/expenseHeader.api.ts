@@ -18,6 +18,7 @@ import type {
 import type {
   ExpenseHeader,
   ExpenseHeaderCreate,
+  ExpenseHeaderQuery,
   ExpenseHeaderStatus,
   ExpenseHeaderUpdate
 } from '@/types/accounting/financial/expenseHeader.types';
@@ -37,7 +38,7 @@ const EXPENSE_HEADER_API_BASE = 'TaktExpenseHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ExpenseHeader>>} 分页结果
  */
-export function getExpenseHeaderList(queryDto: any): Promise<TaktPagedResult<ExpenseHeader>> {
+export function getExpenseHeaderList(queryDto: ExpenseHeaderQuery): Promise<TaktPagedResult<ExpenseHeader>> {
   return request<TaktPagedResult<ExpenseHeader>>({
     url: `${EXPENSE_HEADER_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importExpenseHeader(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportExpenseHeader(
-  query?: any,
+  query?: ExpenseHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

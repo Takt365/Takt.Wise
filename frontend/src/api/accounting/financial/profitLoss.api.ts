@@ -18,6 +18,7 @@ import type {
 import type {
   ProfitLoss,
   ProfitLossCreate,
+  ProfitLossQuery,
   ProfitLossSort,
   ProfitLossStatus,
   ProfitLossUpdate
@@ -38,7 +39,7 @@ const PROFIT_LOSS_API_BASE = 'TaktProfitLosses';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ProfitLoss>>} 分页结果
  */
-export function getProfitLossList(queryDto: any): Promise<TaktPagedResult<ProfitLoss>> {
+export function getProfitLossList(queryDto: ProfitLossQuery): Promise<TaktPagedResult<ProfitLoss>> {
   return request<TaktPagedResult<ProfitLoss>>({
     url: `${PROFIT_LOSS_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importProfitLoss(file: globalThis.File, sheetName?: string): Pro
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportProfitLoss(
-  query?: any,
+  query?: ProfitLossQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

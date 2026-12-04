@@ -19,6 +19,7 @@ import type {
   NewsShare,
   NewsShareCreate,
   NewsShareObsolete,
+  NewsShareQuery,
   NewsShareUpdate
 } from '@/types/routine/news-center/newsShare.types';
 
@@ -37,7 +38,7 @@ const NEWS_SHARE_API_BASE = 'TaktNewsShares';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<NewsShare>>} 分页结果
  */
-export function getNewsShareList(queryDto: any): Promise<TaktPagedResult<NewsShare>> {
+export function getNewsShareList(queryDto: NewsShareQuery): Promise<TaktPagedResult<NewsShare>> {
   return request<TaktPagedResult<NewsShare>>({
     url: `${NEWS_SHARE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importNewsShare(file: globalThis.File, sheetName?: string): Prom
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportNewsShare(
-  query?: any,
+  query?: NewsShareQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

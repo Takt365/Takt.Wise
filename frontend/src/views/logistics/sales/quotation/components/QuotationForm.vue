@@ -118,33 +118,23 @@
                   v-model:value="formState.quotationDate"
                   :placeholder="pi.ph('quotationDate')"
                   value-format="YYYY-MM-DD"
+                  :disabled-date="disabledQuotationDate"
                   style="width: 100%"
+                  @change="onQuotationDateChange"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('validFrom')"
+                :label="t('logistics.sales.quotation.page.validityPeriod')"
                 name="validFrom"
               >
-                <a-date-picker
-                  v-model:value="formState.validFrom"
-                  :placeholder="pi.ph('validFrom')"
+                <a-range-picker
+                  v-model:value="validityRange"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('validTo')"
-                name="validTo"
-              >
-                <a-date-picker
-                  v-model:value="formState.validTo"
-                  :placeholder="pi.ph('validTo')"
-                  value-format="YYYY-MM-DD"
-                  style="width: 100%"
+                  :placeholder="validityRangePlaceholders"
+                  @change="onValidityRangeChange"
                 />
               </a-form-item>
             </a-col>
@@ -162,125 +152,6 @@
                 />
               </a-form-item>
             </a-col>
-<a-col :span="12">
-              <a-form-item
-                :label="pi.label('plantCode')"
-                name="plantCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.plantCode"
-                  api-url="TaktPlants/options"
-                  :placeholder="pi.ph('plantCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="t('common.page.form.numberingRule')"
-                name="numberingRuleCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.numberingRuleCode"
-                  api-url="TaktNumberings/options"
-                  :api-params="{ documentType: '销售报价', keyword: '销售报价编码' }"
-                  :placeholder="t('common.page.form.placeholder.selectonly')"
-                  :disabled="!!formData?.salesQuotationHeaderId || loading"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('salesQuotationCode')"
-                name="salesQuotationCode"
-              >
-                <a-input
-                  v-model:value="formState.salesQuotationCode"
-                  :placeholder="t('common.page.form.numberingCodePreview')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('customerCode')"
-                name="customerCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.customerCode"
-                  api-url="TaktCustomers/options"
-                  :placeholder="pi.ph('customerCode')"
-                  :disabled="!!formData?.salesQuotationHeaderId"
-                  @change="handleCustomerChange"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('customerName1')"
-                name="customerName1"
-              >
-                <a-input
-                  v-model:value="formState.customerName1"
-                  :placeholder="pi.ph('customerName1')"
-                  show-count
-                  :maxlength="140"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('quotationDate')"
-                name="quotationDate"
-              >
-                <a-date-picker
-                  v-model:value="formState.quotationDate"
-                  :placeholder="pi.ph('quotationDate')"
-                  value-format="YYYY-MM-DD"
-                  style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('validFrom')"
-                name="validFrom"
-              >
-                <a-date-picker
-                  v-model:value="formState.validFrom"
-                  :placeholder="pi.ph('validFrom')"
-                  value-format="YYYY-MM-DD"
-                  style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('validTo')"
-                name="validTo"
-              >
-                <a-date-picker
-                  v-model:value="formState.validTo"
-                  :placeholder="pi.ph('validTo')"
-                  value-format="YYYY-MM-DD"
-                  style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
             <a-col :span="12">
               <a-form-item
                 :label="pi.label('minOrderQuantity')"
@@ -290,7 +161,7 @@
                   v-model:value="formState.minOrderQuantity"
                   :placeholder="pi.ph('minOrderQuantity')"
                   :min="0"
-                  :precision="4"
+                  :precision="0"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -376,7 +247,8 @@
               >
                 <a-input-number
                   v-model:value="formState.totalQuantity"
-                  :placeholder="pi.ph('totalQuantity')"
+                  disabled
+                  :precision="4"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -413,21 +285,8 @@
               >
                 <TaktSelect
                   v-model:value="formState.taxCode"
-                  api-url="TaktTaxCodes/options"
+                  dict-type="accounting_tax_code"
                   :placeholder="pi.ph('taxCode')"
-                  :disabled="!!formData?.salesQuotationHeaderId"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('taxRate')"
-                name="taxRate"
-              >
-                <a-input-number
-                  v-model:value="formState.taxRate"
-                  :placeholder="pi.ph('taxRate')"
-                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -438,7 +297,8 @@
               >
                 <a-input-number
                   v-model:value="formState.taxAmount"
-                  :placeholder="pi.ph('taxAmount')"
+                  disabled
+                  :precision="2"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -523,20 +383,6 @@
                   :min="0"
                   :precision="4"
                   style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('costingDate')"
-                name="costingDate"
-              >
-                <a-date-picker
-                  v-model:value="formState.costingDate"
-                  :placeholder="pi.ph('costingDate')"
-                  value-format="YYYY-MM-DD"
-                  style="width: 100%"
-                  allow-clear
                 />
               </a-form-item>
             </a-col>
@@ -654,15 +500,25 @@
       ref="detailHostRef"
       class="quotation-form__detail flex min-h-0 flex-1 flex-col overflow-hidden"
     >
+    <a-spin
+      :spinning="detailAreaSpinning"
+      :tip="detailAreaSpinTip"
+      class="flex min-h-0 flex-1 flex-col"
+    >
     <a-tabs
       v-model:active-key="detailTab"
       class="quotation-form-detail-tabs"
+      @change="handleDetailTabChange"
     >
       <a-tab-pane
         key="product"
         :tab="t('logistics.sales.quotation.page.productSectionTitle')"
       >
-    <div class="mb-2 flex items-center gap-2">
+    <div
+      v-if="detailTab === 'product'"
+      class="flex h-full min-h-0 flex-col"
+    >
+    <div class="mb-2 flex shrink-0 items-center gap-2">
       <span class="shrink-0 text-sm text-text">{{ t('logistics.sales.quotation.page.modelCode') }}</span>
       <TaktSelect
         v-model:value="selectedModelCode"
@@ -670,24 +526,13 @@
         api-url="TaktBomMaterialCosts/model-options"
         :api-params="modelOptionParams"
         :get-popup-container="getSelectPopupContainer"
-        :disabled="loading || !modelOptionParams"
+        :disabled="loading || modelBreakdownLoading || !modelOptionParams"
         allow-clear
         show-search
         @change="handleModelChange"
       />
-      <span class="shrink-0 text-sm text-text">{{ t('logistics.sales.quotation.page.productCode') }}</span>
-      <TaktSelect
-        v-model:value="selectedProductCode"
-        class="w-72"
-        api-url="TaktBomMaterialCosts/product-options"
-        :api-params="productOptionParams"
-        :get-popup-container="getSelectPopupContainer"
-        :disabled="loading || !productOptionParams"
-        allow-clear
-        show-search
-        @change="handleLinkedProductChange"
-      />
     </div>
+    <div class="quotation-form__detail-table-wrap min-h-0 flex-1 overflow-hidden">
     <TaktEditableTable
       ref="salesQuotationProductTableRef"
       v-model="childSalesQuotationProductRows"
@@ -701,7 +546,7 @@
       :enable-vertical-scroll="true"
       :scroll="{ y: productScrollYPx }"
       section-border
-      class="w-full min-h-0 min-w-0 flex-1"
+      class="h-full w-full min-h-0 min-w-0"
     >
       <template #cell-materialDescription="{ record }">
         <a-input
@@ -755,128 +600,158 @@
       <template #cell-taxCode="{ record }">
         <TaktSelect
           v-model:value="record.taxCode"
-          api-url="TaktTaxCodes/options"
+          dict-type="accounting_tax_code"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
           :placeholder="salesQuotationProductPi.ph('taxCode')"
-          :disabled="loading"
-          allow-clear
+          disabled
         />
       </template>
     </TaktEditableTable>
+    </div>
+    </div>
       </a-tab-pane>
       <a-tab-pane
         key="component"
         :tab="t('logistics.sales.quotation.page.tabComponents')"
+        :force-render="false"
       >
-        <div class="flex h-full min-h-0 flex-col gap-2">
-          <div class="flex justify-end">
-            <a-button
-              :disabled="componentTreeProducts.length === 0"
-              @click="componentTreeVisible = true"
-            >
-              {{ t('common.page.button.detail') }}
-            </a-button>
+        <div
+          v-if="detailTab === 'component'"
+          class="flex h-full min-h-0 flex-col"
+        >
+          <div
+            v-if="!hasModelSelected"
+            class="flex h-full min-h-[160px] items-center justify-center"
+          >
+            <a-empty :description="t('logistics.sales.quotation.page.selectModelToQuote')" />
           </div>
-          <a-table
-            class="min-h-0 flex-1"
-            size="small"
-            virtual
-            :pagination="false"
-            :columns="componentColumns"
-            :data-source="filteredComponents"
-            :row-key="componentRowKey"
-            :scroll="{ x: 2800, y: detailScrollYPx }"
-            :locale="{ emptyText: t('logistics.sales.quotation.page.componentsEmpty') }"
-          />
+          <div
+            v-else
+            class="flex h-full min-h-0 flex-col gap-2"
+          >
+            <div class="flex shrink-0 justify-end">
+              <a-button
+                :disabled="componentExportDisabled"
+                :loading="componentExporting"
+                @click="handleExportComponentBom"
+              >
+                {{ t('common.page.button.export') }}
+              </a-button>
+            </div>
+            <div class="quotation-form__detail-table-wrap min-h-0 flex-1 overflow-hidden">
+              <TaktSingleTable
+                class="h-full min-h-0"
+                entity-scope="company"
+                :columns="componentColumns"
+                :visible-column-keys="componentVisibleColumnKeys"
+                :data-source="componentPageRows"
+                :loading="detailBreakdownLoading"
+                :stripe="true"
+                :virtual="true"
+                :row-key="componentRowKeyAsRecord"
+                :show-row-selection="false"
+                :include-audit-fields="false"
+                scroll-layout="editable"
+                :scroll="{ x: 2800, y: detailScrollYPx }"
+                table-mode="single"
+                :show-pagination="true"
+                v-model:current="componentPageIndex"
+                v-model:page-size="componentPageSize"
+                :total="componentTotal"
+                @pagination-change="handleComponentPaginationChange"
+              />
+            </div>
+          </div>
         </div>
       </a-tab-pane>
       <a-tab-pane
         key="operation"
         :tab="t('logistics.sales.quotation.page.tabOperations')"
+        :force-render="false"
       >
-        <div class="flex h-full min-h-0 flex-col gap-2">
-          <a-table
-            class="min-h-0 flex-1"
-            size="small"
-            virtual
-            :pagination="false"
-            :columns="operationColumns"
-            :data-source="filteredOperations"
-            :row-key="operationRowKey"
-            :scroll="{ x: 980, y: detailScrollYPx }"
-            :locale="{ emptyText: t('logistics.sales.quotation.page.operationsEmpty') }"
-          />
+        <div
+          v-if="detailTab === 'operation'"
+          class="flex h-full min-h-0 flex-col"
+        >
+          <div
+            v-if="!hasModelSelected"
+            class="flex h-full min-h-[160px] items-center justify-center"
+          >
+            <a-empty :description="t('logistics.sales.quotation.page.selectModelToQuote')" />
+          </div>
+          <div
+            v-else
+            class="quotation-form__detail-table-wrap min-h-0 flex-1 overflow-hidden"
+          >
+            <TaktSingleTable
+              class="h-full min-h-0"
+              entity-scope="company"
+              :columns="operationColumns"
+              :visible-column-keys="operationVisibleColumnKeys"
+              :data-source="operationPageRows"
+              :loading="detailBreakdownLoading"
+              :stripe="true"
+              :virtual="true"
+              :row-key="operationRowKeyAsRecord"
+              :show-row-selection="false"
+              :include-audit-fields="false"
+              scroll-layout="editable"
+              :scroll="{ x: 780, y: detailScrollYPx }"
+              table-mode="single"
+              :show-pagination="true"
+              v-model:current="operationPageIndex"
+              v-model:page-size="operationPageSize"
+              :total="operationTotal"
+            />
+          </div>
         </div>
       </a-tab-pane>
       <a-tab-pane
         key="mold"
         :tab="t('logistics.sales.quotation.page.tabMolds')"
+        :force-render="false"
       >
-        <div class="flex h-full min-h-0 flex-col gap-2">
-          <a-table
-            class="min-h-0 flex-1"
-            size="small"
-            virtual
-            :pagination="false"
-            :columns="moldColumns"
-            :data-source="filteredMolds"
-            :row-key="moldRowKey"
-            :scroll="{ x: 1060, y: detailScrollYPx }"
-            :locale="{ emptyText: t('logistics.sales.quotation.page.moldsEmpty') }"
+        <div
+          v-if="detailTab === 'mold'"
+          class="flex h-full min-h-0 flex-col"
+        >
+          <div
+            v-if="!hasModelSelected"
+            class="flex h-full min-h-[160px] items-center justify-center"
           >
-            <template #bodyCell="{ column, record, text }">
-              <template v-if="column.key === 'moldUnitPrice'">
-                <a-input-number
-                  :value="clampMoldPrice(record.moldUnitPrice)"
-                  :min="0"
-                  :precision="5"
-                  class="w-full"
-                  @change="(value: number | string | null) => { record.moldUnitPrice = clampMoldPrice(value) }"
-                />
-              </template>
-              <template v-else-if="column.key === 'moldAmount'">
-                <a-input-number
-                  :value="clampMoldPrice(record.moldAmount)"
-                  :min="0"
-                  :precision="5"
-                  class="w-full"
-                  @change="(value: number | string | null) => { record.moldAmount = clampMoldPrice(value) }"
-                />
-              </template>
-              <template v-else-if="column.key === 'unitMoldCost'">
-                <a-input-number
-                  :value="clampMoldPrice(record.unitMoldCost)"
-                  :min="0"
-                  :precision="5"
-                  class="w-full"
-                  @change="(value: number | string | null) => { record.unitMoldCost = clampMoldPrice(value) }"
-                />
-              </template>
-              <template v-else-if="column.key === 'action'">
-                <a-button
-                  type="link"
-                  danger
-                  size="small"
-                  @click="handleRemovePreviewMold(record as SalesQuotationMold)"
-                >
-                  {{ t('common.page.button.delete') }}
-                </a-button>
-              </template>
-              <template v-else>
-                {{ text }}
-              </template>
-            </template>
-          </a-table>
+            <a-empty :description="t('logistics.sales.quotation.page.selectModelToQuote')" />
+          </div>
+          <div
+            v-else
+            class="quotation-form__detail-table-wrap min-h-0 flex-1 overflow-hidden"
+          >
+            <TaktSingleTable
+              class="h-full min-h-0"
+              entity-scope="company"
+              :columns="moldColumns"
+              :visible-column-keys="moldVisibleColumnKeys"
+              :data-source="moldPageRows"
+              :loading="detailBreakdownLoading"
+              :stripe="true"
+              :virtual="true"
+              :row-key="moldRowKeyAsRecord"
+              :show-row-selection="false"
+              :include-audit-fields="false"
+              scroll-layout="editable"
+              :scroll="{ x: 1060, y: detailScrollYPx }"
+              table-mode="single"
+              :show-pagination="true"
+              v-model:current="moldPageIndex"
+              v-model:page-size="moldPageSize"
+              :total="moldTotal"
+            />
+          </div>
         </div>
       </a-tab-pane>
     </a-tabs>
+    </a-spin>
     </div>
-    <QuotationComponentTree
-      v-model:open="componentTreeVisible"
-      :products="componentTreeProducts"
-      :components="componentRows"
-    />
   </a-form>
 </template>
 
@@ -886,7 +761,10 @@
  * @module views/logistics/sales/quotation/components
  */
 import { useI18n } from 'vue-i18n'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
+import type { Dayjs } from 'dayjs'
+import dayjs from 'dayjs'
 import { useSalesQuotationI18n } from '../composables/useQuotationI18n'
 import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 
@@ -894,15 +772,19 @@ import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 const pi = useSalesQuotationI18n()
 
 import type { TableColumnsType } from 'ant-design-vue'
+import { InputNumber } from 'ant-design-vue'
 import type { SalesQuotationHeaderCreate } from '@/types/logistics/sales/quotationHeader.types'
-import { previewSalesQuotationMaterialBreakdown, previewSalesQuotationModelBreakdown } from '@/api/logistics/sales/quotationHeader.api'
+import { calculateSalesQuotationRounding, previewSalesQuotationMaterialBreakdown, previewSalesQuotationModelBreakdown } from '@/api/logistics/sales/quotationHeader.api'
 import { getModelDestinationOptionsByMaterial } from '@/api/logistics/materials/modelDestination.api'
 import type { SalesQuotationComponent } from '@/types/logistics/sales/quotationComponent.types'
-import QuotationComponentTree from './QuotationComponentTree.vue'
 import type { SalesQuotationMaterialBreakdown, SalesQuotationModelBreakdown } from '@/types/logistics/sales/quotationHeader.types'
 import type { SalesQuotationMold } from '@/types/logistics/sales/quotationMold.types'
 import type { SalesQuotationOperation } from '@/types/logistics/sales/quotationOperation.types'
-import { RiQuestionLine } from '@remixicon/vue'
+import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
+import { RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
+import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { exportQuotationBomPageXlsx } from '@/utils/taktQuotationBomExport'
+import { message } from 'ant-design-vue'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -943,34 +825,73 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 const activeTab = ref('tab-0')
 /** 当前激活的子表 Tab */
 const detailTab = ref('product')
-/** 构成/工序/模具所挂的成品行 */
-const selectedProductId = ref<string | undefined>(undefined)
-/** 机种（TaktBomMaterialCosts/model-options） */
+/** 机种（TaktBomMaterialCosts/model-options）；选中后带出全部成品并一次查全部 BOM 成本明细 */
 const selectedModelCode = ref<string | undefined>(undefined)
-/** 产品（TaktBomMaterialCosts/product-options，随机种联动） */
-const selectedProductCode = ref<string | undefined>(undefined)
 /** 已经按该机种展开过，避免回填时重复请求 */
 const appliedModelCode = ref('')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","salesQuotationCode","customerCode","customerName1","quotationDate","validFrom","validTo","plannedDeliveryTime","minOrderQuantity","salesGroup","salesQuotationType","pricingProcedure","pricingConditionCode","totalQuantity","discountAmount","currencyCode","taxCode","taxRate","taxAmount","quotationAmountMoving","totalAmountMoving","actualAmountMoving","quotationAmountStandard","totalAmountStandard","actualAmountStandard","quotationAmountPurchase","totalAmountPurchase","actualAmountPurchase","laborHourRate","manufacturingHourRate","costingDate","hasSalesOrder","quotationStatus","extField","remark"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","salesQuotationCode","customerCode","customerName1","quotationDate","validFrom","validTo","plannedDeliveryTime","minOrderQuantity","salesGroup","salesQuotationType","pricingProcedure","pricingConditionCode","totalQuantity","discountAmount","currencyCode","taxCode","taxAmount","quotationAmountMoving","totalAmountMoving","actualAmountMoving","quotationAmountStandard","totalAmountStandard","actualAmountStandard","quotationAmountPurchase","totalAmountPurchase","actualAmountPurchase","laborHourRate","manufacturingHourRate","hasSalesOrder","quotationStatus","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { useSalesQuotationProductI18n } from '../composables/useQuotationProductI18n'
 
 const salesQuotationProductPi = useSalesQuotationProductI18n()
 
-/** 弹窗/表格内 TaktSelect 下拉挂载容器（避免 overflow 裁剪与表头列错位） */
+/** 弹窗/表格内 TaktSelect 下拉挂载容器（避免 overflow 裁剪） */
 function getSelectPopupContainer(triggerNode?: HTMLElement): HTMLElement {
   return triggerNode?.ownerDocument?.body ?? document.body
 }
 
 const childSalesQuotationProductRows = ref<Record<string, unknown>[]>([])
-/** 详情带回的构成组件 */
-const componentRows = ref<SalesQuotationComponent[]>([])
-/** 详情带回的工序 */
-const operationRows = ref<SalesQuotationOperation[]>([])
+/**
+ * 构成当前页（服务端分页；禁止一次绑 10万+ 到 a-table）。
+ * shallowRef：禁止 deep reactive。
+ */
+const componentRows = shallowRef<SalesQuotationComponent[]>([])
+/** 构成总行数（整树） */
+const componentTotal = ref(0)
+/** 构成页码（从 1） */
+const componentPageIndex = ref(getTaktDefaultPageIndex())
+/** 构成每页大小 */
+const componentPageSize = ref(getTaktDefaultPageSize())
+/** 构成导出中 */
+const componentExporting = ref(false)
+/** 工序（量小，一次带出） */
+const operationRows = shallowRef<SalesQuotationOperation[]>([])
+/** 工序页码 */
+const operationPageIndex = ref(getTaktDefaultPageIndex())
+/** 工序每页大小 */
+const operationPageSize = ref(getTaktDefaultPageSize())
 /** 详情带回的模具 */
 const moldRows = ref<SalesQuotationMold[]>([])
+/** 模具页码 */
+const moldPageIndex = ref(getTaktDefaultPageIndex())
+/** 模具每页大小 */
+const moldPageSize = ref(getTaktDefaultPageSize())
+/** 选机种仅拉成品行时的 loading */
+const modelBreakdownLoading = ref(false)
+/** 切到构成/工序/模具后再拉/绑定明细的 loading（须先亮再拉数） */
+const detailBreakdownLoading = ref(false)
+/** 构成导出禁用 */
+const componentExportDisabled = computed(
+  () => detailBreakdownLoading.value || componentRows.value.length === 0,
+)
+/** 工序/模具是否已随明细拉取 */
+const modelBomDetailsLoaded = ref(false)
+/** 表单会话号：取消/reset 递增，作废进行中异步，避免关窗后仍把 loading 写回 */
+let formSessionSeq = 0
+/** 明细区统一加载态（标签先切换，加载器立刻可见） */
+const detailAreaSpinning = computed(() => modelBreakdownLoading.value || detailBreakdownLoading.value)
+/** 明细区加载提示 */
+const detailAreaSpinTip = computed(() => {
+  if (detailBreakdownLoading.value) {
+    return t('logistics.sales.quotation.page.detailLoading')
+  }
+  if (modelBreakdownLoading.value) {
+    return t('logistics.sales.quotation.page.modelLoading')
+  }
+  return undefined
+})
 /** 已带出或加载过模具清单的成品行，保存时按当前行提交，避免重算把删掉的模具加回 */
 const moldManagedOwnerKeys = ref(new Set<string>())
 const salesQuotationProductTableRef = ref<{
@@ -1061,7 +982,6 @@ const salesQuotationProductFormColumns = computed<TaktEditableTableColumn[]>(() 
   productFormColumn('quotationAmountMoving', 130, true),
   productFormColumn('quotationAmountStandard', 130, true),
   productFormColumn('quotationAmountPurchase', 130, true),
-  productFormColumn('pricingDate', 140, false, { editor: 'datePicker', valueFormat: 'YYYY-MM-DD' }),
   productFormColumn('grossWeight', 110, true),
   productFormColumn('netWeight', 110, true),
   productFormColumn('weightUnit', 100, true),
@@ -1103,11 +1023,10 @@ function singleSalesQuotationProductRow(items: Record<string, unknown>[] | undef
 }
 
 /**
- * 构成、工序、模具始终对应该唯一成品行
+ * 从成品行同步机种展示（详情回填；构成/工序不按成品过滤）
  */
-function bindSingleProductSelection(): void {
+function syncModelFromProducts(): void {
   const row = childSalesQuotationProductRows.value[0]
-  selectedProductId.value = row ? salesQuotationProductOwnerKey(row) || undefined : undefined
   if (!row) {
     return
   }
@@ -1117,18 +1036,23 @@ function bindSingleProductSelection(): void {
 }
 
 /**
- * 组件标识文案
- * @param value 1 共通，2 专用
+ * 组件标识文案（0=非采购件F不判定；1=共通；2=专用）
+ * @param value 组件标识
  * @returns 文案
  */
 function formatComponentShare(value: unknown): string {
-  return Number(value) === 1
-    ? t('logistics.sales.quotation.page.componentShareCommon')
-    : t('logistics.sales.quotation.page.componentShareDedicated')
+  const share = Number(value)
+  if (share === 1) {
+    return t('logistics.sales.quotation.page.componentShareCommon')
+  }
+  if (share === 2) {
+    return t('logistics.sales.quotation.page.componentShareDedicated')
+  }
+  return ''
 }
 
 /**
- * 给组件、工序补上所属成品物料，便于同时看多个 BOM
+ * 给构成、工序、模具补上所属成品物料，便于同时看多个 BOM
  * @param rows 子表行
  * @returns 带成品物料的行
  */
@@ -1178,8 +1102,60 @@ function persistedOrFallbackKey(id: unknown, fallback: string): string {
 function componentRowKey(row: SalesQuotationComponent): string {
   return persistedOrFallbackKey(
     row.salesQuotationComponentId,
-    `${row.salesQuotationProductId ?? ''}-${row.lineNumber}-${row.componentCode ?? ''}`,
+    `${row.salesQuotationProductId ?? ''}-${row.bomLevel ?? ''}-${row.bomItemCode ?? ''}-${row.lineNumber}-${row.componentCode ?? ''}`,
   )
+}
+
+/**
+ * 构成 row-key（TaktSingleTable）
+ * @param record 行
+ * @returns 键
+ */
+function componentRowKeyAsRecord(record: Record<string, unknown>): string {
+  return componentRowKey(adaptGeneratedRecord<SalesQuotationComponent>(record))
+}
+
+/** 构成当前页（服务端已分页，直接绑定） */
+const componentPageRows = computed(
+  () => readUnknownRecordList(componentRows.value),
+)
+
+/**
+ * 导出构成当前页
+ */
+function handleExportComponentBom(): void {
+  if (componentExportDisabled.value) {
+    return
+  }
+  componentExporting.value = true
+  try {
+    exportQuotationBomPageXlsx(
+      String(selectedModelCode.value ?? ''),
+      componentRows.value,
+      {
+        productMaterialCode: t('logistics.sales.quotation.page.productMaterialCode'),
+        lineNumber: salesQuotationProductPi.label('lineNumber'),
+        bomLevel: t('logistics.sales.quotation.page.bomLevel'),
+        bomItemCode: t('logistics.sales.quotation.page.bomItemCode'),
+        componentCode: t('logistics.sales.quotation.page.componentCode'),
+        componentShare: t('logistics.sales.quotation.page.componentShare'),
+        componentShareCommon: t('logistics.sales.quotation.page.componentShareCommon'),
+        componentShareDedicated: t('logistics.sales.quotation.page.componentShareDedicated'),
+        componentDescription: t('logistics.sales.quotation.page.componentDescription'),
+        componentQuantity: t('logistics.sales.quotation.page.componentQuantity'),
+        scrapRate: t('logistics.sales.quotation.page.scrapRate'),
+        actualComponentQuantity: t('logistics.sales.quotation.page.actualComponentQuantity'),
+        movingAveragePrice: t('logistics.sales.quotation.page.movingAveragePrice'),
+        standardPrice: t('logistics.sales.quotation.page.standardPrice'),
+        netPurchasePrice: t('logistics.sales.quotation.page.netPurchasePrice'),
+      },
+    )
+    message.success(t('logistics.sales.quotation.page.componentExportSuccess'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('logistics.sales.quotation.page.componentExportFailed')))
+  } finally {
+    componentExporting.value = false
+  }
 }
 
 /**
@@ -1215,32 +1191,71 @@ function handleRemovePreviewMold(record: SalesQuotationMold): void {
   moldRows.value = moldRows.value.filter((row) => moldRowKey(row) !== key)
 }
 
-/** 组件树详情是否打开 */
-const componentTreeVisible = ref(false)
+/**
+ * 模具单价/金额/摊销输入
+ * @param record 行
+ * @param field 字段
+ * @returns VNode
+ */
+function renderMoldNumberCell(
+  record: SalesQuotationMold,
+  field: 'moldUnitPrice' | 'moldAmount' | 'amortizationQuantity' | 'unitMoldCost',
+) {
+  return h(InputNumber, {
+    value: clampMoldPrice(record[field]),
+    min: 0,
+    precision: 5,
+    class: 'w-full',
+    onChange: (value: number | string | null) => {
+      record[field] = clampMoldPrice(value)
+    },
+  })
+}
 
-/** 详情列：一行成品一列 */
-const componentTreeProducts = computed(() => childSalesQuotationProductRows.value.map((row) => ({
-  ownerKey: salesQuotationProductOwnerKey(row),
-  lineNumber: Number(row.lineNumber ?? 0),
-  materialCode: String(row.materialCode ?? ''),
-  materialDescription: String(row.materialDescription ?? ''),
-})))
-
-/** 全部成品的构成组件 */
-const filteredComponents = computed(() => componentRows.value)
-
-/** 全部成品的工序 */
-const filteredOperations = computed(() => operationRows.value)
-
-/** 去重后的模具 */
+/** 去重后的模具全量 */
 const filteredMolds = computed(() => moldRows.value)
+/** 工序总行数 */
+const operationTotal = computed(() => operationRows.value.length)
+/** 模具总行数 */
+const moldTotal = computed(() => filteredMolds.value.length)
+/** 工序当前页 */
+const operationPageRows = computed(() => {
+  const size = Math.max(1, operationPageSize.value)
+  const start = (operationPageIndex.value - 1) * size
+  return readUnknownRecordList(operationRows.value.slice(start, start + size))
+})
+/** 模具当前页 */
+const moldPageRows = computed(() => {
+  const size = Math.max(1, moldPageSize.value)
+  const start = (moldPageIndex.value - 1) * size
+  return readUnknownRecordList(filteredMolds.value.slice(start, start + size))
+})
+
+/**
+ * 工序 row-key（TaktSingleTable）
+ * @param record 行
+ * @returns 键
+ */
+function operationRowKeyAsRecord(record: Record<string, unknown>): string {
+  return operationRowKey(adaptGeneratedRecord<SalesQuotationOperation>(record))
+}
+
+/**
+ * 模具 row-key（TaktSingleTable）
+ * @param record 行
+ * @returns 键
+ */
+function moldRowKeyAsRecord(record: Record<string, unknown>): string {
+  return moldRowKey(adaptGeneratedRecord<SalesQuotationMold>(record))
+}
 
 /** 构成列（成本重算写入，表单只读；顺序与 TaktSalesQuotationComponent 业务列一致） */
 const componentColumns = computed<TableColumnsType>(() => [
   { title: t('logistics.sales.quotation.page.productMaterialCode'), dataIndex: 'productMaterialCode', key: 'productMaterialCode', width: 140 },
   { title: salesQuotationProductPi.label('lineNumber'), dataIndex: 'lineNumber', key: 'lineNumber', width: 80 },
   { title: t('logistics.sales.quotation.page.bomLevel'), dataIndex: 'bomLevel', key: 'bomLevel', width: 80 },
-  { title: t('logistics.sales.quotation.page.componentCode'), dataIndex: 'componentCode', key: 'componentCode', width: 120 },
+  { title: t('logistics.sales.quotation.page.bomItemCode'), dataIndex: 'bomItemCode', key: 'bomItemCode', width: 100 },
+  { title: t('logistics.sales.quotation.page.componentCode'), dataIndex: 'componentCode', key: 'componentCode', width: 180 },
   { title: t('logistics.sales.quotation.page.componentShare'), dataIndex: 'componentShareType', key: 'componentShareType', width: 90, customRender: ({ text }) => formatComponentShare(text) },
   { title: t('logistics.sales.quotation.page.componentDescription'), dataIndex: 'componentDescription', key: 'componentDescription', width: 160 },
   { title: t('logistics.sales.quotation.page.componentQuantity'), dataIndex: 'componentQuantity', key: 'componentQuantity', width: 100 },
@@ -1264,6 +1279,10 @@ const componentColumns = computed<TableColumnsType>(() => [
   { title: t('logistics.sales.quotation.page.materialCostStandard'), dataIndex: 'componentMaterialCostStandard', key: 'componentMaterialCostStandard', width: 120 },
   { title: t('logistics.sales.quotation.page.materialCostPurchase'), dataIndex: 'componentMaterialCostPurchase', key: 'componentMaterialCostPurchase', width: 120 },
 ])
+/** 构成列可见键 */
+const componentVisibleColumnKeys = computed(() =>
+  componentColumns.value.map((col) => String(col.key ?? '')).filter(Boolean),
+)
 
 /** 工序列（成本重算写入，表单只读） */
 const operationColumns = computed<TableColumnsType>(() => [
@@ -1275,22 +1294,67 @@ const operationColumns = computed<TableColumnsType>(() => [
   { title: t('logistics.sales.quotation.page.standardMinutes'), dataIndex: 'standardMinutes', key: 'standardMinutes', width: 100 },
   { title: t('logistics.sales.quotation.page.standardShorts'), dataIndex: 'standardShorts', key: 'standardShorts', width: 100 },
   { title: t('logistics.sales.quotation.page.convertedMinutes'), dataIndex: 'convertedMinutes', key: 'convertedMinutes', width: 100 },
-  { title: t('logistics.sales.quotation.page.laborCost'), dataIndex: 'laborCost', key: 'laborCost', width: 100 },
-  { title: t('logistics.sales.quotation.page.manufacturingCost'), dataIndex: 'manufacturingCost', key: 'manufacturingCost', width: 110 },
+  { title: t('entity.salesquotationoperation.costingdate'), dataIndex: 'costingDate', key: 'costingDate', width: 120 },
 ])
+/** 工序列可见键 */
+const operationVisibleColumnKeys = computed(() =>
+  operationColumns.value.map((col) => String(col.key ?? '')).filter(Boolean),
+)
 
-/** 模具列（按成品行维护，列表页保存） */
+/** 模具列（按成品行维护；删除用 CreateActionColumn） */
 const moldColumns = computed<TableColumnsType>(() => [
+  { title: t('logistics.sales.quotation.page.productMaterialCode'), dataIndex: 'productMaterialCode', key: 'productMaterialCode', width: 140 },
   { title: salesQuotationProductPi.label('lineNumber'), dataIndex: 'lineNumber', key: 'lineNumber', width: 80 },
   { title: t('logistics.sales.quotation.page.moldCode'), dataIndex: 'moldCode', key: 'moldCode', width: 120 },
   { title: t('logistics.sales.quotation.page.moldDescription'), dataIndex: 'moldDescription', key: 'moldDescription', width: 160 },
   { title: t('logistics.sales.quotation.page.moldQuantity'), dataIndex: 'moldQuantity', key: 'moldQuantity', width: 100 },
-  { title: t('logistics.sales.quotation.page.moldUnitPrice'), dataIndex: 'moldUnitPrice', key: 'moldUnitPrice', width: 110 },
-  { title: t('logistics.sales.quotation.page.moldAmount'), dataIndex: 'moldAmount', key: 'moldAmount', width: 110 },
-  { title: t('logistics.sales.quotation.page.amortizationQuantity'), dataIndex: 'amortizationQuantity', key: 'amortizationQuantity', width: 110 },
-  { title: t('logistics.sales.quotation.page.unitMoldCost'), dataIndex: 'unitMoldCost', key: 'unitMoldCost', width: 110 },
-  { title: t('common.action.operation'), key: 'action', width: 80, fixed: 'right' },
+  {
+    title: t('logistics.sales.quotation.page.moldUnitPrice'),
+    dataIndex: 'moldUnitPrice',
+    key: 'moldUnitPrice',
+    width: 110,
+    customRender: ({ record }) => renderMoldNumberCell(record as SalesQuotationMold, 'moldUnitPrice'),
+  },
+  {
+    title: t('logistics.sales.quotation.page.moldAmount'),
+    dataIndex: 'moldAmount',
+    key: 'moldAmount',
+    width: 110,
+    customRender: ({ record }) => renderMoldNumberCell(record as SalesQuotationMold, 'moldAmount'),
+  },
+  {
+    title: t('logistics.sales.quotation.page.amortizationQuantity'),
+    dataIndex: 'amortizationQuantity',
+    key: 'amortizationQuantity',
+    width: 110,
+    customRender: ({ record }) => renderMoldNumberCell(record as SalesQuotationMold, 'amortizationQuantity'),
+  },
+  {
+    title: t('logistics.sales.quotation.page.unitMoldCost'),
+    dataIndex: 'unitMoldCost',
+    key: 'unitMoldCost',
+    width: 110,
+    customRender: ({ record }) => renderMoldNumberCell(record as SalesQuotationMold, 'unitMoldCost'),
+  },
+  { title: t('entity.salesquotationmold.costingdate'), dataIndex: 'costingDate', key: 'costingDate', width: 120 },
+  CreateActionColumn<SalesQuotationMold>({
+    width: 80,
+    actions: [
+      {
+        key: 'delete',
+        label: t('common.page.button.delete'),
+        shape: 'plain',
+        icon: RiDeleteBinLine,
+        permission: 'logistics:sales:quotation:update',
+        onClick: (record) => handleRemovePreviewMold(record),
+      },
+    ],
+  }),
 ])
+/** 模具列可见键 */
+const moldVisibleColumnKeys = computed(() =>
+  moldColumns.value.map((col) => String(col.key ?? '')).filter(Boolean),
+)
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<SalesQuotationHeaderCreate & { salesQuotationHeaderId?: string }> | null | undefined) {
@@ -1301,9 +1365,19 @@ function syncChildRowsFromFormData(val: Partial<SalesQuotationHeaderCreate & { s
     molds?: SalesQuotationMold[]
   }) | null | undefined
   childSalesQuotationProductRows.value = singleSalesQuotationProductRow(source?.items)
-  componentRows.value = stampProductMaterial(source?.components ?? [])
+  const loadedComponents = stampProductMaterial(source?.components ?? [])
+  componentRows.value = loadedComponents
+  componentTotal.value = loadedComponents.length
+  componentPageIndex.value = getTaktDefaultPageIndex()
   operationRows.value = stampProductMaterial(source?.operations ?? [])
-  moldRows.value = (source?.molds ?? []).map((row) => ({ ...row, moldQuantity: 1 }))
+  operationPageIndex.value = getTaktDefaultPageIndex()
+  moldRows.value = stampProductMaterial(
+    (source?.molds ?? []).map((row) => ({ ...row, moldQuantity: 1 })),
+  )
+  moldPageIndex.value = getTaktDefaultPageIndex()
+  modelBomDetailsLoaded.value = (source?.components?.length ?? 0) > 0
+    || (source?.operations?.length ?? 0) > 0
+    || (source?.molds?.length ?? 0) > 0
   const managed = new Set<string>()
   for (const row of childSalesQuotationProductRows.value) {
     if (!isPersistedSalesQuotationProductRow(row)) {
@@ -1321,11 +1395,262 @@ function syncChildRowsFromFormData(val: Partial<SalesQuotationHeaderCreate & { s
     }
   }
   moldManagedOwnerKeys.value = managed
-  bindSingleProductSelection()
+  syncModelFromProducts()
 }
 
 /**
- * 选中机种后，按上月成本头的成品/半成品生成行，并带出各自 BOM、工序和去重模具
+ * 开启新表单会话（取消/重置时调用）
+ * @returns 当前会话号
+ */
+function beginFormSession(): number {
+  formSessionSeq += 1
+  return formSessionSeq
+}
+
+/**
+ * 异步回调是否仍属当前会话
+ * @param session 发起时的会话号
+ * @returns 是否有效
+ */
+function isFormSessionActive(session: number): boolean {
+  return session === formSessionSeq
+}
+
+/**
+ * 立刻关掉机种/明细/导出 loading（关窗、重置用）
+ */
+function stopAllFormLoading(): void {
+  modelBreakdownLoading.value = false
+  detailBreakdownLoading.value = false
+  componentExporting.value = false
+}
+
+/**
+ * 清空构成/工序/模具内存与分页
+ */
+function clearModelBomDetails(): void {
+  componentRows.value = []
+  componentTotal.value = 0
+  componentPageIndex.value = getTaktDefaultPageIndex()
+  operationRows.value = []
+  operationPageIndex.value = getTaktDefaultPageIndex()
+  moldRows.value = []
+  moldPageIndex.value = getTaktDefaultPageIndex()
+  moldManagedOwnerKeys.value = new Set()
+  modelBomDetailsLoaded.value = false
+  detailBreakdownLoading.value = false
+}
+
+/**
+ * 当前是否已选机种（未选则构成/工序/模具只展示空态提示，禁止拉数）
+ * @returns 是否已选
+ */
+function hasSelectedModelCode(): boolean {
+  return String(selectedModelCode.value ?? '').trim().length > 0
+}
+
+/** 模板用：是否已选机种 */
+const hasModelSelected = computed(() => hasSelectedModelCode())
+
+/**
+ * 等浏览器先画出标签页与加载器
+ * @returns {Promise<void>}
+ */
+function yieldForTabPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve())
+    })
+  })
+}
+
+/**
+ * 成品行 → 归属键 / 物料编码映射
+ * @returns 行号映射
+ */
+function buildProductLineMaps(): {
+  productByLine: Map<number, Record<string, unknown>>
+  ownerByLine: Map<number, string>
+} {
+  const productByLine = new Map<number, Record<string, unknown>>()
+  const ownerByLine = new Map<number, string>()
+  for (const product of childSalesQuotationProductRows.value) {
+    const line = Number(product.lineNumber)
+    productByLine.set(line, product)
+    ownerByLine.set(line, salesQuotationProductOwnerKey(product) || `line-${line}`)
+  }
+  return { productByLine, ownerByLine }
+}
+
+/**
+ * 写入构成当前页（服务端已排序分页）
+ * @param breakdown 机种分解当前页
+ */
+function applyComponentPage(breakdown: SalesQuotationModelBreakdown): void {
+  const { productByLine, ownerByLine } = buildProductLineMaps()
+  componentRows.value = (breakdown.components ?? []).map((row) => {
+    const line = Number(row.productLineNumber ?? 0)
+    return {
+      ...row,
+      salesQuotationProductId: ownerByLine.get(line) ?? '',
+      productMaterialCode: String(productByLine.get(line)?.materialCode ?? ''),
+    }
+  })
+  componentTotal.value = Number(breakdown.componentTotal ?? componentRows.value.length)
+  componentPageIndex.value = breakdown.componentPageIndex ?? componentPageIndex.value
+  componentPageSize.value = breakdown.componentPageSize ?? componentPageSize.value
+}
+
+/**
+ * 首次明细：工序/模具一次写入
+ * @param breakdown 含工序/模具的分解
+ */
+function applyOperationsAndMolds(breakdown: SalesQuotationModelBreakdown): void {
+  const { productByLine, ownerByLine } = buildProductLineMaps()
+  operationRows.value = (breakdown.operations ?? []).map((row) => {
+    const line = Number(row.productLineNumber ?? 0)
+    return {
+      ...row,
+      salesQuotationProductId: ownerByLine.get(line) ?? '',
+      productMaterialCode: String(productByLine.get(line)?.materialCode ?? ''),
+    }
+  })
+  moldRows.value = (breakdown.molds ?? []).map((row) => {
+    const line = Number(row.productLineNumber ?? 0)
+    return {
+      ...row,
+      moldQuantity: 1,
+      salesQuotationProductId: ownerByLine.get(line) ?? ownerByLine.values().next().value ?? '',
+      productMaterialCode: String(productByLine.get(line)?.materialCode ?? ''),
+    }
+  })
+  moldManagedOwnerKeys.value = new Set(ownerByLine.values())
+  modelBomDetailsLoaded.value = true
+}
+
+/**
+ * 拉取构成指定页（及首次工序/模具）
+ * @param pageIndex 页码
+ * @param pageSize 每页大小
+ */
+async function loadModelBomDetailsPage(pageIndex: number, pageSize: number): Promise<void> {
+  const session = formSessionSeq
+  const modelCode = String(selectedModelCode.value ?? '').trim()
+  const plantCode = String(formState.plantCode || tenantStore.currentCompanyRelatedPlant || '').trim()
+  if (!modelCode || !plantCode) {
+    clearModelBomDetails()
+    return
+  }
+  detailBreakdownLoading.value = true
+  try {
+    await nextTick()
+    await yieldForTabPaint()
+    if (!isFormSessionActive(session)) {
+      return
+    }
+    const breakdown = await previewSalesQuotationModelBreakdown({
+      modelCode,
+      plantCode,
+      laborHourRate: Number(formState.laborHourRate ?? 0) || 0,
+      manufacturingHourRate: Number(formState.manufacturingHourRate ?? 0) || 0,
+      includeBomDetails: true,
+      componentPageIndex: pageIndex,
+      componentPageSize: pageSize,
+      shareJudgmentOnly: false,
+    })
+    if (!isFormSessionActive(session)) {
+      return
+    }
+    if (!modelBomDetailsLoaded.value) {
+      applyOperationsAndMolds(breakdown)
+    }
+    applyComponentPage(breakdown)
+  } finally {
+    if (isFormSessionActive(session)) {
+      detailBreakdownLoading.value = false
+    }
+  }
+}
+
+/**
+ * 标签已切过去之后：有机种才按页拉 BOM；无机种直接空表
+ * @returns {Promise<void>}
+ */
+async function ensureModelBomDetailsLoaded(): Promise<void> {
+  const tab = detailTab.value
+  if (tab !== 'component' && tab !== 'operation' && tab !== 'mold') {
+    detailBreakdownLoading.value = false
+    return
+  }
+  if (!hasSelectedModelCode()) {
+    clearModelBomDetails()
+    return
+  }
+  if (tab === 'component') {
+    await loadModelBomDetailsPage(componentPageIndex.value, componentPageSize.value)
+    return
+  }
+  if (modelBomDetailsLoaded.value) {
+    detailBreakdownLoading.value = false
+    return
+  }
+  await loadModelBomDetailsPage(getTaktDefaultPageIndex(), componentPageSize.value)
+}
+
+/**
+ * 构成表翻页/改每页大小 → 服务端再取一页（GetList 口径）
+ * @param page 页码
+ * @param pageSize 每页大小
+ */
+function handleComponentPaginationChange(page: number, pageSize: number): void {
+  if (!hasSelectedModelCode()) {
+    clearModelBomDetails()
+    return
+  }
+  const session = formSessionSeq
+  componentPageIndex.value = page
+  componentPageSize.value = pageSize
+  detailBreakdownLoading.value = true
+  window.setTimeout(() => {
+    if (!isFormSessionActive(session)) {
+      return
+    }
+    void loadModelBomDetailsPage(page, pageSize)
+  }, 0)
+}
+
+/**
+ * 明细标签切换：无机种只展示空表；有机种再亮加载器并按页刷数
+ * @param key 标签 key
+ */
+function handleDetailTabChange(key: string | number): void {
+  const tab = String(key)
+  scheduleRecalcDetailScrollYPx()
+  if (tab !== 'component' && tab !== 'operation' && tab !== 'mold') {
+    detailBreakdownLoading.value = false
+    return
+  }
+  if (!hasSelectedModelCode()) {
+    clearModelBomDetails()
+    scheduleRecalcDetailScrollYPx()
+    return
+  }
+  const session = formSessionSeq
+  detailBreakdownLoading.value = true
+  window.setTimeout(() => {
+    if (!isFormSessionActive(session)) {
+      return
+    }
+    void ensureModelBomDetailsLoaded().finally(() => {
+      if (isFormSessionActive(session)) {
+        scheduleRecalcDetailScrollYPx()
+      }
+    })
+  }, 0)
+}
+
+/**
+ * 选中机种后：只拉成品/半成品行；构成/工序/模具等切到对应标签再刷新。
  * @param value 机种编码
  */
 async function handleModelChange(value: string | number | (string | number)[] | undefined): Promise<void> {
@@ -1333,16 +1658,14 @@ async function handleModelChange(value: string | number | (string | number)[] | 
   if (modelCode === appliedModelCode.value) {
     return
   }
-  selectedProductCode.value = undefined
+  const session = formSessionSeq
   const previousModelCode = appliedModelCode.value
   appliedModelCode.value = modelCode
   selectedModelCode.value = modelCode || undefined
+  clearModelBomDetails()
   if (!modelCode) {
     childSalesQuotationProductRows.value = []
-    componentRows.value = []
-    operationRows.value = []
-    moldRows.value = []
-    moldManagedOwnerKeys.value = new Set()
+    modelBreakdownLoading.value = false
     return
   }
   const plantCode = String(formState.plantCode || tenantStore.currentCompanyRelatedPlant || '').trim()
@@ -1351,94 +1674,40 @@ async function handleModelChange(value: string | number | (string | number)[] | 
     selectedModelCode.value = previousModelCode || undefined
     return
   }
-  let breakdown: SalesQuotationModelBreakdown
+  modelBreakdownLoading.value = true
   try {
-    breakdown = await previewSalesQuotationModelBreakdown({
+    const breakdown = await previewSalesQuotationModelBreakdown({
       modelCode,
       plantCode,
       laborHourRate: Number(formState.laborHourRate ?? 0) || 0,
       manufacturingHourRate: Number(formState.manufacturingHourRate ?? 0) || 0,
+      includeBomDetails: false,
     })
+    if (!isFormSessionActive(session)) {
+      return
+    }
+    const products = (breakdown.products ?? []).map((product) => ({
+      ...product,
+      previewOwnerKey: `line-${product.lineNumber}`,
+      quotationQuantity: product.quotationQuantity || 1,
+      isObsolete: product.isObsolete ?? 0,
+    }))
+    childSalesQuotationProductRows.value = products as Record<string, unknown>[]
+    syncModelFromProducts()
+    if (detailTab.value === 'component' || detailTab.value === 'operation' || detailTab.value === 'mold') {
+      await ensureModelBomDetailsLoaded()
+    }
   } catch (error) {
-    appliedModelCode.value = previousModelCode
-    selectedModelCode.value = previousModelCode || undefined
+    if (isFormSessionActive(session)) {
+      appliedModelCode.value = previousModelCode
+      selectedModelCode.value = previousModelCode || undefined
+    }
     throw error
+  } finally {
+    if (isFormSessionActive(session)) {
+      modelBreakdownLoading.value = false
+    }
   }
-  const products = (breakdown.products ?? []).map((product) => ({
-    ...product,
-    previewOwnerKey: `line-${product.lineNumber}`,
-    quotationQuantity: product.quotationQuantity || 1,
-    isObsolete: product.isObsolete ?? 0,
-  }))
-  childSalesQuotationProductRows.value = products as Record<string, unknown>[]
-  const ownerByLine = new Map<number, string>()
-  for (const product of products) {
-    ownerByLine.set(Number(product.lineNumber), String(product.previewOwnerKey))
-  }
-  componentRows.value = (breakdown.components ?? []).map((row) => ({
-    ...row,
-    salesQuotationProductId: ownerByLine.get(Number(row.productLineNumber ?? 0)) ?? '',
-    productMaterialCode: products.find((product) => Number(product.lineNumber) === Number(row.productLineNumber ?? 0))?.materialCode ?? '',
-  }))
-  operationRows.value = (breakdown.operations ?? []).map((row) => ({
-    ...row,
-    salesQuotationProductId: ownerByLine.get(Number(row.productLineNumber ?? 0)) ?? '',
-    productMaterialCode: products.find((product) => Number(product.lineNumber) === Number(row.productLineNumber ?? 0))?.materialCode ?? '',
-  }))
-  moldRows.value = (breakdown.molds ?? []).map((row) => ({
-    ...row,
-    moldQuantity: 1,
-    salesQuotationProductId: ownerByLine.get(Number(row.productLineNumber ?? 0)) ?? ownerByLine.values().next().value ?? '',
-  }))
-  moldManagedOwnerKeys.value = new Set(ownerByLine.values())
-  bindSingleProductSelection()
-}
-
-/**
- * 选中机种下的产品后，定位到该成品行；表中还没有则按该产品补一行并带出 BOM
- * @param value 产品编码
- */
-async function handleLinkedProductChange(value: string | number | (string | number)[] | undefined): Promise<void> {
-  const productCode = String(Array.isArray(value) ? value[0] : value ?? '').trim()
-  selectedProductCode.value = productCode || undefined
-  if (!productCode) {
-    return
-  }
-  const existing = childSalesQuotationProductRows.value.find(
-    (row) => String(row.materialCode ?? '').trim().toLowerCase() === productCode.toLowerCase(),
-  )
-  if (existing) {
-    selectedProductId.value = salesQuotationProductOwnerKey(existing) || undefined
-    detailTab.value = 'component'
-    return
-  }
-  const plantCode = String(formState.plantCode || tenantStore.currentCompanyRelatedPlant || '').trim()
-  if (!plantCode) {
-    return
-  }
-  const row = createDefaultSalesQuotationProductRow()
-  const used = childSalesQuotationProductRows.value.map((item) => Number(item.lineNumber ?? 0))
-  const nextLine = used.length === 0 ? 10 : Math.max(...used) + 10
-  row.lineNumber = nextLine
-  row.modelCode = String(selectedModelCode.value ?? '').trim()
-  row.materialCode = productCode
-  row.previewOwnerKey = `line-${nextLine}`
-  const breakdown = await previewSalesQuotationMaterialBreakdown({
-    materialCode: productCode,
-    plantCode,
-    laborHourRate: Number(formState.laborHourRate ?? 0) || 0,
-    manufacturingHourRate: Number(formState.manufacturingHourRate ?? 0) || 0,
-  })
-  if (breakdown) {
-    applyProductMasterFields(row, breakdown)
-  }
-  childSalesQuotationProductRows.value = [...childSalesQuotationProductRows.value, row]
-  replaceOwnedBreakdown(
-    `line-${nextLine}`,
-    breakdown?.components ?? [],
-    breakdown?.operations ?? [],
-    breakdown?.molds ?? [],
-  )
 }
 
 /**
@@ -1476,19 +1745,21 @@ function replaceOwnedBreakdown(
   const stamp = <T extends { salesQuotationProductId?: string }>(rows: T[]): T[] =>
     rows.map((row) => ({ ...row, salesQuotationProductId: ownerKey }))
   moldManagedOwnerKeys.value.add(ownerKey)
-  componentRows.value = [
+  const nextComponents = stampProductMaterial([
     ...componentRows.value.filter((row) => row.salesQuotationProductId !== ownerKey),
     ...stamp(components),
-  ]
-  operationRows.value = [
+  ])
+  componentRows.value = nextComponents
+  componentTotal.value = nextComponents.length
+  operationRows.value = stampProductMaterial([
     ...operationRows.value.filter((row) => row.salesQuotationProductId !== ownerKey),
     ...stamp(operations),
-  ]
-  moldRows.value = [
+  ])
+  moldRows.value = stampProductMaterial([
     ...moldRows.value.filter((row) => row.salesQuotationProductId !== ownerKey),
     ...stamp(molds).map((row) => ({ ...row, moldQuantity: 1 })),
-  ]
-  selectedProductId.value = ownerKey
+  ])
+  modelBomDetailsLoaded.value = true
   detailTab.value = 'component'
 }
 
@@ -1650,7 +1921,7 @@ function createDefaultSalesQuotationProductRow(): Record<string, unknown> {
     quotationAmountMoving: 0,
     quotationAmountStandard: 0,
     quotationAmountPurchase: 0,
-    pricingDate: formatLocalDate(new Date()),
+    costingDate: formatLocalDate(new Date()),
     grossWeight: 0,
     netWeight: 0,
     weightUnit: '',
@@ -1709,6 +1980,7 @@ function buildSubmitPayload() {
       moldAmount: clampMoldPrice(row.moldAmount),
       amortizationQuantity: clampMoldPrice(row.amortizationQuantity),
       unitMoldCost: clampMoldPrice(row.unitMoldCost),
+      costingDate: row.costingDate || undefined,
     }]
   })
   return {
@@ -1751,7 +2023,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 /**
  * 从工厂物料选项取出描述（ExtLabel，或标签去掉编码前缀）
@@ -1792,20 +2064,11 @@ const modelOptionParams = computed(() => {
   return { plantCode }
 })
 
-/** 产品选项：须先选机种 */
-const productOptionParams = computed(() => {
-  const plantCode = modelOptionParams.value?.plantCode
-  const modelCode = String(selectedModelCode.value ?? '').trim()
-  if (!plantCode || !modelCode) {
-    return undefined
-  }
-  return { plantCode, modelCode }
-})
-
 import {
   TAKT_TABLE_HEADER_FALLBACK_PX,
   TAKT_TABLE_SCROLL_Y_MIN,
   TAKT_TABLE_SUMMARY_ROW_HEIGHT_PX,
+  measureConstrainedTableScrollY,
 } from '@/utils/tableScroll'
 
 /** 子表半区宿主（弹窗视口约 1/2） */
@@ -1817,7 +2080,8 @@ const detailScrollYPx = ref(TAKT_TABLE_SCROLL_Y_MIN)
 let detailHostResizeObserver: ResizeObserver | null = null
 
 /**
- * 只测量当前标签的表体高度。隐藏标签的工具栏高度为 0，若写回同一个 scroll.y，每次切换都会重排全部已挂载表格。
+ * 按当前可见标签的 `.quotation-form__detail-table-wrap` 实测 scroll.y。
+ * 构成/工序/模具须预留内置分页高度，禁止用半区总高硬减固定常数（会裁掉分页）。
  */
 function recalcDetailScrollYPx(): void {
   const host = detailHostRef.value
@@ -1825,21 +2089,43 @@ function recalcDetailScrollYPx(): void {
     return
   }
   const isProduct = detailTab.value === 'product'
-  let chrome = 12 + TAKT_TABLE_HEADER_FALLBACK_PX
-  if (isProduct) {
-    const tableRoot = host.querySelector('.takt-editable-table') as HTMLElement | null
-    const toolbar = tableRoot?.querySelector(':scope > .mb-2') as HTMLElement | null
-    chrome += toolbar?.offsetHeight ?? 0
-    chrome += TAKT_TABLE_SUMMARY_ROW_HEIGHT_PX
-  } else {
-    chrome += 40
+  const wrap = host.querySelector('.quotation-form__detail-table-wrap') as HTMLElement | null
+  if (wrap == null || wrap.clientHeight <= 0) {
+    return
   }
-  const next = Math.max(TAKT_TABLE_SCROLL_Y_MIN, Math.floor(host.clientHeight - chrome))
+  let next: number
+  if (isProduct) {
+    const tableRoot = wrap.querySelector('.takt-editable-table') as HTMLElement | null
+    const toolbar = tableRoot?.querySelector(':scope > .mb-2') as HTMLElement | null
+    const chrome =
+      12
+      + (toolbar?.offsetHeight ?? 0)
+      + TAKT_TABLE_HEADER_FALLBACK_PX
+      + TAKT_TABLE_SUMMARY_ROW_HEIGHT_PX
+    next = Math.max(TAKT_TABLE_SCROLL_Y_MIN, Math.floor(wrap.clientHeight - chrome))
+  } else {
+    const measured = measureConstrainedTableScrollY(wrap, { reservePagination: true })
+    if (measured <= 0) {
+      return
+    }
+    next = Math.max(TAKT_TABLE_SCROLL_Y_MIN, measured)
+  }
   const target = isProduct ? productScrollYPx : detailScrollYPx
   if (Math.abs(next - target.value) < 8) {
     return
   }
   target.value = next
+}
+
+/**
+ * 标签/机种切换后等 DOM 与 flex 限高完成再测（双 nextTick）
+ */
+function scheduleRecalcDetailScrollYPx(): void {
+  void nextTick(() => {
+    void nextTick(() => {
+      recalcDetailScrollYPx()
+    })
+  })
 }
 
 /** 监听弹窗/半区尺寸变化 */
@@ -1862,13 +2148,17 @@ function bindDetailHostResizeObserver(): void {
 }
 
 onMounted(() => {
+  scheduleRecalcDetailScrollYPx()
   void nextTick(() => {
-    recalcDetailScrollYPx()
     bindDetailHostResizeObserver()
   })
   if (typeof window !== 'undefined') {
     window.addEventListener('resize', recalcDetailScrollYPx)
   }
+})
+
+watch([detailTab, hasModelSelected], () => {
+  scheduleRecalcDetailScrollYPx()
 })
 
 onBeforeUnmount(() => {
@@ -1883,11 +2173,11 @@ onBeforeUnmount(() => {
  * 表单字段默认值（报价类型默认标准报价=0）
  */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
+  validTo: '9999-12-31',
   salesQuotationType: 0,
   pricingProcedure: 'Z10010',
   currencyCode: 'CNY',
   taxCode: 'J2',
-  taxRate: 13,
   totalQuantity: 0,
   discountAmount: 0,
   taxAmount: 0,
@@ -1926,30 +2216,178 @@ function applyFormDefaults(target: Record<string, unknown>) {
   target.pricingConditionNumberingRuleCode = 'LG-SLS-QPC'
 }
 
+/** 金额计算序号，丢弃过期响应 */
+let salesQuotationAmountSeq = 0
+
 /**
- * 报价日起满一个自然月的前一天（11/17 → 12/16）
- * @param date 报价日期
- * @returns 有效至
+ * 调用销售报价金额接口，回填总数量、税费总金额、三套报价金额及明细金额
+ * @returns {Promise<void>}
  */
-function addOneMonthMinusOneDay(date: Date): Date {
-  const year = date.getFullYear()
-  const month = date.getMonth() + 1
-  const day = date.getDate()
-  const lastDay = new Date(year, month + 1, 0).getDate()
-  const sameDayNextMonth = new Date(year, month, Math.min(day, lastDay))
-  sameDayNextMonth.setDate(sameDayNextMonth.getDate() - 1)
-  return sameDayNextMonth
+async function applySalesQuotationAmounts() {
+  const taxCode = String(formState.taxCode ?? '').trim()
+  if (!taxCode) {
+    return
+  }
+  const rows = salesQuotationProductTableRef.value?.getRows?.() ?? childSalesQuotationProductRows.value
+  const current = ++salesQuotationAmountSeq
+  try {
+    const result = await calculateSalesQuotationRounding({
+      taxCode,
+      discountAmount: Number(formState.discountAmount ?? 0),
+      lines: rows.map((row) => ({
+        quotationQuantity: Number(row.quotationQuantity ?? 0),
+        salesPerUnit: Number(row.salesPerUnit ?? 1000),
+        quotationUnitPrice: Number(row.quotationUnitPrice ?? 0),
+        quotationUnitPriceMoving: Number(row.quotationUnitPriceMoving ?? 0),
+        quotationUnitPriceStandard: Number(row.quotationUnitPriceStandard ?? 0),
+        quotationUnitPricePurchase: Number(row.quotationUnitPricePurchase ?? 0),
+        discountRate: Number(row.discountRate ?? 0),
+        discountAmount: Number(row.discountAmount ?? 0),
+        isObsolete: Number(row.isObsolete ?? 0),
+      })),
+    })
+    if (current !== salesQuotationAmountSeq) {
+      return
+    }
+    formState.totalQuantity = result.totalQuantity
+    formState.taxAmount = result.taxAmount
+    formState.totalAmountMoving = result.totalAmountMoving
+    formState.actualAmountMoving = result.actualAmountMoving
+    formState.totalAmountStandard = result.totalAmountStandard
+    formState.actualAmountStandard = result.actualAmountStandard
+    formState.totalAmountPurchase = result.totalAmountPurchase
+    formState.actualAmountPurchase = result.actualAmountPurchase
+    result.lines.forEach((line, index) => {
+      const row = rows[index]
+      if (!row) {
+        return
+      }
+      row.taxCode = taxCode
+      row.discountAmount = line.discountAmount
+      row.untaxedAmount = line.untaxedAmount
+      row.taxAmount = line.taxAmount
+      row.taxIncludedAmount = line.taxIncludedAmount
+      row.quotationAmountMoving = line.quotationAmountMoving
+      row.quotationAmountStandard = line.quotationAmountStandard
+      row.quotationAmountPurchase = line.quotationAmountPurchase
+    })
+  } catch {
+    // 税码未配置时保留原值，保存时由后端提示
+  }
+}
+
+watch(
+  () => {
+    const rows = salesQuotationProductTableRef.value?.getRows?.() ?? childSalesQuotationProductRows.value
+    return [
+      formState.taxCode,
+      formState.discountAmount,
+      rows.map((row) => [
+        row.quotationQuantity,
+        row.salesPerUnit,
+        row.quotationUnitPrice,
+        row.quotationUnitPriceMoving,
+        row.quotationUnitPriceStandard,
+        row.quotationUnitPricePurchase,
+        row.discountRate,
+        row.discountAmount,
+        row.isObsolete,
+      ].join(',')).join('|'),
+    ]
+  },
+  () => {
+    void applySalesQuotationAmounts()
+  },
+)
+
+/**
+ * 报价日期 disabledDate：不可选今天之前的日期（Ant Design：(currentDate: dayjs) => boolean）
+ * @param currentDate 当前格日期
+ * @returns 是否禁用
+ */
+function disabledQuotationDate(currentDate: Dayjs): boolean {
+  if (!currentDate) {
+    return false
+  }
+  return currentDate.isBefore(dayjs().startOf('day'), 'day')
 }
 
 /**
- * 新增报价：报价日期为当天，有效起始日为当天，有效截至日为下月同日前一天，计划交货时间 30 天
+ * 起止日期占位（起、止）
+ */
+const validityRangePlaceholders = computed(() => [pi.ph('validFrom'), pi.ph('validTo')] as [string, string])
+
+/**
+ * 有效起始日/有效截止日 ↔ RangePicker（提交仍拆成 validFrom / validTo）
+ */
+const validityRange = computed({
+  get(): [string, string] | undefined {
+    const from = formState.validFrom != null && formState.validFrom !== '' ? String(formState.validFrom) : ''
+    const to = formState.validTo != null && formState.validTo !== '' ? String(formState.validTo) : ''
+    if (!from && !to) {
+      return undefined
+    }
+    return [from || to, to || from]
+  },
+  set(v: [string, string] | null | undefined) {
+    if (!v || !Array.isArray(v) || v.length < 2 || (!v[0] && !v[1])) {
+      applyValidityPeriodFromQuotationDate(formState.quotationDate as string | undefined)
+      return
+    }
+    formState.validFrom = String(v[0] || v[1])
+    formState.validTo = String(v[1] || v[0])
+  },
+})
+
+/**
+ * RangePicker change：写回 validFrom / validTo（清空则按报价日期重算，禁止空值）
+ * @param dates 起止日期（value-format 字符串）或清空
+ */
+function onValidityRangeChange(dates: [string, string] | [Dayjs, Dayjs] | null): void {
+  if (!dates || dates.length < 2) {
+    applyValidityPeriodFromQuotationDate(formState.quotationDate as string | undefined)
+    return
+  }
+  const start = typeof dates[0] === 'string' ? dates[0] : dates[0]?.format?.('YYYY-MM-DD')
+  const end = typeof dates[1] === 'string' ? dates[1] : dates[1]?.format?.('YYYY-MM-DD')
+  if (!start || !end) {
+    applyValidityPeriodFromQuotationDate(formState.quotationDate as string | undefined)
+    return
+  }
+  formState.validFrom = String(start)
+  formState.validTo = String(end)
+}
+
+/**
+ * 按报价日期回填有效期限：起始=报价日，截止=9999-12-31
+ * @param quotationDate 报价日期（YYYY-MM-DD 或可解析值）
+ */
+function applyValidityPeriodFromQuotationDate(quotationDate: string | Dayjs | Date | null | undefined): void {
+  const start =
+    quotationDate === undefined || quotationDate === null || quotationDate === ''
+      ? dayjs().startOf('day')
+      : dayjs(quotationDate)
+  formState.validFrom = (start.isValid() ? start : dayjs().startOf('day')).format('YYYY-MM-DD')
+  formState.validTo = '9999-12-31'
+}
+
+/**
+ * 报价日期变更：回填有效起始=报价日，截止默认 9999-12-31
+ * @param value 选中的报价日期
+ */
+function onQuotationDateChange(value: string | Dayjs | null): void {
+  applyValidityPeriodFromQuotationDate(value)
+}
+
+/**
+ * 新增报价：报价日期为当天，有效截止默认 9999-12-31，计划交货时间 30 天
  * @param target 主表表单
  */
 function applyQuotationHeaderDateDefaults(target: Record<string, unknown>): void {
-  const today = new Date()
-  target.quotationDate = formatLocalDate(today)
-  target.validFrom = formatLocalDate(today)
-  target.validTo = formatLocalDate(addOneMonthMinusOneDay(today))
+  const today = dayjs().startOf('day')
+  target.quotationDate = today.format('YYYY-MM-DD')
+  target.validFrom = today.format('YYYY-MM-DD')
+  target.validTo = '9999-12-31'
   target.plannedDeliveryTime = 30
 }
 
@@ -1968,16 +2406,18 @@ let previewCreateNumberingCodes: () => void = () => {}
 watch(
   () => props.formData,
   (val) => {
+    beginFormSession()
+    stopAllFormLoading()
     if (val?.salesQuotationHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).items
-      delete (next as any).components
-      delete (next as any).operations
-      delete (next as any).molds
+      delete next.items
+      delete next.components
+      delete next.operations
+      delete next.molds
       applyScopeDefaults(next)
       Object.assign(formState, next)
-    syncChildRowsFromFormData(val)
+      syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
     } else {
       Object.keys(formState).forEach((k) => delete formState[k])
@@ -1986,8 +2426,11 @@ watch(
       }
       applyFormDefaults(formState)
       applyQuotationHeaderDateDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       previewCreateNumberingCodes()
+      clearModelBomDetails()
+      selectedModelCode.value = undefined
+      appliedModelCode.value = ''
       syncChildRowsFromFormData(undefined)
       detailTab.value = 'product'
       formRef.value?.clearValidate()
@@ -1999,18 +2442,13 @@ watch(
 watch(
   () => props.formData,
   () => {
+    scheduleRecalcDetailScrollYPx()
     void nextTick(() => {
-      recalcDetailScrollYPx()
       bindDetailHostResizeObserver()
     })
   },
 )
 
-watch(detailTab, () => {
-  void nextTick(() => {
-    recalcDetailScrollYPx()
-  })
-})
 
 /** 公司/租户切换时，新增态表单同步隔离字段 */
 watch(
@@ -2112,8 +2550,44 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     {
       required: true,
       message: pi.ph('quotationDate'),
-      trigger: 'change'
-    }
+      trigger: 'change',
+    },
+    {
+      validator: async (_rule, value) => {
+        if (value === undefined || value === null || value === '') {
+          return Promise.resolve()
+        }
+        const picked = dayjs(String(value))
+        if (!picked.isValid() || picked.isBefore(dayjs().startOf('day'), 'day')) {
+          return Promise.reject(pi.ph('quotationDate'))
+        }
+        return Promise.resolve()
+      },
+      trigger: 'change',
+    },
+  ],
+  validFrom: [
+    {
+      required: true,
+      message: pi.ph('validFrom'),
+      trigger: 'change',
+    },
+    {
+      validator: async () => {
+        const from = formState.validFrom
+        const to = formState.validTo
+        if (from === undefined || from === null || from === '' || to === undefined || to === null || to === '') {
+          return Promise.reject(pi.ph('validFrom'))
+        }
+        const start = dayjs(String(from))
+        const end = dayjs(String(to))
+        if (!start.isValid() || !end.isValid() || end.isBefore(start, 'day')) {
+          return Promise.reject(pi.ph('validTo'))
+        }
+        return Promise.resolve()
+      },
+      trigger: 'change',
+    },
   ],
   totalQuantity: [{
     validator: async (_rule, value) => {
@@ -2148,19 +2622,6 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  taxRate: [{
-    validator: async (_rule, value) => {
-      if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('taxRate'))
-      }
-      const num = typeof value === 'number' ? value : Number(value)
-      if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('taxRate'))
-      }
-      return Promise.resolve()
-    },
-    trigger: 'change'
-  }],
   taxAmount: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
@@ -2197,7 +2658,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('totalQuantity' in payload) {
     const rawtotalQuantity = payload.totalQuantity
@@ -2217,16 +2678,6 @@ function getValues(): Record<string, any> {
       const numdiscountAmount = typeof rawdiscountAmount === 'number' ? rawdiscountAmount : Number(rawdiscountAmount)
       if (Number.isFinite(numdiscountAmount)) payload.discountAmount = numdiscountAmount
       else delete payload.discountAmount
-    }
-  }
-  if ('taxRate' in payload) {
-    const rawtaxRate = payload.taxRate
-    if (rawtaxRate === undefined || rawtaxRate === null || rawtaxRate === '') {
-      delete payload.taxRate
-    } else {
-      const numtaxRate = typeof rawtaxRate === 'number' ? rawtaxRate : Number(rawtaxRate)
-      if (Number.isFinite(numtaxRate)) payload.taxRate = numtaxRate
-      else delete payload.taxRate
     }
   }
   if ('taxAmount' in payload) {
@@ -2260,10 +2711,7 @@ function getValues(): Record<string, any> {
     }
   }
   if ('costingDate' in payload) {
-    const raw = payload.costingDate
-    if (raw === undefined || raw === null || raw === '') {
-      delete payload.costingDate
-    }
+    delete payload.costingDate
   }
   if ('quotationStatus' in payload) {
     const rawquotationStatus = payload.quotationStatus
@@ -2290,8 +2738,10 @@ function getValues(): Record<string, any> {
   return payload
 }
 
-/** 重置表单与子表行（弹窗未 destroy 时父级 nextTick 也会调用） */
+/** 重置表单与子表行（弹窗取消/再次打开必须清 loading 并作废进行中请求） */
 function resetFields() {
+  beginFormSession()
+  stopAllFormLoading()
   Object.keys(formState).forEach((k) => delete formState[k])
   if (props.formData && typeof props.formData === 'object') {
     Object.assign(formState, props.formData)
@@ -2301,22 +2751,16 @@ function resetFields() {
     applyQuotationHeaderDateDefaults(formState)
     previewCreateNumberingCodes()
   }
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesQuotationHeaderId)
-  componentRows.value = []
-  operationRows.value = []
-  moldRows.value = []
-  moldManagedOwnerKeys.value = new Set()
+  applyScopeDefaults(formState, !props.formData?.salesQuotationHeaderId)
+  clearModelBomDetails()
+  selectedModelCode.value = undefined
+  appliedModelCode.value = ''
   salesQuotationProductTableRef.value?.resetRows?.()
   const loadedItems = (props.formData as { items?: Record<string, unknown>[] } | null)?.items
   childSalesQuotationProductRows.value = props.formData?.salesQuotationHeaderId
     ? singleSalesQuotationProductRow(loadedItems)
     : []
-  selectedProductCode.value = undefined
-  if (childSalesQuotationProductRows.value.length === 0) {
-    selectedModelCode.value = undefined
-    appliedModelCode.value = ''
-  }
-  bindSingleProductSelection()
+  syncModelFromProducts()
   activeTab.value = 'tab-0'
   detailTab.value = 'product'
   formRef.value?.clearValidate()
@@ -2364,6 +2808,16 @@ defineExpose({ validate, getValues, resetFields })
   height: 100%;
 }
 
+/* a-spin 须把半区高度传到 tabs，否则 table-wrap.clientHeight=0 / scroll.y 过大裁切分页 */
+.quotation-form__detail :deep(.ant-spin-nested-loading),
+.quotation-form__detail :deep(.ant-spin-container) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
 .quotation-form__detail :deep(.quotation-form-detail-tabs.ant-tabs) {
   display: flex;
   flex: 1 1 auto;
@@ -2377,10 +2831,20 @@ defineExpose({ validate, getValues, resetFields })
   margin-bottom: 8px;
 }
 
-.quotation-form__detail :deep(.ant-tabs-content-holder),
-.quotation-form__detail :deep(.ant-tabs-content),
+/* content-holder 用 flex:1，禁止与 nav 叠 height:100% 撑破半区 */
+.quotation-form__detail :deep(.ant-tabs-content-holder) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.quotation-form__detail :deep(.ant-tabs-content) {
+  height: 100%;
+}
+
 .quotation-form__detail :deep(.ant-tabs-tabpane) {
   height: 100%;
   min-height: 0;
+  overflow: hidden;
 }
 </style>

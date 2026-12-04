@@ -19,6 +19,7 @@ import type {
   PurchaseInquiryLine,
   PurchaseInquiryLineCreate,
   PurchaseInquiryLineObsolete,
+  PurchaseInquiryLineQuery,
   PurchaseInquiryLineUpdate
 } from '@/types/logistics/procurement/purchaseInquiryLine.types';
 
@@ -37,7 +38,7 @@ const PURCHASE_INQUIRY_LINE_API_BASE = 'TaktPurchaseInquiryLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseInquiryLine>>} 分页结果
  */
-export function getPurchaseInquiryLineList(queryDto: any): Promise<TaktPagedResult<PurchaseInquiryLine>> {
+export function getPurchaseInquiryLineList(queryDto: PurchaseInquiryLineQuery): Promise<TaktPagedResult<PurchaseInquiryLine>> {
   return request<TaktPagedResult<PurchaseInquiryLine>>({
     url: `${PURCHASE_INQUIRY_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importPurchaseInquiryLine(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseInquiryLine(
-  query?: any,
+  query?: PurchaseInquiryLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

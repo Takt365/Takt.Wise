@@ -43,8 +43,8 @@ public class TaktSalesQuotationOperationDto : TaktCompanyDtoBase
     /// <summary>所属成品行号（预览归属；不落库）</summary>
     public int ProductLineNumber { get; set; }
 
-    /// <summary>工艺路线编码</summary>
-    public string? RoutingCode { get; set; }
+    /// <summary>工艺路线编码（快照自动生成：成品物料编码 + 工作中心）</summary>
+    public string RoutingCode { get; set; } = string.Empty;
 
     /// <summary>工作中心</summary>
     public string WorkCenter { get; set; } = string.Empty;
@@ -61,9 +61,6 @@ public class TaktSalesQuotationOperationDto : TaktCompanyDtoBase
     /// <summary>转换工时（分钟）</summary>
     public decimal ConvertedMinutes { get; set; }
 
-    /// <summary>人工费</summary>
-    public decimal LaborCost { get; set; }
-
-    /// <summary>制造费</summary>
-    public decimal ManufacturingCost { get; set; }
+    /// <summary>核算日期（必填；默认当天）</summary>
+    public DateTime CostingDate { get; set; }
 }

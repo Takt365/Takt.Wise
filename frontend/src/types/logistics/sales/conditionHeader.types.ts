@@ -14,6 +14,8 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { SalesConditionLineUpdate } from '@/types/logistics/sales/conditionLine.types';
+
 
 /**
  * Takt销售条件实体（定价记录；条件类型 + 客户 + 物料 + 有效期；含子表 Items）
@@ -79,7 +81,7 @@ export interface SalesConditionHeader extends CompanyDtoBase {
   validFrom: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo: string;
 
@@ -194,12 +196,12 @@ export interface SalesConditionQuery extends TaktPagedQuery {
   validFromEnd?: string;
 
   /**
-   * 有效截至日（范围查询-开始）
+   * 有效截止日（范围查询-开始）
    */
   validToStart?: string;
 
   /**
-   * 有效截至日（范围查询-结束）
+   * 有效截止日（范围查询-结束）
    */
   validToEnd?: string;
 
@@ -323,7 +325,7 @@ export interface SalesConditionHeaderCreate {
   validFrom: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo: string;
 
@@ -375,7 +377,7 @@ export interface SalesConditionHeaderUpdate extends SalesConditionHeaderCreate {
   /**
    * 定价条件行列表（主子表关系）（子表，级联保存）
    */
-  lines?: any;
+  lines?: SalesConditionLineUpdate[];
 
 }
 
@@ -457,7 +459,7 @@ export interface SalesConditionTemplate {
   validFrom?: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo?: string;
 
@@ -571,7 +573,7 @@ export interface SalesConditionImport {
   validFrom?: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo?: string;
 
@@ -685,7 +687,7 @@ export interface SalesConditionExport {
   validFrom: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo: string;
 

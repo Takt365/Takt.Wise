@@ -18,6 +18,7 @@ import type {
 import type {
   PurchaseInvoiceHeader,
   PurchaseInvoiceHeaderCreate,
+  PurchaseInvoiceHeaderQuery,
   PurchaseInvoiceHeaderUpdate
 } from '@/types/logistics/procurement/purchaseInvoiceHeader.types';
 
@@ -36,7 +37,7 @@ const PURCHASE_INVOICE_HEADER_API_BASE = 'TaktPurchaseInvoiceHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseInvoiceHeader>>} 分页结果
  */
-export function getPurchaseInvoiceHeaderList(queryDto: any): Promise<TaktPagedResult<PurchaseInvoiceHeader>> {
+export function getPurchaseInvoiceHeaderList(queryDto: PurchaseInvoiceHeaderQuery): Promise<TaktPagedResult<PurchaseInvoiceHeader>> {
   return request<TaktPagedResult<PurchaseInvoiceHeader>>({
     url: `${PURCHASE_INVOICE_HEADER_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importPurchaseInvoiceHeader(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseInvoiceHeader(
-  query?: any,
+  query?: PurchaseInvoiceHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

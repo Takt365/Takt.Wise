@@ -1,10 +1,10 @@
 // ========================================
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Shared.Constants
-// 文件名称：TaktOnlineSessionActivityDefaults.cs
+// 文件名称：TaktOnlineConstants.cs
 // 创建时间：2026-06-24
 // 创建人：Takt365(Cursor AI)
-// 功能描述：SignalR 在线会话活跃累计间隔（与 frontend takt-signalr heartbeatIntervalMs 对齐）
+// 功能描述：SignalR 在线会话 Heartbeat 累计间隔（与 frontend taktSignalr heartbeatIntervalMs 对齐）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -18,14 +18,14 @@ namespace Takt.Shared.Constants;
 public static class TaktOnlineConstants
 {
     /// <summary>
-    /// Hub Heartbeat 周期（秒，与 frontend 30_000ms 一致）
+    /// Hub 业务 Heartbeat 周期（秒，与 frontend heartbeatIntervalMs=20000 一致；仅累计在线时长，不负责连接保活）
     /// </summary>
-    public const int ReportingIntervalSeconds = 30;
+    public const int ReportingIntervalSeconds = 20;
 
     /// <summary>
     /// 服务端去重：距上次累计不足该秒数则跳过（略小于上报周期）
     /// </summary>
-    public const int MinReportingGapSeconds = 25;
+    public const int MinReportingGapSeconds = 15;
 
     /// <summary>
     /// 延迟强退默认等待秒数（3 分钟）

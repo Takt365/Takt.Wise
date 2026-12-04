@@ -18,9 +18,11 @@ import type {
 import type {
   ProductionOrder,
   ProductionOrderCreate,
+  ProductionOrderQuery,
   ProductionOrderStatus,
   ProductionOrderUpdate
 } from '@/types/logistics/manufacturing/aps/productionOrder.types';
+import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
@@ -37,7 +39,7 @@ const PRODUCTION_ORDER_API_BASE = 'TaktProductionOrders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ProductionOrder>>} 分页结果
  */
-export function getProductionOrderList(queryDto: any): Promise<TaktPagedResult<ProductionOrder>> {
+export function getProductionOrderList(queryDto: ProductionOrderQuery): Promise<TaktPagedResult<ProductionOrder>> {
   return request<TaktPagedResult<ProductionOrder>>({
     url: `${PRODUCTION_ORDER_API_BASE}/list`,
     method: 'get',
@@ -164,8 +166,8 @@ export async function getProductionOrderByCode(
   }
   const plant = plantCode?.trim()
   const res = await getProductionOrderList({
-    pageIndex: 1,
-    pageSize: 20,
+    pageIndex: getTaktDefaultPageIndex(),
+    pageSize: getTaktDefaultPageSize(),
     prodOrderCode: code,
     ...(plant ? { plantCode: plant } : {}),
   })
@@ -237,7 +239,7 @@ export function importProductionOrder(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportProductionOrder(
-  query?: any,
+  query?: ProductionOrderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

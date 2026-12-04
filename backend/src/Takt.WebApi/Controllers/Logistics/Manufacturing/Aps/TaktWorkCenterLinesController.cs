@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Logistics.Manufacturing.Aps
 // 文件名称：TaktWorkCenterLinesController.cs
-// 创建时间：2026-07-24
+// 创建时间：2026-11-26
 // 创建人：Takt365(Cursor AI)
-// 功能描述：工作中心资源控制器
+// 功能描述：工作中心明细控制器
 // 
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -18,11 +18,11 @@ using Takt.Shared.Constants;
 namespace Takt.WebApi.Controllers.Logistics.Manufacturing.Aps;
 
 /// <summary>
-/// 工作中心资源控制器
-/// 提供工作中心资源的 REST API
+/// 工作中心明细控制器
+/// 提供工作中心明细的 REST API
 /// </summary>
 [ApiModule(4, "后勤管理")]
-[Route("api/[controller]", Name = "工作中心资源")]
+[Route("api/[controller]", Name = "工作中心明细")]
 public class TaktWorkCenterLinesController : TaktControllerBase
 {
     private readonly ITaktWorkCenterLineService _workCenterLineService;
@@ -30,7 +30,7 @@ public class TaktWorkCenterLinesController : TaktControllerBase
     /// <summary>
     /// 构造函数
     /// </summary>
-    /// <param name="workCenterLineService">工作中心资源服务</param>
+    /// <param name="workCenterLineService">工作中心明细服务</param>
     public TaktWorkCenterLinesController(ITaktWorkCenterLineService workCenterLineService)
     {
         _workCenterLineService = workCenterLineService;
@@ -57,12 +57,12 @@ public class TaktWorkCenterLinesController : TaktControllerBase
     }
 
     /// <summary>
-    /// 根据ID获取工作中心资源
+    /// 根据ID获取工作中心明细
     /// </summary>
-    /// <param name="id">工作中心资源ID</param>
-    /// <returns>工作中心资源DTO</returns>
-    [TaktPermission("logistics:manufacturing:aps:work:center:query", "工作中心资源详情")]
-    [HttpGet("{id}")]
+    /// <param name="id">工作中心明细ID</param>
+    /// <returns>工作中心明细DTO</returns>
+    [TaktPermission("logistics:manufacturing:aps:work:center:query", "工作中心明细详情")]
+    [HttpGet("{id:long}")]
     public async Task<IActionResult> GetWorkCenterLineByIdAsync(long id)
     {
         try
@@ -70,7 +70,7 @@ public class TaktWorkCenterLinesController : TaktControllerBase
             var result = await _workCenterLineService.GetWorkCenterLineByIdAsync(id);
             if (result == null)
             {
-                return NotFound("工作中心资源不存在");
+                return NotFound("工作中心明细不存在");
             }
             return Success(result, "查询成功");
         }
@@ -83,8 +83,10 @@ public class TaktWorkCenterLinesController : TaktControllerBase
     /// <summary>
     /// 获取工作中心资源选项列表
     /// </summary>
+    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
+    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
     /// <returns>下拉选项</returns>
-    [TaktPermission("logistics:manufacturing:aps:work:center:query", "工作中心资源选项")]
+    [TaktPermission("logistics:manufacturing:aps:work:center:query", "工作中心明细选项")]
     [HttpGet("options")]
     public async Task<IActionResult> GetWorkCenterLineOptionsAsync([FromQuery] string? plantCode = null, [FromQuery] string? keyword = null)
     {
@@ -100,11 +102,11 @@ public class TaktWorkCenterLinesController : TaktControllerBase
     }
 
     /// <summary>
-    /// 创建工作中心资源
+    /// 创建工作中心明细
     /// </summary>
     /// <param name="dto">创建DTO</param>
-    /// <returns>工作中心资源DTO</returns>
-    [TaktPermission("logistics:manufacturing:aps:work:center:create", "创建工作中心资源")]
+    /// <returns>工作中心明细DTO</returns>
+    [TaktPermission("logistics:manufacturing:aps:work:center:create", "创建工作中心明细")]
     [HttpPost]
     public async Task<IActionResult> CreateWorkCenterLineAsync([FromBody] TaktWorkCenterLineCreateDto dto)
     {
@@ -120,12 +122,12 @@ public class TaktWorkCenterLinesController : TaktControllerBase
     }
 
     /// <summary>
-    /// 更新工作中心资源
+    /// 更新工作中心明细
     /// </summary>
-    /// <param name="id">工作中心资源ID</param>
+    /// <param name="id">工作中心明细ID</param>
     /// <param name="dto">更新DTO</param>
-    /// <returns>工作中心资源DTO</returns>
-    [TaktPermission("logistics:manufacturing:aps:work:center:update", "更新工作中心资源")]
+    /// <returns>工作中心明细DTO</returns>
+    [TaktPermission("logistics:manufacturing:aps:work:center:update", "更新工作中心明细")]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateWorkCenterLineAsync(long id, [FromBody] TaktWorkCenterLineUpdateDto dto)
     {
@@ -141,11 +143,11 @@ public class TaktWorkCenterLinesController : TaktControllerBase
     }
 
     /// <summary>
-    /// 删除工作中心资源
+    /// 删除工作中心明细
     /// </summary>
-    /// <param name="id">工作中心资源ID</param>
+    /// <param name="id">工作中心明细ID</param>
     /// <returns>操作结果</returns>
-    [TaktPermission("logistics:manufacturing:aps:work:center:delete", "删除工作中心资源")]
+    [TaktPermission("logistics:manufacturing:aps:work:center:delete", "删除工作中心明细")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteWorkCenterLineByIdAsync(long id)
     {
@@ -161,11 +163,11 @@ public class TaktWorkCenterLinesController : TaktControllerBase
     }
 
     /// <summary>
-    /// 批量删除工作中心资源
+    /// 批量删除工作中心明细
     /// </summary>
     /// <param name="ids">ID列表</param>
     /// <returns>操作结果</returns>
-    [TaktPermission("logistics:manufacturing:aps:work:center:delete", "批量删除工作中心资源")]
+    [TaktPermission("logistics:manufacturing:aps:work:center:delete", "批量删除工作中心明细")]
     [HttpDelete("batch")]
     public async Task<IActionResult> DeleteWorkCenterLineBatchAsync([FromBody] IEnumerable<long> ids)
     {
@@ -181,11 +183,11 @@ public class TaktWorkCenterLinesController : TaktControllerBase
     }
 
     /// <summary>
-    /// 更新工作中心资源状态
+    /// 更新工作中心明细状态
     /// </summary>
     /// <param name="dto">状态 DTO</param>
-    /// <returns>工作中心资源DTO</returns>
-    [TaktPermission("logistics:manufacturing:aps:work:center:update", "更新工作中心资源状态")]
+    /// <returns>工作中心明细DTO</returns>
+    [TaktPermission("logistics:manufacturing:aps:work:center:update", "更新工作中心明细状态")]
     [HttpPut("status")]
     public async Task<IActionResult> UpdateWorkCenterLineStatusAsync([FromBody] TaktWorkCenterLineStatusDto dto)
     {
@@ -204,7 +206,7 @@ public class TaktWorkCenterLinesController : TaktControllerBase
     /// 获取导入模板
     /// </summary>
     /// <returns>Excel文件</returns>
-    [TaktPermission("logistics:manufacturing:aps:work:center:import", "获取工作中心资源导入模板")]
+    [TaktPermission("logistics:manufacturing:aps:work:center:import", "获取工作中心明细导入模板")]
     [HttpGet("template")]
     public async Task<IActionResult> GetWorkCenterLineTemplateAsync([FromQuery] string? sheetName = null, [FromQuery] string? templateName = null)
     {
@@ -220,11 +222,11 @@ public class TaktWorkCenterLinesController : TaktControllerBase
     }
 
     /// <summary>
-    /// 导入工作中心资源
+    /// 导入工作中心明细
     /// </summary>
     /// <param name="file">Excel文件</param>
     /// <returns>导入结果</returns>
-    [TaktPermission("logistics:manufacturing:aps:work:center:import", "导入工作中心资源")]
+    [TaktPermission("logistics:manufacturing:aps:work:center:import", "导入工作中心明细")]
     [HttpPost("import")]
     public async Task<IActionResult> ImportWorkCenterLineAsync(IFormFile file, [FromQuery] string? sheetName = null)
     {
@@ -251,10 +253,10 @@ public class TaktWorkCenterLinesController : TaktControllerBase
     }
 
     /// <summary>
-    /// 导出工作中心资源
+    /// 导出工作中心明细
     /// </summary>
     /// <returns>Excel文件</returns>
-    [TaktPermission("logistics:manufacturing:aps:work:center:export", "导出工作中心资源")]
+    [TaktPermission("logistics:manufacturing:aps:work:center:export", "导出工作中心明细")]
     [HttpGet("export")]
     public async Task<IActionResult> ExportWorkCenterLineAsync([FromQuery] TaktWorkCenterLineQueryDto? query = null, [FromQuery] string? sheetName = null, [FromQuery] string? exportName = null)
     {

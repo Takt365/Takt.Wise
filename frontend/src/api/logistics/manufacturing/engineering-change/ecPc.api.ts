@@ -18,8 +18,10 @@ import type {
 import type {
   EcPc,
   EcPcCreate,
-  EcPcObsolete,
   EcPcDiscontinuedStatus,
+  EcPcMasterQuery,
+  EcPcObsolete,
+  EcPcQuery,
   EcPcUpdate
 } from '@/types/logistics/manufacturing/engineering-change/ecPc.types';
 import type {
@@ -41,7 +43,7 @@ const EC_PC_API_BASE = 'TaktEcPcs';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcPc>>} 分页结果
  */
-export function getEcPcList(queryDto: any): Promise<TaktPagedResult<EcPc>> {
+export function getEcPcList(queryDto: EcPcQuery): Promise<TaktPagedResult<EcPc>> {
   return request<TaktPagedResult<EcPc>>({
     url: `${EC_PC_API_BASE}/list`,
     method: 'get',
@@ -54,7 +56,7 @@ export function getEcPcList(queryDto: any): Promise<TaktPagedResult<EcPc>> {
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcPcMaster>>} 分页结果
  */
-export function getEcPcMasterList(queryDto: any): Promise<TaktPagedResult<EcPcMaster>> {
+export function getEcPcMasterList(queryDto: EcPcMasterQuery): Promise<TaktPagedResult<EcPcMaster>> {
   return request<TaktPagedResult<EcPcMaster>>({
     url: `${EC_PC_API_BASE}/masters`,
     method: 'get',
@@ -226,7 +228,7 @@ export function importEcPc(file: globalThis.File, sheetName?: string): Promise<{
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEcPc(
-  query?: any,
+  query?: EcPcQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

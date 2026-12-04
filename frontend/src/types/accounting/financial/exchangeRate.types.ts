@@ -59,12 +59,12 @@ export interface ExchangeRate extends TenantCoreDtoBase {
   ratioTo: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 
@@ -118,22 +118,22 @@ export interface ExchangeRateQuery extends TaktPagedQuery {
   ratioTo?: number;
 
   /**
-   * 生效日期（范围查询-开始）
+   * 有效起始日（范围查询-开始）
    */
   validFromStart?: string;
 
   /**
-   * 生效日期（范围查询-结束）
+   * 有效起始日（范围查询-结束）
    */
   validFromEnd?: string;
 
   /**
-   * 失效日期（范围查询-开始）
+   * 有效截止日（范围查询-开始）
    */
   validToStart?: string;
 
   /**
-   * 失效日期（范围查询-结束）
+   * 有效截止日（范围查询-结束）
    */
   validToEnd?: string;
 
@@ -206,12 +206,12 @@ export interface ExchangeRateCreate {
   ratioTo: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 
@@ -306,12 +306,12 @@ export interface ExchangeRateTemplate {
   ratioTo?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo?: string;
 
@@ -374,12 +374,12 @@ export interface ExchangeRateImport {
   ratioTo?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo?: string;
 
@@ -442,12 +442,12 @@ export interface ExchangeRateExport {
   ratioTo: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 

@@ -18,6 +18,7 @@ import type {
 import type {
   Vendor,
   VendorCreate,
+  VendorQuery,
   VendorSort,
   VendorStatus,
   VendorUpdate
@@ -38,7 +39,7 @@ const VENDOR_API_BASE = 'TaktVendors';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Vendor>>} 分页结果
  */
-export function getVendorList(queryDto: any): Promise<TaktPagedResult<Vendor>> {
+export function getVendorList(queryDto: VendorQuery): Promise<TaktPagedResult<Vendor>> {
   return request<TaktPagedResult<Vendor>>({
     url: `${VENDOR_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importVendor(file: globalThis.File, sheetName?: string): Promise
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportVendor(
-  query?: any,
+  query?: VendorQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

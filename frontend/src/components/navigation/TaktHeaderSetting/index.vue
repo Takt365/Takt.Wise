@@ -92,7 +92,7 @@
 import { useI18n } from 'vue-i18n'
 import { message } from 'ant-design-vue'
 import { RiTShirtLine, RiFileCopyLine, RiRefreshLine } from '@remixicon/vue'
-import { getSetting, defaultSetting, useSettingStore, type AppSetting } from '@/stores/common/useSettingStore'
+import { getSetting, useSettingStore, type AppSetting } from '@/stores/common/useSettingStore'
 import { applySettings, notifySettingsChanged } from '@/utils/applySettings'
 import { createLogger } from '@/utils/logger'
 
@@ -118,16 +118,27 @@ const currentSetting = reactive<AppSetting>({ ...getSetting() })
 provide('setting', currentSetting)
 
 /**
+ * 用 Pinia 回填抽屉快照（主题色/明暗与 TaktColorToggle 同源，避免旧快照盖掉）
+ * @param source 源设置
+ */
+function syncDraftFromStore(source: AppSetting = settingStore.setting): void {
+  Object.assign(currentSetting, {
+    ...source,
+    themeColor: { ...source.themeColor },
+  })
+}
+
+/**
  * 打开抽屉时从 Pinia / 存储同步快照
  */
 const handleClick = () => {
   visible.value = true
-  Object.assign(currentSetting, settingStore.setting)
+  syncDraftFromStore()
 }
 
 /**
  * 将抽屉快照提交到 Pinia（须 nextTick，保证 v-model 已写入）
- * 标签页字段以 Store 为准，避免 TabsSettings 直写后被快照旧值覆盖
+ * 标签页与外观字段以 Store 为准，避免 TabsSettings / TaktColorToggle 直写后被快照旧值覆盖
  */
 const handleSettingChange = async () => {
   await nextTick()
@@ -143,6 +154,7 @@ const handleSettingChange = async () => {
     showBreadcrumb: latest.showBreadcrumb,
     breadcrumbIcon: latest.breadcrumbIcon,
     borderRadius: latest.borderRadius,
+    fontSize: latest.fontSize,
     showFooter: latest.showFooter,
     copyright: latest.copyright,
     watermark: latest.watermark,
@@ -150,13 +162,17 @@ const handleSettingChange = async () => {
     demo: latest.demo,
     showForgotPassword: latest.showForgotPassword,
     showRegister: latest.showRegister,
+    // 外观与 TaktColorToggle / ThemeSettings Store 路径互通
+    theme: latest.theme,
+    themeColor: { ...latest.themeColor },
+    appearanceUserOverride: latest.appearanceUserOverride === true,
   })
   const raw = toRaw(currentSetting)
   settingStore.setSetting({
     ...raw,
     themeColor: { ...raw.themeColor },
   })
-  Object.assign(currentSetting, settingStore.setting)
+  syncDraftFromStore(settingStore.setting)
   applySettings()
   notifySettingsChanged()
 }
@@ -180,8 +196,8 @@ const handleCopy = async () => {
  * 重置设置为默认值
  */
 const handleReset = () => {
-  Object.assign(currentSetting, defaultSetting)
   settingStore.resetSetting()
+  syncDraftFromStore(settingStore.setting)
   applySettings()
   notifySettingsChanged()
   message.success(t('common.feedback.action.success', { action: t('common.page.button.reset') }))

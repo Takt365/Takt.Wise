@@ -118,14 +118,14 @@ public class TaktSalaryDeterminationQueryDto : TaktPagedQuery
     public decimal? SalaryDeterminationShareCount { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
-    public DateTime? EffectiveDateStart { get; set; }
+    public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
-    public DateTime? EffectiveDateEnd { get; set; }
+    public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
     /// 关联工厂
@@ -234,9 +234,9 @@ public class TaktSalaryDeterminationCreateDto
     public decimal SalaryDeterminationShareCount { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
     /// 关联工厂
@@ -379,9 +379,9 @@ public class TaktSalaryDeterminationTemplateDto
     public decimal? SalaryDeterminationShareCount { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
     /// 关联工厂
@@ -476,9 +476,9 @@ public class TaktSalaryDeterminationImportDto
     public decimal? SalaryDeterminationShareCount { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
     /// 关联工厂
@@ -573,9 +573,9 @@ public class TaktSalaryDeterminationExportDto
     public decimal SalaryDeterminationShareCount { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
     /// 关联工厂

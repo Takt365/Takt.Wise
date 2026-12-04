@@ -289,6 +289,7 @@
  * 个人中心：资料（脸书风格头像菜单）+ 当前用户操作日志 / 登录日志（me/list 面板）
  */
 import { useI18n } from 'vue-i18n'
+import { readErrorMessage } from '@/utils/taktExternalNormalize'
 import { message } from 'ant-design-vue'
 import type { MenuProps, UploadProps } from 'ant-design-vue'
 import { RiCameraLine, RiEyeLine, RiFileList3Line, RiImageAddLine, RiLoginBoxLine, RiUserLine } from '@remixicon/vue'
@@ -631,8 +632,7 @@ async function handleAvatarRemove(): Promise<void> {
     syncAvatarToUserStore('')
   } catch (error: unknown) {
     profileLogger.error('remove avatar failed', { action: 'handleAvatarRemove' }, error)
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.failed'))
+        message.error(readErrorMessage(error, t('common.feedback.failed')))
     avatarModel.value = userInfo.value?.avatar?.trim() || ''
   }
 }

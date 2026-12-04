@@ -395,8 +395,21 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// </summary>
     /// <param name="queryDto">工厂 + 会计期间；机种可选；MaterialType 忽略</param>
     /// <returns>平均结果</returns>
-    public async Task<TaktBomCalculateAverageResultDto> CalculateBomCalculateAverageAsync(
+    public Task<TaktBomCalculateAverageResultDto> CalculateBomCalculateAverageAsync(
         TaktBomCalculateAverageQueryDto queryDto)
+    {
+        return CalculateBomCalculateAverageCoreAsync(queryDto, forceRecalculate: false);
+    }
+
+    /// <summary>
+    /// 计算或重算机种月均。重算时已有月均与月均为 0 的行都写回。
+    /// </summary>
+    /// <param name="queryDto">工厂 + 会计期间；机种可选</param>
+    /// <param name="forceRecalculate">true=无论原月均是否已有值都重算落库</param>
+    /// <returns>平均结果</returns>
+    private async Task<TaktBomCalculateAverageResultDto> CalculateBomCalculateAverageCoreAsync(
+        TaktBomCalculateAverageQueryDto queryDto,
+        bool forceRecalculate)
     {
         EnsureThreeLayerContext();
         ArgumentNullException.ThrowIfNull(queryDto);
@@ -456,7 +469,7 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
             {
                 groupsWithoutProductCost = checked(groupsWithoutProductCost + 1);
             }
-            averageUpdated = checked(averageUpdated + await ApplyModelMonthlyAverageAndSaveAsync(list));
+            averageUpdated = checked(averageUpdated + await ApplyModelMonthlyAverageAndSaveAsync(list, forceRecalculate));
         }
         return new TaktBomCalculateAverageResultDto
         {
@@ -478,7 +491,26 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
     /// </summary>
     /// <param name="asOfDate">判定日；默认今天</param>
     /// <returns>该工厂汇总；当月无主表行时返回 null</returns>
-    public async Task<TaktBomCalculateAverageResultDto?> RunScheduledBomCalculateAverageAsync(DateTime? asOfDate = null)
+    public Task<TaktBomCalculateAverageResultDto?> RunScheduledBomCalculateAverageAsync(DateTime? asOfDate = null)
+    {
+        return RunScheduledBomCalculateAverageCoreAsync(asOfDate, forceRecalculate: false);
+    }
+
+    /// <inheritdoc />
+    public Task<TaktBomCalculateAverageResultDto?> RunScheduledBomCalculateAverageRecalculateAsync(DateTime? asOfDate = null)
+    {
+        return RunScheduledBomCalculateAverageCoreAsync(asOfDate, forceRecalculate: true);
+    }
+
+    /// <summary>
+    /// Quartz 机种月均：判定日所在自然月，只查当前公司对应工厂
+    /// </summary>
+    /// <param name="asOfDate">判定日；默认今天</param>
+    /// <param name="forceRecalculate">true=已有月均和月均为 0 都重算落库</param>
+    /// <returns>该工厂汇总；当月无主表行时返回 null</returns>
+    private async Task<TaktBomCalculateAverageResultDto?> RunScheduledBomCalculateAverageCoreAsync(
+        DateTime? asOfDate,
+        bool forceRecalculate)
     {
         EnsureThreeLayerContext();
         var plant = ResolveCurrentCompanyPlantCode();
@@ -494,12 +526,13 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         {
             return null;
         }
-        var result = await CalculateBomCalculateAverageAsync(
+        var result = await CalculateBomCalculateAverageCoreAsync(
             new TaktBomCalculateAverageQueryDto
             {
                 PlantCode = plant,
                 PeriodCode = periodKey,
-            });
+            },
+            forceRecalculate);
         result.ProcessedPlants = plant;
         return result;
     }
@@ -1723,12 +1756,15 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
 
     /// <summary>
     /// 按产品金额算术平均写入机种月均并保存。
-    /// 固定口径：核算月 &lt; 2026-06 用产品月成本，≥ 2026-06 用产品月计算；
-    /// 流程：全量算出新均值 → 与行上原机种月成本比较 → 仅「新值≠旧值」才落库并写 ExtField。
+    /// 固定口径：核算月 &lt; 2026-06 用产品月成本，≥ 2026-06 用产品月计算。
+    /// 计算：仅新值≠旧值才落库。重算：已有月均和月均为 0 都落库，旧值写入 ExtField。
     /// </summary>
     /// <param name="headers">同组主表行</param>
+    /// <param name="forceRecalculate">true=已有值和 0 都重算写回</param>
     /// <returns>实际更新行数</returns>
-    private async Task<int> ApplyModelMonthlyAverageAndSaveAsync(List<TaktBomMaterialCostHeader> headers)
+    private async Task<int> ApplyModelMonthlyAverageAndSaveAsync(
+        List<TaktBomMaterialCostHeader> headers,
+        bool forceRecalculate = false)
     {
         ArgumentNullException.ThrowIfNull(headers);
         if (headers.Count == 0)
@@ -1743,8 +1779,8 @@ public class TaktBomCalculateService : TaktServiceBase, ITaktBomCalculateService
         foreach (var header in headers)
         {
             var current = TaktBomMaterialCostLineCostHelper.RoundCost(header.ModelMonthlyAverageCost);
-            // 先全量算 average，再比较：仅新旧相等才跳过（不是「原值非 0 就跳过」）
-            if (current == average)
+            // 计算路径：新旧相等则跳过。重算路径：已有月均和月均为 0 都写回。
+            if (!forceRecalculate && current == average)
             {
                 continue;
             }

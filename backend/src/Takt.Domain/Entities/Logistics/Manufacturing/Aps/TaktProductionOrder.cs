@@ -34,7 +34,7 @@ public class TaktProductionOrder : TaktCompanyEntityBase
     public string ProdOrderType { get; set; } = "ZDTA";
 
     /// <summary>
-    /// 工单号（前端表单选择编码规则后自动通过 TaktNumbering 工单号规则生成并展示，非手输；单据类型菜单：生产工单）
+    /// 工单号（自动通过 TaktNumbering 生成；组立：试产/常规 LG-APS-ASSY-STD=44、改修 LG-APS-ASSY-MDP=54、返工 LG-APS-ASSY-RWP=64；PCBA：试产/常规 LG-APS-PCBA-STD=47、改修 LG-APS-PCBA-MDP=57、返工 LG-APS-PCBA-RWP=67；均为前缀+5位序号，范围 1～29999，不重置；单据类型菜单：生产工单）
     /// </summary>
     [SugarColumn(ColumnName = "prod_order_code", ColumnDescription = "工单号", ColumnDataType = "nvarchar", Length = 12, IsNullable = false)]
     public string ProdOrderCode { get; set; } = string.Empty;

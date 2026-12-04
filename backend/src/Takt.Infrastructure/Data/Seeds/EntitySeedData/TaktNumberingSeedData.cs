@@ -73,6 +73,8 @@ public class TaktNumberingSeedData : ITaktSeedDataCoordinator
     private const string MenuIpqcOrder = "LOGISTICS_QUALITY_OPERATION_IPQC_ORDER";
     private const string MenuFqcOrder = "LOGISTICS_QUALITY_OPERATION_FQC_ORDER";
     private const string MenuEcNotification = "LOGISTICS_MANUFACTURING_ENGINEERING_CHANGE_NOTIFICATION";
+    private const string MenuProductionOrder = "LOGISTICS_MANUFACTURING_APS_PRODUCTION_ORDER";
+    private const string MenuSalesForecast = "LOGISTICS_MANUFACTURING_MDS_SALES_FORECAST";
 
     // 与字典 sys_numbering_dept_code 的 DictValue 一致
     private const string IsoR = "R"; // 总务部 D0100
@@ -1122,6 +1124,90 @@ public class TaktNumberingSeedData : ITaktSeedDataCoordinator
                 null,
                 ""),
             new NumberingSeedTemplate(
+                "LG-APS-ASSY-STD",
+                "组立试产常规工单编码",
+                MenuProductionOrder,
+                IsoZ,
+                "44",
+                "none",
+                "None",
+                SegmentsGenderEmployeeCode,
+                "内置：组立试产(EPP)/常规(FPP) ProdOrderCode；前缀44+5位序号，范围 4400001～4429999；不重置",
+                SequenceLength: 5,
+                Separator: string.Empty),
+            new NumberingSeedTemplate(
+                "LG-APS-ASSY-MDP",
+                "组立改修工单编码",
+                MenuProductionOrder,
+                IsoZ,
+                "54",
+                "none",
+                "None",
+                SegmentsGenderEmployeeCode,
+                "内置：组立改修(MDP) ProdOrderCode；前缀54+5位序号，范围 5400001～5429999；不重置",
+                SequenceLength: 5,
+                Separator: string.Empty),
+            new NumberingSeedTemplate(
+                "LG-APS-ASSY-RWP",
+                "组立返工工单编码",
+                MenuProductionOrder,
+                IsoZ,
+                "64",
+                "none",
+                "None",
+                SegmentsGenderEmployeeCode,
+                "内置：组立返工(RWP) ProdOrderCode；前缀64+5位序号，范围 6400001～6429999；不重置；组立日报返工取号",
+                SequenceLength: 5,
+                Separator: string.Empty),
+            new NumberingSeedTemplate(
+                "LG-APS-PCBA-STD",
+                "PCBA试产常规工单编码",
+                MenuProductionOrder,
+                IsoZ,
+                "47",
+                "none",
+                "None",
+                SegmentsGenderEmployeeCode,
+                "内置：PCBA试产(EPP)/常规(FPP) ProdOrderCode；前缀47+5位序号，范围 4700001～4729999；不重置",
+                SequenceLength: 5,
+                Separator: string.Empty),
+            new NumberingSeedTemplate(
+                "LG-APS-PCBA-MDP",
+                "PCBA改修工单编码",
+                MenuProductionOrder,
+                IsoZ,
+                "57",
+                "none",
+                "None",
+                SegmentsGenderEmployeeCode,
+                "内置：PCBA改修(MDP) ProdOrderCode；前缀57+5位序号，范围 5700001～5729999；不重置",
+                SequenceLength: 5,
+                Separator: string.Empty),
+            new NumberingSeedTemplate(
+                "LG-APS-PCBA-RWP",
+                "PCBA返工工单编码",
+                MenuProductionOrder,
+                IsoZ,
+                "67",
+                "none",
+                "None",
+                SegmentsGenderEmployeeCode,
+                "内置：PCBA返工(RWP) ProdOrderCode；前缀67+5位序号，范围 6700001～6729999；不重置",
+                SequenceLength: 5,
+                Separator: string.Empty),
+            new NumberingSeedTemplate(
+                "LG-MDS-SF",
+                "销售预测编码",
+                MenuSalesForecast,
+                IsoS,
+                "",
+                "yyyyww",
+                "Weekly",
+                "segments:DateSequence",
+                "内置：TaktSalesForecastHeader.SalesForecastCode；每周更新，自然年+两位周次+当周两位流水，如 20264901",
+                SequenceLength: 2,
+                Separator: string.Empty),
+            new NumberingSeedTemplate(
                 TaktEcFlowConstants.NotificationRuleSystem,
                 "设变系统通知编码",
                 MenuEcNotification,
@@ -1458,12 +1544,14 @@ public class TaktNumberingSeedData : ITaktSeedDataCoordinator
         {
             return string.Empty;
         }
-        return dateFormat.Trim() switch
+        return dateFormat.Trim().ToLowerInvariant() switch
         {
             "yyyy" => time.ToString("yyyy"),
-            "yyyyMM" => time.ToString("yyyyMM"),
-            "yyyyMMdd" => time.ToString("yyyyMMdd"),
-            "yyyyMMddHH" => time.ToString("yyyyMMddHH"),
+            "yyyyq" => TaktNumberingHelper.FormatYearQuarter(time),
+            "yyyyww" => TaktNumberingHelper.FormatYearWeek(time),
+            "yyyymm" => time.ToString("yyyyMM"),
+            "yyyymmdd" => time.ToString("yyyyMMdd"),
+            "yyyymmddhh" => time.ToString("yyyyMMddHH"),
             _ => time.ToString(dateFormat.Trim()),
         };
     }

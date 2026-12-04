@@ -18,6 +18,7 @@ import type {
 import type {
   GeneralLedgerVoucherHeader,
   GeneralLedgerVoucherHeaderCreate,
+  GeneralLedgerVoucherHeaderQuery,
   GeneralLedgerVoucherHeaderUpdate
 } from '@/types/accounting/financial/generalLedgerVoucherHeader.types';
 
@@ -36,7 +37,7 @@ const GENERAL_LEDGER_VOUCHER_HEADER_API_BASE = 'TaktGeneralLedgerVoucherHeaders'
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<GeneralLedgerVoucherHeader>>} 分页结果
  */
-export function getGeneralLedgerVoucherHeaderList(queryDto: any): Promise<TaktPagedResult<GeneralLedgerVoucherHeader>> {
+export function getGeneralLedgerVoucherHeaderList(queryDto: GeneralLedgerVoucherHeaderQuery): Promise<TaktPagedResult<GeneralLedgerVoucherHeader>> {
   return request<TaktPagedResult<GeneralLedgerVoucherHeader>>({
     url: `${GENERAL_LEDGER_VOUCHER_HEADER_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importGeneralLedgerVoucherHeader(file: globalThis.File, sheetNam
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportGeneralLedgerVoucherHeader(
-  query?: any,
+  query?: GeneralLedgerVoucherHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

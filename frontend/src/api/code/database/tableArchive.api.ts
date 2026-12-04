@@ -18,14 +18,15 @@ import type {
 import type {
   TableArchive,
   TableArchiveCreate,
-  TableArchiveSort,
-  TableArchiveStatus,
-  TableArchiveUpdate,
   TableArchiveExecuteDto,
   TableArchiveExecuteResult,
   TableArchivePreviewResult,
+  TableArchiveQuery,
   TableArchiveScheduleDto,
   TableArchiveScheduleResult,
+  TableArchiveSort,
+  TableArchiveStatus,
+  TableArchiveUpdate,
   TableEnsureYearTablesDto,
   TableEnsureYearTablesResult
 } from '@/types/code/database/tableArchive.types';
@@ -45,7 +46,7 @@ const TABLE_ARCHIVE_API_BASE = 'TaktTableArchives';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<TableArchive>>} 分页结果
  */
-export function getTableArchiveList(queryDto: any): Promise<TaktPagedResult<TableArchive>> {
+export function getTableArchiveList(queryDto: TableArchiveQuery): Promise<TaktPagedResult<TableArchive>> {
   return request<TaktPagedResult<TableArchive>>({
     url: `${TABLE_ARCHIVE_API_BASE}/list`,
     method: 'get',
@@ -221,7 +222,7 @@ export function importTableArchive(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTableArchive(
-  query?: any,
+  query?: TableArchiveQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

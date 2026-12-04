@@ -18,6 +18,7 @@ import type {
 import type {
   ProductionTeam,
   ProductionTeamCreate,
+  ProductionTeamQuery,
   ProductionTeamStatus,
   ProductionTeamUpdate
 } from '@/types/logistics/manufacturing/mps/productionTeam.types';
@@ -37,7 +38,7 @@ const PRODUCTION_TEAM_API_BASE = 'TaktProductionTeams';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ProductionTeam>>} 分页结果
  */
-export function getProductionTeamList(queryDto: any): Promise<TaktPagedResult<ProductionTeam>> {
+export function getProductionTeamList(queryDto: ProductionTeamQuery): Promise<TaktPagedResult<ProductionTeam>> {
   return request<TaktPagedResult<ProductionTeam>>({
     url: `${PRODUCTION_TEAM_API_BASE}/list`,
     method: 'get',
@@ -205,7 +206,7 @@ export function importProductionTeam(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportProductionTeam(
-  query?: any,
+  query?: ProductionTeamQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

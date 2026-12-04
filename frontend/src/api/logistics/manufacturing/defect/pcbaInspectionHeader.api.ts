@@ -18,6 +18,7 @@ import type {
 import type {
   PcbaInspectionHeader,
   PcbaInspectionHeaderCreate,
+  PcbaInspectionHeaderQuery,
   PcbaInspectionHeaderUpdate
 } from '@/types/logistics/manufacturing/defect/pcbaInspectionHeader.types';
 
@@ -36,7 +37,7 @@ const PCBA_INSPECTION_API_BASE = 'TaktPcbaInspectionHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PcbaInspectionHeader>>} 分页结果
  */
-export function getPcbaInspectionHeaderList(queryDto: any): Promise<TaktPagedResult<PcbaInspectionHeader>> {
+export function getPcbaInspectionHeaderList(queryDto: PcbaInspectionHeaderQuery): Promise<TaktPagedResult<PcbaInspectionHeader>> {
   return request<TaktPagedResult<PcbaInspectionHeader>>({
     url: `${PCBA_INSPECTION_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importPcbaInspectionHeader(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPcbaInspectionHeader(
-  query?: any,
+  query?: PcbaInspectionHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

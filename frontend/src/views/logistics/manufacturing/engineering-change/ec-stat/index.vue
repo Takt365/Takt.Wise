@@ -112,6 +112,7 @@
  * 设变统计：各执行部门实施表经技术主表关联。表格列取自该部门实施表
  */
 import '../ec-list-layout.css'
+import { readExportDownload } from '@/utils/taktExternalNormalize'
 import { message } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import TaktDictTag from '@/components/common/TaktDictTag/index.vue'
@@ -133,16 +134,18 @@ import { useTenantStore } from '@/stores/identity/useTenantStore'
 import type { EcStatRow } from '@/types/logistics/manufacturing/engineering-change/ecStat.types'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { taktTrendExportFileNames } from '@/utils/naming'
-import {
-  ensureTaktPaginationConfigAsync,
-  getTaktDefaultPageIndex,
-  getTaktDefaultPageSize,
-} from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 const { t } = useI18n()
-/** 发行期间最多 12 个月，可选到本月 */
-const issuePeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, { allowCurrentMonth: true })
-/** 录入期间最多 12 个月，可选到本月 */
-const entryPeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, { allowCurrentMonth: true })
+/** 发行期间：可选到本月，跨度不限 */
+const issuePeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, {
+  allowCurrentMonth: true,
+  unlimitedSpan: true,
+})
+/** 录入期间：可选到本月，跨度不限 */
+const entryPeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, {
+  allowCurrentMonth: true,
+  unlimitedSpan: true,
+})
 /** 静态文案前缀 */
 const localePrefix = 'logistics.manufacturing.engineering-change.ec-stat.page'
 /** 执行部门页签顺序 */
@@ -194,9 +197,9 @@ const rows = ref<EcStatRow[]>([])
 /** 总行数 */
 const total = ref(0)
 /** 页码 */
-const pageIndex = ref(1)
+const pageIndex = ref(getTaktDefaultPageIndex())
 /** 页大小 */
-const pageSize = ref(20)
+const pageSize = ref(getTaktDefaultPageSize())
 /** 工厂选项 */
 const plantOptionsUrl = getEcStatPlantOptionsUrl()
 /** 设变选项 */
@@ -442,10 +445,11 @@ async function handleExport() {
       sheetName,
       exportName,
     )
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+    const download = readExportDownload(exportMeta)
+    const blob = download.blob
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase,
     })
     const url = window.URL.createObjectURL(blob)

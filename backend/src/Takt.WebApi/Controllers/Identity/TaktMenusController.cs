@@ -80,8 +80,12 @@ public class TaktMenusController : TaktControllerBase
     }
 
     /// <summary>
-    /// 获取菜单树形选项列表
+    /// 获取菜单树形选项列表（一层懒加载；valueBy=id|name|module）
     /// </summary>
+    /// <param name="parentId">父级 Id（0=根）</param>
+    /// <param name="plantCode">工厂代码（可选）</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <param name="valueBy">id=菜单Id；name=MenuName；module=代码生成模块名</param>
     /// <returns>树形选项</returns>
     [TaktPermission("identity:menu:query", "菜单树形选项")]
     [HttpGet("tree-options")]

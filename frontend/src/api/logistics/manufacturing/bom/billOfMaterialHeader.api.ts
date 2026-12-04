@@ -18,6 +18,7 @@ import type {
 import type {
   BillOfMaterialHeader,
   BillOfMaterialHeaderCreate,
+  BillOfMaterialHeaderQuery,
   BillOfMaterialHeaderSort,
   BillOfMaterialHeaderStatus,
   BillOfMaterialHeaderUpdate
@@ -38,7 +39,7 @@ const BILL_OF_MATERIAL_API_BASE = 'TaktBillOfMaterialHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<BillOfMaterialHeader>>} 分页结果
  */
-export function getBillOfMaterialHeaderList(queryDto: any): Promise<TaktPagedResult<BillOfMaterialHeader>> {
+export function getBillOfMaterialHeaderList(queryDto: BillOfMaterialHeaderQuery): Promise<TaktPagedResult<BillOfMaterialHeader>> {
   return request<TaktPagedResult<BillOfMaterialHeader>>({
     url: `${BILL_OF_MATERIAL_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importBillOfMaterialHeader(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportBillOfMaterialHeader(
-  query?: any,
+  query?: BillOfMaterialHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

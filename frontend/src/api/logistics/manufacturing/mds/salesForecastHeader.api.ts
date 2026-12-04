@@ -18,6 +18,7 @@ import type {
 import type {
   SalesForecastHeader,
   SalesForecastHeaderCreate,
+  SalesForecastHeaderQuery,
   SalesForecastHeaderStatus,
   SalesForecastHeaderUpdate
 } from '@/types/logistics/manufacturing/mds/salesForecastHeader.types';
@@ -37,7 +38,7 @@ const SALES_FORECAST_HEADER_API_BASE = 'TaktSalesForecastHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesForecastHeader>>} 分页结果
  */
-export function getSalesForecastHeaderList(queryDto: any): Promise<TaktPagedResult<SalesForecastHeader>> {
+export function getSalesForecastHeaderList(queryDto: SalesForecastHeaderQuery): Promise<TaktPagedResult<SalesForecastHeader>> {
   return request<TaktPagedResult<SalesForecastHeader>>({
     url: `${SALES_FORECAST_HEADER_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importSalesForecastHeader(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalesForecastHeader(
-  query?: any,
+  query?: SalesForecastHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

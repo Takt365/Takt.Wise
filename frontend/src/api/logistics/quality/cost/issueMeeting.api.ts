@@ -19,6 +19,7 @@ import type {
   QualityIssueMeeting,
   QualityIssueMeetingCreate,
   QualityIssueMeetingObsolete,
+  QualityIssueMeetingQuery,
   QualityIssueMeetingUpdate
 } from '@/types/logistics/quality/cost/issueMeeting.types';
 
@@ -37,7 +38,7 @@ const QUALITY_ISSUE_MEETING_API_BASE = 'TaktQualityIssueMeetings';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QualityIssueMeeting>>} 分页结果
  */
-export function getQualityIssueMeetingList(queryDto: any): Promise<TaktPagedResult<QualityIssueMeeting>> {
+export function getQualityIssueMeetingList(queryDto: QualityIssueMeetingQuery): Promise<TaktPagedResult<QualityIssueMeeting>> {
   return request<TaktPagedResult<QualityIssueMeeting>>({
     url: `${QUALITY_ISSUE_MEETING_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importQualityIssueMeeting(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQualityIssueMeeting(
-  query?: any,
+  query?: QualityIssueMeetingQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

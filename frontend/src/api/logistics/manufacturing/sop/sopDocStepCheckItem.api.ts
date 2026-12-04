@@ -17,7 +17,9 @@ import type {
 } from '@/types/common.types';
 import type {
   SopDocStepCheckItem,
+  SopDocStepCheckItemQuery,
   SopStepCheckItemCreate,
+  SopStepCheckItemQuery,
   SopStepCheckItemSort,
   SopStepCheckItemUpdate
 } from '@/types/logistics/manufacturing/sop/sopDocStepCheckItem.types';
@@ -37,7 +39,7 @@ const SOP_STEP_CHECK_ITEM_API_BASE = 'TaktSopDocStepCheckItems';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopDocStepCheckItem>>} 分页结果
  */
-export function getSopStepCheckItemList(queryDto: any): Promise<TaktPagedResult<SopDocStepCheckItem>> {
+export function getSopStepCheckItemList(queryDto: SopStepCheckItemQuery): Promise<TaktPagedResult<SopDocStepCheckItem>> {
   return request<TaktPagedResult<SopDocStepCheckItem>>({
     url: `${SOP_STEP_CHECK_ITEM_API_BASE}/list`,
     method: 'get',
@@ -200,7 +202,7 @@ export function importSopDocStepCheckItem(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopDocStepCheckItem(
-  query?: any,
+  query?: SopDocStepCheckItemQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

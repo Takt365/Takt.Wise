@@ -18,6 +18,7 @@ import type {
 import type {
   AccountingVoucherHeader,
   AccountingVoucherHeaderCreate,
+  AccountingVoucherHeaderQuery,
   AccountingVoucherHeaderUpdate
 } from '@/types/accounting/financial/voucherHeader.types';
 
@@ -36,7 +37,7 @@ const ACCOUNTING_VOUCHER_HEADER_API_BASE = 'TaktAccountingVoucherHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<AccountingVoucherHeader>>} 分页结果
  */
-export function getAccountingVoucherHeaderList(queryDto: any): Promise<TaktPagedResult<AccountingVoucherHeader>> {
+export function getAccountingVoucherHeaderList(queryDto: AccountingVoucherHeaderQuery): Promise<TaktPagedResult<AccountingVoucherHeader>> {
   return request<TaktPagedResult<AccountingVoucherHeader>>({
     url: `${ACCOUNTING_VOUCHER_HEADER_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importAccountingVoucherHeader(file: globalThis.File, sheetName?:
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAccountingVoucherHeader(
-  query?: any,
+  query?: AccountingVoucherHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

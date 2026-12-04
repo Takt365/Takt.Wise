@@ -18,6 +18,7 @@ import type {
 import type {
   SalesGroup,
   SalesGroupCreate,
+  SalesGroupQuery,
   SalesGroupSort,
   SalesGroupStatus,
   SalesGroupUpdate
@@ -38,7 +39,7 @@ const SALES_GROUP_API_BASE = 'TaktSalesGroups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesGroup>>} 分页结果
  */
-export function getSalesGroupList(queryDto: any): Promise<TaktPagedResult<SalesGroup>> {
+export function getSalesGroupList(queryDto: SalesGroupQuery): Promise<TaktPagedResult<SalesGroup>> {
   return request<TaktPagedResult<SalesGroup>>({
     url: `${SALES_GROUP_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importSalesGroup(file: globalThis.File, sheetName?: string): Pro
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalesGroup(
-  query?: any,
+  query?: SalesGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

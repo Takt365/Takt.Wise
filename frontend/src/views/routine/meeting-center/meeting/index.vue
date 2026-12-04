@@ -213,6 +213,7 @@
  * @module views/routine/meeting-center/meeting
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readExportDownload, readRecordId, readRecordIdList, readTemplateBlob } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -555,7 +556,7 @@ function syncMasterSelection(record: MeetingRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as MeetingRowRecord
+  const row = adaptGeneratedRecord<MeetingRowRecord>(record)
   const key = getMeetingId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -585,8 +586,8 @@ async function loadMeetingDetail(record: MeetingRowRecord): Promise<MeetingHeade
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as MeetingHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -601,7 +602,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'meetingHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'meetingHeaderId') ?? ''
   },
   {
     title: pi.label('meetingTitle'),
@@ -610,7 +611,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'meetingTitle') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'meetingTitle') ?? ''
   },
   {
     title: pi.label('meetingType'),
@@ -619,7 +620,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'meetingType') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'meetingType') ?? ''
   },
   {
     title: pi.label('meetingStatus'),
@@ -628,7 +629,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'meetingStatus') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'meetingStatus') ?? ''
   },
   {
     title: pi.label('startTime'),
@@ -637,7 +638,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'startTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'startTime') ?? ''
   },
   {
     title: pi.label('endTime'),
@@ -646,7 +647,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'endTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'endTime') ?? ''
   },
   {
     title: pi.label('location'),
@@ -655,7 +656,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'location') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'location') ?? ''
   },
   {
     title: pi.label('meetingLink'),
@@ -664,7 +665,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'meetingLink') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'meetingLink') ?? ''
   },
   {
     title: pi.label('meetingAgenda'),
@@ -673,7 +674,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'meetingAgenda') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'meetingAgenda') ?? ''
   },
   {
     title: pi.label('meetingTags'),
@@ -682,7 +683,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'meetingTags') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'meetingTags') ?? ''
   },
   {
     title: pi.label('organizerId'),
@@ -691,7 +692,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'organizerId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'organizerId') ?? ''
   },
   {
     title: pi.label('organizerName'),
@@ -700,7 +701,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'organizerName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'organizerName') ?? ''
   },
   {
     title: pi.label('deptId'),
@@ -709,7 +710,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'deptId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'deptId') ?? ''
   },
   {
     title: pi.label('deptName'),
@@ -718,7 +719,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'deptName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'deptName') ?? ''
   },
   {
     title: pi.label('maxAttendees'),
@@ -727,7 +728,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'maxAttendees') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'maxAttendees') ?? ''
   },
   {
     title: pi.label('reminderMinutes'),
@@ -736,7 +737,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'reminderMinutes') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'reminderMinutes') ?? ''
   },
   {
     title: pi.label('meetingRoomId'),
@@ -745,7 +746,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'meetingRoomId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'meetingRoomId') ?? ''
   },
   {
     title: pi.label('meetingRoomName'),
@@ -754,7 +755,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'meetingRoomName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'meetingRoomName') ?? ''
   },
   {
     title: pi.label('remark'),
@@ -763,7 +764,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getMeetingField(record, 'remark') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getMeetingField(record, 'remark') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -789,15 +790,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getMeetingId = (record: MeetingRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getMeetingField = (record: any, field: string): any => record?.[field]
+const getMeetingField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -839,9 +839,9 @@ async function loadData() {
     const res = await getMeetingHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[MeetingHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -907,13 +907,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateMeetingHeader(id, payload as any)
+      await updateMeetingHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createMeetingHeader(payload as any)
+      await createMeetingHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -942,7 +942,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getMeetingTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -982,12 +982,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -998,9 +999,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[MeetingHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1013,7 +1014,9 @@ async function handleDeleteOne(record: MeetingRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteMeetingHeaderById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteMeetingHeaderById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1035,7 +1038,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteMeetingHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []

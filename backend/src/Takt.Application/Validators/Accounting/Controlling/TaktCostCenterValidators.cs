@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Accounting.Controlling
 // 文件名称：TaktCostCenterValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：CostCenter 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktCostCenter 生成，请按需审阅）
 // 
@@ -43,7 +43,7 @@ public class TaktCostCenterCreateValidator : AbstractValidator<TaktCostCenterCre
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.CostCenterCode)
             .NotEmpty().WithMessage("成本中心编码不能为空")
-            .MaximumLength(6).WithMessage("成本中心编码长度不能超过6个字符");
+            .MaximumLength(10).WithMessage("成本中心编码长度不能超过10个字符");
         RuleFor(x => x.CostCenterName)
             .NotEmpty().WithMessage("成本中心名称不能为空")
             .MaximumLength(100).WithMessage("成本中心名称长度不能超过100个字符");
@@ -93,7 +93,7 @@ public class TaktCostCenterUpdateValidator : AbstractValidator<TaktCostCenterUpd
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符");
         RuleFor(x => x.CostCenterCode)
             .NotEmpty().WithMessage("成本中心编码不能为空")
-            .MaximumLength(6).WithMessage("成本中心编码长度不能超过6个字符");
+            .MaximumLength(10).WithMessage("成本中心编码长度不能超过10个字符");
         RuleFor(x => x.CostCenterName)
             .NotEmpty().WithMessage("成本中心名称不能为空")
             .MaximumLength(100).WithMessage("成本中心名称长度不能超过100个字符");
@@ -137,7 +137,7 @@ public class TaktCostCenterImportValidator : AbstractValidator<TaktCostCenterImp
             .MaximumLength(4).WithMessage("工厂代码长度不能超过4个字符").When(x => !string.IsNullOrWhiteSpace(x.PlantCode));
         RuleFor(x => x.CostCenterCode)
             .NotEmpty().WithMessage("成本中心编码不能为空")
-            .MaximumLength(6).WithMessage("成本中心编码长度不能超过6个字符");
+            .MaximumLength(10).WithMessage("成本中心编码长度不能超过10个字符");
         RuleFor(x => x.CostCenterName)
             .NotEmpty().WithMessage("成本中心名称不能为空")
             .MaximumLength(100).WithMessage("成本中心名称长度不能超过100个字符");

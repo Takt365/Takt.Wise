@@ -488,28 +488,28 @@ public class TaktCustomerServiceContractHeaderService : TaktServiceBase, ITaktCu
             exp = exp.And(x => x.SignDate <= signDateEnd);
         }
 
-        if (queryDto?.EffectiveDateStart.HasValue == true)
+        if (queryDto?.ValidFromStart.HasValue == true)
         {
-            var effectiveDateStart = queryDto.EffectiveDateStart.Value;
-            exp = exp.And(x => x.EffectiveDate >= effectiveDateStart);
+            var validFromStart = queryDto.ValidFromStart.Value;
+            exp = exp.And(x => x.ValidFrom >= validFromStart);
         }
 
-        if (queryDto?.EffectiveDateEnd.HasValue == true)
+        if (queryDto?.ValidFromEnd.HasValue == true)
         {
-            var effectiveDateEnd = queryDto.EffectiveDateEnd.Value;
-            exp = exp.And(x => x.EffectiveDate <= effectiveDateEnd);
+            var validFromEnd = queryDto.ValidFromEnd.Value;
+            exp = exp.And(x => x.ValidFrom <= validFromEnd);
         }
 
-        if (queryDto?.ExpiryDateStart.HasValue == true)
+        if (queryDto?.ValidToStart.HasValue == true)
         {
-            var expiryDateStart = queryDto.ExpiryDateStart.Value;
-            exp = exp.And(x => x.ExpiryDate >= expiryDateStart);
+            var validToStart = queryDto.ValidToStart.Value;
+            exp = exp.And(x => x.ValidTo >= validToStart);
         }
 
-        if (queryDto?.ExpiryDateEnd.HasValue == true)
+        if (queryDto?.ValidToEnd.HasValue == true)
         {
-            var expiryDateEnd = queryDto.ExpiryDateEnd.Value;
-            exp = exp.And(x => x.ExpiryDate <= expiryDateEnd);
+            var validToEnd = queryDto.ValidToEnd.Value;
+            exp = exp.And(x => x.ValidTo <= validToEnd);
         }
 
         if (queryDto?.CreatedAtStart.HasValue == true)
@@ -618,11 +618,11 @@ public class TaktCustomerServiceContractHeaderService : TaktServiceBase, ITaktCu
         {
             return true;
         }
-        if (queryDto.EffectiveDateStart.HasValue || queryDto.EffectiveDateEnd.HasValue)
+        if (queryDto.ValidFromStart.HasValue || queryDto.ValidFromEnd.HasValue)
         {
             return true;
         }
-        if (queryDto.ExpiryDateStart.HasValue || queryDto.ExpiryDateEnd.HasValue)
+        if (queryDto.ValidToStart.HasValue || queryDto.ValidToEnd.HasValue)
         {
             return true;
         }

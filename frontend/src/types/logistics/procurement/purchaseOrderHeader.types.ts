@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { PurchaseOrderLineUpdate } from '@/types/logistics/procurement/purchaseOrderLine.types';
 
 /**
  * Takt采购订单实体
@@ -33,9 +34,6 @@ export interface PurchaseOrderHeader extends CompanyDtoBase {
    */
   purchaseOrderCode: string;
 
-
-
-
   /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
    */
@@ -50,8 +48,6 @@ export interface PurchaseOrderHeader extends CompanyDtoBase {
    * 订单日期
    */
   orderDate: string;
-
-
 
   minOrderQuantity?: number;
 
@@ -86,11 +82,6 @@ export interface PurchaseOrderHeader extends CompanyDtoBase {
   totalAmount: number;
 
   /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount: number;
-
-  /**
    * 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
    */
   currencyCode: string;
@@ -106,11 +97,6 @@ export interface PurchaseOrderHeader extends CompanyDtoBase {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
-
-  /**
    * 税费（精确到分，存储为整数，单位为分）
    */
   taxAmount: number;
@@ -119,9 +105,6 @@ export interface PurchaseOrderHeader extends CompanyDtoBase {
    * 订单实付金额（精确到分，存储为整数，单位为分）
    */
   actualAmount: number;
-
-
-
 
   /**
    * 支付方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
@@ -155,7 +138,6 @@ export interface PurchaseOrderHeader extends CompanyDtoBase {
 
 }
 
-
 /**
  * PurchaseOrderHeader 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -188,8 +170,6 @@ export interface PurchaseOrderHeaderQuery extends TaktPagedQuery {
    */
   purchaseOrderCode?: string;
 
-
-
   /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
    */
@@ -209,10 +189,6 @@ export interface PurchaseOrderHeaderQuery extends TaktPagedQuery {
    * 订单日期（范围查询-结束）
    */
   orderDateEnd?: string;
-
-
-
-
 
   minOrderQuantity?: number;
 
@@ -247,11 +223,6 @@ export interface PurchaseOrderHeaderQuery extends TaktPagedQuery {
   totalAmount?: number;
 
   /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount?: number;
-
-  /**
    * 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
    */
   currencyCode?: string;
@@ -267,11 +238,6 @@ export interface PurchaseOrderHeaderQuery extends TaktPagedQuery {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
-
-  /**
    * 税费（精确到分，存储为整数，单位为分）
    */
   taxAmount?: number;
@@ -280,9 +246,6 @@ export interface PurchaseOrderHeaderQuery extends TaktPagedQuery {
    * 订单实付金额（精确到分，存储为整数，单位为分）
    */
   actualAmount?: number;
-
-
-
 
   /**
    * 支付方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
@@ -331,7 +294,6 @@ export interface PurchaseOrderHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建PurchaseOrderHeader DTO
  * 对应前端 PurchaseOrderHeaderCreate
@@ -368,8 +330,6 @@ export interface PurchaseOrderHeaderCreate {
    */
   numberingRuleCode?: string;
 
-
-
   /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
    */
@@ -384,8 +344,6 @@ export interface PurchaseOrderHeaderCreate {
    * 订单日期
    */
   orderDate: string;
-
-
 
   minOrderQuantity?: number;
 
@@ -420,11 +378,6 @@ export interface PurchaseOrderHeaderCreate {
   totalAmount: number;
 
   /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount: number;
-
-  /**
    * 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
    */
   currencyCode: string;
@@ -440,11 +393,6 @@ export interface PurchaseOrderHeaderCreate {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
-
-  /**
    * 税费（精确到分，存储为整数，单位为分）
    */
   taxAmount: number;
@@ -453,9 +401,6 @@ export interface PurchaseOrderHeaderCreate {
    * 订单实付金额（精确到分，存储为整数，单位为分）
    */
   actualAmount: number;
-
-
-
 
   /**
    * 支付方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
@@ -499,7 +444,6 @@ export interface PurchaseOrderHeaderCreate {
 
 }
 
-
 /**
  * 更新PurchaseOrderHeader DTO
  * 继承 TaktPurchaseOrderHeaderCreateDto，添加 PurchaseOrderHeaderId 字段
@@ -515,10 +459,9 @@ export interface PurchaseOrderHeaderUpdate extends PurchaseOrderHeaderCreate {
   /**
    * 订单明细列表（主子表关系，一个订单可以有多个明细）（子表，级联保存）
    */
-  lines?: any;
+  lines?: PurchaseOrderLineUpdate[];
 
 }
-
 
 /**
  * PurchaseOrderHeader 状态更新 DTO
@@ -537,7 +480,6 @@ export interface PurchaseOrderHeaderStatus {
   orderStatus: number;
 
 }
-
 
 /**
  * PurchaseOrderHeader 导入模板行 DTO
@@ -570,8 +512,6 @@ export interface PurchaseOrderHeaderTemplate {
    */
   purchaseOrderCode?: string;
 
-
-
   /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
    */
@@ -586,8 +526,6 @@ export interface PurchaseOrderHeaderTemplate {
    * 订单日期
    */
   orderDate?: string;
-
-
 
   minOrderQuantity?: number;
 
@@ -622,11 +560,6 @@ export interface PurchaseOrderHeaderTemplate {
   totalAmount?: number;
 
   /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount?: number;
-
-  /**
    * 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
    */
   currencyCode?: string;
@@ -642,11 +575,6 @@ export interface PurchaseOrderHeaderTemplate {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
-
-  /**
    * 税费（精确到分，存储为整数，单位为分）
    */
   taxAmount?: number;
@@ -655,9 +583,6 @@ export interface PurchaseOrderHeaderTemplate {
    * 订单实付金额（精确到分，存储为整数，单位为分）
    */
   actualAmount?: number;
-
-
-
 
   /**
    * 支付方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
@@ -700,7 +625,6 @@ export interface PurchaseOrderHeaderTemplate {
   remark?: string;
 
 }
-
 
 /**
  * PurchaseOrderHeader 导入 DTO（独立实现，不继承 TemplateDto）
@@ -733,8 +657,6 @@ export interface PurchaseOrderHeaderImport {
    */
   purchaseOrderCode?: string;
 
-
-
   /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
    */
@@ -749,8 +671,6 @@ export interface PurchaseOrderHeaderImport {
    * 订单日期
    */
   orderDate?: string;
-
-
 
   minOrderQuantity?: number;
 
@@ -785,11 +705,6 @@ export interface PurchaseOrderHeaderImport {
   totalAmount?: number;
 
   /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount?: number;
-
-  /**
    * 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
    */
   currencyCode?: string;
@@ -805,11 +720,6 @@ export interface PurchaseOrderHeaderImport {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
-
-  /**
    * 税费（精确到分，存储为整数，单位为分）
    */
   taxAmount?: number;
@@ -818,9 +728,6 @@ export interface PurchaseOrderHeaderImport {
    * 订单实付金额（精确到分，存储为整数，单位为分）
    */
   actualAmount?: number;
-
-
-
 
   /**
    * 支付方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
@@ -864,7 +771,6 @@ export interface PurchaseOrderHeaderImport {
 
 }
 
-
 /**
  * PurchaseOrderHeader 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 PurchaseOrderHeaderExport
@@ -896,8 +802,6 @@ export interface PurchaseOrderHeaderExport {
    */
   purchaseOrderCode: string;
 
-
-
   /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
    */
@@ -912,8 +816,6 @@ export interface PurchaseOrderHeaderExport {
    * 订单日期
    */
   orderDate: string;
-
-
 
   minOrderQuantity?: number;
 
@@ -948,11 +850,6 @@ export interface PurchaseOrderHeaderExport {
   totalAmount: number;
 
   /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount: number;
-
-  /**
    * 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
    */
   currencyCode: string;
@@ -968,11 +865,6 @@ export interface PurchaseOrderHeaderExport {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
-
-  /**
    * 税费（精确到分，存储为整数，单位为分）
    */
   taxAmount: number;
@@ -981,9 +873,6 @@ export interface PurchaseOrderHeaderExport {
    * 订单实付金额（精确到分，存储为整数，单位为分）
    */
   actualAmount: number;
-
-
-
 
   /**
    * 支付方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）

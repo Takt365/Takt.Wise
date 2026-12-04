@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/identity
 // 文件名称：menu.types.ts
-// 创建时间：2026-06-24
+// 创建时间：2026-11-27
 // 创建人：Takt365(Auto Generated)
 // 功能描述：identity 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -18,7 +18,7 @@ import type {
 /**
  * 菜单实体 代表系统菜单和权限（树形结构） 支持目录、菜单、按钮三种类型
  * 对应前端 TaktMenuDto
- * 继承 TaktTenantCoreDtoBase（组合 4）
+ * 继承 TaktTenantDtoBase
  * 对应前端 Menu
  * @description 对应后端 TaktMenuDto
  */
@@ -64,12 +64,12 @@ export interface Menu extends TenantCoreDtoBase {
   menuPath: string;
 
   /**
-   * 是否叶子节点（0=否，1=是）
+   * 是否叶子节点（字典 sys_yes_no；0=否，1=是）
    */
   isLeaf: number;
 
   /**
-   * 菜单类型（与 TaktMenuType 一致：0=目录，1=页面菜单，2=按钮）
+   * 菜单类型（字典 sys_menu_type；0=目录，1=菜单，2=按钮）
    */
   menuType: number;
 
@@ -89,12 +89,7 @@ export interface Menu extends TenantCoreDtoBase {
   componentPath: string;
 
   /**
-   * 排序号（同级菜单排序）
-   */
-  sortOrder: number;
-
-  /**
-   * 是否外部链接
+   * 是否外部链接（字典 sys_yes_no）
    */
   isExternal: number;
 
@@ -104,22 +99,17 @@ export interface Menu extends TenantCoreDtoBase {
   externalUrl: string;
 
   /**
-   * 是否缓存（前端keep-alive）
+   * 是否缓存（字典 sys_yes_no；前端 keep-alive）
    */
   isCached: number;
 
   /**
-   * 是否显示（0=隐藏，1=显示）
+   * 是否显示（字典 sys_yes_no；0=隐藏，1=显示）
    */
   isVisible: number;
 
   /**
-   * 状态（1=启用，0=禁用）
-   */
-  menuStatus: number;
-
-  /**
-   * 内置（1=是，0=否） 种子菜单为内置，不允许删除
+   * 内置（字典 sys_yes_no；种子菜单为内置，不允许删除）
    */
   isBuiltIn: number;
 
@@ -129,9 +119,14 @@ export interface Menu extends TenantCoreDtoBase {
   menuDescription: string;
 
   /**
-   * 拥有该菜单权限的角色关联（RBAC，表 takt_identity_role_menu） （子表：TaktRoleMenu）
+   * 排序号（回填）（同级菜单排序）
    */
-  roleMenus?: RoleMenu[];
+  sortOrder: number;
+
+  /**
+   * 状态（字典 sys_normal_disable）
+   */
+  menuStatus: number;
 
 }
 
@@ -143,9 +138,32 @@ export interface Menu extends TenantCoreDtoBase {
  */
 export interface MenuTree extends Menu {
   /**
-   * 子节点
+   * 子节点（懒加载树接口返回 null，表示尚未加载；勿用空 List 冒充已加载）
    */
-  children: MenuTree[];
+  children?: MenuTree[];
+
+}
+
+/**
+ * 角色菜单分配：互斥懒加载树查询（未分配侧 / 已分配侧）
+ * 对应前端 MenuAssignTreeQuery
+ * @description 对应后端 TaktMenuAssignTreeQueryDto
+ */
+export interface MenuAssignTreeQuery {
+  /**
+   * 父级菜单 Id（0=根层；根层含「父在对侧」的提升节点）
+   */
+  parentId: string;
+
+  /**
+   * true=已分配侧；false=未分配侧
+   */
+  assignedSide: boolean;
+
+  /**
+   * 当前已分配菜单 Id 列表（string，避免雪花精度丢失）
+   */
+  assignedMenuIds?: string[];
 
 }
 
@@ -160,11 +178,6 @@ export interface MenuQuery extends TaktPagedQuery {
    * 租户编码
    */
   tenantCode?: string;
-
-  /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant?: string;
 
   /**
    * 菜单编码（唯一索引：租户内唯一，见 ix_menu_code_unique）
@@ -202,12 +215,12 @@ export interface MenuQuery extends TaktPagedQuery {
   menuPath?: string;
 
   /**
-   * 是否叶子节点（0=否，1=是）
+   * 是否叶子节点（字典 sys_yes_no；0=否，1=是）
    */
   isLeaf?: number;
 
   /**
-   * 菜单类型（与 TaktMenuType 一致：0=目录，1=页面菜单，2=按钮）
+   * 菜单类型（字典 sys_menu_type；0=目录，1=菜单，2=按钮）
    */
   menuType?: number;
 
@@ -227,12 +240,7 @@ export interface MenuQuery extends TaktPagedQuery {
   componentPath?: string;
 
   /**
-   * 排序号（同级菜单排序）
-   */
-  sortOrder?: number;
-
-  /**
-   * 是否外部链接
+   * 是否外部链接（字典 sys_yes_no）
    */
   isExternal?: number;
 
@@ -242,22 +250,17 @@ export interface MenuQuery extends TaktPagedQuery {
   externalUrl?: string;
 
   /**
-   * 是否缓存（前端keep-alive）
+   * 是否缓存（字典 sys_yes_no；前端 keep-alive）
    */
   isCached?: number;
 
   /**
-   * 是否显示（0=隐藏，1=显示）
+   * 是否显示（字典 sys_yes_no；0=隐藏，1=显示）
    */
   isVisible?: number;
 
   /**
-   * 状态（1=启用，0=禁用）
-   */
-  menuStatus?: number;
-
-  /**
-   * 内置（1=是，0=否） 种子菜单为内置，不允许删除
+   * 内置（字典 sys_yes_no；种子菜单为内置，不允许删除）
    */
   isBuiltIn?: number;
 
@@ -265,6 +268,16 @@ export interface MenuQuery extends TaktPagedQuery {
    * 菜单描述
    */
   menuDescription?: string;
+
+  /**
+   * 排序号（回填）（同级菜单排序）
+   */
+  sortOrder?: number;
+
+  /**
+   * 状态（字典 sys_normal_disable）
+   */
+  menuStatus?: number;
 
   /**
    * 创建时间（范围查询-开始）
@@ -300,11 +313,6 @@ export interface MenuCreate {
   tenantCode: string;
 
   /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant: string;
-
-  /**
    * 菜单编码（唯一索引：租户内唯一，见 ix_menu_code_unique）
    */
   menuCode: string;
@@ -335,7 +343,7 @@ export interface MenuCreate {
   menuPath: string;
 
   /**
-   * 菜单类型（与 TaktMenuType 一致：0=目录，1=页面菜单，2=按钮）
+   * 菜单类型（字典 sys_menu_type；0=目录，1=菜单，2=按钮）
    */
   menuType: number;
 
@@ -355,7 +363,7 @@ export interface MenuCreate {
   componentPath: string;
 
   /**
-   * 是否外部链接
+   * 是否外部链接（字典 sys_yes_no）
    */
   isExternal: number;
 
@@ -365,22 +373,17 @@ export interface MenuCreate {
   externalUrl: string;
 
   /**
-   * 是否缓存（前端keep-alive）
+   * 是否缓存（字典 sys_yes_no；前端 keep-alive）
    */
   isCached: number;
 
   /**
-   * 是否显示（0=隐藏，1=显示）
+   * 是否显示（字典 sys_yes_no；0=隐藏，1=显示）
    */
   isVisible: number;
 
   /**
-   * 状态（1=启用，0=禁用）
-   */
-  menuStatus: number;
-
-  /**
-   * 内置（1=是，0=否） 种子菜单为内置，不允许删除
+   * 内置（字典 sys_yes_no；种子菜单为内置，不允许删除）
    */
   isBuiltIn: number;
 
@@ -390,9 +393,14 @@ export interface MenuCreate {
   menuDescription: string;
 
   /**
+   * 状态（字典 sys_normal_disable）
+   */
+  menuStatus: number;
+
+  /**
    * 拥有该菜单权限的角色 ID 列表（RBAC 反向合并，分配走 ITaktRbacService）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -432,7 +440,7 @@ export interface MenuStatus {
   menuId: string;
 
   /**
-   * 状态（1=启用，0=禁用）
+   * 状态（字典 sys_normal_disable）
    */
   menuStatus: number;
 
@@ -450,7 +458,7 @@ export interface MenuSort {
   menuId: string;
 
   /**
-   * 排序号（同级菜单排序）
+   * 排序号（回填）（同级菜单排序）
    */
   sortOrder: number;
 
@@ -466,11 +474,6 @@ export interface MenuTemplate {
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
   tenantCode?: string;
-
-  /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant?: string;
 
   /**
    * 菜单编码（唯一索引：租户内唯一，见 ix_menu_code_unique）
@@ -503,7 +506,7 @@ export interface MenuTemplate {
   menuPath?: string;
 
   /**
-   * 菜单类型（与 TaktMenuType 一致：0=目录，1=页面菜单，2=按钮）
+   * 菜单类型（字典 sys_menu_type；0=目录，1=菜单，2=按钮）
    */
   menuType?: number;
 
@@ -523,7 +526,7 @@ export interface MenuTemplate {
   componentPath?: string;
 
   /**
-   * 是否外部链接
+   * 是否外部链接（字典 sys_yes_no）
    */
   isExternal?: number;
 
@@ -533,22 +536,17 @@ export interface MenuTemplate {
   externalUrl?: string;
 
   /**
-   * 是否缓存（前端keep-alive）
+   * 是否缓存（字典 sys_yes_no；前端 keep-alive）
    */
   isCached?: number;
 
   /**
-   * 是否显示（0=隐藏，1=显示）
+   * 是否显示（字典 sys_yes_no；0=隐藏，1=显示）
    */
   isVisible?: number;
 
   /**
-   * 状态（1=启用，0=禁用）
-   */
-  menuStatus?: number;
-
-  /**
-   * 内置（1=是，0=否） 种子菜单为内置，不允许删除
+   * 内置（字典 sys_yes_no；种子菜单为内置，不允许删除）
    */
   isBuiltIn?: number;
 
@@ -558,9 +556,14 @@ export interface MenuTemplate {
   menuDescription?: string;
 
   /**
+   * 状态（字典 sys_normal_disable）
+   */
+  menuStatus?: number;
+
+  /**
    * 拥有该菜单权限的角色 ID 列表（RBAC 反向合并，分配走 ITaktRbacService）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -586,11 +589,6 @@ export interface MenuImport {
   tenantCode?: string;
 
   /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant?: string;
-
-  /**
    * 菜单编码（唯一索引：租户内唯一，见 ix_menu_code_unique）
    */
   menuCode?: string;
@@ -621,7 +619,7 @@ export interface MenuImport {
   menuPath?: string;
 
   /**
-   * 菜单类型（与 TaktMenuType 一致：0=目录，1=页面菜单，2=按钮）
+   * 菜单类型（字典 sys_menu_type；0=目录，1=菜单，2=按钮）
    */
   menuType?: number;
 
@@ -641,7 +639,7 @@ export interface MenuImport {
   componentPath?: string;
 
   /**
-   * 是否外部链接
+   * 是否外部链接（字典 sys_yes_no）
    */
   isExternal?: number;
 
@@ -651,22 +649,17 @@ export interface MenuImport {
   externalUrl?: string;
 
   /**
-   * 是否缓存（前端keep-alive）
+   * 是否缓存（字典 sys_yes_no；前端 keep-alive）
    */
   isCached?: number;
 
   /**
-   * 是否显示（0=隐藏，1=显示）
+   * 是否显示（字典 sys_yes_no；0=隐藏，1=显示）
    */
   isVisible?: number;
 
   /**
-   * 状态（1=启用，0=禁用）
-   */
-  menuStatus?: number;
-
-  /**
-   * 内置（1=是，0=否） 种子菜单为内置，不允许删除
+   * 内置（字典 sys_yes_no；种子菜单为内置，不允许删除）
    */
   isBuiltIn?: number;
 
@@ -676,9 +669,14 @@ export interface MenuImport {
   menuDescription?: string;
 
   /**
+   * 状态（字典 sys_normal_disable）
+   */
+  menuStatus?: number;
+
+  /**
    * 拥有该菜单权限的角色 ID 列表（RBAC 反向合并，分配走 ITaktRbacService）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -739,12 +737,12 @@ export interface MenuExport {
   menuPath: string;
 
   /**
-   * 是否叶子节点（0=否，1=是）
+   * 是否叶子节点（字典 sys_yes_no；0=否，1=是）
    */
   isLeaf: number;
 
   /**
-   * 菜单类型（与 TaktMenuType 一致：0=目录，1=页面菜单，2=按钮）
+   * 菜单类型（字典 sys_menu_type；0=目录，1=菜单，2=按钮）
    */
   menuType: number;
 
@@ -764,12 +762,7 @@ export interface MenuExport {
   componentPath: string;
 
   /**
-   * 排序号（同级菜单排序）
-   */
-  sortOrder: number;
-
-  /**
-   * 是否外部链接
+   * 是否外部链接（字典 sys_yes_no）
    */
   isExternal: number;
 
@@ -779,22 +772,17 @@ export interface MenuExport {
   externalUrl: string;
 
   /**
-   * 是否缓存（前端keep-alive）
+   * 是否缓存（字典 sys_yes_no；前端 keep-alive）
    */
   isCached: number;
 
   /**
-   * 是否显示（0=隐藏，1=显示）
+   * 是否显示（字典 sys_yes_no；0=隐藏，1=显示）
    */
   isVisible: number;
 
   /**
-   * 状态（1=启用，0=禁用）
-   */
-  menuStatus: number;
-
-  /**
-   * 内置（1=是，0=否） 种子菜单为内置，不允许删除
+   * 内置（字典 sys_yes_no；种子菜单为内置，不允许删除）
    */
   isBuiltIn: number;
 
@@ -802,6 +790,16 @@ export interface MenuExport {
    * 菜单描述
    */
   menuDescription: string;
+
+  /**
+   * 排序号（回填）（同级菜单排序）
+   */
+  sortOrder: number;
+
+  /**
+   * 状态（字典 sys_normal_disable）
+   */
+  menuStatus: number;
 
   /**
    * 扩展字段JSON

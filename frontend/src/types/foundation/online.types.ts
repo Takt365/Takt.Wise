@@ -472,3 +472,130 @@ export interface OnlineBroadcastPush {
   /** 发送时间 */
   sendTime?: string;
 }
+/**
+ * OnlineCreate
+ * @description 对应后端 TaktOnlineCreateDto
+ */
+export interface OnlineCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；公司合并口径可用约定码） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// SignalR 连接 ID（唯一索引：租户+公司内唯一，见 ix_online_connection_id_unique） ///
+   */
+  connectionId: string;
+
+  /**
+   * /// 用户 ID ///
+   */
+  userId: string;
+
+  /**
+   * /// 用户名 ///
+   */
+  userName: string;
+
+  /**
+   * /// 连接 IP 地址 ///
+   */
+  connectIp: string;
+
+  /**
+   * /// 连接地点 ///
+   */
+  connectLocation: string;
+
+  /**
+   * /// 用户代理（User-Agent） ///
+   */
+  userAgent: string;
+
+  /**
+   * /// 登录设备（TaktConstants.DeviceType） ///
+   */
+  deviceType: string;
+
+  /**
+   * /// 浏览器（TaktConstants.BrowserType） ///
+   */
+  browserType: string;
+
+  /**
+   * /// 操作系统（TaktConstants.OperatingSystem） ///
+   */
+  operatingSystem: string;
+
+  /**
+   * /// 连接时间 ///
+   */
+  connectTime: string;
+
+  /**
+   * /// 最后活动时间 ///
+   */
+  lastActiveTime: string;
+
+  /**
+   * /// 断开时间（未断开时为 null） ///
+   */
+  disconnectTime?: string;
+
+  /**
+   * /// 连接时长（秒） ///
+   */
+  connectionDuration: number;
+
+  /**
+   * /// 在线状态（字典 sys_online_status；0=在线 1=离线 2=离开） ///
+   */
+  onlineStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * OnlineUpdate
+ * @description 对应后端 TaktOnlineUpdateDto
+ */
+export interface OnlineUpdate extends OnlineCreate {
+  /**
+   * /// OnlineID（标识要更新的实体） ///
+   */
+  onlineId: string;
+}
+
+/**
+ * OnlineStatisticsQuery
+ * @description 对应后端 TaktOnlineStatisticsQueryDto
+ */
+export interface OnlineStatisticsQuery {
+  /**
+   * /// 用户名（为空时取当前登录用户） ///
+   */
+  userName?: string;
+}

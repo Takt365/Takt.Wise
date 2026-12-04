@@ -61,9 +61,9 @@ public class TaktSourceOfSupplyDto : TaktCompanyDtoBase
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 采购组织（选项 TaktPlants/options；DictValue=PlantCode；Length=4）
@@ -203,12 +203,12 @@ public class TaktSourceOfSupplyQueryDto : TaktPagedQuery
     public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 有效截至日（范围查询-开始）
+    /// 有效截止日（范围查询-开始）
     /// </summary>
     public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 有效截至日（范围查询-结束）
+    /// 有效截止日（范围查询-结束）
     /// </summary>
     public DateTime? ValidToEnd { get; set; }
 
@@ -365,9 +365,9 @@ public class TaktSourceOfSupplyCreateDto
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 采购组织（选项 TaktPlants/options；DictValue=PlantCode；Length=4）
@@ -531,9 +531,9 @@ public class TaktSourceOfSupplyTemplateDto
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 采购组织（选项 TaktPlants/options；DictValue=PlantCode；Length=4）
@@ -673,9 +673,9 @@ public class TaktSourceOfSupplyImportDto
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 采购组织（选项 TaktPlants/options；DictValue=PlantCode；Length=4）
@@ -821,9 +821,9 @@ public class TaktSourceOfSupplyExportDto
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 采购组织（选项 TaktPlants/options；DictValue=PlantCode；Length=4）

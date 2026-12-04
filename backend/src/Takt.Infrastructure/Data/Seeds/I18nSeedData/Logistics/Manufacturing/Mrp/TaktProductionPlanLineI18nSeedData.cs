@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Mrp
 // 文件名称：TaktProductionPlanLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：ProductionPlanLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktProductionPlanLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktProductionPlanLineI18nSeedData : ITaktSeedDataCoordinator
             // entity.productionplanline._self
             new CultureLineSeedItem("entity.productionplanline._self", "en-US", "Production Plan Line Information_us", "实体名称"),
             // entity.productionplanline._self
-            new CultureLineSeedItem("entity.productionplanline._self", "ja-JP", "Takt生产计划明细信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.productionplanline._self", "ja-JP", "生产计划明细信息_jp", "实体名称"),
             // entity.productionplanline._self
-            new CultureLineSeedItem("entity.productionplanline._self", "zh-CN", "Takt生产计划明细信息", "实体名称"),
+            new CultureLineSeedItem("entity.productionplanline._self", "zh-CN", "生产计划明细信息", "实体名称"),
             // entity.productionplanline._self
-            new CultureLineSeedItem("entity.productionplanline._self", "zh-HK", "Takt生产计划明细信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.productionplanline._self", "zh-HK", "生产计划明细信息_hk", "实体名称"),
 
             // entity.productionplanline.productionplanheaderid
             new CultureLineSeedItem("entity.productionplanline.productionplanheaderid", "en-US", "生产计划ID_us", "生产计划ID（主子表关系，序列化为 string 以避免 Javascript 精度问题）"),

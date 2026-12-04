@@ -126,6 +126,12 @@ public class TaktProductionPlanHeader : TaktApprovalEntityBase
     [SugarColumn(ColumnName = "min_order_quantity", ColumnDescription = "最小起订量", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int MinOrderQuantity { get; set; } = 0;
     /// <summary>
+    /// 计划版本号（从 1 起；数量、日期、插单、移除须审批，通过后加 1）
+    /// </summary>
+    [SugarColumn(ColumnName = "plan_version_no", ColumnDescription = "计划版本号", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
+    public int PlanVersionNo { get; set; } = 1;
+
+    /// <summary>
     /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
     /// </summary>
     [SugarColumn(ColumnName = "plan_status", ColumnDescription = "计划状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]

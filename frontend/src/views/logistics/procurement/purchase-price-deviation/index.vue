@@ -55,7 +55,7 @@
           />
           <PurchasePriceDeviationPanel
             v-if="tab.key === 'po'"
-            ref="panelRef"
+            :ref="(el) => setPanelRef('po', el)"
             v-model:loading="panelLoading"
             v-model:has-rows="hasRows"
             class="min-h-0 flex-1 overflow-hidden"
@@ -67,7 +67,7 @@
           />
           <MiroPricePcrDeviationPanel
             v-else
-            ref="panelRef"
+            :ref="(el) => setPanelRef('miro', el)"
             v-model:loading="panelLoading"
             v-model:has-rows="hasRows"
             class="min-h-0 flex-1 overflow-hidden"
@@ -96,7 +96,7 @@ import {
   RiArrowUpLine,
   RiListCheck,
 } from '@remixicon/vue'
-import { ensureTaktPaginationConfigAsync, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync } from '@/utils/taktPaged'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import PurchasePriceDeviationQueryForm from './components/PurchasePriceDeviationQueryForm.vue'
 import PurchasePriceDeviationPanel from './components/PurchasePriceDeviationPanel.vue'
@@ -170,12 +170,83 @@ const panelLoading = ref(false)
 const exportLoading = ref(false)
 /** 是否有数据 */
 const hasRows = ref(false)
-/** 面板 ref */
-const panelRef = ref<{
+/** 当前页签面板 */
+type DeviationPanelExpose = {
   reload?: () => Promise<void>
   handleExport?: () => Promise<void>
   clear?: () => void
-} | null>(null)
+}
+/** PO 面板 */
+const poPanelRef = ref<DeviationPanelExpose | null>(null)
+/** MIRO 面板 */
+const miroPanelRef = ref<DeviationPanelExpose | null>(null)
+
+/**
+ * 页签内面板引用（v-for 内不能用单个 ref）
+ * @param {'po' | 'miro'} key 页签
+ * @param {unknown} el 组件实例
+ */
+function setPanelRef(key: 'po' | 'miro', el: unknown): void {
+  const panel = (el as DeviationPanelExpose | null) ?? null
+  if (key === 'miro') {
+    miroPanelRef.value = panel
+    return
+  }
+  poPanelRef.value = panel
+}
+
+/**
+ * 当前页签面板
+ * @returns {DeviationPanelExpose | null} 面板
+ */
+function activePanel(): DeviationPanelExpose | null {
+  return analysisTab.value === 'miro' ? miroPanelRef.value : poPanelRef.value
+}
+
+/**
+ * 期间已选齐
+ * @returns {boolean} 起止年月都有值
+ */
+function hasRequiredPeriod(): boolean {
+  return !!periodRange.value?.[0] && !!periodRange.value?.[1]
+}
+
+/**
+ * 所选期间跨月数（含首尾月）
+ * @returns {number} 月数；未选齐为 0
+ */
+function periodMonthCount(): number {
+  const start = periodRange.value?.[0]
+  const end = periodRange.value?.[1]
+  if (!start || !end) {
+    return 0
+  }
+  const [startYear, startMonth] = start.split('-').map(Number)
+  const [endYear, endMonth] = end.split('-').map(Number)
+  if (!startYear || !startMonth || !endYear || !endMonth) {
+    return 0
+  }
+  return ((endYear - startYear) * 12) + endMonth - startMonth + 1
+}
+
+/**
+ * 查询条件是否齐：期间必填；跨月超过 1 个月时供应商和物料都必填
+ * @returns {boolean} 可以发起查询
+ */
+function assertQueryReady(): boolean {
+  if (!hasRequiredPeriod()) {
+    message.warning(t(`${localePrefix}.selectPeriodRequired`))
+    return false
+  }
+  if (!assertPeriodRangeOk(periodRange.value)) {
+    return false
+  }
+  if (periodMonthCount() > 1 && (!supplierCode.value?.trim() || !materialCode.value?.trim())) {
+    message.warning(t(`${localePrefix}.selectSupplierMaterialRequired`))
+    return false
+  }
+  return true
+}
 
 /**
  * 涨跌筛选
@@ -193,11 +264,11 @@ function setTrendFilter(value: string): void {
  * @param {string | number} key 页签
  */
 function handleAnalysisTabChange(key: string | number): void {
+  activePanel()?.clear?.()
   analysisTab.value = key === 'miro' ? 'miro' : 'po'
   clearPlantCascade()
   trendFilter.value = ''
   hasRows.value = false
-  panelRef.value?.clear?.()
 }
 
 /**
@@ -205,25 +276,23 @@ function handleAnalysisTabChange(key: string | number): void {
  * @returns {Promise<void>}
  */
 async function handleSearch(): Promise<void> {
+  if (!assertQueryReady()) {
+    return
+  }
   if (!plantCode.value?.trim()) {
-    message.warning(t(`${localePrefix}.selectPlantRequired`))
-    return
+    await applyDefaultPlantFromCompany()
   }
-  if (!periodRange.value?.[0] || !periodRange.value?.[1]) {
-    message.warning(t(`${localePrefix}.selectPeriodRequired`))
-    return
-  }
-  if (!assertPeriodRangeOk(periodRange.value)) {
-    return
-  }
-  await panelRef.value?.reload?.()
+  await activePanel()?.reload?.()
 }
 
 /**
  * 刷新
  */
 function handleRefresh(): void {
-  void panelRef.value?.reload?.()
+  if (!assertQueryReady()) {
+    return
+  }
+  void activePanel()?.reload?.()
 }
 
 /**
@@ -242,7 +311,7 @@ async function handleReset() {
   trendFilter.value = ''
   await applyAnalysisQueryDefaults()
   hasRows.value = false
-  panelRef.value?.clear?.()
+  activePanel()?.clear?.()
 }
 
 /**
@@ -250,8 +319,7 @@ async function handleReset() {
  * @returns {Promise<void>}
  */
 async function handleExport(): Promise<void> {
-  if (!plantCode.value?.trim()) {
-    message.warning(t(`${localePrefix}.selectPlantRequired`))
+  if (!assertQueryReady()) {
     return
   }
   if (!hasRows.value) {
@@ -260,7 +328,7 @@ async function handleExport(): Promise<void> {
   }
   exportLoading.value = true
   try {
-    await panelRef.value?.handleExport?.()
+    await activePanel()?.handleExport?.()
   } finally {
     exportLoading.value = false
   }
@@ -272,7 +340,7 @@ watch(
     clearPlantCascade()
     trendFilter.value = ''
     hasRows.value = false
-    panelRef.value?.clear?.()
+    activePanel()?.clear?.()
     void applyDefaultPlantFromCompany()
   },
 )
@@ -280,6 +348,5 @@ watch(
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
   await applyAnalysisQueryDefaults()
-  void getTaktDefaultPageSize()
 })
 </script>

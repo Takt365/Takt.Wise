@@ -241,7 +241,7 @@ function splitOldMaterialCodes(group: string | null | undefined): string[] {
 }
 
 /**
- * 解析已存旧品结余；支持现行「旧物料-采购单:序号:数量;结余;处理方式;」及历史单值字典
+ * 解析已存旧品结余（「旧物料-采购单:序号:数量;结余;处理方式;」）
  * @param content 旧品结余文本
  * @returns {Map<string, Omit<OldPartLine, 'materialCode'>>} 映射
  */
@@ -251,16 +251,6 @@ function parseOldPartDisposition(
   const map = new Map<string, Omit<OldPartLine, 'materialCode'>>()
   const raw = String(content ?? '').trim()
   if (!raw) {
-    return map
-  }
-  if (/^(?:[1-5]|9)$/.test(raw)) {
-    map.set('__legacy_single__', {
-      orderCode: EC_DEPT_PO_DEFAULT_ORDER,
-      lineNumber: EC_DEPT_PO_DEFAULT_LINE,
-      quantity: EC_PC_PO_DEFAULT_QTY,
-      balanceQty: EC_PC_OLD_PART_DEFAULT_QTY,
-      disposition: raw,
-    })
     return map
   }
   const parts = raw
@@ -298,9 +288,8 @@ function rebuildOldPartLines(
   content: string | null | undefined,
 ): OldPartLine[] {
   const parsed = parseOldPartDisposition(content)
-  const legacy = parsed.get('__legacy_single__')
   return splitOldMaterialCodes(group).map((materialCode) => {
-    const hit = parsed.get(materialCode) ?? legacy
+    const hit = parsed.get(materialCode)
     return {
       materialCode,
       orderCode: hit?.orderCode?.trim() || EC_DEPT_PO_DEFAULT_ORDER,

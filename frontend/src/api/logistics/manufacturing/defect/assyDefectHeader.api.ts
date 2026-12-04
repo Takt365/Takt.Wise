@@ -18,6 +18,7 @@ import type {
 import type {
   AssyDefectHeader,
   AssyDefectHeaderCreate,
+  AssyDefectHeaderQuery,
   AssyDefectHeaderUpdate
 } from '@/types/logistics/manufacturing/defect/assyDefectHeader.types';
 import type {
@@ -42,7 +43,7 @@ const ASSY_DEFECT_HEADER_API_BASE = 'TaktAssyDefectHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<AssyDefectHeader>>} 分页结果
  */
-export function getAssyDefectHeaderList(queryDto: any): Promise<TaktPagedResult<AssyDefectHeader>> {
+export function getAssyDefectHeaderList(queryDto: AssyDefectHeaderQuery): Promise<TaktPagedResult<AssyDefectHeader>> {
   return request<TaktPagedResult<AssyDefectHeader>>({
     url: `${ASSY_DEFECT_HEADER_API_BASE}/list`,
     method: 'get',
@@ -201,7 +202,7 @@ export function importAssyDefectHeader(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAssyDefectHeader(
-  query?: any,
+  query?: AssyDefectHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

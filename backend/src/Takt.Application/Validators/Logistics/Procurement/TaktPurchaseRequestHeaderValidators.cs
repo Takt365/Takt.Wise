@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Procurement
 // 文件名称：TaktPurchaseRequestHeaderValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：PurchaseRequestHeader 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktPurchaseRequestHeader 生成，请按需审阅）
 // 
@@ -57,6 +57,9 @@ public class TaktPurchaseRequestHeaderCreateValidator : AbstractValidator<TaktPu
         RuleFor(x => x.CurrencyCode)
             .NotEmpty().WithMessage("结算币种不能为空")
             .MaximumLength(3).WithMessage("结算币种长度不能超过3个字符");
+        RuleFor(x => x.TaxCode)
+            .NotEmpty().WithMessage("税码不能为空")
+            .MaximumLength(4).WithMessage("税码长度不能超过4个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -108,6 +111,9 @@ public class TaktPurchaseRequestHeaderUpdateValidator : AbstractValidator<TaktPu
         RuleFor(x => x.CurrencyCode)
             .NotEmpty().WithMessage("结算币种不能为空")
             .MaximumLength(3).WithMessage("结算币种长度不能超过3个字符");
+        RuleFor(x => x.TaxCode)
+            .NotEmpty().WithMessage("税码不能为空")
+            .MaximumLength(4).WithMessage("税码长度不能超过4个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -153,6 +159,9 @@ public class TaktPurchaseRequestHeaderImportValidator : AbstractValidator<TaktPu
         RuleFor(x => x.CurrencyCode)
             .NotEmpty().WithMessage("结算币种不能为空")
             .MaximumLength(3).WithMessage("结算币种长度不能超过3个字符");
+        RuleFor(x => x.TaxCode)
+            .NotEmpty().WithMessage("税码不能为空")
+            .MaximumLength(4).WithMessage("税码长度不能超过4个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符").When(x => !string.IsNullOrWhiteSpace(x.ExtField));
         RuleFor(x => x.Remark)

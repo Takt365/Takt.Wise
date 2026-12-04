@@ -21,10 +21,16 @@ import type {
 const TAKTECKANBANS_API_BASE = 'TaktEcKanbans';
 
 /**
- * 获取设变看板列表（分页）
+ * 获取设变看板列表（分页；须传 panelKey，total=该页签展示行数）
+ * @param queryDto 查询条件（pageIndex/pageSize/panelKey）
+ * @returns {Promise<TaktPagedResult<EcKanban>>} 分页结果（每条 DTO 仅含当前页一行）
  */
 export function getEcKanbanList(queryDto: EcKanbanQuery) {
-  return request.get<TaktPagedResult<EcKanban>>(`/${TAKTECKANBANS_API_BASE}/list`, { params: queryDto });
+  // BuildRowsAsync 拉多部门明细，单页亦可能超过默认 30s
+  return request.get<TaktPagedResult<EcKanban>>(`/${TAKTECKANBANS_API_BASE}/list`, {
+    params: queryDto,
+    timeout: 120_000,
+  });
 }
 
 /**

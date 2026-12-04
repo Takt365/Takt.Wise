@@ -20,6 +20,7 @@ import type {
   QuartzRelationIssueRow,
   QuartzTask,
   QuartzTaskCreate,
+  QuartzTaskQuery,
   QuartzTaskStatus,
   QuartzTaskUpdate
 } from '@/types/foundation/quartzTask.types';
@@ -39,7 +40,7 @@ const QUARTZ_TASK_API_BASE = 'TaktQuartzTasks';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QuartzTask>>} 分页结果
  */
-export function getQuartzTaskList(queryDto: any): Promise<TaktPagedResult<QuartzTask>> {
+export function getQuartzTaskList(queryDto: QuartzTaskQuery): Promise<TaktPagedResult<QuartzTask>> {
   return request<TaktPagedResult<QuartzTask>>({
     url: `${QUARTZ_TASK_API_BASE}/list`,
     method: 'get',
@@ -246,7 +247,7 @@ export function exportQuartzRelationIssue(script: string, sourceDatabase: string
 }
 
 export function exportQuartzTask(
-  query?: any,
+  query?: QuartzTaskQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

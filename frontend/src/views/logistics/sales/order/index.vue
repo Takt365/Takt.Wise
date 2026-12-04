@@ -312,7 +312,7 @@
           v-model:value="advancedQueryForm.minOrderQuantity"
           :placeholder="pi.queryPh('minOrderQuantity', 'optional')"
           :min="0"
-          :precision="4"
+          :precision="0"
           style="width: 100%"
         />
       </a-form-item>
@@ -428,15 +428,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('discountAmount')">
-      <a-form-item :label="pi.queryLabel('discountAmount')">
-        <a-input-number
-          v-model:value="advancedQueryForm.discountAmount"
-          :placeholder="pi.queryPh('discountAmount', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('currencyCode')">
       <a-form-item :label="pi.queryLabel('currencyCode')">
         <TaktSelect
@@ -463,15 +454,6 @@
           api-url="TaktTaxCodes/options"
           :placeholder="pi.queryPh('taxCode', 'select')"
           allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('taxRate')">
-      <a-form-item :label="pi.queryLabel('taxRate')">
-        <a-input-number
-          v-model:value="advancedQueryForm.taxRate"
-          :placeholder="pi.queryPh('taxRate', 'required')"
-          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -678,6 +660,7 @@
  * @module views/logistics/sales/order
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -780,13 +763,7 @@ function hasAnyListQueryFilter(): boolean {
   if (form.totalAmount !== undefined && form.totalAmount !== null) {
     return true
   }
-  if (form.discountAmount !== undefined && form.discountAmount !== null) {
-    return true
-  }
   if (form.exchangeRate !== undefined && form.exchangeRate !== null) {
-    return true
-  }
-  if (form.taxRate !== undefined && form.taxRate !== null) {
     return true
   }
   if (form.taxAmount !== undefined && form.taxAmount !== null) {
@@ -834,9 +811,7 @@ function createEmptyAdvancedQueryForm() {
     plannedDeliveryTime: undefined as number | undefined,
   minOrderQuantity: undefined as number | undefined,
     totalAmount: undefined as number | undefined,
-    discountAmount: undefined as number | undefined,
     exchangeRate: undefined as number | undefined,
-    taxRate: undefined as number | undefined,
     taxAmount: undefined as number | undefined,
     actualAmount: undefined as number | undefined,
     shippedQuantity: undefined as number | undefined,
@@ -925,14 +900,8 @@ function buildListQuery(overrides?: Partial<SalesOrderHeaderQuery>): SalesOrderH
   if (form.totalAmount !== undefined && form.totalAmount !== null) {
     query.totalAmount = form.totalAmount
   }
-  if (form.discountAmount !== undefined && form.discountAmount !== null) {
-    query.discountAmount = form.discountAmount
-  }
   if (form.exchangeRate !== undefined && form.exchangeRate !== null) {
     query.exchangeRate = form.exchangeRate
-  }
-  if (form.taxRate !== undefined && form.taxRate !== null) {
-    query.taxRate = form.taxRate
   }
   if (form.taxAmount !== undefined && form.taxAmount !== null) {
     query.taxAmount = form.taxAmount
@@ -971,7 +940,6 @@ onMounted(async () => {
   loadData()
 })
 
-
 /** 主表行点击选中 key（左右主子表高亮） */
 const selecmedMasterKey = ref('')
 
@@ -986,7 +954,7 @@ function syncMasterSelection(record: SalesOrderHeaderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as SalesOrderHeaderRowRecord
+  const row = adaptGeneratedRecord<SalesOrderHeaderRowRecord>(record)
   const key = getSalesOrderHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -1016,8 +984,8 @@ async function loadSalesOrderHeaderDetail(record: SalesOrderHeaderRowRecord): Pr
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as SalesOrderHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -1032,7 +1000,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'salesOrderHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'salesOrderHeaderId') ?? ''
   },
   {
     title: pi.label('salesOrderCode'),
@@ -1041,7 +1009,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'salesOrderCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'salesOrderCode') ?? ''
   },
   {
     title: pi.label('salesQuotationCode'),
@@ -1050,7 +1018,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'salesQuotationCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'salesQuotationCode') ?? ''
   },
   {
     title: pi.label('customerCode'),
@@ -1059,7 +1027,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'customerCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'customerCode') ?? ''
   },
   {
     title: pi.label('customerName1'),
@@ -1068,7 +1036,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'customerName1') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'customerName1') ?? ''
   },
   {
     title: pi.label('orderDate'),
@@ -1077,7 +1045,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'orderDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'orderDate') ?? ''
   },
   {
     title: pi.label('requiredDeliveryDate'),
@@ -1086,7 +1054,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'requiredDeliveryDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'requiredDeliveryDate') ?? ''
   },
   {
     title: pi.label('actualDeliveryDate'),
@@ -1095,7 +1063,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'actualDeliveryDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'actualDeliveryDate') ?? ''
   },
   {
     title: pi.label('plannedDeliveryTime'),
@@ -1104,7 +1072,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'plannedDeliveryTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'plannedDeliveryTime') ?? ''
   },
   {
     title: pi.label('minOrderQuantity'),
@@ -1113,7 +1081,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'minOrderQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'minOrderQuantity') ?? ''
   },
   {
     title: pi.label('salesGroup'),
@@ -1122,7 +1090,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'salesGroup') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'salesGroup') ?? ''
   },
   {
     title: pi.label('salesOrderType'),
@@ -1147,7 +1115,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'salesOrganization') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'salesOrganization') ?? ''
   },
   {
     title: pi.label('pricingProcedure'),
@@ -1172,7 +1140,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'purchaseOrderCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'purchaseOrderCode') ?? ''
   },
   {
     title: pi.label('purchaseOrderDate'),
@@ -1181,7 +1149,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'purchaseOrderDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'purchaseOrderDate') ?? ''
   },
   {
     title: pi.label('totalQuantity'),
@@ -1190,7 +1158,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'totalQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'totalQuantity') ?? ''
   },
   {
     title: pi.label('totalAmount'),
@@ -1199,16 +1167,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'totalAmount') ?? ''
-  },
-  {
-    title: pi.label('discountAmount'),
-    dataIndex: 'discountAmount',
-    key: 'discountAmount',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'discountAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'totalAmount') ?? ''
   },
   {
     title: pi.label('currencyCode'),
@@ -1225,7 +1184,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'exchangeRate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'exchangeRate') ?? ''
   },
   {
     title: pi.label('taxCode'),
@@ -1234,16 +1193,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'taxCode') ?? ''
-  },
-  {
-    title: pi.label('taxRate'),
-    dataIndex: 'taxRate',
-    key: 'taxRate',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'taxRate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'taxCode') ?? ''
   },
   {
     title: pi.label('taxAmount'),
@@ -1252,7 +1202,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'taxAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'taxAmount') ?? ''
   },
   {
     title: pi.label('actualAmount'),
@@ -1261,7 +1211,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'actualAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'actualAmount') ?? ''
   },
   {
     title: pi.label('shippedQuantity'),
@@ -1270,7 +1220,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'shippedQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'shippedQuantity') ?? ''
   },
   {
     title: pi.label('shippedAmount'),
@@ -1279,7 +1229,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'shippedAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'shippedAmount') ?? ''
   },
   {
     title: pi.label('receivedAmount'),
@@ -1288,7 +1238,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'receivedAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'receivedAmount') ?? ''
   },
   {
     title: pi.label('deliveryMethod'),
@@ -1313,7 +1263,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesOrderHeaderField(record, 'deliveryAddress') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesOrderHeaderField(record, 'deliveryAddress') ?? ''
   },
   {
     title: pi.label('orderStatus'),
@@ -1355,15 +1305,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getSalesOrderHeaderId = (record: SalesOrderHeaderRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getSalesOrderHeaderField = (record: any, field: string): any => record?.[field]
+const getSalesOrderHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -1373,7 +1322,7 @@ const getSalesOrderHeaderDictValue = (
   record: SalesOrderHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -1385,8 +1334,6 @@ const toSalesOrderHeaderNumber = (value: string | number | undefined | null): nu
   const num = Number(value ?? 0)
   return Number.isFinite(num) ? num : 0
 }
-
-
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -1428,9 +1375,9 @@ async function loadData() {
     const res = await getSalesOrderHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SalesOrderHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1475,11 +1422,8 @@ function handleReset() {
   plannedDeliveryTime: undefined as number | undefined,
   minOrderQuantity: undefined as number | undefined,
   totalAmount: undefined as number | undefined,
-  discountAmount: undefined as number | undefined,
   currencyCode: '',
   exchangeRate: undefined as number | undefined,
-  taxCode: '',
-  taxRate: undefined as number | undefined,
   taxAmount: undefined as number | undefined,
   actualAmount: undefined as number | undefined,
   shippedQuantity: undefined as number | undefined,
@@ -1538,13 +1482,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateSalesOrderHeader(id, payload as any)
+      await updateSalesOrderHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createSalesOrderHeader(payload as any)
+      await createSalesOrderHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1573,7 +1517,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getSalesOrderHeaderTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1613,12 +1557,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1629,9 +1574,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SalesOrderHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1644,7 +1589,9 @@ async function handleDeleteOne(record: SalesOrderHeaderRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteSalesOrderHeaderById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteSalesOrderHeaderById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1666,7 +1613,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteSalesOrderHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
@@ -1738,11 +1685,8 @@ function handleAdvancedQueryReset() {
   plannedDeliveryTime: undefined as number | undefined,
   minOrderQuantity: undefined as number | undefined,
   totalAmount: undefined as number | undefined,
-  discountAmount: undefined as number | undefined,
   currencyCode: '',
   exchangeRate: undefined as number | undefined,
-  taxCode: '',
-  taxRate: undefined as number | undefined,
   taxAmount: undefined as number | undefined,
   actualAmount: undefined as number | undefined,
   shippedQuantity: undefined as number | undefined,

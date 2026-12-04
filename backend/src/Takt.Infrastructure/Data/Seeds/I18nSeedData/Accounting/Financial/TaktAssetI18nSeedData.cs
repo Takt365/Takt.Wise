@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Accounting.Financial
 // 文件名称：TaktAssetI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：Asset 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktAsset 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -91,13 +91,13 @@ public class TaktAssetI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.asset._self", "zh-HK", "资产信息_hk", "实体名称"),
 
             // entity.asset.code
-            new CultureLineSeedItem("entity.asset.code", "en-US", "资产代码_us", "资产代码（前端表单选择编码规则后自动通过 TaktNumbering 资产代码规则生成并展示，非手输；单据类型菜单：固定资产）"),
+            new CultureLineSeedItem("entity.asset.code", "en-US", "资产代码_us", "资产代码（按资产分类自动取号：D1200=12、D1300=13、D1400=14、D1500=15、D1700=16、D1770=17、D3000=30，各接 8 位序号）"),
             // entity.asset.code
-            new CultureLineSeedItem("entity.asset.code", "ja-JP", "资产代码_jp", "资产代码（前端表单选择编码规则后自动通过 TaktNumbering 资产代码规则生成并展示，非手输；单据类型菜单：固定资产）"),
+            new CultureLineSeedItem("entity.asset.code", "ja-JP", "资产代码_jp", "资产代码（按资产分类自动取号：D1200=12、D1300=13、D1400=14、D1500=15、D1700=16、D1770=17、D3000=30，各接 8 位序号）"),
             // entity.asset.code
-            new CultureLineSeedItem("entity.asset.code", "zh-CN", "资产代码", "资产代码（前端表单选择编码规则后自动通过 TaktNumbering 资产代码规则生成并展示，非手输；单据类型菜单：固定资产）"),
+            new CultureLineSeedItem("entity.asset.code", "zh-CN", "资产代码", "资产代码（按资产分类自动取号：D1200=12、D1300=13、D1400=14、D1500=15、D1700=16、D1770=17、D3000=30，各接 8 位序号）"),
             // entity.asset.code
-            new CultureLineSeedItem("entity.asset.code", "zh-HK", "资产代码_hk", "资产代码（前端表单选择编码规则后自动通过 TaktNumbering 资产代码规则生成并展示，非手输；单据类型菜单：固定资产）"),
+            new CultureLineSeedItem("entity.asset.code", "zh-HK", "资产代码_hk", "资产代码（按资产分类自动取号：D1200=12、D1300=13、D1400=14、D1500=15、D1700=16、D1770=17、D3000=30，各接 8 位序号）"),
 
             // entity.asset.name
             new CultureLineSeedItem("entity.asset.name", "en-US", "资产名称_us", "资产名称"),

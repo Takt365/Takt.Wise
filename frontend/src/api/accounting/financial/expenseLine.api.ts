@@ -16,6 +16,7 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
+  ExpenseHeaderLineQuery,
   ExpenseLine,
   ExpenseLineCreate,
   ExpenseLineObsolete,
@@ -37,7 +38,7 @@ const EXPENSE_LINE_API_BASE = 'TaktExpenseLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ExpenseLine>>} 分页结果
  */
-export function getExpenseHeaderLineList(queryDto: any): Promise<TaktPagedResult<ExpenseLine>> {
+export function getExpenseHeaderLineList(queryDto: ExpenseHeaderLineQuery): Promise<TaktPagedResult<ExpenseLine>> {
   return request<TaktPagedResult<ExpenseLine>>({
     url: `${EXPENSE_LINE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importExpenseHeaderLine(file: globalThis.File, sheetName?: strin
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportExpenseHeaderLine(
-  query?: any,
+  query?: ExpenseHeaderLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

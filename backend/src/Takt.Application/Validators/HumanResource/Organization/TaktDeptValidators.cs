@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.HumanResource.Organization
 // 文件名称：TaktDeptValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：Dept 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktDept 生成，请按需审阅）
 // 
@@ -60,7 +60,7 @@ public class TaktDeptCreateValidator : AbstractValidator<TaktDeptCreateDto>
             .MaximumLength(6).WithMessage("ISO 编码长度不能超过6个字符");
         RuleFor(x => x.CostCenterCode)
             .NotEmpty().WithMessage("成本中心编码不能为空")
-            .MaximumLength(6).WithMessage("成本中心编码长度不能超过6个字符");
+            .MaximumLength(10).WithMessage("成本中心编码长度不能超过10个字符");
         RuleFor(x => x.HeadUserId)
             .GreaterThanOrEqualTo(0).WithMessage("部门负责人不能为负数");
         RuleFor(x => x.HeadUserName)
@@ -133,7 +133,7 @@ public class TaktDeptUpdateValidator : AbstractValidator<TaktDeptUpdateDto>
             .MaximumLength(6).WithMessage("ISO 编码长度不能超过6个字符");
         RuleFor(x => x.CostCenterCode)
             .NotEmpty().WithMessage("成本中心编码不能为空")
-            .MaximumLength(6).WithMessage("成本中心编码长度不能超过6个字符");
+            .MaximumLength(10).WithMessage("成本中心编码长度不能超过10个字符");
         RuleFor(x => x.HeadUserId)
             .GreaterThanOrEqualTo(0).WithMessage("部门负责人不能为负数");
         RuleFor(x => x.HeadUserName)
@@ -200,7 +200,7 @@ public class TaktDeptImportValidator : AbstractValidator<TaktDeptImportDto>
             .MaximumLength(6).WithMessage("ISO 编码长度不能超过6个字符");
         RuleFor(x => x.CostCenterCode)
             .NotEmpty().WithMessage("成本中心编码不能为空")
-            .MaximumLength(6).WithMessage("成本中心编码长度不能超过6个字符");
+            .MaximumLength(10).WithMessage("成本中心编码长度不能超过10个字符");
         RuleFor(x => x.HeadUserId)
             .GreaterThanOrEqualTo(0).WithMessage("部门负责人不能为负数");
         RuleFor(x => x.HeadUserName)

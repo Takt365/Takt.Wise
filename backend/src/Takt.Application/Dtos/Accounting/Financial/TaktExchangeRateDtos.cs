@@ -67,14 +67,14 @@ public class TaktExchangeRateDto : TaktTenantCoreDtoBase
     public int RatioTo { get; set; } = 0;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 汇率状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -129,22 +129,22 @@ public class TaktExchangeRateQueryDto : TaktPagedQuery
     public int? RatioTo { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
     public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
     public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-开始）
+    /// 有效截止日（范围查询-开始）
     /// </summary>
     public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-结束）
+    /// 有效截止日（范围查询-结束）
     /// </summary>
     public DateTime? ValidToEnd { get; set; }
 
@@ -222,14 +222,14 @@ public class TaktExchangeRateCreateDto
     public int RatioTo { get; set; } = 0;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 汇率状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -337,14 +337,14 @@ public class TaktExchangeRateTemplateDto
     public int? RatioTo { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 汇率状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -404,14 +404,14 @@ public class TaktExchangeRateImportDto
     public int? RatioTo { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 汇率状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -477,14 +477,14 @@ public class TaktExchangeRateExportDto
     public int RatioTo { get; set; } = 0;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 汇率状态（字典 sys_normal_disable；1=启用，0=禁用）

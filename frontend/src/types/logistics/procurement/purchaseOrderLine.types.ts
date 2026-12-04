@@ -48,8 +48,6 @@ export interface PurchaseOrderLine extends CompanyDtoBase {
    */
   lineNumber: number;
 
-
-
   /**
    * 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
    */
@@ -66,16 +64,6 @@ export interface PurchaseOrderLine extends CompanyDtoBase {
   materialSpecification?: string;
 
   /**
-   * 采购条件编码
-   */
-  purchaseConditionCode?: string;
-
-  /**
-   * 采购条件行号
-   */
-  purchaseConditionLineNumber?: number;
-
-  /**
    * 供应商物料编码
    */
   supplierMaterialCode?: string;
@@ -89,7 +77,6 @@ export interface PurchaseOrderLine extends CompanyDtoBase {
    * 订购数量（基本单位数量）
    */
   orderQuantity: number;
-
 
   /**
    * 定价条件编码
@@ -131,7 +118,6 @@ export interface PurchaseOrderLine extends CompanyDtoBase {
    */
   minOrderQuantity?: number;
 
-
   /**
    * 已入库数量（基本单位数量）
    */
@@ -156,16 +142,6 @@ export interface PurchaseOrderLine extends CompanyDtoBase {
    * 采购单价
    */
   purchaseUnitPrice: number;
-
-  /**
-   * 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
-   */
-  discountRate: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount: number;
 
   /**
    * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
@@ -239,9 +215,6 @@ export interface PurchaseOrderLine extends CompanyDtoBase {
 
 }
 
-
-
-
 /**
  * PurchaseOrderLine 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -284,8 +257,6 @@ export interface PurchaseOrderLineQuery extends TaktPagedQuery {
    */
   lineNumber?: number;
 
-
-
   /**
    * 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
    */
@@ -302,16 +273,6 @@ export interface PurchaseOrderLineQuery extends TaktPagedQuery {
   materialSpecification?: string;
 
   /**
-   * 采购条件编码
-   */
-  purchaseConditionCode?: string;
-
-  /**
-   * 采购条件行号
-   */
-  purchaseConditionLineNumber?: number;
-
-  /**
    * 供应商物料编码
    */
   supplierMaterialCode?: string;
@@ -325,7 +286,6 @@ export interface PurchaseOrderLineQuery extends TaktPagedQuery {
    * 订购数量（基本单位数量）
    */
   orderQuantity?: number;
-
 
   /**
    * 定价条件编码
@@ -377,7 +337,6 @@ export interface PurchaseOrderLineQuery extends TaktPagedQuery {
    */
   minOrderQuantity?: number;
 
-
   /**
    * 已入库数量（基本单位数量）
    */
@@ -402,16 +361,6 @@ export interface PurchaseOrderLineQuery extends TaktPagedQuery {
    * 采购单价
    */
   purchaseUnitPrice?: number;
-
-  /**
-   * 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
-   */
-  discountRate?: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount?: number;
 
   /**
    * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
@@ -510,9 +459,6 @@ export interface PurchaseOrderLineQuery extends TaktPagedQuery {
 
 }
 
-
-
-
 /**
  * 创建PurchaseOrderLine DTO
  * 对应前端 PurchaseOrderLineCreate
@@ -554,8 +500,6 @@ export interface PurchaseOrderLineCreate {
    */
   lineNumber: number;
 
-
-
   /**
    * 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
    */
@@ -572,16 +516,6 @@ export interface PurchaseOrderLineCreate {
   materialSpecification?: string;
 
   /**
-   * 采购条件编码
-   */
-  purchaseConditionCode?: string;
-
-  /**
-   * 采购条件行号
-   */
-  purchaseConditionLineNumber?: number;
-
-  /**
    * 供应商物料编码
    */
   supplierMaterialCode?: string;
@@ -595,7 +529,6 @@ export interface PurchaseOrderLineCreate {
    * 订购数量（基本单位数量）
    */
   orderQuantity: number;
-
 
   /**
    * 定价条件编码
@@ -637,7 +570,6 @@ export interface PurchaseOrderLineCreate {
    */
   minOrderQuantity?: number;
 
-
   /**
    * 已入库数量（基本单位数量）
    */
@@ -662,16 +594,6 @@ export interface PurchaseOrderLineCreate {
    * 采购单价
    */
   purchaseUnitPrice: number;
-
-  /**
-   * 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
-   */
-  discountRate: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount: number;
 
   /**
    * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
@@ -755,9 +677,6 @@ export interface PurchaseOrderLineCreate {
 
 }
 
-
-
-
 /**
  * 更新PurchaseOrderLine DTO
  * 继承 TaktPurchaseOrderLineCreateDto，添加 PurchaseOrderLineId 字段
@@ -771,7 +690,6 @@ export interface PurchaseOrderLineUpdate extends PurchaseOrderLineCreate {
   purchaseOrderLineId: string;
 
 }
-
 
 /**
  * PurchaseOrderLine 状态更新 DTO
@@ -791,7 +709,6 @@ export interface PurchaseOrderLineStatus {
 
 }
 
-
 /**
  * PurchaseOrderLine 作废/撤销作废 DTO
  * 对应前端 PurchaseOrderLineObsolete
@@ -809,7 +726,6 @@ export interface PurchaseOrderLineObsolete {
   isObsolete: number;
 
 }
-
 
 /**
  * PurchaseOrderLine 导入模板行 DTO
@@ -852,8 +768,6 @@ export interface PurchaseOrderLineTemplate {
    */
   lineNumber?: number;
 
-
-
   /**
    * 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
    */
@@ -870,16 +784,6 @@ export interface PurchaseOrderLineTemplate {
   materialSpecification?: string;
 
   /**
-   * 采购条件编码
-   */
-  purchaseConditionCode?: string;
-
-  /**
-   * 采购条件行号
-   */
-  purchaseConditionLineNumber?: number;
-
-  /**
    * 供应商物料编码
    */
   supplierMaterialCode?: string;
@@ -893,7 +797,6 @@ export interface PurchaseOrderLineTemplate {
    * 订购数量（基本单位数量）
    */
   orderQuantity?: number;
-
 
   /**
    * 定价条件编码
@@ -935,7 +838,6 @@ export interface PurchaseOrderLineTemplate {
    */
   minOrderQuantity?: number;
 
-
   /**
    * 已入库数量（基本单位数量）
    */
@@ -960,16 +862,6 @@ export interface PurchaseOrderLineTemplate {
    * 采购单价
    */
   purchaseUnitPrice?: number;
-
-  /**
-   * 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
-   */
-  discountRate?: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount?: number;
 
   /**
    * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
@@ -1052,9 +944,6 @@ export interface PurchaseOrderLineTemplate {
   remark?: string;
 
 }
-
-
-
 
 /**
  * PurchaseOrderLine 导入 DTO（独立实现，不继承 TemplateDto）
@@ -1097,8 +986,6 @@ export interface PurchaseOrderLineImport {
    */
   lineNumber?: number;
 
-
-
   /**
    * 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
    */
@@ -1115,16 +1002,6 @@ export interface PurchaseOrderLineImport {
   materialSpecification?: string;
 
   /**
-   * 采购条件编码
-   */
-  purchaseConditionCode?: string;
-
-  /**
-   * 采购条件行号
-   */
-  purchaseConditionLineNumber?: number;
-
-  /**
    * 供应商物料编码
    */
   supplierMaterialCode?: string;
@@ -1138,7 +1015,6 @@ export interface PurchaseOrderLineImport {
    * 订购数量（基本单位数量）
    */
   orderQuantity?: number;
-
 
   /**
    * 定价条件编码
@@ -1180,7 +1056,6 @@ export interface PurchaseOrderLineImport {
    */
   minOrderQuantity?: number;
 
-
   /**
    * 已入库数量（基本单位数量）
    */
@@ -1205,16 +1080,6 @@ export interface PurchaseOrderLineImport {
    * 采购单价
    */
   purchaseUnitPrice?: number;
-
-  /**
-   * 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
-   */
-  discountRate?: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount?: number;
 
   /**
    * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
@@ -1298,9 +1163,6 @@ export interface PurchaseOrderLineImport {
 
 }
 
-
-
-
 /**
  * PurchaseOrderLine 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 PurchaseOrderLineExport
@@ -1342,8 +1204,6 @@ export interface PurchaseOrderLineExport {
    */
   lineNumber: number;
 
-
-
   /**
    * 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
    */
@@ -1360,16 +1220,6 @@ export interface PurchaseOrderLineExport {
   materialSpecification?: string;
 
   /**
-   * 采购条件编码
-   */
-  purchaseConditionCode?: string;
-
-  /**
-   * 采购条件行号
-   */
-  purchaseConditionLineNumber?: number;
-
-  /**
    * 供应商物料编码
    */
   supplierMaterialCode?: string;
@@ -1383,7 +1233,6 @@ export interface PurchaseOrderLineExport {
    * 订购数量（基本单位数量）
    */
   orderQuantity: number;
-
 
   /**
    * 定价条件编码
@@ -1425,7 +1274,6 @@ export interface PurchaseOrderLineExport {
    */
   minOrderQuantity?: number;
 
-
   /**
    * 已入库数量（基本单位数量）
    */
@@ -1450,16 +1298,6 @@ export interface PurchaseOrderLineExport {
    * 采购单价
    */
   purchaseUnitPrice: number;
-
-  /**
-   * 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
-   */
-  discountRate: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount: number;
 
   /**
    * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）

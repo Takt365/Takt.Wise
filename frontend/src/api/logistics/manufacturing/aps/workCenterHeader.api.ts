@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/logistics/manufacturing/aps
 // 文件名称：workCenterHeader.api.ts
-// 创建时间：2026-11-10
+// 创建时间：2026-11-26
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/manufacturing/aps 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -18,6 +18,7 @@ import type {
 import type {
   WorkCenterHeader,
   WorkCenterHeaderCreate,
+  WorkCenterHeaderQuery,
   WorkCenterHeaderStatus,
   WorkCenterHeaderUpdate
 } from '@/types/logistics/manufacturing/aps/workCenterHeader.types';
@@ -37,7 +38,7 @@ const WORK_CENTER_HEADER_API_BASE = 'TaktWorkCenterHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<WorkCenterHeader>>} 分页结果
  */
-export function getWorkCenterHeaderList(queryDto: any): Promise<TaktPagedResult<WorkCenterHeader>> {
+export function getWorkCenterHeaderList(queryDto: WorkCenterHeaderQuery): Promise<TaktPagedResult<WorkCenterHeader>> {
   return request<TaktPagedResult<WorkCenterHeader>>({
     url: `${WORK_CENTER_HEADER_API_BASE}/list`,
     method: 'get',
@@ -52,8 +53,11 @@ export function getWorkCenterHeaderList(queryDto: any): Promise<TaktPagedResult<
  */
 export function getWorkCenterHeaderById(id: string): Promise<WorkCenterHeader> {
   return request<WorkCenterHeader>({
-    url: `${WORK_CENTER_HEADER_API_BASE}/${id}`,
+    url: `${WORK_CENTER_HEADER_API_BASE}/{id:long}`,
     method: 'get',
+    params: {
+      id
+    },
   });
 }
 
@@ -128,8 +132,8 @@ export function updateWorkCenterHeaderStatus(dto: WorkCenterHeaderStatus): Promi
 
 /**
  * 获取工作中心选项列表
- * @param {string} plantCode plantCode
- * @param {string} keyword keyword
+ * @param {string} plantCode 工厂代码（可选，用于按工厂过滤）
+ * @param {string} keyword 搜索关键字（可选，模糊匹配）
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
 export function getWorkCenterHeaderOptions(plantCode?: string, keyword?: string): Promise<TaktSelectOption[]> {
@@ -196,7 +200,7 @@ export function importWorkCenterHeader(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportWorkCenterHeader(
-  query?: any,
+  query?: WorkCenterHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

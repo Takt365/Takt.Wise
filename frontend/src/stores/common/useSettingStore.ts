@@ -177,7 +177,7 @@ export const useSettingStore = defineStore('setting', () => {
 
   /**
    * 从服务端拉取当前用户偏好并合并到本地（登录后调用）
-   * @description 不直接调用 locale Store（避免循环依赖）；若有语言偏好则经 onLocale 回调交由编排层应用（须在 hydrating 期间同步调用，避免回写）
+   * @description 布局等字段用远端；明暗/主色一律以本机（登录页刚展示的）为准并回写服务端，禁止远端旧偏好把蓝色盖成红色。语言经 onLocale 在 hydrating 期间同步应用。
    * @param onLocale 可选：应用偏好中的语言（如 useLocaleStore().setLocale）
    * @returns {Promise<void>}
    */
@@ -186,12 +186,20 @@ export const useSettingStore = defineStore('setting', () => {
       return;
     }
 
+    /** 本机当前偏好快照（hydrate 前）= 登录页正在用的外观 */
+    const localSnapshot: AppSetting = {
+      ...setting.value,
+      themeColor: { ...setting.value.themeColor },
+    };
+    /** 是否需把本机外观推到服务端 */
+    let pushLocalAppearance = false;
+
     hydrating = true;
     try {
       const remote = await getUserPreferenceMe();
       const raw = remote?.preferenceJson?.trim();
       if (!raw) {
-        scheduleServerSync(setting.value);
+        pushLocalAppearance = true;
         return;
       }
 
@@ -208,10 +216,28 @@ export const useSettingStore = defineStore('setting', () => {
       }
 
       const bag = parsed as Partial<AppSetting> & { locale?: string };
-      const normalized = normalizeSetting({
+      const remoteNormalized = normalizeSetting({
         ...defaultSetting,
         ...bag,
       });
+
+      // 外观：本机优先（与登录页所见一致）；布局等其余字段仍用远端
+      const normalized = normalizeSetting({
+        ...remoteNormalized,
+        theme: localSnapshot.theme,
+        themeColor: { ...localSnapshot.themeColor },
+        appearanceUserOverride: localSnapshot.appearanceUserOverride === true,
+      });
+
+      const remoteColor = remoteNormalized.themeColor;
+      const localColor = localSnapshot.themeColor;
+      const appearanceChanged =
+        remoteNormalized.theme !== localSnapshot.theme
+        || remoteColor.type !== localColor.type
+        || (remoteColor.customColor ?? '') !== (localColor.customColor ?? '')
+        || remoteNormalized.appearanceUserOverride !== localSnapshot.appearanceUserOverride;
+      pushLocalAppearance = appearanceChanged;
+
       setting.value = normalized;
       saveSettingToStorage(normalized);
       applySettings();
@@ -227,6 +253,10 @@ export const useSettingStore = defineStore('setting', () => {
       settingSyncLogger.warn('hydrate user preference failed', error);
     } finally {
       hydrating = false;
+    }
+
+    if (pushLocalAppearance) {
+      scheduleServerSync(setting.value);
     }
   }
 

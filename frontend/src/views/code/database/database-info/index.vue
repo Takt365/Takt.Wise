@@ -36,7 +36,7 @@
 
     <!-- 表格 -->
     <TaktSingleTable
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       :columns="columns"
       :include-audit-fields="false"
       :large-screen-column-count="9"
@@ -225,14 +225,14 @@ useTableRefresh(loadData)
 
 /** 快捷查询 */
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
 /** 重置查询条件 */
 function handleReset() {
   queryKeyword.value = ''
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -253,7 +253,7 @@ function handlePaginationChange(page: number, size: number) {
 }
 /** 分页每页条数变更 */
 function handlePaginationSizeChange(_current: number, size: number) {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   pageSize.value = size
   loadData()
 }

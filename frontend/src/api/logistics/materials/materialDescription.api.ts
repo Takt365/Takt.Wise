@@ -18,6 +18,7 @@ import type {
 import type {
   MaterialDescription,
   MaterialDescriptionCreate,
+  MaterialDescriptionQuery,
   MaterialDescriptionUpdate
 } from '@/types/logistics/materials/materialDescription.types';
 
@@ -36,7 +37,7 @@ const MATERIAL_DESCRIPTION_API_BASE = 'TaktMaterialDescriptions';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaterialDescription>>} 分页结果
  */
-export function getMaterialDescriptionList(queryDto: any): Promise<TaktPagedResult<MaterialDescription>> {
+export function getMaterialDescriptionList(queryDto: MaterialDescriptionQuery): Promise<TaktPagedResult<MaterialDescription>> {
   return request<TaktPagedResult<MaterialDescription>>({
     url: `${MATERIAL_DESCRIPTION_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importMaterialDescription(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaterialDescription(
-  query?: any,
+  query?: MaterialDescriptionQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

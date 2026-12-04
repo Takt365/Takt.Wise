@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Accounting.Financial
 // 文件名称：TaktExchangeRateI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：ExchangeRate 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktExchangeRate 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -145,22 +145,22 @@ public class TaktExchangeRateI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.exchangerate.ratioto", "zh-HK", "目标币种基数_hk", "目标币种换算基数（配合 RatioFrom 支持间接标价；默认 1）"),
 
             // entity.exchangerate.validfrom
-            new CultureLineSeedItem("entity.exchangerate.validfrom", "en-US", "生效日期_us", "生效日期"),
+            new CultureLineSeedItem("entity.exchangerate.validfrom", "en-US", "有效起始日_us", "有效起始日"),
             // entity.exchangerate.validfrom
-            new CultureLineSeedItem("entity.exchangerate.validfrom", "ja-JP", "生效日期_jp", "生效日期"),
+            new CultureLineSeedItem("entity.exchangerate.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
             // entity.exchangerate.validfrom
-            new CultureLineSeedItem("entity.exchangerate.validfrom", "zh-CN", "生效日期", "生效日期"),
+            new CultureLineSeedItem("entity.exchangerate.validfrom", "zh-CN", "有效起始日", "有效起始日"),
             // entity.exchangerate.validfrom
-            new CultureLineSeedItem("entity.exchangerate.validfrom", "zh-HK", "生效日期_hk", "生效日期"),
+            new CultureLineSeedItem("entity.exchangerate.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
             // entity.exchangerate.validto
-            new CultureLineSeedItem("entity.exchangerate.validto", "en-US", "失效日期_us", "失效日期"),
+            new CultureLineSeedItem("entity.exchangerate.validto", "en-US", "有效截止日_us", "有效截止日"),
             // entity.exchangerate.validto
-            new CultureLineSeedItem("entity.exchangerate.validto", "ja-JP", "失效日期_jp", "失效日期"),
+            new CultureLineSeedItem("entity.exchangerate.validto", "ja-JP", "有效截止日_jp", "有效截止日"),
             // entity.exchangerate.validto
-            new CultureLineSeedItem("entity.exchangerate.validto", "zh-CN", "失效日期", "失效日期"),
+            new CultureLineSeedItem("entity.exchangerate.validto", "zh-CN", "有效截止日", "有效截止日"),
             // entity.exchangerate.validto
-            new CultureLineSeedItem("entity.exchangerate.validto", "zh-HK", "失效日期_hk", "失效日期"),
+            new CultureLineSeedItem("entity.exchangerate.validto", "zh-HK", "有效截止日_hk", "有效截止日"),
 
             // entity.exchangerate.status
             new CultureLineSeedItem("entity.exchangerate.status", "en-US", "汇率状态_us", "汇率状态（字典 sys_normal_disable；1=启用，0=禁用）"),

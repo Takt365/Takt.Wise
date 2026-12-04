@@ -18,6 +18,7 @@ import type {
 import type {
   GeneralMaterial,
   GeneralMaterialCreate,
+  GeneralMaterialQuery,
   GeneralMaterialStatus,
   GeneralMaterialUpdate
 } from '@/types/logistics/materials/generalMaterial.types';
@@ -37,7 +38,7 @@ const GENERAL_MATERIAL_API_BASE = 'TaktGeneralMaterials';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<GeneralMaterial>>} 分页结果
  */
-export function getGeneralMaterialList(queryDto: any): Promise<TaktPagedResult<GeneralMaterial>> {
+export function getGeneralMaterialList(queryDto: GeneralMaterialQuery): Promise<TaktPagedResult<GeneralMaterial>> {
   return request<TaktPagedResult<GeneralMaterial>>({
     url: `${GENERAL_MATERIAL_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importGeneralMaterial(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportGeneralMaterial(
-  query?: any,
+  query?: GeneralMaterialQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

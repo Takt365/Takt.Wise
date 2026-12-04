@@ -28,6 +28,7 @@ import type {
 } from '@/types/statistics/quick-query/configurable.types'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { taktExcelEntityNames } from '@/utils/naming'
+import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 
 /** 筛选项定义（含独立 formKey） */
 export interface RuntimeSelectionRow extends ConfigurableRuntimeSelection {
@@ -69,9 +70,9 @@ export function useConfigurableRun(
   const pageTitle = computed(() => {
     const name = configurableName.value?.trim()
     if (name) {
-      return `${t('statistics.quickquery.configurable.page.run')} - ${name}`
+      return `${t('statistics.quick-query.configurable.page.run')} - ${name}`
     }
-    return t('statistics.quickquery.configurable.page.run')
+    return t('statistics.quick-query.configurable.page.run')
   })
   /** 运行时屏幕定义 */
   const screen = ref<ConfigurableRuntimeScreen | null>(null)
@@ -86,9 +87,9 @@ export function useConfigurableRun(
   /** 查询结果 */
   const queryResult = ref<ConfigurableQueryResult | null>(null)
   /** 结果页码 */
-  const resultPageIndex = ref(1)
+  const resultPageIndex = ref(getTaktDefaultPageIndex())
   /** 结果每页条数 */
-  const resultPageSize = ref(20)
+  const resultPageSize = ref(getTaktDefaultPageSize())
   /** 本次查询/导出最大命中数 */
   const rowLimit = ref(CONFIGURABLE_RUN_DEFAULT_ROW_LIMIT)
   /** 按唯一键索引的筛选表单 */
@@ -239,7 +240,7 @@ export function useConfigurableRun(
     }
     rowLimit.value = CONFIGURABLE_RUN_DEFAULT_ROW_LIMIT
     queryResult.value = null
-    resultPageIndex.value = 1
+    resultPageIndex.value = getTaktDefaultPageIndex()
   }
 
   /**
@@ -260,7 +261,7 @@ export function useConfigurableRun(
       screen.value = data
       syncSelectionForm(runtimeSelectionRows.value)
       queryResult.value = null
-      resultPageIndex.value = 1
+      resultPageIndex.value = getTaktDefaultPageIndex()
       rowLimit.value = CONFIGURABLE_RUN_DEFAULT_ROW_LIMIT
     } catch (error: unknown) {
       const err = error as { message?: string }
@@ -396,7 +397,7 @@ export function useConfigurableRun(
    * 结果每页条数变更
    */
   function handleResultPageSizeChange(_current: number, size: number): void {
-    resultPageIndex.value = 1
+    resultPageIndex.value = getTaktDefaultPageIndex()
     resultPageSize.value = size
     void handleQuery()
   }

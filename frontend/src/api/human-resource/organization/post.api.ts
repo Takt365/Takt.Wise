@@ -18,6 +18,7 @@ import type {
 import type {
   Post,
   PostCreate,
+  PostQuery,
   PostSort,
   PostStatus,
   PostUpdate
@@ -38,7 +39,7 @@ const POST_API_BASE = 'TaktPosts';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Post>>} 分页结果
  */
-export function getPostList(queryDto: any): Promise<TaktPagedResult<Post>> {
+export function getPostList(queryDto: PostQuery): Promise<TaktPagedResult<Post>> {
   return request<TaktPagedResult<Post>>({
     url: `${POST_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importPost(file: globalThis.File, sheetName?: string): Promise<{
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPost(
-  query?: any,
+  query?: PostQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

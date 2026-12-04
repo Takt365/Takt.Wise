@@ -543,6 +543,16 @@
           allow-clear
         />
       </template>
+      <template #cell-materialDescription="{ record }">
+        <a-input
+          v-model:value="record.materialDescription"
+          class="w-full"
+          :maxlength="40"
+          :placeholder="purchaseInvoiceLinePi.ph('materialDescription')"
+          :disabled="loading"
+          allow-clear
+        />
+      </template>
       <template #cell-taxCode="{ record }">
         <TaktSelect
           v-model:value="record.taxCode"
@@ -577,6 +587,7 @@
  */
 
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { usePurchaseInvoiceHeaderI18n } from '../composables/usePurchaseInvoiceI18n'
 
@@ -688,6 +699,11 @@ const purchaseInvoiceLineFormColumns = computed<TaktEditableTableColumn[]>(() =>
     key: 'materialCode',
     title: purchaseInvoiceLinePi.label('materialCode'),
     width: 140,
+  },
+  {
+    key: 'materialDescription',
+    title: purchaseInvoiceLinePi.label('materialDescription'),
+    width: 180,
   },
   {
     key: 'valuationArea',
@@ -863,7 +879,7 @@ const purchaseInvoiceLineFormColumns = computed<TaktEditableTableColumn[]>(() =>
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<PurchaseInvoiceHeaderCreate & { purchaseInvoiceHeaderId?: string }> | null | undefined) {
-  const rows_purchaseInvoiceLine = ((val as any)?.lines ?? []) as Record<string, unknown>[]
+  const rows_purchaseInvoiceLine = readUnknownRecordList(copyUnknownRecord(val).lines)
   childPurchaseInvoiceLineRows.value = rows_purchaseInvoiceLine
 }
 
@@ -874,6 +890,7 @@ function createDefaultPurchaseInvoiceLineRow(): Record<string, unknown> {
     purchaseOrderLine: 0,
     accountAssignmentSeq: '',
     materialCode: '',
+    materialDescription: '',
     valuationArea: '',
     amount: 0,
     debitCreditIndicator: '',
@@ -948,7 +965,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 import {
   TAKT_TABLE_HEADER_FALLBACK_PX,
@@ -1055,9 +1072,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.purchaseInvoiceHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).lines
+    delete next.lines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -1068,7 +1085,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -1180,7 +1197,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('exchangeRate' in payload) {
     const rawexchangeRate = payload.exchangeRate
@@ -1253,7 +1270,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.purchaseInvoiceHeaderId)
+  applyScopeDefaults(formState, !props.formData?.purchaseInvoiceHeaderId)
   childPurchaseInvoiceLineRows.value = []
   purchaseInvoiceLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

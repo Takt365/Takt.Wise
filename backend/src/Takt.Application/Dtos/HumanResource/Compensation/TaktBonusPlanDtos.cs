@@ -100,14 +100,14 @@ public class TaktBonusPlanQueryDto : TaktPagedQuery
     public decimal? DefaultAmount { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
-    public DateTime? EffectiveDateStart { get; set; }
+    public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
-    public DateTime? EffectiveDateEnd { get; set; }
+    public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
     /// 方案说明
@@ -204,9 +204,9 @@ public class TaktBonusPlanCreateDto
     public decimal DefaultAmount { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
     /// 方案说明
@@ -336,9 +336,9 @@ public class TaktBonusPlanTemplateDto
     public decimal? DefaultAmount { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
     /// 方案说明
@@ -420,9 +420,9 @@ public class TaktBonusPlanImportDto
     public decimal? DefaultAmount { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
     /// 方案说明
@@ -504,9 +504,9 @@ public class TaktBonusPlanExportDto
     public decimal DefaultAmount { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
     /// 方案说明

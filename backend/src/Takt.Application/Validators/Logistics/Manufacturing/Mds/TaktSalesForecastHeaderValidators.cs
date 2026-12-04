@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Manufacturing.Mds
 // 文件名称：TaktSalesForecastHeaderValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：SalesForecastHeader 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktSalesForecastHeader 生成，请按需审阅）
 // 
@@ -45,17 +45,8 @@ public class TaktSalesForecastHeaderCreateValidator : AbstractValidator<TaktSale
             .NotEmpty().WithMessage("销售预测编码不能为空")
             .MaximumLength(20).WithMessage("销售预测编码长度不能超过20个字符");
         RuleFor(x => x.SalesProduct)
-            .NotEmpty().WithMessage("产品不能为空")
-            .MaximumLength(7).WithMessage("产品长度不能超过7个字符");
-        RuleFor(x => x.ProductCategoryCode)
-            .NotEmpty().WithMessage("产品类别不能为空")
-            .MaximumLength(4).WithMessage("产品类别长度不能超过4个字符");
-        RuleFor(x => x.MaterialCode)
-            .NotEmpty().WithMessage("物料编码不能为空")
-            .MaximumLength(20).WithMessage("物料编码长度不能超过20个字符");
-        RuleFor(x => x.MaterialDescription)
-            .NotEmpty().WithMessage("物料描述不能为空")
-            .MaximumLength(40).WithMessage("物料描述长度不能超过40个字符");
+            .NotEmpty().WithMessage("销售产品不能为空")
+            .MaximumLength(7).WithMessage("销售产品长度不能超过7个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -95,17 +86,8 @@ public class TaktSalesForecastHeaderUpdateValidator : AbstractValidator<TaktSale
             .NotEmpty().WithMessage("销售预测编码不能为空")
             .MaximumLength(20).WithMessage("销售预测编码长度不能超过20个字符");
         RuleFor(x => x.SalesProduct)
-            .NotEmpty().WithMessage("产品不能为空")
-            .MaximumLength(7).WithMessage("产品长度不能超过7个字符");
-        RuleFor(x => x.ProductCategoryCode)
-            .NotEmpty().WithMessage("产品类别不能为空")
-            .MaximumLength(4).WithMessage("产品类别长度不能超过4个字符");
-        RuleFor(x => x.MaterialCode)
-            .NotEmpty().WithMessage("物料编码不能为空")
-            .MaximumLength(20).WithMessage("物料编码长度不能超过20个字符");
-        RuleFor(x => x.MaterialDescription)
-            .NotEmpty().WithMessage("物料描述不能为空")
-            .MaximumLength(40).WithMessage("物料描述长度不能超过40个字符");
+            .NotEmpty().WithMessage("销售产品不能为空")
+            .MaximumLength(7).WithMessage("销售产品长度不能超过7个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -139,17 +121,8 @@ public class TaktSalesForecastHeaderImportValidator : AbstractValidator<TaktSale
             .NotEmpty().WithMessage("销售预测编码不能为空")
             .MaximumLength(20).WithMessage("销售预测编码长度不能超过20个字符");
         RuleFor(x => x.SalesProduct)
-            .NotEmpty().WithMessage("产品不能为空")
-            .MaximumLength(7).WithMessage("产品长度不能超过7个字符");
-        RuleFor(x => x.ProductCategoryCode)
-            .NotEmpty().WithMessage("产品类别不能为空")
-            .MaximumLength(4).WithMessage("产品类别长度不能超过4个字符");
-        RuleFor(x => x.MaterialCode)
-            .NotEmpty().WithMessage("物料编码不能为空")
-            .MaximumLength(20).WithMessage("物料编码长度不能超过20个字符");
-        RuleFor(x => x.MaterialDescription)
-            .NotEmpty().WithMessage("物料描述不能为空")
-            .MaximumLength(40).WithMessage("物料描述长度不能超过40个字符");
+            .NotEmpty().WithMessage("销售产品不能为空")
+            .MaximumLength(7).WithMessage("销售产品长度不能超过7个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符").When(x => !string.IsNullOrWhiteSpace(x.ExtField));
         RuleFor(x => x.Remark)

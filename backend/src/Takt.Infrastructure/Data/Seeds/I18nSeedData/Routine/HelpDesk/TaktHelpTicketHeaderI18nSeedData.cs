@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Routine.HelpDesk
 // 文件名称：TaktHelpTicketHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：HelpTicketHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktHelpTicketHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -91,13 +91,13 @@ public class TaktHelpTicketHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.helpticketheader._self", "zh-HK", "服务台工单信息_hk", "实体名称"),
 
             // entity.helpticketheader.ticketcode
-            new CultureLineSeedItem("entity.helpticketheader.ticketcode", "en-US", "工单编码_us", "工单编码（租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 工单编码规则生成并展示，非手输；单据类型菜单：工单管理）"),
+            new CultureLineSeedItem("entity.helpticketheader.ticketcode", "en-US", "工单编码_us", "工单编码（前缀 71 + 8 位序号；创建时由规则 HD-TICKET 生成）"),
             // entity.helpticketheader.ticketcode
-            new CultureLineSeedItem("entity.helpticketheader.ticketcode", "ja-JP", "工单编码_jp", "工单编码（租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 工单编码规则生成并展示，非手输；单据类型菜单：工单管理）"),
+            new CultureLineSeedItem("entity.helpticketheader.ticketcode", "ja-JP", "工单编码_jp", "工单编码（前缀 71 + 8 位序号；创建时由规则 HD-TICKET 生成）"),
             // entity.helpticketheader.ticketcode
-            new CultureLineSeedItem("entity.helpticketheader.ticketcode", "zh-CN", "工单编码", "工单编码（租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 工单编码规则生成并展示，非手输；单据类型菜单：工单管理）"),
+            new CultureLineSeedItem("entity.helpticketheader.ticketcode", "zh-CN", "工单编码", "工单编码（前缀 71 + 8 位序号；创建时由规则 HD-TICKET 生成）"),
             // entity.helpticketheader.ticketcode
-            new CultureLineSeedItem("entity.helpticketheader.ticketcode", "zh-HK", "工单编码_hk", "工单编码（租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 工单编码规则生成并展示，非手输；单据类型菜单：工单管理）"),
+            new CultureLineSeedItem("entity.helpticketheader.ticketcode", "zh-HK", "工单编码_hk", "工单编码（前缀 71 + 8 位序号；创建时由规则 HD-TICKET 生成）"),
 
             // entity.helpticketheader.tickettitle
             new CultureLineSeedItem("entity.helpticketheader.tickettitle", "en-US", "工单标题_us", "工单标题"),

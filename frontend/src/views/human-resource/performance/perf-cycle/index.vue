@@ -437,6 +437,7 @@
  * @module views/human-resource/performance/perf-cycle
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -638,7 +639,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'perfCycleId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'perfCycleId') ?? ''
   },
   {
     title: t('entity.perfcycle.cyclecode'),
@@ -647,7 +648,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'cycleCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'cycleCode') ?? ''
   },
   {
     title: t('entity.perfcycle.cyclename'),
@@ -656,7 +657,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'cycleName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'cycleName') ?? ''
   },
   {
     title: t('entity.perfcycle.cycletype'),
@@ -665,7 +666,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'cycleType') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'cycleType') ?? ''
   },
   {
     title: t('entity.perfcycle.cycleyear'),
@@ -674,7 +675,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'cycleYear') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'cycleYear') ?? ''
   },
   {
     title: t('entity.perfcycle.cyclesequence'),
@@ -683,7 +684,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'cycleSequence') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'cycleSequence') ?? ''
   },
   {
     title: t('entity.perfcycle.startdate'),
@@ -692,7 +693,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'startDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'startDate') ?? ''
   },
   {
     title: t('entity.perfcycle.enddate'),
@@ -701,7 +702,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'endDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'endDate') ?? ''
   },
   {
     title: t('entity.perfcycle.goalsettingduedate'),
@@ -710,7 +711,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'goalSettingDueDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'goalSettingDueDate') ?? ''
   },
   {
     title: t('entity.perfcycle.selfevaluationduedate'),
@@ -719,7 +720,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'selfEvaluationDueDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'selfEvaluationDueDate') ?? ''
   },
   {
     title: t('entity.perfcycle.supervisorreviewduedate'),
@@ -728,7 +729,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'supervisorReviewDueDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'supervisorReviewDueDate') ?? ''
   },
   {
     title: t('entity.perfcycle.interviewduedate'),
@@ -737,7 +738,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'interviewDueDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'interviewDueDate') ?? ''
   },
   {
     title: t('entity.perfcycle.resultconfirmationduedate'),
@@ -746,7 +747,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'resultConfirmationDueDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'resultConfirmationDueDate') ?? ''
   },
   {
     title: t('entity.perfcycle.applicabledepartment'),
@@ -755,7 +756,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'applicableDepartment') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'applicableDepartment') ?? ''
   },
   {
     title: t('entity.perfcycle.description'),
@@ -764,7 +765,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'description') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'description') ?? ''
   },
   {
     title: t('entity.perfcycle.cycleschedulestatus'),
@@ -773,7 +774,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'cycleScheduleStatus') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'cycleScheduleStatus') ?? ''
   },
   {
     title: t('entity.perfcycle.relatedplant'),
@@ -782,7 +783,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfCycleField(record, 'plantCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfCycleField(record, 'plantCode') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -807,13 +808,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getPerfCycleId = (record: any): string => record?.[entityIdName] ?? ''
+const getPerfCycleId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getPerfCycleField = (record: any, field: string): any => record?.[field]
+const getPerfCycleField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -860,9 +861,9 @@ async function loadData() {
     const res = await getPerfCycleList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[PerfCycle] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -948,13 +949,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updatePerfCycle(id, payload as any)
+      await updatePerfCycle(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.perfcycle._self') }))
     } else {
-      await createPerfCycle(payload as any)
+      await createPerfCycle(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.perfcycle._self') }))
     }
     formVisible.value = false
@@ -980,7 +981,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getPerfCycleTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件 */
@@ -1010,12 +1011,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1026,9 +1028,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.perfcycle._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[PerfCycle] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.perfcycle._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.perfcycle._self') })))
   } finally {
     loading.value = false
   }
@@ -1041,7 +1043,9 @@ async function handleDeleteOne(record: PerfCycle) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deletePerfCycleById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deletePerfCycleById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.perfcycle._self') }))
       loadData()
     }
@@ -1059,7 +1063,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deletePerfCycleBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.perfcycle._self') }))
       loadData()

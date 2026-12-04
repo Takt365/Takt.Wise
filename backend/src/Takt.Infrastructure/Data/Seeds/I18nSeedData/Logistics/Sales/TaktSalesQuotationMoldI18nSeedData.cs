@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Sales
 // 文件名称：TaktSalesQuotationMoldI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SalesQuotationMold 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSalesQuotationMold 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -188,6 +188,15 @@ public class TaktSalesQuotationMoldI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesquotationmold.unitmoldcost", "zh-CN", "单件模具费", "单件模具费（分摊后计入成品成本；汇总写入 Product.MoldCost）"),
             // entity.salesquotationmold.unitmoldcost
             new CultureLineSeedItem("entity.salesquotationmold.unitmoldcost", "zh-HK", "单件模具费_hk", "单件模具费（分摊后计入成品成本；汇总写入 Product.MoldCost）"),
+
+            // entity.salesquotationmold.costingdate
+            new CultureLineSeedItem("entity.salesquotationmold.costingdate", "en-US", "核算日期_us", "核算日期（快照：来源 BOM 成本行核算日；必填；默认当天）"),
+            // entity.salesquotationmold.costingdate
+            new CultureLineSeedItem("entity.salesquotationmold.costingdate", "ja-JP", "核算日期_jp", "核算日期（快照：来源 BOM 成本行核算日；必填；默认当天）"),
+            // entity.salesquotationmold.costingdate
+            new CultureLineSeedItem("entity.salesquotationmold.costingdate", "zh-CN", "核算日期", "核算日期（快照：来源 BOM 成本行核算日；必填；默认当天）"),
+            // entity.salesquotationmold.costingdate
+            new CultureLineSeedItem("entity.salesquotationmold.costingdate", "zh-HK", "核算日期_hk", "核算日期（快照：来源 BOM 成本行核算日；必填；默认当天）"),
 
             // entity.salesquotationmold.salesquotationheader
             new CultureLineSeedItem("entity.salesquotationmold.salesquotationheader", "en-US", "销售报价主表_us", "销售报价主表"),

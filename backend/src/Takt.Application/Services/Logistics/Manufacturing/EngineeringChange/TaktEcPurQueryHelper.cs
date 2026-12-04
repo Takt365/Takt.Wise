@@ -46,13 +46,15 @@ internal static class TaktEcPurQueryHelper
     }
 
     /// <summary>
-    /// 采购执行列表可见：采购类型 F，同设变单号仅保留最大 Id 一行
+    /// 采购执行列表可见：计划物料且 ExecContent 不含 EOL/HALB/ROH；采购类型 F，同设变单号仅保留最大 Id 一行
     /// </summary>
     /// <returns>执行表过滤表达式</returns>
     internal static Expression<Func<TaktEcPur, bool>> VisibleExecExpression()
     {
         var purchaseTypeF = TaktEcScopeConstants.PurchaseTypeExternal;
-        return x =>
+        var exp = Expressionable.Create<TaktEcPur>();
+        exp = exp.And(TaktEcFertPlannedFilter.ForPur());
+        exp = exp.And(x =>
             x.EcNewPurchaseType == purchaseTypeF
             && !SqlFunc.Subqueryable<TaktEcPur>()
                 .Where(s =>
@@ -63,6 +65,7 @@ internal static class TaktEcPurQueryHelper
                     && s.EcNewPurchaseType == purchaseTypeF
                     && s.EcCode == x.EcCode
                     && s.Id > x.Id)
-                .Any();
+                .Any());
+        return exp.ToExpression();
     }
 }

@@ -95,10 +95,10 @@ internal static class TaktAssyOutputHeaderDerivedFieldsHelper
                 && x.CompanyCode == companyCode
                 && x.MaterialCode == materialCode
                 && x.ApprovalStatus == TaktProductionStatHelper.StandardOperationTimeApprovalCompleted
-                && x.EffectiveDate <= prodDateOnly
-                && (x.ExpiryDate == null || x.ExpiryDate >= prodDateOnly)
+                && x.ValidFrom <= prodDateOnly
+                && x.ValidTo >= prodDateOnly
                 && (string.IsNullOrWhiteSpace(plantCode) || x.PlantCode == plantCode),
-            x => x.EffectiveDate,
+            x => x.ValidFrom,
             true);
     }
 

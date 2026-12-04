@@ -180,6 +180,7 @@
  * 数据库备份配置表单（路径类型弹窗回填）
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { RiQuestionLine } from '@remixicon/vue'
 import { useDatabaseInfoCatalog } from '@/composables/useDatabaseInfoCatalog'
@@ -272,7 +273,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const formRef = ref()
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 const FORM_FIELD_DEFAULTS: Record<string, string | number | boolean | undefined> = {
   backupType: 1,
   backupPathType: 4,
@@ -549,7 +550,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.databaseBackupId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
       applyScopeDefaults(next)
       Object.assign(formState, next)
@@ -563,7 +564,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       applyCurrentTargetTenant(formState, true)
       formState.backupPathType = DEFAULT_PATH_TYPE
       previousPathType.value = DEFAULT_PATH_TYPE
@@ -630,7 +631,7 @@ async function validate() {
   return formState
 }
 
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   payload.backupType = Number(payload.backupType)
   payload.backupPathType = normalizePathType(payload.backupPathType)
@@ -688,7 +689,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.databaseBackupId)
+  applyScopeDefaults(formState, !props.formData?.databaseBackupId)
   applyCurrentTargetTenant(formState, !props.formData?.databaseBackupId)
   if (!props.formData?.databaseBackupId) {
     formState.backupPathType = DEFAULT_PATH_TYPE

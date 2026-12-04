@@ -20,7 +20,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Bom;
 internal static class TaktStandardOperationTimeEffectiveResolver
 {
     /// <summary>
-    /// 按工作中心选取生产日期当日有效的最新版本（EffectiveDate 最大且 &lt;= 生产日期）
+    /// 按工作中心选取生产日期当日有效的最新版本（ValidFrom 最大且 &lt;= 生产日期）
     /// </summary>
     /// <param name="rows">已按租户/公司/物料/工厂/审批/有效期过滤的候选行</param>
     /// <returns>每个工作中心一条有效记录</returns>
@@ -29,7 +29,7 @@ internal static class TaktStandardOperationTimeEffectiveResolver
         ArgumentNullException.ThrowIfNull(rows);
         return rows
             .GroupBy(x => (x.WorkCenter ?? string.Empty).Trim(), StringComparer.OrdinalIgnoreCase)
-            .Select(group => group.OrderByDescending(x => x.EffectiveDate).First())
+            .Select(group => group.OrderByDescending(x => x.ValidFrom).First())
             .ToList();
     }
 

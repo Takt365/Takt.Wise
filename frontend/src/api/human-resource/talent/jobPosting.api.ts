@@ -18,6 +18,7 @@ import type {
 import type {
   JobPosting,
   JobPostingCreate,
+  JobPostingQuery,
   JobPostingStatus,
   JobPostingUpdate
 } from '@/types/human-resource/talent/jobPosting.types';
@@ -37,7 +38,7 @@ const JOB_POSTING_API_BASE = 'TaktJobPostings';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<JobPosting>>} 分页结果
  */
-export function getJobPostingList(queryDto: any): Promise<TaktPagedResult<JobPosting>> {
+export function getJobPostingList(queryDto: JobPostingQuery): Promise<TaktPagedResult<JobPosting>> {
   return request<TaktPagedResult<JobPosting>>({
     url: `${JOB_POSTING_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importJobPosting(file: globalThis.File, sheetName?: string): Pro
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportJobPosting(
-  query?: any,
+  query?: JobPostingQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

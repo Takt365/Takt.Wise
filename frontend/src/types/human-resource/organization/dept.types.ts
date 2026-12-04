@@ -140,7 +140,6 @@ export interface Dept extends CompanyDtoBase {
 
 }
 
-
 /**
  * Dept 树形列表/树选择 DTO（含子节点）
  * 对应 GetDeptTreeAsync 等接口
@@ -154,7 +153,6 @@ export interface DeptTree extends Dept {
   children?: DeptTree[];
 
 }
-
 
 /**
  * Dept 分页查询 DTO
@@ -305,7 +303,6 @@ export interface DeptQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建Dept DTO
  * 对应前端 DeptCreate
@@ -415,12 +412,12 @@ export interface DeptCreate {
   /**
    * 数据权限关联该部门的角色 ID 列表（RBAC 反向合并）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 关联该部门的员工 ID 列表（RBAC 反向合并）
    */
-  employeeIds?: any;
+  employeeIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -433,7 +430,6 @@ export interface DeptCreate {
   remark?: string;
 
 }
-
 
 /**
  * 更新Dept DTO
@@ -448,7 +444,6 @@ export interface DeptUpdate extends DeptCreate {
   deptId: string;
 
 }
-
 
 /**
  * Dept 状态更新 DTO
@@ -468,7 +463,6 @@ export interface DeptStatus {
 
 }
 
-
 /**
  * Dept 排序更新 DTO
  * 对应前端 DeptSort
@@ -487,7 +481,6 @@ export interface DeptSort {
 
 }
 
-
 /**
  * Dept 内置更新 DTO
  * 对应前端 DeptBuiltIn
@@ -505,7 +498,6 @@ export interface DeptBuiltIn {
   isBuiltIn: number;
 
 }
-
 
 /**
  * Dept 导入模板行 DTO
@@ -616,12 +608,12 @@ export interface DeptTemplate {
   /**
    * 数据权限关联该部门的角色 ID 列表（RBAC 反向合并）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 关联该部门的员工 ID 列表（RBAC 反向合并）
    */
-  employeeIds?: any;
+  employeeIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -634,7 +626,6 @@ export interface DeptTemplate {
   remark?: string;
 
 }
-
 
 /**
  * Dept 导入 DTO（独立实现，不继承 TemplateDto）
@@ -745,12 +736,12 @@ export interface DeptImport {
   /**
    * 数据权限关联该部门的角色 ID 列表（RBAC 反向合并）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 关联该部门的员工 ID 列表（RBAC 反向合并）
    */
-  employeeIds?: any;
+  employeeIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -763,7 +754,6 @@ export interface DeptImport {
   remark?: string;
 
 }
-
 
 /**
  * Dept 导出 DTO（独立实现，不继承响应 Dto）

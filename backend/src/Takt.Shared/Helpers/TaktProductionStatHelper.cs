@@ -10,11 +10,10 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
+using System.Globalization;
 using Takt.Shared.Constants;
 
 namespace Takt.Shared.Helpers;
-
-using Takt.Shared.Constants;
 
 /// <summary>
 /// 生产统计辅助（达成率 = 实际产量 / 标准产能 × 100%）
@@ -25,6 +24,254 @@ public static class TaktProductionStatHelper
     /// 组立标准生产稼动率类型：人员（OperationType=1）
     /// </summary>
     public const int AssyStandardOperationRateTypePersonnel = 1;
+
+    /// <summary>
+    /// 生产类别：试产（字典 logistics_manufacturing_prod_category / EPP）
+    /// </summary>
+    public const string AssyProdCategoryTrial = "EPP";
+
+    /// <summary>
+    /// 生产类别：常规生产（字典 logistics_manufacturing_prod_category / FPP）
+    /// </summary>
+    public const string AssyProdCategoryRegular = "FPP";
+
+    /// <summary>
+    /// 生产类别：返工生产（字典 logistics_manufacturing_prod_category / RWP）
+    /// </summary>
+    public const string AssyProdCategoryRework = "RWP";
+
+    /// <summary>
+    /// 生产类别：改修生产（字典 logistics_manufacturing_prod_category / MDP）
+    /// </summary>
+    public const string AssyProdCategoryModification = "MDP";
+
+    /// <summary>
+    /// 生产类别：清机生产（字典 logistics_manufacturing_prod_category / CPP）
+    /// </summary>
+    public const string AssyProdCategoryCleaning = "CPP";
+
+    /// <summary>
+    /// 组立返工物料下拉：标准工时工序描述须包含此关键字（制一）
+    /// </summary>
+    public const string AssyReworkMaterialOperationDescContains = "制一";
+
+    /// <summary>
+    /// 组立返工工单类别（字典 logistics_manufacturing_prod_order_type / ZDTB 改造改修）
+    /// </summary>
+    public const string AssyReworkProdOrderType = "ZDTB";
+
+    /// <summary>
+    /// 组立试产/常规工单号前缀（编码规则 LG-APS-ASSY-STD：44+5位序号，1～29999，不重置）
+    /// </summary>
+    public const string AssyStdProdOrderCodeHead = "44";
+
+    /// <summary>
+    /// 组立改修工单号前缀（编码规则 LG-APS-ASSY-MDP：54+5位序号，1～29999，不重置）
+    /// </summary>
+    public const string AssyModificationProdOrderCodeHead = "54";
+
+    /// <summary>
+    /// 组立返工工单号前缀（编码规则 LG-APS-ASSY-RWP：64+5位序号，1～29999，不重置）
+    /// </summary>
+    public const string AssyReworkProdOrderCodeHead = "64";
+
+    /// <summary>
+    /// PCBA试产/常规工单号前缀（编码规则 LG-APS-PCBA-STD：47+5位序号，1～29999，不重置）
+    /// </summary>
+    public const string PcbaStdProdOrderCodeHead = "47";
+
+    /// <summary>
+    /// PCBA改修工单号前缀（编码规则 LG-APS-PCBA-MDP：57+5位序号，1～29999，不重置）
+    /// </summary>
+    public const string PcbaModificationProdOrderCodeHead = "57";
+
+    /// <summary>
+    /// PCBA返工工单号前缀（编码规则 LG-APS-PCBA-RWP：67+5位序号，1～29999，不重置）
+    /// </summary>
+    public const string PcbaReworkProdOrderCodeHead = "67";
+
+    /// <summary>
+    /// 组立返工工单编码规则码（TaktNumberingSeedData / LG-APS-ASSY-RWP）
+    /// </summary>
+    public const string AssyReworkProdOrderNumberingRuleCode = "LG-APS-ASSY-RWP";
+
+    /// <summary>
+    /// 组立/PCBA 类别工单流水位数（5；对齐种子 SequenceLength）
+    /// </summary>
+    public const int CategoryProdOrderSequenceLength = 5;
+
+    /// <summary>
+    /// 组立/PCBA 类别工单序号上限（1～29999；不重置）
+    /// </summary>
+    public const int CategoryProdOrderSequenceMax = 29999;
+
+    /// <summary>
+    /// 组立/PCBA 类别工单号最大长度（前缀2位+5位序号=7；落在 ProdOrderCode Length=12 内）
+    /// </summary>
+    public const int CategoryProdOrderCodeMaxLength = 7;
+
+    /// <summary>
+    /// 组立返工工单号最大长度（同 CategoryProdOrderCodeMaxLength）
+    /// </summary>
+    public const int AssyReworkProdOrderCodeMaxLength = CategoryProdOrderCodeMaxLength;
+
+    /// <summary>
+    /// 是否返工生产类别（RWP）
+    /// </summary>
+    /// <param name="prodCategory">生产类别 DictValue</param>
+    /// <returns>是返工时为 true</returns>
+    public static bool IsAssyReworkProdCategory(string? prodCategory)
+    {
+        return string.Equals(
+            prodCategory?.Trim(),
+            AssyProdCategoryRework,
+            StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// 组立返工工单号前缀（64）
+    /// </summary>
+    /// <returns>前缀</returns>
+    public static string BuildAssyReworkProdOrderCodePrefix()
+    {
+        return AssyReworkProdOrderCodeHead;
+    }
+
+    /// <summary>
+    /// 组立返工工单号：64 + 5位序号（例 6400001，对齐 LG-APS-ASSY-RWP；序号 1～29999，不重置）
+    /// </summary>
+    /// <param name="sequence">序号（1～29999）</param>
+    /// <returns>工单号</returns>
+    /// <exception cref="ArgumentOutOfRangeException">序号不在 1～29999</exception>
+    public static string BuildAssyReworkProdOrderCode(int sequence)
+    {
+        if (sequence < 1 || sequence > CategoryProdOrderSequenceMax)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(sequence),
+                $"返工工单序号须在 1～{CategoryProdOrderSequenceMax}");
+        }
+        var code = BuildAssyReworkProdOrderCodePrefix()
+            + sequence.ToString("D" + CategoryProdOrderSequenceLength.ToString(CultureInfo.InvariantCulture));
+        if (code.Length > AssyReworkProdOrderCodeMaxLength)
+        {
+            throw new InvalidOperationException("返工工单号超过最大长度 7");
+        }
+        return code;
+    }
+
+    /// <summary>
+    /// 从组立返工工单号解析序号；非 64 前缀、超上限或解析失败返回 0
+    /// </summary>
+    /// <param name="prodOrderCode">工单号</param>
+    /// <returns>序号；无法解析为 0</returns>
+    public static int TryParseAssyReworkProdOrderSequence(string? prodOrderCode)
+    {
+        var code = prodOrderCode?.Trim() ?? string.Empty;
+        var prefix = BuildAssyReworkProdOrderCodePrefix();
+        if (code.Length != AssyReworkProdOrderCodeMaxLength
+            || !code.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            return 0;
+        }
+        if (!int.TryParse(code.AsSpan(prefix.Length), out var sequence)
+            || sequence < 1
+            || sequence > CategoryProdOrderSequenceMax)
+        {
+            return 0;
+        }
+        return sequence;
+    }
+
+    /// <summary>
+    /// 机种去掉连接符「-」（返工序列号/批次用）
+    /// </summary>
+    /// <param name="modelCode">机种</param>
+    /// <returns>去连接符后的机种</returns>
+    public static string StripAssyReworkModelConnectors(string? modelCode)
+    {
+        return (modelCode ?? string.Empty).Replace("-", string.Empty, StringComparison.Ordinal).Trim();
+    }
+
+    /// <summary>
+    /// 返工批次月份码：1～9=数字；10=X 11=Y 12=Z
+    /// </summary>
+    /// <param name="month">月份 1～12</param>
+    /// <returns>月份码；非法月份为空</returns>
+    public static string BuildAssyReworkMonthCode(int month)
+    {
+        return month switch
+        {
+            >= 1 and <= 9 => month.ToString(CultureInfo.InvariantCulture),
+            10 => "X",
+            11 => "Y",
+            12 => "Z",
+            _ => string.Empty,
+        };
+    }
+
+    /// <summary>
+    /// 返工批次：机种去「-」+ yy + 月份码（例 TD-SC2 / 2026-11 → TDSC226Y）
+    /// </summary>
+    /// <param name="modelCode">机种</param>
+    /// <param name="prodDate">生产日期</param>
+    /// <returns>批次；机种空则空串</returns>
+    public static string BuildAssyReworkProdBatch(string? modelCode, DateTime prodDate)
+    {
+        var model = StripAssyReworkModelConnectors(modelCode);
+        if (model.Length == 0)
+        {
+            return string.Empty;
+        }
+        var monthCode = BuildAssyReworkMonthCode(prodDate.Month);
+        if (monthCode.Length == 0)
+        {
+            return string.Empty;
+        }
+        return model + prodDate.ToString("yy") + monthCode;
+    }
+
+    /// <summary>
+    /// 返工序列号：机种去「-」+ 001~台数（例 TDSC2001~30）
+    /// </summary>
+    /// <param name="modelCode">机种</param>
+    /// <param name="prodOrderQty">订单台数</param>
+    /// <returns>序列号；机种空或台数&lt;1 则空串</returns>
+    public static string BuildAssyReworkSerialCode(string? modelCode, decimal prodOrderQty)
+    {
+        var model = StripAssyReworkModelConnectors(modelCode);
+        var qty = (int)decimal.Truncate(prodOrderQty);
+        if (model.Length == 0 || qty < 1)
+        {
+            return string.Empty;
+        }
+        return model + "001~" + qty.ToString(CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// 是否应将明细标准产能强制为实际产量（达成率 100%）：
+    /// 试产/返工/改修/清机一律强制；常规生产仅 MixedProd≠0 时强制
+    /// </summary>
+    /// <param name="prodCategory">主表生产类别 DictValue</param>
+    /// <param name="mixedProd">明细混合生产笔数</param>
+    /// <returns>应强制时为 true</returns>
+    public static bool ShouldForceAssyStdCapacityEqualProdActualQty(string? prodCategory, int mixedProd)
+    {
+        var category = prodCategory?.Trim() ?? string.Empty;
+        if (string.Equals(category, AssyProdCategoryTrial, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(category, AssyProdCategoryRework, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(category, AssyProdCategoryModification, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(category, AssyProdCategoryCleaning, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        if (string.Equals(category, AssyProdCategoryRegular, StringComparison.OrdinalIgnoreCase)
+            && mixedProd != 0)
+        {
+            return true;
+        }
+        return false;
+    }
 
     /// <summary>
     /// 标准生产稼动率启用状态（字典 sys_normal_disable=1）
@@ -99,6 +346,33 @@ public static class TaktProductionStatHelper
         }
         var rate = prodActualQty / stdCapacity * 100m;
         return Math.Round(rate, 2, MidpointRounding.AwayFromZero);
+    }
+
+    /// <summary>
+    /// 生产统计计划台数是否计入该明细标准产能：
+    /// ActualMinutes=0 时仅统计生产数量不为 0 的行；ActualMinutes≠0 时一律计入（即使产量为 0）
+    /// </summary>
+    /// <param name="actualMinutes">实际工时(分钟)</param>
+    /// <param name="prodActualQty">实际生产数量</param>
+    /// <returns>应计入计划台数时为 true</returns>
+    public static bool ShouldIncludeAssyStdCapacityInPlanQty(decimal actualMinutes, decimal prodActualQty)
+    {
+        return actualMinutes != 0 || prodActualQty != 0;
+    }
+
+    /// <summary>
+    /// 生产统计计划台数贡献值（不符合计入规则时返回 0；混合生产行的 StdCapacity 已在组立日报录入时写成实际产量）
+    /// </summary>
+    /// <param name="stdCapacity">明细标准产能</param>
+    /// <param name="actualMinutes">实际工时(分钟)</param>
+    /// <param name="prodActualQty">实际生产数量</param>
+    /// <returns>计入计划台数的标准产能</returns>
+    public static decimal ResolveAssyPlanQtyContribution(
+        decimal stdCapacity,
+        decimal actualMinutes,
+        decimal prodActualQty)
+    {
+        return ShouldIncludeAssyStdCapacityInPlanQty(actualMinutes, prodActualQty) ? stdCapacity : 0;
     }
 
     /// <summary>

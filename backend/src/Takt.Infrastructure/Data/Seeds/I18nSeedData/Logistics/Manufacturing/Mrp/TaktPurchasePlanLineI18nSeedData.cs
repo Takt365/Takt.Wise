@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Mrp
 // 文件名称：TaktPurchasePlanLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：PurchasePlanLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPurchasePlanLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktPurchasePlanLineI18nSeedData : ITaktSeedDataCoordinator
             // entity.purchaseplanline._self
             new CultureLineSeedItem("entity.purchaseplanline._self", "en-US", "Purchase Plan Line Information_us", "实体名称"),
             // entity.purchaseplanline._self
-            new CultureLineSeedItem("entity.purchaseplanline._self", "ja-JP", "Takt采购计划明细信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseplanline._self", "ja-JP", "采购计划明细信息_jp", "实体名称"),
             // entity.purchaseplanline._self
-            new CultureLineSeedItem("entity.purchaseplanline._self", "zh-CN", "Takt采购计划明细信息", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseplanline._self", "zh-CN", "采购计划明细信息", "实体名称"),
             // entity.purchaseplanline._self
-            new CultureLineSeedItem("entity.purchaseplanline._self", "zh-HK", "Takt采购计划明细信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseplanline._self", "zh-HK", "采购计划明细信息_hk", "实体名称"),
 
             // entity.purchaseplanline.purchaseplanheaderid
             new CultureLineSeedItem("entity.purchaseplanline.purchaseplanheaderid", "en-US", "采购计划ID_us", "采购计划ID（主子表关系，序列化为 string 以避免 Javascript 精度问题）"),

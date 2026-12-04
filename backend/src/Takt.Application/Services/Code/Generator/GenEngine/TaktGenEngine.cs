@@ -47,7 +47,7 @@ public class TaktGenEngine : ITaktGenEngine
             var global = new ScriptObject();
             var tableModel = genContext.Table ?? new TaktGenHeaderTemplateModel();
             var cols = genContext.Columns ?? [];
-            var baseProfile = TaktGenEntityBaseProfile.Resolve(tableModel.OtherGenOptions);
+            var baseProfile = TaktGenEntityBaseProfile.Resolve(tableModel.EntityBaseTier, tableModel.OtherGenOptions);
 
             // table / columns：小写 + snake_case，模板写 {{ table.entity_namespace }}、{{ col.comment }}
             var tableScript = new ScriptObject();

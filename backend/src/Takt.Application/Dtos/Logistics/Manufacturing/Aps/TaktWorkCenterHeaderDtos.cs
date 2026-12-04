@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Manufacturing.Aps
 // 文件名称：TaktWorkCenterHeaderDtos.cs
-// 创建时间：2026-08-22
+// 创建时间：2026-11-26
 // 创建人：Takt365(Auto Generated)
-// 功能描述：WorkCenter 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktWorkCenterHeader 生成，请按需审阅）
+// 功能描述：WorkCenterHeader 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktWorkCenterHeader 生成，请按需审阅）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -18,7 +18,7 @@ using Takt.Shared.Models;
 namespace Takt.Application.Dtos.Logistics.Manufacturing.Aps;
 
 // ========================================
-// WorkCenter 响应 DTO
+// WorkCenterHeader 响应 DTO
 // ========================================
 
 /// <summary>
@@ -29,14 +29,14 @@ namespace Takt.Application.Dtos.Logistics.Manufacturing.Aps;
 public class TaktWorkCenterHeaderDto : TaktCompanyDtoBase
 {
     /// <summary>
-    /// WorkCenterID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
+    /// WorkCenterHeaderID（适配实体 Id，序列化为 string 以避免 Javascript 精度问题）
     /// </summary>
     [AdaptMember("Id")]
     [JsonConverter(typeof(ValueToStringConverter))]
     public long WorkCenterHeaderId { get; set; }
 
     /// <summary>
-    /// 工作中心编码
+    /// 工作中心编码（前端表单选择编码规则后自动通过 TaktNumbering 工作中心编码规则生成并展示，非手输；单据类型菜单：工作中心）
     /// </summary>
     public string WorkCenterCode { get; set; } = string.Empty;
 
@@ -46,9 +46,29 @@ public class TaktWorkCenterHeaderDto : TaktCompanyDtoBase
     public string WorkCenterDescription { get; set; } = string.Empty;
 
     /// <summary>
+    /// 工作中心类别（字典 logistics_manufacturing_work_center_category；DictValue=0001～0015；默认 0003=工时）
+    /// </summary>
+    public string WorkCenterCategory { get; set; } = "0003";
+
+    /// <summary>
+    /// 用途类别（字典 logistics_manufacturing_work_center_usage_category；DictValue=000～010；默认 009=所有任务单类型）
+    /// </summary>
+    public string UsageCategory { get; set; } = "009";
+
+    /// <summary>
+    /// 有效起始日
+    /// </summary>
+    public DateTime ValidFrom { get; set; } = DateTime.Today;
+
+    /// <summary>
+    /// 有效截止日
+    /// </summary>
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
+
+    /// <summary>
     /// 状态（字典 sys_normal_disable；1=启用，0=禁用）
     /// </summary>
-    public int WorkCenterStatus { get; set; } = 0;
+    public int WorkCenterStatus { get; set; } = 1;
 
     /// <summary>
     /// 工作中心明细列表
@@ -59,11 +79,11 @@ public class TaktWorkCenterHeaderDto : TaktCompanyDtoBase
 }
 
 // ========================================
-// WorkCenter 查询 DTO
+// WorkCenterHeader 查询 DTO
 // ========================================
 
 /// <summary>
-/// WorkCenter 分页查询 DTO
+/// WorkCenterHeader 分页查询 DTO
 /// 继承 TaktPagedQuery
 /// </summary>
 public class TaktWorkCenterHeaderQueryDto : TaktPagedQuery
@@ -89,7 +109,7 @@ public class TaktWorkCenterHeaderQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心编码
+    /// 工作中心编码（前端表单选择编码规则后自动通过 TaktNumbering 工作中心编码规则生成并展示，非手输；单据类型菜单：工作中心）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
@@ -97,6 +117,36 @@ public class TaktWorkCenterHeaderQueryDto : TaktPagedQuery
     /// 工作中心描述
     /// </summary>
     public string? WorkCenterDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 工作中心类别（字典 logistics_manufacturing_work_center_category；DictValue=0001～0015；0001=机器 0002=机器组 0003=工时 0004=工时组 0005=工厂维护 0006=项目管理 0007=生产线 0008=加工单位 0009=人员资源 0010=生产线 0011=地区 0012=站 0014=存储资源 0015=处理单位/存储资源）
+    /// </summary>
+    public string? WorkCenterCategory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 用途类别（字典 logistics_manufacturing_work_center_usage_category；DictValue=000～010；默认 009=所有任务单类型）
+    /// </summary>
+    public string? UsageCategory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 有效起始日（范围查询-开始）
+    /// </summary>
+    public DateTime? ValidFromStart { get; set; }
+
+    /// <summary>
+    /// 有效起始日（范围查询-结束）
+    /// </summary>
+    public DateTime? ValidFromEnd { get; set; }
+
+    /// <summary>
+    /// 有效截止日（范围查询-开始）
+    /// </summary>
+    public DateTime? ValidToStart { get; set; }
+
+    /// <summary>
+    /// 有效截止日（范围查询-结束）
+    /// </summary>
+    public DateTime? ValidToEnd { get; set; }
 
     /// <summary>
     /// 状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -125,11 +175,11 @@ public class TaktWorkCenterHeaderQueryDto : TaktPagedQuery
 }
 
 // ========================================
-// 创建WorkCenter DTO
+// 创建WorkCenterHeader DTO
 // ========================================
 
 /// <summary>
-/// 创建WorkCenter DTO
+/// 创建WorkCenterHeader DTO
 /// </summary>
 public class TaktWorkCenterHeaderCreateDto
 {
@@ -154,10 +204,15 @@ public class TaktWorkCenterHeaderCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心编码
+    /// 工作中心编码（前端表单选择编码规则后自动通过 TaktNumbering 工作中心编码规则生成并展示，非手输；单据类型菜单：工作中心）
     /// </summary>
-    [Required(ErrorMessage = "工作中心编码不能为空")]
+    [Required(ErrorMessage = "工作中心编码（前端表单选择编码规则后自动通过 TaktNumbering 工作中心编码规则生成并展示，非手输；单据类型菜单：工作中心）不能为空")]
     public string WorkCenterCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+    /// </summary>
+    public string? NumberingRuleCode { get; set; }
 
     /// <summary>
     /// 工作中心描述
@@ -166,9 +221,31 @@ public class TaktWorkCenterHeaderCreateDto
     public string WorkCenterDescription { get; set; } = string.Empty;
 
     /// <summary>
+    /// 工作中心类别（字典 logistics_manufacturing_work_center_category；DictValue=0001～0015；默认 0003=工时）
+    /// </summary>
+    [Required(ErrorMessage = "工作中心类别不能为空")]
+    public string WorkCenterCategory { get; set; } = "0003";
+
+    /// <summary>
+    /// 用途类别（字典 logistics_manufacturing_work_center_usage_category；DictValue=000～010；默认 009=所有任务单类型）
+    /// </summary>
+    [Required(ErrorMessage = "用途类别不能为空")]
+    public string UsageCategory { get; set; } = "009";
+
+    /// <summary>
+    /// 有效起始日
+    /// </summary>
+    public DateTime ValidFrom { get; set; } = DateTime.Today;
+
+    /// <summary>
+    /// 有效截止日
+    /// </summary>
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
+
+    /// <summary>
     /// 状态（字典 sys_normal_disable；1=启用，0=禁用）
     /// </summary>
-    public int WorkCenterStatus { get; set; } = 0;
+    public int WorkCenterStatus { get; set; } = 1;
 
     /// <summary>
     /// 工作中心明细列表（子表，级联保存）
@@ -188,17 +265,17 @@ public class TaktWorkCenterHeaderCreateDto
 }
 
 // ========================================
-// 更新WorkCenter DTO
+// 更新WorkCenterHeader DTO
 // ========================================
 
 /// <summary>
-/// 更新WorkCenter DTO
+/// 更新WorkCenterHeader DTO
 /// 继承 TaktWorkCenterHeaderCreateDto，添加 WorkCenterHeaderId 字段
 /// </summary>
 public class TaktWorkCenterHeaderUpdateDto : TaktWorkCenterHeaderCreateDto
 {
     /// <summary>
-    /// WorkCenterID（标识要更新的实体）
+    /// WorkCenterHeaderID（标识要更新的实体）
     /// </summary>
     [Required(ErrorMessage = "ID不能为空")]
     [AdaptMember("Id")]
@@ -213,16 +290,16 @@ public class TaktWorkCenterHeaderUpdateDto : TaktWorkCenterHeaderCreateDto
 }
 
 // ========================================
-// WorkCenter 状态 DTO
+// WorkCenterHeader 状态 DTO
 // ========================================
 
 /// <summary>
-/// WorkCenter 状态更新 DTO
+/// WorkCenterHeader 状态更新 DTO
 /// </summary>
 public class TaktWorkCenterHeaderStatusDto
 {
     /// <summary>
-    /// WorkCenterID
+    /// WorkCenterHeaderID
     /// </summary>
     [Required(ErrorMessage = "ID不能为空")]
     [AdaptMember("Id")]
@@ -241,7 +318,7 @@ public class TaktWorkCenterHeaderStatusDto
 // ========================================
 
 /// <summary>
-/// WorkCenter 导入模板行 DTO
+/// WorkCenterHeader 导入模板行 DTO
 /// </summary>
 public class TaktWorkCenterHeaderTemplateDto
 {
@@ -266,7 +343,7 @@ public class TaktWorkCenterHeaderTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心编码
+    /// 工作中心编码（前端表单选择编码规则后自动通过 TaktNumbering 工作中心编码规则生成并展示，非手输；单据类型菜单：工作中心）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
@@ -274,6 +351,26 @@ public class TaktWorkCenterHeaderTemplateDto
     /// 工作中心描述
     /// </summary>
     public string? WorkCenterDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 工作中心类别（字典 logistics_manufacturing_work_center_category；DictValue=0001～0015；0001=机器 0002=机器组 0003=工时 0004=工时组 0005=工厂维护 0006=项目管理 0007=生产线 0008=加工单位 0009=人员资源 0010=生产线 0011=地区 0012=站 0014=存储资源 0015=处理单位/存储资源）
+    /// </summary>
+    public string? WorkCenterCategory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 用途类别（字典 logistics_manufacturing_work_center_usage_category；DictValue=000～010；默认 009=所有任务单类型）
+    /// </summary>
+    public string? UsageCategory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 有效起始日
+    /// </summary>
+    public DateTime? ValidFrom { get; set; }
+
+    /// <summary>
+    /// 有效截止日
+    /// </summary>
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -298,7 +395,7 @@ public class TaktWorkCenterHeaderTemplateDto
 }
 
 /// <summary>
-/// WorkCenter 导入 DTO（独立实现，不继承 TemplateDto）
+/// WorkCenterHeader 导入 DTO（独立实现，不继承 TemplateDto）
 /// </summary>
 public class TaktWorkCenterHeaderImportDto
 {
@@ -323,7 +420,7 @@ public class TaktWorkCenterHeaderImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心编码
+    /// 工作中心编码（前端表单选择编码规则后自动通过 TaktNumbering 工作中心编码规则生成并展示，非手输；单据类型菜单：工作中心）
     /// </summary>
     public string? WorkCenterCode { get; set; } = string.Empty;
 
@@ -331,6 +428,26 @@ public class TaktWorkCenterHeaderImportDto
     /// 工作中心描述
     /// </summary>
     public string? WorkCenterDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 工作中心类别（字典 logistics_manufacturing_work_center_category；DictValue=0001～0015；0001=机器 0002=机器组 0003=工时 0004=工时组 0005=工厂维护 0006=项目管理 0007=生产线 0008=加工单位 0009=人员资源 0010=生产线 0011=地区 0012=站 0014=存储资源 0015=处理单位/存储资源）
+    /// </summary>
+    public string? WorkCenterCategory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 用途类别（字典 logistics_manufacturing_work_center_usage_category；DictValue=000～010；默认 009=所有任务单类型）
+    /// </summary>
+    public string? UsageCategory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 有效起始日
+    /// </summary>
+    public DateTime? ValidFrom { get; set; }
+
+    /// <summary>
+    /// 有效截止日
+    /// </summary>
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -359,12 +476,12 @@ public class TaktWorkCenterHeaderImportDto
 // ========================================
 
 /// <summary>
-/// WorkCenter 导出 DTO（独立实现，不继承响应 Dto）
+/// WorkCenterHeader 导出 DTO（独立实现，不继承响应 Dto）
 /// </summary>
 public class TaktWorkCenterHeaderExportDto
 {
     /// <summary>
-    /// WorkCenterID
+    /// WorkCenterHeaderID
     /// </summary>
     [AdaptMember("Id")]
     [JsonConverter(typeof(ValueToStringConverter))]
@@ -386,7 +503,7 @@ public class TaktWorkCenterHeaderExportDto
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工作中心编码
+    /// 工作中心编码（前端表单选择编码规则后自动通过 TaktNumbering 工作中心编码规则生成并展示，非手输；单据类型菜单：工作中心）
     /// </summary>
     public string WorkCenterCode { get; set; } = string.Empty;
 
@@ -396,9 +513,29 @@ public class TaktWorkCenterHeaderExportDto
     public string WorkCenterDescription { get; set; } = string.Empty;
 
     /// <summary>
+    /// 工作中心类别（字典 logistics_manufacturing_work_center_category；DictValue=0001～0015；默认 0003=工时）
+    /// </summary>
+    public string WorkCenterCategory { get; set; } = "0003";
+
+    /// <summary>
+    /// 用途类别（字典 logistics_manufacturing_work_center_usage_category；DictValue=000～010；默认 009=所有任务单类型）
+    /// </summary>
+    public string UsageCategory { get; set; } = "009";
+
+    /// <summary>
+    /// 有效起始日
+    /// </summary>
+    public DateTime ValidFrom { get; set; } = DateTime.Today;
+
+    /// <summary>
+    /// 有效截止日
+    /// </summary>
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
+
+    /// <summary>
     /// 状态（字典 sys_normal_disable；1=启用，0=禁用）
     /// </summary>
-    public int WorkCenterStatus { get; set; } = 0;
+    public int WorkCenterStatus { get; set; } = 1;
 
     /// <summary>
     /// 扩展字段JSON

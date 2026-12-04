@@ -18,8 +18,10 @@ import type {
 import type {
   EcMe,
   EcMeCreate,
-  EcMeObsolete,
   EcMeDiscontinuedStatus,
+  EcMeMasterQuery,
+  EcMeObsolete,
+  EcMeQuery,
   EcMeUpdate
 } from '@/types/logistics/manufacturing/engineering-change/ecMe.types';
 import type {
@@ -41,7 +43,7 @@ const EC_ME_API_BASE = 'TaktEcMes';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcMe>>} 分页结果
  */
-export function getEcMeList(queryDto: any): Promise<TaktPagedResult<EcMe>> {
+export function getEcMeList(queryDto: EcMeQuery): Promise<TaktPagedResult<EcMe>> {
   return request<TaktPagedResult<EcMe>>({
     url: `${EC_ME_API_BASE}/list`,
     method: 'get',
@@ -54,7 +56,7 @@ export function getEcMeList(queryDto: any): Promise<TaktPagedResult<EcMe>> {
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcMeMaster>>} 分页结果
  */
-export function getEcMeMasterList(queryDto: any): Promise<TaktPagedResult<EcMeMaster>> {
+export function getEcMeMasterList(queryDto: EcMeMasterQuery): Promise<TaktPagedResult<EcMeMaster>> {
   return request<TaktPagedResult<EcMeMaster>>({
     url: `${EC_ME_API_BASE}/masters`,
     method: 'get',
@@ -226,7 +228,7 @@ export function importEcMe(file: globalThis.File, sheetName?: string): Promise<{
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEcMe(
-  query?: any,
+  query?: EcMeQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -88,6 +88,7 @@
  * 中栏产品 + 右栏明细（机种组选中后加载）
  */
 import { message } from 'ant-design-vue'
+import { readErrorMessage } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
@@ -337,8 +338,7 @@ async function loadProductData() {
       syncProductSelection(null)
     }
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     productDataSource.value = []
     productTotal.value = 0
   } finally {

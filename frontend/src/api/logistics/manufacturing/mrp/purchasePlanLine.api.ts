@@ -19,6 +19,7 @@ import type {
   PurchasePlanLine,
   PurchasePlanLineCreate,
   PurchasePlanLineObsolete,
+  PurchasePlanLineQuery,
   PurchasePlanLineUpdate
 } from '@/types/logistics/manufacturing/mrp/purchasePlanLine.types';
 
@@ -37,7 +38,7 @@ const PURCHASE_PLAN_ITEM_API_BASE = 'TaktPurchasePlanLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchasePlanLine>>} 分页结果
  */
-export function getPurchasePlanLineList(queryDto: any): Promise<TaktPagedResult<PurchasePlanLine>> {
+export function getPurchasePlanLineList(queryDto: PurchasePlanLineQuery): Promise<TaktPagedResult<PurchasePlanLine>> {
   return request<TaktPagedResult<PurchasePlanLine>>({
     url: `${PURCHASE_PLAN_ITEM_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importPurchasePlanLine(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchasePlanLine(
-  query?: any,
+  query?: PurchasePlanLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

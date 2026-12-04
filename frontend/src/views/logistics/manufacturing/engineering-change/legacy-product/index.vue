@@ -195,6 +195,7 @@
  * @module views/logistics/manufacturing/engineering-change/legacy-product
  */
 import '../ec-list-layout.css'
+import { readRecordId, readErrorMessage } from '@/utils/taktExternalNormalize'
 import { message } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
@@ -379,8 +380,7 @@ const columns = computed<TableColumnsType>(() => [
  * @returns {string} 明细 ID
  */
 const getEcLegacyProductId = (record: EcLegacyProductRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 
 /**
@@ -485,8 +485,7 @@ async function loadData() {
     total.value = res.total ?? 0
   } catch (error: unknown) {
     logger.error('[EcLegacyProduct] 加载数据失败', { error })
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+        message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -608,8 +607,7 @@ async function handleExport() {
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: unknown) {
     logger.error('[EcLegacyProduct] 导出失败', { error })
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.export.failed', { target: pi.self() }))
+        message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }

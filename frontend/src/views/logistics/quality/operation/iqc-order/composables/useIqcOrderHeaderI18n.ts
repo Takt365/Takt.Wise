@@ -29,7 +29,7 @@ export const IQCORDER_LIST_FIELDS = [
   'totalQualifiedQuantity',
   'totalUnqualifiedQuantity',
   'totalInspectionReturnQuantity',
-  'judgeBy',
+  'judgeByEmployeeName',
   'judgeDate',
   'judgeDescription',
   'judgeStatus',
@@ -38,7 +38,21 @@ export const IQCORDER_LIST_FIELDS = [
 
 /** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
 export const IQCORDER_PLACEHOLDER = {
-
+  plantCode: 'optional',
+  cultureCode: 'optional',
+  sourceCode: 'select',
+  supplierCode: 'select',
+  inspectionDate: 'select',
+  totalPurchaseQuantity: 'optional',
+  totalSampleQuantity: 'optional',
+  totalQualifiedQuantity: 'optional',
+  totalUnqualifiedQuantity: 'optional',
+  totalInspectionReturnQuantity: 'optional',
+  judgeByEmployeeName: 'optional',
+  judgeDate: 'select',
+  judgeDescription: 'optional',
+  judgeStatus: 'select',
+  remark: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
 /** 表单 ph() 可接受的字段（与 PLACEHOLDER 键一致，避免与 LIST_FIELDS 导航列混用） */

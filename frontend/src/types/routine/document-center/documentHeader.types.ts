@@ -14,6 +14,7 @@ import type {
   ApprovalDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { DocumentVersionUpdate } from '@/types/routine/document-center/documentVersion.types';
 
 /**
  * 文管中心主实体 支持制度、流程、模板等文档的分类、版本与权限控制；需审批通过后发布（草稿→审批→发布） 审批态见基类 ApprovalStatus，字典 sys_approval_status
@@ -154,7 +155,6 @@ export interface DocumentHeader extends ApprovalDtoBase {
   versions?: DocumentVersion[];
 
 }
-
 
 /**
  * DocumentHeader 分页查询 DTO
@@ -380,7 +380,6 @@ export interface DocumentHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建DocumentHeader DTO
  * 对应前端 DocumentHeaderCreate
@@ -544,7 +543,6 @@ export interface DocumentHeaderCreate {
 
 }
 
-
 /**
  * 更新DocumentHeader DTO
  * 继承 TaktDocumentHeaderCreateDto，添加 DocumentHeaderId 字段
@@ -560,10 +558,9 @@ export interface DocumentHeaderUpdate extends DocumentHeaderCreate {
   /**
    * 版本历史列表（主子表关系）（子表，级联保存）
    */
-  versions?: any;
+  versions?: DocumentVersionUpdate[];
 
 }
-
 
 /**
  * DocumentHeader 状态更新 DTO
@@ -583,7 +580,6 @@ export interface DocumentStatus {
 
 }
 
-
 /**
  * DocumentHeader 排序更新 DTO
  * 对应前端 DocumentSort
@@ -601,7 +597,6 @@ export interface DocumentSort {
   sortOrder: number;
 
 }
-
 
 /**
  * DocumentHeader 导入模板行 DTO
@@ -761,7 +756,6 @@ export interface DocumentHeaderTemplate {
 
 }
 
-
 /**
  * DocumentHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 DocumentHeaderImport
@@ -919,7 +913,6 @@ export interface DocumentHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * DocumentHeader 导出 DTO（独立实现，不继承响应 Dto）

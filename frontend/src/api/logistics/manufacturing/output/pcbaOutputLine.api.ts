@@ -19,6 +19,7 @@ import type {
   PcbaOutputLine,
   PcbaOutputLineCreate,
   PcbaOutputLineObsolete,
+  PcbaOutputLineQuery,
   PcbaOutputLineStatus,
   PcbaOutputLineUpdate
 } from '@/types/logistics/manufacturing/output/pcbaOutputLine.types';
@@ -38,7 +39,7 @@ const PCBA_OUTPUT_LINE_API_BASE = 'TaktPcbaOutputLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PcbaOutputLine>>} 分页结果
  */
-export function getPcbaOutputLineList(queryDto: any): Promise<TaktPagedResult<PcbaOutputLine>> {
+export function getPcbaOutputLineList(queryDto: PcbaOutputLineQuery): Promise<TaktPagedResult<PcbaOutputLine>> {
   return request<TaktPagedResult<PcbaOutputLine>>({
     url: `${PCBA_OUTPUT_LINE_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importPcbaOutputLine(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPcbaOutputLine(
-  query?: any,
+  query?: PcbaOutputLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

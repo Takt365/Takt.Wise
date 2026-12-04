@@ -18,6 +18,7 @@ import type {
 import type {
   EmployeeJoined,
   EmployeeJoinedCreate,
+  EmployeeJoinedQuery,
   EmployeeJoinedUpdate
 } from '@/types/human-resource/personnel/employeeJoined.types';
 
@@ -36,7 +37,7 @@ const EMPLOYEE_JOINED_API_BASE = 'TaktEmployeeJoineds';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeJoined>>} 分页结果
  */
-export function getEmployeeJoinedList(queryDto: any): Promise<TaktPagedResult<EmployeeJoined>> {
+export function getEmployeeJoinedList(queryDto: EmployeeJoinedQuery): Promise<TaktPagedResult<EmployeeJoined>> {
   return request<TaktPagedResult<EmployeeJoined>>({
     url: `${EMPLOYEE_JOINED_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importEmployeeJoined(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeJoined(
-  query?: any,
+  query?: EmployeeJoinedQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

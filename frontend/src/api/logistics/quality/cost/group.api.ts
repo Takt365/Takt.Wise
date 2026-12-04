@@ -18,6 +18,7 @@ import type {
 import type {
   CostGroup,
   CostGroupCreate,
+  CostGroupQuery,
   CostGroupSort,
   CostGroupStatus,
   CostGroupUpdate
@@ -38,7 +39,7 @@ const COST_GROUP_API_BASE = 'TaktCostGroups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CostGroup>>} 分页结果
  */
-export function getCostGroupList(queryDto: any): Promise<TaktPagedResult<CostGroup>> {
+export function getCostGroupList(queryDto: CostGroupQuery): Promise<TaktPagedResult<CostGroup>> {
   return request<TaktPagedResult<CostGroup>>({
     url: `${COST_GROUP_API_BASE}/list`,
     method: 'get',
@@ -215,7 +216,7 @@ export function importCostGroup(file: globalThis.File, sheetName?: string): Prom
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCostGroup(
-  query?: any,
+  query?: CostGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

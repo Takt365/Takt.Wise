@@ -5,7 +5,7 @@
 // 创建时间：2025-02-02
 // 创建人：Takt365(Cursor AI)
 // 功能描述：PCBA明细实体，按生产时段、班组、设备、板别等记录完成数、标准产能、工数、未达成等
-// 累计完成数：按工单号+班次+PCB板别+面板别汇总全部明细当日完成数（见 TaktPcbaOutputLineDerivedFieldsHelper）
+// 累计完成数：保存时按同一工单+PCB板别+面板别合计未作废明细的当日完成数（见 TaktPcbaOutputLineDerivedFieldsHelper）
 // 标准产能：人员小时产能 = DirectLabor×60÷StdMinutes×标准生产稼动率(%)；设备小时产能 = 60÷StdMinutes×设备时间稼动率(%)
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
@@ -25,7 +25,7 @@ namespace Takt.Domain.Entities.Logistics.Manufacturing.Output;
 [SugarIndex("ix_pcba_output_line_is_deleted", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(IsDeleted), OrderByType.Asc, false)]
 [SugarIndex("ix_takt_logistics_manufacturing_output_pcba_line_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PcbaOutputHeaderId), OrderByType.Asc, nameof(TeamCode), OrderByType.Asc, nameof(ShiftNo), OrderByType.Asc, nameof(PcbBoardType), OrderByType.Asc, nameof(PanelSide), OrderByType.Asc, nameof(LineNumber), OrderByType.Asc, true)]
 [SugarIndex("ix_takt_logistics_manufacturing_output_pcba_line_pcba_output_header_id", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PcbaOutputHeaderId), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_manufacturing_output_pcba_line_completion_bucket", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(ProdOrderCode), OrderByType.Asc, nameof(ShiftNo), OrderByType.Asc, nameof(PcbBoardType), OrderByType.Asc, nameof(PanelSide), OrderByType.Asc, false)]
+[SugarIndex("ix_takt_logistics_manufacturing_output_pcba_line_completion_bucket", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(ProdOrderCode), OrderByType.Asc, nameof(PcbBoardType), OrderByType.Asc, nameof(PanelSide), OrderByType.Asc, false)]
 public class TaktPcbaOutputLine : TaktCompanyEntityBase
 {
     /// <summary>
@@ -60,7 +60,7 @@ public class TaktPcbaOutputLine : TaktCompanyEntityBase
     public string TeamCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id）
+    /// 生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id；可空，未选时存空串）
     /// </summary>
     [SugarColumn(ColumnName = "prod_equip_code", ColumnDescription = "生产设备", Length = 18, ColumnDataType = "nvarchar", IsNullable = false)]
     public string ProdEquipCode { get; set; } = string.Empty;
@@ -108,13 +108,13 @@ public class TaktPcbaOutputLine : TaktCompanyEntityBase
     public decimal StdEquipmentCapacity { get; set; } = 0;
 
     /// <summary>
-    /// PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）
+    /// PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；可空；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）
     /// </summary>
     [SugarColumn(ColumnName = "pcb_board_type", ColumnDescription = "PCB板别", Length = 40, ColumnDataType = "nvarchar", IsNullable = false)]
     public string PcbBoardType { get; set; } = string.Empty;
 
     /// <summary>
-    /// 面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）
+    /// 面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；可空；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）
     /// </summary>
     [SugarColumn(ColumnName = "panel_side", ColumnDescription = "面板别", Length = 40, ColumnDataType = "nvarchar", IsNullable = false)]
     public string PanelSide { get; set; } = string.Empty;
@@ -132,19 +132,19 @@ public class TaktPcbaOutputLine : TaktCompanyEntityBase
     public decimal DailyCompletedQty { get; set; } = 0;
 
     /// <summary>
-    /// 累计完成数（计算结果：同工单号+班次+PCB板别+面板别桶内全部明细当日完成数合计）
+    /// 累计完成数（保存时自动计算：同一工单+PCB板别+面板别下未作废明细的当日完成数合计）
     /// </summary>
     [SugarColumn(ColumnName = "total_completed_qty", ColumnDescription = "累计完成数", ColumnDataType = "decimal", Length = 18, DecimalDigits = 1, IsNullable = false, DefaultValue = "0")]
     public decimal TotalCompletedQty { get; set; } = 0;
 
     /// <summary>
-    /// 完成状态（计算结果：字典 logistics_manufacturing_pcba_completed_status；0=未完成 1=部分完成 2=已完成；按累计完成数与批次数量比较）
+    /// 完成状态（字典 logistics_manufacturing_pcba_completed_status；0=未完成 1=部分完成 2=已完成；表单可选）
     /// </summary>
     [SugarColumn(ColumnName = "completed_status", ColumnDescription = "完成状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int CompletedStatus { get; set; } = 0;
 
     /// <summary>
-    /// 序列号（明细级）
+    /// 序列号（明细级；可空，未填时存空串）
     /// </summary>
     [SugarColumn(ColumnName = "serial_code", ColumnDescription = "序列号", Length = 80, ColumnDataType = "nvarchar", IsNullable = false)]
     public string SerialCode { get; set; } = string.Empty;
@@ -252,13 +252,13 @@ public class TaktPcbaOutputLine : TaktCompanyEntityBase
     public string? UnachievedDescription { get; set; }
 
     /// <summary>
-    /// 报工工时(分钟)
+    /// 报工工时(分钟)（计算结果；表单只读）
     /// </summary>
     [SugarColumn(ColumnName = "confirm_minutes", ColumnDescription = "报工工时", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
     public decimal ConfirmMinutes { get; set; } = 0;
 
     /// <summary>
-    /// 混合生产（0=非混合；N=此生产时段内另有N笔报工）
+    /// 混合生产（计算结果；0=非混合；N=此生产时段内另有N笔报工；表单只读）
     /// </summary>
     [SugarColumn(ColumnName = "mixed_prod", ColumnDescription = "混合生产", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int MixedProd { get; set; } = 0;

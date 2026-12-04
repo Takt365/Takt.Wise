@@ -187,36 +187,13 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('discountRate')"
-                name="discountRate"
-              >
-                <a-input-number
-                  v-model:value="formState.discountRate"
-                  :placeholder="pi.ph('discountRate')"
-                  style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('discountAmount')"
-                name="discountAmount"
-              >
-                <a-input-number
-                  v-model:value="formState.discountAmount"
-                  :placeholder="pi.ph('discountAmount')"
-                  style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('taxIncludedAmount')"
                 name="taxIncludedAmount"
               >
                 <a-input-number
                   v-model:value="formState.taxIncludedAmount"
-                  :placeholder="pi.ph('taxIncludedAmount')"
+                  disabled
+                  :precision="5"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -228,7 +205,8 @@
               >
                 <a-input-number
                   v-model:value="formState.untaxedAmount"
-                  :placeholder="pi.ph('untaxedAmount')"
+                  disabled
+                  :precision="5"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -240,7 +218,8 @@
               >
                 <a-input-number
                   v-model:value="formState.taxAmount"
-                  :placeholder="pi.ph('taxAmount')"
+                  disabled
+                  :precision="5"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -252,7 +231,8 @@
               >
                 <a-input-number
                   v-model:value="formState.salesAmount"
-                  :placeholder="pi.ph('salesAmount')"
+                  disabled
+                  :precision="5"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -415,12 +395,14 @@
  */
 
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useSalesOrderLineI18n } from '../composables/useOrderLineI18n'
 
 /** 实体字段 i18n */
 const pi = useSalesOrderLineI18n()
 
+import { calculateSalesOrderRounding } from '@/api/logistics/sales/orderHeader.api'
 import type { SalesOrderLineCreate } from '@/types/logistics/sales/orderLine.types'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
@@ -461,9 +443,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNumber","materialCode","salesUnit","orderQuantity","pricingConditionCode","pricingConditionLineNumber","targetQuantity","shippedQuantity","salesPerUnit","salesUnitPrice","discountRate","discountAmount","taxIncludedAmount","untaxedAmount","taxAmount","salesAmount","grossWeight","netWeight","weightUnit","volume","volumeUnit","profitCenterCode","deliveryStatus","isObsolete"]
-
-
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNumber","materialCode","salesUnit","orderQuantity","pricingConditionCode","pricingConditionLineNumber","targetQuantity","shippedQuantity","salesPerUnit","salesUnitPrice","taxIncludedAmount","untaxedAmount","taxAmount","salesAmount","grossWeight","netWeight","weightUnit","volume","volumeUnit","profitCenterCode","deliveryStatus","isObsolete"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -486,12 +466,64 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   salesPerUnit: 1000,
-  deliveryStatus: 0
+  deliveryStatus: 0,
+  untaxedAmount: 0,
+  taxAmount: 0,
+  taxIncludedAmount: 0,
+  salesAmount: 0,
 }
+
+/** 金额计算序号，丢弃过期响应 */
+let salesOrderLineAmountSeq = 0
+
+/**
+ * 按主表税码计算本行未税、税费、含税、销售金额
+ * @returns {Promise<void>}
+ */
+async function applySalesOrderLineAmounts() {
+  const taxCode = String(props.masterRow?.taxCode ?? '').trim()
+  const salesOrderHeaderId = String(props.masterId ?? '')
+  if (!taxCode && !salesOrderHeaderId) {
+    return
+  }
+  const current = ++salesOrderLineAmountSeq
+  try {
+    const result = await calculateSalesOrderRounding({
+      taxCode,
+      salesOrderHeaderId,
+      lines: [{
+        orderQuantity: Number(formState.orderQuantity ?? 0),
+        salesPerUnit: Number(formState.salesPerUnit ?? 1000),
+        salesUnitPrice: Number(formState.salesUnitPrice ?? 0),
+        isObsolete: Number(formState.isObsolete ?? 0),
+      }],
+    })
+    if (current !== salesOrderLineAmountSeq) {
+      return
+    }
+    const line = result.lines[0]
+    if (!line) {
+      return
+    }
+    formState.untaxedAmount = line.untaxedAmount
+    formState.taxAmount = line.taxAmount
+    formState.taxIncludedAmount = line.taxIncludedAmount
+    formState.salesAmount = line.salesAmount
+  } catch {
+    // 税码未配置时保留原值，保存时由后端提示
+  }
+}
+
+watch(
+  () => [formState.orderQuantity, formState.salesPerUnit, formState.salesUnitPrice, formState.isObsolete, props.masterId, props.masterRow?.taxCode],
+  () => {
+    void applySalesOrderLineAmounts()
+  },
+)
 
 /** 写入表单默认值（新增 / resetFields / 弹窗再次打开时） */
 function applyFormDefaults(target: Record<string, unknown>) {
@@ -506,14 +538,12 @@ onMounted(() => {
   void dictLineStore.loadAllDictLineAsync()
 })
 
-
-
 /** 编辑态灌入 formData；新增态恢复默认值（须含 salesOrderLineId 才视为编辑） */
 watch(
   () => props.formData,
   (val) => {
     if (val?.salesOrderLineId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -525,7 +555,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -636,32 +666,6 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  discountRate: [{
-    validator: async (_rule, value) => {
-      if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('discountRate'))
-      }
-      const num = typeof value === 'number' ? value : Number(value)
-      if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('discountRate'))
-      }
-      return Promise.resolve()
-    },
-    trigger: 'change'
-  }],
-  discountAmount: [{
-    validator: async (_rule, value) => {
-      if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('discountAmount'))
-      }
-      const num = typeof value === 'number' ? value : Number(value)
-      if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('discountAmount'))
-      }
-      return Promise.resolve()
-    },
-    trigger: 'change'
-  }],
   taxIncludedAmount: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
@@ -749,7 +753,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（含主表外键 salesOrderHeaderId） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -809,26 +813,6 @@ function getValues(): Record<string, any> {
       const numsalesUnitPrice = typeof rawsalesUnitPrice === 'number' ? rawsalesUnitPrice : Number(rawsalesUnitPrice)
       if (Number.isFinite(numsalesUnitPrice)) payload.salesUnitPrice = numsalesUnitPrice
       else delete payload.salesUnitPrice
-    }
-  }
-  if ('discountRate' in payload) {
-    const rawdiscountRate = payload.discountRate
-    if (rawdiscountRate === undefined || rawdiscountRate === null || rawdiscountRate === '') {
-      delete payload.discountRate
-    } else {
-      const numdiscountRate = typeof rawdiscountRate === 'number' ? rawdiscountRate : Number(rawdiscountRate)
-      if (Number.isFinite(numdiscountRate)) payload.discountRate = numdiscountRate
-      else delete payload.discountRate
-    }
-  }
-  if ('discountAmount' in payload) {
-    const rawdiscountAmount = payload.discountAmount
-    if (rawdiscountAmount === undefined || rawdiscountAmount === null || rawdiscountAmount === '') {
-      delete payload.discountAmount
-    } else {
-      const numdiscountAmount = typeof rawdiscountAmount === 'number' ? rawdiscountAmount : Number(rawdiscountAmount)
-      if (Number.isFinite(numdiscountAmount)) payload.discountAmount = numdiscountAmount
-      else delete payload.discountAmount
     }
   }
   if ('taxIncludedAmount' in payload) {
@@ -963,7 +947,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesOrderLineId)
+  applyScopeDefaults(formState, !props.formData?.salesOrderLineId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

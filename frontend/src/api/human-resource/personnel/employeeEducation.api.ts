@@ -18,6 +18,7 @@ import type {
 import type {
   EmployeeEducation,
   EmployeeEducationCreate,
+  EmployeeEducationQuery,
   EmployeeEducationUpdate
 } from '@/types/human-resource/personnel/employeeEducation.types';
 
@@ -36,7 +37,7 @@ const EMPLOYEE_EDUCATION_API_BASE = 'TaktEmployeeEducations';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeEducation>>} 分页结果
  */
-export function getEmployeeEducationList(queryDto: any): Promise<TaktPagedResult<EmployeeEducation>> {
+export function getEmployeeEducationList(queryDto: EmployeeEducationQuery): Promise<TaktPagedResult<EmployeeEducation>> {
   return request<TaktPagedResult<EmployeeEducation>>({
     url: `${EMPLOYEE_EDUCATION_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importEmployeeEducation(file: globalThis.File, sheetName?: strin
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeEducation(
-  query?: any,
+  query?: EmployeeEducationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

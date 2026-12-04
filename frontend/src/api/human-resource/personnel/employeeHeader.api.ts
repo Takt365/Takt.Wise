@@ -18,8 +18,9 @@ import type {
 import type {
   EmployeeHeader,
   EmployeeHeaderCreate,
-  EmployeeStatus,
-  EmployeeHeaderUpdate
+  EmployeeHeaderQuery,
+  EmployeeHeaderUpdate,
+  EmployeeStatus
 } from '@/types/human-resource/personnel/employeeHeader.types';
 
 /**
@@ -37,7 +38,7 @@ const EMPLOYEE_API_BASE = 'TaktEmployeeHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeHeader>>} 分页结果
  */
-export function getEmployeeHeaderList(queryDto: any): Promise<TaktPagedResult<EmployeeHeader>> {
+export function getEmployeeHeaderList(queryDto: EmployeeHeaderQuery): Promise<TaktPagedResult<EmployeeHeader>> {
   return request<TaktPagedResult<EmployeeHeader>>({
     url: `${EMPLOYEE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importEmployeeHeader(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeHeader(
-  query?: any,
+  query?: EmployeeHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

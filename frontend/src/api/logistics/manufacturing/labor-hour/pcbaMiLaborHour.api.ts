@@ -18,6 +18,7 @@ import type {
 import type {
   PcbaMiLaborHour,
   PcbaMiLaborHourCreate,
+  PcbaMiLaborHourQuery,
   PcbaMiLaborHourUpdate
 } from '@/types/logistics/manufacturing/labor-hour/pcbaMiLaborHour.types';
 
@@ -36,7 +37,7 @@ const PCBA_MI_LABOR_HOUR_API_BASE = 'TaktPcbaMiLaborHours';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PcbaMiLaborHour>>} 分页结果
  */
-export function getPcbaMiLaborHourList(queryDto: any): Promise<TaktPagedResult<PcbaMiLaborHour>> {
+export function getPcbaMiLaborHourList(queryDto: PcbaMiLaborHourQuery): Promise<TaktPagedResult<PcbaMiLaborHour>> {
   return request<TaktPagedResult<PcbaMiLaborHour>>({
     url: `${PCBA_MI_LABOR_HOUR_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importPcbaMiLaborHour(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPcbaMiLaborHour(
-  query?: any,
+  query?: PcbaMiLaborHourQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

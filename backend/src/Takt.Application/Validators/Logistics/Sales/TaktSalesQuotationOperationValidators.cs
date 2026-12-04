@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Sales
 // 文件名称：TaktSalesQuotationOperationValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：SalesQuotationOperation 关联 DTO FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktSalesQuotationOperation 生成，请按需审阅）
 // 
@@ -36,6 +36,9 @@ public class TaktSalesQuotationOperationDtoValidator : AbstractValidator<TaktSal
         RuleFor(x => x.SalesQuotationCode)
             .NotEmpty().WithMessage("销售报价编码不能为空")
             .MaximumLength(20).WithMessage("销售报价编码长度不能超过20个字符");
+        RuleFor(x => x.RoutingCode)
+            .NotEmpty().WithMessage("工艺路线编码不能为空")
+            .MaximumLength(30).WithMessage("工艺路线编码长度不能超过30个字符");
         RuleFor(x => x.WorkCenter)
             .NotEmpty().WithMessage("工作中心不能为空")
             .MaximumLength(10).WithMessage("工作中心长度不能超过10个字符");

@@ -18,9 +18,11 @@ import type {
 import type {
   CustomerServiceContractRequest,
   CustomerServiceContractRequestCreate,
-  CustomerServiceRequestSort,
+  CustomerServiceContractRequestQuery,
   CustomerServiceContractRequestStatus,
-  CustomerServiceContractRequestUpdate
+  CustomerServiceContractRequestUpdate,
+  CustomerServiceRequestQuery,
+  CustomerServiceRequestSort
 } from '@/types/logistics/customer-service/request.types';
 
 /**
@@ -38,7 +40,7 @@ const CUSTOMER_SERVICE_CONTRACT_REQUEST_API_BASE = 'TaktCustomerServiceContractR
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CustomerServiceContractRequest>>} 分页结果
  */
-export function getCustomerServiceRequestList(queryDto: any): Promise<TaktPagedResult<CustomerServiceContractRequest>> {
+export function getCustomerServiceRequestList(queryDto: CustomerServiceRequestQuery): Promise<TaktPagedResult<CustomerServiceContractRequest>> {
   return request<TaktPagedResult<CustomerServiceContractRequest>>({
     url: `${CUSTOMER_SERVICE_CONTRACT_REQUEST_API_BASE}/list`,
     method: 'get',
@@ -214,7 +216,7 @@ export function importCustomerServiceContractRequest(file: globalThis.File, shee
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCustomerServiceContractRequest(
-  query?: any,
+  query?: CustomerServiceContractRequestQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

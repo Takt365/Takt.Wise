@@ -101,9 +101,9 @@ public class TaktEmployeeReassignmentDto : TaktApprovalDtoBase
     public string? ToPostName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
     /// 调动原因
@@ -214,14 +214,14 @@ public class TaktEmployeeReassignmentQueryDto : TaktPagedQuery
     public string? ToPostName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生效日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
-    public DateTime? EffectiveDateStart { get; set; }
+    public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
-    public DateTime? EffectiveDateEnd { get; set; }
+    public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
     /// 调动原因
@@ -387,9 +387,9 @@ public class TaktEmployeeReassignmentCreateDto
     public string? ToPostName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
     /// 调动原因
@@ -523,9 +523,9 @@ public class TaktEmployeeReassignmentTemplateDto
     public string? ToPostName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
     /// 调动原因
@@ -635,9 +635,9 @@ public class TaktEmployeeReassignmentImportDto
     public string? ToPostName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
     /// 调动原因
@@ -753,9 +753,9 @@ public class TaktEmployeeReassignmentExportDto
     public string? ToPostName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
     /// 调动原因

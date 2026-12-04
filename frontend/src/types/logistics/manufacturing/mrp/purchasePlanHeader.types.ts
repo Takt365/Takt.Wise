@@ -14,6 +14,7 @@ import type {
   ApprovalDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { PurchasePlanLineUpdate } from '@/types/logistics/manufacturing/mrp/purchasePlanLine.types';
 
 /**
  * Takt采购计划实体（公司级；TaktMaterialRequirementsPlanningHeader 运算产出，可转采购申请或订单）
@@ -134,7 +135,6 @@ export interface PurchasePlanHeader extends ApprovalDtoBase {
   items?: PurchasePlanLine[];
 
 }
-
 
 /**
  * PurchasePlanHeader 分页查询 DTO
@@ -330,7 +330,6 @@ export interface PurchasePlanHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建PurchasePlanHeader DTO
  * 对应前端 PurchasePlanHeaderCreate
@@ -464,7 +463,6 @@ export interface PurchasePlanHeaderCreate {
 
 }
 
-
 /**
  * 更新PurchasePlanHeader DTO
  * 继承 TaktPurchasePlanHeaderCreateDto，添加 PurchasePlanHeaderId 字段
@@ -480,10 +478,9 @@ export interface PurchasePlanHeaderUpdate extends PurchasePlanHeaderCreate {
   /**
    * 采购计划明细列表（主子表关系，一个计划可有多个明细行）（子表，级联保存）
    */
-  items?: any;
+  items?: PurchasePlanLineUpdate[];
 
 }
-
 
 /**
  * PurchasePlanHeader 状态更新 DTO
@@ -502,7 +499,6 @@ export interface PurchasePlanHeaderStatus {
   planStatus: number;
 
 }
-
 
 /**
  * PurchasePlanHeader 导入模板行 DTO
@@ -637,7 +633,6 @@ export interface PurchasePlanHeaderTemplate {
 
 }
 
-
 /**
  * PurchasePlanHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 PurchasePlanHeaderImport
@@ -770,7 +765,6 @@ export interface PurchasePlanHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * PurchasePlanHeader 导出 DTO（独立实现，不继承响应 Dto）

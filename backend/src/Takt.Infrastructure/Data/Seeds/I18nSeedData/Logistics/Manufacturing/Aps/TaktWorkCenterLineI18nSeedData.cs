@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Aps
 // 文件名称：TaktWorkCenterLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：WorkCenterLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktWorkCenterLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -161,6 +161,15 @@ public class TaktWorkCenterLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.workcenterline.resourcestatus", "zh-CN", "资源状态", "状态（字典 sys_normal_disable；1=启用，0=禁用）"),
             // entity.workcenterline.resourcestatus
             new CultureLineSeedItem("entity.workcenterline.resourcestatus", "zh-HK", "资源状态_hk", "状态（字典 sys_normal_disable；1=启用，0=禁用）"),
+
+            // entity.workcenterline.workcenterheader
+            new CultureLineSeedItem("entity.workcenterline.workcenterheader", "en-US", "工作中心_us", "工作中心（主表）"),
+            // entity.workcenterline.workcenterheader
+            new CultureLineSeedItem("entity.workcenterline.workcenterheader", "ja-JP", "工作中心_jp", "工作中心（主表）"),
+            // entity.workcenterline.workcenterheader
+            new CultureLineSeedItem("entity.workcenterline.workcenterheader", "zh-CN", "工作中心", "工作中心（主表）"),
+            // entity.workcenterline.workcenterheader
+            new CultureLineSeedItem("entity.workcenterline.workcenterheader", "zh-HK", "工作中心_hk", "工作中心（主表）"),
         };
     }
 

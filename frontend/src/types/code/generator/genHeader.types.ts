@@ -14,6 +14,7 @@ import type {
   TaktPagedQuery,
   TenantCoreDtoBase
 } from '@/types/common.types';
+import type { GenLineUpdate } from '@/types/code/generator/genLine.types';
 
 /**
  * Takt代码生成表配置实体 特例：继承组合 4：无关联工厂、无语言（TaktTenantCoreEntityBase）
@@ -109,6 +110,10 @@ export interface GenHeader extends TenantCoreDtoBase {
   namePrefix?: string;
 
   /**
+   * 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表可填，库表可空）
+   */
+  entityBaseTier?: string;
+  /**
    * 实体命名空间（默认当前项目：Takt.Domain.Entities）
    */
   entityNamespace?: string;
@@ -119,12 +124,12 @@ export interface GenHeader extends TenantCoreDtoBase {
   entityClassName: string;
 
   /**
-   * 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+   * 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
    */
   dtoNamespace?: string;
 
   /**
-   * 传输对象 Dto 类名
+   * 传输对象类名
    */
   dtoClassName?: string;
 
@@ -275,7 +280,6 @@ export interface GenHeader extends TenantCoreDtoBase {
 
 }
 
-
 /**
  * GenHeader 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -369,6 +373,10 @@ export interface GenHeaderQuery extends TaktPagedQuery {
   namePrefix?: string;
 
   /**
+   * 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表可填，库表可空）
+   */
+  entityBaseTier?: string;
+  /**
    * 实体命名空间（默认当前项目：Takt.Domain.Entities）
    */
   entityNamespace?: string;
@@ -379,12 +387,12 @@ export interface GenHeaderQuery extends TaktPagedQuery {
   entityClassName?: string;
 
   /**
-   * 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+   * 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
    */
   dtoNamespace?: string;
 
   /**
-   * 传输对象 Dto 类名
+   * 传输对象类名
    */
   dtoClassName?: string;
 
@@ -545,7 +553,6 @@ export interface GenHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建GenHeader DTO
  * 对应前端 GenHeaderCreate
@@ -638,6 +645,10 @@ export interface GenHeaderCreate {
   namePrefix?: string;
 
   /**
+   * 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表可填，库表可空）
+   */
+  entityBaseTier?: string;
+  /**
    * 实体命名空间（默认当前项目：Takt.Domain.Entities）
    */
   entityNamespace?: string;
@@ -648,12 +659,12 @@ export interface GenHeaderCreate {
   entityClassName: string;
 
   /**
-   * 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+   * 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
    */
   dtoNamespace?: string;
 
   /**
-   * 传输对象 Dto 类名
+   * 传输对象类名
    */
   dtoClassName?: string;
 
@@ -809,7 +820,6 @@ export interface GenHeaderCreate {
 
 }
 
-
 /**
  * 更新GenHeader DTO
  * 继承 TaktGenHeaderCreateDto，添加 GenHeaderId 字段
@@ -825,10 +835,9 @@ export interface GenHeaderUpdate extends GenHeaderCreate {
   /**
    * 字段配置列表（子表，外键：TaktGenLine.GenHeaderId 关联本表 Id）（子表，级联保存）
    */
-  columns?: any;
+  columns?: GenLineUpdate[];
 
 }
-
 
 /**
  * GenHeader 导入模板行 DTO
@@ -922,6 +931,10 @@ export interface GenHeaderTemplate {
   namePrefix?: string;
 
   /**
+   * 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表可填，库表可空）
+   */
+  entityBaseTier?: string;
+  /**
    * 实体命名空间（默认当前项目：Takt.Domain.Entities）
    */
   entityNamespace?: string;
@@ -932,12 +945,12 @@ export interface GenHeaderTemplate {
   entityClassName?: string;
 
   /**
-   * 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+   * 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
    */
   dtoNamespace?: string;
 
   /**
-   * 传输对象 Dto 类名
+   * 传输对象类名
    */
   dtoClassName?: string;
 
@@ -1092,7 +1105,6 @@ export interface GenHeaderTemplate {
   remark?: string;
 
 }
-
 
 /**
  * GenHeader 导入 DTO（独立实现，不继承 TemplateDto）
@@ -1186,6 +1198,10 @@ export interface GenHeaderImport {
   namePrefix?: string;
 
   /**
+   * 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表可填，库表可空）
+   */
+  entityBaseTier?: string;
+  /**
    * 实体命名空间（默认当前项目：Takt.Domain.Entities）
    */
   entityNamespace?: string;
@@ -1196,12 +1212,12 @@ export interface GenHeaderImport {
   entityClassName?: string;
 
   /**
-   * 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+   * 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
    */
   dtoNamespace?: string;
 
   /**
-   * 传输对象 Dto 类名
+   * 传输对象类名
    */
   dtoClassName?: string;
 
@@ -1357,7 +1373,6 @@ export interface GenHeaderImport {
 
 }
 
-
 /**
  * GenHeader 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 GenHeaderExport
@@ -1450,6 +1465,10 @@ export interface GenHeaderExport {
   namePrefix?: string;
 
   /**
+   * 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表可填，库表可空）
+   */
+  entityBaseTier?: string;
+  /**
    * 实体命名空间（默认当前项目：Takt.Domain.Entities）
    */
   entityNamespace?: string;
@@ -1460,12 +1479,12 @@ export interface GenHeaderExport {
   entityClassName: string;
 
   /**
-   * 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+   * 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
    */
   dtoNamespace?: string;
 
   /**
-   * 传输对象 Dto 类名
+   * 传输对象类名
    */
   dtoClassName?: string;
 

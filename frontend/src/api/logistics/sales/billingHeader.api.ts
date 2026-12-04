@@ -18,6 +18,7 @@ import type {
 import type {
   SalesBillingHeader,
   SalesBillingHeaderCreate,
+  SalesBillingHeaderQuery,
   SalesBillingHeaderStatus,
   SalesBillingHeaderUpdate
 } from '@/types/logistics/sales/billingHeader.types';
@@ -37,7 +38,7 @@ const SALES_BILLING_HEADER_API_BASE = 'TaktSalesBillingHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesBillingHeader>>} 分页结果
  */
-export function getSalesBillingHeaderList(queryDto: any): Promise<TaktPagedResult<SalesBillingHeader>> {
+export function getSalesBillingHeaderList(queryDto: SalesBillingHeaderQuery): Promise<TaktPagedResult<SalesBillingHeader>> {
   return request<TaktPagedResult<SalesBillingHeader>>({
     url: `${SALES_BILLING_HEADER_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importSalesBillingHeader(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalesBillingHeader(
-  query?: any,
+  query?: SalesBillingHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -153,3 +153,210 @@ export interface JobPostingExport {
 
 }
 
+/**
+ * JobPostingQuery
+ * @description 对应后端 TaktJobPostingQueryDto
+ */
+export interface JobPostingQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 用人需求（选项 TaktStaffingRequisitions/options；DictValue=Id） ///
+   */
+  staffingRequisitionId?: string;
+
+  /**
+   * /// 发布编码（租户+公司内唯一） ///
+   */
+  postingCode?: string;
+
+  /**
+   * /// 职位标题 ///
+   */
+  jobPostingTitle?: string;
+
+  /**
+   * /// 职位发布日期（范围查询-开始） ///
+   */
+  publishDateStart?: string;
+
+  /**
+   * /// 职位发布日期（范围查询-结束） ///
+   */
+  publishDateEnd?: string;
+
+  /**
+   * /// 招聘开放日期（范围查询-开始） ///
+   */
+  openDateStart?: string;
+
+  /**
+   * /// 招聘开放日期（范围查询-结束） ///
+   */
+  openDateEnd?: string;
+
+  /**
+   * /// 招聘关闭日期（范围查询-开始） ///
+   */
+  closeDateStart?: string;
+
+  /**
+   * /// 招聘关闭日期（范围查询-结束） ///
+   */
+  closeDateEnd?: string;
+
+  /**
+   * /// 发布渠道（字典 humanresource_talent_publish_channel；0=官网 1=招聘网站 2=内推 3=校园 9=其他） ///
+   */
+  publishChannel?: number;
+
+  /**
+   * /// 发布说明 ///
+   */
+  reason?: string;
+
+  /**
+   * /// 发布状态（字典 humanresource_talent_job_posting_status；0=草稿 1=招聘中 2=已暂停 3=已关闭） ///
+   */
+  postingStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * JobPostingCreate
+ * @description 对应后端 TaktJobPostingCreateDto
+ */
+export interface JobPostingCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 用人需求（选项 TaktStaffingRequisitions/options；DictValue=Id） ///
+   */
+  staffingRequisitionId: string;
+
+  /**
+   * /// 发布编码（租户+公司内唯一） ///
+   */
+  postingCode: string;
+
+  /**
+   * /// 职位标题 ///
+   */
+  jobPostingTitle: string;
+
+  /**
+   * /// 职位发布日期 ///
+   */
+  publishDate: string;
+
+  /**
+   * /// 招聘开放日期 ///
+   */
+  openDate: string;
+
+  /**
+   * /// 招聘关闭日期 ///
+   */
+  closeDate?: string;
+
+  /**
+   * /// 发布渠道（字典 humanresource_talent_publish_channel；0=官网 1=招聘网站 2=内推 3=校园 9=其他） ///
+   */
+  publishChannel: number;
+
+  /**
+   * /// 发布说明 ///
+   */
+  reason?: string;
+
+  /**
+   * /// 发布状态（字典 humanresource_talent_job_posting_status；0=草稿 1=招聘中 2=已暂停 3=已关闭） ///
+   */
+  postingStatus: number;
+
+  /**
+   * /// 正式录用（子表，级联保存） ///
+   */
+  talentHirings?: TalentHiringCreate[];
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * JobPostingUpdate
+ * @description 对应后端 TaktJobPostingUpdateDto
+ */
+export interface JobPostingUpdate extends JobPostingCreate {
+  /**
+   * /// JobPostingID（标识要更新的实体） ///
+   */
+  jobPostingId: string;
+
+  /**
+   * /// 正式录用（子表，级联保存） ///
+   */
+  talentHirings?: TalentHiringUpdate[];
+}

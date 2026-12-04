@@ -16,7 +16,8 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  OutputProductionStatQuery
+  OutputProductionStatQuery,
+  PcbaOutputHeaderQuery
 } from '@/types/logistics/manufacturing/output/outputProductionStatQuery.types';
 import type {
   PcbaOutputHeader,
@@ -42,7 +43,7 @@ const PCBA_OUTPUT_HEADER_API_BASE = 'TaktPcbaOutputHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PcbaOutputHeader>>} 分页结果
  */
-export function getPcbaOutputHeaderList(queryDto: any): Promise<TaktPagedResult<PcbaOutputHeader>> {
+export function getPcbaOutputHeaderList(queryDto: PcbaOutputHeaderQuery): Promise<TaktPagedResult<PcbaOutputHeader>> {
   return request<TaktPagedResult<PcbaOutputHeader>>({
     url: `${PCBA_OUTPUT_HEADER_API_BASE}/list`,
     method: 'get',
@@ -201,7 +202,7 @@ export function importPcbaOutputHeader(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPcbaOutputHeader(
-  query?: any,
+  query?: PcbaOutputHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

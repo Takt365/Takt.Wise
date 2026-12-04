@@ -159,35 +159,23 @@ public class TaktSalesOrderLine : TaktCompanyEntityBase
     public decimal SalesUnitPrice { get; set; } = 0;
 
     /// <summary>
-    /// 折扣率（0-100，表示折扣百分比）
-    /// </summary>
-    [SugarColumn(ColumnName = "discount_rate", ColumnDescription = "折扣率", ColumnDataType = "decimal", Length = 5, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal DiscountRate { get; set; } = 0;
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    [SugarColumn(ColumnName = "discount_amount", ColumnDescription = "折扣金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
-    public decimal DiscountAmount { get; set; } = 0;
-
-    /// <summary>
-    /// 含税金额
+    /// 含税金额（未税金额 + 税费，保存时回填）
     /// </summary>
     [SugarColumn(ColumnName = "tax_included_amount", ColumnDescription = "含税金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
     public decimal TaxIncludedAmount { get; set; } = 0;
     /// <summary>
-    /// 未税金额
+    /// 未税金额（订购数量 × 销售单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
     /// </summary>
     [SugarColumn(ColumnName = "untaxed_amount", ColumnDescription = "未税金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
     public decimal UntaxedAmount { get; set; } = 0;
     /// <summary>
-    /// 税费
+    /// 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
     /// </summary>
     [SugarColumn(ColumnName = "tax_amount", ColumnDescription = "税费", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
     public decimal TaxAmount { get; set; } = 0;
 
     /// <summary>
-    /// 销售金额
+    /// 销售金额（等于未税金额，小数 5 位，保存时回填）
     /// </summary>
     [SugarColumn(ColumnName = "sales_amount", ColumnDescription = "销售金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
     public decimal SalesAmount { get; set; } = 0;
@@ -225,7 +213,7 @@ public class TaktSalesOrderLine : TaktCompanyEntityBase
     /// <summary>
     /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
     /// </summary>
-    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 4, IsNullable = true)]
+    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 10, IsNullable = true)]
     public string? ProfitCenterCode { get; set; }
 
     /// <summary>

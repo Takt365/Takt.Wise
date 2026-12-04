@@ -34,7 +34,7 @@ DECLARE @base_id BIGINT = DATEDIFF_BIG(MICROSECOND, '1970-01-01', @now) * 1000;
 -- 源表 / 目标表：同名 + 列与实体一致（TaktPurchaseCondition / Item / ScaleQuantity / ScaleValue）
 -- {{SourceDatabase}}.dbo.takt_logistics_procurement_purchase_condition_header* → 当前租户库同名表
 -- 业务唯一键：CompanyCode + PlantCode + PurchaseConditionCode（与租户库唯一索引对齐）
--- company_code / plant_code 取自源表（主表/明细/数量等级/价值等级各自表均有 plant_code；源=目标列一致）；tenant/company/plant/culture 取自源表本列；空值丢弃，不回退任务参数
+-- company_code / plant_code 取自源表（主表/明细/数量等级/价值等级各自表均有 plant_code；源=目标列一致）；tenant_code 写入时固定为目标库租户；company/plant/culture 取自源表本列，空值丢弃
 -- 源/目标币种列与实体一致：scale_currency_code / condition_currency_code
 
 IF OBJECT_ID('tempdb..#hdr') IS NOT NULL DROP TABLE #hdr;

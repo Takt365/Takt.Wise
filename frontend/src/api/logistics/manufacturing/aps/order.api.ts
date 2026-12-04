@@ -37,7 +37,7 @@ const APS_ORDER_API_BASE = 'TaktApsOrders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ApsOrder>>} 分页结果
  */
-export function getApsOrderList(queryDto: any): Promise<TaktPagedResult<ApsOrder>> {
+export function getApsOrderList(queryDto: ApsOrderQuery): Promise<TaktPagedResult<ApsOrder>> {
   return request<TaktPagedResult<ApsOrder>>({
     url: `${APS_ORDER_API_BASE}/list`,
     method: 'get',
@@ -200,7 +200,7 @@ export function importApsOrder(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportApsOrder(
-  query?: any,
+  query?: ApsOrderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

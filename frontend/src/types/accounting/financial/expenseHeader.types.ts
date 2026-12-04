@@ -14,6 +14,7 @@ import type {
   ApprovalDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { ExpenseLineUpdate } from '@/types/accounting/financial/expenseLine.types';
 
 /**
  * 费用单实体。继承审批基类，与 TaktFlowEngine 对接；ExpenseHeaderStatus 与 ApprovalStatus 取值对齐。
@@ -154,7 +155,6 @@ export interface ExpenseHeader extends ApprovalDtoBase {
   expenseLines?: ExpenseLine[];
 
 }
-
 
 /**
  * ExpenseHeader 分页查询 DTO
@@ -365,7 +365,6 @@ export interface ExpenseHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建ExpenseHeader DTO
  * 对应前端 ExpenseHeaderCreate
@@ -524,7 +523,6 @@ export interface ExpenseHeaderCreate {
 
 }
 
-
 /**
  * 更新ExpenseHeader DTO
  * 继承 TaktExpenseHeaderCreateDto，添加 ExpenseHeaderId 字段
@@ -540,10 +538,9 @@ export interface ExpenseHeaderUpdate extends ExpenseHeaderCreate {
   /**
    * 费用单明细列表（主子表关系）（子表，级联保存）
    */
-  expenseLines?: any;
+  expenseLines?: ExpenseLineUpdate[];
 
 }
-
 
 /**
  * ExpenseHeader 状态更新 DTO
@@ -562,7 +559,6 @@ export interface ExpenseHeaderStatus {
   expenseStatus: number;
 
 }
-
 
 /**
  * ExpenseHeader 导入模板行 DTO
@@ -722,7 +718,6 @@ export interface ExpenseHeaderTemplate {
 
 }
 
-
 /**
  * ExpenseHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 ExpenseHeaderImport
@@ -880,7 +875,6 @@ export interface ExpenseHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * ExpenseHeader 导出 DTO（独立实现，不继承响应 Dto）

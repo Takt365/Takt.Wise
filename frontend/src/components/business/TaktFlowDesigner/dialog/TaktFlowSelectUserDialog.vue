@@ -121,7 +121,7 @@ async function fetchList() {
 }
 
 function onSearch() {
-  pageIndex.value = 1
+  pageIndex.value = getTaktDefaultPageIndex()
   fetchList()
 }
 
@@ -138,7 +138,7 @@ watch(
       nameById.value = {}
       selecmedRowKeys.value = [...(props.selecmedIds ?? [])]
       keyWords.value = ''
-      pageIndex.value = 1
+      pageIndex.value = getTaktDefaultPageIndex()
       fetchList().then(() => {
         for (const row of dataSource.value) {
           const id = String(row.userId)

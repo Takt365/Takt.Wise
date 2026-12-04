@@ -18,6 +18,7 @@ import type {
 import type {
   Configurable,
   ConfigurableCreate,
+  ConfigurableQuery,
   ConfigurableSort,
   ConfigurableStatus,
   ConfigurableUpdate
@@ -53,7 +54,7 @@ const CONFIGURABLE_API_BASE = 'TaktConfigurables';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Configurable>>} 分页结果
  */
-export function getConfigurableList(queryDto: any): Promise<TaktPagedResult<Configurable>> {
+export function getConfigurableList(queryDto: ConfigurableQuery): Promise<TaktPagedResult<Configurable>> {
   return request<TaktPagedResult<Configurable>>({
     url: `${CONFIGURABLE_API_BASE}/list`,
     method: 'get',
@@ -311,7 +312,7 @@ export function importConfigurable(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportConfigurable(
-  query?: any,
+  query?: ConfigurableQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

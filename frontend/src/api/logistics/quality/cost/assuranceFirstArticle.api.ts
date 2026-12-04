@@ -19,6 +19,7 @@ import type {
   QualityAssuranceFirstArticle,
   QualityAssuranceFirstArticleCreate,
   QualityAssuranceFirstArticleObsolete,
+  QualityAssuranceFirstArticleQuery,
   QualityAssuranceFirstArticleUpdate
 } from '@/types/logistics/quality/cost/assuranceFirstArticle.types';
 
@@ -37,7 +38,7 @@ const QUALITY_ASSURANCE_FIRST_ARTICLE_API_BASE = 'TaktQualityAssuranceFirstArtic
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QualityAssuranceFirstArticle>>} 分页结果
  */
-export function getQualityAssuranceFirstArticleList(queryDto: any): Promise<TaktPagedResult<QualityAssuranceFirstArticle>> {
+export function getQualityAssuranceFirstArticleList(queryDto: QualityAssuranceFirstArticleQuery): Promise<TaktPagedResult<QualityAssuranceFirstArticle>> {
   return request<TaktPagedResult<QualityAssuranceFirstArticle>>({
     url: `${QUALITY_ASSURANCE_FIRST_ARTICLE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importQualityAssuranceFirstArticle(file: globalThis.File, sheetN
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQualityAssuranceFirstArticle(
-  query?: any,
+  query?: QualityAssuranceFirstArticleQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

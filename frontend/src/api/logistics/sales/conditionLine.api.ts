@@ -37,7 +37,7 @@ const SALES_CONDITION_LINE_API_BASE = 'TaktSalesConditionLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesConditionLine>>} 分页结果
  */
-export function getSalesConditionLineList(queryDto: any): Promise<TaktPagedResult<SalesConditionLine>> {
+export function getSalesConditionLineList(queryDto: SalesConditionLineQuery): Promise<TaktPagedResult<SalesConditionLine>> {
   return request<TaktPagedResult<SalesConditionLine>>({
     url: `${SALES_CONDITION_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +199,7 @@ export function importSalesConditionLine(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalesConditionLine(
-  query?: any,
+  query?: SalesConditionLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

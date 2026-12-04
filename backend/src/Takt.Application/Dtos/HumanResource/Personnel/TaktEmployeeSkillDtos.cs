@@ -79,7 +79,7 @@ public class TaktEmployeeSkillDto : TaktCompanyDtoBase
     /// <summary>
     /// 到期日期
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 员工主档（多对一）
@@ -168,12 +168,12 @@ public class TaktEmployeeSkillQueryDto : TaktPagedQuery
     /// <summary>
     /// 到期日期（范围查询-开始）
     /// </summary>
-    public DateTime? ExpiryDateStart { get; set; }
+    public DateTime? ValidToStart { get; set; }
 
     /// <summary>
     /// 到期日期（范围查询-结束）
     /// </summary>
-    public DateTime? ExpiryDateEnd { get; set; }
+    public DateTime? ValidToEnd { get; set; }
 
     /// <summary>
     /// 创建时间（范围查询-开始）
@@ -270,7 +270,7 @@ public class TaktEmployeeSkillCreateDto
     /// <summary>
     /// 到期日期
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 扩展字段JSON
@@ -377,7 +377,7 @@ public class TaktEmployeeSkillTemplateDto
     /// <summary>
     /// 到期日期
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 扩展字段JSON
@@ -460,7 +460,7 @@ public class TaktEmployeeSkillImportDto
     /// <summary>
     /// 到期日期
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 扩展字段JSON
@@ -549,7 +549,7 @@ public class TaktEmployeeSkillExportDto
     /// <summary>
     /// 到期日期
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 扩展字段JSON

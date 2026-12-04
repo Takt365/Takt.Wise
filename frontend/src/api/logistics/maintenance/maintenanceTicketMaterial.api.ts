@@ -19,6 +19,7 @@ import type {
   MaintenanceTicketMaterial,
   MaintenanceTicketMaterialCreate,
   MaintenanceTicketMaterialObsolete,
+  MaintenanceTicketMaterialQuery,
   MaintenanceTicketMaterialStatus,
   MaintenanceTicketMaterialUpdate
 } from '@/types/logistics/maintenance/maintenanceTicketMaterial.types';
@@ -38,7 +39,7 @@ const MAINTENANCE_TICKET_MATERIAL_API_BASE = 'TaktMaintenanceTicketMaterials';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaintenanceTicketMaterial>>} 分页结果
  */
-export function getMaintenanceTicketMaterialList(queryDto: any): Promise<TaktPagedResult<MaintenanceTicketMaterial>> {
+export function getMaintenanceTicketMaterialList(queryDto: MaintenanceTicketMaterialQuery): Promise<TaktPagedResult<MaintenanceTicketMaterial>> {
   return request<TaktPagedResult<MaintenanceTicketMaterial>>({
     url: `${MAINTENANCE_TICKET_MATERIAL_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importMaintenanceTicketMaterial(file: globalThis.File, sheetName
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaintenanceTicketMaterial(
-  query?: any,
+  query?: MaintenanceTicketMaterialQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

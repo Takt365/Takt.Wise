@@ -18,6 +18,7 @@ import type {
 import type {
   FlowForm,
   FlowFormCreate,
+  FlowFormQuery,
   FlowFormSort,
   FlowFormStatus,
   FlowFormUpdate
@@ -38,7 +39,7 @@ const FLOW_FORM_API_BASE = 'TaktFlowForms';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<FlowForm>>} 分页结果
  */
-export function getFlowFormList(queryDto: any): Promise<TaktPagedResult<FlowForm>> {
+export function getFlowFormList(queryDto: FlowFormQuery): Promise<TaktPagedResult<FlowForm>> {
   return request<TaktPagedResult<FlowForm>>({
     url: `${FLOW_FORM_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importFlowForm(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportFlowForm(
-  query?: any,
+  query?: FlowFormQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

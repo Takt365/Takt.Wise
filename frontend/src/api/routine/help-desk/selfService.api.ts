@@ -18,6 +18,7 @@ import type {
 import type {
   SelfService,
   SelfServiceCreate,
+  SelfServiceQuery,
   SelfServiceSort,
   SelfServiceStatus,
   SelfServiceUpdate
@@ -38,7 +39,7 @@ const SELF_SERVICE_API_BASE = 'TaktSelfServices';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SelfService>>} 分页结果
  */
-export function getSelfServiceList(queryDto: any): Promise<TaktPagedResult<SelfService>> {
+export function getSelfServiceList(queryDto: SelfServiceQuery): Promise<TaktPagedResult<SelfService>> {
   return request<TaktPagedResult<SelfService>>({
     url: `${SELF_SERVICE_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importSelfService(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSelfService(
-  query?: any,
+  query?: SelfServiceQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

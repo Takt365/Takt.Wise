@@ -10,6 +10,7 @@
  * 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
  * ======================================== */
 
+@import './fonts.css';
 @import './color-base.css';
 @import './tag-base.css';
 @import './button-base.css';
@@ -37,9 +38,8 @@ body {
   color: var(--ant-color-text);
   font-size: 0.875rem;
   line-height: 1.5715;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-    'Noto Color Emoji';
+  /* 开源字体栈：见 fonts.css（简体 Noto Sans SC；繁体/日文 Source Han Sans；英文 Inter） */
+  font-family: var(--takt-font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -429,7 +429,7 @@ a:active {
   white-space: pre;
   min-width: max-content;
   padding: 12px;
-  font-family: Consolas, Monaco, monospace;
+  font-family: var(--takt-font-mono);
   background: transparent !important;
   border-radius: 4px;
   color: var(--ant-color-text);

@@ -11,6 +11,7 @@
 // ========================================
 
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Takt.Application.Services.Foundation;
 using Takt.Shared.Constants;
 using Takt.Shared.Helpers;
@@ -221,5 +222,66 @@ public static class TaktQuartzSqlScriptHelper
             result = result.Replace(CostingPeriodPlaceholder, Esc(period), StringComparison.Ordinal);
         }
         return result;
+    }
+    /// <summary>
+    /// 写入租户投影
+    /// </summary>
+    /// <returns></returns>
+    private static readonly Regex WrittenTenantProjection = new(
+        @"(?ix)
+        (?:COALESCE\s*\(\s*NULLIF\s*\(\s*)?
+        (?:MIN\s*\(\s*)?
+        LEFT\s*\(\s*LTRIM\s*\(\s*RTRIM\s*\(\s*ISNULL\s*\(\s*[A-Za-z_][A-Za-z0-9_]*\.\[tenant_code\]\s*,\s*N'(?:'')?'\s*\)\s*\)\s*\)\s*,\s*3\s*\)
+        (?:\s*,\s*N'(?:'')?'\s*\)\s*,\s*(?:@tenant_code|[A-Za-z_][A-Za-z0-9_]*\.\[tenant_code\])\s*\))?
+        (?:\s*\))?
+        (?<spaces>\s+)AS\s+\[tenant_code\]",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// 把装入列里的源租户改成目标租户。筛选和去重仍看源行，写入列固定为目标租户。
+    /// </summary>
+    /// <param name="sql">已替换占位符的 SQL</param>
+    /// <param name="tenantCode">目标库租户（三位）</param>
+    /// <returns>写入租户已固定的 SQL</returns>
+    public static string StampWrittenTenant(string sql, string tenantCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sql);
+        ArgumentException.ThrowIfNullOrWhiteSpace(tenantCode);
+        var code = tenantCode.Trim();
+        if (code.Length != 3 || code.Any(ch => !char.IsDigit(ch)))
+        {
+            throw new ArgumentException("目标租户必须是三位数字", nameof(tenantCode));
+        }
+        return WrittenTenantProjection.Replace(sql, match =>
+        {
+            var insideString = IsInsideSqlString(sql, match.Index);
+            var literal = insideString ? "N''" + code + "''" : "@tenant_code";
+            return literal + match.Groups["spaces"].Value + "AS [tenant_code]";
+        });
+    }
+
+    /// <summary>
+    /// 判断下标是否落在 SQL 字符串字面量内（动态 SQL 里的引号要加倍）
+    /// </summary>
+    /// <param name="sql">SQL 文本</param>
+    /// <param name="index">下标</param>
+    /// <returns>在字符串内则为 true</returns>
+    private static bool IsInsideSqlString(string sql, int index)
+    {
+        var inString = false;
+        for (var i = 0; i < index && i < sql.Length; i++)
+        {
+            if (sql[i] != '\'')
+            {
+                continue;
+            }
+            if (inString && i + 1 < sql.Length && sql[i + 1] == '\'')
+            {
+                i++;
+                continue;
+            }
+            inString = !inString;
+        }
+        return inString;
     }
 }

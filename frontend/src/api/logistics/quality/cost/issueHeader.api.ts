@@ -18,6 +18,7 @@ import type {
 import type {
   QualityIssueHeader,
   QualityIssueHeaderCreate,
+  QualityIssueHeaderQuery,
   QualityIssueHeaderUpdate
 } from '@/types/logistics/quality/cost/issueHeader.types';
 
@@ -36,7 +37,7 @@ const QUALITY_ISSUE_API_BASE = 'TaktQualityIssueHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QualityIssueHeader>>} 分页结果
  */
-export function getQualityIssueHeaderList(queryDto: any): Promise<TaktPagedResult<QualityIssueHeader>> {
+export function getQualityIssueHeaderList(queryDto: QualityIssueHeaderQuery): Promise<TaktPagedResult<QualityIssueHeader>> {
   return request<TaktPagedResult<QualityIssueHeader>>({
     url: `${QUALITY_ISSUE_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importQualityIssueHeader(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQualityIssueHeader(
-  query?: any,
+  query?: QualityIssueHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -80,10 +80,10 @@ public class TaktGenHeader : TaktTenantCoreEntityBase
     public int InDatabase { get; set; } = 1;
 
     /// <summary>
-    /// 生成模板类型（字典 code_generator_template_type；crud/sub/tree）
+    /// 生成模板类型（字典 code_generator_template_type；DictValue=CRUD/TREE/SUB）
     /// </summary>
-    [SugarColumn(ColumnName = "gen_template_type", ColumnDescription = "生成模板类型", ColumnDataType = "nvarchar", Length = 50, IsNullable = false, DefaultValue = "crud")]
-    public string GenTemplateType { get; set; } = "crud";
+    [SugarColumn(ColumnName = "gen_template_type", ColumnDescription = "生成模板类型", ColumnDataType = "nvarchar", Length = 50, IsNullable = false, DefaultValue = "CRUD")]
+    public string GenTemplateType { get; set; } = "CRUD";
     
     /// <summary>
   /// 模块名（功能模块名称）
@@ -116,10 +116,16 @@ public class TaktGenHeader : TaktTenantCoreEntityBase
     public string? MenuButtonGroup { get; set; }
 
     /// <summary>
-  /// 命名空间前缀（用于生成类名、方法名等的前缀）
-  /// </summary>
-  [SugarColumn(ColumnName = "name_prefix", ColumnDescription = "命名空间前缀", ColumnDataType = "nvarchar", Length = 50, IsNullable = true)]
+    /// 命名空间前缀（用于生成类名、方法名等的前缀）
+    /// </summary>
+    [SugarColumn(ColumnName = "name_prefix", ColumnDescription = "命名空间前缀", ColumnDataType = "nvarchar", Length = 50, IsNullable = true)]
     public string? NamePrefix { get; set; }
+
+    /// <summary>
+    /// 实体基类（tenant-core/tenant-culture/tenant-plant/tenant/company/approval；仅非库表必填且默认 company → TaktCompanyEntityBase；库表无法判断故可空）
+    /// </summary>
+    [SugarColumn(ColumnName = "entity_base_tier", ColumnDescription = "实体基类", ColumnDataType = "nvarchar", Length = 40, IsNullable = true)]
+    public string? EntityBaseTier { get; set; }
 
     /// <summary>
     /// 实体命名空间（默认当前项目：Takt.Domain.Entities）
@@ -134,15 +140,15 @@ public class TaktGenHeader : TaktTenantCoreEntityBase
     public string EntityClassName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 传输对象Dto命名空间（默认当前项目：Takt.Application.Dtos）
+    /// 传输对象命名空间（默认当前项目：Takt.Application.Dtos）
     /// </summary>
-    [SugarColumn(ColumnName = "dto_namespace", ColumnDescription = "传输对象Dto命名空间", ColumnDataType = "nvarchar", Length = 200, IsNullable = true)]
+    [SugarColumn(ColumnName = "dto_namespace", ColumnDescription = "传输对象命名空间", ColumnDataType = "nvarchar", Length = 200, IsNullable = true)]
     public string? DtoNamespace { get; set; } = "Takt.Application.Dtos";
 
     /// <summary>
-    /// 传输对象 Dto 类名
+    /// 传输对象类名
     /// </summary>
-    [SugarColumn(ColumnName = "dto_class_name", ColumnDescription = "传输对象Dto类名", ColumnDataType = "nvarchar", Length = 100, IsNullable = true)]
+    [SugarColumn(ColumnName = "dto_class_name", ColumnDescription = "传输对象类名", ColumnDataType = "nvarchar", Length = 100, IsNullable = true)]
     public string? DtoClassName { get; set; }
     
     /// <summary>
@@ -253,8 +259,8 @@ public class TaktGenHeader : TaktTenantCoreEntityBase
     /// <summary>
     /// 排序方向（字典 sys_sort_type；ASC=升序 DESC=降序）
     /// </summary>
-    [SugarColumn(ColumnName = "sort_type", ColumnDescription = "排序方向", ColumnDataType = "nvarchar", Length = 10, IsNullable = false, DefaultValue = "asc")]
-    public string SortType { get; set; } = "asc";
+    [SugarColumn(ColumnName = "sort_type", ColumnDescription = "排序方向", ColumnDataType = "nvarchar", Length = 10, IsNullable = false, DefaultValue = "ASC")]
+    public string SortType { get; set; } = "ASC";
 
     /// <summary>
     /// 前端UI框架（字典 code_generator_frontend_ui_type；1=element plus 2=ant design vue）

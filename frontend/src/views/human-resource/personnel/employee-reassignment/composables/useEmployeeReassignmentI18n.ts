@@ -32,7 +32,7 @@ export const EMPLOYEEREASSIGNMENT_LIST_FIELDS = [
   'toDeptName',
   'toPostId',
   'toPostName',
-  'effectiveDate',
+  'validFrom',
   'reason',
 ] as const
 
@@ -50,7 +50,7 @@ export const EMPLOYEEREASSIGNMENT_DEFAULT_VISIBLE_COLUMN_KEYS = [
   'toDeptName',
   'toPostId',
   'toPostName',
-  'effectiveDate',
+  'validFrom',
   'reason',
   'action',
 ] as const
@@ -76,7 +76,7 @@ export const EMPLOYEEREASSIGNMENT_PLACEHOLDER = {
   toDeptName: 'required',
   toPostId: 'optional',
   toPostName: 'optional',
-  effectiveDate: 'optional',
+  validFrom: 'optional',
   reason: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
@@ -96,8 +96,8 @@ export const EMPLOYEEREASSIGNMENT_QUERY_STRING_FIELDS = [
   'toDeptName',
   'toPostId',
   'toPostName',
-  'effectiveDateStart',
-  'effectiveDateEnd',
+  'validFromStart',
+  'validFromEnd',
   'reason',
   'initiatorId',
   'initiatedAtStart',

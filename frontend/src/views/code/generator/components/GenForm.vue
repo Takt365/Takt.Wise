@@ -37,10 +37,31 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
+                    :label="t('entity.genheader.indatabase')"
+                    name="inDatabase"
+                    :label-col="{ span: 3 }"
+                    :wrapper-col="{ span: 0 }"
+                    :rules="rq('indatabase', 'select')"
+                  >
+                    <TaktSelect
+                      :model-value="formState.inDatabase ?? 1"
+                      dict-type="sys_yes_no"
+                      :placeholder="tf('placeholder.indatabase')"
+                      style="width: 100%"
+                      :disabled="isEditMode"
+                      @update:model-value="handleInDatabaseChange"
+                    />
+                  </a-form-item>
+                </a-col>
+              </a-row>
+              <a-row :gutter="24">
+                <a-col :span="24">
+                  <a-form-item
                     :label="t('entity.genheader.datasource')"
                     name="tenantCode"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
+                    :rules="rq('datasource', 'select')"
                   >
                     <a-select
                       :value="parseSelectToOptionalString(formState.tenantCode)"
@@ -75,21 +96,26 @@
                     :wrapper-col="{ span: 0 }"
                     :rules="tableNameRules"
                   >
-                    <a-input
-                      v-if="!isEditMode"
-                      :value="formState.tableName ?? ''"
-                      :placeholder="tf('placeholder.tablenamenew')"
-                      :disabled="!formState.tenantCode"
-                      allow-clear
-                      @update:value="(v: string) => { formState.tableName = v === '' ? undefined : v }"
-                    />
                     <a-select
-                      v-else
+                      v-if="isFromDatabase"
                       :value="formState.tableName ?? undefined"
-                      :placeholder="tf('placeholder.tablenameedit')"
-                      disabled
+                      :placeholder="isEditMode ? tf('placeholder.tablenameedit') : genheaderSelectPh('tablename')"
+                      :disabled="isEditMode || !formState.tenantCode"
+                      :loading="databaseTablesLoading"
+                      allow-clear
+                      show-search
+                      option-filter-prop="label"
                       style="width: 100%"
                       :options="databaseTableOptions"
+                      @update:value="handleTableNameSelect"
+                    />
+                    <a-input
+                      v-else
+                      :value="formState.tableName ?? ''"
+                      :placeholder="genheaderInputPh('tablename')"
+                      :disabled="isEditMode || !formState.tenantCode"
+                      allow-clear
+                      @update:value="(v: string) => { formState.tableName = v === '' ? undefined : v }"
                     />
                   </a-form-item>
                 </a-col>
@@ -101,12 +127,13 @@
                     name="tableComment"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
-                    :rules="rq('tablecomment')"
+                    :rules="tableCommentRules"
                   >
                     <a-input
                       :value="formState.tableComment ?? ''"
                       :placeholder="genheaderInputPh('tablecomment')"
-                      allow-clear
+                      :disabled="isFromDatabase"
+                      :allow-clear="!isFromDatabase"
                       @update:value="(v: string) => { formState.tableComment = v === '' ? undefined : v }"
                     />
                   </a-form-item>
@@ -127,32 +154,14 @@
                       :placeholder="genheaderSelectPh('gentemplatetype')"
                       allow-clear
                       style="width: 100%"
-                      @update:model-value="(v: unknown) => { formState.genTemplateType = parseSelectToOptionalString(v) }"
+                      @update:model-value="(v: unknown) => { formState.genTemplateType = normalizeGenTemplateType(v) }"
                     />
                   </a-form-item>
                 </a-col>
               </a-row>
-              <a-row :gutter="24">
-                <a-col :span="24">
-                  <a-form-item
-                    :label="t('entity.genheader.indatabase')"
-                    name="inDatabase"
-                    :label-col="{ span: 3 }"
-                    :wrapper-col="{ span: 0 }"
-                  >
-                    <TaktSelect
-                      :model-value="formState.inDatabase ?? ''"
-                      dict-type="sys_yes_no"
-                      :placeholder="tf('placeholder.indatabase')"
-                      style="width: 100%"
-                      disabled
-                    />
-                  </a-form-item>
-                </a-col>
-              </a-row>
-              <!-- 主子表：仅当 genTemplateType === 'sub' 时显示 -->
+              <!-- 主子表：仅当 genTemplateType === SUB 时显示 -->
               <a-row
-                v-if="formState.genTemplateType === 'sub'"
+                v-if="isSubTemplate"
                 :gutter="24"
               >
                 <a-col :span="24">
@@ -175,7 +184,7 @@
                 </a-col>
               </a-row>
               <a-row
-                v-if="formState.genTemplateType === 'sub'"
+                v-if="isSubTemplate"
                 :gutter="24"
               >
                 <a-col :span="24">
@@ -197,9 +206,9 @@
                   </a-form-item>
                 </a-col>
               </a-row>
-              <!-- 树表：仅当 genTemplateType === 'tree' 时显示 -->
+              <!-- 树表：仅当 genTemplateType === TREE 时显示 -->
               <a-row
-                v-if="formState.genTemplateType === 'tree'"
+                v-if="isTreeTemplate"
                 :gutter="24"
               >
                 <a-col :span="24">
@@ -222,7 +231,7 @@
                 </a-col>
               </a-row>
               <a-row
-                v-if="formState.genTemplateType === 'tree'"
+                v-if="isTreeTemplate"
                 :gutter="24"
               >
                 <a-col :span="24">
@@ -245,7 +254,7 @@
                 </a-col>
               </a-row>
               <a-row
-                v-if="formState.genTemplateType === 'tree'"
+                v-if="isTreeTemplate"
                 :gutter="24"
               >
                 <a-col :span="24">
@@ -348,12 +357,13 @@
                   >
                     <TaktTreeSelect
                       :value="formState.genModuleName || undefined"
-                      :tree-data="moduleOptionsTree"
+                      api-url="TaktMenus/tree-options"
+                      :api-params="{ valueBy: 'module' }"
+                      :lazy="true"
                       :placeholder="tf('placeholder.genmodulename')"
                       allow-clear
                       style="width: 100%"
                       :field-names="{ label: 'dictLabel', value: 'dictValue' }"
-                      :loading="moduleOptionsLoading"
                       @update:value="(v: unknown) => { formState.genModuleName = parseTreeSelectToOptionalString(v) }"
                     />
                   </a-form-item>
@@ -404,6 +414,30 @@
               :tab="tf('tab.entitydto')"
               force-render
             >
+              <a-row
+                v-if="!isFromDatabase"
+                :gutter="24"
+              >
+                <a-col :span="24">
+                  <a-form-item
+                    :label="t('entity.genheader.entitybasetier')"
+                    name="entityBaseTier"
+                    :label-col="{ span: 3 }"
+                    :wrapper-col="{ span: 0 }"
+                    :rules="entityBaseTierRules"
+                  >
+                    <a-select
+                      :value="formState.entityBaseTier ?? 'company'"
+                      :placeholder="tf('placeholder.entitybase')"
+                      style="width: 100%"
+                      :options="entityBaseTierOptions"
+                      :disabled="isEditMode"
+                      :allow-clear="false"
+                      @update:value="(v: unknown) => { formState.entityBaseTier = normalizeEntityBaseTier(parseSelectToOptionalString(v)) ?? 'company' }"
+                    />
+                  </a-form-item>
+                </a-col>
+              </a-row>
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
@@ -846,11 +880,11 @@
                     :rules="rq('sorttype', 'select')"
                   >
                     <TaktSelect
-                      :model-value="formState.sortType ?? ''"
+                      :model-value="formState.sortType ?? 'ASC'"
                       dict-type="sys_sort_type"
                       :placeholder="genheaderSelectPh('sorttype')"
                       style="width: 100%"
-                      @update:model-value="(v: unknown) => { formState.sortType = parseSelectToOptionalString(v) }"
+                      @update:model-value="(v: unknown) => { formState.sortType = normalizeSortType(v) }"
                     />
                   </a-form-item>
                 </a-col>
@@ -1022,36 +1056,53 @@
         >
           <template #left>
             <a-space>
+              <!-- 是库表 / 非库表编辑：仅同步（物理表已在数据源，增量对齐字段） -->
               <a-button
+                v-if="isColumnStructureLocked"
                 type="primary"
-                class="takt-button-create-row"
-                @click="addColumnRow"
-              >
-                <template #icon>
-                  <RiInsertRowBottom class="takt-remix-icon" />
-                </template>
-                {{ t('common.page.button.createrow') }}
-              </a-button>
-              <a-button
-                class="takt-button-delete-row"
-                :disabled="selecmedColumnRowKeys.length === 0"
-                @click="handleDeleteSelecmedColumnRows"
-              >
-                <template #icon>
-                  <RiDeleteRow class="takt-remix-icon" />
-                </template>
-                {{ t('common.page.button.deleterow') }}
-              </a-button>
-              <a-button
-                class="takt-button-reset"
-                :loading="columnLoading"
-                @click="handleResetAllColumnRows"
+                class="takt-button-sync"
+                :loading="columnSyncLoading"
+                :disabled="!formState.tenantCode || !formState.tableName"
+                @click="handleSyncColumnsFromDatabase"
               >
                 <template #icon>
                   <RiRefreshLine class="takt-remix-icon" />
                 </template>
-                {{ resetAllButtonLabel }}
+                {{ t('common.page.button.sync') }}
               </a-button>
+              <!-- 非库表新增：新增 / 删除 / 重置 -->
+              <template v-else>
+                <a-button
+                  type="primary"
+                  class="takt-button-create-row"
+                  @click="addColumnRow"
+                >
+                  <template #icon>
+                    <RiInsertRowBottom class="takt-remix-icon" />
+                  </template>
+                  {{ t('common.page.button.createrow') }}
+                </a-button>
+                <a-button
+                  class="takt-button-delete-row"
+                  :disabled="selecmedColumnRowKeys.length === 0"
+                  @click="handleDeleteSelecmedColumnRows"
+                >
+                  <template #icon>
+                    <RiDeleteRow class="takt-remix-icon" />
+                  </template>
+                  {{ t('common.page.button.deleterow') }}
+                </a-button>
+                <a-button
+                  class="takt-button-reset"
+                  :loading="columnLoading"
+                  @click="handleResetAllColumnRows"
+                >
+                  <template #icon>
+                    <RiRefreshLine class="takt-remix-icon" />
+                  </template>
+                  {{ resetAllButtonLabel }}
+                </a-button>
+              </template>
             </a-space>
           </template>
         </TaktToolsBar>
@@ -1241,11 +1292,12 @@
                   @update:value="(v: unknown) => { record.orderNum = parseSelectToOptionalNumber(v) }"
                 />
               </template>
-              <!-- 操作：删除行 -->
+              <!-- 操作：删除行（结构锁定时不可用） -->
               <template v-else-if="column.key === 'action'">
                 <a-button
                   type="link"
                   danger
+                  :disabled="isColumnStructureLocked"
                   @click="removeColumnRow(record as GenLineRow)"
                 >
                   {{ t('common.page.button.delete') }}
@@ -1307,24 +1359,22 @@
  * 新建可从库选表（tenantCode + tableName）；编辑按 genHeaderId 拉列；提交由父级 createGenHeader / updateGenHeader。
  */
 import { useI18n } from 'vue-i18n'
-import { Modal } from 'ant-design-vue'
+import { message, Modal } from 'ant-design-vue'
 import type { FormInstance } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { RiDeleteRow, RiInsertRowBottom, RiRefreshLine } from '@remixicon/vue'
 import type { GenHeader } from '@/types/code/generator/genHeader.types'
 import type { GenLine } from '@/types/code/generator/genLine.types'
 import { getGenLineList } from '@/api/code/generator/genLine.api'
-import type { DatabaseInfo, DatabaseTableInfo } from '@/types/code/database/databaseInfo.types'
+import { syncTableColumnsFromDatabase } from '@/api/code/generator/genEngine.api'
+import type { DatabaseInfo, DatabaseTableColumnInfo, DatabaseTableInfo } from '@/types/code/database/databaseInfo.types'
+import { getDatabaseTableColumnInfoList } from '@/api/code/database/databaseInfo.api'
 import { getDictHeaderOptions as getDictTypeOptions } from '@/api/foundation/dictHeader.api'
 import type {
   TaktDictSelectFieldNames,
   TaktDictSelectOption,
   TaktSelectOption,
-  TaktTreeSelectOption,
 } from '@/types/common.types'
-import { getMenuTree } from '@/api/identity/menu.api'
-import type { MenuTree } from '@/types/identity/menu.types'
-import { taktIsLeafFlag } from '@/composables/useLazyTree'
 import { HolderOutlined } from '@ant-design/icons-vue'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -1357,6 +1407,8 @@ interface GenFormState {
   inDatabase: number | undefined
   genTemplateType: string | undefined
   namePrefix: string | undefined
+  /** 实体基类；仅非库表可填，库表为 undefined */
+  entityBaseTier: string | undefined
   entityNamespace: string | undefined
   entityClassName: string | undefined
   dtoNamespace: string | undefined
@@ -1536,6 +1588,8 @@ const columnList = ref<GenLineRow[]>([])
 const columnListBaseline = ref<GenLineRow[]>([])
 /** 字段配置表选中行 key（columnId 字符串） */
 const selecmedColumnRowKeys = ref<string[]>([])
+/** 是库表：从数据源同步列元数据 loading */
+const columnSyncLoading = ref(false)
 
 /**
  * 深拷贝字段行列表
@@ -1593,21 +1647,15 @@ function getDictSelectOptions(dictTypeCode: string): TaktDictSelectOption[] {
 }
 /** 字典类型选项（来自 /api/TaktDictHeaders/options，供字段配置「字典」列选择要绑定的字典类型编码） */
 const dictTypeOptions = ref<TaktSelectOption[]>([])
-/** 模块名称选项（来自菜单树 Path 映射），用于模块名选择 */
-const moduleOptionsTree = ref<TaktTreeSelectOption[]>([])
-/** 模块名称树加载中 */
-const moduleOptionsLoading = ref(false)
 
 /**
- * 读取主表 id（优先 genHeaderId，兼容历史 id）
+ * 读取主表 id（genHeaderId）
  * @param row 表配置或表单状态
  * @returns {string | undefined} 主表 id 字符串
  */
 function readGenHeaderPrimaryId(row: Partial<GenHeader> | GenFormState): string | undefined {
   const genId = 'genHeaderId' in row ? row.genHeaderId : undefined
   if (genId != null && String(genId).trim() !== '') return String(genId)
-  const legacy = 'id' in row ? (row as { id?: unknown }).id : undefined
-  if (typeof legacy === 'string' || typeof legacy === 'number') return String(legacy)
   return undefined
 }
 
@@ -1714,6 +1762,106 @@ const currentProjectPathDisplay = computed(() =>
 
 /** 是否编辑模式（有 genHeaderId） */
 const isEditMode = computed(() => !!formState.value.genHeaderId)
+
+/** 是否「是库表」（字典 sys_yes_no；1=是） */
+const isFromDatabase = computed(() => Number(formState.value.inDatabase) === 1)
+
+/**
+ * 字段结构是否锁定（仅允许同步，不可增删重置）
+ * 是库表；或非库表已保存（物理表已在数据源创建）
+ */
+const isColumnStructureLocked = computed(() => isFromDatabase.value || isEditMode.value)
+
+/**
+ * 规范化生成模板类型为字典 DictValue（CRUD / TREE / SUB）
+ * @param value 原始值（兼容历史小写 crud/tree/sub）
+ * @returns {string | undefined} 大写字典值
+ */
+function normalizeGenTemplateType(value: unknown): string | undefined {
+  const raw = value == null ? '' : String(value).trim()
+  if (!raw) return undefined
+  const upper = raw.toUpperCase()
+  if (upper === 'CRUD' || upper === 'TREE' || upper === 'SUB') return upper
+  return upper
+}
+
+/**
+ * 规范化排序方向为字典 DictValue（ASC / DESC）
+ * @param value 原始值（兼容历史小写 asc/desc）
+ * @returns {string | undefined} 大写字典值
+ */
+function normalizeSortType(value: unknown): string | undefined {
+  const raw = value == null ? '' : String(value).trim()
+  if (!raw) return undefined
+  const upper = raw.toUpperCase()
+  if (upper === 'ASC' || upper === 'DESC') return upper
+  return upper
+}
+
+/** 是否主子表模板（字典 code_generator_template_type；DictValue=SUB） */
+const isSubTemplate = computed(() => normalizeGenTemplateType(formState.value.genTemplateType) === 'SUB')
+
+/** 是否树表模板（字典 code_generator_template_type；DictValue=TREE） */
+const isTreeTemplate = computed(() => normalizeGenTemplateType(formState.value.genTemplateType) === 'TREE')
+
+/** 非库表实体基类继承选项（对齐 Domain 雪花基类六档） */
+const entityBaseTierOptions = computed(() => [
+  { value: 'tenant-core', label: tf('entitybase.tenantcore') },
+  { value: 'tenant-culture', label: tf('entitybase.tenantculture') },
+  { value: 'tenant-plant', label: tf('entitybase.tenantplant') },
+  { value: 'tenant', label: tf('entitybase.tenant') },
+  { value: 'company', label: tf('entitybase.company') },
+  { value: 'approval', label: tf('entitybase.approval') },
+])
+
+/** 合法实体基类层级 */
+const ENTITY_BASE_TIER_ALLOWED = new Set([
+  'tenant-core',
+  'tenant-culture',
+  'tenant-plant',
+  'tenant',
+  'company',
+  'approval',
+])
+
+/**
+ * 归一化实体基类；非法或空返回 undefined（库表应保持空）
+ * @param raw 原始值
+ * @returns {string | undefined} 合法键或 undefined
+ */
+function normalizeEntityBaseTier(raw: string | undefined | null): string | undefined {
+  const tier = String(raw ?? '').trim().toLowerCase()
+  return ENTITY_BASE_TIER_ALLOWED.has(tier) ? tier : undefined
+}
+
+/**
+ * 从 OtherGenOptions JSON 兼容读取旧版 entityBaseTier
+ * @param raw OtherGenOptions 原文
+ * @returns {string | undefined} 合法键或 undefined
+ */
+function readEntityBaseTierFromOptions(raw: string | undefined): string | undefined {
+  if (!raw?.trim()) return undefined
+  try {
+    const obj = JSON.parse(raw) as Record<string, unknown>
+    return normalizeEntityBaseTier(String(obj.entityBaseTier ?? ''))
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * 解析表单实体基类：优先字段；空则兼容 OtherGenOptions；非库表默认 company
+ * @param state 表单态
+ * @param requireDefault 非库表是否回落 company
+ * @returns {string | undefined}
+ */
+function resolveFormEntityBaseTier(state: GenFormState, requireDefault: boolean): string | undefined {
+  const fromField = normalizeEntityBaseTier(state.entityBaseTier)
+  if (fromField) return fromField
+  const fromOptions = readEntityBaseTierFromOptions(state.otherGenOptions)
+  if (fromOptions) return fromOptions
+  return requireDefault ? 'company' : undefined
+}
 
 /** 数据源下拉选项 */
 const databaseConfigOptions = computed(() =>
@@ -1836,7 +1984,7 @@ watch(
 )
 
 /**
- * 挂载：加载字典、模块树、上级菜单树；新增态默认全选生成功能与按钮组
+ * 挂载：加载字典；模块名/上级菜单由 TaktTreeSelect 懒加载；新增态默认全选生成功能与按钮组
  */
 onMounted(async () => {
   recalcColumnTableScrollY()
@@ -1854,72 +2002,7 @@ onMounted(async () => {
   } catch {
     dictTypeOptions.value = []
   }
-  try {
-    moduleOptionsLoading.value = true
-    const raw = await loadMenuTreeDeep('0', true)
-    moduleOptionsTree.value = mapMenuTreeToTreeSelectOption(Array.isArray(raw) ? raw : [])
-  } catch {
-    moduleOptionsTree.value = []
-  } finally {
-    moduleOptionsLoading.value = false
-  }
 })
-
-/**
- * 模块名下拉：按菜单 Path 映射；仍逐层拉取（DictValue≠Id，无法直接接 tree-options 懒加载）
- * @param parentId 父级 Id
- * @param includeDisabled 是否含禁用
- * @param depth 当前深度
- * @returns {Promise<MenuTree[]>} 嵌套树
- */
-async function loadMenuTreeDeep(
-  parentId: string,
-  includeDisabled: boolean,
-  depth = 0,
-): Promise<MenuTree[]> {
-  if (depth >= 10) return []
-  const rows = await getMenuTree(parentId, includeDisabled)
-  const list = Array.isArray(rows) ? rows : []
-  await Promise.all(
-    list.map(async (row) => {
-      if (taktIsLeafFlag(row.isLeaf)) {
-        row.children = []
-        return
-      }
-      row.children = await loadMenuTreeDeep(String(row.menuId ?? row.id ?? ''), includeDisabled, depth + 1)
-    }),
-  )
-  return list
-}
-
-/**
- * 将菜单 Path 还原为模块名称（帕斯卡加点）
- * @param path 路由 path，如 /accounting/controlling
- * @returns {string} 模块名，如 Accounting.Controlling
- */
-function pathToModuleName(path: string | undefined): string {
-  if (path == null || String(path).trim() === '') return ''
-  const segments = String(path)
-    .replace(/^\/+|\/+$/g, '')
-    .split('/')
-    .filter(Boolean)
-  return segments
-    .map(s => (s.length > 0 ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s))
-    .join('.')
-}
-
-/**
- * 将 menuCode 转为模块名（帕斯卡加点）
- * @param menuCode 菜单编码，如 ACCOUNTING_FINANCIAL
- * @returns {string} 模块名，如 Accounting.Financial
- */
-function menuCodeToModuleName(menuCode: string | undefined): string {
-  if (menuCode == null || String(menuCode).trim() === '') return ''
-  const segments = String(menuCode).trim().split(/[._-]+/).filter(Boolean)
-  return segments
-    .map(s => (s.length > 0 ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s))
-    .join('.')
-}
 
 /**
  * 收窄为可赋给表单 string 的安全字符串
@@ -1934,16 +2017,6 @@ function asTrimmedString(v: unknown): string {
 }
 
 /**
- * 非空字符串参数（空串视为 undefined）
- * @param v 任意值
- * @returns {string | undefined} 有效字符串或 undefined
- */
-function optionalStringParam(v: unknown): string | undefined {
-  const s = asTrimmedString(v)
-  return s === '' ? undefined : s
-}
-
-/**
  * 当前登录用户展示名（用于默认 genAuthor）
  * @returns {string | undefined} 用户名
  */
@@ -1952,50 +2025,49 @@ function readCurrentUserDisplayName(): string | undefined {
   return name || undefined
 }
 
-/** 菜单树 API 扩展字段（与 MenuTree 代码生成类型补全） */
-type MenuTreeWithSelectExtras = {
-  menuId?: string
-  menuName?: string
-  menuCode?: string
-  path?: string
-  routePath?: string
-  orderNum?: number
-  sortOrder?: number
-  dictValue?: string | number
-  dictLabel?: string | number
-  children?: MenuTree[]
-}
-
 /**
- * 菜单树 → TaktTreeSelectOption（dictValue 为推导的模块名）
- * @param trees 菜单树节点
- * @returns {TaktTreeSelectOption[]} 树形下拉选项
+ * 切换「库表标识」：新增态清空表名/描述；切回是库表且已选数据源时重拉物理表
+ * @param value 字典 sys_yes_no 选中值
  */
-function mapMenuTreeToTreeSelectOption(trees: MenuTree[]): TaktTreeSelectOption[] {
-  return trees.map((node): TaktTreeSelectOption => {
-    const n = node as MenuTreeWithSelectExtras
-    const path = n.path ?? n.routePath ?? undefined
-    const menuCode = n.menuCode ?? undefined
-    const dictVal = n.dictValue
-    const idFallback = n.menuId != null ? String(n.menuId) : ''
-    const moduleName =
-      pathToModuleName(optionalStringParam(path)) ||
-      menuCodeToModuleName(optionalStringParam(menuCode)) ||
-      (dictVal != null && dictVal !== '' ? String(dictVal) : '') ||
-      idFallback
-    return {
-      dictLabel: n.menuName ?? (n.dictLabel != null ? String(n.dictLabel) : ''),
-      dictValue: moduleName,
-      sortOrder: n.orderNum ?? n.sortOrder ?? 0,
-      ...(n.children?.length
-        ? { children: mapMenuTreeToTreeSelectOption(n.children as MenuTree[]) }
-        : {})
-    }
-  })
+function handleInDatabaseChange(value: unknown) {
+  const raw = parseSelectToOptionalString(value)
+  const num = raw == null || raw === '' ? 1 : Number(raw)
+  formState.value.inDatabase = Number.isFinite(num) ? num : 1
+  if (isEditMode.value) return
+  formState.value.tableName = undefined
+  formState.value.tableComment = undefined
+  columnList.value = []
+  columnListBaseline.value = []
+  selecmedColumnRowKeys.value = []
+  if (Number(formState.value.inDatabase) === 1) {
+    formState.value.entityBaseTier = undefined
+  } else {
+    formState.value.entityBaseTier = resolveFormEntityBaseTier(formState.value, true) ?? 'company'
+  }
+  if (Number(formState.value.inDatabase) === 1 && formState.value.tenantCode) {
+    emit('config-change', formState.value.tenantCode)
+  }
 }
 
 /**
- * 切换租户数据源
+ * 是库表：选物理表后自动回填表描述
+ * @param value 表名
+ */
+function handleTableNameSelect(value: unknown) {
+  const name = value == null || value === '' ? undefined : String(value)
+  formState.value.tableName = name
+  if (!name) {
+    formState.value.tableComment = undefined
+    return
+  }
+  if (Number(formState.value.inDatabase) !== 1) return
+  const found = (props.databaseTables ?? []).find((t) => t.tableName === name)
+  const comment = found?.tableComment?.trim()
+  formState.value.tableComment = comment || undefined
+}
+
+/**
+ * 切换租户数据源：始终写 dataSource；仅「是库表」时通知父级拉物理表列表
  * @param value 下拉选中值
  */
 function handleConfigChange(value: unknown) {
@@ -2003,13 +2075,31 @@ function handleConfigChange(value: unknown) {
   if (code) {
     const info = props.databaseInfoList?.find(c => c.tenantCode === code)
     if (info) formState.value.dataSource = `${info.displayName}:${info.tenantCode}`
-    emit('config-change', code)
+    if (Number(formState.value.inDatabase) === 1) {
+      emit('config-change', code)
+    }
   } else {
     formState.value.dataSource = undefined
   }
   formState.value.tableName = undefined
   formState.value.tableComment = undefined
 }
+
+/**
+ * 物理表列表异步到达后：若已选表名且描述为空，按库注释补回填
+ */
+watch(
+  () => props.databaseTables,
+  (tables) => {
+    if (Number(formState.value.inDatabase) !== 1) return
+    if (isEditMode.value) return
+    const name = formState.value.tableName?.trim()
+    if (!name || formState.value.tableComment?.trim()) return
+    const found = (tables ?? []).find((t) => t.tableName === name)
+    const comment = found?.tableComment?.trim()
+    if (comment) formState.value.tableComment = comment
+  }
+)
 
 /** DB类型 -> C#类型 级联映射（与后端 MapDbTypeToCsharp 一致） */
 const DB_TYPE_TO_CSHARP: Record<string, string> = {
@@ -2187,9 +2277,9 @@ function isPascalCase(s: string | undefined): boolean {
   return PASCAL_CASE_REGEX.test(String(s).trim())
 }
 
-/** 数据表名：必填 + 小写下划线格式（xxxx_xxxx_xxx） */
+/** 数据表名：必填（是库表=下拉 / 非库表=手输）+ 小写下划线格式 */
 const tableNameRules = computed(() => [
-  ...rq('tablename', 'input'),
+  ...rq('tablename', isFromDatabase.value ? 'select' : 'input'),
   {
     validator: (_rule: unknown, v: string) =>
       !v || isSnakeCase(v)
@@ -2197,6 +2287,22 @@ const tableNameRules = computed(() => [
         : Promise.reject(new Error(t(`${FORM}.validation.tablenameformat`)))
   }
 ])
+
+/** 表描述：必填且去空白后非空（是库表自动回填后仍可改；非库表须手输） */
+const tableCommentRules = computed(() => [
+  ...rq('tablecomment'),
+  {
+    validator: (_rule: unknown, v: string) =>
+      v != null && String(v).trim() !== ''
+        ? Promise.resolve()
+        : Promise.reject(new Error(t('common.page.form.placeholder.required', { field: genheaderLabel('tablecomment') })))
+  }
+])
+
+/** 实体基类：仅非库表必填（默认 company） */
+const entityBaseTierRules = computed(() =>
+  isFromDatabase.value ? [] : rq('entitybasetier', 'select')
+)
 
 /** 命名空间前缀校验：必填 + 帕斯卡命名 */
 const namePrefixPascalRules = computed(() => [
@@ -2212,24 +2318,24 @@ const namePrefixPascalRules = computed(() => [
 /** 根据 genTemplateType 决定：主子表时 subTableName、subTableFkName 必填 */
 /** 主子表：父表名必填规则 */
 const subTableNameRules = computed(() =>
-  formState.value.genTemplateType === 'sub' ? rq('subtablename', 'select') : []
+  isSubTemplate.value ? rq('subtablename', 'select') : []
 )
 /** 主子表：外键列必填规则 */
 const subTableFkNameRules = computed(() =>
-  formState.value.genTemplateType === 'sub' ? rq('subtablefkname', 'select') : []
+  isSubTemplate.value ? rq('subtablefkname', 'select') : []
 )
 /** 根据 genTemplateType 决定：树表时 treeCode、treeName、treeParentCode 必填 */
 /** 树表：树编码列必填 */
 const treeCodeRules = computed(() =>
-  formState.value.genTemplateType === 'tree' ? rq('treecode', 'select') : []
+  isTreeTemplate.value ? rq('treecode', 'select') : []
 )
 /** 树表：树名称列必填 */
 const treeNameRules = computed(() =>
-  formState.value.genTemplateType === 'tree' ? rq('treename', 'select') : []
+  isTreeTemplate.value ? rq('treename', 'select') : []
 )
 /** 树表：树父编码列必填 */
 const treeParentCodeRules = computed(() =>
-  formState.value.genTemplateType === 'tree' ? rq('treeparentcode', 'select') : []
+  isTreeTemplate.value ? rq('treeparentcode', 'select') : []
 )
 /** 生成方式：选中「自定义路径」(1) 时生成路径必填，zip(0)、当前项目(2) 时可空 */
 const genPathRules = computed(() =>
@@ -2260,8 +2366,9 @@ const tabsFieldCountRules = computed(() =>
   Number(formState.value.isUseTabs) === 1 ? rq('tabsfieldcount', 'input') : []
 )
 
-/** 新增空白字段行 */
+/** 新增空白字段行（仅非库表新增态） */
 function addColumnRow() {
+  if (isColumnStructureLocked.value) return
   const tidRaw = formState.value.genHeaderId
   const tableIdNum =
     tidRaw != null && String(tidRaw).trim() !== '' && !Number.isNaN(Number(tidRaw)) ? Number(tidRaw) : undefined
@@ -2301,10 +2408,11 @@ function addColumnRow() {
 }
 
 /**
- * 删除字段行
+ * 删除字段行（仅非库表新增态）
  * @param record 表格行
  */
 function removeColumnRow(record: GenLineRow) {
+  if (isColumnStructureLocked.value) return
   const id = (record).columnId
   if (id == null) return
   const idStr = String(id)
@@ -2314,9 +2422,10 @@ function removeColumnRow(record: GenLineRow) {
 }
 
 /**
- * 删除选中的字段行
+ * 删除选中的字段行（仅非库表新增态）
  */
 function handleDeleteSelecmedColumnRows(): void {
+  if (isColumnStructureLocked.value) return
   if (selecmedColumnRowKeys.value.length === 0) return
   Modal.confirm({
     title: t('common.tip.confirm.delete.title'),
@@ -2336,9 +2445,10 @@ function handleDeleteSelecmedColumnRows(): void {
 }
 
 /**
- * 重置所有字段行（已保存表从服务端重载；未保存表恢复打开/导入时的快照）
+ * 重置所有字段行（仅非库表新增态；恢复打开时的快照）
  */
 function handleResetAllColumnRows(): void {
+  if (isColumnStructureLocked.value) return
   Modal.confirm({
     title: t('common.tip.confirm.title', { action: resetAllButtonLabel.value }),
     content: t('common.tip.confirm.question', { action: resetAllButtonLabel.value }),
@@ -2354,6 +2464,195 @@ function handleResetAllColumnRows(): void {
       columnList.value = cloneColumnRows(columnListBaseline.value)
     },
   })
+}
+
+/**
+ * 提取异常文案
+ * @param error 捕获的异常
+ * @returns {string | undefined} 错误文案
+ */
+function getFormErrorMessage(error: unknown): string | undefined {
+  if (error instanceof Error) return error.message
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    const msg = (error as { message?: unknown }).message
+    return typeof msg === 'string' ? msg : undefined
+  }
+  return undefined
+}
+
+/**
+ * 库表数据类型 → C# 类型（与后端 MapDbTypeToCsharp 对齐）
+ * @param dbType 数据库类型名
+ * @returns {string} C# 类型名
+ */
+function mapSchemaDbTypeToCsharp(dbType: string | undefined): string {
+  if (!dbType?.trim()) return 'string'
+  const t = dbType.toLowerCase()
+  if (t.includes('int') && !t.includes('bigint')) return 'int'
+  if (t.includes('bigint')) return 'long'
+  if (t.includes('decimal') || t.includes('numeric')) return 'decimal'
+  if (t.includes('float') || t.includes('double')) return 'double'
+  if (t.includes('date') || t.includes('time')) return 'DateTime'
+  if (t.includes('bit') || t.includes('bool')) return 'bool'
+  if (t.includes('uniqueidentifier') || t.includes('guid')) return 'Guid'
+  return 'string'
+}
+
+/**
+ * 数据库列名 → C# 属性名（PascalCase）
+ * @param columnName snake_case 列名
+ * @returns {string} PascalCase 名
+ */
+function databaseColumnNameToPascal(columnName: string): string {
+  return columnName
+    .split('_')
+    .filter(Boolean)
+    .map((p) => (p.length > 0 ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : p))
+    .join('')
+}
+
+/**
+ * 将库表列元数据合并到已有字段行（仅更新库表相关属性，保留生成/UI 配置）
+ * @param row 已有字段行
+ * @param col 库表列摘要
+ */
+function applySchemaMetadataToColumnRow(row: GenLineRow, col: DatabaseTableColumnInfo): void {
+  const dbColName = col.databaseColumnName?.trim() ?? ''
+  const dbType = col.databaseDataType?.trim() || 'nvarchar'
+  row.databaseColumnName = dbColName
+  row.columnComment = col.columnComment
+  row.databaseDataType = dbType
+  row.csharpDataType = mapSchemaDbTypeToCsharp(dbType)
+  row.csharpColumnName = databaseColumnNameToPascal(dbColName)
+  row.length = col.length
+  row.decimalDigits = col.decimalDigits
+  row.isPk = col.isPrimaryKey ? 1 : 0
+  row.isIncrement = col.isIdentity ? 1 : 0
+  row.isRequired = col.isNullable ? 0 : 1
+}
+
+/**
+ * 按库表列摘要构建新字段行（新增列默认生成配置）
+ * @param col 库表列摘要
+ * @returns {GenLineRow} 新行
+ */
+function buildColumnRowFromSchema(col: DatabaseTableColumnInfo): GenLineRow {
+  clientTempColumnSeq += 1
+  const dbColName = col.databaseColumnName?.trim() ?? ''
+  const dbType = col.databaseDataType?.trim() || 'nvarchar'
+  const csharpName = databaseColumnNameToPascal(dbColName)
+  const tidRaw = formState.value.genHeaderId
+  return {
+    columnId: -clientTempColumnSeq,
+    genHeaderId: tidRaw != null ? String(tidRaw) : undefined,
+    tableId: tidRaw != null && !Number.isNaN(Number(tidRaw)) ? Number(tidRaw) : undefined,
+    databaseColumnName: dbColName,
+    columnComment: col.columnComment ?? csharpName,
+    databaseDataType: dbType,
+    csharpDataType: mapSchemaDbTypeToCsharp(dbType),
+    csharpColumnName: csharpName,
+    length: col.length,
+    decimalDigits: col.decimalDigits,
+    isPk: col.isPrimaryKey ? 1 : 0,
+    isIncrement: col.isIdentity ? 1 : 0,
+    isRequired: col.isNullable ? 0 : 1,
+    isCreate: 1,
+    isUpdate: 1,
+    isUnique: 0,
+    isList: 1,
+    isExport: 1,
+    isSort: 0,
+    isQuery: 0,
+    queryType: undefined,
+    htmlType: 'input',
+    dictType: undefined,
+    orderNum: undefined,
+  }
+}
+
+/**
+ * 用库表列列表增量合并到当前字段配置（新增/更新库属性/移除库已删列）
+ * @param schemaColumns 库表列摘要
+ */
+function mergeSchemaColumnsIntoList(schemaColumns: DatabaseTableColumnInfo[]): void {
+  const existingByName = new Map<string, GenLineRow>()
+  for (const row of columnList.value) {
+    const key = String(row.databaseColumnName ?? '').trim().toLowerCase()
+    if (key) existingByName.set(key, row)
+  }
+  const next: GenLineRow[] = []
+  for (const col of schemaColumns) {
+    const dbColName = col.databaseColumnName?.trim() ?? ''
+    if (!dbColName) continue
+    const key = dbColName.toLowerCase()
+    const existing = existingByName.get(key)
+    if (existing) {
+      applySchemaMetadataToColumnRow(existing, col)
+      next.push(existing)
+    } else {
+      next.push(buildColumnRowFromSchema(col))
+    }
+  }
+  columnList.value = normalizeColumnOrderNum(next)
+  syncColumnListBaseline(columnList.value)
+  selecmedColumnRowKeys.value = []
+  if (!formState.value.sortField?.trim() && columnList.value.length > 0) {
+    formState.value.sortField = resolveDefaultSortField(columnList.value)
+  }
+}
+
+/**
+ * 从数据源同步列元数据到字段配置（是库表 / 非库表编辑态）
+ * 已保存：调用引擎 Sync API；未保存是库表：按物理表列摘要本地合并
+ * @returns {Promise<void>}
+ */
+async function handleSyncColumnsFromDatabase(): Promise<void> {
+  if (!isColumnStructureLocked.value) return
+  const tenantCode = formState.value.tenantCode?.trim()
+  const tableName = formState.value.tableName?.trim()
+  if (!tenantCode || !tableName) {
+    message.warning(
+      t('common.page.form.placeholder.select', { field: t('entity.genheader.datasource') }),
+    )
+    return
+  }
+  columnSyncLoading.value = true
+  try {
+    const tableId = formState.value.genHeaderId
+    if (tableId != null && String(tableId).trim() !== '') {
+      const detail = await syncTableColumnsFromDatabase(String(tableId))
+      if (detail.tableComment != null) {
+        formState.value.tableComment = String(detail.tableComment).trim() || undefined
+      }
+      const cols = detail.columns
+      if (Array.isArray(cols) && cols.length > 0) {
+        columnList.value = normalizeColumnOrderNum(cols.map(mapGenLineToRow))
+        syncColumnListBaseline(columnList.value)
+        selecmedColumnRowKeys.value = []
+        if (!formState.value.sortField?.trim()) {
+          formState.value.sortField = resolveDefaultSortField(columnList.value)
+        }
+      } else {
+        await loadColumns(String(tableId))
+      }
+      message.info(t('code.generator.page.syncformhint'))
+      return
+    }
+    const schemaColumns = await getDatabaseTableColumnInfoList(tenantCode, tableName)
+    mergeSchemaColumnsIntoList(schemaColumns ?? [])
+    const found = (props.databaseTables ?? []).find((x) => x.tableName === tableName)
+    if (found?.tableComment?.trim()) {
+      formState.value.tableComment = found.tableComment.trim()
+    }
+    message.info(t('code.generator.page.syncformhint'))
+  } catch (e: unknown) {
+    message.error(
+      getFormErrorMessage(e)
+        || t('common.feedback.action.failed', { action: t('common.page.button.sync') }),
+    )
+  } finally {
+    columnSyncLoading.value = false
+  }
 }
 
 /**
@@ -2661,8 +2960,9 @@ function defaultFormState(): GenFormState {
     treeParentCode: undefined,
     treeName: undefined,
     inDatabase: 1,
-    genTemplateType: 'crud',
+    genTemplateType: 'CRUD',
     namePrefix: 'Takt',
+    entityBaseTier: undefined,
     entityNamespace: 'Takt.Domain.Entities',
     entityClassName: undefined,
     dtoNamespace: 'Takt.Application.Dtos',
@@ -2686,7 +2986,7 @@ function defaultFormState(): GenFormState {
     parentMenuId: undefined,
     isGenMenu: 1,
     isGenTranslation: 1,
-    sortType: 'asc',
+    sortType: 'ASC',
     sortField: undefined,
     permsPrefix: undefined,
     menuButtonGroup: undefined,
@@ -2762,16 +3062,17 @@ async function loadColumns(genHeaderId: string) {
   }
 }
 
-/** genTemplateType 与 sub/tree 字段相斥：切换模板时清空另一类字段 */
+/** genTemplateType 与 SUB/TREE 字段相斥：切换模板时清空另一类字段 */
 watch(
   () => formState.value.genTemplateType,
   (next, prev) => {
     if (prev === undefined) return
-    if (next !== 'sub') {
+    const type = normalizeGenTemplateType(next)
+    if (type !== 'SUB') {
       formState.value.subTableName = undefined
       formState.value.subTableFkName = undefined
     }
-    if (next !== 'tree') {
+    if (type !== 'TREE') {
       formState.value.treeCode = undefined
       formState.value.treeParentCode = undefined
       formState.value.treeName = undefined
@@ -2988,6 +3289,7 @@ watch(
       const tableId = readGenHeaderPrimaryId(val)
       formState.value = { ...defaultFormState(), ...(val as Record<string, unknown>) } as GenFormState
       if (tableId) formState.value.genHeaderId = String(tableId)
+      formState.value.genTemplateType = normalizeGenTemplateType(formState.value.genTemplateType) ?? 'CRUD'
       /** 展开赋值时若显式带上 tabsFieldCount: undefined 会盖掉默认值；与 defaultFormState（10）及「使用 Tabs」展示逻辑一致 */
       if (Number(formState.value.isUseTabs) === 1 && formState.value.tabsFieldCount == null) {
         formState.value.tabsFieldCount = 10
@@ -2999,8 +3301,11 @@ watch(
       if (Number(formState.value.genMethod) === 0 && !formState.value.genPath?.trim()) {
         formState.value.genPath = '/'
       }
-      if (!formState.value.sortType?.trim()) {
-        formState.value.sortType = 'asc'
+      formState.value.sortType = normalizeSortType(formState.value.sortType) ?? 'ASC'
+      if (Number(formState.value.inDatabase) === 1) {
+        formState.value.entityBaseTier = undefined
+      } else {
+        formState.value.entityBaseTier = resolveFormEntityBaseTier(formState.value, true) ?? 'company'
       }
       applyNamespacesFromPrefixAndModule()
       applyPermsPrefix()
@@ -3085,7 +3390,20 @@ function validateColumnListNaming(): void {
  * @returns {Promise<void>}
  */
 async function doValidate() {
-  await formRef.value?.validate()
+  if (!isFromDatabase.value) {
+    formState.value.entityBaseTier = resolveFormEntityBaseTier(formState.value, true) ?? 'company'
+  } else {
+    formState.value.entityBaseTier = undefined
+  }
+  try {
+    await formRef.value?.validate()
+  } catch (err) {
+    if (!isFromDatabase.value && !normalizeEntityBaseTier(formState.value.entityBaseTier)) {
+      activeTab.value = 'table'
+      tableSubTab.value = 'entity'
+    }
+    throw err
+  }
   validateColumnListNaming()
 }
 
@@ -3172,6 +3490,12 @@ function getValues(): GenFormState {
     columns,
     genHeaderId: isTableUpdate ? tableId : undefined,
   } as GenFormState
+  raw.genTemplateType = normalizeGenTemplateType(raw.genTemplateType) ?? 'CRUD'
+  if (Number(raw.inDatabase) === 1) {
+    raw.entityBaseTier = undefined
+  } else {
+    raw.entityBaseTier = resolveFormEntityBaseTier(raw, true) ?? 'company'
+  }
   const gm = Number(raw.genMethod ?? 0)
   raw.genMethod = Number.isFinite(gm) ? gm : 0
   /** zip 模式须传 genPath，避免 body 缺字段导致后端 GenPath Required 校验 400 */
@@ -3183,9 +3507,7 @@ function getValues(): GenFormState {
   if (!raw.sortField?.trim()) {
     raw.sortField = resolveDefaultSortField(rows)
   }
-  if (!raw.sortType?.trim()) {
-    raw.sortType = 'asc'
-  }
+  raw.sortType = normalizeSortType(raw.sortType) ?? 'ASC'
   if (!raw.genAuthor?.trim()) {
     raw.genAuthor = readCurrentUserDisplayName()
   }

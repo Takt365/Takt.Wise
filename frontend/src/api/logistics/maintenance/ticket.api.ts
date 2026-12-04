@@ -18,6 +18,7 @@ import type {
 import type {
   MaintenanceTicketHeader,
   MaintenanceTicketHeaderCreate,
+  MaintenanceTicketHeaderQuery,
   MaintenanceTicketHeaderStatus,
   MaintenanceTicketHeaderUpdate
 } from '@/types/logistics/maintenance/ticket.types';
@@ -37,7 +38,7 @@ const MAINTENANCE_TICKET_HEADER_API_BASE = 'TaktMaintenanceTicketHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaintenanceTicketHeader>>} 分页结果
  */
-export function getMaintenanceTicketHeaderList(queryDto: any): Promise<TaktPagedResult<MaintenanceTicketHeader>> {
+export function getMaintenanceTicketHeaderList(queryDto: MaintenanceTicketHeaderQuery): Promise<TaktPagedResult<MaintenanceTicketHeader>> {
   return request<TaktPagedResult<MaintenanceTicketHeader>>({
     url: `${MAINTENANCE_TICKET_HEADER_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importMaintenanceTicketHeader(file: globalThis.File, sheetName?:
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaintenanceTicketHeader(
-  query?: any,
+  query?: MaintenanceTicketHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

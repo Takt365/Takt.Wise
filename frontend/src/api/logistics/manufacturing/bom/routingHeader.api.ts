@@ -18,8 +18,9 @@ import type {
 import type {
   RoutingHeader,
   RoutingHeaderCreate,
-  RoutingStatus,
-  RoutingHeaderUpdate
+  RoutingHeaderQuery,
+  RoutingHeaderUpdate,
+  RoutingStatus
 } from '@/types/logistics/manufacturing/bom/routingHeader.types';
 
 /**
@@ -37,7 +38,7 @@ const ROUTING_API_BASE = 'TaktRoutingHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<RoutingHeader>>} 分页结果
  */
-export function getRoutingHeaderList(queryDto: any): Promise<TaktPagedResult<RoutingHeader>> {
+export function getRoutingHeaderList(queryDto: RoutingHeaderQuery): Promise<TaktPagedResult<RoutingHeader>> {
   return request<TaktPagedResult<RoutingHeader>>({
     url: `${ROUTING_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importRoutingHeader(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportRoutingHeader(
-  query?: any,
+  query?: RoutingHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

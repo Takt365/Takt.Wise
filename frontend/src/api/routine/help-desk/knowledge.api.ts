@@ -18,6 +18,7 @@ import type {
 import type {
   Knowledge,
   KnowledgeCreate,
+  KnowledgeQuery,
   KnowledgeSort,
   KnowledgeStatus,
   KnowledgeUpdate
@@ -38,7 +39,7 @@ const KNOWLEDGE_API_BASE = 'TaktKnowledges';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Knowledge>>} 分页结果
  */
-export function getKnowledgeList(queryDto: any): Promise<TaktPagedResult<Knowledge>> {
+export function getKnowledgeList(queryDto: KnowledgeQuery): Promise<TaktPagedResult<Knowledge>> {
   return request<TaktPagedResult<Knowledge>>({
     url: `${KNOWLEDGE_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importKnowledge(file: globalThis.File, sheetName?: string): Prom
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportKnowledge(
-  query?: any,
+  query?: KnowledgeQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

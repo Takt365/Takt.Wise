@@ -83,43 +83,43 @@ public class TaktAssyOutputHeader : TaktCompanyEntityBase
     public string? TeamLeaderName { get; set; }
 
     /// <summary>
-    /// 工单类别（回填：随工单）
+    /// 工单类别（字典 logistics_manufacturing_prod_order_type；常规随工单回填；返工 RWP 固定 ZDTB 改造改修）
     /// </summary>
     [SugarColumn(ColumnName = "prod_order_type", ColumnDescription = "工单类别", Length = 4, ColumnDataType = "nvarchar", IsNullable = true)]
     public string? ProdOrderType { get; set; }
 
     /// <summary>
-    /// 工单号（选项 TaktProductionOrders/options；DictValue=ProdOrderCode，ExtValue=PlantCode；与租户、TeamCode、ProdCategory、ProdDate 组成唯一键）
+    /// 工单号（常规：选项 TaktProductionOrders/options；返工 RWP：选物料后按 LG-APS-ASSY-RWP 生成 64+5位序号，例 6400001～6429999，不重置；与租户、TeamCode、ProdCategory、ProdDate 组成唯一键）
     /// </summary>
     [SugarColumn(ColumnName = "prod_order_code", ColumnDescription = "工单号", Length = 12, ColumnDataType = "nvarchar", IsNullable = false)]
     public string ProdOrderCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 机种（回填：随工单）
+    /// 机种（常规回填随工单；返工时按物料查 TaktModelDestination）
     /// </summary>
     [SugarColumn(ColumnName = "model_code", ColumnDescription = "机种", Length = 40, ColumnDataType = "nvarchar", IsNullable = false)]
     public string ModelCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 物料编码（回填：随工单）
+    /// 物料编码（常规回填随工单；返工：选项 TaktStandardOperationTimes/options-material，工序描述含「制一」且去重）
     /// </summary>
     [SugarColumn(ColumnName = "material_code", ColumnDescription = "物料编码", Length = 20, ColumnDataType = "nvarchar", IsNullable = false)]
     public string MaterialCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 批次（回填：随工单）
+    /// 批次（常规回填随工单；返工：机种去「-」+yy+月份码 1～9/X/Y/Z，例 TDSC226Y）
     /// </summary>
     [SugarColumn(ColumnName = "prod_batch", ColumnDescription = "批次", Length = 40, ColumnDataType = "nvarchar", IsNullable = true)]
     public string? ProdBatch { get; set; }
 
     /// <summary>
-    /// 工单数量（回填：随工单）
+    /// 工单数量（常规回填随工单；返工：可手工输入台数，驱动序列号 001~台数）
     /// </summary>
     [SugarColumn(ColumnName = "prod_order_qty", ColumnDescription = "工单数量", ColumnDataType = "decimal", Length = 18, DecimalDigits = 3, IsNullable = false, DefaultValue = "0")]
     public decimal ProdOrderQty { get; set; } = 0;
 
     /// <summary>
-    /// 序列号（回填：随工单）
+    /// 序列号（常规回填随工单；返工：机种去「-」+001~台数，例 TDSC2001~30）
     /// </summary>
     [SugarColumn(ColumnName = "serial_code", ColumnDescription = "序列号", ColumnDataType = "nvarchar", Length = 80, IsNullable = true)]
     public string? SerialCode { get; set; }

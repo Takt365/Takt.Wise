@@ -38,7 +38,7 @@ const APS_SCHEDULE_ITEM_API_BASE = 'TaktApsScheduleLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ApsScheduleLine>>} 分页结果
  */
-export function getApsScheduleLineList(queryDto: any): Promise<TaktPagedResult<ApsScheduleLine>> {
+export function getApsScheduleLineList(queryDto: ApsScheduleLineQuery): Promise<TaktPagedResult<ApsScheduleLine>> {
   return request<TaktPagedResult<ApsScheduleLine>>({
     url: `${APS_SCHEDULE_ITEM_API_BASE}/list`,
     method: 'get',
@@ -214,7 +214,7 @@ export function importApsScheduleLine(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportApsScheduleLine(
-  query?: any,
+  query?: ApsScheduleLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

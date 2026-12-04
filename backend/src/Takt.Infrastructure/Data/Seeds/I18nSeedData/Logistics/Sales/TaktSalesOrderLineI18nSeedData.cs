@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Sales
 // 文件名称：TaktSalesOrderLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SalesOrderLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSalesOrderLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktSalesOrderLineI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesorderline._self
             new CultureLineSeedItem("entity.salesorderline._self", "en-US", "Sales Order Line Information_us", "实体名称"),
             // entity.salesorderline._self
-            new CultureLineSeedItem("entity.salesorderline._self", "ja-JP", "Takt销售订单明细信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.salesorderline._self", "ja-JP", "销售订单明细信息_jp", "实体名称"),
             // entity.salesorderline._self
-            new CultureLineSeedItem("entity.salesorderline._self", "zh-CN", "Takt销售订单明细信息", "实体名称"),
+            new CultureLineSeedItem("entity.salesorderline._self", "zh-CN", "销售订单明细信息", "实体名称"),
             // entity.salesorderline._self
-            new CultureLineSeedItem("entity.salesorderline._self", "zh-HK", "Takt销售订单明细信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.salesorderline._self", "zh-HK", "销售订单明细信息_hk", "实体名称"),
 
             // entity.salesorderline.salesorderheaderid
             new CultureLineSeedItem("entity.salesorderline.salesorderheaderid", "en-US", "销售订单ID_us", "销售订单（选项 TaktSalesOrderHeaders/options；DictValue=Id）"),
@@ -107,15 +107,6 @@ public class TaktSalesOrderLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesorderline.salesordercode", "zh-CN", "销售订单编码", "销售订单编码（冗余：按对应 Id 取主数据名称联动）"),
             // entity.salesorderline.salesordercode
             new CultureLineSeedItem("entity.salesorderline.salesordercode", "zh-HK", "销售订单编码_hk", "销售订单编码（冗余：按对应 Id 取主数据名称联动）"),
-
-            // entity.salesorderline.salesquotationcode
-            new CultureLineSeedItem("entity.salesorderline.salesquotationcode", "en-US", "销售报价编码_us", "来源销售报价编码（报价转订单时回填；选项 TaktSalesQuotationHeaders/options，DictValue=SalesQuotationCode）"),
-            // entity.salesorderline.salesquotationcode
-            new CultureLineSeedItem("entity.salesorderline.salesquotationcode", "ja-JP", "销售报价编码_jp", "来源销售报价编码（报价转订单时回填；选项 TaktSalesQuotationHeaders/options，DictValue=SalesQuotationCode）"),
-            // entity.salesorderline.salesquotationcode
-            new CultureLineSeedItem("entity.salesorderline.salesquotationcode", "zh-CN", "销售报价编码", "来源销售报价编码（报价转订单时回填；选项 TaktSalesQuotationHeaders/options，DictValue=SalesQuotationCode）"),
-            // entity.salesorderline.salesquotationcode
-            new CultureLineSeedItem("entity.salesorderline.salesquotationcode", "zh-HK", "销售报价编码_hk", "来源销售报价编码（报价转订单时回填；选项 TaktSalesQuotationHeaders/options，DictValue=SalesQuotationCode）"),
 
             // entity.salesorderline.linenumber
             new CultureLineSeedItem("entity.salesorderline.linenumber", "en-US", "行号_us", "行号（项号/序号，固定步长=10）"),
@@ -173,15 +164,75 @@ public class TaktSalesOrderLineI18nSeedData : ITaktSeedDataCoordinator
 
             // entity.salesorderline.pricingconditioncode
             new CultureLineSeedItem("entity.salesorderline.pricingconditioncode", "en-US", "定价条件编码_us", "定价条件编码（选项 TaktSalesConditionHeaders/options；DictValue=SalesConditionCode）"),
+            // entity.salesorderline.pricingconditioncode
             new CultureLineSeedItem("entity.salesorderline.pricingconditioncode", "ja-JP", "定价条件编码_jp", "定价条件编码（选项 TaktSalesConditionHeaders/options；DictValue=SalesConditionCode）"),
+            // entity.salesorderline.pricingconditioncode
             new CultureLineSeedItem("entity.salesorderline.pricingconditioncode", "zh-CN", "定价条件编码", "定价条件编码（选项 TaktSalesConditionHeaders/options；DictValue=SalesConditionCode）"),
+            // entity.salesorderline.pricingconditioncode
             new CultureLineSeedItem("entity.salesorderline.pricingconditioncode", "zh-HK", "定价条件编码_hk", "定价条件编码（选项 TaktSalesConditionHeaders/options；DictValue=SalesConditionCode）"),
 
             // entity.salesorderline.pricingconditionlinenumber
             new CultureLineSeedItem("entity.salesorderline.pricingconditionlinenumber", "en-US", "定价条件行号_us", "定价条件行号（对应 TaktSalesConditionLine.SalesConditionSeq）"),
+            // entity.salesorderline.pricingconditionlinenumber
             new CultureLineSeedItem("entity.salesorderline.pricingconditionlinenumber", "ja-JP", "定价条件行号_jp", "定价条件行号（对应 TaktSalesConditionLine.SalesConditionSeq）"),
+            // entity.salesorderline.pricingconditionlinenumber
             new CultureLineSeedItem("entity.salesorderline.pricingconditionlinenumber", "zh-CN", "定价条件行号", "定价条件行号（对应 TaktSalesConditionLine.SalesConditionSeq）"),
+            // entity.salesorderline.pricingconditionlinenumber
             new CultureLineSeedItem("entity.salesorderline.pricingconditionlinenumber", "zh-HK", "定价条件行号_hk", "定价条件行号（对应 TaktSalesConditionLine.SalesConditionSeq）"),
+
+            // entity.salesorderline.salesquotationcode
+            new CultureLineSeedItem("entity.salesorderline.salesquotationcode", "en-US", "来源销售报价编码_us", "来源销售报价编码（选项 TaktSalesQuotationHeaders/options；DictValue=SalesQuotationCode）"),
+            // entity.salesorderline.salesquotationcode
+            new CultureLineSeedItem("entity.salesorderline.salesquotationcode", "ja-JP", "来源销售报价编码_jp", "来源销售报价编码（选项 TaktSalesQuotationHeaders/options；DictValue=SalesQuotationCode）"),
+            // entity.salesorderline.salesquotationcode
+            new CultureLineSeedItem("entity.salesorderline.salesquotationcode", "zh-CN", "来源销售报价编码", "来源销售报价编码（选项 TaktSalesQuotationHeaders/options；DictValue=SalesQuotationCode）"),
+            // entity.salesorderline.salesquotationcode
+            new CultureLineSeedItem("entity.salesorderline.salesquotationcode", "zh-HK", "来源销售报价编码_hk", "来源销售报价编码（选项 TaktSalesQuotationHeaders/options；DictValue=SalesQuotationCode）"),
+
+            // entity.salesorderline.salesquotationlinenumber
+            new CultureLineSeedItem("entity.salesorderline.salesquotationlinenumber", "en-US", "来源销售报价行号_us", "来源销售报价行号（选项对应该销售报价成品行的行号；对应 TaktSalesQuotationProduct.LineNumber）"),
+            // entity.salesorderline.salesquotationlinenumber
+            new CultureLineSeedItem("entity.salesorderline.salesquotationlinenumber", "ja-JP", "来源销售报价行号_jp", "来源销售报价行号（选项对应该销售报价成品行的行号；对应 TaktSalesQuotationProduct.LineNumber）"),
+            // entity.salesorderline.salesquotationlinenumber
+            new CultureLineSeedItem("entity.salesorderline.salesquotationlinenumber", "zh-CN", "来源销售报价行号", "来源销售报价行号（选项对应该销售报价成品行的行号；对应 TaktSalesQuotationProduct.LineNumber）"),
+            // entity.salesorderline.salesquotationlinenumber
+            new CultureLineSeedItem("entity.salesorderline.salesquotationlinenumber", "zh-HK", "来源销售报价行号_hk", "来源销售报价行号（选项对应该销售报价成品行的行号；对应 TaktSalesQuotationProduct.LineNumber）"),
+
+            // entity.salesorderline.requireddeliverydate
+            new CultureLineSeedItem("entity.salesorderline.requireddeliverydate", "en-US", "要求交货日期_us", "要求交货日期"),
+            // entity.salesorderline.requireddeliverydate
+            new CultureLineSeedItem("entity.salesorderline.requireddeliverydate", "ja-JP", "要求交货日期_jp", "要求交货日期"),
+            // entity.salesorderline.requireddeliverydate
+            new CultureLineSeedItem("entity.salesorderline.requireddeliverydate", "zh-CN", "要求交货日期", "要求交货日期"),
+            // entity.salesorderline.requireddeliverydate
+            new CultureLineSeedItem("entity.salesorderline.requireddeliverydate", "zh-HK", "要求交货日期_hk", "要求交货日期"),
+
+            // entity.salesorderline.actualdeliverydate
+            new CultureLineSeedItem("entity.salesorderline.actualdeliverydate", "en-US", "实际交货日期_us", "实际交货日期"),
+            // entity.salesorderline.actualdeliverydate
+            new CultureLineSeedItem("entity.salesorderline.actualdeliverydate", "ja-JP", "实际交货日期_jp", "实际交货日期"),
+            // entity.salesorderline.actualdeliverydate
+            new CultureLineSeedItem("entity.salesorderline.actualdeliverydate", "zh-CN", "实际交货日期", "实际交货日期"),
+            // entity.salesorderline.actualdeliverydate
+            new CultureLineSeedItem("entity.salesorderline.actualdeliverydate", "zh-HK", "实际交货日期_hk", "实际交货日期"),
+
+            // entity.salesorderline.planneddeliverytime
+            new CultureLineSeedItem("entity.salesorderline.planneddeliverytime", "en-US", "计划交货时间_us", "计划交货时间（天数，整数；默认 30）"),
+            // entity.salesorderline.planneddeliverytime
+            new CultureLineSeedItem("entity.salesorderline.planneddeliverytime", "ja-JP", "计划交货时间_jp", "计划交货时间（天数，整数；默认 30）"),
+            // entity.salesorderline.planneddeliverytime
+            new CultureLineSeedItem("entity.salesorderline.planneddeliverytime", "zh-CN", "计划交货时间", "计划交货时间（天数，整数；默认 30）"),
+            // entity.salesorderline.planneddeliverytime
+            new CultureLineSeedItem("entity.salesorderline.planneddeliverytime", "zh-HK", "计划交货时间_hk", "计划交货时间（天数，整数；默认 30）"),
+
+            // entity.salesorderline.minorderquantity
+            new CultureLineSeedItem("entity.salesorderline.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量，整数）"),
+            // entity.salesorderline.minorderquantity
+            new CultureLineSeedItem("entity.salesorderline.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量，整数）"),
+            // entity.salesorderline.minorderquantity
+            new CultureLineSeedItem("entity.salesorderline.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量，整数）"),
+            // entity.salesorderline.minorderquantity
+            new CultureLineSeedItem("entity.salesorderline.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量，整数）"),
 
             // entity.salesorderline.targetquantity
             new CultureLineSeedItem("entity.salesorderline.targetquantity", "en-US", "目标数量_us", "目标数量（基本单位数量）"),
@@ -201,6 +252,24 @@ public class TaktSalesOrderLineI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesorderline.shippedquantity
             new CultureLineSeedItem("entity.salesorderline.shippedquantity", "zh-HK", "已发货数量_hk", "已发货数量（基本单位数量）"),
 
+            // entity.salesorderline.shippedamount
+            new CultureLineSeedItem("entity.salesorderline.shippedamount", "en-US", "已发货金额_us", "已发货金额（精确到分）"),
+            // entity.salesorderline.shippedamount
+            new CultureLineSeedItem("entity.salesorderline.shippedamount", "ja-JP", "已发货金额_jp", "已发货金额（精确到分）"),
+            // entity.salesorderline.shippedamount
+            new CultureLineSeedItem("entity.salesorderline.shippedamount", "zh-CN", "已发货金额", "已发货金额（精确到分）"),
+            // entity.salesorderline.shippedamount
+            new CultureLineSeedItem("entity.salesorderline.shippedamount", "zh-HK", "已发货金额_hk", "已发货金额（精确到分）"),
+
+            // entity.salesorderline.receivedamount
+            new CultureLineSeedItem("entity.salesorderline.receivedamount", "en-US", "已收款金额_us", "已收款金额（精确到分）"),
+            // entity.salesorderline.receivedamount
+            new CultureLineSeedItem("entity.salesorderline.receivedamount", "ja-JP", "已收款金额_jp", "已收款金额（精确到分）"),
+            // entity.salesorderline.receivedamount
+            new CultureLineSeedItem("entity.salesorderline.receivedamount", "zh-CN", "已收款金额", "已收款金额（精确到分）"),
+            // entity.salesorderline.receivedamount
+            new CultureLineSeedItem("entity.salesorderline.receivedamount", "zh-HK", "已收款金额_hk", "已收款金额（精确到分）"),
+
             // entity.salesorderline.salesperunit
             new CultureLineSeedItem("entity.salesorderline.salesperunit", "en-US", "价格单位_us", "价格单位（字典 logistics_materials_price_unit_param；1/10/100/1000；默认 1000）"),
             // entity.salesorderline.salesperunit
@@ -219,59 +288,41 @@ public class TaktSalesOrderLineI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesorderline.salesunitprice
             new CultureLineSeedItem("entity.salesorderline.salesunitprice", "zh-HK", "销售单价_hk", "销售单价"),
 
-            // entity.salesorderline.discountrate
-            new CultureLineSeedItem("entity.salesorderline.discountrate", "en-US", "折扣率_us", "折扣率（0-100，表示折扣百分比）"),
-            // entity.salesorderline.discountrate
-            new CultureLineSeedItem("entity.salesorderline.discountrate", "ja-JP", "折扣率_jp", "折扣率（0-100，表示折扣百分比）"),
-            // entity.salesorderline.discountrate
-            new CultureLineSeedItem("entity.salesorderline.discountrate", "zh-CN", "折扣率", "折扣率（0-100，表示折扣百分比）"),
-            // entity.salesorderline.discountrate
-            new CultureLineSeedItem("entity.salesorderline.discountrate", "zh-HK", "折扣率_hk", "折扣率（0-100，表示折扣百分比）"),
-
-            // entity.salesorderline.discountamount
-            new CultureLineSeedItem("entity.salesorderline.discountamount", "en-US", "折扣金额_us", "折扣金额（精确到分，存储为整数，单位为分）"),
-            // entity.salesorderline.discountamount
-            new CultureLineSeedItem("entity.salesorderline.discountamount", "ja-JP", "折扣金额_jp", "折扣金额（精确到分，存储为整数，单位为分）"),
-            // entity.salesorderline.discountamount
-            new CultureLineSeedItem("entity.salesorderline.discountamount", "zh-CN", "折扣金额", "折扣金额（精确到分，存储为整数，单位为分）"),
-            // entity.salesorderline.discountamount
-            new CultureLineSeedItem("entity.salesorderline.discountamount", "zh-HK", "折扣金额_hk", "折扣金额（精确到分，存储为整数，单位为分）"),
-
             // entity.salesorderline.taxincludedamount
-            new CultureLineSeedItem("entity.salesorderline.taxincludedamount", "en-US", "含税金额_us", "含税金额"),
+            new CultureLineSeedItem("entity.salesorderline.taxincludedamount", "en-US", "含税金额_us", "含税金额（未税金额 + 税费，保存时回填）"),
             // entity.salesorderline.taxincludedamount
-            new CultureLineSeedItem("entity.salesorderline.taxincludedamount", "ja-JP", "含税金额_jp", "含税金额"),
+            new CultureLineSeedItem("entity.salesorderline.taxincludedamount", "ja-JP", "含税金额_jp", "含税金额（未税金额 + 税费，保存时回填）"),
             // entity.salesorderline.taxincludedamount
-            new CultureLineSeedItem("entity.salesorderline.taxincludedamount", "zh-CN", "含税金额", "含税金额"),
+            new CultureLineSeedItem("entity.salesorderline.taxincludedamount", "zh-CN", "含税金额", "含税金额（未税金额 + 税费，保存时回填）"),
             // entity.salesorderline.taxincludedamount
-            new CultureLineSeedItem("entity.salesorderline.taxincludedamount", "zh-HK", "含税金额_hk", "含税金额"),
+            new CultureLineSeedItem("entity.salesorderline.taxincludedamount", "zh-HK", "含税金额_hk", "含税金额（未税金额 + 税费，保存时回填）"),
 
             // entity.salesorderline.untaxedamount
-            new CultureLineSeedItem("entity.salesorderline.untaxedamount", "en-US", "未税金额_us", "未税金额"),
+            new CultureLineSeedItem("entity.salesorderline.untaxedamount", "en-US", "未税金额_us", "未税金额（订购数量 × 销售单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）"),
             // entity.salesorderline.untaxedamount
-            new CultureLineSeedItem("entity.salesorderline.untaxedamount", "ja-JP", "未税金额_jp", "未税金额"),
+            new CultureLineSeedItem("entity.salesorderline.untaxedamount", "ja-JP", "未税金额_jp", "未税金额（订购数量 × 销售单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）"),
             // entity.salesorderline.untaxedamount
-            new CultureLineSeedItem("entity.salesorderline.untaxedamount", "zh-CN", "未税金额", "未税金额"),
+            new CultureLineSeedItem("entity.salesorderline.untaxedamount", "zh-CN", "未税金额", "未税金额（订购数量 × 销售单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）"),
             // entity.salesorderline.untaxedamount
-            new CultureLineSeedItem("entity.salesorderline.untaxedamount", "zh-HK", "未税金额_hk", "未税金额"),
+            new CultureLineSeedItem("entity.salesorderline.untaxedamount", "zh-HK", "未税金额_hk", "未税金额（订购数量 × 销售单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）"),
 
             // entity.salesorderline.taxamount
-            new CultureLineSeedItem("entity.salesorderline.taxamount", "en-US", "税费_us", "税费"),
+            new CultureLineSeedItem("entity.salesorderline.taxamount", "en-US", "税费_us", "税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）"),
             // entity.salesorderline.taxamount
-            new CultureLineSeedItem("entity.salesorderline.taxamount", "ja-JP", "税费_jp", "税费"),
+            new CultureLineSeedItem("entity.salesorderline.taxamount", "ja-JP", "税费_jp", "税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）"),
             // entity.salesorderline.taxamount
-            new CultureLineSeedItem("entity.salesorderline.taxamount", "zh-CN", "税费", "税费"),
+            new CultureLineSeedItem("entity.salesorderline.taxamount", "zh-CN", "税费", "税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）"),
             // entity.salesorderline.taxamount
-            new CultureLineSeedItem("entity.salesorderline.taxamount", "zh-HK", "税费_hk", "税费"),
+            new CultureLineSeedItem("entity.salesorderline.taxamount", "zh-HK", "税费_hk", "税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）"),
 
             // entity.salesorderline.salesamount
-            new CultureLineSeedItem("entity.salesorderline.salesamount", "en-US", "销售金额_us", "销售金额"),
+            new CultureLineSeedItem("entity.salesorderline.salesamount", "en-US", "销售金额_us", "销售金额（等于未税金额，小数 5 位，保存时回填）"),
             // entity.salesorderline.salesamount
-            new CultureLineSeedItem("entity.salesorderline.salesamount", "ja-JP", "销售金额_jp", "销售金额"),
+            new CultureLineSeedItem("entity.salesorderline.salesamount", "ja-JP", "销售金额_jp", "销售金额（等于未税金额，小数 5 位，保存时回填）"),
             // entity.salesorderline.salesamount
-            new CultureLineSeedItem("entity.salesorderline.salesamount", "zh-CN", "销售金额", "销售金额"),
+            new CultureLineSeedItem("entity.salesorderline.salesamount", "zh-CN", "销售金额", "销售金额（等于未税金额，小数 5 位，保存时回填）"),
             // entity.salesorderline.salesamount
-            new CultureLineSeedItem("entity.salesorderline.salesamount", "zh-HK", "销售金额_hk", "销售金额"),
+            new CultureLineSeedItem("entity.salesorderline.salesamount", "zh-HK", "销售金额_hk", "销售金额（等于未税金额，小数 5 位，保存时回填）"),
 
             // entity.salesorderline.grossweight
             new CultureLineSeedItem("entity.salesorderline.grossweight", "en-US", "毛重_us", "毛重"),

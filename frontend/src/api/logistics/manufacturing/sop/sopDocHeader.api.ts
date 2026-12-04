@@ -16,8 +16,10 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SopDocHeader,
   SopDocCreate,
+  SopDocHeader,
+  SopDocHeaderQuery,
+  SopDocQuery,
   SopDocStatus,
   SopDocUpdate
 } from '@/types/logistics/manufacturing/sop/sopDocHeader.types';
@@ -37,7 +39,7 @@ const SOP_DOC_API_BASE = 'TaktSopDocHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopDocHeader>>} 分页结果
  */
-export function getSopDocList(queryDto: any): Promise<TaktPagedResult<SopDocHeader>> {
+export function getSopDocList(queryDto: SopDocQuery): Promise<TaktPagedResult<SopDocHeader>> {
   return request<TaktPagedResult<SopDocHeader>>({
     url: `${SOP_DOC_API_BASE}/list`,
     method: 'get',
@@ -200,7 +202,7 @@ export function importSopDocHeader(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopDocHeader(
-  query?: any,
+  query?: SopDocHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

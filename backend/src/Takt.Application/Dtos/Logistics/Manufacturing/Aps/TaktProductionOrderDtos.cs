@@ -305,7 +305,7 @@ public class TaktProductionOrderQueryDto : TaktPagedQuery
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）
@@ -660,7 +660,7 @@ public class TaktProductionOrderTemplateDto
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）
@@ -804,7 +804,7 @@ public class TaktProductionOrderImportDto
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）

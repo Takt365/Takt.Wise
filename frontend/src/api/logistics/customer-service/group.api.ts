@@ -18,6 +18,7 @@ import type {
 import type {
   CustomerServiceGroup,
   CustomerServiceGroupCreate,
+  CustomerServiceGroupQuery,
   CustomerServiceGroupSort,
   CustomerServiceGroupStatus,
   CustomerServiceGroupUpdate
@@ -38,7 +39,7 @@ const CUSTOMER_SERVICE_GROUP_API_BASE = 'TaktCustomerServiceGroups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CustomerServiceGroup>>} 分页结果
  */
-export function getCustomerServiceGroupList(queryDto: any): Promise<TaktPagedResult<CustomerServiceGroup>> {
+export function getCustomerServiceGroupList(queryDto: CustomerServiceGroupQuery): Promise<TaktPagedResult<CustomerServiceGroup>> {
   return request<TaktPagedResult<CustomerServiceGroup>>({
     url: `${CUSTOMER_SERVICE_GROUP_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importCustomerServiceGroup(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCustomerServiceGroup(
-  query?: any,
+  query?: CustomerServiceGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

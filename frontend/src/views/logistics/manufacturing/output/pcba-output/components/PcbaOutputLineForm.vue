@@ -149,6 +149,7 @@
                 <a-input-number
                   v-model:value="formState.stdShorts"
                   :placeholder="pi.ph('stdShorts')"
+                  disabled
                   style="width: 100%"
                 />
               </a-form-item>
@@ -508,6 +509,7 @@
  * @module views/logistics/manufacturing/output/pcba-output/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { usePcbaOutputLineI18n } from '../composables/usePcbaOutputLineI18n'
 import type { PcbaOutputLineCreate } from '@/types/logistics/manufacturing/output/pcbaOutputLine.types'
@@ -580,15 +582,23 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 /** 班组下拉：按工厂 + PCBA 分类 */
 const pcbaTeamOptionsParams = computed(() =>
   buildPcbaProductionTeamOptionsParams(String(formState.plantCode ?? '').trim()),
 )
-/** 表单字段默认值（无字典默认项） */
+/** 表单字段默认值（修工数/手插仕损/修正仕损同修工数默认 0） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  if (target.repairMinutes === undefined || target.repairMinutes === null || target.repairMinutes === '') {
+    target.repairMinutes = 0
+  }
+  if (target.handInsertLossMinutes === undefined || target.handInsertLossMinutes === null || target.handInsertLossMinutes === '') {
+    target.handInsertLossMinutes = 0
+  }
+  if (target.correctionLossMinutes === undefined || target.correctionLossMinutes === null || target.correctionLossMinutes === '') {
+    target.correctionLossMinutes = 0
+  }
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
@@ -604,7 +614,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.pcbaOutputLineId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -618,7 +628,7 @@ watch(
         hydrateDetailDictFields(formState)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -664,13 +674,6 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  prodEquipCode: [
-    {
-      required: true,
-      message: pi.ph('prodEquipCode'),
-      trigger: 'change'
-    }
-  ],
   directLabor: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
@@ -710,33 +713,6 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  stdShorts: [{
-    validator: async (_rule, value) => {
-      if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('stdShorts'))
-      }
-      const num = typeof value === 'number' ? value : Number(value)
-      if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('stdShorts'))
-      }
-      return Promise.resolve()
-    },
-    trigger: 'change'
-  }],
-  pcbBoardType: [
-    {
-      required: true,
-      message: pi.ph('pcbBoardType'),
-      trigger: 'blur'
-    }
-  ],
-  panelSide: [
-    {
-      required: true,
-      message: pi.ph('panelSide'),
-      trigger: 'change'
-    }
-  ],
   batchQty: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
@@ -763,13 +739,6 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  serialCode: [
-    {
-      required: true,
-      message: pi.ph('serialCode'),
-      trigger: 'blur'
-    }
-  ],
   defectCount: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
@@ -948,7 +917,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（含主表外键 pcbaOutputHeaderId） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   formatDetailDictFieldsForSubmit(payload)
   if ('lineNumber' in payload) {
@@ -1192,7 +1161,7 @@ function resetFields() {
     hydrateDetailDictFields(formState)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.pcbaOutputLineId)
+  applyScopeDefaults(formState, !props.formData?.pcbaOutputLineId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

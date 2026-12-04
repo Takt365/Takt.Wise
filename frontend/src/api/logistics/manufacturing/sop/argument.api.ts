@@ -16,9 +16,11 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SopExecArgument,
   SopArgumentCreate,
-  SopArgumentUpdate
+  SopArgumentQuery,
+  SopArgumentUpdate,
+  SopExecArgument,
+  SopExecArgumentQuery
 } from '@/types/logistics/manufacturing/sop/argument.types';
 
 /**
@@ -36,7 +38,7 @@ const SOP_ARGUMENT_API_BASE = 'TaktSopExecArguments';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopExecArgument>>} 分页结果
  */
-export function getSopArgumentList(queryDto: any): Promise<TaktPagedResult<SopExecArgument>> {
+export function getSopArgumentList(queryDto: SopArgumentQuery): Promise<TaktPagedResult<SopExecArgument>> {
   return request<TaktPagedResult<SopExecArgument>>({
     url: `${SOP_ARGUMENT_API_BASE}/list`,
     method: 'get',
@@ -186,7 +188,7 @@ export function importSopExecArgument(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopExecArgument(
-  query?: any,
+  query?: SopExecArgumentQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -18,6 +18,7 @@ import type {
 import type {
   AssyLaborHour,
   AssyLaborHourCreate,
+  AssyLaborHourQuery,
   AssyLaborHourUpdate
 } from '@/types/logistics/manufacturing/labor-hour/assyLaborHour.types';
 
@@ -36,7 +37,7 @@ const ASSY_LABOR_HOUR_API_BASE = 'TaktAssyLaborHours';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<AssyLaborHour>>} 分页结果
  */
-export function getAssyLaborHourList(queryDto: any): Promise<TaktPagedResult<AssyLaborHour>> {
+export function getAssyLaborHourList(queryDto: AssyLaborHourQuery): Promise<TaktPagedResult<AssyLaborHour>> {
   return request<TaktPagedResult<AssyLaborHour>>({
     url: `${ASSY_LABOR_HOUR_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importAssyLaborHour(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAssyLaborHour(
-  query?: any,
+  query?: AssyLaborHourQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -19,6 +19,7 @@ import type {
   MaintenanceTicketLabor,
   MaintenanceTicketLaborCreate,
   MaintenanceTicketLaborObsolete,
+  MaintenanceTicketLaborQuery,
   MaintenanceTicketLaborStatus,
   MaintenanceTicketLaborUpdate
 } from '@/types/logistics/maintenance/maintenanceTicketLabor.types';
@@ -38,7 +39,7 @@ const MAINTENANCE_TICKET_LABOR_API_BASE = 'TaktMaintenanceTicketLabors';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaintenanceTicketLabor>>} 分页结果
  */
-export function getMaintenanceTicketLaborList(queryDto: any): Promise<TaktPagedResult<MaintenanceTicketLabor>> {
+export function getMaintenanceTicketLaborList(queryDto: MaintenanceTicketLaborQuery): Promise<TaktPagedResult<MaintenanceTicketLabor>> {
   return request<TaktPagedResult<MaintenanceTicketLabor>>({
     url: `${MAINTENANCE_TICKET_LABOR_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importMaintenanceTicketLabor(file: globalThis.File, sheetName?: 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaintenanceTicketLabor(
-  query?: any,
+  query?: MaintenanceTicketLaborQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

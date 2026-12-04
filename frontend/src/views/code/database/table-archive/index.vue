@@ -477,6 +477,7 @@
  * @module views/code/database/table-archive
  */
 import { message, Modal } from 'ant-design-vue'
+import { readRecordId } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -719,8 +720,7 @@ const columns = computed<TableColumnsType>(() => [
   })])
 
 function getTableArchiveId(record: TableArchiveRowRecord): string {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 
 function buildYearRange(start: number, end: number): number[] {

@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Aps
 // 文件名称：TaktProductionOrderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：ProductionOrder 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktProductionOrder 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -100,13 +100,13 @@ public class TaktProductionOrderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.productionorder.prodordertype", "zh-HK", "工单类别_hk", "工单类别（字典 logistics_manufacturing_prod_order_type；存 DictValue，如 ZDTA/ZDTB/ZDTC/ZDTD/ZDTE/ZDTF）"),
 
             // entity.productionorder.prodordercode
-            new CultureLineSeedItem("entity.productionorder.prodordercode", "en-US", "工单号_us", "工单号（前端表单选择编码规则后自动通过 TaktNumbering 工单号规则生成并展示，非手输；单据类型菜单：生产工单）"),
+            new CultureLineSeedItem("entity.productionorder.prodordercode", "en-US", "工单号_us", "工单号（自动通过 TaktNumbering 生成；组立：试产/常规 LG-APS-ASSY-STD=44、改修 LG-APS-ASSY-MDP=54、返工 LG-APS-ASSY-RWP=64；PCBA：试产/常规 LG-APS-PCBA-STD=47、改修 LG-APS-PCBA-MDP=57、返工 LG-APS-PCBA-RWP=67；均为前缀+5位序号，范围 1～29999，不重置；单据类型菜单：生产工单）"),
             // entity.productionorder.prodordercode
-            new CultureLineSeedItem("entity.productionorder.prodordercode", "ja-JP", "工单号_jp", "工单号（前端表单选择编码规则后自动通过 TaktNumbering 工单号规则生成并展示，非手输；单据类型菜单：生产工单）"),
+            new CultureLineSeedItem("entity.productionorder.prodordercode", "ja-JP", "工单号_jp", "工单号（自动通过 TaktNumbering 生成；组立：试产/常规 LG-APS-ASSY-STD=44、改修 LG-APS-ASSY-MDP=54、返工 LG-APS-ASSY-RWP=64；PCBA：试产/常规 LG-APS-PCBA-STD=47、改修 LG-APS-PCBA-MDP=57、返工 LG-APS-PCBA-RWP=67；均为前缀+5位序号，范围 1～29999，不重置；单据类型菜单：生产工单）"),
             // entity.productionorder.prodordercode
-            new CultureLineSeedItem("entity.productionorder.prodordercode", "zh-CN", "工单号", "工单号（前端表单选择编码规则后自动通过 TaktNumbering 工单号规则生成并展示，非手输；单据类型菜单：生产工单）"),
+            new CultureLineSeedItem("entity.productionorder.prodordercode", "zh-CN", "工单号", "工单号（自动通过 TaktNumbering 生成；组立：试产/常规 LG-APS-ASSY-STD=44、改修 LG-APS-ASSY-MDP=54、返工 LG-APS-ASSY-RWP=64；PCBA：试产/常规 LG-APS-PCBA-STD=47、改修 LG-APS-PCBA-MDP=57、返工 LG-APS-PCBA-RWP=67；均为前缀+5位序号，范围 1～29999，不重置；单据类型菜单：生产工单）"),
             // entity.productionorder.prodordercode
-            new CultureLineSeedItem("entity.productionorder.prodordercode", "zh-HK", "工单号_hk", "工单号（前端表单选择编码规则后自动通过 TaktNumbering 工单号规则生成并展示，非手输；单据类型菜单：生产工单）"),
+            new CultureLineSeedItem("entity.productionorder.prodordercode", "zh-HK", "工单号_hk", "工单号（自动通过 TaktNumbering 生成；组立：试产/常规 LG-APS-ASSY-STD=44、改修 LG-APS-ASSY-MDP=54、返工 LG-APS-ASSY-RWP=64；PCBA：试产/常规 LG-APS-PCBA-STD=47、改修 LG-APS-PCBA-MDP=57、返工 LG-APS-PCBA-RWP=67；均为前缀+5位序号，范围 1～29999，不重置；单据类型菜单：生产工单）"),
 
             // entity.productionorder.materialcode
             new CultureLineSeedItem("entity.productionorder.materialcode", "en-US", "物料编码_us", "物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）"),
@@ -252,7 +252,7 @@ public class TaktProductionOrderI18nSeedData : ITaktSeedDataCoordinator
             // entity.productionorder.plannedendtime
             new CultureLineSeedItem("entity.productionorder.plannedendtime", "zh-HK", "计划完工时间_hk", "计划完工时间"),
 
-                        // entity.productionorder.plannedproductiontime
+            // entity.productionorder.plannedproductiontime
             new CultureLineSeedItem("entity.productionorder.plannedproductiontime", "en-US", "计划生产时间_us", "计划生产时间（天数，整数）"),
             // entity.productionorder.plannedproductiontime
             new CultureLineSeedItem("entity.productionorder.plannedproductiontime", "ja-JP", "计划生产时间_jp", "计划生产时间（天数，整数）"),
@@ -260,15 +260,17 @@ public class TaktProductionOrderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.productionorder.plannedproductiontime", "zh-CN", "计划生产时间", "计划生产时间（天数，整数）"),
             // entity.productionorder.plannedproductiontime
             new CultureLineSeedItem("entity.productionorder.plannedproductiontime", "zh-HK", "计划生产时间_hk", "计划生产时间（天数，整数）"),
+
             // entity.productionorder.minorderquantity
-            new CultureLineSeedItem("entity.productionorder.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.productionorder.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量，整数）"),
             // entity.productionorder.minorderquantity
-            new CultureLineSeedItem("entity.productionorder.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.productionorder.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量，整数）"),
             // entity.productionorder.minorderquantity
-            new CultureLineSeedItem("entity.productionorder.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.productionorder.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量，整数）"),
             // entity.productionorder.minorderquantity
-            new CultureLineSeedItem("entity.productionorder.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量）"),
-// entity.productionorder.orderstatus
+            new CultureLineSeedItem("entity.productionorder.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量，整数）"),
+
+            // entity.productionorder.orderstatus
             new CultureLineSeedItem("entity.productionorder.orderstatus", "en-US", "状态_us", "状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）"),
             // entity.productionorder.orderstatus
             new CultureLineSeedItem("entity.productionorder.orderstatus", "ja-JP", "状态_jp", "状态（字典 logistics_manufacturing_prod_status；1=进行中 2=已完成）"),

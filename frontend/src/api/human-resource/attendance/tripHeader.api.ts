@@ -18,6 +18,7 @@ import type {
 import type {
   TripHeader,
   TripHeaderCreate,
+  TripHeaderQuery,
   TripHeaderStatus,
   TripHeaderUpdate
 } from '@/types/human-resource/attendance/tripHeader.types';
@@ -37,7 +38,7 @@ const TRIP_HEADER_API_BASE = 'TaktTripHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<TripHeader>>} 分页结果
  */
-export function getTripHeaderList(queryDto: any): Promise<TaktPagedResult<TripHeader>> {
+export function getTripHeaderList(queryDto: TripHeaderQuery): Promise<TaktPagedResult<TripHeader>> {
   return request<TaktPagedResult<TripHeader>>({
     url: `${TRIP_HEADER_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importTripHeader(file: globalThis.File, sheetName?: string): Pro
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTripHeader(
-  query?: any,
+  query?: TripHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

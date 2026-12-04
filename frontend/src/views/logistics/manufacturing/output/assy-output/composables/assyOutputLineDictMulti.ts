@@ -12,7 +12,6 @@ import type { TaktSelectOption } from '@/types/common.types'
 import {
   buildDictSortOrderLookup,
   normalizeCommaSeparatedDictStorage,
-  parseCommaSeparatedDictMultiValue,
   sortDictValuesBySortOrder,
 } from '@/utils/taktDictConvert'
 
@@ -57,11 +56,3 @@ export function formatAssyDetailDictMultiStorage(
   return normalizeCommaSeparatedDictStorage(raw, dictOptions, 'label')
 }
 
-/**
- * @deprecated 库内存 Label；请用 useAssyOutputLineDictMultiFormat().parseDowntimeReasonForSelect
- */
-export function parseAssyDetailDictMultiValue(
-  raw: string | number | readonly (string | number)[] | null | undefined,
-): (string | number)[] {
-  return parseCommaSeparatedDictMultiValue(raw)
-}

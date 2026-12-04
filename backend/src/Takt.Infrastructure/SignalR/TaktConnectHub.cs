@@ -218,29 +218,19 @@ public class TaktConnectHub : Hub
     }
 
     /// <summary>
-    /// 心跳更新
+    /// 业务心跳：仅累计在线时长。连接保活靠 SignalR 协议 KeepAlive/ping，勿在此做重查询/推送。
     /// </summary>
     /// <returns>任务</returns>
     public async Task Heartbeat()
     {
         RequireResolvedLoginUser();
         var connectionId = Context.ConnectionId;
-        if (!string.IsNullOrWhiteSpace(connectionId))
+        if (string.IsNullOrWhiteSpace(connectionId))
         {
-            await _onlineService.RefreshOnlineConnectionDurationAsync(connectionId, DateTime.Now);
+            return;
         }
 
-        var UserName = _userContext.UserName!.Trim();
-        var userId = _userContext.UserId!.Value;
-        var companyCode = await TaktSignalRHubCompanyResolver.ResolveAsync(
-            _userContext,
-            _authService,
-            userId,
-            UserName);
-        if (!string.IsNullOrWhiteSpace(companyCode) && !string.IsNullOrWhiteSpace(UserName))
-        {
-            await _signalRDispatchService.PushOnlineStatisticsToUserAsync(companyCode, UserName, _userContext.UserId);
-        }
+        await _onlineService.RefreshOnlineConnectionDurationAsync(connectionId, DateTime.Now);
     }
 
     /// <summary>

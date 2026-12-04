@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Sales
 // 文件名称：TaktSellerMaterialI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SellerMaterial 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSellerMaterial 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktSellerMaterialI18nSeedData : ITaktSeedDataCoordinator
             // entity.sellermaterial._self
             new CultureLineSeedItem("entity.sellermaterial._self", "en-US", "Seller Material Information_us", "实体名称"),
             // entity.sellermaterial._self
-            new CultureLineSeedItem("entity.sellermaterial._self", "ja-JP", "Takt销售商物料信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.sellermaterial._self", "ja-JP", "销售商物料信息_jp", "实体名称"),
             // entity.sellermaterial._self
-            new CultureLineSeedItem("entity.sellermaterial._self", "zh-CN", "Takt销售商物料信息", "实体名称"),
+            new CultureLineSeedItem("entity.sellermaterial._self", "zh-CN", "销售商物料信息", "实体名称"),
             // entity.sellermaterial._self
-            new CultureLineSeedItem("entity.sellermaterial._self", "zh-HK", "Takt销售商物料信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.sellermaterial._self", "zh-HK", "销售商物料信息_hk", "实体名称"),
 
             // entity.sellermaterial.customercode
             new CultureLineSeedItem("entity.sellermaterial.customercode", "en-US", "客户编码_us", "客户编码（选项 TaktCustomers/options；DictValue=CustomerCode；可空）"),

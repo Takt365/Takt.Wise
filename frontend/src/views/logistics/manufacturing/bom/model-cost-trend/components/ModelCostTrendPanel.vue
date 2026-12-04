@@ -111,6 +111,7 @@
  * 机种成本推移：一行一个成品，列为各月成本、相邻月差额、组件差异
  */
 import { message } from 'ant-design-vue'
+import { readErrorMessage, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
@@ -370,8 +371,7 @@ async function loadData() {
     hasRows.value = rows.value.length > 0
   } catch (error: unknown) {
     clear()
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.queryFailed`))
+        message.error(readErrorMessage(error, t(`${localePrefix}.queryFailed`)))
   } finally {
     loading.value = false
     await nextTick()
@@ -421,10 +421,11 @@ async function handleExport() {
         query.modelCode,
         query.materialType]),
     )
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+    const download = readExportDownload(exportMeta)
+    const blob = download.blob
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase: exportBase,
     })
     const url = window.URL.createObjectURL(blob)
@@ -438,8 +439,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t(`${localePrefix}.exportSuccess`))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.exportFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.exportFailed`)))
   }
 }
 

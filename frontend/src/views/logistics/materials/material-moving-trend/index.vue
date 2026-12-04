@@ -67,7 +67,7 @@ import {
 } from '@remixicon/vue'
 import { getMaterialMovingTrendPlantOptions } from '@/api/logistics/materials/materialMovingTrend.api'
 import { resolveCurrentCompanyRelatedPlantCode } from '@/composables/useCompanyRelatedPlant'
-import { ensureTaktPaginationConfigAsync, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync } from '@/utils/taktPaged'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { buildDefaultCostingPeriodRange } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
 import MaterialMovingTrendPanel from './components/MaterialMovingTrendPanel.vue'
@@ -234,6 +234,5 @@ onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
   periodRange.value = buildDefaultCostingPeriodRange(3)
   await applyDefaultPlant()
-  void getTaktDefaultPageSize()
 })
 </script>

@@ -37,7 +37,7 @@ DECLARE @base_id BIGINT = DATEDIFF_BIG(MICROSECOND, '1970-01-01', @now) * 1000;
 -- 明细唯一键：purchase_order_header_id+line_number+material_code
 -- 源明细装入：SH.id=R.purchase_order_header_id，并携带 SH.supplier_code+order_date（仅 #item 匹配键，不写入明细表）
 -- 目标 FK 回填：#hdr 按 plant+code+supplier+order_date(日) 对齐（与主表唯一键一致；禁止仅 plant+code）
--- tenant/company/plant/culture 取自各源表本列；任一层为空则丢弃，不回退任务参数
+-- tenant_code 写入时固定为目标库租户；company/plant/culture 取自各源表本列，空值丢弃
 -- 主表 tenant_code 为空时，仅当该单明细租户唯一才借用明细租户（源库 4420 张主表为空，明细均为 000）
 -- 支付方式：实体 PaymentMethod 为 varchar(40)，字典 accounting_payment_method，空值默认 H
 
@@ -171,9 +171,9 @@ CREATE TABLE #hdr (
   [purchase_group] NVARCHAR(3),
   [purchase_order_type] NVARCHAR(20), [payment_terms] NVARCHAR(40),
   [pricing_procedure] NVARCHAR(20),
-  [total_quantity] DECIMAL(18,4), [total_amount] DECIMAL(18,2), [discount_amount] DECIMAL(18,2),
+  [total_quantity] DECIMAL(18,4), [total_amount] DECIMAL(18,2),
   [currency_code] NVARCHAR(3), [exchange_rate] DECIMAL(18,5),
-  [tax_code] NVARCHAR(4), [tax_rate] INT, [tax_amount] DECIMAL(18,2), [actual_amount] DECIMAL(18,2),
+  [tax_code] NVARCHAR(4), [tax_amount] DECIMAL(18,2), [actual_amount] DECIMAL(18,2),
   [payment_method] NVARCHAR(40), [delivery_method] INT, [delivery_address] NVARCHAR(500),
   [order_status] INT, [delivery_status] INT,
   [ext_field] NVARCHAR(MAX), [remark] NVARCHAR(MAX),
@@ -195,7 +195,6 @@ CREATE TABLE #item (
   [planned_delivery_time] INT, [min_order_quantity] INT,
   [received_quantity] DECIMAL(18,5), [received_amount] DECIMAL(18,2), [paid_amount] DECIMAL(18,2),
   [purchase_per_unit] INT, [purchase_unit_price] DECIMAL(18,5),
-  [discount_rate] DECIMAL(5,2), [discount_amount] DECIMAL(18,5),
   [tax_code] NVARCHAR(4),
   [tax_included_amount] DECIMAL(18,5), [untaxed_amount] DECIMAL(18,5), [tax_amount] DECIMAL(18,5),
   [purchase_amount] DECIMAL(18,5),
@@ -230,9 +229,9 @@ SELECT S.rn, @base_id + S.rn,
   S.[order_date],
   S.[purchase_group],
   S.[purchase_order_type], S.[payment_terms], S.[pricing_procedure],
-  S.[total_quantity], S.[total_amount], S.[discount_amount],
+  S.[total_quantity], S.[total_amount],
   S.[currency_code], S.[exchange_rate],
-  S.[tax_code], S.[tax_rate], S.[tax_amount], S.[actual_amount],
+  S.[tax_code], S.[tax_amount], S.[actual_amount],
   S.[payment_method], S.[delivery_method], S.[delivery_address],
   S.[order_status], S.[delivery_status],
   S.[ext_field], S.[remark],
@@ -260,11 +259,9 @@ FROM (
       NULLIF(LEFT(LTRIM(RTRIM(R.[pricing_procedure])), 20), N'') AS [pricing_procedure],
       ROUND(COALESCE(TRY_CAST(R.[total_quantity] AS DECIMAL(18,8)), 0), 4) AS [total_quantity],
       ROUND(COALESCE(TRY_CAST(R.[total_amount] AS DECIMAL(18,8)), 0), 2) AS [total_amount],
-      ROUND(COALESCE(TRY_CAST(R.[discount_amount] AS DECIMAL(18,8)), 0), 2) AS [discount_amount],
       ISNULL(NULLIF(LEFT(LTRIM(RTRIM(R.[currency_code])), 3), N''), N'CNY') AS [currency_code],
       ROUND(COALESCE(TRY_CAST(R.[exchange_rate] AS DECIMAL(18,8)), 1), 5) AS [exchange_rate],
-      NULLIF(LEFT(LTRIM(RTRIM(R.[tax_code])), 4), N'') AS [tax_code],
-      COALESCE(TRY_CAST(R.[tax_rate] AS INT), 13) AS [tax_rate],
+      ISNULL(NULLIF(LEFT(LTRIM(RTRIM(R.[tax_code])), 4), N''), N'J2') AS [tax_code],
       ROUND(COALESCE(TRY_CAST(R.[tax_amount] AS DECIMAL(18,8)), 0), 2) AS [tax_amount],
       ROUND(COALESCE(TRY_CAST(R.[actual_amount] AS DECIMAL(18,8)), 0), 2) AS [actual_amount],
       ISNULL(NULLIF(LEFT(LTRIM(RTRIM(CONVERT(NVARCHAR(40), R.[payment_method]))), 40), N''), N'H') AS [payment_method],
@@ -394,9 +391,9 @@ WHEN MATCHED AND (
   OR ISNULL(T.[purchase_order_type],N'')<>ISNULL(S.[purchase_order_type],N'')
   OR ISNULL(T.[payment_terms],N'')<>ISNULL(S.[payment_terms],N'')
   OR ISNULL(T.[pricing_procedure],N'')<>ISNULL(S.[pricing_procedure],N'')
-  OR T.[total_quantity]<>S.[total_quantity] OR T.[total_amount]<>S.[total_amount] OR T.[discount_amount]<>S.[discount_amount]
+  OR T.[total_quantity]<>S.[total_quantity] OR T.[total_amount]<>S.[total_amount]
   OR T.[currency_code]<>S.[currency_code] OR T.[exchange_rate]<>S.[exchange_rate]
-  OR ISNULL(T.[tax_code],N'')<>ISNULL(S.[tax_code],N'') OR T.[tax_rate]<>S.[tax_rate]
+  OR ISNULL(T.[tax_code],N'')<>ISNULL(S.[tax_code],N'')
   OR T.[tax_amount]<>S.[tax_amount] OR T.[actual_amount]<>S.[actual_amount]
   OR ISNULL(T.[payment_method],N'')<>ISNULL(S.[payment_method],N'') OR T.[delivery_method]<>S.[delivery_method]
   OR ISNULL(T.[delivery_address],N'')<>ISNULL(S.[delivery_address],N'')
@@ -419,11 +416,9 @@ WHEN MATCHED AND (
   T.[pricing_procedure]=S.[pricing_procedure],
   T.[total_quantity]=S.[total_quantity],
   T.[total_amount]=S.[total_amount],
-  T.[discount_amount]=S.[discount_amount],
   T.[currency_code]=S.[currency_code],
   T.[exchange_rate]=S.[exchange_rate],
   T.[tax_code]=S.[tax_code],
-  T.[tax_rate]=S.[tax_rate],
   T.[tax_amount]=S.[tax_amount],
   T.[actual_amount]=S.[actual_amount],
   T.[payment_method]=S.[payment_method],
@@ -442,8 +437,8 @@ WHEN MATCHED AND (
   T.[deleted_by]=S.[deleted_by],
   T.[deleted_at]=S.[deleted_at]
 WHEN NOT MATCHED THEN
-  INSERT ([id],[plant_code],[purchase_order_code],[supplier_code],[supplier_name1],[order_date],[purchase_group],[purchase_order_type],[payment_terms],[pricing_procedure],[total_quantity],[total_amount],[discount_amount],[currency_code],[exchange_rate],[tax_code],[tax_rate],[tax_amount],[actual_amount],[payment_method],[delivery_method],[delivery_address],[order_status],[delivery_status],[tenant_code],[company_code],[culture_code],[ext_field],[remark],[created_by],[created_at],[updated_by],[updated_at],[is_deleted],[deleted_by],[deleted_at])
-  VALUES (S.[id],S.[plant_code],S.[purchase_order_code],S.[supplier_code],S.[supplier_name1],S.[order_date],S.[purchase_group],S.[purchase_order_type],S.[payment_terms],S.[pricing_procedure],S.[total_quantity],S.[total_amount],S.[discount_amount],S.[currency_code],S.[exchange_rate],S.[tax_code],S.[tax_rate],S.[tax_amount],S.[actual_amount],S.[payment_method],S.[delivery_method],S.[delivery_address],S.[order_status],S.[delivery_status],S.[tenant_code],S.[company_code],S.[culture_code],S.[ext_field],S.[remark],COALESCE(S.[created_by],@sync_user_id),COALESCE(S.[created_at],@now),S.[updated_by],S.[updated_at],S.[is_deleted],S.[deleted_by],S.[deleted_at])
+  INSERT ([id],[plant_code],[purchase_order_code],[supplier_code],[supplier_name1],[order_date],[purchase_group],[purchase_order_type],[payment_terms],[pricing_procedure],[total_quantity],[total_amount],[currency_code],[exchange_rate],[tax_code],[tax_amount],[actual_amount],[payment_method],[delivery_method],[delivery_address],[order_status],[delivery_status],[tenant_code],[company_code],[culture_code],[ext_field],[remark],[created_by],[created_at],[updated_by],[updated_at],[is_deleted],[deleted_by],[deleted_at])
+  VALUES (S.[id],S.[plant_code],S.[purchase_order_code],S.[supplier_code],S.[supplier_name1],S.[order_date],S.[purchase_group],S.[purchase_order_type],S.[payment_terms],S.[pricing_procedure],S.[total_quantity],S.[total_amount],S.[currency_code],S.[exchange_rate],S.[tax_code],S.[tax_amount],S.[actual_amount],S.[payment_method],S.[delivery_method],S.[delivery_address],S.[order_status],S.[delivery_status],S.[tenant_code],S.[company_code],S.[culture_code],S.[ext_field],S.[remark],COALESCE(S.[created_by],@sync_user_id),COALESCE(S.[created_at],@now),S.[updated_by],S.[updated_at],S.[is_deleted],S.[deleted_by],S.[deleted_at])
 OUTPUT S.rn, $action, INSERTED.[id], INSERTED.[plant_code], INSERTED.[purchase_order_code], INSERTED.[supplier_code]
 INTO #hdr_delta (rn, oper_type, id, [plant_code], [purchase_order_code], [supplier_code]);
   SET @dml_n = @@ROWCOUNT;
@@ -522,7 +517,6 @@ SELECT S.rn, @base_id+1000000000+S.rn, 0,
   S.[planned_delivery_time], S.[min_order_quantity],
   S.[received_quantity], S.[received_amount], S.[paid_amount],
   S.[purchase_per_unit], S.[purchase_unit_price],
-  S.[discount_rate], S.[discount_amount],
   S.[tax_code],
   S.[tax_included_amount], S.[untaxed_amount], S.[tax_amount], S.[purchase_amount],
   S.[pricing_date],
@@ -571,9 +565,7 @@ FROM (
       ROUND(COALESCE(TRY_CAST(R.[paid_amount] AS DECIMAL(18,8)), 0), 2) AS [paid_amount],
       COALESCE(TRY_CAST(R.[purchase_per_unit] AS INT), 1000) AS [purchase_per_unit],
       ROUND(COALESCE(TRY_CAST(R.[purchase_unit_price] AS DECIMAL(18,8)), 0), 5) AS [purchase_unit_price],
-      ROUND(COALESCE(TRY_CAST(R.[discount_rate] AS DECIMAL(18,8)), 0), 2) AS [discount_rate],
-      ROUND(COALESCE(TRY_CAST(R.[discount_amount] AS DECIMAL(18,8)), 0), 5) AS [discount_amount],
-      NULLIF(LEFT(LTRIM(RTRIM(R.[tax_code])), 4), N'') AS [tax_code],
+      ISNULL(NULLIF(LEFT(LTRIM(RTRIM(R.[tax_code])), 4), N''), N'J2') AS [tax_code],
       ROUND(COALESCE(TRY_CAST(R.[tax_included_amount] AS DECIMAL(18,8)), 0), 5) AS [tax_included_amount],
       ROUND(COALESCE(TRY_CAST(R.[untaxed_amount] AS DECIMAL(18,8)), 0), 5) AS [untaxed_amount],
       ROUND(COALESCE(TRY_CAST(R.[tax_amount] AS DECIMAL(18,8)), 0), 5) AS [tax_amount],
@@ -757,7 +749,6 @@ WHEN MATCHED AND (
   OR T.[planned_delivery_time]<>S.[planned_delivery_time] OR T.[min_order_quantity]<>S.[min_order_quantity]
   OR T.[received_quantity]<>S.[received_quantity] OR T.[received_amount]<>S.[received_amount] OR T.[paid_amount]<>S.[paid_amount]
   OR T.[purchase_per_unit]<>S.[purchase_per_unit] OR T.[purchase_unit_price]<>S.[purchase_unit_price]
-  OR T.[discount_rate]<>S.[discount_rate] OR T.[discount_amount]<>S.[discount_amount]
   OR ISNULL(T.[tax_code],N'')<>ISNULL(S.[tax_code],N'')
   OR T.[tax_included_amount]<>S.[tax_included_amount] OR T.[untaxed_amount]<>S.[untaxed_amount]
   OR T.[tax_amount]<>S.[tax_amount] OR T.[purchase_amount]<>S.[purchase_amount]
@@ -803,8 +794,6 @@ WHEN MATCHED AND (
   T.[paid_amount]=S.[paid_amount],
   T.[purchase_per_unit]=S.[purchase_per_unit],
   T.[purchase_unit_price]=S.[purchase_unit_price],
-  T.[discount_rate]=S.[discount_rate],
-  T.[discount_amount]=S.[discount_amount],
   T.[tax_code]=S.[tax_code],
   T.[tax_included_amount]=S.[tax_included_amount],
   T.[untaxed_amount]=S.[untaxed_amount],
@@ -831,8 +820,8 @@ WHEN MATCHED AND (
   T.[deleted_by]=S.[deleted_by],
   T.[deleted_at]=S.[deleted_at]
 WHEN NOT MATCHED THEN
-  INSERT ([id],[purchase_order_header_id],[plant_code],[purchase_order_code],[line_number],[material_code],[material_description],[material_specification],[purchase_condition_code],[purchase_condition_line_number],[supplier_material_code],[purchase_unit],[order_quantity],[pricing_condition_code],[pricing_condition_line_number],[purchase_request_code],[purchase_request_line_number],[required_arrival_date],[actual_arrival_date],[planned_delivery_time],[min_order_quantity],[received_quantity],[received_amount],[paid_amount],[purchase_per_unit],[purchase_unit_price],[discount_rate],[discount_amount],[tax_code],[tax_included_amount],[untaxed_amount],[tax_amount],[purchase_amount],[pricing_date],[gross_weight],[net_weight],[weight_unit],[volume],[volume_unit],[profit_center_code],[delivery_status],[is_obsolete],[tenant_code],[company_code],[culture_code],[ext_field],[remark],[created_by],[created_at],[updated_by],[updated_at],[is_deleted],[deleted_by],[deleted_at])
-  VALUES (S.[id],S.[purchase_order_header_id],S.[plant_code],S.[purchase_order_code],S.[line_number],S.[material_code],S.[material_description],S.[material_specification],S.[purchase_condition_code],S.[purchase_condition_line_number],S.[supplier_material_code],S.[purchase_unit],S.[order_quantity],S.[pricing_condition_code],S.[pricing_condition_line_number],S.[purchase_request_code],S.[purchase_request_line_number],S.[required_arrival_date],S.[actual_arrival_date],S.[planned_delivery_time],S.[min_order_quantity],S.[received_quantity],S.[received_amount],S.[paid_amount],S.[purchase_per_unit],S.[purchase_unit_price],S.[discount_rate],S.[discount_amount],S.[tax_code],S.[tax_included_amount],S.[untaxed_amount],S.[tax_amount],S.[purchase_amount],S.[pricing_date],S.[gross_weight],S.[net_weight],S.[weight_unit],S.[volume],S.[volume_unit],S.[profit_center_code],S.[delivery_status],S.[is_obsolete],S.[tenant_code],S.[company_code],S.[culture_code],S.[ext_field],S.[remark],COALESCE(S.[created_by],@sync_user_id),COALESCE(S.[created_at],@now),S.[updated_by],S.[updated_at],S.[is_deleted],S.[deleted_by],S.[deleted_at])
+  INSERT ([id],[purchase_order_header_id],[plant_code],[purchase_order_code],[line_number],[material_code],[material_description],[material_specification],[purchase_condition_code],[purchase_condition_line_number],[supplier_material_code],[purchase_unit],[order_quantity],[pricing_condition_code],[pricing_condition_line_number],[purchase_request_code],[purchase_request_line_number],[required_arrival_date],[actual_arrival_date],[planned_delivery_time],[min_order_quantity],[received_quantity],[received_amount],[paid_amount],[purchase_per_unit],[purchase_unit_price],[tax_code],[tax_included_amount],[untaxed_amount],[tax_amount],[purchase_amount],[pricing_date],[gross_weight],[net_weight],[weight_unit],[volume],[volume_unit],[profit_center_code],[delivery_status],[is_obsolete],[tenant_code],[company_code],[culture_code],[ext_field],[remark],[created_by],[created_at],[updated_by],[updated_at],[is_deleted],[deleted_by],[deleted_at])
+  VALUES (S.[id],S.[purchase_order_header_id],S.[plant_code],S.[purchase_order_code],S.[line_number],S.[material_code],S.[material_description],S.[material_specification],S.[purchase_condition_code],S.[purchase_condition_line_number],S.[supplier_material_code],S.[purchase_unit],S.[order_quantity],S.[pricing_condition_code],S.[pricing_condition_line_number],S.[purchase_request_code],S.[purchase_request_line_number],S.[required_arrival_date],S.[actual_arrival_date],S.[planned_delivery_time],S.[min_order_quantity],S.[received_quantity],S.[received_amount],S.[paid_amount],S.[purchase_per_unit],S.[purchase_unit_price],S.[tax_code],S.[tax_included_amount],S.[untaxed_amount],S.[tax_amount],S.[purchase_amount],S.[pricing_date],S.[gross_weight],S.[net_weight],S.[weight_unit],S.[volume],S.[volume_unit],S.[profit_center_code],S.[delivery_status],S.[is_obsolete],S.[tenant_code],S.[company_code],S.[culture_code],S.[ext_field],S.[remark],COALESCE(S.[created_by],@sync_user_id),COALESCE(S.[created_at],@now),S.[updated_by],S.[updated_at],S.[is_deleted],S.[deleted_by],S.[deleted_at])
 OUTPUT S.rn, $action, INSERTED.[id], INSERTED.[purchase_order_code], INSERTED.[line_number]
 INTO #item_delta (rn, oper_type, id, [purchase_order_code], [line_number]);
   SET @dml_n = @@ROWCOUNT;

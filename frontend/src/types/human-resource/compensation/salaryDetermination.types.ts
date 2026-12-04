@@ -98,9 +98,9 @@ export interface SalaryDeterminationExport {
   salaryDeterminationShareCount: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate: string;
+  validFrom: string;
 
   /**
    * 状态（字典 sys_normal_disable）
@@ -129,3 +129,210 @@ export interface SalaryDeterminationExport {
 
 }
 
+/**
+ * SalaryDeterminationQuery
+ * @description 对应后端 TaktSalaryDeterminationQueryDto
+ */
+export interface SalaryDeterminationQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 员工 ID ///
+   */
+  employeeHeaderId?: string;
+
+  /**
+   * /// 员工姓名 ///
+   */
+  employeeName?: string;
+
+  /**
+   * /// 关联薪酬体系 ID ///
+   */
+  payrollId?: string;
+
+  /**
+   * /// 关联薪级 ID ///
+   */
+  payScaleId?: string;
+
+  /**
+   * /// 基本工资（元） ///
+   */
+  baseSalary?: number;
+
+  /**
+   * /// 岗位工资（元） ///
+   */
+  positionSalary?: number;
+
+  /**
+   * /// 津贴合计（元） ///
+   */
+  allowanceTotal?: number;
+
+  /**
+   * /// 关联薪资项目 ID（如股权激励项，对应 TaktSalaryItem 中 item_type 为股权激励的记录） ///
+   */
+  salaryItemId?: string;
+
+  /**
+   * /// 授予股数/份数（股权激励定薪时使用） ///
+   */
+  salaryDeterminationShareCount?: number;
+
+  /**
+   * /// 有效起始日（范围查询-开始） ///
+   */
+  validFromStart?: string;
+
+  /**
+   * /// 有效起始日（范围查询-结束） ///
+   */
+  validFromEnd?: string;
+
+  /**
+   * /// 关联工厂 ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 状态（字典 sys_normal_disable） ///
+   */
+  salaryDeterminationStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * SalaryDeterminationCreate
+ * @description 对应后端 TaktSalaryDeterminationCreateDto
+ */
+export interface SalaryDeterminationCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 员工 ID ///
+   */
+  employeeHeaderId: string;
+
+  /**
+   * /// 员工姓名 ///
+   */
+  employeeName: string;
+
+  /**
+   * /// 关联薪酬体系 ID ///
+   */
+  payrollId?: string;
+
+  /**
+   * /// 关联薪级 ID ///
+   */
+  payScaleId?: string;
+
+  /**
+   * /// 基本工资（元） ///
+   */
+  baseSalary: number;
+
+  /**
+   * /// 岗位工资（元） ///
+   */
+  positionSalary: number;
+
+  /**
+   * /// 津贴合计（元） ///
+   */
+  allowanceTotal: number;
+
+  /**
+   * /// 关联薪资项目 ID（如股权激励项，对应 TaktSalaryItem 中 item_type 为股权激励的记录） ///
+   */
+  salaryItemId?: string;
+
+  /**
+   * /// 授予股数/份数（股权激励定薪时使用） ///
+   */
+  salaryDeterminationShareCount: number;
+
+  /**
+   * /// 有效起始日 ///
+   */
+  validFrom: string;
+
+  /**
+   * /// 关联工厂 ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 状态（字典 sys_normal_disable） ///
+   */
+  salaryDeterminationStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * SalaryDeterminationUpdate
+ * @description 对应后端 TaktSalaryDeterminationUpdateDto
+ */
+export interface SalaryDeterminationUpdate extends SalaryDeterminationCreate {
+  /**
+   * /// SalaryDeterminationID（标识要更新的实体） ///
+   */
+  salaryDeterminationId: string;
+}

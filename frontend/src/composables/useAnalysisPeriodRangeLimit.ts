@@ -24,26 +24,32 @@ import {
  * 分析页期间 RangePicker 上限（表头禁用超限月 + 查询前校验）
  * - 最大月=上月（当月及以后禁用）
  * - 已选一端后，另一端仅可在锚点前后共 maxMonths 个月内点选
- * @param maxMonths 最大月数（含起止），默认 12
+ * - unlimitedSpan：不限制起止跨度（设变看板/实施管控等列表查询）
+ * @param maxMonths 最大月数（含起止），默认 12；unlimitedSpan 时忽略
  * @param options allowCurrentMonth 为 true 时最大月为本月（下月及以后禁用）。默认仍截止上月
  * @returns disabledDate / calendarChange / openChange / assertPeriodRangeOk
  */
 export function useAnalysisPeriodRangeLimit(
   maxMonths: number = TAKT_ANALYSIS_PERIOD_MAX_MONTHS,
-  options?: { allowCurrentMonth?: boolean },
+  options?: { allowCurrentMonth?: boolean; unlimitedSpan?: boolean },
 ) {
   const { t } = useI18n()
   /** calendarChange 暂存（选一端时限制另一端） */
   const pickingRange = ref<[string | null, string | null] | null>(null)
   /** 设变统计等页允许选到本月；其它分析页保持截止上月 */
   const allowCurrentMonth = options?.allowCurrentMonth === true
+  /** 设变视图列表：任意期间跨度，仅禁未来月 */
+  const unlimitedSpan = options?.unlimitedSpan === true
 
   /**
-   * RangePicker disabled-date：当月及以后禁用；相对锚点超 maxMonths 的月份禁用
+   * RangePicker disabled-date：当月及以后禁用；相对锚点超 maxMonths 的月份禁用（unlimitedSpan 不限跨度）
    * @param current 当前月格（dayjs）
    * @returns {boolean} true=禁用（不可选中）
    */
   function disabledDate(current: { year: () => number; month: () => number } | null): boolean {
+    if (unlimitedSpan) {
+      return isAnalysisPeriodMonthDisabled(current, null, maxMonths, allowCurrentMonth)
+    }
     return isAnalysisPeriodMonthDisabled(current, pickingRange.value, maxMonths, allowCurrentMonth)
   }
 
@@ -87,7 +93,7 @@ export function useAnalysisPeriodRangeLimit(
    * @returns {boolean} true=可通过
    */
   function assertPeriodRangeOk(range: [string, string] | null | undefined): boolean {
-    if (!isAnalysisPeriodRangeExceedingMax(range, maxMonths)) {
+    if (unlimitedSpan || !isAnalysisPeriodRangeExceedingMax(range, maxMonths)) {
       return true
     }
     message.warning(t('common.page.form.periodRangeMaxMonths', { max: maxMonths }))
@@ -96,6 +102,7 @@ export function useAnalysisPeriodRangeLimit(
 
   return {
     maxMonths,
+    unlimitedSpan,
     disabledDate,
     onCalendarChange,
     onOpenChange,

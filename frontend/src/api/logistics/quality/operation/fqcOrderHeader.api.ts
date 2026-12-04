@@ -18,6 +18,7 @@ import type {
 import type {
   FqcOrderHeader,
   FqcOrderHeaderCreate,
+  FqcOrderHeaderQuery,
   FqcOrderHeaderStatus,
   FqcOrderHeaderUpdate
 } from '@/types/logistics/quality/operation/fqcOrderHeader.types';
@@ -37,7 +38,7 @@ const FQC_ORDER_API_BASE = 'TaktFqcOrderHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<FqcOrderHeader>>} 分页结果
  */
-export function getFqcOrderHeaderList(queryDto: any): Promise<TaktPagedResult<FqcOrderHeader>> {
+export function getFqcOrderHeaderList(queryDto: FqcOrderHeaderQuery): Promise<TaktPagedResult<FqcOrderHeader>> {
   return request<TaktPagedResult<FqcOrderHeader>>({
     url: `${FQC_ORDER_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importFqcOrderHeader(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportFqcOrderHeader(
-  query?: any,
+  query?: FqcOrderHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

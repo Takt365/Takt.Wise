@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Procurement
 // 文件名称：TaktPurchaseInvoiceLineValidators.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：PurchaseInvoiceLine 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktPurchaseInvoiceLine 生成，请按需审阅）
 // 
@@ -46,6 +46,9 @@ public class TaktPurchaseInvoiceLineCreateValidator : AbstractValidator<TaktPurc
         RuleFor(x => x.PurchaseInvoiceCode)
             .NotEmpty().WithMessage("凭证编号不能为空")
             .MaximumLength(10).WithMessage("凭证编号长度不能超过10个字符");
+        RuleFor(x => x.MaterialDescription)
+            .NotEmpty().WithMessage("物料描述不能为空")
+            .MaximumLength(40).WithMessage("物料描述长度不能超过40个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -86,6 +89,9 @@ public class TaktPurchaseInvoiceLineUpdateValidator : AbstractValidator<TaktPurc
         RuleFor(x => x.PurchaseInvoiceCode)
             .NotEmpty().WithMessage("凭证编号不能为空")
             .MaximumLength(10).WithMessage("凭证编号长度不能超过10个字符");
+        RuleFor(x => x.MaterialDescription)
+            .NotEmpty().WithMessage("物料描述不能为空")
+            .MaximumLength(40).WithMessage("物料描述长度不能超过40个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符");
         RuleFor(x => x.Remark)
@@ -120,6 +126,9 @@ public class TaktPurchaseInvoiceLineImportValidator : AbstractValidator<TaktPurc
         RuleFor(x => x.PurchaseInvoiceCode)
             .NotEmpty().WithMessage("凭证编号不能为空")
             .MaximumLength(10).WithMessage("凭证编号长度不能超过10个字符");
+        RuleFor(x => x.MaterialDescription)
+            .NotEmpty().WithMessage("物料描述不能为空")
+            .MaximumLength(40).WithMessage("物料描述长度不能超过40个字符");
         RuleFor(x => x.ExtField)
             .MaximumLength(4000).WithMessage("扩展字段JSON长度不能超过4000个字符").When(x => !string.IsNullOrWhiteSpace(x.ExtField));
         RuleFor(x => x.Remark)

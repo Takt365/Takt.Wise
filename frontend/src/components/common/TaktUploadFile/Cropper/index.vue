@@ -138,6 +138,14 @@ const emit = defineEmits<{
   'error': [error: Error]
 }>()
 
+function isCropperInstance(value: unknown): value is CropperInstance {
+  if (value == null || typeof value !== 'object') return false
+  return typeof Reflect.get(value, 'destroy') === 'function'
+    && typeof Reflect.get(value, 'getCropperCanvas') === 'function'
+    && typeof Reflect.get(value, 'getCropperImage') === 'function'
+    && typeof Reflect.get(value, 'getCropperSelection') === 'function'
+}
+
 const cropperImgRef = ref<HTMLImageElement | null>(null)
 const cropperInstance = ref<CropperInstance | null>(null)
 
@@ -187,7 +195,11 @@ const initCropper = () => {
 
     try {
       // cropperjs 2.0: 使用构造函数创建实例
-      cropperInstance.value = new Cropper(cropperImgRef.value, {}) as unknown as CropperInstance
+      const created: unknown = new Cropper(cropperImgRef.value, {})
+      if (!isCropperInstance(created)) {
+        throw new Error('Cropper instance is missing selection API')
+      }
+      cropperInstance.value = created
       // 选区挂载略晚于构造；短延迟后设默认 256 居中框
       const tryApply = (left: number) => {
         const selection = cropperInstance.value?.getCropperSelection()

@@ -18,6 +18,7 @@ import type {
 import type {
   MaterialDocumentHeader,
   MaterialDocumentHeaderCreate,
+  MaterialDocumentHeaderQuery,
   MaterialDocumentHeaderUpdate
 } from '@/types/logistics/materials/materialDocumentHeader.types';
 
@@ -36,7 +37,7 @@ const MATERIAL_DOCUMENT_HEADER_API_BASE = 'TaktMaterialDocumentHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaterialDocumentHeader>>} 分页结果
  */
-export function getMaterialDocumentHeaderList(queryDto: any): Promise<TaktPagedResult<MaterialDocumentHeader>> {
+export function getMaterialDocumentHeaderList(queryDto: MaterialDocumentHeaderQuery): Promise<TaktPagedResult<MaterialDocumentHeader>> {
   return request<TaktPagedResult<MaterialDocumentHeader>>({
     url: `${MATERIAL_DOCUMENT_HEADER_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importMaterialDocumentHeader(file: globalThis.File, sheetName?: 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaterialDocumentHeader(
-  query?: any,
+  query?: MaterialDocumentHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

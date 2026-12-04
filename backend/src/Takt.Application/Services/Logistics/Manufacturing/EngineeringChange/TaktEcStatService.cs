@@ -433,13 +433,28 @@ public class TaktEcStatService : TaktServiceBase, ITaktEcStatService
         {
             return ([], total);
         }
-        var lines = await query
-            .Select(selector)
-            .OrderBy(x => x.EcCode)
-            .OrderBy(x => x.Id)
+        // Join 上不能 Select 后再按投影属性 OrderBy（会生成无效列名 EcCode）；也不能 Skip 后再 Select（API 不支持）。先取本页 Id，再投影。
+        var pageIds = await query
+            .OrderBy((x, g) => x.EcCode)
+            .OrderBy((x, g) => x.Id)
+            .Select((x, g) => x.Id)
             .Skip(skip)
             .Take(take)
             .ToListAsync();
+        if (pageIds.Count == 0)
+        {
+            return ([], total);
+        }
+        var lines = await query
+            .Where((x, g) => pageIds.Contains(x.Id))
+            .Select(selector)
+            .ToListAsync();
+        var orderIndex = pageIds
+            .Select((id, index) => (id, index))
+            .ToDictionary(t => t.id, t => t.index);
+        lines = lines
+            .OrderBy(line => orderIndex.GetValueOrDefault(line.Id, int.MaxValue))
+            .ToList();
         return (lines.Select(ToRow).ToList(), total);
     }
 

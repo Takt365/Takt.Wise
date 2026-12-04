@@ -160,12 +160,12 @@
           <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('effectiveDate')"
-                name="effectiveDate"
+                :label="pi.label('validFrom')"
+                name="validFrom"
               >
                 <a-date-picker
-                  v-model:value="formState.effectiveDate"
-                  :placeholder="pi.ph('effectiveDate')"
+                  v-model:value="formState.validFrom"
+                  :placeholder="pi.ph('validFrom')"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -173,12 +173,12 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('expiryDate')"
-                name="expiryDate"
+                :label="pi.label('validTo')"
+                name="validTo"
               >
                 <a-date-picker
-                  v-model:value="formState.expiryDate"
-                  :placeholder="pi.ph('expiryDate')"
+                  v-model:value="formState.validTo"
+                  :placeholder="pi.ph('validTo')"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -364,6 +364,7 @@
  * @module views/logistics/customer-service/contract/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useCustomerServiceContractHeaderI18n } from '../composables/useContractI18n'
 
@@ -425,10 +426,10 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
-/** 表单字段默认值（无字典默认项） */
+const formState = reactive<Record<string, unknown>>({})
+/** 表单字段默认值（ValidTo 默认 9999-12-31） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  target.validTo = '9999-12-31'
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
@@ -444,7 +445,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.customerServiceContractHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -456,7 +457,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -522,10 +523,10 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  effectiveDate: [
+  validFrom: [
     {
       required: true,
-      message: pi.ph('effectiveDate'),
+      message: pi.ph('validFrom'),
       trigger: 'change'
     }
   ],
@@ -591,7 +592,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('contractType' in payload) {
     const rawcontractType = payload.contractType
@@ -670,7 +671,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.customerServiceContractHeaderId)
+  applyScopeDefaults(formState, !props.formData?.customerServiceContractHeaderId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

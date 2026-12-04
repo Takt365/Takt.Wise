@@ -26,11 +26,12 @@ import type {
   FileChunkUpload,
   FileCreate,
   FilePublic,
+  FileQuery,
   FileStatus,
   FileUpdate,
   FileUploadMeta,
   FileUploadPolicy,
-  FileUploadResult,
+  FileUploadResult
 } from '@/types/foundation/file.types';
 
 /**
@@ -48,7 +49,7 @@ const FILE_API_BASE = 'TaktFiles';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<TaktFile>>} 分页结果
  */
-export function getFileList(queryDto: any): Promise<TaktPagedResult<TaktFile>> {
+export function getFileList(queryDto: FileQuery): Promise<TaktPagedResult<TaktFile>> {
   return request<TaktPagedResult<TaktFile>>({
     url: `${FILE_API_BASE}/list`,
     method: 'get',
@@ -378,7 +379,7 @@ export function importFile(file: globalThis.File, sheetName?: string): Promise<{
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportFile(
-  query?: any,
+  query?: FileQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

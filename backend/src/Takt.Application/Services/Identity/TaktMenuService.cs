@@ -98,24 +98,31 @@ public class TaktMenuService : TaktServiceBase, ITaktMenuService
         return dto;    }
 
     /// <summary>
-    /// 获取菜单树形选项（一律懒加载一层 parentId；valueBy=name 时 DictValue=MenuName、ExtValue=Id 供展开）
+    /// 获取菜单树形选项（一律懒加载一层 parentId；valueBy=name/module 时 DictValue≠Id、ExtValue=Id 供展开）
     /// </summary>
-    /// <param name="valueBy">选项值：id=菜单Id（默认）；name=菜单名称 MenuName（仍按 parentId 懒加载）</param>
+    /// <param name="valueBy">选项值：id=菜单Id（默认）；name=MenuName；module=代码生成模块名（RoutePath/MenuCode）</param>
     /// <param name="parentId">父级ID（0=根）</param>
     /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
     /// <param name="keyword">搜索关键字（可选，模糊匹配当前层 MenuName）</param>
     /// <returns>树形选项（一层）</returns>
     public async Task<List<TaktTreeSelectOption>> GetMenuTreeOptionsAsync(long parentId = 0, string? plantCode = null, string? keyword = null, string? valueBy = null)
     {
-        var useMenuName = string.Equals(valueBy?.Trim(), "name", StringComparison.OrdinalIgnoreCase);
+        var mode = (valueBy ?? string.Empty).Trim().ToLowerInvariant();
+        var useMenuName = mode == "name";
+        var useModuleName = mode == "module";
         Expression<Func<TaktMenu, bool>> predicate = useMenuName
             ? (x => x.TenantCode == CurrentTenantCode
                 && x.ParentId == parentId
                 && x.MenuStatus == 1
                 && x.MenuType == 1)
-            : (x => x.TenantCode == CurrentTenantCode
-                && x.ParentId == parentId
-                && x.MenuStatus == 1);
+            : useModuleName
+                ? (x => x.TenantCode == CurrentTenantCode
+                    && x.ParentId == parentId
+                    && x.MenuStatus == 1
+                    && x.MenuType != 2)
+                : (x => x.TenantCode == CurrentTenantCode
+                    && x.ParentId == parentId
+                    && x.MenuStatus == 1);
         var list = await _menuRepository.GetListAsync(predicate);
         var kw = keyword?.Trim();
         if (!string.IsNullOrEmpty(kw))
@@ -130,17 +137,80 @@ public class TaktMenuService : TaktServiceBase, ITaktMenuService
             {
                 var label = item.MenuName ?? item.Id.ToString();
                 var isLeaf = TaktLazyTreeHelper.ToAntIsLeaf(item.IsLeaf);
+                string dictValue;
+                string? extValue;
+                if (useModuleName)
+                {
+                    dictValue = BuildGenModuleName(item);
+                    extValue = item.Id.ToString();
+                }
+                else if (useMenuName)
+                {
+                    dictValue = label;
+                    extValue = item.Id.ToString();
+                }
+                else
+                {
+                    dictValue = item.Id.ToString();
+                    extValue = null;
+                }
                 return new TaktTreeSelectOption
                 {
-                    DictValue = useMenuName ? label : item.Id.ToString(),
+                    DictValue = dictValue,
                     DictLabel = label,
-                    ExtValue = useMenuName ? item.Id.ToString() : null,
+                    ExtValue = extValue,
                     SortOrder = item.SortOrder,
                     IsLeaf = isLeaf,
                     Children = null,
                 };
             })
             .ToList();
+    }
+
+    /// <summary>
+    /// 将菜单 RoutePath / MenuCode 推导为代码生成模块名（如 Accounting.Controlling）
+    /// </summary>
+    /// <param name="item">菜单实体</param>
+    /// <returns>模块名；无法推导时回退 Id</returns>
+    private static string BuildGenModuleName(TaktMenu item)
+    {
+        var path = item.RoutePath?.Trim();
+        if (!string.IsNullOrEmpty(path))
+        {
+            var segments = path.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (segments.Length > 0)
+            {
+                return string.Join('.', segments.Select(ToModuleNameSegment));
+            }
+        }
+        var code = item.MenuCode?.Trim();
+        if (!string.IsNullOrEmpty(code))
+        {
+            var segments = code.Split(['.', '_', '-'], StringSplitOptions.RemoveEmptyEntries);
+            if (segments.Length > 0)
+            {
+                return string.Join('.', segments.Select(ToModuleNameSegment));
+            }
+        }
+        return item.Id.ToString();
+    }
+
+    /// <summary>
+    /// 模块名单段 TitleCase（首字母大写、其余小写）
+    /// </summary>
+    /// <param name="segment">路径或编码段</param>
+    /// <returns>TitleCase 段</returns>
+    private static string ToModuleNameSegment(string segment)
+    {
+        if (string.IsNullOrEmpty(segment))
+        {
+            return string.Empty;
+        }
+        if (segment.Length == 1)
+        {
+            return segment.ToUpperInvariant();
+        }
+        return char.ToUpperInvariant(segment[0]) + segment.Substring(1).ToLowerInvariant();
     }
 
     /// <summary>

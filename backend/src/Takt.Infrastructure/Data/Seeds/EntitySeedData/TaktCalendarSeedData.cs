@@ -4,7 +4,7 @@
 // 文件名称：TaktCalendarSeedData.cs
 // 创建时间：2026-07-16
 // 创建人：Takt365(Cursor AI)
-// 功能描述：工厂日历种子（公司 2300 / 工厂 C100 / 2026；周一至周五基线 + China2026 假日覆盖；幂等）
+// 功能描述：工厂日历种子（2026–2027 按 CompanyCodes 覆盖日/中/港/美；周一至周五基线 + 假日覆盖；幂等）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -23,17 +23,15 @@ using Takt.Shared.Options;
 namespace Takt.Infrastructure.Data.Seeds.EntitySeedData;
 
 /// <summary>
-/// 工厂日历种子（仅公司 2300 / 工厂 C100；覆盖 2026 全年；依赖假日种子 China2026）
+/// 工厂日历种子（2026–2027 按 Database:CompanyCodes 各公司全年；依赖假日种子）
 /// </summary>
 public class TaktCalendarSeedData : ITaktSeedDataCoordinator
 {
-    private const int CalendarYear = 2026;
+    private static readonly int[] CalendarYears = [2026, 2027];
 
     private const int Off = 0;
 
     private const int Work = 1;
-
-    private static readonly HashSet<string> TargetPlantCodes = new(StringComparer.Ordinal) { "C100" };
 
     /// <summary>
     /// 执行顺序（假日种子 Order 47 之后）
@@ -50,7 +48,7 @@ public class TaktCalendarSeedData : ITaktSeedDataCoordinator
         IServiceProvider serviceProvider,
         string? tenantCode = null)
     {
-        TaktLogger.Information("开始初始化工厂日历种子数据（{Year} / C100）...", CalendarYear);
+        TaktLogger.Information("开始初始化工厂日历种子数据（2026–2027 / 各公司）...");
         if (string.IsNullOrEmpty(tenantCode))
         {
             TaktLogger.Warning("租户编码为空，跳过工厂日历种子数据初始化");
@@ -77,13 +75,15 @@ public class TaktCalendarSeedData : ITaktSeedDataCoordinator
             TaktLogger.Warning("租户 {TenantCode} 未找到 Database:CompanyCodes 对应的公司，跳过工厂日历种子", tenantCode);
             return (0, 0);
         }
-        var yearStart = new DateTime(CalendarYear, 1, 1);
-        var yearEnd = new DateTime(CalendarYear, 12, 31);
         var insertCount = 0;
         var updateCount = 0;
         TaktLogger.Information("正在为租户 {TenantCode} 初始化工厂日历...", tenantCode);
-        foreach (var company in orderedCompanies)
+        foreach (var year in CalendarYears)
         {
+            var yearStart = new DateTime(year, 1, 1);
+            var yearEnd = new DateTime(year, 12, 31);
+            foreach (var company in orderedCompanies)
+            {
             string plantCode;
             try
             {
@@ -97,19 +97,11 @@ public class TaktCalendarSeedData : ITaktSeedDataCoordinator
                     ex.Message);
                 continue;
             }
-            if (!TargetPlantCodes.Contains(plantCode))
-            {
-                TaktLogger.Information(
-                    "公司 {CompanyCode} 工厂 {PlantCode} 非目标工厂 C100，跳过工厂日历种子",
-                    company.CompanyCode,
-                    plantCode);
-                continue;
-            }
             TaktLogger.Information(
                 "正在为公司 {CompanyCode} 工厂 {PlantCode} 生成 {Year} 年日历...",
                 company.CompanyCode,
                 plantCode,
-                CalendarYear);
+                year);
             var holidays = await holidayRepository.GetListAsync(h =>
                 h.TenantCode == tenantCode
                 && h.CompanyCode == company.CompanyCode
@@ -120,9 +112,9 @@ public class TaktCalendarSeedData : ITaktSeedDataCoordinator
                 TaktLogger.Warning(
                     "公司 {CompanyCode} 无 {Year} 年假日数据，日历仅按周一至周五基线生成",
                     company.CompanyCode,
-                    CalendarYear);
+                    year);
             }
-            var holidayByDate = BuildHolidayOverlay(holidays ?? []);
+            var holidayByDate = BuildHolidayOverlay(holidays ?? [], year);
             var existing = await calendarRepository.GetListAsync(c =>
                 c.TenantCode == tenantCode
                 && c.CompanyCode == company.CompanyCode
@@ -190,6 +182,7 @@ public class TaktCalendarSeedData : ITaktSeedDataCoordinator
                 toInsert.Count,
                 toUpdate.Count,
                 holidayByDate.Count);
+            }
         }
         TaktLogger.Information(
             "工厂日历种子完成: 插入 {InsertCount} 条，更新 {UpdateCount} 条",
@@ -202,9 +195,11 @@ public class TaktCalendarSeedData : ITaktSeedDataCoordinator
     /// 将假日区间标为休息、将 CompensatoryWorkDates 标为上班；同日后写覆盖（调休上班优先于假日区间）
     /// </summary>
     /// <param name="holidays">公司假日列表</param>
+    /// <param name="year">日历年</param>
     /// <returns>日期覆盖字典</returns>
     private static Dictionary<DateTime, (int IsWorkingDay, long HolidayId)> BuildHolidayOverlay(
-        List<TaktHoliday> holidays)
+        List<TaktHoliday> holidays,
+        int year)
     {
         var map = new Dictionary<DateTime, (int IsWorkingDay, long HolidayId)>();
         foreach (var holiday in holidays.OrderBy(h => h.HolidayType).ThenBy(h => h.StartDate))
@@ -215,7 +210,7 @@ public class TaktCalendarSeedData : ITaktSeedDataCoordinator
             {
                 for (var d = start; d <= end; d = d.AddDays(1))
                 {
-                    if (d.Year != CalendarYear)
+                    if (d.Year != year)
                     {
                         continue;
                     }
@@ -224,7 +219,7 @@ public class TaktCalendarSeedData : ITaktSeedDataCoordinator
             }
             foreach (var workDate in ParseCompensatoryWorkDates(holiday.CompensatoryWorkDates))
             {
-                if (workDate.Year != CalendarYear)
+                if (workDate.Year != year)
                 {
                     continue;
                 }

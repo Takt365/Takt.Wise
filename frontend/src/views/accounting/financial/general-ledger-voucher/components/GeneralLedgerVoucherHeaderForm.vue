@@ -653,6 +653,7 @@
  */
 
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useGeneralLedgerVoucherHeaderI18n } from '../composables/useGeneralLedgerVoucherI18n'
 
@@ -880,7 +881,7 @@ const generalLedgerVoucherLineFormColumns = computed<TaktEditableTableColumn[]>(
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<GeneralLedgerVoucherHeaderCreate & { generalLedgerVoucherHeaderId?: string }> | null | undefined) {
-  const rows_generalLedgerVoucherLine = ((val as any)?.generalLedgerVoucherLines ?? []) as Record<string, unknown>[]
+  const rows_generalLedgerVoucherLine = readUnknownRecordList(copyUnknownRecord(val).generalLedgerVoucherLines)
   childGeneralLedgerVoucherLineRows.value = rows_generalLedgerVoucherLine
 }
 
@@ -956,7 +957,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 
 import {
   TAKT_TABLE_HEADER_FALLBACK_PX,
@@ -1065,9 +1066,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.generalLedgerVoucherHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).generalLedgerVoucherLines
+    delete next.generalLedgerVoucherLines
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -1078,7 +1079,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -1269,7 +1270,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -1352,7 +1353,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.generalLedgerVoucherHeaderId)
+  applyScopeDefaults(formState, !props.formData?.generalLedgerVoucherHeaderId)
   childGeneralLedgerVoucherLineRows.value = []
   generalLedgerVoucherLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

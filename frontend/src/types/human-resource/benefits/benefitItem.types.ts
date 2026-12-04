@@ -134,3 +134,210 @@ export interface BenefitItemExport {
 
 }
 
+/**
+ * BenefitItemQuery
+ * @description 对应后端 TaktBenefitItemQueryDto
+ */
+export interface BenefitItemQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 福利项目编码（租户+公司内唯一） ///
+   */
+  itemCode?: string;
+
+  /**
+   * /// 福利项目名称 ///
+   */
+  itemName?: string;
+
+  /**
+   * /// 福利大类（字典 humanresource_benefits_benefit_category：保险/补贴/休假/其他） ///
+   */
+  benefitCategory?: number;
+
+  /**
+   * /// 福利类型（字典 humanresource_benefits_benefit_type：社保/公积金/商业保险/年假额度/餐补/培训补贴/员工折扣等） ///
+   */
+  benefitType?: number;
+
+  /**
+   * /// 发放周期（字典 humanresource_benefits_benefit_payment_cycle） ///
+   */
+  paymentCycle?: number;
+
+  /**
+   * /// 默认金额或补贴标准（元） ///
+   */
+  defaultAmount?: number;
+
+  /**
+   * /// 金额上限（元，0 表示不限制） ///
+   */
+  maxAmount?: number;
+
+  /**
+   * /// 公司承担比例（%，如公积金单位缴存比例） ///
+   */
+  employerRatio?: number;
+
+  /**
+   * /// 个人承担比例（%，如公积金个人缴存比例） ///
+   */
+  employeeRatio?: number;
+
+  /**
+   * /// 是否强制福利（字典 sys_yes_no） ///
+   */
+  isMandatory?: number;
+
+  /**
+   * /// 关联工厂 ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 排序号（回填） ///
+   */
+  sortOrder?: number;
+
+  /**
+   * /// 状态（字典 sys_normal_disable） ///
+   */
+  itemStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * BenefitItemCreate
+ * @description 对应后端 TaktBenefitItemCreateDto
+ */
+export interface BenefitItemCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 福利项目编码（租户+公司内唯一） ///
+   */
+  itemCode: string;
+
+  /**
+   * /// 福利项目名称 ///
+   */
+  itemName: string;
+
+  /**
+   * /// 福利大类（字典 humanresource_benefits_benefit_category：保险/补贴/休假/其他） ///
+   */
+  benefitCategory: number;
+
+  /**
+   * /// 福利类型（字典 humanresource_benefits_benefit_type：社保/公积金/商业保险/年假额度/餐补/培训补贴/员工折扣等） ///
+   */
+  benefitType: number;
+
+  /**
+   * /// 发放周期（字典 humanresource_benefits_benefit_payment_cycle） ///
+   */
+  paymentCycle: number;
+
+  /**
+   * /// 默认金额或补贴标准（元） ///
+   */
+  defaultAmount: number;
+
+  /**
+   * /// 金额上限（元，0 表示不限制） ///
+   */
+  maxAmount: number;
+
+  /**
+   * /// 公司承担比例（%，如公积金单位缴存比例） ///
+   */
+  employerRatio: number;
+
+  /**
+   * /// 个人承担比例（%，如公积金个人缴存比例） ///
+   */
+  employeeRatio: number;
+
+  /**
+   * /// 是否强制福利（字典 sys_yes_no） ///
+   */
+  isMandatory: number;
+
+  /**
+   * /// 关联工厂 ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 状态（字典 sys_normal_disable） ///
+   */
+  itemStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * BenefitItemUpdate
+ * @description 对应后端 TaktBenefitItemUpdateDto
+ */
+export interface BenefitItemUpdate extends BenefitItemCreate {
+  /**
+   * /// BenefitItemID（标识要更新的实体） ///
+   */
+  benefitItemId: string;
+}

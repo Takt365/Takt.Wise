@@ -69,14 +69,14 @@ export interface CustomerServiceContractHeader extends CompanyDtoBase {
   signDate?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate: string;
+  validFrom: string;
 
   /**
    * 到期日期
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 合同金额
@@ -119,7 +119,6 @@ export interface CustomerServiceContractHeader extends CompanyDtoBase {
   sortOrder: number;
 
 }
-
 
 /**
  * CustomerServiceContractHeader 分页查询 DTO
@@ -189,24 +188,24 @@ export interface CustomerServiceContractHeaderQuery extends TaktPagedQuery {
   signDateEnd?: string;
 
   /**
-   * 生效日期（范围查询-开始）
+   * 有效起始日（范围查询-开始）
    */
-  effectiveDateStart?: string;
+  validFromStart?: string;
 
   /**
-   * 生效日期（范围查询-结束）
+   * 有效起始日（范围查询-结束）
    */
-  effectiveDateEnd?: string;
+  validFromEnd?: string;
 
   /**
    * 到期日期（范围查询-开始）
    */
-  expiryDateStart?: string;
+  validToStart?: string;
 
   /**
    * 到期日期（范围查询-结束）
    */
-  expiryDateEnd?: string;
+  validToEnd?: string;
 
   /**
    * 合同金额
@@ -270,7 +269,6 @@ export interface CustomerServiceContractHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建CustomerServiceContractHeader DTO
  * 对应前端 CustomerServiceContractHeaderCreate
@@ -333,14 +331,14 @@ export interface CustomerServiceContractHeaderCreate {
   signDate?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate: string;
+  validFrom: string;
 
   /**
    * 到期日期
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 合同金额
@@ -389,7 +387,6 @@ export interface CustomerServiceContractHeaderCreate {
 
 }
 
-
 /**
  * 更新CustomerServiceContractHeader DTO
  * 继承 TaktCustomerServiceContractHeaderCreateDto，添加 CustomerServiceContractHeaderId 字段
@@ -403,7 +400,6 @@ export interface CustomerServiceContractHeaderUpdate extends CustomerServiceCont
   customerServiceContractHeaderId: string;
 
 }
-
 
 /**
  * CustomerServiceContractHeader 状态更新 DTO
@@ -423,7 +419,6 @@ export interface CustomerServiceContractStatus {
 
 }
 
-
 /**
  * CustomerServiceContractHeader 排序更新 DTO
  * 对应前端 CustomerServiceContractSort
@@ -441,7 +436,6 @@ export interface CustomerServiceContractSort {
   sortOrder: number;
 
 }
-
 
 /**
  * CustomerServiceContractHeader 导入模板行 DTO
@@ -505,14 +499,14 @@ export interface CustomerServiceContractTemplate {
   signDate?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
    * 到期日期
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 合同金额
@@ -560,7 +554,6 @@ export interface CustomerServiceContractTemplate {
   remark?: string;
 
 }
-
 
 /**
  * CustomerServiceContractHeader 导入 DTO（独立实现，不继承 TemplateDto）
@@ -624,14 +617,14 @@ export interface CustomerServiceContractImport {
   signDate?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
    * 到期日期
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 合同金额
@@ -679,7 +672,6 @@ export interface CustomerServiceContractImport {
   remark?: string;
 
 }
-
 
 /**
  * CustomerServiceContractHeader 导出 DTO（独立实现，不继承响应 Dto）
@@ -738,14 +730,14 @@ export interface CustomerServiceContractExport {
   signDate?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate: string;
+  validFrom: string;
 
   /**
    * 到期日期
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 合同金额

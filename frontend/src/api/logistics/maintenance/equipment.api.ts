@@ -18,6 +18,7 @@ import type {
 import type {
   Equipment,
   EquipmentCreate,
+  EquipmentQuery,
   EquipmentStatus,
   EquipmentUpdate
 } from '@/types/logistics/maintenance/equipment.types';
@@ -37,7 +38,7 @@ const EQUIPMENT_API_BASE = 'TaktEquipments';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Equipment>>} 分页结果
  */
-export function getEquipmentList(queryDto: any): Promise<TaktPagedResult<Equipment>> {
+export function getEquipmentList(queryDto: EquipmentQuery): Promise<TaktPagedResult<Equipment>> {
   return request<TaktPagedResult<Equipment>>({
     url: `${EQUIPMENT_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importEquipment(file: globalThis.File, sheetName?: string): Prom
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEquipment(
-  query?: any,
+  query?: EquipmentQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

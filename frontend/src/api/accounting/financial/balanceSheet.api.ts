@@ -18,6 +18,7 @@ import type {
 import type {
   BalanceSheet,
   BalanceSheetCreate,
+  BalanceSheetQuery,
   BalanceSheetSort,
   BalanceSheetStatus,
   BalanceSheetUpdate
@@ -38,7 +39,7 @@ const BALANCE_SHEET_API_BASE = 'TaktBalanceSheets';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<BalanceSheet>>} 分页结果
  */
-export function getBalanceSheetList(queryDto: any): Promise<TaktPagedResult<BalanceSheet>> {
+export function getBalanceSheetList(queryDto: BalanceSheetQuery): Promise<TaktPagedResult<BalanceSheet>> {
   return request<TaktPagedResult<BalanceSheet>>({
     url: `${BALANCE_SHEET_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importBalanceSheet(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportBalanceSheet(
-  query?: any,
+  query?: BalanceSheetQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -47,7 +47,7 @@
           <template v-if="String(slotData.column?.key) === 'approvalStatus' && props.entityScope === 'approval'">
             <TaktDictTag
               dict-type="sys_approval_status"
-              :value="slotData.record?.approvalStatus as string | number | undefined"
+              :value="approvalStatusCellValue(slotData.record)"
             />
           </template>
           <div
@@ -135,10 +135,13 @@ import {
   type TaktEntityScope,
   type TaktTableLayoutMode,
 } from '@/utils/tableColumns'
+import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import {
   applyAnalysisTableColumnAlign,
   isTableCalendarDateColumn,
   isTableColumnEllipsisEnabled,
+  measurePageTableBodyScrollY,
+  queryPageTableChromeElements,
   resolveTableCalendarDateCellText,
   resolveTableCellEllipsisTitle,
   resolveTableScrollConfig,
@@ -146,6 +149,7 @@ import {
   shouldUseTableVirtualScroll,
   TAKT_TABLE_CELL_ELLIPSIS_INNER_CLASS,
   TAKT_TABLE_SCROLL_Y_MIN,
+  type TaktTablePageChromeFlags,
   type TaktTableScrollLayout,
 } from '@/utils/tableScroll'
 import TaktTableBodyCellFallback from '@/components/business/TaktTableBodyCellFallback/index'
@@ -224,12 +228,6 @@ interface Props {
   actionColumnKey?: string | number
   /** 单表 8 个业务列 / 树表 4 个 / 主子表左 2 个 / 主子表右 4 个（默认 single） */
   tableMode?: TaktTableLayoutMode
-  /** @deprecated 请使用 tableMode；保留兼容旧页，不再从 merge 列截取 */
-  largeScreenColumnCount?: number
-  /** @deprecated 请使用 tableMode */
-  smallScreenColumnCount?: number
-  /** @deprecated 请使用 tableMode */
-  largeScreenBreakpoint?: number
   /**
    * 表尾备注说明（渲染在合计行 / 表体下方、分页上方）
    * 复杂多行内容请用 #footerRemark 插槽
@@ -258,16 +256,14 @@ const props = withDefaults(defineProps<Props>(), {
   showRowSelection: true,
   defaultEllipsis: true,
   showPagination: false,
-  current: 1,
-  pageSize: 20,
+  current: () => getTaktDefaultPageIndex(),
+  pageSize: () => getTaktDefaultPageSize(),
   total: 0,
   includeAuditFields: true,
   visibleColumnKeys: () => [],
   idColumnKey: 'id',
   actionColumnKey: 'action',
   tableMode: 'single',
-  smallScreenColumnCount: 5,
-  largeScreenBreakpoint: 1200,
   footerRemark: '',
   analysisTable: false,
 })
@@ -371,12 +367,12 @@ const shouldUseVirtual = computed(() =>
 )
 
 const currentPage = computed({
-  get: () => props.current ?? 1,
+  get: () => props.current,
   set: (val) => emit('update:current', val),
 })
 
 const pageSize = computed({
-  get: () => props.pageSize ?? 20,
+  get: () => props.pageSize,
   set: (val) => emit('update:pageSize', val),
 })
 
@@ -452,16 +448,118 @@ const handleResizeColumn = (w: number, col: ColumnType<unknown>) => {
   emit('resize-column', w, mutableCol)
 }
 
-/** 表格体 DOM（headerLineLr 布局内由父级统一测量 scroll.y） */
+/** 表格体 DOM（实测 scroll.y / headerLineLr 测量宿主） */
 const tableBodyRef = ref<HTMLElement | null>(null)
 
 /** 左右主子表：使用 takt-header-line-table-lr provide 的共享 scroll.y */
 const headerLineLrScrollYPx = useTaktHeaderLineLrScrollY()
 
-/** 视口动态 scroll.y（px）；与 dataSource 行数无关，空表亦保持同一高度 */
-const viewportScrollYPx = useTaktTableViewportScrollY(computed(() => props.scrollLayout))
+/** 整页列表 chrome fallback（实测优先；有无 PaneTabs/QueryBar/ToolsBar/Pagination 由 DOM 决定） */
+const pageChromeFlags = computed((): TaktTablePageChromeFlags => ({
+  hasPaneTabs: props.scrollLayout === 'pageWithInnerTabs',
+  hasInnerTabs: props.scrollLayout === 'pageWithInnerTabs',
+}))
+
+/** 视口 fallback scroll.y（无法测到 layout-content 时） */
+const viewportScrollYPx = useTaktTableViewportScrollY(
+  computed(() => props.scrollLayout),
+  pageChromeFlags,
+)
+
+/**
+ * 实测 scroll.y
+ * = layout-content.clientHeight − PaneTabs 导航 − QueryBar − ToolsBar − Pagination − 页 padding − 表头 − 表 margin
+ */
+const measuredScrollYPx = ref(0)
+
+/** 是否走整页实测（page / pageWithInnerTabs） */
+const usePageBodyMeasure = computed(
+  () => props.scrollLayout === 'page' || props.scrollLayout === 'pageWithInnerTabs',
+)
+
+/**
+ * 重测整页表体 scroll.y（content 定高 − 壳组件实测外高；规范：撑满且横条不偏）
+ * @returns {void}
+ */
+function recalcMeasuredPageScrollY(): void {
+  if (!usePageBodyMeasure.value) {
+    measuredScrollYPx.value = 0
+    return
+  }
+  const measured = measurePageTableBodyScrollY(tableBodyRef.value)
+  // 测得到用实测；测不到才 fallback。❌ 禁止 max(实测, fallback) 抬高
+  measuredScrollYPx.value =
+    measured > 0 ? measured : Math.max(viewportScrollYPx.value, TAKT_TABLE_SCROLL_Y_MIN)
+}
+
+/** ResizeObserver：壳组件或内容区变化时重测 */
+let pageScrollResizeObserver: ResizeObserver | null = null
+
+/**
+ * 订阅 PaneTabs / QueryBar / ToolsBar / Pagination / content 尺寸变化
+ * @returns {void}
+ */
+function observePageTableChrome(): void {
+  pageScrollResizeObserver?.disconnect()
+  pageScrollResizeObserver = null
+  if (typeof ResizeObserver === 'undefined') {
+    return
+  }
+  const targets = queryPageTableChromeElements(tableBodyRef.value)
+  if (targets.length === 0) {
+    return
+  }
+  pageScrollResizeObserver = new ResizeObserver(() => {
+    recalcMeasuredPageScrollY()
+  })
+  for (const el of targets) {
+    pageScrollResizeObserver.observe(el)
+  }
+}
+
+onMounted(() => {
+  nextTick(() => {
+    recalcMeasuredPageScrollY()
+    observePageTableChrome()
+    // 布局定高略晚于首次 nextTick，再补测一次
+    requestAnimationFrame(() => {
+      recalcMeasuredPageScrollY()
+      observePageTableChrome()
+    })
+  })
+  window.addEventListener('resize', recalcMeasuredPageScrollY)
+})
+
+onBeforeUnmount(() => {
+  pageScrollResizeObserver?.disconnect()
+  pageScrollResizeObserver = null
+  window.removeEventListener('resize', recalcMeasuredPageScrollY)
+})
+
+watch(
+  () =>
+    [
+      props.showPagination,
+      props.loading,
+      props.dataSource?.length,
+      props.scrollLayout,
+      analysisDisplayColumns.value.length,
+      footerRemarkHeightPx.value,
+      viewportScrollYPx.value,
+    ] as const,
+  () => {
+    nextTick(() => {
+      recalcMeasuredPageScrollY()
+      observePageTableChrome()
+    })
+  },
+)
 
 const scrollConfig = computed(() => {
+  const pageY =
+    usePageBodyMeasure.value && measuredScrollYPx.value > 0
+      ? measuredScrollYPx.value
+      : undefined
   const resolved = resolveTableScrollConfig({
     columns: analysisDisplayColumns.value,
     scroll: props.scroll,
@@ -473,7 +571,7 @@ const scrollConfig = computed(() => {
         ? props.scroll.y
         : props.scrollLayout === 'headerLineLr' && headerLineLrScrollYPx != null
           ? headerLineLrScrollYPx.value
-          : resolveVerticalScrollY(undefined, viewportScrollYPx.value),
+          : resolveVerticalScrollY(pageY, viewportScrollYPx.value),
   })
   const y = resolved.y
   const footerH = footerRemarkHeightPx.value
@@ -526,9 +624,23 @@ const handlePaginationChange = (page: number, size: number) => {
  * @param size 每页条数
  */
 const handlePaginationSizeChange = (_page: number, size: number) => {
-  emit('update:current', 1)
+  const page = getTaktDefaultPageIndex()
+  emit('update:current', page)
   emit('update:pageSize', size)
-  emit('pagination-change', 1, size)
+  emit('pagination-change', page, size)
+}
+
+/**
+ * 审批状态列取值（模板不写联合类型，避免 `|` 被当成 Vue filter）
+ * @param record 当前行
+ * @returns {string | number | undefined} 字典值
+ */
+function approvalStatusCellValue(record: TableRecord | undefined): string | number | undefined {
+  const value = record?.approvalStatus
+  if (typeof value === 'string' || typeof value === 'number') {
+    return value
+  }
+  return undefined
 }
 
 const handleTableChange = (
@@ -550,7 +662,8 @@ defineExpose({
   margin: 0 4px 4px 4px;
   width: 100%;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: visible;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -565,74 +678,28 @@ defineExpose({
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
-  overflow: hidden;
-  height: 100%;
+  overflow: visible;
+}
+
+.takt-single-table > :deep(.takt-pagination),
+.takt-single-table > :deep(.takt-single-table__footer-remark) {
+  flex-shrink: 0;
 }
 
 .takt-single-table__body :deep(.ant-table-wrapper) {
   width: 100%;
-  max-width: 100%;
   min-width: 0;
-}
-
-.takt-single-table__body :deep(.ant-table-container) {
-  min-width: 0;
-  max-width: 100%;
-}
-
-/** scroll.y 兜底：空数据/少行时亦保持固定表体高度（不随数据撑开） */
-.takt-single-table__body--fixed-y :deep(.ant-table-container) {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  height: 100%;
 }
 
 /**
- * 表头预留与表体相同的纵向滚动条槽位，避免横向滚动时列宽错位
- * （勿在 .ant-table-content 上另开 overflow-x，否则破坏 Ant Design scroll.x 同步）
+ * 规范：有无数据均撑满视口。
+ * Ant scroll.y 只是 max-height → 少数据会塌缩；用与 scroll.y 相同的 height 固定表体。
+ * 高度须由 measurePageTableBodyScrollY 算准；算高才会横条命中下偏。
  */
-.takt-single-table__body--fixed-y :deep(.ant-table-header) {
-  overflow-y: scroll !important;
-  scrollbar-gutter: stable;
-  scrollbar-width: none;
-}
-
-.takt-single-table__body--fixed-y :deep(.ant-table-header::-webkit-scrollbar) {
-  width: 0;
-  height: 0;
-}
-
 .takt-single-table__body--fixed-y :deep(.ant-table-body) {
-  min-height: var(--takt-table-scroll-y);
-  max-height: var(--takt-table-scroll-y);
-  overflow-x: auto !important;
-  overflow-y: scroll !important;
-  scrollbar-gutter: stable;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-/**
- * 虚拟表格横向滚动条（Ant Design Vue virtual）：勿被 overflow:hidden 裁切
- */
-.takt-single-table__body--fixed-y :deep(.ant-table-tbody-virtual-scrollbar-horizontal) {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  height: 10px !important;
-  bottom: 0 !important;
-  z-index: 10;
-  pointer-events: auto !important;
-}
-
-.takt-single-table__body--fixed-y :deep(.ant-table-tbody-virtual-scrollbar-horizontal .ant-table-tbody-virtual-scrollbar-thumb) {
-  height: 8px !important;
-  border-radius: 4px;
-}
-
-.takt-single-table__body--fixed-y :deep(.ant-table-tbody-virtual-holder) {
-  min-width: 0;
+  height: var(--takt-table-scroll-y) !important;
+  min-height: var(--takt-table-scroll-y) !important;
+  max-height: var(--takt-table-scroll-y) !important;
 }
 
 .takt-single-table__body--fixed-y :deep(.ant-table-summary) {
@@ -640,6 +707,7 @@ defineExpose({
 }
 
 .takt-single-table__body--fixed-y :deep(.ant-table-placeholder) {
-  min-height: calc(var(--takt-table-scroll-y) - 8px);
+  height: var(--takt-table-scroll-y);
+  min-height: var(--takt-table-scroll-y);
 }
 </style>

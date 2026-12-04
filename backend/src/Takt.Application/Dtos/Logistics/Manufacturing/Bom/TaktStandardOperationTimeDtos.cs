@@ -82,14 +82,14 @@ public class TaktStandardOperationTimeDto : TaktApprovalDtoBase
     public decimal ConvertedMinutes { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
 }
 
@@ -169,24 +169,24 @@ public class TaktStandardOperationTimeQueryDto : TaktPagedQuery
     public decimal? ConvertedMinutes { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
-    public DateTime? EffectiveDateStart { get; set; }
+    public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
-    public DateTime? EffectiveDateEnd { get; set; }
+    public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-开始）
+    /// 有效截止日（范围查询-开始）
     /// </summary>
-    public DateTime? ExpiryDateStart { get; set; }
+    public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-结束）
+    /// 有效截止日（范围查询-结束）
     /// </summary>
-    public DateTime? ExpiryDateEnd { get; set; }
+    public DateTime? ValidToEnd { get; set; }
 
     /// <summary>
     /// 审批状态（字典 sys_approval_status；与 TaktApprovalEntityBase.ApprovalStatus 一致）
@@ -332,14 +332,14 @@ public class TaktStandardOperationTimeCreateDto
     public decimal ConvertedMinutes { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 扩展字段JSON
@@ -448,14 +448,14 @@ public class TaktStandardOperationTimeTemplateDto
     public decimal? ConvertedMinutes { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 扩展字段JSON
@@ -540,14 +540,14 @@ public class TaktStandardOperationTimeImportDto
     public decimal? ConvertedMinutes { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 扩展字段JSON
@@ -628,14 +628,14 @@ public class TaktStandardOperationTimeExportDto
     public decimal ConvertedMinutes { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 扩展字段JSON

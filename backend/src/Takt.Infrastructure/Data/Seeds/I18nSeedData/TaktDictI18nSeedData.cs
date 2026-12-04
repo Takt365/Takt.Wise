@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData
 // 文件名称：TaktDictI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Cursor AI)
 // 功能描述：字典项国际化翻译种子（dict.* 键，与 TaktDictLineSeedData I18nKey 对齐）
 // 
@@ -4259,6 +4259,24 @@ public class TaktDictI18nSeedData : ITaktSeedDataCoordinator
             // dict.sys.numbering.date.format.yyyymmddhh
             ("dict.sys.numbering.date.format.yyyymmddhh", "zh-HK", "年月日时(YYYYMMDDHH)_hk", "编码日期格式.年月日时"),
 
+            // dict.sys.numbering.date.format.yyyyww
+            ("dict.sys.numbering.date.format.yyyyww", "en-US", "年周(YYYYWW)_us", "编码日期格式.年周"),
+            // dict.sys.numbering.date.format.yyyyww
+            ("dict.sys.numbering.date.format.yyyyww", "ja-JP", "年周(YYYYWW)_jp", "编码日期格式.年周"),
+            // dict.sys.numbering.date.format.yyyyww
+            ("dict.sys.numbering.date.format.yyyyww", "zh-CN", "年周(YYYYWW)", "编码日期格式.年周"),
+            // dict.sys.numbering.date.format.yyyyww
+            ("dict.sys.numbering.date.format.yyyyww", "zh-HK", "年周(YYYYWW)_hk", "编码日期格式.年周"),
+
+            // dict.sys.numbering.date.format.yyyyq
+            ("dict.sys.numbering.date.format.yyyyq", "en-US", "年季(YYYYQ)_us", "编码日期格式.年季"),
+            // dict.sys.numbering.date.format.yyyyq
+            ("dict.sys.numbering.date.format.yyyyq", "ja-JP", "年季(YYYYQ)_jp", "编码日期格式.年季"),
+            // dict.sys.numbering.date.format.yyyyq
+            ("dict.sys.numbering.date.format.yyyyq", "zh-CN", "年季(YYYYQ)", "编码日期格式.年季"),
+            // dict.sys.numbering.date.format.yyyyq
+            ("dict.sys.numbering.date.format.yyyyq", "zh-HK", "年季(YYYYQ)_hk", "编码日期格式.年季"),
+
             // dict.sys.online.status.0
             ("dict.sys.online.status.0", "en-US", "在线_us", "在线状态.在线"),
             // dict.sys.online.status.0
@@ -4753,6 +4771,24 @@ public class TaktDictI18nSeedData : ITaktSeedDataCoordinator
             ("dict.sys.reset.period.daily", "zh-CN", "按日", "重置周期.Daily"),
             // dict.sys.reset.period.daily
             ("dict.sys.reset.period.daily", "zh-HK", "按日_hk", "重置周期.Daily"),
+
+            // dict.sys.reset.period.weekly
+            ("dict.sys.reset.period.weekly", "en-US", "按周_us", "重置周期.Weekly"),
+            // dict.sys.reset.period.weekly
+            ("dict.sys.reset.period.weekly", "ja-JP", "按周_jp", "重置周期.Weekly"),
+            // dict.sys.reset.period.weekly
+            ("dict.sys.reset.period.weekly", "zh-CN", "按周", "重置周期.Weekly"),
+            // dict.sys.reset.period.weekly
+            ("dict.sys.reset.period.weekly", "zh-HK", "按周_hk", "重置周期.Weekly"),
+
+            // dict.sys.reset.period.quarterly
+            ("dict.sys.reset.period.quarterly", "en-US", "按季_us", "重置周期.Quarterly"),
+            // dict.sys.reset.period.quarterly
+            ("dict.sys.reset.period.quarterly", "ja-JP", "按季_jp", "重置周期.Quarterly"),
+            // dict.sys.reset.period.quarterly
+            ("dict.sys.reset.period.quarterly", "zh-CN", "按季", "重置周期.Quarterly"),
+            // dict.sys.reset.period.quarterly
+            ("dict.sys.reset.period.quarterly", "zh-HK", "按季_hk", "重置周期.Quarterly"),
 
             // dict.sys.resource.type.frontend
             ("dict.sys.resource.type.frontend", "en-US", "前端_us", "资源类型.前端（frontend）"),
@@ -7176,67 +7212,67 @@ public class TaktDictI18nSeedData : ITaktSeedDataCoordinator
             ("dict.accounting.financial.application.st", "zh-HK", "统计_hk", "应用程序.ST"),
 
             // dict.accounting.financial.asset.category.d1200
-            ("dict.accounting.financial.asset.category.d1200", "en-US", "固定资产-机器设备", "资产分类.D1200"),
+            ("dict.accounting.financial.asset.category.d1200", "en-US", "固定资产-机器设备_us", "资产分类.D1200"),
             // dict.accounting.financial.asset.category.d1200
-            ("dict.accounting.financial.asset.category.d1200", "ja-JP", "固定资产-机器设备", "资产分类.D1200"),
+            ("dict.accounting.financial.asset.category.d1200", "ja-JP", "固定资产-机器设备_jp", "资产分类.D1200"),
             // dict.accounting.financial.asset.category.d1200
             ("dict.accounting.financial.asset.category.d1200", "zh-CN", "固定资产-机器设备", "资产分类.D1200"),
             // dict.accounting.financial.asset.category.d1200
-            ("dict.accounting.financial.asset.category.d1200", "zh-HK", "固定资产-机器设备", "资产分类.D1200"),
+            ("dict.accounting.financial.asset.category.d1200", "zh-HK", "固定资产-机器设备_hk", "资产分类.D1200"),
 
             // dict.accounting.financial.asset.category.d1300
-            ("dict.accounting.financial.asset.category.d1300", "en-US", "固定资产-运输工具", "资产分类.D1300"),
+            ("dict.accounting.financial.asset.category.d1300", "en-US", "固定资产-运输工具_us", "资产分类.D1300"),
             // dict.accounting.financial.asset.category.d1300
-            ("dict.accounting.financial.asset.category.d1300", "ja-JP", "固定资产-运输工具", "资产分类.D1300"),
+            ("dict.accounting.financial.asset.category.d1300", "ja-JP", "固定资产-运输工具_jp", "资产分类.D1300"),
             // dict.accounting.financial.asset.category.d1300
             ("dict.accounting.financial.asset.category.d1300", "zh-CN", "固定资产-运输工具", "资产分类.D1300"),
             // dict.accounting.financial.asset.category.d1300
-            ("dict.accounting.financial.asset.category.d1300", "zh-HK", "固定资产-运输工具", "资产分类.D1300"),
+            ("dict.accounting.financial.asset.category.d1300", "zh-HK", "固定资产-运输工具_hk", "资产分类.D1300"),
 
             // dict.accounting.financial.asset.category.d1400
-            ("dict.accounting.financial.asset.category.d1400", "en-US", "固定资产-测定&检查工具", "资产分类.D1400"),
+            ("dict.accounting.financial.asset.category.d1400", "en-US", "固定资产-测定&检查工具_us", "资产分类.D1400"),
             // dict.accounting.financial.asset.category.d1400
-            ("dict.accounting.financial.asset.category.d1400", "ja-JP", "固定资产-测定&检查工具", "资产分类.D1400"),
+            ("dict.accounting.financial.asset.category.d1400", "ja-JP", "固定资产-测定&检查工具_jp", "资产分类.D1400"),
             // dict.accounting.financial.asset.category.d1400
             ("dict.accounting.financial.asset.category.d1400", "zh-CN", "固定资产-测定&检查工具", "资产分类.D1400"),
             // dict.accounting.financial.asset.category.d1400
-            ("dict.accounting.financial.asset.category.d1400", "zh-HK", "固定资产-测定&检查工具", "资产分类.D1400"),
+            ("dict.accounting.financial.asset.category.d1400", "zh-HK", "固定资产-测定&检查工具_hk", "资产分类.D1400"),
 
             // dict.accounting.financial.asset.category.d1500
-            ("dict.accounting.financial.asset.category.d1500", "en-US", "固定资产-工具治具模具", "资产分类.D1500"),
+            ("dict.accounting.financial.asset.category.d1500", "en-US", "固定资产-工具治具模具_us", "资产分类.D1500"),
             // dict.accounting.financial.asset.category.d1500
-            ("dict.accounting.financial.asset.category.d1500", "ja-JP", "固定资产-工具治具模具", "资产分类.D1500"),
+            ("dict.accounting.financial.asset.category.d1500", "ja-JP", "固定资产-工具治具模具_jp", "资产分类.D1500"),
             // dict.accounting.financial.asset.category.d1500
             ("dict.accounting.financial.asset.category.d1500", "zh-CN", "固定资产-工具治具模具", "资产分类.D1500"),
             // dict.accounting.financial.asset.category.d1500
-            ("dict.accounting.financial.asset.category.d1500", "zh-HK", "固定资产-工具治具模具", "资产分类.D1500"),
+            ("dict.accounting.financial.asset.category.d1500", "zh-HK", "固定资产-工具治具模具_hk", "资产分类.D1500"),
 
             // dict.accounting.financial.asset.category.d1700
-            ("dict.accounting.financial.asset.category.d1700", "en-US", "固定资产-器具备品", "资产分类.D1700"),
+            ("dict.accounting.financial.asset.category.d1700", "en-US", "固定资产-器具备品_us", "资产分类.D1700"),
             // dict.accounting.financial.asset.category.d1700
-            ("dict.accounting.financial.asset.category.d1700", "ja-JP", "固定资产-器具备品", "资产分类.D1700"),
+            ("dict.accounting.financial.asset.category.d1700", "ja-JP", "固定资产-器具备品_jp", "资产分类.D1700"),
             // dict.accounting.financial.asset.category.d1700
             ("dict.accounting.financial.asset.category.d1700", "zh-CN", "固定资产-器具备品", "资产分类.D1700"),
             // dict.accounting.financial.asset.category.d1700
-            ("dict.accounting.financial.asset.category.d1700", "zh-HK", "固定资产-器具备品", "资产分类.D1700"),
+            ("dict.accounting.financial.asset.category.d1700", "zh-HK", "固定资产-器具备品_hk", "资产分类.D1700"),
 
             // dict.accounting.financial.asset.category.d1770
-            ("dict.accounting.financial.asset.category.d1770", "en-US", "固定资产-办公设备", "资产分类.D1770"),
+            ("dict.accounting.financial.asset.category.d1770", "en-US", "固定资产-办公设备_us", "资产分类.D1770"),
             // dict.accounting.financial.asset.category.d1770
-            ("dict.accounting.financial.asset.category.d1770", "ja-JP", "固定资产-办公设备", "资产分类.D1770"),
+            ("dict.accounting.financial.asset.category.d1770", "ja-JP", "固定资产-办公设备_jp", "资产分类.D1770"),
             // dict.accounting.financial.asset.category.d1770
             ("dict.accounting.financial.asset.category.d1770", "zh-CN", "固定资产-办公设备", "资产分类.D1770"),
             // dict.accounting.financial.asset.category.d1770
-            ("dict.accounting.financial.asset.category.d1770", "zh-HK", "固定资产-办公设备", "资产分类.D1770"),
+            ("dict.accounting.financial.asset.category.d1770", "zh-HK", "固定资产-办公设备_hk", "资产分类.D1770"),
 
             // dict.accounting.financial.asset.category.d3000
-            ("dict.accounting.financial.asset.category.d3000", "en-US", "无形资产", "资产分类.D3000"),
+            ("dict.accounting.financial.asset.category.d3000", "en-US", "无形资产_us", "资产分类.D3000"),
             // dict.accounting.financial.asset.category.d3000
-            ("dict.accounting.financial.asset.category.d3000", "ja-JP", "无形资产", "资产分类.D3000"),
+            ("dict.accounting.financial.asset.category.d3000", "ja-JP", "无形资产_jp", "资产分类.D3000"),
             // dict.accounting.financial.asset.category.d3000
             ("dict.accounting.financial.asset.category.d3000", "zh-CN", "无形资产", "资产分类.D3000"),
             // dict.accounting.financial.asset.category.d3000
-            ("dict.accounting.financial.asset.category.d3000", "zh-HK", "无形资产", "资产分类.D3000"),
+            ("dict.accounting.financial.asset.category.d3000", "zh-HK", "无形资产_hk", "资产分类.D3000"),
 
             // dict.accounting.financial.asset.status.0
             ("dict.accounting.financial.asset.status.0", "en-US", "未使用_us", "资产状态.未使用"),
@@ -20378,6 +20414,114 @@ public class TaktDictI18nSeedData : ITaktSeedDataCoordinator
             // dict.logistics.manufacturing.mds.product.category.pad
             ("dict.logistics.manufacturing.mds.product.category.pad", "zh-HK", "PAD_hk", "销售预测产品类别.PAD"),
 
+            // dict.logistics.manufacturing.mds.plan.version.001
+            ("dict.logistics.manufacturing.mds.plan.version.001", "en-US", "4月计划_us", "销售预测计划版本.4月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.001
+            ("dict.logistics.manufacturing.mds.plan.version.001", "ja-JP", "4月计划_jp", "销售预测计划版本.4月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.001
+            ("dict.logistics.manufacturing.mds.plan.version.001", "zh-CN", "4月计划", "销售预测计划版本.4月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.001
+            ("dict.logistics.manufacturing.mds.plan.version.001", "zh-HK", "4月计划_hk", "销售预测计划版本.4月计划"),
+
+            // dict.logistics.manufacturing.mds.plan.version.002
+            ("dict.logistics.manufacturing.mds.plan.version.002", "en-US", "5月计划_us", "销售预测计划版本.5月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.002
+            ("dict.logistics.manufacturing.mds.plan.version.002", "ja-JP", "5月计划_jp", "销售预测计划版本.5月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.002
+            ("dict.logistics.manufacturing.mds.plan.version.002", "zh-CN", "5月计划", "销售预测计划版本.5月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.002
+            ("dict.logistics.manufacturing.mds.plan.version.002", "zh-HK", "5月计划_hk", "销售预测计划版本.5月计划"),
+
+            // dict.logistics.manufacturing.mds.plan.version.003
+            ("dict.logistics.manufacturing.mds.plan.version.003", "en-US", "6月计划_us", "销售预测计划版本.6月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.003
+            ("dict.logistics.manufacturing.mds.plan.version.003", "ja-JP", "6月计划_jp", "销售预测计划版本.6月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.003
+            ("dict.logistics.manufacturing.mds.plan.version.003", "zh-CN", "6月计划", "销售预测计划版本.6月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.003
+            ("dict.logistics.manufacturing.mds.plan.version.003", "zh-HK", "6月计划_hk", "销售预测计划版本.6月计划"),
+
+            // dict.logistics.manufacturing.mds.plan.version.004
+            ("dict.logistics.manufacturing.mds.plan.version.004", "en-US", "7月计划_us", "销售预测计划版本.7月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.004
+            ("dict.logistics.manufacturing.mds.plan.version.004", "ja-JP", "7月计划_jp", "销售预测计划版本.7月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.004
+            ("dict.logistics.manufacturing.mds.plan.version.004", "zh-CN", "7月计划", "销售预测计划版本.7月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.004
+            ("dict.logistics.manufacturing.mds.plan.version.004", "zh-HK", "7月计划_hk", "销售预测计划版本.7月计划"),
+
+            // dict.logistics.manufacturing.mds.plan.version.005
+            ("dict.logistics.manufacturing.mds.plan.version.005", "en-US", "8月计划_us", "销售预测计划版本.8月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.005
+            ("dict.logistics.manufacturing.mds.plan.version.005", "ja-JP", "8月计划_jp", "销售预测计划版本.8月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.005
+            ("dict.logistics.manufacturing.mds.plan.version.005", "zh-CN", "8月计划", "销售预测计划版本.8月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.005
+            ("dict.logistics.manufacturing.mds.plan.version.005", "zh-HK", "8月计划_hk", "销售预测计划版本.8月计划"),
+
+            // dict.logistics.manufacturing.mds.plan.version.006
+            ("dict.logistics.manufacturing.mds.plan.version.006", "en-US", "9月计划_us", "销售预测计划版本.9月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.006
+            ("dict.logistics.manufacturing.mds.plan.version.006", "ja-JP", "9月计划_jp", "销售预测计划版本.9月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.006
+            ("dict.logistics.manufacturing.mds.plan.version.006", "zh-CN", "9月计划", "销售预测计划版本.9月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.006
+            ("dict.logistics.manufacturing.mds.plan.version.006", "zh-HK", "9月计划_hk", "销售预测计划版本.9月计划"),
+
+            // dict.logistics.manufacturing.mds.plan.version.007
+            ("dict.logistics.manufacturing.mds.plan.version.007", "en-US", "10月计划_us", "销售预测计划版本.10月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.007
+            ("dict.logistics.manufacturing.mds.plan.version.007", "ja-JP", "10月计划_jp", "销售预测计划版本.10月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.007
+            ("dict.logistics.manufacturing.mds.plan.version.007", "zh-CN", "10月计划", "销售预测计划版本.10月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.007
+            ("dict.logistics.manufacturing.mds.plan.version.007", "zh-HK", "10月计划_hk", "销售预测计划版本.10月计划"),
+
+            // dict.logistics.manufacturing.mds.plan.version.008
+            ("dict.logistics.manufacturing.mds.plan.version.008", "en-US", "11月计划_us", "销售预测计划版本.11月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.008
+            ("dict.logistics.manufacturing.mds.plan.version.008", "ja-JP", "11月计划_jp", "销售预测计划版本.11月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.008
+            ("dict.logistics.manufacturing.mds.plan.version.008", "zh-CN", "11月计划", "销售预测计划版本.11月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.008
+            ("dict.logistics.manufacturing.mds.plan.version.008", "zh-HK", "11月计划_hk", "销售预测计划版本.11月计划"),
+
+            // dict.logistics.manufacturing.mds.plan.version.009
+            ("dict.logistics.manufacturing.mds.plan.version.009", "en-US", "12月计划_us", "销售预测计划版本.12月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.009
+            ("dict.logistics.manufacturing.mds.plan.version.009", "ja-JP", "12月计划_jp", "销售预测计划版本.12月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.009
+            ("dict.logistics.manufacturing.mds.plan.version.009", "zh-CN", "12月计划", "销售预测计划版本.12月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.009
+            ("dict.logistics.manufacturing.mds.plan.version.009", "zh-HK", "12月计划_hk", "销售预测计划版本.12月计划"),
+
+            // dict.logistics.manufacturing.mds.plan.version.010
+            ("dict.logistics.manufacturing.mds.plan.version.010", "en-US", "1月计划_us", "销售预测计划版本.1月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.010
+            ("dict.logistics.manufacturing.mds.plan.version.010", "ja-JP", "1月计划_jp", "销售预测计划版本.1月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.010
+            ("dict.logistics.manufacturing.mds.plan.version.010", "zh-CN", "1月计划", "销售预测计划版本.1月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.010
+            ("dict.logistics.manufacturing.mds.plan.version.010", "zh-HK", "1月计划_hk", "销售预测计划版本.1月计划"),
+
+            // dict.logistics.manufacturing.mds.plan.version.011
+            ("dict.logistics.manufacturing.mds.plan.version.011", "en-US", "2月计划_us", "销售预测计划版本.2月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.011
+            ("dict.logistics.manufacturing.mds.plan.version.011", "ja-JP", "2月计划_jp", "销售预测计划版本.2月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.011
+            ("dict.logistics.manufacturing.mds.plan.version.011", "zh-CN", "2月计划", "销售预测计划版本.2月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.011
+            ("dict.logistics.manufacturing.mds.plan.version.011", "zh-HK", "2月计划_hk", "销售预测计划版本.2月计划"),
+
+            // dict.logistics.manufacturing.mds.plan.version.012
+            ("dict.logistics.manufacturing.mds.plan.version.012", "en-US", "3月计划_us", "销售预测计划版本.3月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.012
+            ("dict.logistics.manufacturing.mds.plan.version.012", "ja-JP", "3月计划_jp", "销售预测计划版本.3月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.012
+            ("dict.logistics.manufacturing.mds.plan.version.012", "zh-CN", "3月计划", "销售预测计划版本.3月计划"),
+            // dict.logistics.manufacturing.mds.plan.version.012
+            ("dict.logistics.manufacturing.mds.plan.version.012", "zh-HK", "3月计划_hk", "销售预测计划版本.3月计划"),
+
             // dict.logistics.manufacturing.nonachievement.reason.1
             ("dict.logistics.manufacturing.nonachievement.reason.1", "en-US", "清机_us", "未达成原因.清机"),
             // dict.logistics.manufacturing.nonachievement.reason.1
@@ -23781,184 +23925,220 @@ public class TaktDictI18nSeedData : ITaktSeedDataCoordinator
             ("dict.logistics.manufacturing.visual.inspection.line.category.2", "zh-HK", "2_hk", "目视线别.2"),
 
             // dict.logistics.manufacturing.work.center.category.0001
-            ("dict.logistics.manufacturing.work.center.category.0001", "en-US", "生产_us", "工作中心类别.生产（成品/半成品加工）"),
+            ("dict.logistics.manufacturing.work.center.category.0001", "en-US", "机器_us", "工作中心类别.机器"),
             // dict.logistics.manufacturing.work.center.category.0001
-            ("dict.logistics.manufacturing.work.center.category.0001", "ja-JP", "生产_jp", "工作中心类别.生产（成品/半成品加工）"),
+            ("dict.logistics.manufacturing.work.center.category.0001", "ja-JP", "机器_jp", "工作中心类别.机器"),
             // dict.logistics.manufacturing.work.center.category.0001
-            ("dict.logistics.manufacturing.work.center.category.0001", "zh-CN", "生产", "工作中心类别.生产（成品/半成品加工）"),
+            ("dict.logistics.manufacturing.work.center.category.0001", "zh-CN", "机器", "工作中心类别.机器"),
             // dict.logistics.manufacturing.work.center.category.0001
-            ("dict.logistics.manufacturing.work.center.category.0001", "zh-HK", "生产_hk", "工作中心类别.生产（成品/半成品加工）"),
+            ("dict.logistics.manufacturing.work.center.category.0001", "zh-HK", "机器_hk", "工作中心类别.机器"),
 
             // dict.logistics.manufacturing.work.center.category.0002
-            ("dict.logistics.manufacturing.work.center.category.0002", "en-US", "装配_us", "工作中心类别.装配（最终装配、总装线）"),
+            ("dict.logistics.manufacturing.work.center.category.0002", "en-US", "机器组_us", "工作中心类别.机器组"),
             // dict.logistics.manufacturing.work.center.category.0002
-            ("dict.logistics.manufacturing.work.center.category.0002", "ja-JP", "装配_jp", "工作中心类别.装配（最终装配、总装线）"),
+            ("dict.logistics.manufacturing.work.center.category.0002", "ja-JP", "机器组_jp", "工作中心类别.机器组"),
             // dict.logistics.manufacturing.work.center.category.0002
-            ("dict.logistics.manufacturing.work.center.category.0002", "zh-CN", "装配", "工作中心类别.装配（最终装配、总装线）"),
+            ("dict.logistics.manufacturing.work.center.category.0002", "zh-CN", "机器组", "工作中心类别.机器组"),
             // dict.logistics.manufacturing.work.center.category.0002
-            ("dict.logistics.manufacturing.work.center.category.0002", "zh-HK", "装配_hk", "工作中心类别.装配（最终装配、总装线）"),
+            ("dict.logistics.manufacturing.work.center.category.0002", "zh-HK", "机器组_hk", "工作中心类别.机器组"),
 
             // dict.logistics.manufacturing.work.center.category.0003
-            ("dict.logistics.manufacturing.work.center.category.0003", "en-US", "机加工_us", "工作中心类别.机加工（CNC、铣床、车床、磨床）"),
+            ("dict.logistics.manufacturing.work.center.category.0003", "en-US", "工时_us", "工作中心类别.工时"),
             // dict.logistics.manufacturing.work.center.category.0003
-            ("dict.logistics.manufacturing.work.center.category.0003", "ja-JP", "机加工_jp", "工作中心类别.机加工（CNC、铣床、车床、磨床）"),
+            ("dict.logistics.manufacturing.work.center.category.0003", "ja-JP", "工时_jp", "工作中心类别.工时"),
             // dict.logistics.manufacturing.work.center.category.0003
-            ("dict.logistics.manufacturing.work.center.category.0003", "zh-CN", "机加工", "工作中心类别.机加工（CNC、铣床、车床、磨床）"),
+            ("dict.logistics.manufacturing.work.center.category.0003", "zh-CN", "工时", "工作中心类别.工时"),
             // dict.logistics.manufacturing.work.center.category.0003
-            ("dict.logistics.manufacturing.work.center.category.0003", "zh-HK", "机加工_hk", "工作中心类别.机加工（CNC、铣床、车床、磨床）"),
+            ("dict.logistics.manufacturing.work.center.category.0003", "zh-HK", "工时_hk", "工作中心类别.工时"),
 
             // dict.logistics.manufacturing.work.center.category.0004
-            ("dict.logistics.manufacturing.work.center.category.0004", "en-US", "冲压_us", "工作中心类别.冲压（冲床、钣金成型）"),
+            ("dict.logistics.manufacturing.work.center.category.0004", "en-US", "工时组_us", "工作中心类别.工时组"),
             // dict.logistics.manufacturing.work.center.category.0004
-            ("dict.logistics.manufacturing.work.center.category.0004", "ja-JP", "冲压_jp", "工作中心类别.冲压（冲床、钣金成型）"),
+            ("dict.logistics.manufacturing.work.center.category.0004", "ja-JP", "工时组_jp", "工作中心类别.工时组"),
             // dict.logistics.manufacturing.work.center.category.0004
-            ("dict.logistics.manufacturing.work.center.category.0004", "zh-CN", "冲压", "工作中心类别.冲压（冲床、钣金成型）"),
+            ("dict.logistics.manufacturing.work.center.category.0004", "zh-CN", "工时组", "工作中心类别.工时组"),
             // dict.logistics.manufacturing.work.center.category.0004
-            ("dict.logistics.manufacturing.work.center.category.0004", "zh-HK", "冲压_hk", "工作中心类别.冲压（冲床、钣金成型）"),
+            ("dict.logistics.manufacturing.work.center.category.0004", "zh-HK", "工时组_hk", "工作中心类别.工时组"),
 
             // dict.logistics.manufacturing.work.center.category.0005
-            ("dict.logistics.manufacturing.work.center.category.0005", "en-US", "焊接_us", "工作中心类别.焊接（点焊、弧焊、激光焊）"),
+            ("dict.logistics.manufacturing.work.center.category.0005", "en-US", "工厂维护_us", "工作中心类别.工厂维护"),
             // dict.logistics.manufacturing.work.center.category.0005
-            ("dict.logistics.manufacturing.work.center.category.0005", "ja-JP", "焊接_jp", "工作中心类别.焊接（点焊、弧焊、激光焊）"),
+            ("dict.logistics.manufacturing.work.center.category.0005", "ja-JP", "工厂维护_jp", "工作中心类别.工厂维护"),
             // dict.logistics.manufacturing.work.center.category.0005
-            ("dict.logistics.manufacturing.work.center.category.0005", "zh-CN", "焊接", "工作中心类别.焊接（点焊、弧焊、激光焊）"),
+            ("dict.logistics.manufacturing.work.center.category.0005", "zh-CN", "工厂维护", "工作中心类别.工厂维护"),
             // dict.logistics.manufacturing.work.center.category.0005
-            ("dict.logistics.manufacturing.work.center.category.0005", "zh-HK", "焊接_hk", "工作中心类别.焊接（点焊、弧焊、激光焊）"),
+            ("dict.logistics.manufacturing.work.center.category.0005", "zh-HK", "工厂维护_hk", "工作中心类别.工厂维护"),
 
             // dict.logistics.manufacturing.work.center.category.0006
-            ("dict.logistics.manufacturing.work.center.category.0006", "en-US", "喷涂_us", "工作中心类别.喷涂（喷漆、电泳、粉末喷涂）"),
+            ("dict.logistics.manufacturing.work.center.category.0006", "en-US", "项目管理_us", "工作中心类别.项目管理"),
             // dict.logistics.manufacturing.work.center.category.0006
-            ("dict.logistics.manufacturing.work.center.category.0006", "ja-JP", "喷涂_jp", "工作中心类别.喷涂（喷漆、电泳、粉末喷涂）"),
+            ("dict.logistics.manufacturing.work.center.category.0006", "ja-JP", "项目管理_jp", "工作中心类别.项目管理"),
             // dict.logistics.manufacturing.work.center.category.0006
-            ("dict.logistics.manufacturing.work.center.category.0006", "zh-CN", "喷涂", "工作中心类别.喷涂（喷漆、电泳、粉末喷涂）"),
+            ("dict.logistics.manufacturing.work.center.category.0006", "zh-CN", "项目管理", "工作中心类别.项目管理"),
             // dict.logistics.manufacturing.work.center.category.0006
-            ("dict.logistics.manufacturing.work.center.category.0006", "zh-HK", "喷涂_hk", "工作中心类别.喷涂（喷漆、电泳、粉末喷涂）"),
+            ("dict.logistics.manufacturing.work.center.category.0006", "zh-HK", "项目管理_hk", "工作中心类别.项目管理"),
 
             // dict.logistics.manufacturing.work.center.category.0007
-            ("dict.logistics.manufacturing.work.center.category.0007", "en-US", "热处理_us", "工作中心类别.热处理（淬火、回火、渗碳）"),
+            ("dict.logistics.manufacturing.work.center.category.0007", "en-US", "生产线_us", "工作中心类别.生产线"),
             // dict.logistics.manufacturing.work.center.category.0007
-            ("dict.logistics.manufacturing.work.center.category.0007", "ja-JP", "热处理_jp", "工作中心类别.热处理（淬火、回火、渗碳）"),
+            ("dict.logistics.manufacturing.work.center.category.0007", "ja-JP", "生产线_jp", "工作中心类别.生产线"),
             // dict.logistics.manufacturing.work.center.category.0007
-            ("dict.logistics.manufacturing.work.center.category.0007", "zh-CN", "热处理", "工作中心类别.热处理（淬火、回火、渗碳）"),
+            ("dict.logistics.manufacturing.work.center.category.0007", "zh-CN", "生产线", "工作中心类别.生产线"),
             // dict.logistics.manufacturing.work.center.category.0007
-            ("dict.logistics.manufacturing.work.center.category.0007", "zh-HK", "热处理_hk", "工作中心类别.热处理（淬火、回火、渗碳）"),
+            ("dict.logistics.manufacturing.work.center.category.0007", "zh-HK", "生产线_hk", "工作中心类别.生产线"),
 
             // dict.logistics.manufacturing.work.center.category.0008
-            ("dict.logistics.manufacturing.work.center.category.0008", "en-US", "表面处理_us", "工作中心类别.表面处理（电镀、阳极氧化、化成）"),
+            ("dict.logistics.manufacturing.work.center.category.0008", "en-US", "加工单位_us", "工作中心类别.加工单位"),
             // dict.logistics.manufacturing.work.center.category.0008
-            ("dict.logistics.manufacturing.work.center.category.0008", "ja-JP", "表面处理_jp", "工作中心类别.表面处理（电镀、阳极氧化、化成）"),
+            ("dict.logistics.manufacturing.work.center.category.0008", "ja-JP", "加工单位_jp", "工作中心类别.加工单位"),
             // dict.logistics.manufacturing.work.center.category.0008
-            ("dict.logistics.manufacturing.work.center.category.0008", "zh-CN", "表面处理", "工作中心类别.表面处理（电镀、阳极氧化、化成）"),
+            ("dict.logistics.manufacturing.work.center.category.0008", "zh-CN", "加工单位", "工作中心类别.加工单位"),
             // dict.logistics.manufacturing.work.center.category.0008
-            ("dict.logistics.manufacturing.work.center.category.0008", "zh-HK", "表面处理_hk", "工作中心类别.表面处理（电镀、阳极氧化、化成）"),
+            ("dict.logistics.manufacturing.work.center.category.0008", "zh-HK", "加工单位_hk", "工作中心类别.加工单位"),
 
             // dict.logistics.manufacturing.work.center.category.0009
-            ("dict.logistics.manufacturing.work.center.category.0009", "en-US", "检测 / QC_us", "工作中心类别.检测/QC（IQC/IPQC/FQC、测量室）"),
+            ("dict.logistics.manufacturing.work.center.category.0009", "en-US", "人员资源_us", "工作中心类别.人员资源"),
             // dict.logistics.manufacturing.work.center.category.0009
-            ("dict.logistics.manufacturing.work.center.category.0009", "ja-JP", "检测 / QC_jp", "工作中心类别.检测/QC（IQC/IPQC/FQC、测量室）"),
+            ("dict.logistics.manufacturing.work.center.category.0009", "ja-JP", "人员资源_jp", "工作中心类别.人员资源"),
             // dict.logistics.manufacturing.work.center.category.0009
-            ("dict.logistics.manufacturing.work.center.category.0009", "zh-CN", "检测 / QC", "工作中心类别.检测/QC（IQC/IPQC/FQC、测量室）"),
+            ("dict.logistics.manufacturing.work.center.category.0009", "zh-CN", "人员资源", "工作中心类别.人员资源"),
             // dict.logistics.manufacturing.work.center.category.0009
-            ("dict.logistics.manufacturing.work.center.category.0009", "zh-HK", "检测 / QC_hk", "工作中心类别.检测/QC（IQC/IPQC/FQC、测量室）"),
+            ("dict.logistics.manufacturing.work.center.category.0009", "zh-HK", "人员资源_hk", "工作中心类别.人员资源"),
 
             // dict.logistics.manufacturing.work.center.category.0010
-            ("dict.logistics.manufacturing.work.center.category.0010", "en-US", "测试_us", "工作中心类别.测试（电气测试、功能测试、老化）"),
+            ("dict.logistics.manufacturing.work.center.category.0010", "en-US", "生产线_us", "工作中心类别.生产线（0010）"),
             // dict.logistics.manufacturing.work.center.category.0010
-            ("dict.logistics.manufacturing.work.center.category.0010", "ja-JP", "测试_jp", "工作中心类别.测试（电气测试、功能测试、老化）"),
+            ("dict.logistics.manufacturing.work.center.category.0010", "ja-JP", "生产线_jp", "工作中心类别.生产线（0010）"),
             // dict.logistics.manufacturing.work.center.category.0010
-            ("dict.logistics.manufacturing.work.center.category.0010", "zh-CN", "测试", "工作中心类别.测试（电气测试、功能测试、老化）"),
+            ("dict.logistics.manufacturing.work.center.category.0010", "zh-CN", "生产线", "工作中心类别.生产线（0010）"),
             // dict.logistics.manufacturing.work.center.category.0010
-            ("dict.logistics.manufacturing.work.center.category.0010", "zh-HK", "测试_hk", "工作中心类别.测试（电气测试、功能测试、老化）"),
+            ("dict.logistics.manufacturing.work.center.category.0010", "zh-HK", "生产线_hk", "工作中心类别.生产线（0010）"),
 
             // dict.logistics.manufacturing.work.center.category.0011
-            ("dict.logistics.manufacturing.work.center.category.0011", "en-US", "包装_us", "工作中心类别.包装（成品包装、贴标）"),
+            ("dict.logistics.manufacturing.work.center.category.0011", "en-US", "地区_us", "工作中心类别.地区"),
             // dict.logistics.manufacturing.work.center.category.0011
-            ("dict.logistics.manufacturing.work.center.category.0011", "ja-JP", "包装_jp", "工作中心类别.包装（成品包装、贴标）"),
+            ("dict.logistics.manufacturing.work.center.category.0011", "ja-JP", "地区_jp", "工作中心类别.地区"),
             // dict.logistics.manufacturing.work.center.category.0011
-            ("dict.logistics.manufacturing.work.center.category.0011", "zh-CN", "包装", "工作中心类别.包装（成品包装、贴标）"),
+            ("dict.logistics.manufacturing.work.center.category.0011", "zh-CN", "地区", "工作中心类别.地区"),
             // dict.logistics.manufacturing.work.center.category.0011
-            ("dict.logistics.manufacturing.work.center.category.0011", "zh-HK", "包装_hk", "工作中心类别.包装（成品包装、贴标）"),
+            ("dict.logistics.manufacturing.work.center.category.0011", "zh-HK", "地区_hk", "工作中心类别.地区"),
 
             // dict.logistics.manufacturing.work.center.category.0012
-            ("dict.logistics.manufacturing.work.center.category.0012", "en-US", "返工_us", "工作中心类别.返工（返工中心、维修站）"),
+            ("dict.logistics.manufacturing.work.center.category.0012", "en-US", "站_us", "工作中心类别.站"),
             // dict.logistics.manufacturing.work.center.category.0012
-            ("dict.logistics.manufacturing.work.center.category.0012", "ja-JP", "返工_jp", "工作中心类别.返工（返工中心、维修站）"),
+            ("dict.logistics.manufacturing.work.center.category.0012", "ja-JP", "站_jp", "工作中心类别.站"),
             // dict.logistics.manufacturing.work.center.category.0012
-            ("dict.logistics.manufacturing.work.center.category.0012", "zh-CN", "返工", "工作中心类别.返工（返工中心、维修站）"),
+            ("dict.logistics.manufacturing.work.center.category.0012", "zh-CN", "站", "工作中心类别.站"),
             // dict.logistics.manufacturing.work.center.category.0012
-            ("dict.logistics.manufacturing.work.center.category.0012", "zh-HK", "返工_hk", "工作中心类别.返工（返工中心、维修站）"),
-
-            // dict.logistics.manufacturing.work.center.category.0013
-            ("dict.logistics.manufacturing.work.center.category.0013", "en-US", "仓储 / 搬运_us", "工作中心类别.仓储/搬运（仓库、AGV、叉车作业）"),
-            // dict.logistics.manufacturing.work.center.category.0013
-            ("dict.logistics.manufacturing.work.center.category.0013", "ja-JP", "仓储 / 搬运_jp", "工作中心类别.仓储/搬运（仓库、AGV、叉车作业）"),
-            // dict.logistics.manufacturing.work.center.category.0013
-            ("dict.logistics.manufacturing.work.center.category.0013", "zh-CN", "仓储 / 搬运", "工作中心类别.仓储/搬运（仓库、AGV、叉车作业）"),
-            // dict.logistics.manufacturing.work.center.category.0013
-            ("dict.logistics.manufacturing.work.center.category.0013", "zh-HK", "仓储 / 搬运_hk", "工作中心类别.仓储/搬运（仓库、AGV、叉车作业）"),
+            ("dict.logistics.manufacturing.work.center.category.0012", "zh-HK", "站_hk", "工作中心类别.站"),
 
             // dict.logistics.manufacturing.work.center.category.0014
-            ("dict.logistics.manufacturing.work.center.category.0014", "en-US", "模具 / 工装_us", "工作中心类别.模具/工装（模具车间、工装维护）"),
+            ("dict.logistics.manufacturing.work.center.category.0014", "en-US", "存储资源_us", "工作中心类别.存储资源"),
             // dict.logistics.manufacturing.work.center.category.0014
-            ("dict.logistics.manufacturing.work.center.category.0014", "ja-JP", "模具 / 工装_jp", "工作中心类别.模具/工装（模具车间、工装维护）"),
+            ("dict.logistics.manufacturing.work.center.category.0014", "ja-JP", "存储资源_jp", "工作中心类别.存储资源"),
             // dict.logistics.manufacturing.work.center.category.0014
-            ("dict.logistics.manufacturing.work.center.category.0014", "zh-CN", "模具 / 工装", "工作中心类别.模具/工装（模具车间、工装维护）"),
+            ("dict.logistics.manufacturing.work.center.category.0014", "zh-CN", "存储资源", "工作中心类别.存储资源"),
             // dict.logistics.manufacturing.work.center.category.0014
-            ("dict.logistics.manufacturing.work.center.category.0014", "zh-HK", "模具 / 工装_hk", "工作中心类别.模具/工装（模具车间、工装维护）"),
+            ("dict.logistics.manufacturing.work.center.category.0014", "zh-HK", "存储资源_hk", "工作中心类别.存储资源"),
 
             // dict.logistics.manufacturing.work.center.category.0015
-            ("dict.logistics.manufacturing.work.center.category.0015", "en-US", "外协 / 委外_us", "工作中心类别.外协/委外（发外加工、委外工序）"),
+            ("dict.logistics.manufacturing.work.center.category.0015", "en-US", "处理单位/存储资源_us", "工作中心类别.处理单位/存储资源"),
             // dict.logistics.manufacturing.work.center.category.0015
-            ("dict.logistics.manufacturing.work.center.category.0015", "ja-JP", "外协 / 委外_jp", "工作中心类别.外协/委外（发外加工、委外工序）"),
+            ("dict.logistics.manufacturing.work.center.category.0015", "ja-JP", "处理单位/存储资源_jp", "工作中心类别.处理单位/存储资源"),
             // dict.logistics.manufacturing.work.center.category.0015
-            ("dict.logistics.manufacturing.work.center.category.0015", "zh-CN", "外协 / 委外", "工作中心类别.外协/委外（发外加工、委外工序）"),
+            ("dict.logistics.manufacturing.work.center.category.0015", "zh-CN", "处理单位/存储资源", "工作中心类别.处理单位/存储资源"),
             // dict.logistics.manufacturing.work.center.category.0015
-            ("dict.logistics.manufacturing.work.center.category.0015", "zh-HK", "外协 / 委外_hk", "工作中心类别.外协/委外（发外加工、委外工序）"),
+            ("dict.logistics.manufacturing.work.center.category.0015", "zh-HK", "处理单位/存储资源_hk", "工作中心类别.处理单位/存储资源"),
 
-            // dict.logistics.manufacturing.work.center.category.0016
-            ("dict.logistics.manufacturing.work.center.category.0016", "en-US", "维护 / 保养_us", "工作中心类别.维护/保养（设备维修、TPM）"),
-            // dict.logistics.manufacturing.work.center.category.0016
-            ("dict.logistics.manufacturing.work.center.category.0016", "ja-JP", "维护 / 保养_jp", "工作中心类别.维护/保养（设备维修、TPM）"),
-            // dict.logistics.manufacturing.work.center.category.0016
-            ("dict.logistics.manufacturing.work.center.category.0016", "zh-CN", "维护 / 保养", "工作中心类别.维护/保养（设备维修、TPM）"),
-            // dict.logistics.manufacturing.work.center.category.0016
-            ("dict.logistics.manufacturing.work.center.category.0016", "zh-HK", "维护 / 保养_hk", "工作中心类别.维护/保养（设备维修、TPM）"),
+            // dict.logistics.manufacturing.work.center.usage.category.000
+            ("dict.logistics.manufacturing.work.center.usage.category.000", "en-US", "无任务单类型_us", "用途类别.无任务单类型"),
+            // dict.logistics.manufacturing.work.center.usage.category.000
+            ("dict.logistics.manufacturing.work.center.usage.category.000", "ja-JP", "无任务单类型_jp", "用途类别.无任务单类型"),
+            // dict.logistics.manufacturing.work.center.usage.category.000
+            ("dict.logistics.manufacturing.work.center.usage.category.000", "zh-CN", "无任务单类型", "用途类别.无任务单类型"),
+            // dict.logistics.manufacturing.work.center.usage.category.000
+            ("dict.logistics.manufacturing.work.center.usage.category.000", "zh-HK", "无任务单类型_hk", "用途类别.无任务单类型"),
 
-            // dict.logistics.manufacturing.work.center.category.0017
-            ("dict.logistics.manufacturing.work.center.category.0017", "en-US", "报废 / 处置_us", "工作中心类别.报废/处置（报废处理、回收）"),
-            // dict.logistics.manufacturing.work.center.category.0017
-            ("dict.logistics.manufacturing.work.center.category.0017", "ja-JP", "报废 / 处置_jp", "工作中心类别.报废/处置（报废处理、回收）"),
-            // dict.logistics.manufacturing.work.center.category.0017
-            ("dict.logistics.manufacturing.work.center.category.0017", "zh-CN", "报废 / 处置", "工作中心类别.报废/处置（报废处理、回收）"),
-            // dict.logistics.manufacturing.work.center.category.0017
-            ("dict.logistics.manufacturing.work.center.category.0017", "zh-HK", "报废 / 处置_hk", "工作中心类别.报废/处置（报废处理、回收）"),
+            // dict.logistics.manufacturing.work.center.usage.category.001
+            ("dict.logistics.manufacturing.work.center.usage.category.001", "en-US", "仅有工艺路线_us", "用途类别.仅有工艺路线"),
+            // dict.logistics.manufacturing.work.center.usage.category.001
+            ("dict.logistics.manufacturing.work.center.usage.category.001", "ja-JP", "仅有工艺路线_jp", "用途类别.仅有工艺路线"),
+            // dict.logistics.manufacturing.work.center.usage.category.001
+            ("dict.logistics.manufacturing.work.center.usage.category.001", "zh-CN", "仅有工艺路线", "用途类别.仅有工艺路线"),
+            // dict.logistics.manufacturing.work.center.usage.category.001
+            ("dict.logistics.manufacturing.work.center.usage.category.001", "zh-HK", "仅有工艺路线_hk", "用途类别.仅有工艺路线"),
 
-            // dict.logistics.manufacturing.work.center.category.0018
-            ("dict.logistics.manufacturing.work.center.category.0018", "en-US", "人工_us", "工作中心类别.人工（纯人工工位）"),
-            // dict.logistics.manufacturing.work.center.category.0018
-            ("dict.logistics.manufacturing.work.center.category.0018", "ja-JP", "人工_jp", "工作中心类别.人工（纯人工工位）"),
-            // dict.logistics.manufacturing.work.center.category.0018
-            ("dict.logistics.manufacturing.work.center.category.0018", "zh-CN", "人工", "工作中心类别.人工（纯人工工位）"),
-            // dict.logistics.manufacturing.work.center.category.0018
-            ("dict.logistics.manufacturing.work.center.category.0018", "zh-HK", "人工_hk", "工作中心类别.人工（纯人工工位）"),
+            // dict.logistics.manufacturing.work.center.usage.category.002
+            ("dict.logistics.manufacturing.work.center.usage.category.002", "en-US", "仅有检验计划_us", "用途类别.仅有检验计划"),
+            // dict.logistics.manufacturing.work.center.usage.category.002
+            ("dict.logistics.manufacturing.work.center.usage.category.002", "ja-JP", "仅有检验计划_jp", "用途类别.仅有检验计划"),
+            // dict.logistics.manufacturing.work.center.usage.category.002
+            ("dict.logistics.manufacturing.work.center.usage.category.002", "zh-CN", "仅有检验计划", "用途类别.仅有检验计划"),
+            // dict.logistics.manufacturing.work.center.usage.category.002
+            ("dict.logistics.manufacturing.work.center.usage.category.002", "zh-HK", "仅有检验计划_hk", "用途类别.仅有检验计划"),
 
-            // dict.logistics.manufacturing.work.center.category.0019
-            ("dict.logistics.manufacturing.work.center.category.0019", "en-US", "机器_us", "工作中心类别.机器（纯设备工位）"),
-            // dict.logistics.manufacturing.work.center.category.0019
-            ("dict.logistics.manufacturing.work.center.category.0019", "ja-JP", "机器_jp", "工作中心类别.机器（纯设备工位）"),
-            // dict.logistics.manufacturing.work.center.category.0019
-            ("dict.logistics.manufacturing.work.center.category.0019", "zh-CN", "机器", "工作中心类别.机器（纯设备工位）"),
-            // dict.logistics.manufacturing.work.center.category.0019
-            ("dict.logistics.manufacturing.work.center.category.0019", "zh-HK", "机器_hk", "工作中心类别.机器（纯设备工位）"),
+            // dict.logistics.manufacturing.work.center.usage.category.003
+            ("dict.logistics.manufacturing.work.center.usage.category.003", "en-US", "仅有网络_us", "用途类别.仅有网络"),
+            // dict.logistics.manufacturing.work.center.usage.category.003
+            ("dict.logistics.manufacturing.work.center.usage.category.003", "ja-JP", "仅有网络_jp", "用途类别.仅有网络"),
+            // dict.logistics.manufacturing.work.center.usage.category.003
+            ("dict.logistics.manufacturing.work.center.usage.category.003", "zh-CN", "仅有网络", "用途类别.仅有网络"),
+            // dict.logistics.manufacturing.work.center.usage.category.003
+            ("dict.logistics.manufacturing.work.center.usage.category.003", "zh-HK", "仅有网络_hk", "用途类别.仅有网络"),
 
-            // dict.logistics.manufacturing.work.center.category.0020
-            ("dict.logistics.manufacturing.work.center.category.0020", "en-US", "混合（人机）_us", "工作中心类别.混合（人机联合作业）"),
-            // dict.logistics.manufacturing.work.center.category.0020
-            ("dict.logistics.manufacturing.work.center.category.0020", "ja-JP", "混合（人机）_jp", "工作中心类别.混合（人机联合作业）"),
-            // dict.logistics.manufacturing.work.center.category.0020
-            ("dict.logistics.manufacturing.work.center.category.0020", "zh-CN", "混合（人机）", "工作中心类别.混合（人机联合作业）"),
-            // dict.logistics.manufacturing.work.center.category.0020
-            ("dict.logistics.manufacturing.work.center.category.0020", "zh-HK", "混合（人机）_hk", "工作中心类别.混合（人机联合作业）"),
+            // dict.logistics.manufacturing.work.center.usage.category.004
+            ("dict.logistics.manufacturing.work.center.usage.category.004", "en-US", "仅有维护任务单_us", "用途类别.仅有维护任务单"),
+            // dict.logistics.manufacturing.work.center.usage.category.004
+            ("dict.logistics.manufacturing.work.center.usage.category.004", "ja-JP", "仅有维护任务单_jp", "用途类别.仅有维护任务单"),
+            // dict.logistics.manufacturing.work.center.usage.category.004
+            ("dict.logistics.manufacturing.work.center.usage.category.004", "zh-CN", "仅有维护任务单", "用途类别.仅有维护任务单"),
+            // dict.logistics.manufacturing.work.center.usage.category.004
+            ("dict.logistics.manufacturing.work.center.usage.category.004", "zh-HK", "仅有维护任务单_hk", "用途类别.仅有维护任务单"),
+
+            // dict.logistics.manufacturing.work.center.usage.category.005
+            ("dict.logistics.manufacturing.work.center.usage.category.005", "en-US", "生产率计划_us", "用途类别.生产率计划"),
+            // dict.logistics.manufacturing.work.center.usage.category.005
+            ("dict.logistics.manufacturing.work.center.usage.category.005", "ja-JP", "生产率计划_jp", "用途类别.生产率计划"),
+            // dict.logistics.manufacturing.work.center.usage.category.005
+            ("dict.logistics.manufacturing.work.center.usage.category.005", "zh-CN", "生产率计划", "用途类别.生产率计划"),
+            // dict.logistics.manufacturing.work.center.usage.category.005
+            ("dict.logistics.manufacturing.work.center.usage.category.005", "zh-HK", "生产率计划_hk", "用途类别.生产率计划"),
+
+            // dict.logistics.manufacturing.work.center.usage.category.007
+            ("dict.logistics.manufacturing.work.center.usage.category.007", "en-US", "仅有定额工艺路线_us", "用途类别.仅有定额工艺路线"),
+            // dict.logistics.manufacturing.work.center.usage.category.007
+            ("dict.logistics.manufacturing.work.center.usage.category.007", "ja-JP", "仅有定额工艺路线_jp", "用途类别.仅有定额工艺路线"),
+            // dict.logistics.manufacturing.work.center.usage.category.007
+            ("dict.logistics.manufacturing.work.center.usage.category.007", "zh-CN", "仅有定额工艺路线", "用途类别.仅有定额工艺路线"),
+            // dict.logistics.manufacturing.work.center.usage.category.007
+            ("dict.logistics.manufacturing.work.center.usage.category.007", "zh-HK", "仅有定额工艺路线_hk", "用途类别.仅有定额工艺路线"),
+
+            // dict.logistics.manufacturing.work.center.usage.category.008
+            ("dict.logistics.manufacturing.work.center.usage.category.008", "en-US", "主配方 ＋ 作业定单_us", "用途类别.主配方＋作业定单"),
+            // dict.logistics.manufacturing.work.center.usage.category.008
+            ("dict.logistics.manufacturing.work.center.usage.category.008", "ja-JP", "主配方 ＋ 作业定单_jp", "用途类别.主配方＋作业定单"),
+            // dict.logistics.manufacturing.work.center.usage.category.008
+            ("dict.logistics.manufacturing.work.center.usage.category.008", "zh-CN", "主配方 ＋ 作业定单", "用途类别.主配方＋作业定单"),
+            // dict.logistics.manufacturing.work.center.usage.category.008
+            ("dict.logistics.manufacturing.work.center.usage.category.008", "zh-HK", "主配方 ＋ 作业定单_hk", "用途类别.主配方＋作业定单"),
+
+            // dict.logistics.manufacturing.work.center.usage.category.009
+            ("dict.logistics.manufacturing.work.center.usage.category.009", "en-US", "所有任务单类型_us", "用途类别.所有任务单类型"),
+            // dict.logistics.manufacturing.work.center.usage.category.009
+            ("dict.logistics.manufacturing.work.center.usage.category.009", "ja-JP", "所有任务单类型_jp", "用途类别.所有任务单类型"),
+            // dict.logistics.manufacturing.work.center.usage.category.009
+            ("dict.logistics.manufacturing.work.center.usage.category.009", "zh-CN", "所有任务单类型", "用途类别.所有任务单类型"),
+            // dict.logistics.manufacturing.work.center.usage.category.009
+            ("dict.logistics.manufacturing.work.center.usage.category.009", "zh-HK", "所有任务单类型_hk", "用途类别.所有任务单类型"),
+
+            // dict.logistics.manufacturing.work.center.usage.category.010
+            ("dict.logistics.manufacturing.work.center.usage.category.010", "en-US", "粗计划_us", "用途类别.粗计划"),
+            // dict.logistics.manufacturing.work.center.usage.category.010
+            ("dict.logistics.manufacturing.work.center.usage.category.010", "ja-JP", "粗计划_jp", "用途类别.粗计划"),
+            // dict.logistics.manufacturing.work.center.usage.category.010
+            ("dict.logistics.manufacturing.work.center.usage.category.010", "zh-CN", "粗计划", "用途类别.粗计划"),
+            // dict.logistics.manufacturing.work.center.usage.category.010
+            ("dict.logistics.manufacturing.work.center.usage.category.010", "zh-HK", "粗计划_hk", "用途类别.粗计划"),
 
             // dict.logistics.material.price.type.1
             ("dict.logistics.material.price.type.1", "en-US", "移动价_us", "材料价类型.移动价"),
@@ -26733,103 +26913,103 @@ public class TaktDictI18nSeedData : ITaktSeedDataCoordinator
             ("dict.logistics.procurement.supplier.category.4", "zh-HK", "其他_hk", "供货商类型.其他"),
 
             // dict.logistics.procurement.supplier.accountgroup.h10
-            ("dict.logistics.procurement.supplier.accountgroup.h10", "en-US", "国内", "供货商账户组.国内"),
+            ("dict.logistics.procurement.supplier.accountgroup.h10", "en-US", "国内_us", "供货商账户组.国内"),
             // dict.logistics.procurement.supplier.accountgroup.h10
-            ("dict.logistics.procurement.supplier.accountgroup.h10", "ja-JP", "国内", "供货商账户组.国内"),
+            ("dict.logistics.procurement.supplier.accountgroup.h10", "ja-JP", "国内_jp", "供货商账户组.国内"),
             // dict.logistics.procurement.supplier.accountgroup.h10
             ("dict.logistics.procurement.supplier.accountgroup.h10", "zh-CN", "国内", "供货商账户组.国内"),
             // dict.logistics.procurement.supplier.accountgroup.h10
-            ("dict.logistics.procurement.supplier.accountgroup.h10", "zh-HK", "国内", "供货商账户组.国内"),
+            ("dict.logistics.procurement.supplier.accountgroup.h10", "zh-HK", "国内_hk", "供货商账户组.国内"),
 
             // dict.logistics.procurement.supplier.accountgroup.h20
-            ("dict.logistics.procurement.supplier.accountgroup.h20", "en-US", "国外", "供货商账户组.国外"),
+            ("dict.logistics.procurement.supplier.accountgroup.h20", "en-US", "国外_us", "供货商账户组.国外"),
             // dict.logistics.procurement.supplier.accountgroup.h20
-            ("dict.logistics.procurement.supplier.accountgroup.h20", "ja-JP", "国外", "供货商账户组.国外"),
+            ("dict.logistics.procurement.supplier.accountgroup.h20", "ja-JP", "国外_jp", "供货商账户组.国外"),
             // dict.logistics.procurement.supplier.accountgroup.h20
             ("dict.logistics.procurement.supplier.accountgroup.h20", "zh-CN", "国外", "供货商账户组.国外"),
             // dict.logistics.procurement.supplier.accountgroup.h20
-            ("dict.logistics.procurement.supplier.accountgroup.h20", "zh-HK", "国外", "供货商账户组.国外"),
+            ("dict.logistics.procurement.supplier.accountgroup.h20", "zh-HK", "国外_hk", "供货商账户组.国外"),
 
             // dict.logistics.procurement.supplier.accountgroup.h30
-            ("dict.logistics.procurement.supplier.accountgroup.h30", "en-US", "转厂", "供货商账户组.转厂"),
+            ("dict.logistics.procurement.supplier.accountgroup.h30", "en-US", "转厂_us", "供货商账户组.转厂"),
             // dict.logistics.procurement.supplier.accountgroup.h30
-            ("dict.logistics.procurement.supplier.accountgroup.h30", "ja-JP", "转厂", "供货商账户组.转厂"),
+            ("dict.logistics.procurement.supplier.accountgroup.h30", "ja-JP", "转厂_jp", "供货商账户组.转厂"),
             // dict.logistics.procurement.supplier.accountgroup.h30
             ("dict.logistics.procurement.supplier.accountgroup.h30", "zh-CN", "转厂", "供货商账户组.转厂"),
             // dict.logistics.procurement.supplier.accountgroup.h30
-            ("dict.logistics.procurement.supplier.accountgroup.h30", "zh-HK", "转厂", "供货商账户组.转厂"),
+            ("dict.logistics.procurement.supplier.accountgroup.h30", "zh-HK", "转厂_hk", "供货商账户组.转厂"),
 
             // dict.logistics.procurement.supplier.accountgroup.h40
-            ("dict.logistics.procurement.supplier.accountgroup.h40", "en-US", "杂项", "供货商账户组.杂项"),
+            ("dict.logistics.procurement.supplier.accountgroup.h40", "en-US", "杂项_us", "供货商账户组.杂项"),
             // dict.logistics.procurement.supplier.accountgroup.h40
-            ("dict.logistics.procurement.supplier.accountgroup.h40", "ja-JP", "杂项", "供货商账户组.杂项"),
+            ("dict.logistics.procurement.supplier.accountgroup.h40", "ja-JP", "杂项_jp", "供货商账户组.杂项"),
             // dict.logistics.procurement.supplier.accountgroup.h40
             ("dict.logistics.procurement.supplier.accountgroup.h40", "zh-CN", "杂项", "供货商账户组.杂项"),
             // dict.logistics.procurement.supplier.accountgroup.h40
-            ("dict.logistics.procurement.supplier.accountgroup.h40", "zh-HK", "杂项", "供货商账户组.杂项"),
+            ("dict.logistics.procurement.supplier.accountgroup.h40", "zh-HK", "杂项_hk", "供货商账户组.杂项"),
 
             // dict.logistics.procurement.supplier.accountgroup.h90
-            ("dict.logistics.procurement.supplier.accountgroup.h90", "en-US", "专用", "供货商账户组.专用"),
+            ("dict.logistics.procurement.supplier.accountgroup.h90", "en-US", "专用_us", "供货商账户组.专用"),
             // dict.logistics.procurement.supplier.accountgroup.h90
-            ("dict.logistics.procurement.supplier.accountgroup.h90", "ja-JP", "专用", "供货商账户组.专用"),
+            ("dict.logistics.procurement.supplier.accountgroup.h90", "ja-JP", "专用_jp", "供货商账户组.专用"),
             // dict.logistics.procurement.supplier.accountgroup.h90
             ("dict.logistics.procurement.supplier.accountgroup.h90", "zh-CN", "专用", "供货商账户组.专用"),
             // dict.logistics.procurement.supplier.accountgroup.h90
-            ("dict.logistics.procurement.supplier.accountgroup.h90", "zh-HK", "专用", "供货商账户组.专用"),
+            ("dict.logistics.procurement.supplier.accountgroup.h90", "zh-HK", "专用_hk", "供货商账户组.专用"),
 
             // dict.logistics.procurement.vendor.accountgroup.v10
-            ("dict.logistics.procurement.vendor.accountgroup.v10", "en-US", "国内", "经销商账户组.国内"),
+            ("dict.logistics.procurement.vendor.accountgroup.v10", "en-US", "国内_us", "经销商账户组.国内"),
             // dict.logistics.procurement.vendor.accountgroup.v10
-            ("dict.logistics.procurement.vendor.accountgroup.v10", "ja-JP", "国内", "经销商账户组.国内"),
+            ("dict.logistics.procurement.vendor.accountgroup.v10", "ja-JP", "国内_jp", "经销商账户组.国内"),
             // dict.logistics.procurement.vendor.accountgroup.v10
             ("dict.logistics.procurement.vendor.accountgroup.v10", "zh-CN", "国内", "经销商账户组.国内"),
             // dict.logistics.procurement.vendor.accountgroup.v10
-            ("dict.logistics.procurement.vendor.accountgroup.v10", "zh-HK", "国内", "经销商账户组.国内"),
+            ("dict.logistics.procurement.vendor.accountgroup.v10", "zh-HK", "国内_hk", "经销商账户组.国内"),
 
             // dict.logistics.procurement.vendor.accountgroup.v20
-            ("dict.logistics.procurement.vendor.accountgroup.v20", "en-US", "亚洲", "经销商账户组.亚洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v20", "en-US", "亚洲_us", "经销商账户组.亚洲"),
             // dict.logistics.procurement.vendor.accountgroup.v20
-            ("dict.logistics.procurement.vendor.accountgroup.v20", "ja-JP", "亚洲", "经销商账户组.亚洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v20", "ja-JP", "亚洲_jp", "经销商账户组.亚洲"),
             // dict.logistics.procurement.vendor.accountgroup.v20
             ("dict.logistics.procurement.vendor.accountgroup.v20", "zh-CN", "亚洲", "经销商账户组.亚洲"),
             // dict.logistics.procurement.vendor.accountgroup.v20
-            ("dict.logistics.procurement.vendor.accountgroup.v20", "zh-HK", "亚洲", "经销商账户组.亚洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v20", "zh-HK", "亚洲_hk", "经销商账户组.亚洲"),
 
             // dict.logistics.procurement.vendor.accountgroup.v30
-            ("dict.logistics.procurement.vendor.accountgroup.v30", "en-US", "欧洲", "经销商账户组.欧洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v30", "en-US", "欧洲_us", "经销商账户组.欧洲"),
             // dict.logistics.procurement.vendor.accountgroup.v30
-            ("dict.logistics.procurement.vendor.accountgroup.v30", "ja-JP", "欧洲", "经销商账户组.欧洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v30", "ja-JP", "欧洲_jp", "经销商账户组.欧洲"),
             // dict.logistics.procurement.vendor.accountgroup.v30
             ("dict.logistics.procurement.vendor.accountgroup.v30", "zh-CN", "欧洲", "经销商账户组.欧洲"),
             // dict.logistics.procurement.vendor.accountgroup.v30
-            ("dict.logistics.procurement.vendor.accountgroup.v30", "zh-HK", "欧洲", "经销商账户组.欧洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v30", "zh-HK", "欧洲_hk", "经销商账户组.欧洲"),
 
             // dict.logistics.procurement.vendor.accountgroup.v40
-            ("dict.logistics.procurement.vendor.accountgroup.v40", "en-US", "非洲", "经销商账户组.非洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v40", "en-US", "非洲_us", "经销商账户组.非洲"),
             // dict.logistics.procurement.vendor.accountgroup.v40
-            ("dict.logistics.procurement.vendor.accountgroup.v40", "ja-JP", "非洲", "经销商账户组.非洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v40", "ja-JP", "非洲_jp", "经销商账户组.非洲"),
             // dict.logistics.procurement.vendor.accountgroup.v40
             ("dict.logistics.procurement.vendor.accountgroup.v40", "zh-CN", "非洲", "经销商账户组.非洲"),
             // dict.logistics.procurement.vendor.accountgroup.v40
-            ("dict.logistics.procurement.vendor.accountgroup.v40", "zh-HK", "非洲", "经销商账户组.非洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v40", "zh-HK", "非洲_hk", "经销商账户组.非洲"),
 
             // dict.logistics.procurement.vendor.accountgroup.v50
-            ("dict.logistics.procurement.vendor.accountgroup.v50", "en-US", "美洲", "经销商账户组.美洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v50", "en-US", "美洲_us", "经销商账户组.美洲"),
             // dict.logistics.procurement.vendor.accountgroup.v50
-            ("dict.logistics.procurement.vendor.accountgroup.v50", "ja-JP", "美洲", "经销商账户组.美洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v50", "ja-JP", "美洲_jp", "经销商账户组.美洲"),
             // dict.logistics.procurement.vendor.accountgroup.v50
             ("dict.logistics.procurement.vendor.accountgroup.v50", "zh-CN", "美洲", "经销商账户组.美洲"),
             // dict.logistics.procurement.vendor.accountgroup.v50
-            ("dict.logistics.procurement.vendor.accountgroup.v50", "zh-HK", "美洲", "经销商账户组.美洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v50", "zh-HK", "美洲_hk", "经销商账户组.美洲"),
 
             // dict.logistics.procurement.vendor.accountgroup.v60
-            ("dict.logistics.procurement.vendor.accountgroup.v60", "en-US", "大洋洲", "经销商账户组.大洋洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v60", "en-US", "大洋洲_us", "经销商账户组.大洋洲"),
             // dict.logistics.procurement.vendor.accountgroup.v60
-            ("dict.logistics.procurement.vendor.accountgroup.v60", "ja-JP", "大洋洲", "经销商账户组.大洋洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v60", "ja-JP", "大洋洲_jp", "经销商账户组.大洋洲"),
             // dict.logistics.procurement.vendor.accountgroup.v60
             ("dict.logistics.procurement.vendor.accountgroup.v60", "zh-CN", "大洋洲", "经销商账户组.大洋洲"),
             // dict.logistics.procurement.vendor.accountgroup.v60
-            ("dict.logistics.procurement.vendor.accountgroup.v60", "zh-HK", "大洋洲", "经销商账户组.大洋洲"),
+            ("dict.logistics.procurement.vendor.accountgroup.v60", "zh-HK", "大洋洲_hk", "经销商账户组.大洋洲"),
 
             // dict.logistics.procurement.type.e
             ("dict.logistics.procurement.type.e", "en-US", "自制生产_us", "采购类别.自制生产"),
@@ -28810,159 +28990,6 @@ public class TaktDictI18nSeedData : ITaktSeedDataCoordinator
             ("dict.logistics.quality.rectification.status.4", "zh-CN", "未通过", "整改跟进状态.未通过"),
             // dict.logistics.quality.rectification.status.4
             ("dict.logistics.quality.rectification.status.4", "zh-HK", "未通过_hk", "整改跟进状态.未通过"),
-
-            // dict.logistics.quality.sampling.scheme.type.0
-            ("dict.logistics.quality.sampling.scheme.type.0", "en-US", "计数型_us", "抽样方案类型.计数型"),
-            // dict.logistics.quality.sampling.scheme.type.0
-            ("dict.logistics.quality.sampling.scheme.type.0", "ja-JP", "计数型_jp", "抽样方案类型.计数型"),
-            // dict.logistics.quality.sampling.scheme.type.0
-            ("dict.logistics.quality.sampling.scheme.type.0", "zh-CN", "计数型", "抽样方案类型.计数型"),
-            // dict.logistics.quality.sampling.scheme.type.0
-            ("dict.logistics.quality.sampling.scheme.type.0", "zh-HK", "计数型_hk", "抽样方案类型.计数型"),
-
-            // dict.logistics.quality.sampling.scheme.type.gb2828
-            ("dict.logistics.quality.sampling.scheme.type.gb2828", "en-US", "GT/B 2828.1_us", "抽样方案类型.gt/b 2828.1"),
-            // dict.logistics.quality.sampling.scheme.type.gb2828
-            ("dict.logistics.quality.sampling.scheme.type.gb2828", "ja-JP", "GT/B 2828.1_jp", "抽样方案类型.gt/b 2828.1"),
-            // dict.logistics.quality.sampling.scheme.type.gb2828
-            ("dict.logistics.quality.sampling.scheme.type.gb2828", "zh-CN", "GT/B 2828.1", "抽样方案类型.gt/b 2828.1"),
-            // dict.logistics.quality.sampling.scheme.type.gb2828
-            ("dict.logistics.quality.sampling.scheme.type.gb2828", "zh-HK", "GT/B 2828.1_hk", "抽样方案类型.gt/b 2828.1"),
-
-            // dict.logistics.quality.sampling.scheme.type.1
-            ("dict.logistics.quality.sampling.scheme.type.1", "en-US", "计量型_us", "抽样方案类型.计量型"),
-            // dict.logistics.quality.sampling.scheme.type.1
-            ("dict.logistics.quality.sampling.scheme.type.1", "ja-JP", "计量型_jp", "抽样方案类型.计量型"),
-            // dict.logistics.quality.sampling.scheme.type.1
-            ("dict.logistics.quality.sampling.scheme.type.1", "zh-CN", "计量型", "抽样方案类型.计量型"),
-            // dict.logistics.quality.sampling.scheme.type.1
-            ("dict.logistics.quality.sampling.scheme.type.1", "zh-HK", "计量型_hk", "抽样方案类型.计量型"),
-
-            // dict.logistics.quality.sampling.scheme.type.mil105e
-            ("dict.logistics.quality.sampling.scheme.type.mil105e", "en-US", "MIL-STD-105E_us", "抽样方案类型.mil-std-105e"),
-            // dict.logistics.quality.sampling.scheme.type.mil105e
-            ("dict.logistics.quality.sampling.scheme.type.mil105e", "ja-JP", "MIL-STD-105E_jp", "抽样方案类型.mil-std-105e"),
-            // dict.logistics.quality.sampling.scheme.type.mil105e
-            ("dict.logistics.quality.sampling.scheme.type.mil105e", "zh-CN", "MIL-STD-105E", "抽样方案类型.mil-std-105e"),
-            // dict.logistics.quality.sampling.scheme.type.mil105e
-            ("dict.logistics.quality.sampling.scheme.type.mil105e", "zh-HK", "MIL-STD-105E_hk", "抽样方案类型.mil-std-105e"),
-
-            // dict.logistics.quality.sampling.scheme.type.2
-            ("dict.logistics.quality.sampling.scheme.type.2", "en-US", "计数调整型_us", "抽样方案类型.计数调整型"),
-            // dict.logistics.quality.sampling.scheme.type.2
-            ("dict.logistics.quality.sampling.scheme.type.2", "ja-JP", "计数调整型_jp", "抽样方案类型.计数调整型"),
-            // dict.logistics.quality.sampling.scheme.type.2
-            ("dict.logistics.quality.sampling.scheme.type.2", "zh-CN", "计数调整型", "抽样方案类型.计数调整型"),
-            // dict.logistics.quality.sampling.scheme.type.2
-            ("dict.logistics.quality.sampling.scheme.type.2", "zh-HK", "计数调整型_hk", "抽样方案类型.计数调整型"),
-
-            // dict.logistics.quality.sampling.scheme.type.iso2859
-            ("dict.logistics.quality.sampling.scheme.type.iso2859", "en-US", "ISO 2859-1_us", "抽样方案类型.iso 2859-1"),
-            // dict.logistics.quality.sampling.scheme.type.iso2859
-            ("dict.logistics.quality.sampling.scheme.type.iso2859", "ja-JP", "ISO 2859-1_jp", "抽样方案类型.iso 2859-1"),
-            // dict.logistics.quality.sampling.scheme.type.iso2859
-            ("dict.logistics.quality.sampling.scheme.type.iso2859", "zh-CN", "ISO 2859-1", "抽样方案类型.iso 2859-1"),
-            // dict.logistics.quality.sampling.scheme.type.iso2859
-            ("dict.logistics.quality.sampling.scheme.type.iso2859", "zh-HK", "ISO 2859-1_hk", "抽样方案类型.iso 2859-1"),
-
-            // dict.logistics.quality.sampling.scheme.type.3
-            ("dict.logistics.quality.sampling.scheme.type.3", "en-US", "计量调整型_us", "抽样方案类型.计量调整型"),
-            // dict.logistics.quality.sampling.scheme.type.3
-            ("dict.logistics.quality.sampling.scheme.type.3", "ja-JP", "计量调整型_jp", "抽样方案类型.计量调整型"),
-            // dict.logistics.quality.sampling.scheme.type.3
-            ("dict.logistics.quality.sampling.scheme.type.3", "zh-CN", "计量调整型", "抽样方案类型.计量调整型"),
-            // dict.logistics.quality.sampling.scheme.type.3
-            ("dict.logistics.quality.sampling.scheme.type.3", "zh-HK", "计量调整型_hk", "抽样方案类型.计量调整型"),
-
-            // dict.logistics.quality.sampling.scheme.type.gb2829
-            ("dict.logistics.quality.sampling.scheme.type.gb2829", "en-US", "GT/B 2829_us", "抽样方案类型.gt/b 2829"),
-            // dict.logistics.quality.sampling.scheme.type.gb2829
-            ("dict.logistics.quality.sampling.scheme.type.gb2829", "ja-JP", "GT/B 2829_jp", "抽样方案类型.gt/b 2829"),
-            // dict.logistics.quality.sampling.scheme.type.gb2829
-            ("dict.logistics.quality.sampling.scheme.type.gb2829", "zh-CN", "GT/B 2829", "抽样方案类型.gt/b 2829"),
-            // dict.logistics.quality.sampling.scheme.type.gb2829
-            ("dict.logistics.quality.sampling.scheme.type.gb2829", "zh-HK", "GT/B 2829_hk", "抽样方案类型.gt/b 2829"),
-
-            // dict.logistics.quality.sampling.scheme.type.c_zero
-            ("dict.logistics.quality.sampling.scheme.type.c_zero", "en-US", "C=0抽样_us", "抽样方案类型.c=0抽样"),
-            // dict.logistics.quality.sampling.scheme.type.c_zero
-            ("dict.logistics.quality.sampling.scheme.type.c_zero", "ja-JP", "C=0抽样_jp", "抽样方案类型.c=0抽样"),
-            // dict.logistics.quality.sampling.scheme.type.c_zero
-            ("dict.logistics.quality.sampling.scheme.type.c_zero", "zh-CN", "C=0抽样", "抽样方案类型.c=0抽样"),
-            // dict.logistics.quality.sampling.scheme.type.c_zero
-            ("dict.logistics.quality.sampling.scheme.type.c_zero", "zh-HK", "C=0抽样_hk", "抽样方案类型.c=0抽样"),
-
-            // dict.logistics.quality.sampling.scheme.type.continuous
-            ("dict.logistics.quality.sampling.scheme.type.continuous", "en-US", "连续抽样_us", "抽样方案类型.连续抽样"),
-            // dict.logistics.quality.sampling.scheme.type.continuous
-            ("dict.logistics.quality.sampling.scheme.type.continuous", "ja-JP", "连续抽样_jp", "抽样方案类型.连续抽样"),
-            // dict.logistics.quality.sampling.scheme.type.continuous
-            ("dict.logistics.quality.sampling.scheme.type.continuous", "zh-CN", "连续抽样", "抽样方案类型.连续抽样"),
-            // dict.logistics.quality.sampling.scheme.type.continuous
-            ("dict.logistics.quality.sampling.scheme.type.continuous", "zh-HK", "连续抽样_hk", "抽样方案类型.连续抽样"),
-
-            // dict.logistics.quality.sampling.scheme.type.skip_lot
-            ("dict.logistics.quality.sampling.scheme.type.skip_lot", "en-US", "跳批抽样_us", "抽样方案类型.跳批抽样"),
-            // dict.logistics.quality.sampling.scheme.type.skip_lot
-            ("dict.logistics.quality.sampling.scheme.type.skip_lot", "ja-JP", "跳批抽样_jp", "抽样方案类型.跳批抽样"),
-            // dict.logistics.quality.sampling.scheme.type.skip_lot
-            ("dict.logistics.quality.sampling.scheme.type.skip_lot", "zh-CN", "跳批抽样", "抽样方案类型.跳批抽样"),
-            // dict.logistics.quality.sampling.scheme.type.skip_lot
-            ("dict.logistics.quality.sampling.scheme.type.skip_lot", "zh-HK", "跳批抽样_hk", "抽样方案类型.跳批抽样"),
-
-            // dict.logistics.quality.sampling.standard.0
-            ("dict.logistics.quality.sampling.standard.0", "en-US", "GT/B 2828.1_us", "抽样标准.Gt/b 2828.1"),
-            // dict.logistics.quality.sampling.standard.0
-            ("dict.logistics.quality.sampling.standard.0", "ja-JP", "GT/B 2828.1_jp", "抽样标准.Gt/b 2828.1"),
-            // dict.logistics.quality.sampling.standard.0
-            ("dict.logistics.quality.sampling.standard.0", "zh-CN", "GT/B 2828.1", "抽样标准.Gt/b 2828.1"),
-            // dict.logistics.quality.sampling.standard.0
-            ("dict.logistics.quality.sampling.standard.0", "zh-HK", "GT/B 2828.1_hk", "抽样标准.Gt/b 2828.1"),
-
-            // dict.logistics.quality.sampling.standard.1
-            ("dict.logistics.quality.sampling.standard.1", "en-US", "GT/B 6378_us", "抽样标准.Gt/b 6378"),
-            // dict.logistics.quality.sampling.standard.1
-            ("dict.logistics.quality.sampling.standard.1", "ja-JP", "GT/B 6378_jp", "抽样标准.Gt/b 6378"),
-            // dict.logistics.quality.sampling.standard.1
-            ("dict.logistics.quality.sampling.standard.1", "zh-CN", "GT/B 6378", "抽样标准.Gt/b 6378"),
-            // dict.logistics.quality.sampling.standard.1
-            ("dict.logistics.quality.sampling.standard.1", "zh-HK", "GT/B 6378_hk", "抽样标准.Gt/b 6378"),
-
-            // dict.logistics.quality.sampling.standard.2
-            ("dict.logistics.quality.sampling.standard.2", "en-US", "MIL-STD-105E_us", "抽样标准.MIL-STD-105E"),
-            // dict.logistics.quality.sampling.standard.2
-            ("dict.logistics.quality.sampling.standard.2", "ja-JP", "MIL-STD-105E_jp", "抽样标准.MIL-STD-105E"),
-            // dict.logistics.quality.sampling.standard.2
-            ("dict.logistics.quality.sampling.standard.2", "zh-CN", "MIL-STD-105E", "抽样标准.MIL-STD-105E"),
-            // dict.logistics.quality.sampling.standard.2
-            ("dict.logistics.quality.sampling.standard.2", "zh-HK", "MIL-STD-105E_hk", "抽样标准.MIL-STD-105E"),
-
-            // dict.logistics.quality.sampling.standard.3
-            ("dict.logistics.quality.sampling.standard.3", "en-US", "ANSI/ASQ Z1.4_us", "抽样标准.ANSI/ASQ Z1.4"),
-            // dict.logistics.quality.sampling.standard.3
-            ("dict.logistics.quality.sampling.standard.3", "ja-JP", "ANSI/ASQ Z1.4_jp", "抽样标准.ANSI/ASQ Z1.4"),
-            // dict.logistics.quality.sampling.standard.3
-            ("dict.logistics.quality.sampling.standard.3", "zh-CN", "ANSI/ASQ Z1.4", "抽样标准.ANSI/ASQ Z1.4"),
-            // dict.logistics.quality.sampling.standard.3
-            ("dict.logistics.quality.sampling.standard.3", "zh-HK", "ANSI/ASQ Z1.4_hk", "抽样标准.ANSI/ASQ Z1.4"),
-
-            // dict.logistics.quality.sampling.standard.4
-            ("dict.logistics.quality.sampling.standard.4", "en-US", "ISO 2859-1_us", "抽样标准.ISO 2859-1"),
-            // dict.logistics.quality.sampling.standard.4
-            ("dict.logistics.quality.sampling.standard.4", "ja-JP", "ISO 2859-1_jp", "抽样标准.ISO 2859-1"),
-            // dict.logistics.quality.sampling.standard.4
-            ("dict.logistics.quality.sampling.standard.4", "zh-CN", "ISO 2859-1", "抽样标准.ISO 2859-1"),
-            // dict.logistics.quality.sampling.standard.4
-            ("dict.logistics.quality.sampling.standard.4", "zh-HK", "ISO 2859-1_hk", "抽样标准.ISO 2859-1"),
-
-            // dict.logistics.quality.sampling.standard.5
-            ("dict.logistics.quality.sampling.standard.5", "en-US", "自定义_us", "抽样标准.自定义"),
-            // dict.logistics.quality.sampling.standard.5
-            ("dict.logistics.quality.sampling.standard.5", "ja-JP", "自定义_jp", "抽样标准.自定义"),
-            // dict.logistics.quality.sampling.standard.5
-            ("dict.logistics.quality.sampling.standard.5", "zh-CN", "自定义", "抽样标准.自定义"),
-            // dict.logistics.quality.sampling.standard.5
-            ("dict.logistics.quality.sampling.standard.5", "zh-HK", "自定义_hk", "抽样标准.自定义"),
 
             // dict.logistics.quality.satisfaction.category.0
             ("dict.logistics.quality.satisfaction.category.0", "en-US", "产品质量_us", "满意度调查类别.产品质量"),

@@ -18,6 +18,7 @@ import type {
 import type {
   ConfigurableOrderBy,
   ConfigurableOrderByCreate,
+  ConfigurableOrderByQuery,
   ConfigurableOrderBySort,
   ConfigurableOrderByUpdate
 } from '@/types/statistics/quick-query/configurableOrderBy.types';
@@ -37,7 +38,7 @@ const CONFIGURABLE_ORDER_BY_API_BASE = 'TaktConfigurableOrderBies';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ConfigurableOrderBy>>} 分页结果
  */
-export function getConfigurableOrderByList(queryDto: any): Promise<TaktPagedResult<ConfigurableOrderBy>> {
+export function getConfigurableOrderByList(queryDto: ConfigurableOrderByQuery): Promise<TaktPagedResult<ConfigurableOrderBy>> {
   return request<TaktPagedResult<ConfigurableOrderBy>>({
     url: `${CONFIGURABLE_ORDER_BY_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importConfigurableOrderBy(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportConfigurableOrderBy(
-  query?: any,
+  query?: ConfigurableOrderByQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

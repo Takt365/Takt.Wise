@@ -119,6 +119,11 @@ public abstract class TaktTenantDtoBase : TaktTenantCultureDtoBase
 public abstract class TaktCompanyDtoBase
 {
     /// <summary>
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// </summary>
+    public string PlantCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 租户编码
     /// </summary>
     public string TenantCode { get; set; } = string.Empty;
@@ -132,11 +137,6 @@ public abstract class TaktCompanyDtoBase
     /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
-    /// </summary>
-    public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 扩展字段
@@ -197,6 +197,11 @@ public abstract class TaktCompanyDtoBase
 public abstract class TaktApprovalDtoBase
 {
     /// <summary>
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// </summary>
+    public string PlantCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 租户编码
     /// </summary>
     public string TenantCode { get; set; } = string.Empty;
@@ -210,11 +215,6 @@ public abstract class TaktApprovalDtoBase
     /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
     /// </summary>
     public string CultureCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
-    /// </summary>
-    public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 扩展字段

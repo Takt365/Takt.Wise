@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Materials
 // 文件名称：TaktWarehouseHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：WarehouseHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktWarehouseHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktWarehouseHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.warehouseheader._self
             new CultureLineSeedItem("entity.warehouseheader._self", "en-US", "Warehouse Header Information_us", "实体名称"),
             // entity.warehouseheader._self
-            new CultureLineSeedItem("entity.warehouseheader._self", "ja-JP", "Takt仓库主数据主表信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.warehouseheader._self", "ja-JP", "仓库主数据主表信息_jp", "实体名称"),
             // entity.warehouseheader._self
-            new CultureLineSeedItem("entity.warehouseheader._self", "zh-CN", "Takt仓库主数据主表信息", "实体名称"),
+            new CultureLineSeedItem("entity.warehouseheader._self", "zh-CN", "仓库主数据主表信息", "实体名称"),
             // entity.warehouseheader._self
-            new CultureLineSeedItem("entity.warehouseheader._self", "zh-HK", "Takt仓库主数据主表信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.warehouseheader._self", "zh-HK", "仓库主数据主表信息_hk", "实体名称"),
 
             // entity.warehouseheader.warehousecode
             new CultureLineSeedItem("entity.warehouseheader.warehousecode", "en-US", "存货地点编码_us", "存货地点编码（4位，租户+公司+工厂内唯一；业务表冗余存此编码）"),

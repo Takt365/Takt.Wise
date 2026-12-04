@@ -18,8 +18,9 @@ import type {
 import type {
   Holiday,
   HolidayCreate,
-  HolidayUpdate,
-  HolidayTheme
+  HolidayQuery,
+  HolidayTheme,
+  HolidayUpdate
 } from '@/types/human-resource/attendance/holiday.types';
 
 /**
@@ -37,7 +38,7 @@ const HOLIDAY_API_BASE = 'TaktHolidays';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Holiday>>} 分页结果
  */
-export function getHolidayList(queryDto: any): Promise<TaktPagedResult<Holiday>> {
+export function getHolidayList(queryDto: HolidayQuery): Promise<TaktPagedResult<Holiday>> {
   return request<TaktPagedResult<Holiday>>({
     url: `${HOLIDAY_API_BASE}/list`,
     method: 'get',
@@ -187,7 +188,7 @@ export function importHoliday(file: globalThis.File, sheetName?: string): Promis
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportHoliday(
-  query?: any,
+  query?: HolidayQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {
@@ -208,18 +209,24 @@ export function exportHoliday(
 // ========================================
 
 /**
- * 获取服务器当日、指定租户与公司下的假日主题色与问候信息（登录前预览，须 X-Tenant-Code）
+ * 获取服务器当日、指定租户/公司/语言下的假日主题色与问候信息（登录前预览，须 X-Tenant-Code）
  * @param {string} tenantCode 租户编码（与登录页已校验租户一致）
  * @param {string} companyCode 公司编码（由 getLoginPreviewLocale 解析的默认公司）
+ * @param {string} [cultureCode] 区域文化（界面语言；假日按语言区分）
  * @returns {Promise<HolidayTheme>} 假日主题
  */
-export function getHolidayTheme(tenantCode: string, companyCode: string): Promise<HolidayTheme> {
+export function getHolidayTheme(
+  tenantCode: string,
+  companyCode: string,
+  cultureCode?: string,
+): Promise<HolidayTheme> {
   return request<HolidayTheme>({
     url: `${HOLIDAY_API_BASE}/theme`,
     method: 'get',
     params: {
       tenantCode,
       companyCode,
+      ...(cultureCode?.trim() ? { cultureCode: cultureCode.trim() } : {}),
     },
     skipTokenRefresh: true,
     skipLoginAuthError: true,

@@ -18,6 +18,7 @@ import type {
 import type {
   ApsGroup,
   ApsGroupCreate,
+  ApsGroupQuery,
   ApsGroupSort,
   ApsGroupStatus,
   ApsGroupUpdate
@@ -38,7 +39,7 @@ const APS_GROUP_API_BASE = 'TaktApsGroups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ApsGroup>>} 分页结果
  */
-export function getApsGroupList(queryDto: any): Promise<TaktPagedResult<ApsGroup>> {
+export function getApsGroupList(queryDto: ApsGroupQuery): Promise<TaktPagedResult<ApsGroup>> {
   return request<TaktPagedResult<ApsGroup>>({
     url: `${APS_GROUP_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importApsGroup(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportApsGroup(
-  query?: any,
+  query?: ApsGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

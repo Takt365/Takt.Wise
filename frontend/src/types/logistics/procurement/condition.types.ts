@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { PurchaseConditionLineUpdate } from '@/types/logistics/procurement/conditionItem.types';
 
 /**
  * Takt采购条件实体（定价记录；条件类型 + 供应商 + 物料 + 有效期；含子表 Items）
@@ -79,7 +80,7 @@ export interface PurchaseConditionHeader extends CompanyDtoBase {
   validFrom: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo: string;
 
@@ -109,7 +110,6 @@ export interface PurchaseConditionHeader extends CompanyDtoBase {
   lines?: PurchaseConditionLine[];
 
 }
-
 
 /**
  * PurchaseConditionHeader 分页查询 DTO
@@ -194,12 +194,12 @@ export interface PurchaseConditionHeaderQuery extends TaktPagedQuery {
   validFromEnd?: string;
 
   /**
-   * 有效截至日（范围查询-开始）
+   * 有效截止日（范围查询-开始）
    */
   validToStart?: string;
 
   /**
-   * 有效截至日（范围查询-结束）
+   * 有效截止日（范围查询-结束）
    */
   validToEnd?: string;
 
@@ -239,7 +239,6 @@ export interface PurchaseConditionHeaderQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建PurchaseConditionHeader DTO
@@ -323,7 +322,7 @@ export interface PurchaseConditionHeaderCreate {
   validFrom: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo: string;
 
@@ -359,7 +358,6 @@ export interface PurchaseConditionHeaderCreate {
 
 }
 
-
 /**
  * 更新PurchaseConditionHeader DTO
  * 继承 TaktPurchaseConditionHeaderCreateDto，添加 PurchaseConditionHeaderId 字段
@@ -375,10 +373,9 @@ export interface PurchaseConditionHeaderUpdate extends PurchaseConditionHeaderCr
   /**
    * 定价条件行列表（主子表关系）（子表，级联保存）
    */
-  lines?: any;
+  lines?: PurchaseConditionLineUpdate[];
 
 }
-
 
 /**
  * PurchaseConditionHeader 导入模板行 DTO
@@ -457,7 +454,7 @@ export interface PurchaseConditionHeaderTemplate {
   validFrom?: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo?: string;
 
@@ -492,7 +489,6 @@ export interface PurchaseConditionHeaderTemplate {
   remark?: string;
 
 }
-
 
 /**
  * PurchaseConditionHeader 导入 DTO（独立实现，不继承 TemplateDto）
@@ -571,7 +567,7 @@ export interface PurchaseConditionHeaderImport {
   validFrom?: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo?: string;
 
@@ -606,7 +602,6 @@ export interface PurchaseConditionHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * PurchaseConditionHeader 导出 DTO（独立实现，不继承响应 Dto）
@@ -685,7 +680,7 @@ export interface PurchaseConditionHeaderExport {
   validFrom: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo: string;
 

@@ -19,6 +19,7 @@ import type {
   DictHeader,
   DictHeaderBuiltIn,
   DictHeaderCreate,
+  DictHeaderQuery,
   DictHeaderSort,
   DictHeaderStatus,
   DictHeaderUpdate
@@ -39,7 +40,7 @@ const DICT_TYPE_API_BASE = 'TaktDictHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<DictHeader>>} 分页结果
  */
-export function getDictHeaderList(queryDto: any): Promise<TaktPagedResult<DictHeader>> {
+export function getDictHeaderList(queryDto: DictHeaderQuery): Promise<TaktPagedResult<DictHeader>> {
   return request<TaktPagedResult<DictHeader>>({
     url: `${DICT_TYPE_API_BASE}/list`,
     method: 'get',
@@ -228,7 +229,7 @@ export function importDictHeader(file: globalThis.File, sheetName?: string): Pro
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportDictHeader(
-  query?: any,
+  query?: DictHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

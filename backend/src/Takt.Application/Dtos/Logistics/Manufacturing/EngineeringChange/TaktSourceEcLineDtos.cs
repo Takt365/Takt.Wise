@@ -132,9 +132,9 @@ public class TaktSourceEcLineDto : TaktCompanyDtoBase
     public string? SourceOldPartDisposition { get; set; } = string.Empty;
 
     /// <summary>
-    /// BOM生效日期
+    /// BOM有效起始日
     /// </summary>
-    public DateTime? SourceBomEffectiveDate { get; set; }
+    public DateTime? SourceBomValidFrom { get; set; }
 
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -271,14 +271,14 @@ public class TaktSourceEcLineQueryDto : TaktPagedQuery
     public string? SourceOldPartDisposition { get; set; } = string.Empty;
 
     /// <summary>
-    /// BOM生效日期（范围查询-开始）
+    /// BOM有效起始日（范围查询-开始）
     /// </summary>
-    public DateTime? SourceBomEffectiveDateStart { get; set; }
+    public DateTime? SourceBomValidFromStart { get; set; }
 
     /// <summary>
-    /// BOM生效日期（范围查询-结束）
+    /// BOM有效起始日（范围查询-结束）
     /// </summary>
-    public DateTime? SourceBomEffectiveDateEnd { get; set; }
+    public DateTime? SourceBomValidFromEnd { get; set; }
 
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -429,9 +429,9 @@ public class TaktSourceEcLineCreateDto
     public string? SourceOldPartDisposition { get; set; } = string.Empty;
 
     /// <summary>
-    /// BOM生效日期
+    /// BOM有效起始日
     /// </summary>
-    public DateTime? SourceBomEffectiveDate { get; set; }
+    public DateTime? SourceBomValidFrom { get; set; }
 
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -614,9 +614,9 @@ public class TaktSourceEcLineTemplateDto
     public string? SourceOldPartDisposition { get; set; } = string.Empty;
 
     /// <summary>
-    /// BOM生效日期
+    /// BOM有效起始日
     /// </summary>
-    public DateTime? SourceBomEffectiveDate { get; set; }
+    public DateTime? SourceBomValidFrom { get; set; }
 
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -752,9 +752,9 @@ public class TaktSourceEcLineImportDto
     public string? SourceOldPartDisposition { get; set; } = string.Empty;
 
     /// <summary>
-    /// BOM生效日期
+    /// BOM有效起始日
     /// </summary>
-    public DateTime? SourceBomEffectiveDate { get; set; }
+    public DateTime? SourceBomValidFrom { get; set; }
 
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -896,9 +896,9 @@ public class TaktSourceEcLineExportDto
     public string? SourceOldPartDisposition { get; set; } = string.Empty;
 
     /// <summary>
-    /// BOM生效日期
+    /// BOM有效起始日
     /// </summary>
-    public DateTime? SourceBomEffectiveDate { get; set; }
+    public DateTime? SourceBomValidFrom { get; set; }
 
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）

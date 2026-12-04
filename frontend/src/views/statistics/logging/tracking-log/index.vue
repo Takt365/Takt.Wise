@@ -396,6 +396,7 @@
  * @module views/statistics/logging/tracking-log
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -585,7 +586,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'trackingLogId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'trackingLogId') ?? ''
   },
   {
     title: t('entity.trackinglog.username'),
@@ -594,7 +595,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'userName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'userName') ?? ''
   },
   {
     title: t('entity.trackinglog.userid'),
@@ -603,7 +604,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'userId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'userId') ?? ''
   },
   {
     title: t('entity.trackinglog.eventtrackingtype'),
@@ -612,7 +613,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'eventTrackingType') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'eventTrackingType') ?? ''
   },
   {
     title: t('entity.trackinglog.eventtrackingcategory'),
@@ -621,7 +622,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'eventTrackingCategory') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'eventTrackingCategory') ?? ''
   },
   {
     title: t('entity.trackinglog.eventtime'),
@@ -630,7 +631,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'eventTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'eventTime') ?? ''
   },
   {
     title: t('entity.trackinglog.durationms'),
@@ -639,7 +640,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'durationMs') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'durationMs') ?? ''
   },
   {
     title: t('statistics.logging.tracking-log.page.diagnosis.reportResult'),
@@ -647,7 +648,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 220,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) =>
+    customRender: ({ record }: { record: Record<string, unknown> }) =>
       parseEventTrackingDiagnosis(getTrackingLogField(record, 'attributionJson'))?.reportResult ?? ''
   },
   {
@@ -656,7 +657,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) =>
+    customRender: ({ record }: { record: Record<string, unknown> }) =>
       parseEventTrackingDiagnosis(getTrackingLogField(record, 'attributionJson'))?.problemLocation ?? ''
   },
   {
@@ -665,7 +666,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 200,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) =>
+    customRender: ({ record }: { record: Record<string, unknown> }) =>
       parseEventTrackingDiagnosis(getTrackingLogField(record, 'attributionJson'))?.action ?? ''
   },
   {
@@ -675,7 +676,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'performanceStartMs') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'performanceStartMs') ?? ''
   },
   {
     title: t('entity.trackinglog.entryname'),
@@ -684,7 +685,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'entryName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'entryName') ?? ''
   },
   {
     title: t('entity.trackinglog.trackinglevel'),
@@ -693,7 +694,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'trackingLevel') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'trackingLevel') ?? ''
   },
   {
     title: t('entity.trackinglog.routepath'),
@@ -702,7 +703,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'routePath') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'routePath') ?? ''
   },
   {
     title: t('entity.trackinglog.pageurl'),
@@ -711,7 +712,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'pageUrl') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'pageUrl') ?? ''
   },
   {
     title: t('entity.trackinglog.containertype'),
@@ -720,7 +721,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'containerType') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'containerType') ?? ''
   },
   {
     title: t('entity.trackinglog.containername'),
@@ -729,7 +730,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'containerName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'containerName') ?? ''
   },
   {
     title: t('entity.trackinglog.containersrc'),
@@ -738,7 +739,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'containerSrc') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'containerSrc') ?? ''
   },
   {
     title: t('entity.trackinglog.containerid'),
@@ -747,7 +748,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'containerId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'containerId') ?? ''
   },
   {
     title: t('entity.trackinglog.attributionjson'),
@@ -756,7 +757,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'attributionJson') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'attributionJson') ?? ''
   },
   {
     title: t('entity.trackinglog.useragent'),
@@ -765,7 +766,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'userAgent') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'userAgent') ?? ''
   },
   {
     title: t('entity.trackinglog.clientip'),
@@ -774,7 +775,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getTrackingLogField(record, 'clientIp') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getTrackingLogField(record, 'clientIp') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -799,13 +800,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getTrackingLogId = (record: any): string => record?.[entityIdName] ?? ''
+const getTrackingLogId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getTrackingLogField = (record: any, field: string): any => record?.[field]
+const getTrackingLogField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -852,9 +853,9 @@ async function loadData() {
     const res = await getTrackingLogList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[TrackingLog] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -936,13 +937,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateTrackingLog(id, payload as any)
+      await updateTrackingLog(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.trackinglog._self') }))
     } else {
-      await createTrackingLog(payload as any)
+      await createTrackingLog(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.trackinglog._self') }))
     }
     formVisible.value = false
@@ -972,12 +973,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -988,9 +990,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.trackinglog._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[TrackingLog] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.trackinglog._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.trackinglog._self') })))
   } finally {
     loading.value = false
   }
@@ -1003,7 +1005,9 @@ async function handleDeleteOne(record: TrackingLog) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteTrackingLogById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteTrackingLogById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.trackinglog._self') }))
       loadData()
     }
@@ -1021,7 +1025,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteTrackingLogBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.trackinglog._self') }))
       loadData()

@@ -38,7 +38,7 @@ const CUSTOMER_SERVICE_CONTRACT_ORDER_API_BASE = 'TaktCustomerServiceContractOrd
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CustomerServiceContractOrder>>} 分页结果
  */
-export function getCustomerServiceOrderList(queryDto: any): Promise<TaktPagedResult<CustomerServiceContractOrder>> {
+export function getCustomerServiceOrderList(queryDto: CustomerServiceOrderQuery): Promise<TaktPagedResult<CustomerServiceContractOrder>> {
   return request<TaktPagedResult<CustomerServiceContractOrder>>({
     url: `${CUSTOMER_SERVICE_CONTRACT_ORDER_API_BASE}/list`,
     method: 'get',
@@ -214,7 +214,7 @@ export function importCustomerServiceContractOrder(file: globalThis.File, sheetN
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCustomerServiceContractOrder(
-  query?: any,
+  query?: CustomerServiceContractOrderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

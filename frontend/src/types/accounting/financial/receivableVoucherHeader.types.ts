@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { ReceivableVoucherLineUpdate } from '@/types/accounting/financial/receivableVoucherLine.types';
 
 /**
  * 应收凭证主表（含分录明细）
@@ -179,7 +180,6 @@ export interface ReceivableVoucherHeader extends CompanyDtoBase {
   receivableVoucherLines?: ReceivableVoucherLine[];
 
 }
-
 
 /**
  * ReceivableVoucherHeader 分页查询 DTO
@@ -385,7 +385,6 @@ export interface ReceivableVoucherHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建ReceivableVoucherHeader DTO
  * 对应前端 ReceivableVoucherHeaderCreate
@@ -579,7 +578,6 @@ export interface ReceivableVoucherHeaderCreate {
 
 }
 
-
 /**
  * 更新ReceivableVoucherHeader DTO
  * 继承 TaktReceivableVoucherHeaderCreateDto，添加 ReceivableVoucherHeaderId 字段
@@ -595,10 +593,9 @@ export interface ReceivableVoucherHeaderUpdate extends ReceivableVoucherHeaderCr
   /**
    * 应收凭证分录明细列表（主子表关系）（子表，级联保存）
    */
-  receivableVoucherLines?: any;
+  receivableVoucherLines?: ReceivableVoucherLineUpdate[];
 
 }
-
 
 /**
  * ReceivableVoucherHeader 导入模板行 DTO
@@ -788,7 +785,6 @@ export interface ReceivableVoucherHeaderTemplate {
 
 }
 
-
 /**
  * ReceivableVoucherHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 ReceivableVoucherHeaderImport
@@ -976,7 +972,6 @@ export interface ReceivableVoucherHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * ReceivableVoucherHeader 导出 DTO（独立实现，不继承响应 Dto）

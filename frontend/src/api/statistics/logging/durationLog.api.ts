@@ -18,6 +18,7 @@ import type {
 import type {
   DurationLog,
   DurationLogCreate,
+  DurationLogQuery,
   DurationLogUpdate
 } from '@/types/statistics/logging/durationLog.types';
 
@@ -36,7 +37,7 @@ const DURATION_LOG_API_BASE = 'TaktDurationLogs';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<DurationLog>>} 分页结果
  */
-export function getDurationLogList(queryDto: any): Promise<TaktPagedResult<DurationLog>> {
+export function getDurationLogList(queryDto: DurationLogQuery): Promise<TaktPagedResult<DurationLog>> {
   return request<TaktPagedResult<DurationLog>>({
     url: `${DURATION_LOG_API_BASE}/list`,
     method: 'get',
@@ -145,7 +146,7 @@ export function getDurationLogOptions(
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportDurationLog(
-  query?: any,
+  query?: DurationLogQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

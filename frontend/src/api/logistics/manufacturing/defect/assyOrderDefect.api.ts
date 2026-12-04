@@ -18,6 +18,7 @@ import type {
 import type {
   AssyOrderDefect,
   AssyOrderDefectCreate,
+  AssyOrderDefectQuery,
   AssyOrderDefectStatus,
   AssyOrderDefectUpdate
 } from '@/types/logistics/manufacturing/defect/assyOrderDefect.types';
@@ -37,7 +38,7 @@ const ASSY_ORDER_DEFECT_API_BASE = 'TaktAssyOrderDefects';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<AssyOrderDefect>>} 分页结果
  */
-export function getAssyOrderDefectList(queryDto: any): Promise<TaktPagedResult<AssyOrderDefect>> {
+export function getAssyOrderDefectList(queryDto: AssyOrderDefectQuery): Promise<TaktPagedResult<AssyOrderDefect>> {
   return request<TaktPagedResult<AssyOrderDefect>>({
     url: `${ASSY_ORDER_DEFECT_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importAssyOrderDefect(file: globalThis.File, sheetName?: string)
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAssyOrderDefect(
-  query?: any,
+  query?: AssyOrderDefectQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

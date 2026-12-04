@@ -128,3 +128,140 @@ export interface ConfigurableOrderByExport {
 
 }
 
+/**
+ * ConfigurableOrderByQuery
+ * @description 对应后端 TaktConfigurableOrderByQueryDto
+ */
+export interface ConfigurableOrderByQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 关联定制报表主表 ID（主子表关系） ///
+   */
+  configurableId?: string;
+
+  /**
+   * /// 数据源别名 ///
+   */
+  sourceAlias?: string;
+
+  /**
+   * /// 列名 ///
+   */
+  columnName?: string;
+
+  /**
+   * /// 排序方向（字典 sys_sort_type；ASC=升序 DESC=降序） ///
+   */
+  sortDirection?: string;
+
+  /**
+   * /// 排序号（回填）（ORDER BY 优先级） ///
+   */
+  sortOrder?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * ConfigurableOrderByCreate
+ * @description 对应后端 TaktConfigurableOrderByCreateDto
+ */
+export interface ConfigurableOrderByCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 关联定制报表主表 ID（主子表关系） ///
+   */
+  configurableId: string;
+
+  /**
+   * /// 数据源别名 ///
+   */
+  sourceAlias: string;
+
+  /**
+   * /// 列名 ///
+   */
+  columnName: string;
+
+  /**
+   * /// 排序方向（字典 sys_sort_type；ASC=升序 DESC=降序） ///
+   */
+  sortDirection: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * ConfigurableOrderByUpdate
+ * @description 对应后端 TaktConfigurableOrderByUpdateDto
+ */
+export interface ConfigurableOrderByUpdate extends ConfigurableOrderByCreate {
+  /**
+   * /// ConfigurableOrderByID（标识要更新的实体） ///
+   */
+  configurableOrderById: string;
+}

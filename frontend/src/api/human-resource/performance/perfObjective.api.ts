@@ -18,6 +18,7 @@ import type {
 import type {
   PerfObjective,
   PerfObjectiveCreate,
+  PerfObjectiveQuery,
   PerfObjectiveStatus,
   PerfObjectiveUpdate
 } from '@/types/human-resource/performance/perfObjective.types';
@@ -37,7 +38,7 @@ const PERF_OBJECTIVE_API_BASE = 'TaktPerfObjectives';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PerfObjective>>} 分页结果
  */
-export function getPerfObjectiveList(queryDto: any): Promise<TaktPagedResult<PerfObjective>> {
+export function getPerfObjectiveList(queryDto: PerfObjectiveQuery): Promise<TaktPagedResult<PerfObjective>> {
   return request<TaktPagedResult<PerfObjective>>({
     url: `${PERF_OBJECTIVE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importPerfObjective(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPerfObjective(
-  query?: any,
+  query?: PerfObjectiveQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -18,6 +18,7 @@ import type {
 import type {
   DatabaseBackup,
   DatabaseBackupCreate,
+  DatabaseBackupQuery,
   DatabaseBackupStatus,
   DatabaseBackupUpdate
 } from '@/types/code/database/backup.types';
@@ -37,7 +38,7 @@ const DATABASE_BACKUP_API_BASE = 'TaktDatabaseBackups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<DatabaseBackup>>} 分页结果
  */
-export function getDatabaseBackupList(queryDto: any): Promise<TaktPagedResult<DatabaseBackup>> {
+export function getDatabaseBackupList(queryDto: DatabaseBackupQuery): Promise<TaktPagedResult<DatabaseBackup>> {
   return request<TaktPagedResult<DatabaseBackup>>({
     url: `${DATABASE_BACKUP_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importDatabaseBackup(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportDatabaseBackup(
-  query?: any,
+  query?: DatabaseBackupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

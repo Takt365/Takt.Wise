@@ -34,7 +34,7 @@ DECLARE @base_id BIGINT = DATEDIFF_BIG(MICROSECOND, '1970-01-01', @now) * 1000;
 -- 源表 / 目标表：同名 + 列与实体 TaktPackagingMaterial 一致
 -- {{SourceDatabase}}.dbo.takt_logistics_materials_packaging_material → 当前租户库同名表
 -- 业务唯一键：Plant+PackagingMaterialCode（与租户库唯一索引 Tenant+Company+Plant+PackagingMaterialCode 对齐）
--- tenant/company/plant/culture 取自源表本列；空值丢弃，不回退任务参数
+-- tenant_code 写入时固定为目标库租户；company/plant/culture 取自源表本列，空值丢弃
 
 IF OBJECT_ID('tempdb..#st_source') IS NOT NULL DROP TABLE #st_source;
 CREATE TABLE #st_source (

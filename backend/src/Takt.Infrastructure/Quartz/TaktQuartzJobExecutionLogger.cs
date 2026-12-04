@@ -73,7 +73,8 @@ public static class TaktQuartzJobExecutionLogger
     /// <param name="task">定时任务</param>
     /// <param name="UserName">触发用户</param>
     /// <param name="jobKey">JobKey 文本</param>
-    public static void LogManualTrigger(TaktQuartzTask task, string? UserName, string jobKey)
+    /// <param name="executeParams">本次执行参数（含选中库）</param>
+    public static void LogManualTrigger(TaktQuartzTask task, string? UserName, string jobKey, string? executeParams)
     {
         ArgumentNullException.ThrowIfNull(task);
         using (BeginExecutionScope(
@@ -86,11 +87,12 @@ public static class TaktQuartzJobExecutionLogger
             manualTrigger: true))
         {
             TaktLogger.Information(
-                "[Quartz] 手动触发立即执行 TaskId={TaskId}, Code={TaskCode}, Job={JobKey}, User={User}",
+                "[Quartz] 手动触发立即执行 TaskId={TaskId}, Code={TaskCode}, Job={JobKey}, User={User}, ExecuteParams={ExecuteParams}",
                 task.Id,
                 task.TaskCode,
                 jobKey,
-                UserName ?? string.Empty);
+                UserName ?? string.Empty,
+                executeParams ?? string.Empty);
         }
     }
 

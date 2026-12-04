@@ -511,6 +511,26 @@ public class TaktMenuLevel3SeedData
             });
             insertCount += insertAFGlVoucher;
             updateCount += updateAFGlVoucher;
+
+            var (insertAFPcVoucher, updateAFPcVoucher) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "ACCOUNTING_FINANCIAL_PROFIT_CENTER_VOUCHER", menu =>
+            {
+                menu.MenuName = "利润中心凭证";
+                menu.MenuCode = "ACCOUNTING_FINANCIAL_PROFIT_CENTER_VOUCHER";
+                menu.I18nKey = "menu.accounting.financial.profit.center.voucher";
+                menu.Icon = "RiFileList3Line";
+                menu.ParentId = accountingFinancialMenu.Id;
+                menu.MenuType = 1;
+                menu.Permission = "accounting:financial:profit:center:voucher:list";
+                menu.RoutePath = "/accounting/financial/profit-center-voucher";
+                menu.ComponentPath = "accounting/financial/profit-center-voucher/index";
+                menu.SortOrder = 20;
+                menu.MenuStatus = 1;
+                menu.IsVisible = 1;
+                menu.IsCached = 0;
+                menu.IsExternal = 0;
+            });
+            insertCount += insertAFPcVoucher;
+            updateCount += updateAFPcVoucher;
         }
 
         // ========== 控制会计下的三级菜单 (ACCOUNTING_CONTROLLING) ==========
@@ -595,6 +615,26 @@ public class TaktMenuLevel3SeedData
             });
             insertCount += insertAC4;
             updateCount += updateAC4;
+
+            var (insertAC5, updateAC5) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "ACCOUNTING_CONTROLLING_MATERIAL_COST", menu =>
+            {
+                menu.MenuName = "材料费";
+                menu.MenuCode = "ACCOUNTING_CONTROLLING_MATERIAL_COST";
+                menu.I18nKey = "menu.accounting.controlling.material.cost";
+                menu.Icon = "RiStackLine";
+                menu.ParentId = accountingControllingMenu.Id;
+                menu.MenuType = 1;
+                menu.Permission = "accounting:controlling:material:cost:list";
+                menu.RoutePath = "/accounting/controlling/material-cost";
+                menu.ComponentPath = "accounting/controlling/material-cost/index";
+                menu.SortOrder = 5;
+                menu.MenuStatus = 1;
+                menu.IsVisible = 1;
+                menu.IsCached = 0;
+                menu.IsExternal = 0;
+            });
+            insertCount += insertAC5;
+            updateCount += updateAC5;
         }
 
         // ========== 物料管理下的三级菜单 (LOGISTICS_MATERIALS) ==========
@@ -1624,7 +1664,7 @@ public class TaktMenuLevel3SeedData
         }
 
         // ========== 销售管理下的三级菜单 (LOGISTICS_SALES) ==========
-        // 顺序：销售报价/订单/条件记录/价格推移/SO偏离SCR/发票/实绩推移/客户信息/顾客信息/销售商物料/销售组
+        // 顺序：销售报价/订单/条件记录/价格推移/SO偏离SCR/发票/实绩推移/销售毛利/客户信息/顾客信息/销售商物料/销售组
         if (logisticsSalesMenu != null)
         {
             var (insertLS3, updateLS3) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_SALES_QUOTATION", menu =>
@@ -1767,6 +1807,26 @@ public class TaktMenuLevel3SeedData
             insertCount += insertLS6Actual;
             updateCount += updateLS6Actual;
 
+            var (insertLS6Profit, updateLS6Profit) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_SALES_GROSS_PROFIT", menu =>
+            {
+                menu.MenuName = "销售毛利";
+                menu.MenuCode = "LOGISTICS_SALES_GROSS_PROFIT";
+                menu.I18nKey = "menu.logistics.sales.gross.profit";
+                menu.Icon = "RiFundsLine";
+                menu.ParentId = logisticsSalesMenu.Id;
+                menu.MenuType = 1;
+                menu.Permission = "logistics:sales:gross:profit:list";
+                menu.RoutePath = "/logistics/sales/gross-profit";
+                menu.ComponentPath = "logistics/sales/gross-profit/index";
+                menu.SortOrder = 8;
+                menu.MenuStatus = 1;
+                menu.IsVisible = 1;
+                menu.IsCached = 0;
+                menu.IsExternal = 0;
+            });
+            insertCount += insertLS6Profit;
+            updateCount += updateLS6Profit;
+
             var (insertLS1, updateLS1) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "LOGISTICS_SALES_CUSTOMER", menu =>
             {
                 menu.MenuName = "客户信息";
@@ -1778,7 +1838,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "logistics:sales:customer:list";
                 menu.RoutePath = "/logistics/sales/customer";
                 menu.ComponentPath = "logistics/sales/customer/index";
-                menu.SortOrder = 8;
+                menu.SortOrder = 9;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -1798,7 +1858,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "logistics:sales:client:list";
                 menu.RoutePath = "/logistics/sales/client";
                 menu.ComponentPath = "logistics/sales/client/index";
-                menu.SortOrder = 9;
+                menu.SortOrder = 10;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -1818,7 +1878,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "logistics:sales:seller:material:list";
                 menu.RoutePath = "/logistics/sales/seller-material";
                 menu.ComponentPath = "logistics/sales/seller-material/index";
-                menu.SortOrder = 10;
+                menu.SortOrder = 11;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;
@@ -1838,7 +1898,7 @@ public class TaktMenuLevel3SeedData
                 menu.Permission = "logistics:sales:group:list";
                 menu.RoutePath = "/logistics/sales/group";
                 menu.ComponentPath = "logistics/sales/group/index";
-                menu.SortOrder = 11;
+                menu.SortOrder = 12;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
                 menu.IsCached = 0;

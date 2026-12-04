@@ -259,3 +259,280 @@ export interface BudgetActualExport {
 
 }
 
+/**
+ * BudgetActualQuery
+ * @description 对应后端 TaktBudgetActualQueryDto
+ */
+export interface BudgetActualQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 关联工厂（选项 TaktPlants/options，DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 会计期间（YYYY-MM；Length=7） ///
+   */
+  periodCode?: string;
+
+  /**
+   * /// 成本中心编码（选项 TaktCostCenters/options；空串表示公司级） ///
+   */
+  costCenterCode?: string;
+
+  /**
+   * /// 成本中心名称（冗余） ///
+   */
+  costCenterName?: string;
+
+  /**
+   * /// 预算项编码 ///
+   */
+  budgetItemCode?: string;
+
+  /**
+   * /// 预算项名称 ///
+   */
+  budgetItemName?: string;
+
+  /**
+   * /// 会计科目编码（可选；选项 TaktAccountTitles/options） ///
+   */
+  accountTitleCode?: string;
+
+  /**
+   * /// 预算类型（字典 accounting_financial_budget_type；1=经营预算，2=资本预算，3=财务预算） ///
+   */
+  budgetType?: number;
+
+  /**
+   * /// 计量类型（字典 accounting_financial_budget_measure_type；1=金额，2=数量） ///
+   */
+  measureType?: number;
+
+  /**
+   * /// 本期预算金额（或数量，视 MeasureType） ///
+   */
+  budgetAmount?: number;
+
+  /**
+   * /// 本期实绩金额（或数量） ///
+   */
+  actualAmount?: number;
+
+  /**
+   * /// 本期差异金额（= 实绩 − 预算） ///
+   */
+  varianceAmount?: number;
+
+  /**
+   * /// 本期差异率（= 差异 / |预算|；预算为 0 时为 0；小数比率如 0.05=5%） ///
+   */
+  variancePercent?: number;
+
+  /**
+   * /// 上年同期实绩（比较分析） ///
+   */
+  priorPeriodActual?: number;
+
+  /**
+   * /// 本年累计预算 ///
+   */
+  ytdBudgetAmount?: number;
+
+  /**
+   * /// 本年累计实绩 ///
+   */
+  ytdActualAmount?: number;
+
+  /**
+   * /// 本年累计差异（= 本年累计实绩 − 本年累计预算） ///
+   */
+  ytdVarianceAmount?: number;
+
+  /**
+   * /// 币种（字典 accounting_financial_currency_code；数量计量时可仍存报告币） ///
+   */
+  currencyCode?: string;
+
+  /**
+   * /// 排序号（回填）（越小越靠前） ///
+   */
+  sortOrder?: number;
+
+  /**
+   * /// 状态（字典 sys_normal_disable；1=启用，0=停用） ///
+   */
+  budgetActualStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * BudgetActualCreate
+ * @description 对应后端 TaktBudgetActualCreateDto
+ */
+export interface BudgetActualCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 关联工厂（选项 TaktPlants/options，DictValue=PlantCode） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 会计期间（YYYY-MM；Length=7） ///
+   */
+  periodCode: string;
+
+  /**
+   * /// 成本中心编码（选项 TaktCostCenters/options；空串表示公司级） ///
+   */
+  costCenterCode: string;
+
+  /**
+   * /// 成本中心名称（冗余） ///
+   */
+  costCenterName?: string;
+
+  /**
+   * /// 预算项编码 ///
+   */
+  budgetItemCode: string;
+
+  /**
+   * /// 预算项名称 ///
+   */
+  budgetItemName: string;
+
+  /**
+   * /// 会计科目编码（可选；选项 TaktAccountTitles/options） ///
+   */
+  accountTitleCode?: string;
+
+  /**
+   * /// 预算类型（字典 accounting_financial_budget_type；1=经营预算，2=资本预算，3=财务预算） ///
+   */
+  budgetType: number;
+
+  /**
+   * /// 计量类型（字典 accounting_financial_budget_measure_type；1=金额，2=数量） ///
+   */
+  measureType: number;
+
+  /**
+   * /// 本期预算金额（或数量，视 MeasureType） ///
+   */
+  budgetAmount: number;
+
+  /**
+   * /// 本期实绩金额（或数量） ///
+   */
+  actualAmount: number;
+
+  /**
+   * /// 本期差异金额（= 实绩 − 预算） ///
+   */
+  varianceAmount: number;
+
+  /**
+   * /// 本期差异率（= 差异 / |预算|；预算为 0 时为 0；小数比率如 0.05=5%） ///
+   */
+  variancePercent: number;
+
+  /**
+   * /// 上年同期实绩（比较分析） ///
+   */
+  priorPeriodActual: number;
+
+  /**
+   * /// 本年累计预算 ///
+   */
+  ytdBudgetAmount: number;
+
+  /**
+   * /// 本年累计实绩 ///
+   */
+  ytdActualAmount: number;
+
+  /**
+   * /// 本年累计差异（= 本年累计实绩 − 本年累计预算） ///
+   */
+  ytdVarianceAmount: number;
+
+  /**
+   * /// 币种（字典 accounting_financial_currency_code；数量计量时可仍存报告币） ///
+   */
+  currencyCode: string;
+
+  /**
+   * /// 状态（字典 sys_normal_disable；1=启用，0=停用） ///
+   */
+  budgetActualStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * BudgetActualUpdate
+ * @description 对应后端 TaktBudgetActualUpdateDto
+ */
+export interface BudgetActualUpdate extends BudgetActualCreate {
+  /**
+   * /// BudgetActualID（标识要更新的实体） ///
+   */
+  budgetActualId: string;
+}

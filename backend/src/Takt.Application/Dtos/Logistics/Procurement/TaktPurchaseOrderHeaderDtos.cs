@@ -40,9 +40,6 @@ public class TaktPurchaseOrderHeaderDto : TaktCompanyDtoBase
     /// </summary>
     public string PurchaseOrderCode { get; set; } = string.Empty;
 
-
-
-
     /// <summary>
     /// 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
     /// </summary>
@@ -57,9 +54,6 @@ public class TaktPurchaseOrderHeaderDto : TaktCompanyDtoBase
     /// 订单日期
     /// </summary>
     public DateTime OrderDate { get; set; }
-
-
-
 
     /// <summary>
     /// 采购组编码（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
@@ -92,11 +86,6 @@ public class TaktPurchaseOrderHeaderDto : TaktCompanyDtoBase
     public decimal TotalAmount { get; set; }
 
     /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal DiscountAmount { get; set; }
-
-    /// <summary>
     /// 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
     /// </summary>
     public string CurrencyCode { get; set; } = string.Empty;
@@ -107,17 +96,12 @@ public class TaktPurchaseOrderHeaderDto : TaktCompanyDtoBase
     public decimal ExchangeRate { get; set; }
 
     /// <summary>
-    /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；必填。税费按 ExtValue 百分比计算）
     /// </summary>
-    public string? TaxCode { get; set; } = string.Empty;
+    public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int TaxRate { get; set; } = 0;
-
-    /// <summary>
-    /// 税费（精确到分，存储为整数，单位为分）
+    /// 税费总金额（明细税费合计，保存时回填，小数 2 位）
     /// </summary>
     public decimal TaxAmount { get; set; }
 
@@ -125,9 +109,6 @@ public class TaktPurchaseOrderHeaderDto : TaktCompanyDtoBase
     /// 订单实付金额（精确到分，存储为整数，单位为分）
     /// </summary>
     public decimal ActualAmount { get; set; }
-
-
-
 
     /// <summary>
     /// 支付方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
@@ -197,8 +178,6 @@ public class TaktPurchaseOrderHeaderQueryDto : TaktPagedQuery
     /// </summary>
     public string? PurchaseOrderCode { get; set; } = string.Empty;
 
-
-
     /// <summary>
     /// 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
     /// </summary>
@@ -218,11 +197,6 @@ public class TaktPurchaseOrderHeaderQueryDto : TaktPagedQuery
     /// 订单日期（范围查询-结束）
     /// </summary>
     public DateTime? OrderDateEnd { get; set; }
-
-
-
-
-
 
     /// <summary>
     /// 采购组编码（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
@@ -255,11 +229,6 @@ public class TaktPurchaseOrderHeaderQueryDto : TaktPagedQuery
     public decimal? TotalAmount { get; set; }
 
     /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal? DiscountAmount { get; set; }
-
-    /// <summary>
     /// 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
     /// </summary>
     public string? CurrencyCode { get; set; } = string.Empty;
@@ -270,17 +239,12 @@ public class TaktPurchaseOrderHeaderQueryDto : TaktPagedQuery
     public decimal? ExchangeRate { get; set; }
 
     /// <summary>
-    /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；必填。税费按 ExtValue 百分比计算）
     /// </summary>
-    public string? TaxCode { get; set; } = string.Empty;
+    public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int? TaxRate { get; set; }
-
-    /// <summary>
-    /// 税费（精确到分，存储为整数，单位为分）
+    /// 税费总金额（明细税费合计，保存时回填，小数 2 位）
     /// </summary>
     public decimal? TaxAmount { get; set; }
 
@@ -288,9 +252,6 @@ public class TaktPurchaseOrderHeaderQueryDto : TaktPagedQuery
     /// 订单实付金额（精确到分，存储为整数，单位为分）
     /// </summary>
     public decimal? ActualAmount { get; set; }
-
-
-
 
     /// <summary>
     /// 支付方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
@@ -378,8 +339,6 @@ public class TaktPurchaseOrderHeaderCreateDto
     /// </summary>
     public string? NumberingRuleCode { get; set; }
 
-
-
     /// <summary>
     /// 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
     /// </summary>
@@ -396,9 +355,6 @@ public class TaktPurchaseOrderHeaderCreateDto
     /// 订单日期
     /// </summary>
     public DateTime OrderDate { get; set; }
-
-
-
 
     /// <summary>
     /// 采购组编码（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
@@ -431,11 +387,6 @@ public class TaktPurchaseOrderHeaderCreateDto
     public decimal TotalAmount { get; set; }
 
     /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal DiscountAmount { get; set; }
-
-    /// <summary>
     /// 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
     /// </summary>
     [Required(ErrorMessage = "结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）不能为空")]
@@ -447,17 +398,12 @@ public class TaktPurchaseOrderHeaderCreateDto
     public decimal ExchangeRate { get; set; }
 
     /// <summary>
-    /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；必填。税费按 ExtValue 百分比计算）
     /// </summary>
-    public string? TaxCode { get; set; } = string.Empty;
+    public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int TaxRate { get; set; } = 0;
-
-    /// <summary>
-    /// 税费（精确到分，存储为整数，单位为分）
+    /// 税费总金额（明细税费合计，保存时回填，小数 2 位）
     /// </summary>
     public decimal TaxAmount { get; set; }
 
@@ -465,9 +411,6 @@ public class TaktPurchaseOrderHeaderCreateDto
     /// 订单实付金额（精确到分，存储为整数，单位为分）
     /// </summary>
     public decimal ActualAmount { get; set; }
-
-
-
 
     /// <summary>
     /// 支付方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
@@ -595,8 +538,6 @@ public class TaktPurchaseOrderHeaderTemplateDto
     /// </summary>
     public string? PurchaseOrderCode { get; set; } = string.Empty;
 
-
-
     /// <summary>
     /// 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
     /// </summary>
@@ -611,9 +552,6 @@ public class TaktPurchaseOrderHeaderTemplateDto
     /// 订单日期
     /// </summary>
     public DateTime? OrderDate { get; set; }
-
-
-
 
     /// <summary>
     /// 采购组编码（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
@@ -646,11 +584,6 @@ public class TaktPurchaseOrderHeaderTemplateDto
     public decimal? TotalAmount { get; set; }
 
     /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal? DiscountAmount { get; set; }
-
-    /// <summary>
     /// 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
     /// </summary>
     public string? CurrencyCode { get; set; } = string.Empty;
@@ -661,17 +594,12 @@ public class TaktPurchaseOrderHeaderTemplateDto
     public decimal? ExchangeRate { get; set; }
 
     /// <summary>
-    /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；必填。税费按 ExtValue 百分比计算）
     /// </summary>
-    public string? TaxCode { get; set; } = string.Empty;
+    public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int? TaxRate { get; set; }
-
-    /// <summary>
-    /// 税费（精确到分，存储为整数，单位为分）
+    /// 税费总金额（明细税费合计，保存时回填，小数 2 位）
     /// </summary>
     public decimal? TaxAmount { get; set; }
 
@@ -679,9 +607,6 @@ public class TaktPurchaseOrderHeaderTemplateDto
     /// 订单实付金额（精确到分，存储为整数，单位为分）
     /// </summary>
     public decimal? ActualAmount { get; set; }
-
-
-
 
     /// <summary>
     /// 支付方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
@@ -755,8 +680,6 @@ public class TaktPurchaseOrderHeaderImportDto
     /// </summary>
     public string? PurchaseOrderCode { get; set; } = string.Empty;
 
-
-
     /// <summary>
     /// 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
     /// </summary>
@@ -771,9 +694,6 @@ public class TaktPurchaseOrderHeaderImportDto
     /// 订单日期
     /// </summary>
     public DateTime? OrderDate { get; set; }
-
-
-
 
     /// <summary>
     /// 采购组编码（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
@@ -806,11 +726,6 @@ public class TaktPurchaseOrderHeaderImportDto
     public decimal? TotalAmount { get; set; }
 
     /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal? DiscountAmount { get; set; }
-
-    /// <summary>
     /// 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
     /// </summary>
     public string? CurrencyCode { get; set; } = string.Empty;
@@ -821,17 +736,12 @@ public class TaktPurchaseOrderHeaderImportDto
     public decimal? ExchangeRate { get; set; }
 
     /// <summary>
-    /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；必填。税费按 ExtValue 百分比计算）
     /// </summary>
-    public string? TaxCode { get; set; } = string.Empty;
+    public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int? TaxRate { get; set; }
-
-    /// <summary>
-    /// 税费（精确到分，存储为整数，单位为分）
+    /// 税费总金额（明细税费合计，保存时回填，小数 2 位）
     /// </summary>
     public decimal? TaxAmount { get; set; }
 
@@ -839,9 +749,6 @@ public class TaktPurchaseOrderHeaderImportDto
     /// 订单实付金额（精确到分，存储为整数，单位为分）
     /// </summary>
     public decimal? ActualAmount { get; set; }
-
-
-
 
     /// <summary>
     /// 支付方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）
@@ -921,8 +828,6 @@ public class TaktPurchaseOrderHeaderExportDto
     /// </summary>
     public string PurchaseOrderCode { get; set; } = string.Empty;
 
-
-
     /// <summary>
     /// 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
     /// </summary>
@@ -937,9 +842,6 @@ public class TaktPurchaseOrderHeaderExportDto
     /// 订单日期
     /// </summary>
     public DateTime OrderDate { get; set; }
-
-
-
 
     /// <summary>
     /// 采购组编码（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
@@ -972,11 +874,6 @@ public class TaktPurchaseOrderHeaderExportDto
     public decimal TotalAmount { get; set; }
 
     /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal DiscountAmount { get; set; }
-
-    /// <summary>
     /// 结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）
     /// </summary>
     public string CurrencyCode { get; set; } = string.Empty;
@@ -987,17 +884,12 @@ public class TaktPurchaseOrderHeaderExportDto
     public decimal ExchangeRate { get; set; }
 
     /// <summary>
-    /// 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；必填。税费按 ExtValue 百分比计算）
     /// </summary>
-    public string? TaxCode { get; set; } = string.Empty;
+    public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int TaxRate { get; set; } = 0;
-
-    /// <summary>
-    /// 税费（精确到分，存储为整数，单位为分）
+    /// 税费总金额（明细税费合计，保存时回填，小数 2 位）
     /// </summary>
     public decimal TaxAmount { get; set; }
 
@@ -1005,9 +897,6 @@ public class TaktPurchaseOrderHeaderExportDto
     /// 订单实付金额（精确到分，存储为整数，单位为分）
     /// </summary>
     public decimal ActualAmount { get; set; }
-
-
-
 
     /// <summary>
     /// 支付方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）

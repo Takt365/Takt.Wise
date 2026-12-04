@@ -35,7 +35,7 @@ const AUXILIARY_LAYOUT_ROUTES: RouteRecordRaw[] = [
     name: 'Menu_STATISTICS_QUICK_QUERY_CONFIGURABLE_RUN',
     component: () => import('@/views/statistics/quick-query/configurable/components/ConfigurableRun.vue'),
     meta: {
-      titleKey: 'statistics.quickquery.configurable.page.run',
+      titleKey: 'statistics.quick-query.configurable.page.run',
       permission: 'statistics:quickquery:configurable:run',
       requiresAuth: true,
     },

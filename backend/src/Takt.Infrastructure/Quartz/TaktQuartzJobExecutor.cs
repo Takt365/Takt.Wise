@@ -10,8 +10,13 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
+using System.Data;
+using System.Data.Common;
 using System.Diagnostics;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Quartz;
 using SqlSugar;
 using Takt.Application.Services.Foundation;
@@ -40,7 +45,8 @@ public sealed class TaktQuartzJobExecutor
     private readonly IEnumerable<ITaktQuartzJobHandler> _handlers;
     private readonly ITaktQuartzJobSignalRPushService _quartzJobSignalRPushService;
     private readonly ITaktQuartzRelationIssueService _relationIssueService;
-    private readonly TaktSqlSugarContext _sqlSugarContext;
+    private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly TaktTenantContextOptions _tenantOptions;
 
     /// <summary>
     /// 构造函数
@@ -49,27 +55,32 @@ public sealed class TaktQuartzJobExecutor
     /// <param name="httpClientFactory">HTTP 客户端工厂</param>
     /// <param name="handlers">程序集任务处理器集合</param>
     /// <param name="quartzJobSignalRPushService">Quartz Job 执行 SignalR 推送</param>
-    /// <param name="sqlSugarContext">Scoped SqlSugar（Assembly 按 targetDatabase 切库）</param>
+    /// <param name="relationIssueService">同步关系校验</param>
+    /// <param name="httpContextAccessor">HTTP 上下文（任务库激活后改写写入租户）</param>
+    /// <param name="tenantOptions">租户请求头配置</param>
     public TaktQuartzJobExecutor(
         IConfiguration configuration,
         IHttpClientFactory httpClientFactory,
         IEnumerable<ITaktQuartzJobHandler> handlers,
         ITaktQuartzJobSignalRPushService quartzJobSignalRPushService,
         ITaktQuartzRelationIssueService relationIssueService,
-        TaktSqlSugarContext sqlSugarContext)
+        IHttpContextAccessor httpContextAccessor,
+        IOptions<TaktTenantContextOptions> tenantOptions)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(httpClientFactory);
         ArgumentNullException.ThrowIfNull(handlers);
         ArgumentNullException.ThrowIfNull(quartzJobSignalRPushService);
         ArgumentNullException.ThrowIfNull(relationIssueService);
-        ArgumentNullException.ThrowIfNull(sqlSugarContext);
+        ArgumentNullException.ThrowIfNull(httpContextAccessor);
+        ArgumentNullException.ThrowIfNull(tenantOptions);
         _configuration = configuration;
         _httpClientFactory = httpClientFactory;
         _handlers = handlers;
         _quartzJobSignalRPushService = quartzJobSignalRPushService;
         _relationIssueService = relationIssueService;
-        _sqlSugarContext = sqlSugarContext;
+        _httpContextAccessor = httpContextAccessor;
+        _tenantOptions = tenantOptions.Value;
     }
 
     /// <summary>
@@ -214,15 +225,7 @@ public sealed class TaktQuartzJobExecutor
     }
 
     /// <summary>
-    /// 执行程序集任务（HandlerKey = ClassName，校验 AssemblyName）
-    /// </summary>
-    /// <param name="task">定时任务</param>
-    /// <param name="executeParams">执行参数</param>
-    /// <param name="UserName">触发用户</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>执行摘要</returns>
-    /// <summary>
-    /// 执行程序集任务；若 ExecuteParams 含 targetDatabase，则本作用域仓储查询均落该库
+    /// 执行程序集任务。选中库时连该库，否则连任务所属租户库。查询不套租户和公司隔离。
     /// </summary>
     /// <param name="task">定时任务</param>
     /// <param name="executeParams">执行参数</param>
@@ -235,29 +238,39 @@ public sealed class TaktQuartzJobExecutor
         string? UserName,
         CancellationToken cancellationToken)
     {
-        IDisposable? targetDbScope = null;
+        TaktQuartzContext? quartz = null;
+        IDisposable? quartzScope = null;
         IDisposable? runScope = null;
+        var loginTenant = RequireLoginTenantCode(task);
         try
         {
-            var (_, targetDatabase) = TaktQuartzSyncExecuteParamsHelper.Parse(executeParams);
-            if (!string.IsNullOrWhiteSpace(targetDatabase))
-            {
-                TaktQuartzSyncExecuteParamsHelper.ValidateDatabaseName(targetDatabase);
-                var (resolvedTenant, connectionString) = ResolveTenantConnectionByDatabaseName(targetDatabase);
-                targetDbScope = _sqlSugarContext.UseDatabaseConnection(resolvedTenant, connectionString);
-                var liveDatabase = _sqlSugarContext.Db.Ado.Connection?.Database ?? string.Empty;
-                TaktQuartzJobExecutionLogger.LogProgress(
-                    $"Assembly 已切换目标库：Target={targetDatabase.Trim()}，LiveDb={liveDatabase}，ConfigTenant={resolvedTenant}",
-                    task.Id);
-            }
+            var (sourceDatabase, targetDatabase) = TaktQuartzSyncExecuteParamsHelper.Parse(executeParams);
+            var selectedDatabase = !string.IsNullOrWhiteSpace(targetDatabase)
+                ? targetDatabase.Trim()
+                : sourceDatabase?.Trim();
+            quartz = string.IsNullOrWhiteSpace(selectedDatabase)
+                ? TaktQuartzContext.OpenTenant(_configuration, loginTenant)
+                : TaktQuartzContext.OpenDatabase(_configuration, selectedDatabase);
+            quartzScope = quartz.Activate();
+            var liveDatabase = await EnsureSessionDatabaseAsync(
+                quartz.Db,
+                quartz.DatabaseName,
+                cancellationToken);
+            TaktQuartzAmbientHttpContext.Configure(
+                _httpContextAccessor,
+                _tenantOptions,
+                quartz.TenantCode,
+                task.CompanyCode,
+                UserName);
+            TaktQuartzJobExecutionLogger.LogProgress(
+                $"Assembly 已连接到任务库 {liveDatabase}，查询不按租户和公司隔离，写入租户={quartz.TenantCode}，Company={task.CompanyCode}",
+                task.Id);
             var costingPeriod = TaktBomQuartzExecuteParamsHelper.TryResolveCostingPeriodKey(
                 executeParams,
                 out var periodKey)
                 ? periodKey
                 : null;
-            var targetName = string.IsNullOrWhiteSpace(targetDatabase)
-                ? _sqlSugarContext.Db.Ado.Connection?.Database
-                : targetDatabase.Trim();
+            var targetName = quartz.DatabaseName;
             runScope = TaktQuartzRunScope.Begin(null, targetName, costingPeriod);
             var handler = _handlers.FirstOrDefault(x =>
                 string.Equals(x.HandlerKey, task.ClassName, StringComparison.OrdinalIgnoreCase));
@@ -279,11 +292,13 @@ public sealed class TaktQuartzJobExecutor
             var message = string.IsNullOrWhiteSpace(jobContext.ExecuteMessage)
                 ? $"程序集任务已执行：{assemblyHint}/{handler.HandlerKey}"
                 : jobContext.ExecuteMessage.Trim();
-            if (!string.IsNullOrWhiteSpace(targetDatabase)
+            if (!string.IsNullOrWhiteSpace(selectedDatabase)
                 && message.IndexOf("Target=", StringComparison.Ordinal) < 0
-                && message.IndexOf("目标库", StringComparison.Ordinal) < 0)
+                && message.IndexOf("目标库", StringComparison.Ordinal) < 0
+                && message.IndexOf("源库", StringComparison.Ordinal) < 0)
             {
-                message = $"{message}，Target={targetDatabase.Trim()}";
+                var databaseLabel = string.IsNullOrWhiteSpace(targetDatabase) ? "源库" : "目标库";
+                message = $"{message}，{databaseLabel}={selectedDatabase}";
             }
             TaktQuartzJobExecutionLogger.LogProgress(message, task.Id);
             return message;
@@ -291,7 +306,8 @@ public sealed class TaktQuartzJobExecutor
         finally
         {
             runScope?.Dispose();
-            targetDbScope?.Dispose();
+            quartzScope?.Dispose();
+            quartz?.Dispose();
         }
     }
 
@@ -333,7 +349,7 @@ public sealed class TaktQuartzJobExecutor
 
     /// <summary>
     /// 执行 SQL 任务：只读 SELECT → 查询；含 MERGE/DML 的脚本 → ExecuteCommand
-    /// 同步脚本（Quartz/sync_*.sql）须在 ExecuteParams 提供 targetDatabase，并在该库连接上执行
+    /// 同步脚本须提供 targetDatabase。单库连选中库。有源库时先连源库做关联查询和回填，再把未加库名的写入改到目标库。
     /// </summary>
     /// <param name="task">定时任务</param>
     /// <param name="executeParams">有效执行参数</param>
@@ -372,9 +388,23 @@ public sealed class TaktQuartzJobExecutor
         var cultureCode = string.IsNullOrWhiteSpace(task.CultureCode)
             ? database.GetCultureCodeForCompanyCode(task.CompanyCode)
             : task.CultureCode.Trim();
+        string? selectedConnectionString = null;
+        var singleDatabase = string.IsNullOrWhiteSpace(sourceDatabase);
+        var sqlTenantCode = RequireLoginTenantCode(task);
+        if (isSyncScript && !string.IsNullOrWhiteSpace(targetDatabase))
+        {
+            var (connectionTenant, connectionString) = ResolveTenantConnectionByDatabaseName(targetDatabase);
+            sqlTenantCode = TaktQuartzTargetTenant.Require(targetDatabase, connectionTenant);
+            selectedConnectionString = connectionString;
+        }
+        if (isSyncScript && !singleDatabase)
+        {
+            var sourceName = sourceDatabase ?? string.Empty;
+            TaktQuartzSyncExecuteParamsHelper.ValidateDatabaseName(sourceName);
+        }
         var sql = await TaktQuartzSqlScriptHelper.ResolveExecutableSqlAsync(
             task.SqlScript,
-            task.TenantCode,
+            sqlTenantCode,
             task.CompanyCode,
             cultureCode,
             plantCode,
@@ -382,22 +412,35 @@ public sealed class TaktQuartzJobExecutor
             targetDatabase,
             costingPeriod,
             cancellationToken);
+        if (isSyncScript && !string.IsNullOrWhiteSpace(targetDatabase))
+        {
+            sql = TaktQuartzSqlScriptHelper.StampWrittenTenant(sql, sqlTenantCode);
+        }
+        if (!singleDatabase && !string.IsNullOrWhiteSpace(targetDatabase))
+        {
+            // 脚本里未写库名的对象原来落在当前连接（目标库）。会话改到源库后，这些写入必须显式指向目标库。
+            sql = QualifyUnqualifiedTargetObjects(sql, targetDatabase);
+        }
         var dbHint = FormatRunDatabaseHint(sourceDatabase, targetDatabase, costingPeriod);
         TaktQuartzJobExecutionLogger.LogProgress(
-            $"SQL 已解析，路径={task.SqlScript}，SqlLength={sql.Length}",
+            $"SQL 已解析，路径={task.SqlScript}，SqlLength={sql.Length}，Tenant={sqlTenantCode}，Company={task.CompanyCode}",
             task.Id);
         ISqlSugarClient executeDb = seedContext.Db;
-        SqlSugarClient? targetClient = null;
+        TaktQuartzContext? quartz = null;
+        IDisposable? quartzScope = null;
         try
         {
-            if (isSyncScript && !string.IsNullOrWhiteSpace(targetDatabase))
+            if (isSyncScript && !string.IsNullOrWhiteSpace(targetDatabase) && selectedConnectionString != null)
             {
-                var (tenantCode, connectionString) = ResolveTenantConnectionByDatabaseName(targetDatabase);
-                targetClient = TaktSqlSugarConnectionHelper.CreateClient(
-                    _configuration.GetSugarDbType(),
-                    tenantCode,
-                    connectionString);
-                executeDb = targetClient;
+                var sessionDatabase = singleDatabase ? targetDatabase.Trim() : sourceDatabase!.Trim();
+                quartz = TaktQuartzContext.OpenDatabase(_configuration, sessionDatabase);
+                quartzScope = quartz.Activate();
+                executeDb = quartz.Db;
+                var liveDatabase = await EnsureSessionDatabaseAsync(executeDb, sessionDatabase, cancellationToken);
+                var connected = singleDatabase
+                    ? $"SQL 已连接到选中库 {liveDatabase}，查询不按租户和公司隔离，写入租户={sqlTenantCode}，Company={task.CompanyCode}"
+                    : $"SQL 已连接到源库 {liveDatabase}，查询不按租户和公司隔离，同步写入目标库 {targetDatabase.Trim()}，写入租户={sqlTenantCode}，Company={task.CompanyCode}";
+                TaktQuartzJobExecutionLogger.LogProgress(connected, task.Id);
             }
             if (IsReadOnlySelectScript(sql))
             {
@@ -428,8 +471,46 @@ public sealed class TaktQuartzJobExecutor
         }
         finally
         {
-            targetClient?.Dispose();
+            quartzScope?.Dispose();
+            quartz?.Dispose();
         }
+    }
+
+    /// <summary>
+    /// 任务所属登录租户。同步写入租户另按目标库名解析，不使用本值。
+    /// </summary>
+    /// <param name="task">定时任务</param>
+    /// <returns>登录租户编码</returns>
+    private static string RequireLoginTenantCode(TaktQuartzTask task)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+        var tenantCode = task.TenantCode?.Trim() ?? string.Empty;
+        if (tenantCode.Length == 0)
+        {
+            throw new InvalidOperationException("当前登录租户为空");
+        }
+        return tenantCode;
+    }
+
+    /// <summary>
+    /// 有源库时会话在源库。把脚本里未带库名的目标对象改成目标库三段名，源库三段名保持不动。
+    /// </summary>
+    /// <param name="sql">已替换占位符的 SQL</param>
+    /// <param name="targetDatabase">目标库名</param>
+    /// <returns>写入指向目标库的 SQL</returns>
+    private static string QualifyUnqualifiedTargetObjects(string sql, string targetDatabase)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sql);
+        TaktQuartzSyncExecuteParamsHelper.ValidateDatabaseName(targetDatabase);
+        var target = targetDatabase.Trim();
+        var qualifiedDbo = "[" + target + "].[dbo].";
+        var bareTakt = new Regex(@"(?<!\.)\[takt_", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        var bareDbo = new Regex(@"(?<!\]\.)\[dbo\]\.", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        var dboLiteral = new Regex(@"N'dbo\.", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        sql = bareTakt.Replace(sql, match => qualifiedDbo + match.Value);
+        sql = bareDbo.Replace(sql, qualifiedDbo);
+        sql = dboLiteral.Replace(sql, "N'" + target + ".dbo.");
+        return sql;
     }
 
     /// <summary>
@@ -494,6 +575,37 @@ public sealed class TaktQuartzJobExecutor
         return configured.Value < 0
             ? TaktQuartzConstants.DefaultSqlCommandTimeoutSeconds
             : configured.Value;
+    }
+
+    /// <summary>
+    /// 把已打开的会话切到选中库。查询和回填都走这条连接，不能留在请求租户库。
+    /// </summary>
+    /// <param name="db">目标库客户端</param>
+    /// <param name="databaseName">选中的数据库名</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>切换后的会话库名</returns>
+    private static async Task<string> EnsureSessionDatabaseAsync(
+        ISqlSugarClient db,
+        string databaseName,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentException.ThrowIfNullOrWhiteSpace(databaseName);
+        var connection = db.Ado.Connection as DbConnection
+            ?? throw new InvalidOperationException("无法打开选中库连接");
+        if (connection.State != ConnectionState.Open)
+        {
+            await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+        }
+        if (!string.Equals(connection.Database, databaseName, StringComparison.OrdinalIgnoreCase))
+        {
+            await connection.ChangeDatabaseAsync(databaseName, cancellationToken).ConfigureAwait(false);
+        }
+        if (!string.Equals(connection.Database, databaseName, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException($"选中库未生效：要求 {databaseName}，实际 {connection.Database}");
+        }
+        return connection.Database;
     }
 
     /// <summary>

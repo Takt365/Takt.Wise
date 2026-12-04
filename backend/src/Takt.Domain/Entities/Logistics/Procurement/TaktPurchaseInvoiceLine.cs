@@ -70,6 +70,12 @@ public class TaktPurchaseInvoiceLine : TaktCompanyEntityBase
     public string? MaterialCode { get; set; }
 
     /// <summary>
+    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+    /// </summary>
+    [SugarColumn(ColumnName = "material_description", ColumnDescription = "物料描述", ColumnDataType = "nvarchar", Length = 40, IsNullable = false, DefaultValue = "")]
+    public string MaterialDescription { get; set; } = string.Empty;
+
+    /// <summary>
     /// 评估范围
     /// </summary>
     [SugarColumn(ColumnName = "valuation_area", ColumnDescription = "评估范围", ColumnDataType = "nvarchar", Length = 4, IsNullable = true)]

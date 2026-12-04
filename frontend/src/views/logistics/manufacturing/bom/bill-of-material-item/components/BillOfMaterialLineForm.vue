@@ -427,6 +427,7 @@
  * @module views/logistics/manufacturing/bom/bill-of-material-item/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useBillOfMaterialLineI18n } from '../composables/useBillOfMaterialLineI18n'
 
@@ -553,15 +554,15 @@ const billOfMaterialLineSubstituteFormColumns = computed<TaktEditableTableColumn
     width: 140,
   },
   {
-    key: 'effectiveDate',
-    title: billOfMaterialLineSubstitutePi.label('effectiveDate'),
+    key: 'validFrom',
+    title: billOfMaterialLineSubstitutePi.label('validFrom'),
     editor: 'datePicker',
     valueFormat: 'YYYY-MM-DD',
     width: 140,
   },
   {
-    key: 'expiryDate',
-    title: billOfMaterialLineSubstitutePi.label('expiryDate'),
+    key: 'validTo',
+    title: billOfMaterialLineSubstitutePi.label('validTo'),
     editor: 'datePicker',
     valueFormat: 'YYYY-MM-DD',
     width: 140,
@@ -575,7 +576,7 @@ const billOfMaterialLineSubstituteFormColumns = computed<TaktEditableTableColumn
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<BillOfMaterialLineCreate & { billOfMaterialLineId?: string }> | null | undefined) {
-  const rows_billOfMaterialLineSubstitute = ((val as any)?.substitutes ?? []) as Record<string, unknown>[]
+  const rows_billOfMaterialLineSubstitute = readUnknownRecordList(copyUnknownRecord(val).substitutes)
   childBillOfMaterialLineSubstituteRows.value = rows_billOfMaterialLineSubstitute
 }
 
@@ -589,8 +590,8 @@ function createDefaultBillOfMaterialLineSubstituteRow(): Record<string, unknown>
     materialUnit: '',
     usageRatio: 0,
     isEnabled: 0,
-    effectiveDate: '',
-    expiryDate: '',
+    validFrom: '',
+    validTo: '9999-12-31',
     isObsolete: 0,
   }
 }
@@ -634,7 +635,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   void target
@@ -653,9 +654,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.billOfMaterialLineId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).substitutes
+    delete next.substitutes
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -666,7 +667,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -833,7 +834,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -946,7 +947,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.billOfMaterialLineId)
+  applyScopeDefaults(formState, !props.formData?.billOfMaterialLineId)
   childBillOfMaterialLineSubstituteRows.value = []
   billOfMaterialLineSubstituteTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

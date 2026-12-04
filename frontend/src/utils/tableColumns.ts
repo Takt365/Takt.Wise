@@ -62,9 +62,13 @@ export const DEFAULT_VISIBLE_BUSINESS_FIELD_COUNT: Record<TaktTableLayoutMode, n
   masterDetailDetail: 4,
 };
 
-const TENANT_CORE_AUDIT_FIELDS = [
-  'tenantCode',
-  'ExtField',
+/**
+ * 对齐 Domain CreateTableFieldSort（JSON camelCase；不含 id）
+ * CoreScope：tenantCode(100) → extField(102) → remark(103) → 审计
+ * CultureCode(101) / RelatedPlant|PlantCode(-1) 按组合插入
+ */
+const TENANT_CORE_TAIL_FIELDS = [
+  'extField',
   'remark',
   'createdBy',
   'createdAt',
@@ -75,8 +79,11 @@ const TENANT_CORE_AUDIT_FIELDS = [
   'deletedAt',
 ] as const;
 
+/** TaktTenantCoreEntityBase / TaktTenantCoreDtoBase */
+const TENANT_CORE_FIELDS = ['tenantCode', ...TENANT_CORE_TAIL_FIELDS] as const;
+
 /**
- * 作用域对应工厂列键（有工厂时表格固定第 2 列；Core/CultureHeader 组合无工厂列）
+ * 作用域对应工厂列键（有工厂时表格固定第 2 列；Core/Culture 组合无工厂列）
  * tenant / tenant-plant → relatedPlant；company / approval → plantCode
  */
 export const ENTITY_SCOPE_PLANT_FIELD: Record<
@@ -92,29 +99,25 @@ export const ENTITY_SCOPE_PLANT_FIELD: Record<
 };
 
 /**
- * 实体基类字段（不含 id；有工厂时 plant 居首）
- * tenant          → TaktTenantEntityBase
+ * 实体基类字段（不含 id；与 Domain 列序完全一致）
  * tenant-core     → TaktTenantCoreEntityBase
  * tenant-culture  → TaktTenantCultureEntityBase
  * tenant-plant    → TaktTenantPlantEntityBase
+ * tenant          → TaktTenantEntityBase
  * company         → TaktCompanyEntityBase
  * approval        → TaktApprovalEntityBase
  */
 export const ENTITY_BASE_FIELDS = {
-  tenant: [
-    'relatedPlant',
-    'cultureCode',
-    ...TENANT_CORE_AUDIT_FIELDS,
-  ],
-  'tenant-core': [...TENANT_CORE_AUDIT_FIELDS],
-  'tenant-culture': ['cultureCode', ...TENANT_CORE_AUDIT_FIELDS],
-  'tenant-plant': ['relatedPlant', ...TENANT_CORE_AUDIT_FIELDS],
+  'tenant-core': [...TENANT_CORE_FIELDS],
+  'tenant-culture': ['tenantCode', 'cultureCode', ...TENANT_CORE_TAIL_FIELDS],
+  'tenant-plant': ['relatedPlant', 'tenantCode', ...TENANT_CORE_TAIL_FIELDS],
+  tenant: ['relatedPlant', 'tenantCode', 'cultureCode', ...TENANT_CORE_TAIL_FIELDS],
   company: [
     'plantCode',
     'tenantCode',
     'companyCode',
     'cultureCode',
-    'ExtField',
+    'extField',
     'remark',
     'createdBy',
     'createdAt',
@@ -129,7 +132,7 @@ export const ENTITY_BASE_FIELDS = {
     'tenantCode',
     'companyCode',
     'cultureCode',
-    'ExtField',
+    'extField',
     'remark',
     'approvalStatus',
     'initiatorId',
@@ -309,7 +312,7 @@ function buildBaseFieldColumn(field: string, t: (key: string) => string): Column
   const width =
     field === 'tenantCode' || field === 'companyCode' || field === 'plantCode' || field === 'relatedPlant'
       ? 100
-      : field === 'remark' || field === 'ExtField' || field === 'approvalOpinion'
+      : field === 'remark' || field === 'extField' || field === 'approvalOpinion'
         ? 150
         : 120;
   return { key: field, dataIndex: field, title, width, ellipsis: true };

@@ -44,7 +44,7 @@ export const PCBAOUTPUT_PLACEHOLDER = {
   teamLeaderName: 'optional',
   prodOrderType: 'optional',
   prodOrderCode: 'select',
-  modelCode: 'optional',
+  modelCode: 'required',
   materialCode: 'optional',
   prodBatch: 'optional',
   prodOrderQty: 'optional',

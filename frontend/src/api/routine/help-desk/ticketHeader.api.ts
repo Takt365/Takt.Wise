@@ -18,6 +18,7 @@ import type {
 import type {
   HelpTicketHeader,
   HelpTicketHeaderCreate,
+  HelpTicketHeaderQuery,
   HelpTicketHeaderStatus,
   HelpTicketHeaderUpdate
 } from '@/types/routine/help-desk/ticketHeader.types';
@@ -37,7 +38,7 @@ const TICKET_API_BASE = 'TaktHelpTicketHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<HelpTicketHeader>>} 分页结果
  */
-export function getHelpTicketHeaderList(queryDto: any): Promise<TaktPagedResult<HelpTicketHeader>> {
+export function getHelpTicketHeaderList(queryDto: HelpTicketHeaderQuery): Promise<TaktPagedResult<HelpTicketHeader>> {
   return request<TaktPagedResult<HelpTicketHeader>>({
     url: `${TICKET_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importHelpTicketHeader(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportHelpTicketHeader(
-  query?: any,
+  query?: HelpTicketHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

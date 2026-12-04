@@ -18,6 +18,7 @@ import type {
 import type {
   ModelDestination,
   ModelDestinationCreate,
+  ModelDestinationQuery,
   ModelDestinationSort,
   ModelDestinationUpdate
 } from '@/types/logistics/materials/modelDestination.types';
@@ -37,7 +38,7 @@ const MODEL_DESTINATION_API_BASE = 'TaktModelDestinations';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ModelDestination>>} 分页结果
  */
-export function getModelDestinationList(queryDto: any): Promise<TaktPagedResult<ModelDestination>> {
+export function getModelDestinationList(queryDto: ModelDestinationQuery): Promise<TaktPagedResult<ModelDestination>> {
   return request<TaktPagedResult<ModelDestination>>({
     url: `${MODEL_DESTINATION_API_BASE}/list`,
     method: 'get',
@@ -271,7 +272,7 @@ export function importModelDestination(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportModelDestination(
-  query?: any,
+  query?: ModelDestinationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

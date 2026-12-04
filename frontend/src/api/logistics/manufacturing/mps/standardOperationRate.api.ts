@@ -18,6 +18,7 @@ import type {
 import type {
   StandardOperationRate,
   StandardOperationRateCreate,
+  StandardOperationRateQuery,
   StandardOperationRateStatus,
   StandardOperationRateUpdate
 } from '@/types/logistics/manufacturing/mps/standardOperationRate.types';
@@ -37,7 +38,7 @@ const STANDARD_OPERATION_RATE_API_BASE = 'TaktStandardOperationRates';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<StandardOperationRate>>} 分页结果
  */
-export function getStandardOperationRateList(queryDto: any): Promise<TaktPagedResult<StandardOperationRate>> {
+export function getStandardOperationRateList(queryDto: StandardOperationRateQuery): Promise<TaktPagedResult<StandardOperationRate>> {
   return request<TaktPagedResult<StandardOperationRate>>({
     url: `${STANDARD_OPERATION_RATE_API_BASE}/list`,
     method: 'get',
@@ -223,7 +224,7 @@ export function importStandardOperationRate(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportStandardOperationRate(
-  query?: any,
+  query?: StandardOperationRateQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

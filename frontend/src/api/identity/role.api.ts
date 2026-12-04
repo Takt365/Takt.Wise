@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/identity
 // 文件名称：role.api.ts
-// 创建时间：2026-06-24
+// 创建时间：2026-11-27
 // 创建人：Takt365(Auto Generated)
 // 功能描述：identity 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -17,14 +17,13 @@ import type {
 } from '@/types/common.types';
 import type {
   Role,
+  RoleBuiltIn,
   RoleCreate,
+  RoleQuery,
   RoleSort,
   RoleStatus,
   RoleUpdate
 } from '@/types/identity/role.types';
-import type {
-  RoleBuiltIn
-} from '@/types/identity/role.types-built-in';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
@@ -41,7 +40,7 @@ const ROLE_API_BASE = 'TaktRoles';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Role>>} 分页结果
  */
-export function getRoleList(queryDto: any): Promise<TaktPagedResult<Role>> {
+export function getRoleList(queryDto: RoleQuery): Promise<TaktPagedResult<Role>> {
   return request<TaktPagedResult<Role>>({
     url: `${ROLE_API_BASE}/list`,
     method: 'get',
@@ -158,21 +157,17 @@ export function updateRoleSort(dto: RoleSort): Promise<Role> {
 
 /**
  * 获取角色选项列表
+ * @param {string} plantCode plantCode
+ * @param {string} keyword keyword
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getRoleOptions(
-  plantCode?: string,
-  keyword?: string
-): Promise<TaktSelectOption[]> {
-  const plant = plantCode?.trim()
-  const kw = keyword?.trim()
+export function getRoleOptions(plantCode?: string, keyword?: string): Promise<TaktSelectOption[]> {
   return request<TaktSelectOption[]>({
     url: `${ROLE_API_BASE}/options`,
     method: 'get',
     params: {
-      
-      ...(plant ? { plantCode: plant } : {}),
-      ...(kw ? { keyword: kw } : {}),
+      plantCode,
+      keyword
     },
   });
 }
@@ -230,7 +225,7 @@ export function importRole(file: globalThis.File, sheetName?: string): Promise<{
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportRole(
-  query?: any,
+  query?: RoleQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

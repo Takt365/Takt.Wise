@@ -21,6 +21,8 @@ export interface SalesQuotationMold extends TaktCompanyEntityBase {
   lineNumber: number;
   /** 所属成品行号（模具去重后挂在首个成品行） */
   productLineNumber?: number;
+  /** 所属成品物料（展示；不落库） */
+  productMaterialCode?: string;
   moldCode: string;
   moldDescription?: string;
   moldQuantity: number;
@@ -28,6 +30,8 @@ export interface SalesQuotationMold extends TaktCompanyEntityBase {
   moldAmount: number;
   amortizationQuantity: number;
   unitMoldCost: number;
+  /** 核算日期（必填） */
+  costingDate: string;
 }
 
 /** 模具明细保存行 */
@@ -39,6 +43,8 @@ export interface SalesQuotationMoldItem {
   moldAmount: number;
   amortizationQuantity: number;
   unitMoldCost: number;
+  /** 核算日期（未传则后端用成品行核算日） */
+  costingDate?: string;
 }
 
 /** 保存模具明细请求 */

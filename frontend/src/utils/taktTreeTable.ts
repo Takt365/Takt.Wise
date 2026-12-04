@@ -214,8 +214,9 @@ export function collectTaktUnloadedExpandableKeys<T extends TaktTreeTableNode>(
 }
 
 /**
- * 工具栏「全部展开」：写入 expandable keys，并主动按层拉取未加载子节点（并发受限），直到稳定或达深度上限。
- * @param options 取树/写 keys/拉子/是否仍展开
+ * 工具栏「全部展开」：仅展开**已加载**节点（不递归打 /tree 拉全树）。
+ * 懒加载树禁止在展开时按层扫全库，否则菜单等大树会打爆 Vite 代理（ERR_HTTP_HEADERS_SENT）。
+ * @param options 取树/写 keys/是否仍展开（loadChildren 保留签名兼容调用方，不再用于深拉）
  * @returns {Promise<void>}
  */
 export async function expandTaktLazyTreeFully(options: {
@@ -226,25 +227,13 @@ export async function expandTaktLazyTreeFully(options: {
   isActive: () => boolean
   maxDepth?: number
 }): Promise<void> {
-  const maxDepth = Math.max(1, options.maxDepth ?? TAKT_TREE_TABLE_MAX_DEPTH)
-  for (let round = 0; round < maxDepth; round++) {
-    if (!options.isActive()) return
-    const nodes = options.getNodes()
-    const expandKeys = collectTaktTreeTableExpandableKeys(nodes, options.getKey, {
-      includeUnloaded: true,
-    })
-    options.setExpandedKeys(expandKeys)
-    const unloaded = collectTaktUnloadedExpandableKeys(nodes, options.getKey)
-    if (unloaded.length === 0) return
-    await Promise.all(
-      unloaded.map((parentId) =>
-        runWithTaktTreeLoadConcurrency(async () => {
-          if (!options.isActive()) return
-          await options.loadChildren(parentId)
-        }),
-      ),
-    )
-  }
+  if (!options.isActive()) return
+  const nodes = options.getNodes()
+  // includeUnloaded=false：不把未拉子的节点当展开目标，避免触发整树 loadChildren
+  const expandKeys = collectTaktTreeTableExpandableKeys(nodes, options.getKey, {
+    includeUnloaded: false,
+  })
+  options.setExpandedKeys(expandKeys)
 }
 
 /**

@@ -4,7 +4,7 @@
 // 文件名称：TaktBillOfMaterialHeader.cs
 // 创建时间：2025-01-20
 // 创建人：Takt365(Cursor AI)
-// 功能描述：物料清单实体（BOM_Header：租户+公司+工厂+父件+用途+版本唯一；生效/失效日期仅在头表）
+// 功能描述：物料清单实体（BOM_Header：租户+公司+工厂+父件+用途+版本唯一；有效起始日/有效截止日仅在头表）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -24,7 +24,7 @@ namespace Takt.Domain.Entities.Logistics.Manufacturing.Bom;
 [SugarIndex("ix_takt_logistics_manufacturing_bom_header_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, nameof(ParentMaterialCode), OrderByType.Asc, nameof(BomType), OrderByType.Asc, nameof(BomVersion), OrderByType.Asc, true)]
 [SugarIndex("ix_takt_logistics_manufacturing_bom_header_bom_code", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(BomCode), OrderByType.Asc, false)]
 [SugarIndex("ix_takt_logistics_manufacturing_bom_header_bom_status", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(BomStatus), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_manufacturing_bom_header_effective_date", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EffectiveDate), OrderByType.Asc, false)]
+[SugarIndex("ix_takt_logistics_manufacturing_bom_header_valid_from", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(ValidFrom), OrderByType.Asc, false)]
 public class TaktBillOfMaterialHeader : TaktCompanyEntityBase
 {
 
@@ -71,16 +71,16 @@ public class TaktBillOfMaterialHeader : TaktCompanyEntityBase
     public string AlternativeBomNumber { get; set; } = "01";
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    [SugarColumn(ColumnName = "effective_date", ColumnDescription = "生效日期", ColumnDataType = "datetime", IsNullable = false)]
-    public DateTime EffectiveDate { get; set; } = DateTime.Now;
+    [SugarColumn(ColumnName = "valid_from", ColumnDescription = "有效起始日", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime ValidFrom { get; set; } = DateTime.Now;
 
     /// <summary>
-    /// 失效日期（为空表示永久有效）
+    /// 有效截止日（默认 9999-12-31，表示长期有效）
     /// </summary>
-    [SugarColumn(ColumnName = "expiry_date", ColumnDescription = "失效日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? ExpiryDate { get; set; }
+    [SugarColumn(ColumnName = "valid_to", ColumnDescription = "有效截止日", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 父物料单位（字典 logistics_materials_unit_of_measure_code）

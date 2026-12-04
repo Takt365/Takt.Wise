@@ -238,6 +238,7 @@
  * 入库实绩推移：柱形图 / 推移表 / 明细；明细每月一行；涨跌=(本月单价−上月单价)×本月数量
  */
 import { message } from 'ant-design-vue'
+import { readErrorMessage, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import * as echarts from 'echarts/core'
@@ -273,6 +274,7 @@ import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { taktTrendExportFileNames } from '@/utils/naming'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { formatAnalysisVariancePercent, isAnalysisVariancePercentZero } from '@/utils/analysisPercent'
+import { resolveTaktSansFontFamily } from '@/utils/taktFonts'
 
 echarts.use([
   BarChart,
@@ -1011,7 +1013,7 @@ function renderNetImpactChart(): void {
   const labelStyle = {
     show: true,
     fontSize: 10,
-    fontFamily: '微软雅黑',
+    fontFamily: resolveTaktSansFontFamily(),
     fontWeight: 'bold' as const,
     color: themeColors.textColor,
   }
@@ -1182,8 +1184,7 @@ async function loadData() {
     hasRows.value = materialCount.value > 0
   } catch (error: unknown) {
     clear()
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.exportFailed`))
+        message.error(readErrorMessage(error, t(`${localePrefix}.exportFailed`)))
   } finally {
     loading.value = false
     await nextTick()
@@ -1235,10 +1236,11 @@ async function handleExport() {
       sheetName,
       exportName,
     )
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+    const download = readExportDownload(exportMeta)
+    const blob = download.blob
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase,
     })
     const url = window.URL.createObjectURL(blob)
@@ -1252,8 +1254,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t(`${localePrefix}.exportSuccess`))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.exportFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.exportFailed`)))
   }
 }
 

@@ -182,9 +182,9 @@ public class TaktEcDetail : TaktCompanyEntityBase
     public int EcNewRequiresInspection { get; set; } = 0;
 
     /// <summary>
-    /// BOM生效日期
+    /// BOM有效起始日
     /// </summary>
-    [SugarColumn(ColumnName = "ec_bomdate", ColumnDescription = "BOM生效日期", ColumnDataType = "date", IsNullable = false)]
+    [SugarColumn(ColumnName = "ec_bomdate", ColumnDescription = "BOM有效起始日", ColumnDataType = "date", IsNullable = false)]
     public DateTime EcBomDate { get; set; }
 
     /// <summary>

@@ -58,6 +58,8 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     private readonly ITaktCompanyRepository<TaktMasterProductionScheduleLine> _mpsLineRepository;
     private readonly ITaktApprovalRepository<TaktMaterialRequirementsPlanningHeader> _mrpRepository;
     private readonly ITaktCompanyRepository<TaktMaterialRequirementsPlanningLine> _mrpItemRepository;
+    private readonly ITaktCompanyRepository<TaktMrpHistory> _mrpHistoryRepository;
+    private readonly ITaktCompanyRepository<TaktMrpSupplyDemandTrace> _mrpSupplyDemandTraceRepository;
     private readonly ITaktCompanyRepository<TaktBillOfMaterialHeader> _bomRepository;
     private readonly ITaktCompanyRepository<TaktMaterialPlant> _materialPlantRepository;
     private readonly ITaktCompanyRepository<TaktPlannedOrder> _plannedOrderRepository;
@@ -90,6 +92,8 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         ITaktCompanyRepository<TaktMasterProductionScheduleLine> mpsLineRepository,
         ITaktApprovalRepository<TaktMaterialRequirementsPlanningHeader> mrpRepository,
         ITaktCompanyRepository<TaktMaterialRequirementsPlanningLine> mrpItemRepository,
+        ITaktCompanyRepository<TaktMrpHistory> mrpHistoryRepository,
+        ITaktCompanyRepository<TaktMrpSupplyDemandTrace> mrpSupplyDemandTraceRepository,
         ITaktCompanyRepository<TaktBillOfMaterialHeader> bomRepository,
         ITaktCompanyRepository<TaktMaterialPlant> materialPlantRepository,
         ITaktCompanyRepository<TaktPlannedOrder> plannedOrderRepository,
@@ -121,6 +125,8 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         _mpsLineRepository = mpsLineRepository;
         _mrpRepository = mrpRepository;
         _mrpItemRepository = mrpItemRepository;
+        _mrpHistoryRepository = mrpHistoryRepository;
+        _mrpSupplyDemandTraceRepository = mrpSupplyDemandTraceRepository;
         _bomRepository = bomRepository;
         _materialPlantRepository = materialPlantRepository;
         _plannedOrderRepository = plannedOrderRepository;
@@ -166,16 +172,16 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         foreach (var forecast in forecasts)
         {
             var items = await _salesForecastLineRepository.GetListAsync(x => x.SalesForecastHeaderId == forecast.Id && x.IsObsolete == 0);
-            foreach (var group in items.GroupBy(x => $"{x.FiscalYear}|{x.PlanMonth}"))
+            int? planVersionNo = int.TryParse(forecast.PlanVersionCode, out var parsedVersion) ? parsedVersion : null;
+            foreach (var row in items)
             {
-                var latest = group.OrderBy(x => x.VersionNo).ThenBy(x => x.LineNumber).Last();
-                if (latest.PlanQuantity <= 0)
+                if (row.PlanQuantity <= 0)
                 {
                     continue;
                 }
 
-                var bucket = await ResolveForecastBucketAsync(latest.FiscalYear, latest.PlanMonth);
-                var key = $"{forecast.MaterialCode}|{bucket.Start:yyyyMMdd}";
+                var bucket = await ResolveForecastBucketAsync(forecast.FiscalYear, forecast.PlanMonth);
+                var key = $"{row.MaterialCode}|{bucket.Start:yyyyMMdd}";
                 if (!merged.TryGetValue(key, out var line))
                 {
                     line = new TaktMasterDemandScheduleLine
@@ -185,22 +191,17 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                         PlantCode = plantCode,
                         DemandSourceType = 1,
                         SalesForecastHeaderId = forecast.Id,
-                        SalesForecastLineNumber = latest.LineNumber,
-                        SalesForecastVersionNo = latest.VersionNo,
-                        MaterialCode = forecast.MaterialCode,
-                        PlannedBatch = forecast.PlannedBatch,
+                        SalesForecastLineNumber = row.LineNumber,
+                        SalesForecastVersionNo = planVersionNo,
+                        MaterialCode = row.MaterialCode,
                         BucketStart = bucket.Start,
                         BucketEnd = bucket.End,
                         UnitOfMeasure = "PC"
                     };
                     merged[key] = line;
                 }
-                else if (string.IsNullOrWhiteSpace(line.PlannedBatch) && !string.IsNullOrWhiteSpace(forecast.PlannedBatch))
-                {
-                    line.PlannedBatch = forecast.PlannedBatch;
-                }
 
-                line.DemandQuantity += latest.PlanQuantity;
+                line.DemandQuantity += row.PlanQuantity;
             }
         }
 
@@ -363,6 +364,8 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
 
         mrp.RunStatus = MrpRunStatusRunning;
         await _mrpRepository.UpdateAsync(mrp);
+        var runAt = DateTime.Now;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
 
         try
         {
@@ -401,9 +404,12 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             var scheduledByMaterial = await BuildScheduledReceiptsByMaterialAsync(mrp.PlantCode, options);
 
             await _mrpItemRepository.DeleteAsync(x => x.MaterialRequirementsPlanningHeaderId == mrp.Id);
+            await _mrpSupplyDemandTraceRepository.DeleteAsync(x => x.MaterialRequirementsPlanningHeaderId == mrp.Id);
 
             var lineNumber = 10;
             var itemCount = 0;
+            var historyCode = BuildFlowCode("MH");
+            var createdLines = new List<TaktMaterialRequirementsPlanningLine>();
             foreach (var bucket in demandMap.Values.OrderBy(x => x.RequirementDate).ThenBy(x => x.MaterialCode))
             {
                 onHandByMaterial.TryGetValue(bucket.MaterialCode, out var onHand);
@@ -417,6 +423,7 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                 {
                     TenantCode = CurrentTenantCode,
                     CompanyCode = CurrentCompanyCode,
+                    PlantCode = mrp.PlantCode,
                     MaterialRequirementsPlanningHeaderId = mrp.Id,
                     MaterialRequirementsPlanningCode = mrp.MaterialRequirementsPlanningCode,
                     LineNumber = lineNumber,
@@ -437,8 +444,23 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
                 };
                 lineNumber = checked(lineNumber + 10);
                 itemCount++;
-                await _mrpItemRepository.CreateAsync(item);
+                var saved = await _mrpItemRepository.CreateAsync(item);
+                createdLines.Add(saved);
             }
+
+            await WriteSupplyDemandTracesAsync(mrp, createdLines, historyCode);
+            sw.Stop();
+            await WriteMrpHistoryAsync(
+                mrp,
+                historyCode,
+                actionType: 0,
+                runAt,
+                (int)Math.Min(int.MaxValue, sw.ElapsedMilliseconds),
+                resultStatus: 1,
+                itemCount,
+                options,
+                errorMessage: null,
+                resultMessage: $"运算完成，明细 {itemCount} 行");
 
             mrp.RunStatus = MrpRunStatusCompleted;
             await _mrpRepository.UpdateAsync(mrp);
@@ -452,8 +474,20 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         }
         catch (Exception ex)
         {
+            sw.Stop();
             mrp.RunStatus = MrpRunStatusFailed;
             await _mrpRepository.UpdateAsync(mrp);
+            await WriteMrpHistoryAsync(
+                mrp,
+                BuildFlowCode("MH"),
+                actionType: 0,
+                runAt,
+                (int)Math.Min(int.MaxValue, sw.ElapsedMilliseconds),
+                resultStatus: 0,
+                lineCount: 0,
+                options,
+                errorMessage: ex.Message,
+                resultMessage: "运算失败");
             TaktLogger.Error(ex, "MRP 运算失败 MRP={MrpId}", mrp.Id);
             throw;
         }
@@ -594,6 +628,17 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
 
         mrp.RunStatus = MrpRunStatusPublished;
         await _mrpRepository.UpdateAsync(mrp);
+        await WriteMrpHistoryAsync(
+            mrp,
+            BuildFlowCode("MH"),
+            actionType: 1,
+            DateTime.Now,
+            elapsedMs: 0,
+            resultStatus: 1,
+            lineCount: items.Count,
+            options: null,
+            errorMessage: null,
+            resultMessage: $"发布完成，自制 {makeItems.Count} / 外购 {buyItems.Count}");
 
         return new TaktManufacturingPlanningFlowResultDto
         {
@@ -907,6 +952,140 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
         return mrp;
     }
 
+    /// <summary>
+    /// 写入 MRP 历史快照
+    /// </summary>
+    private async Task WriteMrpHistoryAsync(
+        TaktMaterialRequirementsPlanningHeader mrp,
+        string historyCode,
+        int actionType,
+        DateTime runAt,
+        int elapsedMs,
+        int resultStatus,
+        int lineCount,
+        TaktMrpRunOptionsDto? options,
+        string? errorMessage,
+        string? resultMessage)
+    {
+        await _mrpHistoryRepository.CreateAsync(new TaktMrpHistory
+        {
+            TenantCode = CurrentTenantCode,
+            CompanyCode = CurrentCompanyCode,
+            PlantCode = mrp.PlantCode,
+            HistoryCode = historyCode,
+            MaterialRequirementsPlanningHeaderId = mrp.Id,
+            MaterialRequirementsPlanningCode = mrp.MaterialRequirementsPlanningCode,
+            MpsCode = mrp.MpsCode,
+            ActionType = actionType,
+            RunAt = runAt,
+            ElapsedMs = elapsedMs,
+            ResultStatus = resultStatus,
+            LineCount = lineCount,
+            BomType = options?.BomType,
+            MaxBomLevel = options?.MaxBomLevel,
+            IncludeOpenPurchaseOrders = options == null ? null : (options.IncludeOpenPurchaseOrders ? 1 : 0),
+            IncludePlannedOrders = options == null ? null : (options.IncludePlannedOrders ? 1 : 0),
+            ErrorMessage = Truncate(errorMessage, 500),
+            ResultMessage = Truncate(resultMessage, 200),
+        });
+    }
+
+    /// <summary>
+    /// 按运算明细写入供需追溯（库存/计划接收/净需求三行）
+    /// </summary>
+    private async Task WriteSupplyDemandTracesAsync(
+        TaktMaterialRequirementsPlanningHeader mrp,
+        IReadOnlyList<TaktMaterialRequirementsPlanningLine> lines,
+        string historyCode)
+    {
+        var seq = 1;
+        foreach (var line in lines)
+        {
+            var demandType = string.IsNullOrWhiteSpace(line.ParentMaterialCode) ? 0 : 1;
+            var demandSource = demandType == 0
+                ? (mrp.MpsCode ?? mrp.MaterialRequirementsPlanningCode)
+                : line.ParentMaterialCode;
+            if (line.OnHandQuantity > 0)
+            {
+                await _mrpSupplyDemandTraceRepository.CreateAsync(BuildTraceRow(
+                    mrp, line, historyCode, seq++, demandType, demandSource,
+                    supplyType: 0, supplySourceCode: "ONHAND", supplyQty: line.OnHandQuantity,
+                    peggingQty: Math.Min(line.GrossRequirement, line.OnHandQuantity)));
+            }
+            if (line.ScheduledReceipts > 0)
+            {
+                await _mrpSupplyDemandTraceRepository.CreateAsync(BuildTraceRow(
+                    mrp, line, historyCode, seq++, demandType, demandSource,
+                    supplyType: 1, supplySourceCode: "RECEIPT", supplyQty: line.ScheduledReceipts,
+                    peggingQty: Math.Min(line.GrossRequirement, line.ScheduledReceipts)));
+            }
+            if (line.NetRequirement > 0)
+            {
+                await _mrpSupplyDemandTraceRepository.CreateAsync(BuildTraceRow(
+                    mrp, line, historyCode, seq++, demandType, demandSource,
+                    supplyType: 2, supplySourceCode: "NET", supplyQty: line.NetRequirement,
+                    peggingQty: line.NetRequirement));
+            }
+        }
+    }
+
+    /// <summary>
+    /// 构建单条供需追溯
+    /// </summary>
+    private TaktMrpSupplyDemandTrace BuildTraceRow(
+        TaktMaterialRequirementsPlanningHeader mrp,
+        TaktMaterialRequirementsPlanningLine line,
+        string historyCode,
+        int seq,
+        int demandType,
+        string? demandSource,
+        int supplyType,
+        string supplySourceCode,
+        decimal supplyQty,
+        decimal peggingQty)
+    {
+        return new TaktMrpSupplyDemandTrace
+        {
+            TenantCode = CurrentTenantCode,
+            CompanyCode = CurrentCompanyCode,
+            PlantCode = mrp.PlantCode,
+            TraceCode = $"{historyCode}-{seq:D4}",
+            MaterialRequirementsPlanningHeaderId = mrp.Id,
+            MaterialRequirementsPlanningCode = mrp.MaterialRequirementsPlanningCode,
+            MaterialRequirementsPlanningLineId = line.Id,
+            MaterialCode = line.MaterialCode,
+            MaterialDescription = line.MaterialDescription,
+            ParentMaterialCode = line.ParentMaterialCode,
+            BomLevel = line.BomLevel,
+            RequirementDate = line.RequirementDate,
+            PlannedBatch = line.PlannedBatch,
+            DemandType = demandType,
+            DemandSourceCode = demandSource,
+            DemandQuantity = line.GrossRequirement,
+            SupplyType = supplyType,
+            SupplySourceCode = supplySourceCode,
+            SupplyQuantity = supplyQty,
+            PeggingQuantity = peggingQty,
+            GrossRequirement = line.GrossRequirement,
+            OnHandQuantity = line.OnHandQuantity,
+            ScheduledReceipts = line.ScheduledReceipts,
+            NetRequirement = line.NetRequirement,
+            ProcurementType = line.ProcurementType,
+        };
+    }
+
+    /// <summary>
+    /// 截断字符串
+    /// </summary>
+    private static string? Truncate(string? value, int maxLength)
+    {
+        if (string.IsNullOrEmpty(value) || value.Length <= maxLength)
+        {
+            return value;
+        }
+        return value[..maxLength];
+    }
+
     private async Task AccumulateBomDemandAsync(
         string plantCode,
         string materialCode,
@@ -958,8 +1137,8 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
             && x.BomStatus == PublishedBomStatus
             && x.TenantCode == CurrentTenantCode
             && x.CompanyCode == CurrentCompanyCode
-            && x.EffectiveDate <= now
-            && (x.ExpiryDate == null || x.ExpiryDate >= now));
+            && x.ValidFrom <= now
+            && x.ValidTo >= now);
         var match = candidates
             .Where(x => x.BomType == bomType)
             .OrderByDescending(x => x.BomVersion)
@@ -1081,26 +1260,10 @@ public class TaktManufacturingPlanningOrchestratorService : TaktServiceBase, ITa
     /// </summary>
     /// <param name="mdsLines">本次参与 MPS 的 MDS 行</param>
     /// <returns>销售预测 Id → 计划批次</returns>
-    private async Task<Dictionary<long, string?>> LoadSalesForecastHeaderPlannedBatchAsync(IReadOnlyList<TaktMasterDemandScheduleLine> mdsLines)
+    private Task<Dictionary<long, string?>> LoadSalesForecastHeaderPlannedBatchAsync(IReadOnlyList<TaktMasterDemandScheduleLine> mdsLines)
     {
-        var forecastIds = mdsLines
-            .Where(line => line.SalesForecastHeaderId is > 0 && string.IsNullOrWhiteSpace(line.PlannedBatch))
-            .Select(line => line.SalesForecastHeaderId!.Value)
-            .Distinct()
-            .ToList();
-        var result = new Dictionary<long, string?>();
-        if (forecastIds.Count == 0)
-        {
-            return result;
-        }
-
-        var forecasts = await _salesForecastHeaderRepository.GetListAsync(x => forecastIds.Contains(x.Id));
-        foreach (var forecast in forecasts)
-        {
-            result[forecast.Id] = forecast.PlannedBatch;
-        }
-
-        return result;
+        ArgumentNullException.ThrowIfNull(mdsLines);
+        return Task.FromResult(new Dictionary<long, string?>());
     }
 
     /// <summary>

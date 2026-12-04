@@ -18,6 +18,7 @@ import type {
 import type {
   MeetingNotification,
   MeetingNotificationCreate,
+  MeetingNotificationQuery,
   MeetingNotificationStatus,
   MeetingNotificationUpdate
 } from '@/types/routine/meeting-center/meetingNotification.types';
@@ -37,7 +38,7 @@ const MEETING_NOTIFICATION_API_BASE = 'TaktMeetingNotifications';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MeetingNotification>>} 分页结果
  */
-export function getMeetingNotificationList(queryDto: any): Promise<TaktPagedResult<MeetingNotification>> {
+export function getMeetingNotificationList(queryDto: MeetingNotificationQuery): Promise<TaktPagedResult<MeetingNotification>> {
   return request<TaktPagedResult<MeetingNotification>>({
     url: `${MEETING_NOTIFICATION_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importMeetingNotification(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMeetingNotification(
-  query?: any,
+  query?: MeetingNotificationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -109,14 +109,14 @@ export interface BillOfMaterialLineSubstitute extends CompanyDtoBase {
   isEnabled: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期（为空表示永久有效）
+   * 有效截止日（为空表示永久有效）
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -134,7 +134,6 @@ export interface BillOfMaterialLineSubstitute extends CompanyDtoBase {
   substituteMaterialPlant?: MaterialPlant;
 
 }
-
 
 /**
  * BillOfMaterialLineSubstitute 分页查询 DTO
@@ -229,24 +228,24 @@ export interface BillOfMaterialLineSubstituteQuery extends TaktPagedQuery {
   isEnabled?: number;
 
   /**
-   * 生效日期（范围查询-开始）
+   * 有效起始日（范围查询-开始）
    */
-  effectiveDateStart?: string;
+  validFromStart?: string;
 
   /**
-   * 生效日期（范围查询-结束）
+   * 有效起始日（范围查询-结束）
    */
-  effectiveDateEnd?: string;
+  validFromEnd?: string;
 
   /**
-   * 失效日期（为空表示永久有效）（范围查询-开始）
+   * 有效截止日（为空表示永久有效）（范围查询-开始）
    */
-  expiryDateStart?: string;
+  validToStart?: string;
 
   /**
-   * 失效日期（为空表示永久有效）（范围查询-结束）
+   * 有效截止日（为空表示永久有效）（范围查询-结束）
    */
-  expiryDateEnd?: string;
+  validToEnd?: string;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -274,7 +273,6 @@ export interface BillOfMaterialLineSubstituteQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建BillOfMaterialLineSubstitute DTO
@@ -368,14 +366,14 @@ export interface BillOfMaterialLineSubstituteCreate {
   isEnabled: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期（为空表示永久有效）
+   * 有效截止日（为空表示永久有效）
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -394,7 +392,6 @@ export interface BillOfMaterialLineSubstituteCreate {
 
 }
 
-
 /**
  * 更新BillOfMaterialLineSubstitute DTO
  * 继承 TaktBillOfMaterialLineSubstituteCreateDto，添加 BillOfMaterialLineSubstituteId 字段
@@ -408,7 +405,6 @@ export interface BillOfMaterialLineSubstituteUpdate extends BillOfMaterialLineSu
   billOfMaterialLineSubstituteId: string;
 
 }
-
 
 /**
  * BillOfMaterialLineSubstitute 作废/撤销作废 DTO
@@ -427,7 +423,6 @@ export interface BillOfMaterialLineSubstituteObsolete {
   isObsolete: number;
 
 }
-
 
 /**
  * BillOfMaterialLineSubstitute 导入模板行 DTO
@@ -521,14 +516,14 @@ export interface BillOfMaterialLineSubstituteTemplate {
   isEnabled?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期（为空表示永久有效）
+   * 有效截止日（为空表示永久有效）
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -546,7 +541,6 @@ export interface BillOfMaterialLineSubstituteTemplate {
   remark?: string;
 
 }
-
 
 /**
  * BillOfMaterialLineSubstitute 导入 DTO（独立实现，不继承 TemplateDto）
@@ -640,14 +634,14 @@ export interface BillOfMaterialLineSubstituteImport {
   isEnabled?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期（为空表示永久有效）
+   * 有效截止日（为空表示永久有效）
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -665,7 +659,6 @@ export interface BillOfMaterialLineSubstituteImport {
   remark?: string;
 
 }
-
 
 /**
  * BillOfMaterialLineSubstitute 导出 DTO（独立实现，不继承响应 Dto）
@@ -759,14 +752,14 @@ export interface BillOfMaterialLineSubstituteExport {
   isEnabled: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
-   * 失效日期（为空表示永久有效）
+   * 有效截止日（为空表示永久有效）
    */
-  expiryDate?: string;
+  validTo?: string;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）

@@ -14,6 +14,7 @@ import type {
   TaktPagedQuery,
   TenantCoreDtoBase
 } from '@/types/common.types';
+import type { CultureLineUpdate } from '@/types/foundation/cultureLine.types';
 
 /**
  * 区域文化实体 定义系统支持的多语言区域文化，如：zh-CN（简体中文）、en-US（美式英文）、ja-JP（日文）等 租户级实体：区域文化定义在租户内共享，不需要公司隔离
@@ -59,7 +60,6 @@ export interface CultureHeader extends TenantCoreDtoBase {
   lines?: CultureLine[];
 
 }
-
 
 /**
  * CultureHeader 分页查询 DTO
@@ -120,7 +120,6 @@ export interface CultureHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建CultureHeader DTO
  * 对应前端 CultureHeaderCreate
@@ -169,7 +168,6 @@ export interface CultureHeaderCreate {
 
 }
 
-
 /**
  * 更新CultureHeader DTO
  * 继承 TaktCultureHeaderCreateDto，添加 CultureHeaderId 字段
@@ -185,10 +183,9 @@ export interface CultureHeaderUpdate extends CultureHeaderCreate {
   /**
    * 翻译列表（一对多关联）（子表，级联保存）
    */
-  lines?: any;
+  lines?: CultureLineUpdate[];
 
 }
-
 
 /**
  * CultureHeader 排序更新 DTO
@@ -207,7 +204,6 @@ export interface CultureSort {
   sortOrder: number;
 
 }
-
 
 /**
  * CultureHeader 导入模板行 DTO
@@ -257,7 +253,6 @@ export interface CultureTemplate {
 
 }
 
-
 /**
  * CultureHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 CultureImport
@@ -305,7 +300,6 @@ export interface CultureImport {
   remark?: string;
 
 }
-
 
 /**
  * CultureHeader 导出 DTO（独立实现，不继承响应 Dto）

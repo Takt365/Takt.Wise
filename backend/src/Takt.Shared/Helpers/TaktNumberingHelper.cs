@@ -56,10 +56,10 @@ public static class TaktNumberingHelper
     }
 
     /// <summary>
-    /// 归一化重置周期（字典 sys_reset_period：None|Annually|Monthly|Daily；兼容 legacy）
+    /// 归一化重置周期（字典 sys_reset_period：None|Annually|Quarterly|Weekly|Monthly|Daily；兼容 legacy）
     /// </summary>
     /// <param name="resetPeriod">重置周期</param>
-    /// <returns>标准值 None/Annually/Monthly/Daily</returns>
+    /// <returns>标准值 None/Annually/Quarterly/Weekly/Monthly/Daily</returns>
     public static string NormalizeResetPeriod(string? resetPeriod)
     {
         if (string.IsNullOrWhiteSpace(resetPeriod))
@@ -71,6 +71,8 @@ public static class TaktNumberingHelper
             "none" => "None",
             "annually" or "year" or "yearly" => "Annually",
             "monthly" or "month" => "Monthly",
+            "weekly" or "week" => "Weekly",
+            "quarterly" or "quarter" => "Quarterly",
             "daily" or "day" => "Daily",
             // 已废弃 hour：按日重置
             "hour" or "hourly" or "minutely" or "minute" => "Daily",
@@ -115,13 +117,18 @@ public static class TaktNumberingHelper
         {
             return Assign("None", out resetPeriod);
         }
-        return formatKey switch
+        return formatKey.ToLowerInvariant() switch
         {
             "yyyy" => Assign("Annually", out resetPeriod),
+            "yyyyq" => Assign("Quarterly", out resetPeriod),
+            "yyyyww" => Assign("Weekly", out resetPeriod),
             "yyyyMM" => Assign("Monthly", out resetPeriod),
+            "yyyymm" => Assign("Monthly", out resetPeriod),
             "yyyyMMdd" => Assign("Daily", out resetPeriod),
+            "yyyymmdd" => Assign("Daily", out resetPeriod),
             // 年月日时无独立 Hour 字典项，按日重置
             "yyyyMMddHH" => Assign("Daily", out resetPeriod),
+            "yyyymmddhh" => Assign("Daily", out resetPeriod),
             _ => false,
         };
     }
@@ -553,6 +560,8 @@ public static class TaktNumberingHelper
         return period switch
         {
             "daily" or "day" => last.Date < now.Date,
+            "weekly" or "week" => FormatYearWeek(last) != FormatYearWeek(now),
+            "quarterly" or "quarter" => FormatYearQuarter(last) != FormatYearQuarter(now),
             "monthly" or "month" => last.Year < now.Year || (last.Year == now.Year && last.Month < now.Month),
             "annually" or "year" or "yearly" => last.Year < now.Year,
             _ => false,
@@ -670,14 +679,56 @@ public static class TaktNumberingHelper
         {
             return string.Empty;
         }
-        return dateFormat.Trim() switch
+        return dateFormat.Trim().ToLowerInvariant() switch
         {
             "yyyy" => time.ToString("yyyy"),
-            "yyyyMM" => time.ToString("yyyyMM"),
-            "yyyyMMdd" => time.ToString("yyyyMMdd"),
-            "yyyyMMddHH" => time.ToString("yyyyMMddHH"),
+            "yyyyq" => FormatYearQuarter(time),
+            "yyyyww" => FormatYearWeek(time),
+            "yyyymm" => time.ToString("yyyyMM"),
+            "yyyymmdd" => time.ToString("yyyyMMdd"),
+            "yyyymmddhh" => time.ToString("yyyyMMddHH"),
             _ => time.ToString(dateFormat.Trim()),
         };
+    }
+
+    /// <summary>
+    /// 自然年加一位季度（1～4；如 20264 表示 2026 年第 4 季）
+    /// </summary>
+    /// <param name="time">参考时间</param>
+    /// <returns>yyyy + 一位季度</returns>
+    public static string FormatYearQuarter(DateTime time)
+    {
+        var quarter = (time.Month - 1) / 3 + 1;
+        return $"{time.Year:0000}{quarter}";
+    }
+
+    /// <summary>
+    /// 自然年加两位周次（ISO 周，周一为一周之始；如 202649）
+    /// </summary>
+    /// <param name="time">参考时间</param>
+    /// <returns>yyyy + 两位周次</returns>
+    public static string FormatYearWeek(DateTime time)
+    {
+        var (year, week) = GetIsoYearWeek(time);
+        return $"{year:0000}{week:00}";
+    }
+
+    /// <summary>
+    /// ISO 周年与周次（周四所在自然年；周次 1～53）
+    /// </summary>
+    /// <param name="time">参考时间</param>
+    /// <returns>周年与周次</returns>
+    public static (int Year, int Week) GetIsoYearWeek(DateTime time)
+    {
+        var date = time.Date;
+        var day = date.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)date.DayOfWeek;
+        var thursday = date.AddDays(4 - day);
+        var year = thursday.Year;
+        var yearStart = new DateTime(year, 1, 1);
+        var yearStartDay = yearStart.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)yearStart.DayOfWeek;
+        var firstThursday = yearStart.AddDays(4 - yearStartDay);
+        var week = (thursday - firstThursday).Days / 7 + 1;
+        return (year, week);
     }
 
     private static string TrimTrailingSeparators(string value)

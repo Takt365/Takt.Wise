@@ -207,9 +207,9 @@ public class TaktSalesQuotationProductDto : TaktCompanyDtoBase
     public decimal SuggestedUnitPricePurchase { get; set; }
 
     /// <summary>
-    /// 实际命中的 BOM 核算日
+    /// 核算日期（实际命中的 BOM 核算日；必填）
     /// </summary>
-    public DateTime? CostingDate { get; set; }
+    public DateTime CostingDate { get; set; }
 
     /// <summary>
     /// 是否手工覆盖单价（字典 sys_yes_no；0=否 1=是）
@@ -254,11 +254,6 @@ public class TaktSalesQuotationProductDto : TaktCompanyDtoBase
 
     /// <summary>采购报价金额</summary>
     public decimal QuotationAmountPurchase { get; set; }
-
-    /// <summary>
-    /// 价格日期
-    /// </summary>
-    public DateTime? PricingDate { get; set; }
 
     /// <summary>
     /// 毛重
@@ -427,16 +422,6 @@ public class TaktSalesQuotationProductQueryDto : TaktPagedQuery
 
     /// <summary>采购报价金额</summary>
     public decimal? QuotationAmountPurchase { get; set; }
-
-    /// <summary>
-    /// 价格日期（范围查询-开始）
-    /// </summary>
-    public DateTime? PricingDateStart { get; set; }
-
-    /// <summary>
-    /// 价格日期（范围查询-结束）
-    /// </summary>
-    public DateTime? PricingDateEnd { get; set; }
 
     /// <summary>
     /// 毛重
@@ -694,9 +679,9 @@ public class TaktSalesQuotationProductCreateDto
     public decimal SuggestedUnitPricePurchase { get; set; }
 
     /// <summary>
-    /// 实际命中的 BOM 核算日
+    /// 核算日期（实际命中的 BOM 核算日；必填）
     /// </summary>
-    public DateTime? CostingDate { get; set; }
+    public DateTime CostingDate { get; set; }
 
     /// <summary>
     /// 是否手工覆盖单价（字典 sys_yes_no；0=否 1=是）
@@ -741,11 +726,6 @@ public class TaktSalesQuotationProductCreateDto
 
     /// <summary>采购报价金额</summary>
     public decimal QuotationAmountPurchase { get; set; }
-
-    /// <summary>
-    /// 价格日期
-    /// </summary>
-    public DateTime? PricingDate { get; set; }
 
     /// <summary>
     /// 毛重
@@ -962,11 +942,6 @@ public class TaktSalesQuotationProductTemplateDto
     public decimal? QuotationAmountPurchase { get; set; }
 
     /// <summary>
-    /// 价格日期
-    /// </summary>
-    public DateTime? PricingDate { get; set; }
-
-    /// <summary>
     /// 毛重
     /// </summary>
     public decimal? GrossWeight { get; set; }
@@ -1132,11 +1107,6 @@ public class TaktSalesQuotationProductImportDto
 
     /// <summary>采购报价金额</summary>
     public decimal? QuotationAmountPurchase { get; set; }
-
-    /// <summary>
-    /// 价格日期
-    /// </summary>
-    public DateTime? PricingDate { get; set; }
 
     /// <summary>
     /// 毛重
@@ -1383,9 +1353,9 @@ public class TaktSalesQuotationProductExportDto
     public decimal SuggestedUnitPricePurchase { get; set; }
 
     /// <summary>
-    /// 实际命中的 BOM 核算日
+    /// 核算日期（实际命中的 BOM 核算日；必填）
     /// </summary>
-    public DateTime? CostingDate { get; set; }
+    public DateTime CostingDate { get; set; }
 
     /// <summary>
     /// 是否手工覆盖单价（字典 sys_yes_no；0=否 1=是）
@@ -1430,11 +1400,6 @@ public class TaktSalesQuotationProductExportDto
 
     /// <summary>采购报价金额</summary>
     public decimal QuotationAmountPurchase { get; set; }
-
-    /// <summary>
-    /// 价格日期
-    /// </summary>
-    public DateTime? PricingDate { get; set; }
 
     /// <summary>
     /// 毛重

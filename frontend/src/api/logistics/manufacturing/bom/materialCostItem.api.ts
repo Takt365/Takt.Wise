@@ -18,7 +18,8 @@ import type {
 import type {
   BomMaterialCostLine,
   BomMaterialCostLineCreate,
-  BomMaterialCostLineUpdate,
+  BomMaterialCostLineQuery,
+  BomMaterialCostLineUpdate
 } from '@/types/logistics/manufacturing/bom/materialCostItem.types';
 
 /**
@@ -36,7 +37,7 @@ const BOM_MATERIAL_COST_ITEM_API_BASE = 'TaktBomMaterialCostLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<BomMaterialCostLine>>} 分页结果
  */
-export function getBomMaterialCostLineList(queryDto: any): Promise<TaktPagedResult<BomMaterialCostLine>> {
+export function getBomMaterialCostLineList(queryDto: BomMaterialCostLineQuery): Promise<TaktPagedResult<BomMaterialCostLine>> {
   return request<TaktPagedResult<BomMaterialCostLine>>({
     url: `${BOM_MATERIAL_COST_ITEM_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importBomMaterialCostLine(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportBomMaterialCostLine(
-  query?: any,
+  query?: BomMaterialCostLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

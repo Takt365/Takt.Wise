@@ -16,8 +16,9 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  VisitorHeader,
   VisitorCreate,
+  VisitorHeader,
+  VisitorHeaderQuery,
   VisitorUpdate
 } from '@/types/routine/visitor-center/visitorHeader.types';
 
@@ -36,7 +37,7 @@ const VISITOR_API_BASE = 'TaktVisitorHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<VisitorHeader>>} 分页结果
  */
-export function getVisitorHeaderList(queryDto: any): Promise<TaktPagedResult<VisitorHeader>> {
+export function getVisitorHeaderList(queryDto: VisitorHeaderQuery): Promise<TaktPagedResult<VisitorHeader>> {
   return request<TaktPagedResult<VisitorHeader>>({
     url: `${VISITOR_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importVisitorHeader(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportVisitorHeader(
-  query?: any,
+  query?: VisitorHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

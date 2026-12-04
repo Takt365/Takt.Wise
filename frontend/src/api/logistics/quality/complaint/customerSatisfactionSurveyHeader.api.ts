@@ -18,6 +18,7 @@ import type {
 import type {
   CustomerSatisfactionSurveyHeader,
   CustomerSatisfactionSurveyHeaderCreate,
+  CustomerSatisfactionSurveyHeaderQuery,
   CustomerSatisfactionSurveyHeaderSort,
   CustomerSatisfactionSurveyHeaderStatus,
   CustomerSatisfactionSurveyHeaderUpdate
@@ -38,7 +39,7 @@ const CUSTOMER_SATISFACTION_SURVEY_API_BASE = 'TaktCustomerSatisfactionSurveyHea
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CustomerSatisfactionSurveyHeader>>} 分页结果
  */
-export function getCustomerSatisfactionSurveyHeaderList(queryDto: any): Promise<TaktPagedResult<CustomerSatisfactionSurveyHeader>> {
+export function getCustomerSatisfactionSurveyHeaderList(queryDto: CustomerSatisfactionSurveyHeaderQuery): Promise<TaktPagedResult<CustomerSatisfactionSurveyHeader>> {
   return request<TaktPagedResult<CustomerSatisfactionSurveyHeader>>({
     url: `${CUSTOMER_SATISFACTION_SURVEY_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importCustomerSatisfactionSurveyHeader(file: globalThis.File, sh
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCustomerSatisfactionSurveyHeader(
-  query?: any,
+  query?: CustomerSatisfactionSurveyHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

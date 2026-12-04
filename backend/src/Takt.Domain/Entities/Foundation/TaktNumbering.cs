@@ -54,7 +54,7 @@ public class TaktNumbering : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "prefix_code", ColumnDescription = "前缀编码", ColumnDataType = "varchar", Length = 4, IsNullable = true)]
     public string? PrefixCode { get; set; }
     /// <summary>
-    /// 日期格式（字典 sys_numbering_date_format；none/空=不使用日期；yyyy、yyyyMM、yyyyMMdd、yyyyMMddHH；须与 reset_period 粒度匹配）
+    /// 日期格式（字典 sys_numbering_date_format；none/空=不使用日期；yyyy、yyyyq、yyyyww、yyyyMM、yyyyMMdd、yyyyMMddHH；须与 reset_period 粒度匹配）
     /// </summary>
     [SugarColumn(ColumnName = "date_format", ColumnDescription = "日期格式", ColumnDataType = "varchar", Length = 20, IsNullable = true)]
     public string? DateFormat { get; set; }
@@ -74,7 +74,7 @@ public class TaktNumbering : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "suffix_code", ColumnDescription = "后缀编码", ColumnDataType = "varchar", Length = 4, IsNullable = true)]
     public string? SuffixCode { get; set; }
     /// <summary>
-    /// 重置周期（字典 sys_reset_period；DictValue=None|Annually|Monthly|Daily；须与 date_format 粒度匹配）
+    /// 重置周期（字典 sys_reset_period；DictValue=None|Annually|Quarterly|Weekly|Monthly|Daily；须与 date_format 粒度匹配）
     /// </summary>
     [SugarColumn(ColumnName = "reset_period", ColumnDescription = "重置周期", ColumnDataType = "varchar", Length = 20, IsNullable = false, DefaultValue = "None")]
     public string ResetPeriod { get; set; } = "None";

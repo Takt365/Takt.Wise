@@ -15,7 +15,7 @@
     <!-- 查询栏 -->
     <TaktQueryBar
       v-model="cultureLineQueryKeyword"
-      :placeholder="t('common.page.form.placeholder.search', { keyword: [t('entity.cultureLine.i18nkey'), t('entity.cultureLine.culturecode'), t('entity.cultureLine.text')].join(t('common.tip.or')) })"
+      :placeholder="t('common.page.form.placeholder.search', { keyword: [t('entity.cultureline.i18nkey'), t('entity.cultureline.culturecode'), t('entity.cultureline.text')].join(t('common.tip.or')) })"
       :loading="cultureLineLoading"
       @search="handleCultureLineSearch"
       @reset="handleCultureLineReset"
@@ -136,34 +136,34 @@
       @submit="handleCultureLineAdvancedSubmit"
       @reset="handleCultureLineAdvancedReset"
     >
-      <a-form-item :label="t('entity.cultureLine.i18nkey')">
+      <a-form-item :label="t('entity.cultureline.i18nkey')">
         <a-input
           v-model:value="cultureLineAdvancedForm.i18nKey"
-          :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureLine.i18nkey') })"
+          :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureline.i18nkey') })"
           :maxlength="140"
         />
       </a-form-item>
-      <a-form-item :label="t('entity.cultureLine.culturecode')">
+      <a-form-item :label="t('entity.cultureline.culturecode')">
         <a-input
           v-model:value="cultureLineAdvancedForm.cultureCode"
-          :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureLine.culturecode') })"
+          :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureline.culturecode') })"
         />
       </a-form-item>
-      <a-form-item :label="t('entity.cultureLine.resourcetype')">
+      <a-form-item :label="t('entity.cultureline.resourcetype')">
         <TaktSelect
           v-model:value="cultureLineAdvancedForm.resourceType"
           dict-type="sys_resource_type"
           allow-clear
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.cultureLine.resourcetype') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.cultureline.resourcetype') })"
         />
       </a-form-item>
-      <a-form-item :label="t('entity.cultureLine.resourcegroup')">
+      <a-form-item :label="t('entity.cultureline.resourcegroup')">
         <TaktTreeSelect
           v-model:value="cultureLineAdvancedForm.resourceGroup"
           api-url="TaktMenus/tree-options"
           allow-clear
           :field-names="{ label: 'dictLabel', value: 'dictValue' }"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.cultureLine.resourcegroup') })"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('entity.cultureline.resourcegroup') })"
         />
       </a-form-item>
     </TaktQueryDrawer>
@@ -224,7 +224,7 @@ const dictLineStore = useDictLineStore()
  * @returns {string} 标题
  */
 function buildTransposedFormTitle(mode: 'create' | 'edit'): string {
-  const entity = t('entity.cultureLine._self') + t('foundation.i18n.page.cultureLine.multilang.suffix')
+  const entity = t('entity.cultureline._self') + t('foundation.i18n.page.cultureLine.multilang.suffix')
   return mode === 'create'
     ? t('common.dialog.title.create', { entity })
     : t('common.dialog.title.edit', { entity })
@@ -237,7 +237,7 @@ const getCultureLineListRowKey = (record: unknown): string => {
 }
 
 /** 供表格单元格（如 TaktDictTag）安全取行字段，安全取行字段 */
-const getCultureLineField = (record: any, field: string): any => record?.[field]
+const getCultureLineField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 const getTransposedTableRowKey = (record: unknown): string => {
   if (record == null || typeof record !== 'object') return ''
@@ -438,12 +438,12 @@ function buildCultureLineTransposedQuery(
 /** 翻译列表列 */
 const cultureLineListColumns = computed(() => [
   { title: t('common.page.entity.id'), dataIndex: 'cultureLineId', key: 'cultureLineId', width: 120 },
-  { title: t('entity.cultureLine.i18nkey'), dataIndex: 'i18nKey', key: 'i18nKey', width: 200 },
-  { title: t('entity.cultureLine.cultureid'), dataIndex: 'cultureHeaderId', key: 'cultureHeaderId', width: 120 },
-  { title: t('entity.cultureLine.culturecode'), dataIndex: 'cultureCode', key: 'cultureCode', width: 120 },
-  { title: t('entity.cultureLine.text'), dataIndex: 'cultureLineText', key: 'cultureLineText', width: 240, ellipsis: true },
-  { title: t('entity.cultureLine.resourcetype'), dataIndex: 'resourceType', key: 'resourceType', width: 100 },
-  { title: t('entity.cultureLine.resourcegroup'), dataIndex: 'resourceGroup', key: 'resourceGroup', width: 120, ellipsis: true },
+  { title: t('entity.cultureline.i18nkey'), dataIndex: 'i18nKey', key: 'i18nKey', width: 200 },
+  { title: t('entity.cultureline.cultureheaderid'), dataIndex: 'cultureHeaderId', key: 'cultureHeaderId', width: 120 },
+  { title: t('entity.cultureline.culturecode'), dataIndex: 'cultureCode', key: 'cultureCode', width: 120 },
+  { title: t('entity.cultureline.text'), dataIndex: 'cultureLineText', key: 'cultureLineText', width: 240, ellipsis: true },
+  { title: t('entity.cultureline.resourcetype'), dataIndex: 'resourceType', key: 'resourceType', width: 100 },
+  { title: t('entity.cultureline.resourcegroup'), dataIndex: 'resourceGroup', key: 'resourceGroup', width: 120, ellipsis: true },
   CreateActionColumn<CultureLine>({
     actions: [
       {
@@ -466,16 +466,25 @@ const cultureLineListColumns = computed(() => [
   })
 ])
 
-/** 转置表列 */
+/** 转置表列（语言列走 customRender；禁止 dataIndex 含点号，Ant Design 会按路径拆分） */
 const transposedColumns = computed(() => {
   const order = transposedResult.value?.cultureCodeOrder ?? []
   const base: any[] = [
-    { title: t('entity.cultureLine.i18nkey'), dataIndex: 'i18nKey', key: 'i18nKey', width: 180, fixed: 'left' as const },
-    { title: t('entity.cultureLine.resourcetype'), dataIndex: 'resourceType', key: 'resourceType', width: 90, fixed: 'left' as const },
-    { title: t('entity.cultureLine.resourcegroup'), dataIndex: 'resourceGroup', key: 'resourceGroup', width: 100, fixed: 'left' as const }
+    { title: t('entity.cultureline.i18nkey'), dataIndex: 'i18nKey', key: 'i18nKey', width: 180, fixed: 'left' as const },
+    { title: t('entity.cultureline.resourcetype'), dataIndex: 'resourceType', key: 'resourceType', width: 90, fixed: 'left' as const },
+    { title: t('entity.cultureline.resourcegroup'), dataIndex: 'resourceGroup', key: 'resourceGroup', width: 100, fixed: 'left' as const }
   ]
-  order.forEach((c) => {
-    base.push({ title: c, dataIndex: `translations.${c}`, key: `lang_${c}`, width: 120, ellipsis: true })
+  order.forEach((cultureCode) => {
+    base.push({
+      title: cultureCode,
+      key: `lang_${cultureCode}`,
+      width: 120,
+      ellipsis: true,
+      customRender: ({ record }: { record: Record<string, unknown> }) => {
+        const translations = record.translations as Record<string, string> | undefined
+        return translations?.[cultureCode] ?? ''
+      },
+    })
   })
   base.push(
     CreateActionColumn<ActionRecord>({
@@ -502,24 +511,15 @@ const transposedColumns = computed(() => {
   return base
 })
 
-/** 转置表行 */
+/** 转置表行（保留 translations 对象供语言列 customRender） */
 const transposedTableRows = computed(() => {
   const list = transposedResult.value?.paged?.data ?? []
-  const order = transposedResult.value?.cultureCodeOrder ?? []
-  const rows: Record<string, unknown>[] = []
-  list.forEach((item: CultureLineTransposed) => {
-    const translations = item.translations
-    const row: Record<string, unknown> = {
-      i18nKey: item.i18nKey,
-      resourceType: item.resourceType,
-      resourceGroup: item.resourceGroup ?? ''
-    }
-    order.forEach((c) => {
-      row[`translations.${c}`] = (translations ?? {})[c] ?? ''
-    })
-    rows.push(row)
-  })
-  return rows
+  return list.map((item: CultureLineTransposed) => ({
+    i18nKey: item.i18nKey,
+    resourceType: item.resourceType,
+    resourceGroup: item.resourceGroup ?? '',
+    translations: item.translations ?? {},
+  }))
 })
 
 /** 行选择 */
@@ -571,7 +571,7 @@ const loadCultureLineList = async () => {
     cultureLineTotal.value = result?.total ?? 0
   } catch (e) {
     logger.error('[CultureLine] 加载列表失败', undefined, e)
-    message.error(getErrorMessage(e) || t('common.feedback.load.failed', { target: t('entity.cultureLine._self') }))
+    message.error(getErrorMessage(e) || t('common.feedback.load.failed', { target: t('entity.cultureline._self') }))
   } finally {
     cultureLineLoading.value = false
   }
@@ -594,7 +594,7 @@ const loadCultureLineTransposed = async () => {
     cultureLineTotal.value = result.paged?.total ?? 0
   } catch (e) {
     logger.error('[CultureLine] 加载转置失败', undefined, e)
-    message.error(t('common.feedback.load.failed', { target: t('entity.cultureLine._self') }))
+    message.error(t('common.feedback.load.failed', { target: t('entity.cultureline._self') }))
   } finally {
     cultureLineLoading.value = false
   }
@@ -671,7 +671,7 @@ const handleCultureLineCreate = () => {
 
 const handleCultureLineUpdate = async () => {
   if (!cultureLineSelecmedRow.value) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.cultureLine._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.edit'), entity: t('entity.cultureline._self') }))
     return
   }
   await openTransposedEditFromRecord(cultureLineSelecmedRow.value)
@@ -705,7 +705,7 @@ const handleCultureLineDeleteOne = async (record: CultureLine) => {
 
 const handleCultureLineDelete = async () => {
   if (cultureLineSelecmedRows.value.length === 0) {
-    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.cultureLine._self') }))
+    message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: t('entity.cultureline._self') }))
     return
   }
   const ids = cultureLineSelecmedRows.value.map((r) => r.cultureLineId).filter(Boolean) as string[]
@@ -729,7 +729,7 @@ const handleCultureLineExport = async () => {
   try {
     cultureLineLoading.value = true
     const query = buildCultureLineQuery(cultureLineAdvancedForm, 1, 100000, cultureLineQueryKeyword.value || undefined)
-    const exportLabel = t('entity.cultureLine._self')
+    const exportLabel = t('entity.cultureline._self')
     const blob = await exportCultureLine(query, undefined, exportLabel)
     const ts = new Date()
     const padNum = (n: number, w = 2) => String(n).padStart(w, '0')
@@ -742,10 +742,10 @@ const handleCultureLineExport = async () => {
     a.click()
     document.body.removeChild(a)
     window.URL.revokeObjectURL(url)
-    message.success(t('common.feedback.export.success', { target: t('entity.cultureLine._self') }))
+    message.success(t('common.feedback.export.success', { target: t('entity.cultureline._self') }))
   } catch (e) {
     logger.error('[CultureLine] 导出失败', undefined, e)
-    message.error(t('common.feedback.export.failed', { target: t('entity.cultureLine._self') }))
+    message.error(t('common.feedback.export.failed', { target: t('entity.cultureline._self') }))
   } finally {
     cultureLineLoading.value = false
   }
@@ -768,7 +768,7 @@ async function openTransposedEditFromKey(row: TransposedRow) {
     }
     const { data } = await getCultureLineList(q)
     if (!data || data.length === 0) {
-      message.warning(t('common.validation.not.found', { field: t('entity.cultureLine.i18nkey') }))
+      message.warning(t('common.validation.not.found', { field: t('entity.cultureline.i18nkey') }))
       return
     }
     cultureLineTransposedFormTitle.value = buildTransposedFormTitle('edit')
@@ -875,7 +875,7 @@ const handleTransposedDelete = async (row: TransposedRow) => {
     const { data } = await getCultureLineList(q)
     const ids = (data ?? []).map((r: CultureLine) => r.cultureLineId).filter(Boolean) as string[]
     if (ids.length === 0) {
-      message.warning(t('common.validation.not.found', { field: t('entity.cultureLine.i18nkey') }))
+      message.warning(t('common.validation.not.found', { field: t('entity.cultureline.i18nkey') }))
       return
     }
     for (const id of ids) await deleteCultureLineById(id)

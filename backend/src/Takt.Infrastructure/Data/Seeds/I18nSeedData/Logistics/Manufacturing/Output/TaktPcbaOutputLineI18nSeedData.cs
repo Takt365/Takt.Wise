@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Output
 // 文件名称：TaktPcbaOutputLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：PcbaOutputLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPcbaOutputLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -136,13 +136,13 @@ public class TaktPcbaOutputLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.pcbaoutputline.teamcode", "zh-HK", "生产班组_hk", "生产班组（选项 TaktProductionTeams/options?teamCategory=P；DictValue=TeamCode，ExtValue=PlantCode；与租户、PcbaOutputHeaderId、ShiftNo、PcbBoardType、PanelSide、LineNumber 组成唯一键）"),
 
             // entity.pcbaoutputline.prodequipcode
-            new CultureLineSeedItem("entity.pcbaoutputline.prodequipcode", "en-US", "生产设备_us", "生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.prodequipcode", "en-US", "生产设备_us", "生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id；可空，未选时存空串）"),
             // entity.pcbaoutputline.prodequipcode
-            new CultureLineSeedItem("entity.pcbaoutputline.prodequipcode", "ja-JP", "生产设备_jp", "生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.prodequipcode", "ja-JP", "生产设备_jp", "生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id；可空，未选时存空串）"),
             // entity.pcbaoutputline.prodequipcode
-            new CultureLineSeedItem("entity.pcbaoutputline.prodequipcode", "zh-CN", "生产设备", "生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.prodequipcode", "zh-CN", "生产设备", "生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id；可空，未选时存空串）"),
             // entity.pcbaoutputline.prodequipcode
-            new CultureLineSeedItem("entity.pcbaoutputline.prodequipcode", "zh-HK", "生产设备_hk", "生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.prodequipcode", "zh-HK", "生产设备_hk", "生产设备编码（选项 TaktProductionEquipments/options；DictValue=Id；可空，未选时存空串）"),
 
             // entity.pcbaoutputline.directlabor
             new CultureLineSeedItem("entity.pcbaoutputline.directlabor", "en-US", "直接人员_us", "直接人员"),
@@ -208,22 +208,22 @@ public class TaktPcbaOutputLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.pcbaoutputline.stdequipmentcapacity", "zh-HK", "设备标准产能_hk", "设备标准产能（计算结果：60÷StdMinutes×设备时间稼动率）"),
 
             // entity.pcbaoutputline.pcbboardtype
-            new CultureLineSeedItem("entity.pcbaoutputline.pcbboardtype", "en-US", "PCB板别_us", "PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.pcbboardtype", "en-US", "PCB板别_us", "PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；可空；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）"),
             // entity.pcbaoutputline.pcbboardtype
-            new CultureLineSeedItem("entity.pcbaoutputline.pcbboardtype", "ja-JP", "PCB板别_jp", "PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.pcbboardtype", "ja-JP", "PCB板别_jp", "PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；可空；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）"),
             // entity.pcbaoutputline.pcbboardtype
-            new CultureLineSeedItem("entity.pcbaoutputline.pcbboardtype", "zh-CN", "PCB板别", "PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.pcbboardtype", "zh-CN", "PCB板别", "PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；可空；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）"),
             // entity.pcbaoutputline.pcbboardtype
-            new CultureLineSeedItem("entity.pcbaoutputline.pcbboardtype", "zh-HK", "PCB板别_hk", "PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.pcbboardtype", "zh-HK", "PCB板别_hk", "PCB板别（字典 logistics_manufacturing_pcba_function；存 DictLabel；UI 提交由前端 dict-type 转换；可空；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PanelSide、LineNumber 组成唯一键）"),
 
             // entity.pcbaoutputline.panelside
-            new CultureLineSeedItem("entity.pcbaoutputline.panelside", "en-US", "面板别_us", "面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.panelside", "en-US", "面板别_us", "面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；可空；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）"),
             // entity.pcbaoutputline.panelside
-            new CultureLineSeedItem("entity.pcbaoutputline.panelside", "ja-JP", "面板别_jp", "面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.panelside", "ja-JP", "面板别_jp", "面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；可空；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）"),
             // entity.pcbaoutputline.panelside
-            new CultureLineSeedItem("entity.pcbaoutputline.panelside", "zh-CN", "面板别", "面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.panelside", "zh-CN", "面板别", "面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；可空；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）"),
             // entity.pcbaoutputline.panelside
-            new CultureLineSeedItem("entity.pcbaoutputline.panelside", "zh-HK", "面板别_hk", "面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.panelside", "zh-HK", "面板别_hk", "面板别（字典 logistics_manufacturing_pcba_side_category；存 DictValue：b= B面 t= T面；可空；与租户、PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、LineNumber 组成唯一键）"),
 
             // entity.pcbaoutputline.batchqty
             new CultureLineSeedItem("entity.pcbaoutputline.batchqty", "en-US", "批次数量_us", "批次数量"),
@@ -244,31 +244,31 @@ public class TaktPcbaOutputLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.pcbaoutputline.dailycompletedqty", "zh-HK", "当日完成数_hk", "当日完成数"),
 
             // entity.pcbaoutputline.totalcompletedqty
-            new CultureLineSeedItem("entity.pcbaoutputline.totalcompletedqty", "en-US", "累计完成数_us", "累计完成数（计算结果：同工单号+班次+PCB板别+面板别桶内全部明细当日完成数合计）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.totalcompletedqty", "en-US", "累计完成数_us", "累计完成数（保存时自动计算：同一工单+PCB板别+面板别下未作废明细的当日完成数合计）"),
             // entity.pcbaoutputline.totalcompletedqty
-            new CultureLineSeedItem("entity.pcbaoutputline.totalcompletedqty", "ja-JP", "累计完成数_jp", "累计完成数（计算结果：同工单号+班次+PCB板别+面板别桶内全部明细当日完成数合计）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.totalcompletedqty", "ja-JP", "累计完成数_jp", "累计完成数（保存时自动计算：同一工单+PCB板别+面板别下未作废明细的当日完成数合计）"),
             // entity.pcbaoutputline.totalcompletedqty
-            new CultureLineSeedItem("entity.pcbaoutputline.totalcompletedqty", "zh-CN", "累计完成数", "累计完成数（计算结果：同工单号+班次+PCB板别+面板别桶内全部明细当日完成数合计）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.totalcompletedqty", "zh-CN", "累计完成数", "累计完成数（保存时自动计算：同一工单+PCB板别+面板别下未作废明细的当日完成数合计）"),
             // entity.pcbaoutputline.totalcompletedqty
-            new CultureLineSeedItem("entity.pcbaoutputline.totalcompletedqty", "zh-HK", "累计完成数_hk", "累计完成数（计算结果：同工单号+班次+PCB板别+面板别桶内全部明细当日完成数合计）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.totalcompletedqty", "zh-HK", "累计完成数_hk", "累计完成数（保存时自动计算：同一工单+PCB板别+面板别下未作废明细的当日完成数合计）"),
 
             // entity.pcbaoutputline.completedstatus
-            new CultureLineSeedItem("entity.pcbaoutputline.completedstatus", "en-US", "完成状态_us", "完成状态（计算结果：字典 logistics_manufacturing_pcba_completed_status；0=未完成 1=部分完成 2=已完成；按累计完成数与批次数量比较）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.completedstatus", "en-US", "完成状态_us", "完成状态（字典 logistics_manufacturing_pcba_completed_status；0=未完成 1=部分完成 2=已完成；表单可选）"),
             // entity.pcbaoutputline.completedstatus
-            new CultureLineSeedItem("entity.pcbaoutputline.completedstatus", "ja-JP", "完成状态_jp", "完成状态（计算结果：字典 logistics_manufacturing_pcba_completed_status；0=未完成 1=部分完成 2=已完成；按累计完成数与批次数量比较）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.completedstatus", "ja-JP", "完成状态_jp", "完成状态（字典 logistics_manufacturing_pcba_completed_status；0=未完成 1=部分完成 2=已完成；表单可选）"),
             // entity.pcbaoutputline.completedstatus
-            new CultureLineSeedItem("entity.pcbaoutputline.completedstatus", "zh-CN", "完成状态", "完成状态（计算结果：字典 logistics_manufacturing_pcba_completed_status；0=未完成 1=部分完成 2=已完成；按累计完成数与批次数量比较）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.completedstatus", "zh-CN", "完成状态", "完成状态（字典 logistics_manufacturing_pcba_completed_status；0=未完成 1=部分完成 2=已完成；表单可选）"),
             // entity.pcbaoutputline.completedstatus
-            new CultureLineSeedItem("entity.pcbaoutputline.completedstatus", "zh-HK", "完成状态_hk", "完成状态（计算结果：字典 logistics_manufacturing_pcba_completed_status；0=未完成 1=部分完成 2=已完成；按累计完成数与批次数量比较）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.completedstatus", "zh-HK", "完成状态_hk", "完成状态（字典 logistics_manufacturing_pcba_completed_status；0=未完成 1=部分完成 2=已完成；表单可选）"),
 
             // entity.pcbaoutputline.serialcode
-            new CultureLineSeedItem("entity.pcbaoutputline.serialcode", "en-US", "序列号_us", "序列号（明细级）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.serialcode", "en-US", "序列号_us", "序列号（明细级；可空，未填时存空串）"),
             // entity.pcbaoutputline.serialcode
-            new CultureLineSeedItem("entity.pcbaoutputline.serialcode", "ja-JP", "序列号_jp", "序列号（明细级）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.serialcode", "ja-JP", "序列号_jp", "序列号（明细级；可空，未填时存空串）"),
             // entity.pcbaoutputline.serialcode
-            new CultureLineSeedItem("entity.pcbaoutputline.serialcode", "zh-CN", "序列号", "序列号（明细级）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.serialcode", "zh-CN", "序列号", "序列号（明细级；可空，未填时存空串）"),
             // entity.pcbaoutputline.serialcode
-            new CultureLineSeedItem("entity.pcbaoutputline.serialcode", "zh-HK", "序列号_hk", "序列号（明细级）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.serialcode", "zh-HK", "序列号_hk", "序列号（明细级；可空，未填时存空串）"),
 
             // entity.pcbaoutputline.defectcount
             new CultureLineSeedItem("entity.pcbaoutputline.defectcount", "en-US", "不良台数_us", "不良台数"),
@@ -424,22 +424,22 @@ public class TaktPcbaOutputLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.pcbaoutputline.unachieveddescription", "zh-HK", "未达成说明_hk", "未达成说明（未达成原因选定后的补充详细说明）"),
 
             // entity.pcbaoutputline.confirmminutes
-            new CultureLineSeedItem("entity.pcbaoutputline.confirmminutes", "en-US", "报工工时_us", "报工工时(分钟)"),
+            new CultureLineSeedItem("entity.pcbaoutputline.confirmminutes", "en-US", "报工工时_us", "报工工时(分钟)（计算结果；表单只读）"),
             // entity.pcbaoutputline.confirmminutes
-            new CultureLineSeedItem("entity.pcbaoutputline.confirmminutes", "ja-JP", "报工工时_jp", "报工工时(分钟)"),
+            new CultureLineSeedItem("entity.pcbaoutputline.confirmminutes", "ja-JP", "报工工时_jp", "报工工时(分钟)（计算结果；表单只读）"),
             // entity.pcbaoutputline.confirmminutes
-            new CultureLineSeedItem("entity.pcbaoutputline.confirmminutes", "zh-CN", "报工工时", "报工工时(分钟)"),
+            new CultureLineSeedItem("entity.pcbaoutputline.confirmminutes", "zh-CN", "报工工时", "报工工时(分钟)（计算结果；表单只读）"),
             // entity.pcbaoutputline.confirmminutes
-            new CultureLineSeedItem("entity.pcbaoutputline.confirmminutes", "zh-HK", "报工工时_hk", "报工工时(分钟)"),
+            new CultureLineSeedItem("entity.pcbaoutputline.confirmminutes", "zh-HK", "报工工时_hk", "报工工时(分钟)（计算结果；表单只读）"),
 
             // entity.pcbaoutputline.mixedprod
-            new CultureLineSeedItem("entity.pcbaoutputline.mixedprod", "en-US", "混合生产_us", "混合生产（0=非混合；N=此生产时段内另有N笔报工）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.mixedprod", "en-US", "混合生产_us", "混合生产（计算结果；0=非混合；N=此生产时段内另有N笔报工；表单只读）"),
             // entity.pcbaoutputline.mixedprod
-            new CultureLineSeedItem("entity.pcbaoutputline.mixedprod", "ja-JP", "混合生产_jp", "混合生产（0=非混合；N=此生产时段内另有N笔报工）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.mixedprod", "ja-JP", "混合生产_jp", "混合生产（计算结果；0=非混合；N=此生产时段内另有N笔报工；表单只读）"),
             // entity.pcbaoutputline.mixedprod
-            new CultureLineSeedItem("entity.pcbaoutputline.mixedprod", "zh-CN", "混合生产", "混合生产（0=非混合；N=此生产时段内另有N笔报工）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.mixedprod", "zh-CN", "混合生产", "混合生产（计算结果；0=非混合；N=此生产时段内另有N笔报工；表单只读）"),
             // entity.pcbaoutputline.mixedprod
-            new CultureLineSeedItem("entity.pcbaoutputline.mixedprod", "zh-HK", "混合生产_hk", "混合生产（0=非混合；N=此生产时段内另有N笔报工）"),
+            new CultureLineSeedItem("entity.pcbaoutputline.mixedprod", "zh-HK", "混合生产_hk", "混合生产（计算结果；0=非混合；N=此生产时段内另有N笔报工；表单只读）"),
 
             // entity.pcbaoutputline.achievementrate
             new CultureLineSeedItem("entity.pcbaoutputline.achievementrate", "en-US", "达成率_us", "达成率(%)（计算结果：当日完成数÷明细人员标准产能×100%；标准产能为0时取0）"),

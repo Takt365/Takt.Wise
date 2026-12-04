@@ -18,6 +18,7 @@ import type {
 import type {
   SerialOutboundHeader,
   SerialOutboundHeaderCreate,
+  SerialOutboundHeaderQuery,
   SerialOutboundHeaderUpdate
 } from '@/types/logistics/serial/outbound.types';
 
@@ -36,7 +37,7 @@ const SERIAL_OUTBOUND_API_BASE = 'TaktSerialOutboundHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SerialOutboundHeader>>} 分页结果
  */
-export function getSerialOutboundHeaderList(queryDto: any): Promise<TaktPagedResult<SerialOutboundHeader>> {
+export function getSerialOutboundHeaderList(queryDto: SerialOutboundHeaderQuery): Promise<TaktPagedResult<SerialOutboundHeader>> {
   return request<TaktPagedResult<SerialOutboundHeader>>({
     url: `${SERIAL_OUTBOUND_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importSerialOutboundHeader(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSerialOutboundHeader(
-  query?: any,
+  query?: SerialOutboundHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

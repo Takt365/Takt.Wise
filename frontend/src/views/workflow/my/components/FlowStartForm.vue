@@ -183,6 +183,7 @@ import TaktFlowDesigner from '@/components/business/TaktFlowDesigner/index.vue'
 import type { FlowScheme } from '@/types/workflow/flowScheme.types'
 import type { FlowForm } from '@/types/workflow/flowForm.types'
 import type { UserInfoResponse } from '@/types/identity/login.types'
+import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 
 const { t } = useI18n()
 
@@ -263,8 +264,8 @@ const formRules = computed(() => ({
 async function loadPublishedSchemeByProcessKey(processKey: string): Promise<FlowScheme | null> {
   const key = processKey.trim()
   const page = await getFlowSchemeList({
-    pageIndex: 1,
-    pageSize: 20,
+    pageIndex: getTaktDefaultPageIndex(),
+    pageSize: getTaktDefaultPageSize(),
     processKey: key,
     isLatest: 1,
     processStatus: 1,
@@ -282,7 +283,11 @@ async function loadFlowFormForScheme(scheme: FlowScheme): Promise<FlowForm | nul
   }
   const formCode = scheme.formCode?.trim()
   if (!formCode) return null
-  const page = await getFlowFormList({ pageIndex: 1, pageSize: 20, formCode })
+  const page = await getFlowFormList({
+    pageIndex: getTaktDefaultPageIndex(),
+    pageSize: getTaktDefaultPageSize(),
+    formCode,
+  })
   return page.data?.find((f) => f.formCode?.trim() === formCode) ?? null
 }
 

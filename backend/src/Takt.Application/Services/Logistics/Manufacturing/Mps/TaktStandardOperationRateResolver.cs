@@ -52,14 +52,14 @@ internal static class TaktStandardOperationRateResolver
             && x.PlantCode == plantCode
             && x.OperationType == operationType
             && x.RateStatus == TaktProductionStatHelper.StandardOperationRateStatusEnabled
-            && x.EffectiveDate <= prodDateOnly
-            && (x.ExpiryDate == null || x.ExpiryDate >= prodDateOnly));
+            && x.ValidFrom <= prodDateOnly
+            && x.ValidTo >= prodDateOnly);
         if (candidates.Count == 0)
         {
             return 0;
         }
         return TaktProductionStatHelper.NormalizeStandardOperationRate(candidates
-            .OrderByDescending(x => x.EffectiveDate)
+            .OrderByDescending(x => x.ValidFrom)
             .First()
             .OperationRate);
     }

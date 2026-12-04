@@ -28,7 +28,7 @@ public class TaktPermissionService : ITaktPermissionService
     /// <summary>
     /// 租户 SqlSugar 上下文
     /// </summary>
-    private readonly TaktSqlSugarContext _dbContext;
+    private readonly TaktCoreContext _dbContext;
 
     /// <summary>
     /// 当前请求的 SqlSugar 客户端
@@ -39,7 +39,7 @@ public class TaktPermissionService : ITaktPermissionService
     /// 构造函数
     /// </summary>
     /// <param name="dbContext">数据库上下文</param>
-    public TaktPermissionService(TaktSqlSugarContext dbContext)
+    public TaktPermissionService(TaktCoreContext dbContext)
     {
         _dbContext = dbContext;
     }

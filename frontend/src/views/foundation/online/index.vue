@@ -241,6 +241,7 @@
  * @module views/foundation/online
  */
 import { message, Modal } from 'ant-design-vue'
+import { readErrorMessage, readExportDownload, readRecordId, readRecordIdList } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -367,7 +368,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getOnlineField(record, 'onlineId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOnlineField(record, 'onlineId') ?? ''
   },
   {
     title: t('entity.online.connectionid'),
@@ -376,7 +377,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOnlineField(record, 'connectionId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOnlineField(record, 'connectionId') ?? ''
   },
   {
     title: t('entity.online.username'),
@@ -385,7 +386,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOnlineField(record, 'userName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOnlineField(record, 'userName') ?? ''
   },
   {
     title: t('entity.online.userid'),
@@ -394,7 +395,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOnlineField(record, 'userId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOnlineField(record, 'userId') ?? ''
   },
   {
     title: t('entity.online.status'),
@@ -411,7 +412,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOnlineField(record, 'connectIp') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOnlineField(record, 'connectIp') ?? ''
   },
   {
     title: t('entity.online.connectlocation'),
@@ -420,7 +421,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOnlineField(record, 'connectLocation') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOnlineField(record, 'connectLocation') ?? ''
   },
   {
     title: t('entity.online.connecttime'),
@@ -429,7 +430,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 160,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOnlineField(record, 'connectTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOnlineField(record, 'connectTime') ?? ''
   },
   {
     title: t('entity.online.lastactivetime'),
@@ -438,7 +439,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 160,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOnlineField(record, 'lastActiveTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOnlineField(record, 'lastActiveTime') ?? ''
   },
   {
     title: t('entity.online.disconnecttime'),
@@ -447,7 +448,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 160,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOnlineField(record, 'disconnectTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOnlineField(record, 'disconnectTime') ?? ''
   },
   {
     title: t('entity.online.connectionduration'),
@@ -456,7 +457,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOnlineField(record, 'connectionDuration') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOnlineField(record, 'connectionDuration') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -512,7 +513,7 @@ function normalizeOnlineRow(row: Online): Online {
  * @param record 行数据
  * @param field 字段名
  */
-const getOnlineField = (record: any, field: string): any => record?.[field]
+const getOnlineField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -582,9 +583,9 @@ async function loadData() {
     const res = await getOnlineList(params)
     dataSource.value = (res.data ?? []).map((row) => normalizeOnlineRow(row as Online))
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[Online] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -649,12 +650,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -665,9 +667,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.online._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[Online] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.online._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.online._self') })))
   } finally {
     loading.value = false
   }
@@ -706,12 +708,12 @@ async function handleKickSubmit() {
     kickFormRef.value.resetFields()
     kickTarget.value = null
     await loadData()
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error?.errorFields) {
       return
     }
     logger.error('[Online] 强退失败', { error })
-    message.error(error?.message || t('common.feedback.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.failed')))
   } finally {
     kickLoading.value = false
   }
@@ -725,7 +727,9 @@ async function handleDeleteOne(record: Online) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteOnlineById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteOnlineById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.online._self') }))
       loadData()
     }
@@ -744,7 +748,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteOnlineBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.online._self') }))
       loadData()

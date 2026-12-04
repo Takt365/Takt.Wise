@@ -18,6 +18,7 @@ import type {
 import type {
   Supplier,
   SupplierCreate,
+  SupplierQuery,
   SupplierSort,
   SupplierStatus,
   SupplierUpdate
@@ -38,7 +39,7 @@ const SUPPLIER_API_BASE = 'TaktSuppliers';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Supplier>>} 分页结果
  */
-export function getSupplierList(queryDto: any): Promise<TaktPagedResult<Supplier>> {
+export function getSupplierList(queryDto: SupplierQuery): Promise<TaktPagedResult<Supplier>> {
   return request<TaktPagedResult<Supplier>>({
     url: `${SUPPLIER_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importSupplier(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSupplier(
-  query?: any,
+  query?: SupplierQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

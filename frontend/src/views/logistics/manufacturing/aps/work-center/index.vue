@@ -38,7 +38,20 @@
           :loading="loading"
           @search="handleSearch"
           @reset="handleReset"
-        />
+        >
+          <template #leading>
+            <a-range-picker
+              v-model:value="listPeriodRange"
+              picker="month"
+              format="YYYY-MM"
+              value-format="YYYY-MM"
+              :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+              :disabled-date="listPeriodLimit.disabledDate"
+              @calendar-change="listPeriodLimit.onCalendarChange"
+              @open-change="listPeriodLimit.onOpenChange"
+            />
+          </template>
+        </TaktQueryBar>
         <TaktToolsBar
       create-permission="logistics:manufacturing:aps:work:center:create"
       update-permission="logistics:manufacturing:aps:work:center:update"
@@ -81,6 +94,18 @@
             @change="(checked: unknown) => handleWorkCenterStatusChange(record, Boolean(checked))"
           />
         </template>
+        <template v-else-if="column.key === 'workCenterCategory'">
+          <TaktDictTag
+            :value="getWorkCenterHeaderDictValue(record, 'workCenterCategory')"
+            dict-type="logistics_manufacturing_work_center_category"
+          />
+        </template>
+        <template v-else-if="column.key === 'usageCategory'">
+          <TaktDictTag
+            :value="getWorkCenterHeaderDictValue(record, 'usageCategory')"
+            dict-type="logistics_manufacturing_work_center_usage_category"
+          />
+        </template>
       </template>
       <template #detail>
         <WorkCenterLinePanel
@@ -100,7 +125,7 @@
       @ok="handleFormSubmit"
       @cancel="handleFormCancel"
     >
-      <WorkCenterForm
+      <WorkCenterHeaderForm
         :key="formData?.workCenterHeaderId ?? 'create'"
         ref="formRef"
         :form-data="formData"
@@ -118,7 +143,169 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('workCenterCode')">
+      <a-form-item :label="pi.queryLabel('workCenterCode')">
+        <a-input
+          v-model:value="advancedQueryForm.workCenterCode"
+          :placeholder="pi.queryPh('workCenterCode', 'required')"
+          show-count
+          :maxlength="10"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('workCenterDescription')">
+      <a-form-item :label="pi.queryLabel('workCenterDescription')">
+        <a-textarea
+          v-model:value="advancedQueryForm.workCenterDescription"
+          :placeholder="pi.queryPh('workCenterDescription', 'optional')"
+          :rows="2"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('workCenterCategory')">
+      <a-form-item :label="pi.queryLabel('workCenterCategory')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.workCenterCategory"
+          dict-type="logistics_manufacturing_work_center_category"
+          :placeholder="pi.queryPh('workCenterCategory', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('usageCategory')">
+      <a-form-item :label="pi.queryLabel('usageCategory')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.usageCategory"
+          dict-type="logistics_manufacturing_work_center_usage_category"
+          :placeholder="pi.queryPh('usageCategory', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('validFromStart')">
+      <a-form-item :label="pi.queryLabel('validFromStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.validFromStart"
+          :placeholder="pi.queryPh('validFromStart', 'select')"
+          value-format="YYYY-MM-DD"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('validFromEnd')">
+      <a-form-item :label="pi.queryLabel('validFromEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.validFromEnd"
+          :placeholder="pi.queryPh('validFromEnd', 'select')"
+          value-format="YYYY-MM-DD"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('validToStart')">
+      <a-form-item :label="pi.queryLabel('validToStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.validToStart"
+          :placeholder="pi.queryPh('validToStart', 'select')"
+          value-format="YYYY-MM-DD"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('validToEnd')">
+      <a-form-item :label="pi.queryLabel('validToEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.validToEnd"
+          :placeholder="pi.queryPh('validToEnd', 'select')"
+          value-format="YYYY-MM-DD"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('workCenterStatus')">
+      <a-form-item :label="pi.queryLabel('workCenterStatus')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.workCenterStatus"
+          dict-type="sys_normal_disable"
+          :placeholder="pi.queryPh('workCenterStatus', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('extField')">
+      <a-form-item
+        name="extField"
+        class="takt-form-item-ext-field"
+        :label-col="{ style: { width: 'auto', maxWidth: 'none', flex: '0 0 auto' } }"
+        :wrapper-col="{ style: { flex: '1 1 0', minWidth: 0 } }"
+      >
+        <template #label>
+          <span class="takt-form-ext-field-label">
+            <a-tooltip
+              :title="t('common.page.entity.extfieldhint')"
+              placement="top"
+            >
+              <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+            </a-tooltip>
+            <span>{{ pi.queryLabel('extField') }}</span>
+          </span>
+        </template>
+        <a-textarea
+          v-model:value="advancedQueryForm.extField"
+          :placeholder="t('common.page.form.placeholder.extfield')"
+            :rows="4"
+            show-count
+            :maxlength="400"
+            allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('remark')">
+      <a-form-item :label="pi.queryLabel('remark')">
+        <a-textarea
+          v-model:value="advancedQueryForm.remark"
+          :placeholder="pi.queryPh('remark', 'optional')"
+            :rows="4"
+            show-count
+            :maxlength="400"
+            allow-clear
+        />
+      </a-form-item>
+      </div>
       </template>
     </TaktQueryDrawer>
 
@@ -133,7 +320,7 @@
     >
       <TaktImportFile
         v-if="importVisible"
-        :entity-i18n-key="WORKCENTER_SELF_I18N_KEY"
+        :entity-i18n-key="WORKCENTERHEADER_SELF_I18N_KEY"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
         :template-file-name="excelNames.fileBase"
@@ -165,31 +352,34 @@
  * @module views/logistics/manufacturing/aps/work-center
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
-import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
+import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-import WorkCenterForm from './components/WorkCenterForm.vue'
+import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
+import WorkCenterHeaderForm from './components/WorkCenterHeaderForm.vue'
 import WorkCenterLinePanel from './components/WorkCenterLinePanel.vue'
 import { provideWorkCenterHeaderMasterContext, type WorkCenterHeaderRowRecord } from './composables/useWorkCenterHeaderMasterContext'
 import { getWorkCenterHeaderList, getWorkCenterHeaderById, createWorkCenterHeader, updateWorkCenterHeader, deleteWorkCenterHeaderById, deleteWorkCenterHeaderBatch, getWorkCenterHeaderTemplate, importWorkCenterHeader, exportWorkCenterHeader, updateWorkCenterHeaderStatus } from '@/api/logistics/manufacturing/aps/workCenterHeader.api'
 import type { WorkCenterHeader, WorkCenterHeaderQuery } from '@/types/logistics/manufacturing/aps/workCenterHeader.types'
+import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
-import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
+import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
-  useWorkCenterI18n,
-  WORKCENTER_LIST_FIELDS,
-  WORKCENTER_QUERY_STRING_FIELDS,
-  WORKCENTER_QUERY_FIELDS,
-  WORKCENTER_SELF_I18N_KEY,
+  useWorkCenterHeaderI18n,
+  WORKCENTERHEADER_LIST_FIELDS,
+  WORKCENTERHEADER_QUERY_STRING_FIELDS,
+  WORKCENTERHEADER_QUERY_FIELDS,
+  WORKCENTERHEADER_SELF_I18N_KEY,
 } from './composables/useWorkCenterI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
-const pi = useWorkCenterI18n()
+const pi = useWorkCenterHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -243,13 +433,18 @@ function hasAnyListQueryFilter(): boolean {
   if (kw.length > 0) {
     return true
   }
+  if (hasListPeriod()) {
+    return true
+  }
   const form = advancedQueryForm.value
-  for (const key of WORKCENTER_QUERY_STRING_FIELDS) {
+  for (const key of WORKCENTERHEADER_QUERY_STRING_FIELDS) {
     if (String(form[key] ?? '').trim().length > 0) {
       return true
     }
   }
-
+  if (form.workCenterStatus !== undefined && form.workCenterStatus !== null) {
+    return true
+  }
   return false
 }
 
@@ -258,19 +453,19 @@ function hasAnyListQueryFilter(): boolean {
  * @returns {Record<string, unknown>} 高级查询初始模型
  */
 function createEmptyAdvancedQueryForm() {
-  const form = Object.fromEntries(WORKCENTER_QUERY_STRING_FIELDS.map((key) => [key, ''])) as Record<
-    (typeof WORKCENTER_QUERY_STRING_FIELDS)[number],
+  const form = Object.fromEntries(WORKCENTERHEADER_QUERY_STRING_FIELDS.map((key) => [key, ''])) as Record<
+    (typeof WORKCENTERHEADER_QUERY_STRING_FIELDS)[number],
     string
   >
   return {
     ...form,
-  }
+    workCenterStatus: undefined as number | undefined,  }
 }
 /** 高级查询表单模型 */
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
 /** 高级查询字段元数据（列显隐配置） */
 const queryFieldsMeta = computed(() =>
-  WORKCENTER_QUERY_FIELDS.map((key) => ({ key, label: pi.queryLabel(key) })),
+  WORKCENTERHEADER_QUERY_FIELDS.map((key) => ({ key, label: pi.queryLabel(key) })),
 )
 /** 高级查询当前可见字段 key */
 const visibleQueryFieldKeys = ref<string[]>([])
@@ -287,6 +482,22 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
+/** 查询栏期间（默认当前月；validFrom） */
+const {
+  range: listPeriodRange,
+  limit: listPeriodLimit,
+  reset: resetListPeriod,
+  hasPeriod: hasListPeriod,
+  applyDateRange: applyListPeriodDate,
+} = useListPeriodQuery()
+
+/** 将查询栏期间写入 validFromStart / validFromEnd */
+function applyListPeriod(query: object): void {
+  applyListPeriodDate(query, 'validFromStart', 'validFromEnd')
+}
+
+/** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
+const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
 const { selecmedMasterRow } = provideWorkCenterHeaderMasterContext()
 const workCenterLinePanelRef = ref<InstanceType<typeof WorkCenterLinePanel> | null>(null)
@@ -313,16 +524,22 @@ function buildListQuery(overrides?: Partial<WorkCenterHeaderQuery>): WorkCenterH
       query[key] = v as never
     }
   }
-  for (const key of WORKCENTER_QUERY_STRING_FIELDS) {
+  for (const key of WORKCENTERHEADER_QUERY_STRING_FIELDS) {
     assignTrimmed(key, form[key])
   }
+  if (form.workCenterStatus !== undefined && form.workCenterStatus !== null) {
+    query.workCenterStatus = form.workCenterStatus
+  }
+  applyListPeriod(query)
   return query
 }
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
 onMounted(async () => {
   await ensureTaktPaginationConfigAsync()
+  void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
+
 
 /** 主表行点击选中 key（左右主子表高亮） */
 const selecmedMasterKey = ref('')
@@ -338,7 +555,7 @@ function syncMasterSelection(record: WorkCenterHeaderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as WorkCenterHeaderRowRecord
+  const row = adaptGeneratedRecord<WorkCenterHeaderRowRecord>(record)
   const key = getWorkCenterHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -356,7 +573,7 @@ function handleMasterPaginationChange(_page: number, _pageSize: number) {
 }
 
 /** 加载主表详情并回填当前页 dataSource */
-async function loadWorkCenterDetail(record: WorkCenterHeaderRowRecord): Promise<WorkCenterHeader | null> {
+async function loadWorkCenterHeaderDetail(record: WorkCenterHeaderRowRecord): Promise<WorkCenterHeader | null> {
   const id = getWorkCenterHeaderId(record)
   if (!id) {
     return null
@@ -368,8 +585,8 @@ async function loadWorkCenterDetail(record: WorkCenterHeaderRowRecord): Promise<
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as WorkCenterHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -384,7 +601,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getWorkCenterHeaderField(record, 'workCenterHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getWorkCenterHeaderField(record, 'workCenterHeaderId') ?? ''
   },
   {
     title: pi.label('workCenterCode'),
@@ -393,7 +610,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getWorkCenterHeaderField(record, 'workCenterCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getWorkCenterHeaderField(record, 'workCenterCode') ?? ''
   },
   {
     title: pi.label('workCenterDescription'),
@@ -402,7 +619,41 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getWorkCenterHeaderField(record, 'workCenterDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getWorkCenterHeaderField(record, 'workCenterDescription') ?? ''
+  },
+  {
+    title: pi.label('workCenterCategory'),
+    dataIndex: 'workCenterCategory',
+    key: 'workCenterCategory',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+  },
+  {
+    title: pi.label('usageCategory'),
+    dataIndex: 'usageCategory',
+    key: 'usageCategory',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+  },
+  {
+    title: pi.label('validFrom'),
+    dataIndex: 'validFrom',
+    key: 'validFrom',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: Record<string, unknown> }) => getWorkCenterHeaderField(record, 'validFrom') ?? ''
+  },
+  {
+    title: pi.label('validTo'),
+    dataIndex: 'validTo',
+    key: 'validTo',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: Record<string, unknown> }) => getWorkCenterHeaderField(record, 'validTo') ?? ''
   },
   {
     title: pi.label('workCenterStatus'),
@@ -411,15 +662,6 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-  },
-  {
-    title: pi.label('remark'),
-    dataIndex: 'remark',
-    key: 'remark',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: any }) => getWorkCenterHeaderField(record, 'remark') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -445,15 +687,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getWorkCenterHeaderId = (record: WorkCenterHeaderRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getWorkCenterHeaderField = (record: any, field: string): any => record?.[field]
+const getWorkCenterHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -463,7 +704,7 @@ const getWorkCenterHeaderDictValue = (
   record: WorkCenterHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -475,6 +716,8 @@ const toWorkCenterHeaderNumber = (value: string | number | undefined | null): nu
   const num = Number(value ?? 0)
   return Number.isFinite(num) ? num : 0
 }
+
+
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -516,9 +759,9 @@ async function loadData() {
     const res = await getWorkCenterHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
-    logger.error('[WorkCenter] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    logger.error('[WorkCenterHeader] 加载数据失败', { error })
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -538,8 +781,22 @@ function handleSearch() {
 /** 重置查询条件并刷新列表 */
 function handleReset() {
   queryKeyword.value = ''
+  resetListPeriod()
   advancedQueryForm.value = {
-
+  cultureCode: '',
+  workCenterCode: '',
+  workCenterDescription: '',
+  workCenterCategory: '',
+  usageCategory: '',
+  validFromStart: '',
+  validFromEnd: '',
+  validToStart: '',
+  validToEnd: '',
+  workCenterStatus: undefined as number | undefined,
+  createdAtStart: '',
+  createdAtEnd: '',
+  extField: '',
+  remark: '',
   }
   currentPage.value = getTaktDefaultPageIndex()
   loadData()
@@ -557,7 +814,7 @@ async function handleEdit(record: WorkCenterHeaderRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formLoading.value = true
   try {
-    const detail = await loadWorkCenterDetail(record)
+    const detail = await loadWorkCenterHeaderDetail(record)
     formData.value = detail ? { ...detail } : { ...record }
     formVisible.value = true
   } finally {
@@ -584,13 +841,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateWorkCenterHeader(id, payload as any)
+      await updateWorkCenterHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createWorkCenterHeader(payload as any)
+      await createWorkCenterHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -619,7 +876,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getWorkCenterHeaderTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -659,12 +916,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -675,9 +933,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
-    logger.error('[WorkCenter] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+  } catch (error: unknown) {
+    logger.error('[WorkCenterHeader] 导出失败', { error })
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -690,7 +948,9 @@ async function handleDeleteOne(record: WorkCenterHeaderRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteWorkCenterHeaderById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteWorkCenterHeaderById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -712,7 +972,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteWorkCenterHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
@@ -761,7 +1021,20 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-
+  cultureCode: '',
+  workCenterCode: '',
+  workCenterDescription: '',
+  workCenterCategory: '',
+  usageCategory: '',
+  validFromStart: '',
+  validFromEnd: '',
+  validToStart: '',
+  validToEnd: '',
+  workCenterStatus: undefined as number | undefined,
+  createdAtStart: '',
+  createdAtEnd: '',
+  extField: '',
+  remark: '',
   }
 }
 

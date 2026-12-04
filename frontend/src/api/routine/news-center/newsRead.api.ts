@@ -19,6 +19,7 @@ import type {
   NewsRead,
   NewsReadCreate,
   NewsReadObsolete,
+  NewsReadQuery,
   NewsReadUpdate
 } from '@/types/routine/news-center/newsRead.types';
 
@@ -37,7 +38,7 @@ const NEWS_READ_API_BASE = 'TaktNewsReads';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<NewsRead>>} 分页结果
  */
-export function getNewsReadList(queryDto: any): Promise<TaktPagedResult<NewsRead>> {
+export function getNewsReadList(queryDto: NewsReadQuery): Promise<TaktPagedResult<NewsRead>> {
   return request<TaktPagedResult<NewsRead>>({
     url: `${NEWS_READ_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importNewsRead(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportNewsRead(
-  query?: any,
+  query?: NewsReadQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

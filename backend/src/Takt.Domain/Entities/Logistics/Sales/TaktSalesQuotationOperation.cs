@@ -60,10 +60,10 @@ public class TaktSalesQuotationOperation : TaktCompanyEntityBase
     public int LineNumber { get; set; } = 0;
 
     /// <summary>
-    /// 工艺路线编码（快照；无路由时为空）
+    /// 工艺路线编码（快照自动生成：成品物料编码 + 工作中心；标准工时源无此字段；Length=30≠主数据 routing_code 的 8）
     /// </summary>
-    [SugarColumn(ColumnName = "routing_code", ColumnDescription = "工艺路线编码", ColumnDataType = "nvarchar", Length = 8, IsNullable = true)]
-    public string? RoutingCode { get; set; }
+    [SugarColumn(ColumnName = "routing_code", ColumnDescription = "工艺路线编码", ColumnDataType = "nvarchar", Length = 30, IsNullable = false)]
+    public string RoutingCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 工作中心（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode）
@@ -96,16 +96,10 @@ public class TaktSalesQuotationOperation : TaktCompanyEntityBase
     public decimal ConvertedMinutes { get; set; } = 0;
 
     /// <summary>
-    /// 人工费（本工序；分钟小时 × Header.LaborHourRate）
+    /// 核算日期（快照：匹配工艺路线/标准工时所用核算日；必填；默认当天）
     /// </summary>
-    [SugarColumn(ColumnName = "labor_cost", ColumnDescription = "人工费", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
-    public decimal LaborCost { get; set; } = 0;
-
-    /// <summary>
-    /// 制造费（本工序；分钟小时 × Header.ManufacturingHourRate）
-    /// </summary>
-    [SugarColumn(ColumnName = "manufacturing_cost", ColumnDescription = "制造费", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
-    public decimal ManufacturingCost { get; set; } = 0;
+    [SugarColumn(ColumnName = "costing_date", ColumnDescription = "核算日期", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime CostingDate { get; set; } = DateTime.Today;
 
     /// <summary>
     /// 销售报价主表

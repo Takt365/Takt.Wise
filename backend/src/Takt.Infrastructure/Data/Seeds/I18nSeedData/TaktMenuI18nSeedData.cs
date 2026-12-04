@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData
 // 文件名称：TaktMenuI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Cursor AI)
 // 功能描述：菜单导航国际化翻译种子（menu.* 键，与 TaktMenuLevel1~4SeedData I18nKey 对齐）
 // 
@@ -866,6 +866,15 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             // menu.accounting.financial.general.ledger.voucher
             ("menu.accounting.financial.general.ledger.voucher", "zh-HK", "总账凭证_hk", "菜单导航"),
 
+            // menu.accounting.financial.profit.center.voucher
+            ("menu.accounting.financial.profit.center.voucher", "en-US", "利润中心凭证_us", "菜单导航"),
+            // menu.accounting.financial.profit.center.voucher
+            ("menu.accounting.financial.profit.center.voucher", "ja-JP", "利润中心凭证_jp", "菜单导航"),
+            // menu.accounting.financial.profit.center.voucher
+            ("menu.accounting.financial.profit.center.voucher", "zh-CN", "利润中心凭证", "菜单导航"),
+            // menu.accounting.financial.profit.center.voucher
+            ("menu.accounting.financial.profit.center.voucher", "zh-HK", "利润中心凭证_hk", "菜单导航"),
+
             // menu.accounting.controlling.profit.center
             ("menu.accounting.controlling.profit.center", "en-US", "利润中心_us", "菜单导航"),
             // menu.accounting.controlling.profit.center
@@ -901,6 +910,15 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             ("menu.accounting.controlling.standard.wage.rate", "zh-CN", "标准工资率", "菜单导航"),
             // menu.accounting.controlling.standard.wage.rate
             ("menu.accounting.controlling.standard.wage.rate", "zh-HK", "标准工资率_hk", "菜单导航"),
+
+            // menu.accounting.controlling.material.cost
+            ("menu.accounting.controlling.material.cost", "en-US", "材料费_us", "菜单导航"),
+            // menu.accounting.controlling.material.cost
+            ("menu.accounting.controlling.material.cost", "ja-JP", "材料费_jp", "菜单导航"),
+            // menu.accounting.controlling.material.cost
+            ("menu.accounting.controlling.material.cost", "zh-CN", "材料费", "菜单导航"),
+            // menu.accounting.controlling.material.cost
+            ("menu.accounting.controlling.material.cost", "zh-HK", "材料费_hk", "菜单导航"),
 
             // menu.logistics.materials.plant
             ("menu.logistics.materials.plant", "en-US", "工厂信息_us", "菜单导航"),
@@ -1414,6 +1432,15 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             ("menu.logistics.sales.actual.trend", "zh-CN", "销售实绩推移", "菜单导航"),
             // menu.logistics.sales.actual.trend
             ("menu.logistics.sales.actual.trend", "zh-HK", "销售实绩推移_hk", "菜单导航"),
+
+            // menu.logistics.sales.gross.profit
+            ("menu.logistics.sales.gross.profit", "en-US", "销售毛利_us", "菜单导航"),
+            // menu.logistics.sales.gross.profit
+            ("menu.logistics.sales.gross.profit", "ja-JP", "销售毛利_jp", "菜单导航"),
+            // menu.logistics.sales.gross.profit
+            ("menu.logistics.sales.gross.profit", "zh-CN", "销售毛利", "菜单导航"),
+            // menu.logistics.sales.gross.profit
+            ("menu.logistics.sales.gross.profit", "zh-HK", "销售毛利_hk", "菜单导航"),
 
             // menu.logistics.sales.customer
             ("menu.logistics.sales.customer", "en-US", "客户信息_us", "菜单导航"),

@@ -29,8 +29,8 @@ function createDefaultEventBusConfig(): EventBusConfig {
     enableConsole: parseEnvBoolean(env.VITE_EVENT_ENABLE_CONSOLE, isDev),
     enableReport: parseEnvBoolean(env.VITE_EVENT_ENABLE_REPORT, !isDev),
     reportUrl: env.VITE_EVENT_REPORT_URL || undefined,
-    batchSize: Number(env.VITE_EVENT_BATCH_SIZE || env.VITE_LOG_BATCH_SIZE || 20),
-    flushIntervalMs: Number(env.VITE_EVENT_FLUSH_INTERVAL_MS || env.VITE_LOG_FLUSH_INTERVAL_MS || 10000),
+    batchSize: Number(env.VITE_EVENT_BATCH_SIZE || 20),
+    flushIntervalMs: Number(env.VITE_EVENT_FLUSH_INTERVAL_MS || 10000),
     ...createAppMeta(),
   };
 }

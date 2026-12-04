@@ -18,6 +18,7 @@ import type {
 import type {
   StandardWageRate,
   StandardWageRateCreate,
+  StandardWageRateQuery,
   StandardWageRateUpdate
 } from '@/types/accounting/controlling/standardWageRate.types';
 
@@ -36,7 +37,7 @@ const STANDARD_WAGE_RATE_API_BASE = 'TaktStandardWageRates';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<StandardWageRate>>} 分页结果
  */
-export function getStandardWageRateList(queryDto: any): Promise<TaktPagedResult<StandardWageRate>> {
+export function getStandardWageRateList(queryDto: StandardWageRateQuery): Promise<TaktPagedResult<StandardWageRate>> {
   return request<TaktPagedResult<StandardWageRate>>({
     url: `${STANDARD_WAGE_RATE_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importStandardWageRate(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportStandardWageRate(
-  query?: any,
+  query?: StandardWageRateQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

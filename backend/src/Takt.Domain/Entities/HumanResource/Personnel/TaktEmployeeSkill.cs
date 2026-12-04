@@ -65,8 +65,8 @@ public class TaktEmployeeSkill : TaktCompanyEntityBase
     /// <summary>
     /// 到期日期
     /// </summary>
-    [SugarColumn(ColumnName = "expiry_date", ColumnDescription = "到期日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? ExpiryDate { get; set; }
+    [SugarColumn(ColumnName = "valid_to", ColumnDescription = "到期日期", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     // ========================================
     // 导航属性区域

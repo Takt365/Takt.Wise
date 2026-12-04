@@ -296,7 +296,7 @@ public class TaktPurchaseForecastHeaderQueryDto : TaktPagedQuery
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
@@ -724,7 +724,7 @@ public class TaktPurchaseForecastHeaderTemplateDto
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
@@ -881,7 +881,7 @@ public class TaktPurchaseForecastHeaderImportDto
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）

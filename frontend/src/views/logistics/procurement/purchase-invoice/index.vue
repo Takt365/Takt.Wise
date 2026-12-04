@@ -561,6 +561,7 @@
  * @module views/logistics/procurement/purchase-invoice
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -791,7 +792,7 @@ function syncMasterSelection(record: PurchaseInvoiceHeaderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as PurchaseInvoiceHeaderRowRecord
+  const row = adaptGeneratedRecord<PurchaseInvoiceHeaderRowRecord>(record)
   const key = getPurchaseInvoiceHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -821,8 +822,8 @@ async function loadPurchaseInvoiceHeaderDetail(record: PurchaseInvoiceHeaderRowR
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as PurchaseInvoiceHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -837,7 +838,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'purchaseInvoiceHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'purchaseInvoiceHeaderId') ?? ''
   },
   {
     title: pi.label('purchaseInvoiceCode'),
@@ -846,7 +847,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'purchaseInvoiceCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'purchaseInvoiceCode') ?? ''
   },
   {
     title: pi.label('fiscalYear'),
@@ -855,7 +856,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'fiscalYear') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'fiscalYear') ?? ''
   },
   {
     title: pi.label('documentType'),
@@ -872,7 +873,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'documentDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'documentDate') ?? ''
   },
   {
     title: pi.label('postingDate'),
@@ -881,7 +882,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'postingDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'postingDate') ?? ''
   },
   {
     title: pi.label('transactionEventType'),
@@ -898,7 +899,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'referenceCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'referenceCode') ?? ''
   },
   {
     title: pi.label('supplierCode'),
@@ -907,7 +908,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'supplierCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'supplierCode') ?? ''
   },
   {
     title: pi.label('currencyCode'),
@@ -924,7 +925,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'exchangeRate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'exchangeRate') ?? ''
   },
   {
     title: pi.label('grossAmount'),
@@ -933,7 +934,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'grossAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'grossAmount') ?? ''
   },
   {
     title: pi.label('vatAmount'),
@@ -942,7 +943,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'vatAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'vatAmount') ?? ''
   },
   {
     title: pi.label('taxJurisdictionCode'),
@@ -951,7 +952,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'taxJurisdictionCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'taxJurisdictionCode') ?? ''
   },
   {
     title: pi.label('cashDiscountDays1'),
@@ -960,7 +961,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'cashDiscountDays1') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'cashDiscountDays1') ?? ''
   },
   {
     title: pi.label('invoiceFlag'),
@@ -969,7 +970,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'invoiceFlag') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'invoiceFlag') ?? ''
   },
   {
     title: pi.label('headerText'),
@@ -978,7 +979,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'headerText') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'headerText') ?? ''
   },
   {
     title: pi.label('reversalDocumentCode'),
@@ -987,7 +988,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'reversalDocumentCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'reversalDocumentCode') ?? ''
   },
   {
     title: pi.label('reversalFiscalYear'),
@@ -996,7 +997,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'reversalFiscalYear') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'reversalFiscalYear') ?? ''
   },
   {
     title: pi.label('taxCode'),
@@ -1005,7 +1006,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'taxCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'taxCode') ?? ''
   },
   {
     title: pi.label('supplyingCountry'),
@@ -1022,7 +1023,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'taxExchangeRate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'taxExchangeRate') ?? ''
   },
   {
     title: pi.label('baselineDate'),
@@ -1031,7 +1032,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'baselineDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'baselineDate') ?? ''
   },
   {
     title: pi.label('exchangeRateDate'),
@@ -1040,7 +1041,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'exchangeRateDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'exchangeRateDate') ?? ''
   },
   {
     title: pi.label('transactionCode'),
@@ -1049,7 +1050,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'transactionCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'transactionCode') ?? ''
   },
   {
     title: pi.label('postedBy'),
@@ -1058,7 +1059,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPurchaseInvoiceHeaderField(record, 'postedBy') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPurchaseInvoiceHeaderField(record, 'postedBy') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -1084,15 +1085,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getPurchaseInvoiceHeaderId = (record: PurchaseInvoiceHeaderRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getPurchaseInvoiceHeaderField = (record: any, field: string): any => record?.[field]
+const getPurchaseInvoiceHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -1102,7 +1102,7 @@ const getPurchaseInvoiceHeaderDictValue = (
   record: PurchaseInvoiceHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -1150,9 +1150,9 @@ async function loadData() {
     const res = await getPurchaseInvoiceHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[PurchaseInvoiceHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1252,13 +1252,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updatePurchaseInvoiceHeader(id, payload as any)
+      await updatePurchaseInvoiceHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createPurchaseInvoiceHeader(payload as any)
+      await createPurchaseInvoiceHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1287,7 +1287,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getPurchaseInvoiceHeaderTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1327,12 +1327,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1343,9 +1344,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[PurchaseInvoiceHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1358,7 +1359,9 @@ async function handleDeleteOne(record: PurchaseInvoiceHeaderRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deletePurchaseInvoiceHeaderById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deletePurchaseInvoiceHeaderById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1380,7 +1383,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deletePurchaseInvoiceHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []

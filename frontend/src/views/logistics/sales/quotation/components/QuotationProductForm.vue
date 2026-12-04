@@ -361,7 +361,8 @@
               >
                 <a-input-number
                   v-model:value="formState.taxIncludedAmount"
-                  :placeholder="pi.ph('taxIncludedAmount')"
+                  disabled
+                  :precision="5"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -373,7 +374,8 @@
               >
                 <a-input-number
                   v-model:value="formState.untaxedAmount"
-                  :placeholder="pi.ph('untaxedAmount')"
+                  disabled
+                  :precision="5"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -385,7 +387,8 @@
               >
                 <a-input-number
                   v-model:value="formState.taxAmount"
-                  :placeholder="pi.ph('taxAmount')"
+                  disabled
+                  :precision="5"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -403,19 +406,6 @@
             <a-col :span="12">
               <a-form-item :label="pi.label('quotationAmountPurchase')" name="quotationAmountPurchase">
                 <a-input-number v-model:value="formState.quotationAmountPurchase" style="width: 100%" disabled />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('pricingDate')"
-                name="pricingDate"
-              >
-                <a-date-picker
-                  v-model:value="formState.pricingDate"
-                  :placeholder="pi.ph('pricingDate')"
-                  value-format="YYYY-MM-DD"
-                  style="width: 100%"
-                />
               </a-form-item>
             </a-col>
             <a-col :span="12">
@@ -602,7 +592,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item :label="pi.label('costingDate')" name="costingDate">
-                <a-date-picker v-model:value="formState.costingDate" :placeholder="pi.ph('costingDate')" value-format="YYYY-MM-DD" style="width: 100%" allow-clear />
+                <a-date-picker
+                  v-model:value="formState.costingDate"
+                  :placeholder="pi.ph('costingDate')"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                />
               </a-form-item>
             </a-col>
             <a-col :span="12">
@@ -612,7 +607,7 @@
             </a-col>
             <a-col :span="12">
               <a-form-item :label="pi.label('taxCode')" name="taxCode">
-                <TaktSelect v-model:value="formState.taxCode" api-url="TaktTaxCodes/options" :placeholder="pi.ph('taxCode')" allow-clear />
+                <TaktSelect v-model:value="formState.taxCode" dict-type="accounting_tax_code" :placeholder="pi.ph('taxCode')" disabled />
               </a-form-item>
             </a-col>
           </a-row>
@@ -665,6 +660,7 @@
  * @module views/logistics/sales/quotation/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useSalesQuotationProductI18n } from '../composables/useQuotationProductI18n'
 
@@ -672,7 +668,7 @@ import { useSalesQuotationProductI18n } from '../composables/useQuotationProduct
 const pi = useSalesQuotationProductI18n()
 
 import type { SalesQuotationProductCreate } from '@/types/logistics/sales/quotationProduct.types'
-import { previewSalesQuotationMaterialBreakdown } from '@/api/logistics/sales/quotationHeader.api'
+import { calculateSalesQuotationRounding, previewSalesQuotationMaterialBreakdown } from '@/api/logistics/sales/quotationHeader.api'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -712,7 +708,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNumber","modelCode","materialCode","materialDescription","materialSpecification","hsCode","salesUnit","quotationQuantity","salesPerUnit","quotationUnitPrice","quotationUnitPriceMoving","quotationUnitPriceStandard","quotationUnitPricePurchase","stdMinutes","stdShorts","materialCostMoving","materialCostStandard","materialCostPurchase","laborCost","manufacturingCost","packagingCost","transportationCost","customsCost","moldCost","developmentCost","managementCost","riskCost","unitCostMoving","unitCostStandard","unitCostPurchase","profitRate","profitAmountMoving","profitAmountStandard","profitAmountPurchase","suggestedUnitPriceMoving","suggestedUnitPriceStandard","suggestedUnitPricePurchase","costingDate","isPriceOverridden","discountRate","discountAmount","taxCode","taxIncludedAmount","untaxedAmount","taxAmount","quotationAmountMoving","quotationAmountStandard","quotationAmountPurchase","pricingDate","grossWeight","netWeight","weightUnit","volume","volumeUnit","profitCenterCode","isObsolete"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNumber","modelCode","materialCode","materialDescription","materialSpecification","hsCode","salesUnit","quotationQuantity","salesPerUnit","quotationUnitPrice","quotationUnitPriceMoving","quotationUnitPriceStandard","quotationUnitPricePurchase","stdMinutes","stdShorts","materialCostMoving","materialCostStandard","materialCostPurchase","laborCost","manufacturingCost","packagingCost","transportationCost","customsCost","moldCost","developmentCost","managementCost","riskCost","unitCostMoving","unitCostStandard","unitCostPurchase","profitRate","profitAmountMoving","profitAmountStandard","profitAmountPurchase","suggestedUnitPriceMoving","suggestedUnitPriceStandard","suggestedUnitPricePurchase","costingDate","isPriceOverridden","discountRate","discountAmount","taxCode","taxIncludedAmount","untaxedAmount","taxAmount","quotationAmountMoving","quotationAmountStandard","quotationAmountPurchase","grossWeight","netWeight","weightUnit","volume","volumeUnit","profitCenterCode","isObsolete"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -735,7 +731,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   salesUnit: 'PC',
@@ -766,14 +762,85 @@ function applyFormDefaults(target: Record<string, unknown>) {
   Object.assign(target, FORM_FIELD_DEFAULTS)
 }
 
+/** 金额计算序号，丢弃过期响应 */
+let salesQuotationProductAmountSeq = 0
+
 /**
- * 新增成品行：报价数量 1，价格日期为当天
+ * 按主表税码计算本行折扣、未税、税费、含税和三套报价金额
+ * @returns {Promise<void>}
+ */
+async function applySalesQuotationProductAmounts() {
+  const taxCode = String(props.masterRow?.taxCode ?? '').trim()
+  const salesQuotationHeaderId = String(props.masterId ?? '')
+  if (!taxCode && !salesQuotationHeaderId) {
+    return
+  }
+  const current = ++salesQuotationProductAmountSeq
+  try {
+    const result = await calculateSalesQuotationRounding({
+      taxCode,
+      salesQuotationHeaderId,
+      discountAmount: Number(props.masterRow?.discountAmount ?? 0),
+      lines: [{
+        quotationQuantity: Number(formState.quotationQuantity ?? 0),
+        salesPerUnit: Number(formState.salesPerUnit ?? 1000),
+        quotationUnitPrice: Number(formState.quotationUnitPrice ?? 0),
+        quotationUnitPriceMoving: Number(formState.quotationUnitPriceMoving ?? 0),
+        quotationUnitPriceStandard: Number(formState.quotationUnitPriceStandard ?? 0),
+        quotationUnitPricePurchase: Number(formState.quotationUnitPricePurchase ?? 0),
+        discountRate: Number(formState.discountRate ?? 0),
+        discountAmount: Number(formState.discountAmount ?? 0),
+        isObsolete: Number(formState.isObsolete ?? 0),
+      }],
+    })
+    if (current !== salesQuotationProductAmountSeq) {
+      return
+    }
+    const line = result.lines[0]
+    if (!line) {
+      return
+    }
+    formState.taxCode = taxCode || formState.taxCode
+    formState.discountAmount = line.discountAmount
+    formState.untaxedAmount = line.untaxedAmount
+    formState.taxAmount = line.taxAmount
+    formState.taxIncludedAmount = line.taxIncludedAmount
+    formState.quotationAmountMoving = line.quotationAmountMoving
+    formState.quotationAmountStandard = line.quotationAmountStandard
+    formState.quotationAmountPurchase = line.quotationAmountPurchase
+  } catch {
+    // 税码未配置时保留原值，保存时由后端提示
+  }
+}
+
+watch(
+  () => [
+    formState.quotationQuantity,
+    formState.salesPerUnit,
+    formState.quotationUnitPrice,
+    formState.quotationUnitPriceMoving,
+    formState.quotationUnitPriceStandard,
+    formState.quotationUnitPricePurchase,
+    formState.discountRate,
+    formState.discountAmount,
+    formState.isObsolete,
+    props.masterId,
+    props.masterRow?.taxCode,
+    props.masterRow?.discountAmount,
+  ],
+  () => {
+    void applySalesQuotationProductAmounts()
+  },
+)
+
+/**
+ * 新增成品行：报价数量 1，核算日期为当天
  * @param target 成品行表单
  */
 function applyProductLineDefaults(target: Record<string, unknown>): void {
   target.lineNumber = 10
   target.quotationQuantity = 1
-  target.pricingDate = formatLocalDate(new Date())
+  target.costingDate = formatLocalDate(new Date())
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
@@ -789,7 +856,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.salesQuotationProductId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -802,7 +869,7 @@ watch(
       }
       applyFormDefaults(formState)
       applyProductLineDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -1104,7 +1171,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（含主表外键 salesQuotationHeaderId） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -1288,7 +1355,7 @@ function resetFields() {
   if (!props.formData?.salesQuotationProductId) {
     applyProductLineDefaults(formState)
   }
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.salesQuotationProductId)
+  applyScopeDefaults(formState, !props.formData?.salesQuotationProductId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

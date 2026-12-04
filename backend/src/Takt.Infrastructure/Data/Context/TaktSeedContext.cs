@@ -139,7 +139,7 @@ public class TaktSeedContext : IDisposable
     }
 
     /// <summary>
-    /// 获取所有实体类型（与 TaktSqlSugarContext 扫描规则一致）
+    /// 获取所有实体类型（与 TaktCoreContext 扫描规则一致）
     /// </summary>
     public static IReadOnlyList<Type> EntityTypes => _entityTypes;
 
@@ -152,7 +152,7 @@ public class TaktSeedContext : IDisposable
         IServiceProvider serviceProvider)
     {
         var configuration = serviceProvider.GetRequiredService<IConfiguration>();
-        TaktSqlSugarContext.EnsureAllTenantDatabasesReady(configuration);
+        TaktCoreContext.EnsureAllTenantDatabasesReady(configuration);
         return await TaktSeedDataCoordinator.InitializeAllAsync(serviceProvider);
     }
 

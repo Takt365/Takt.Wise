@@ -127,3 +127,129 @@ export interface DurationLogExport {
 
 }
 
+/**
+ * DurationLogQuery
+ * @description 对应后端 TaktDurationLogQueryDto
+ */
+export interface DurationLogQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；公司合并口径可用约定码） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 用户 ID ///
+   */
+  userId?: string;
+
+  /**
+   * /// 用户名（登录账号） ///
+   */
+  userName?: string;
+
+  /**
+   * /// 统计日期（自然日，不含时分秒）（范围查询-开始） ///
+   */
+  statDateStart?: string;
+
+  /**
+   * /// 统计日期（自然日，不含时分秒）（范围查询-结束） ///
+   */
+  statDateEnd?: string;
+
+  /**
+   * /// 当日累计在线时长（秒） ///
+   */
+  durationSeconds?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * DurationLogCreate
+ * @description 对应后端 TaktDurationLogCreateDto
+ */
+export interface DurationLogCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；公司合并口径可用约定码） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 用户 ID ///
+   */
+  userId: string;
+
+  /**
+   * /// 用户名（登录账号） ///
+   */
+  userName: string;
+
+  /**
+   * /// 统计日期（自然日，不含时分秒） ///
+   */
+  statDate: string;
+
+  /**
+   * /// 当日累计在线时长（秒） ///
+   */
+  durationSeconds: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}

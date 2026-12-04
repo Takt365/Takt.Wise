@@ -18,6 +18,7 @@ import type {
 import type {
   TaxCondition,
   TaxConditionCreate,
+  TaxConditionQuery,
   TaxConditionSort,
   TaxConditionStatus,
   TaxConditionUpdate
@@ -38,7 +39,7 @@ const TAX_CONDITION_API_BASE = 'TaktTaxConditions';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<TaxCondition>>} 分页结果
  */
-export function getTaxConditionList(queryDto: any): Promise<TaktPagedResult<TaxCondition>> {
+export function getTaxConditionList(queryDto: TaxConditionQuery): Promise<TaktPagedResult<TaxCondition>> {
   return request<TaktPagedResult<TaxCondition>>({
     url: `${TAX_CONDITION_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importTaxCondition(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTaxCondition(
-  query?: any,
+  query?: TaxConditionQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

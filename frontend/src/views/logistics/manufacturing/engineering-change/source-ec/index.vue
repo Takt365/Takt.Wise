@@ -470,6 +470,7 @@
  * @module views/logistics/manufacturing/engineering-change/source-ec
  */
 import '../ec-list-layout.css'
+import { adaptGeneratedRecord, readErrorMessage, readExportDownload, readRecordId } from '@/utils/taktExternalNormalize'
 import { message } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
@@ -634,7 +635,7 @@ function syncMasterSelection(record: SourceEcHeaderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as SourceEcHeaderRowRecord
+  const row = adaptGeneratedRecord<SourceEcHeaderRowRecord>(record)
   const key = getSourceEcHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -661,7 +662,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceEcHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceEcHeaderId') ?? ''
   },
   {
     title: pi.label('sourceEcCode'),
@@ -670,7 +671,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceEcCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceEcCode') ?? ''
   },
   {
     title: pi.label('sourceModel'),
@@ -679,7 +680,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceModel') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceModel') ?? ''
   },
   {
     title: pi.label('sourceTitle'),
@@ -688,7 +689,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceTitle') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceTitle') ?? ''
   },
   {
     title: pi.label('sourceStatus'),
@@ -697,7 +698,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceStatus') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceStatus') ?? ''
   },
   {
     title: pi.label('sourceIssueDate'),
@@ -706,7 +707,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceIssueDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceIssueDate') ?? ''
   },
   {
     title: pi.label('sourceTcjOwner'),
@@ -715,7 +716,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceTcjOwner') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceTcjOwner') ?? ''
   },
   {
     title: pi.label('sourceTcjDependency'),
@@ -724,7 +725,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceTcjDependency') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceTcjDependency') ?? ''
   },
   {
     title: pi.label('sourceEcMeeting'),
@@ -733,7 +734,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceEcMeeting') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceEcMeeting') ?? ''
   },
   {
     title: pi.label('sourcePpCode'),
@@ -742,7 +743,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourcePpCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourcePpCode') ?? ''
   },
   {
     title: pi.label('sourceTechnicalNoticeCode'),
@@ -751,7 +752,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceTechnicalNoticeCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceTechnicalNoticeCode') ?? ''
   },
   {
     title: pi.label('sourceImplementation'),
@@ -760,7 +761,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceImplementation') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceImplementation') ?? ''
   },
   {
     title: pi.label('sourceMainChangeReason'),
@@ -769,7 +770,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceMainChangeReason') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceMainChangeReason') ?? ''
   },
   {
     title: pi.label('sourceSecondaryChangeReason'),
@@ -778,7 +779,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceSecondaryChangeReason') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceSecondaryChangeReason') ?? ''
   },
   {
     title: pi.label('sourceSafetyRegulation'),
@@ -787,7 +788,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceSafetyRegulation') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceSafetyRegulation') ?? ''
   },
   {
     title: pi.label('sourceProgressStatus'),
@@ -796,7 +797,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceProgressStatus') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceProgressStatus') ?? ''
   },
   {
     title: pi.label('sourceSerialNumberControl'),
@@ -805,7 +806,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceSerialNumberControl') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceSerialNumberControl') ?? ''
   },
   {
     title: pi.label('sourceCustomerApproval'),
@@ -814,7 +815,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceCustomerApproval') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceCustomerApproval') ?? ''
   },
   {
     title: pi.label('sourceServiceManualRevision'),
@@ -823,7 +824,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceServiceManualRevision') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceServiceManualRevision') ?? ''
   },
   {
     title: pi.label('sourceUserManualRevision'),
@@ -832,7 +833,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceUserManualRevision') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceUserManualRevision') ?? ''
   },
   {
     title: pi.label('sourcePromotionManualRevision'),
@@ -841,7 +842,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourcePromotionManualRevision') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourcePromotionManualRevision') ?? ''
   },
   {
     title: pi.label('sourceStandardDocumentRevision'),
@@ -850,7 +851,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceStandardDocumentRevision') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceStandardDocumentRevision') ?? ''
   },
   {
     title: pi.label('sourceInformationRelease'),
@@ -859,7 +860,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceInformationRelease') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceInformationRelease') ?? ''
   },
   {
     title: pi.label('sourceCostChange'),
@@ -868,7 +869,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceCostChange') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceCostChange') ?? ''
   },
   {
     title: pi.label('sourceUnitCost'),
@@ -877,7 +878,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceUnitCost') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceUnitCost') ?? ''
   },
   {
     title: pi.label('sourceMoldModificationCost'),
@@ -886,7 +887,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceMoldModificationCost') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceMoldModificationCost') ?? ''
   },
   {
     title: pi.label('sourceRelatedDrawing'),
@@ -895,7 +896,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceRelatedDrawing') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceRelatedDrawing') ?? ''
   },
   {
     title: pi.label('sourceEcContent'),
@@ -904,21 +905,20 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSourceEcHeaderField(record, 'sourceEcContent') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceEcContent') ?? ''
   },
 ])
 
 /** 表格 row-key（优先实体主键字段） */
 const getSourceEcHeaderId = (record: SourceEcHeaderRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getSourceEcHeaderField = (record: any, field: string): any => record?.[field]
+const getSourceEcHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -960,9 +960,9 @@ async function loadData() {
     const res = await getSourceEcHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SourceEcHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1037,12 +1037,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1053,9 +1054,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SourceEcHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }

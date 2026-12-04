@@ -218,6 +218,7 @@
  * @module views/logistics/sales/condition-item
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readExportDownload, readRecordField, readRecordId, readRecordIdList, readTemplateBlob } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -395,7 +396,7 @@ function syncMasterSelection(record: SalesConditionLineRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as SalesConditionLineRowRecord
+  const row = adaptGeneratedRecord<SalesConditionLineRowRecord>(record)
   const key = getSalesConditionLineId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -425,8 +426,8 @@ async function loadSalesConditionLineDetail(record: SalesConditionLineRowRecord)
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as SalesConditionLine
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -441,7 +442,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'salesConditionLineId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'salesConditionLineId') ?? ''
   },
   {
     title: pi.label('salesConditionCode'),
@@ -450,7 +451,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'salesConditionCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'salesConditionCode') ?? ''
   },
   {
     title: pi.label('salesConditionSeq'),
@@ -459,7 +460,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'salesConditionSeq') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'salesConditionSeq') ?? ''
   },
   {
     title: pi.label('priceType'),
@@ -492,7 +493,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'scaleQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'scaleQuantity') ?? ''
   },
   {
     title: pi.label('scaleUnit'),
@@ -509,7 +510,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'scaleValue') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'scaleValue') ?? ''
   },
   {
     title: pi.label('scaleCurrencyCode'),
@@ -534,7 +535,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'price') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'price') ?? ''
   },
   {
     title: pi.label('untaxedPrice'),
@@ -543,7 +544,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'untaxedPrice') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'untaxedPrice') ?? ''
   },
   {
     title: pi.label('taxIncludedPrice'),
@@ -552,7 +553,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'taxIncludedPrice') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'taxIncludedPrice') ?? ''
   },
   {
     title: pi.label('taxAmount'),
@@ -561,7 +562,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'taxAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'taxAmount') ?? ''
   },
   {
     title: pi.label('conditionCurrencyCode'),
@@ -594,7 +595,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'minOrderQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'minOrderQuantity') ?? ''
   },
   {
     title: pi.label('roundingValue'),
@@ -603,7 +604,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'roundingValue') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'roundingValue') ?? ''
   },
   {
     title: pi.label('plannedDeliveryTimeDays'),
@@ -612,7 +613,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'plannedDeliveryTimeDays') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'plannedDeliveryTimeDays') ?? ''
   },
   {
     title: pi.label('isObsolete'),
@@ -629,7 +630,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSalesConditionLineField(record, 'remark') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesConditionLineField(record, 'remark') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -655,15 +656,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getSalesConditionLineId = (record: SalesConditionLineRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getSalesConditionLineField = (record: any, field: string): any => record?.[field]
+const getSalesConditionLineField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -673,7 +673,7 @@ const getSalesConditionLineDictValue = (
   record: SalesConditionLineRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -719,9 +719,9 @@ async function loadData() {
     const res = await getSalesConditionLineList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SalesConditionLine] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -787,13 +787,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateSalesConditionLine(id, payload as any)
+      await updateSalesConditionLine(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createSalesConditionLine(payload as any)
+      await createSalesConditionLine(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -822,7 +822,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getSalesConditionLineTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -862,12 +862,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -878,9 +879,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SalesConditionLine] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -893,7 +894,9 @@ async function handleDeleteOne(record: SalesConditionLineRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteSalesConditionLineById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteSalesConditionLineById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -915,7 +918,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteSalesConditionLineBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []

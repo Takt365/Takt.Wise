@@ -151,7 +151,7 @@ public class TaktMaterialPlant : TaktCompanyEntityBase
     /// <summary>
     /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
     /// </summary>
-    [SugarColumn(ColumnName = "profit_center", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 4, IsNullable = false)]
+    [SugarColumn(ColumnName = "profit_center", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 10, IsNullable = false)]
     public string ProfitCenter { get; set; } = string.Empty;
     /// <summary>
     /// 当前库存（基本单位数量，decimal，4 位小数）

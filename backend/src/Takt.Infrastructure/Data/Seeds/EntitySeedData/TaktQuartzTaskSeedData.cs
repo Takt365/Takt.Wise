@@ -16,6 +16,7 @@ using Takt.Domain.Entities.Accounting.Financial;
 using Takt.Domain.Entities.Foundation;
 using Takt.Domain.Interfaces;
 using Takt.Domain.Repositories;
+using Takt.Infrastructure.Services.Accounting.Controlling.Quartz;
 using Takt.Infrastructure.Services.Logistics.Manufacturing.Bom.Quartz;
 using Takt.Shared.Constants;
 using Takt.Shared.Options;
@@ -190,7 +191,7 @@ public class TaktQuartzTaskSeedData : ITaktSeedDataCoordinator
                 Description: "扫描设变执行任务超时/阻塞并 SignalR 预警（默认暂停，启用后每 30 分钟）"),
             new(
                 TaskCode: "QT_EC_BOM_DATE_REMINDER",
-                TaskName: "设变BOM生效日前后30天未实施提醒",
+                TaskName: "设变BOM有效起始日前后30天未实施提醒",
                 JobName: "ec_bom_date_reminder",
                 TaskType: TaskTypeAssembly,
                 TriggerType: TriggerTypeCron,
@@ -199,7 +200,7 @@ public class TaktQuartzTaskSeedData : ITaktSeedDataCoordinator
                 TaskStatus: TaskStatusPaused,
                 AssemblyName: "Takt.Application",
                 ClassName: TaktEcFlowConstants.QuartzHandlerEcBomDateReminderScan,
-                Description: "BOM生效日前30天、后30天，对尚未实施的部门按设变组联系邮箱再提醒（默认暂停，启用后每日 08:00）"),
+                Description: "BOM有效起始日前30天、后30天，对尚未实施的部门按设变组联系邮箱再提醒（默认暂停，启用后每日 08:00）"),
             new(
                 TaskCode: "QT_MEETING_REMINDER_SCAN",
                 TaskName: "会议开始前提醒邮件",
@@ -456,6 +457,18 @@ public class TaktQuartzTaskSeedData : ITaktSeedDataCoordinator
                 ExecuteParams: SyncStagingParams,
                 Description: "每月 3 日 01:16：总账凭证(HEADER/LINE)（主子表；源库回填 general_ledger_voucher_header_id；月度；以手动为主；默认暂停）"),
             new(
+                TaskCode: "QT_SYNC_PV",
+                TaskName: "源数据同步：利润中心凭证",
+                JobName: "sync_pv",
+                TaskType: TaskTypeSql,
+                SqlScript: "Quartz/sync_pv.sql",
+                TriggerType: TriggerTypeCron,
+                IntervalSeconds: 0,
+                CronExpression: "0 20 1 3 * ?",
+                TaskStatus: TaskStatusPaused,
+                ExecuteParams: SyncStagingParams,
+                Description: "每月 3 日 01:20：利润中心凭证（单表 takt_accounting_financial_profit_center_voucher；唯一键工厂+凭证编号+序号；源库原样同步；月度；以手动为主；默认暂停；须在计算材料费之前）"),
+            new(
                 TaskCode: "QT_SYNC_AP",
                 TaskName: "源数据同步：应付凭证(HEADER/LINE)",
                 JobName: "sync_ap",
@@ -515,6 +528,30 @@ public class TaktQuartzTaskSeedData : ITaktSeedDataCoordinator
                 TaskStatus: TaskStatusPaused,
                 ExecuteParams: SyncStagingParams,
                 Description: "每月 3 日 01:35：销售订单(HEADER/LINE)（主子表；源库回填 sales_order_header_id；月度；以手动为主；默认暂停）"),
+            new(
+                TaskCode: "QT_SYNC_SF",
+                TaskName: "源数据同步：销售预测(HEADER/LINE)",
+                JobName: "sync_sf",
+                TaskType: TaskTypeSql,
+                SqlScript: "Quartz/sync_sf.sql",
+                TriggerType: TriggerTypeCron,
+                IntervalSeconds: 0,
+                CronExpression: "0 40 1 3 * ?",
+                TaskStatus: TaskStatusPaused,
+                ExecuteParams: SyncStagingParams,
+                Description: "每月 3 日 01:40：销售预测(HEADER/LINE)（主子表；唯一键工厂+sales_plan_code；财年、计划月份、供应商、计划版本在主表；明细按物料挂 sales_plan_id；月度；以手动为主；默认暂停）"),
+            new(
+                TaskCode: "QT_SYNC_SF_ST",
+                TaskName: "更新：销售预测计划状态",
+                JobName: "sync_sf_st",
+                TaskType: TaskTypeSql,
+                SqlScript: "Quartz/sync_sf_st.sql",
+                TriggerType: TriggerTypeCron,
+                IntervalSeconds: 0,
+                CronExpression: "0 45 1 3 * ?",
+                TaskStatus: TaskStatusPaused,
+                ExecuteParams: SyncTargetOnlyParams,
+                Description: "每月 3 日 01:45：按编码年周收口计划状态。每月最后一周保持启用，同月其余周改为禁用；锁定不改；须在 QT_SYNC_SF 之后；默认暂停"),
             new(
                 TaskCode: "QT_SYNC_AD",
                 TaskName: "源数据同步：行政区划",
@@ -751,6 +788,45 @@ public class TaktQuartzTaskSeedData : ITaktSeedDataCoordinator
                 ClassName: nameof(TaktBomModelAvgCostJobHandler),
                 ExecuteParams: SyncTargetOnlyParams,
                 Description: "每月 3 日 05:00 计算机种平均成本：按工厂+物料类型+机种+月份重算机种月均（不回填机种/物料类型，须先 QT_SYNC_BOM_HEADER_BK；立即执行须选目标库+核算月；月度；以手动为主；默认暂停）"),
+            new(
+                TaskCode: "QT_BOM_MODEL_AVG_COST_RECAL",
+                TaskName: "重算机种平均成本",
+                JobName: "bom_model_avg_cost_recal",
+                TaskType: TaskTypeAssembly,
+                TriggerType: TriggerTypeCron,
+                IntervalSeconds: 0,
+                CronExpression: "0 10 5 3 * ?",
+                TaskStatus: TaskStatusPaused,
+                AssemblyName: "Takt.Infrastructure",
+                ClassName: nameof(TaktBomModelAvgCostRecalculateJobHandler),
+                ExecuteParams: SyncTargetOnlyParams,
+                Description: "每月 3 日 05:10 重算机种平均成本：已有月均和月均为 0 的行都按当前产品金额重算并写回，旧值记入 ExtField（口径同 QT_BOM_MODEL_AVG_COST_SUM；立即执行须选目标库+核算月；月度；默认暂停）"),
+            new(
+                TaskCode: "QT_MATERIAL_COST_BK",
+                TaskName: "新增：材料费",
+                JobName: "material_cost_bk",
+                TaskType: TaskTypeAssembly,
+                TriggerType: TriggerTypeCron,
+                IntervalSeconds: 0,
+                CronExpression: "0 20 5 3 * ?",
+                TaskStatus: TaskStatusPaused,
+                AssemblyName: "Takt.Infrastructure",
+                ClassName: nameof(TaktMaterialCostBackfillJobHandler),
+                ExecuteParams: "{\"sourceDatabase\":\"zTakt_000_Dev\"}",
+                Description: "每月 3 日 05:20 按所选会计期间新增材料费：汇总该期间利润中心凭证的交易数量与交易金额，单位 BOM 成本取同期 BOM 材料成本（产品月计算，为 0 时用产品月成本），总材料费=交易数量×单位 BOM 成本，比率=总材料费÷交易金额×100；同键已存在则跳过、不覆盖；立即执行须选源库+会计期间；建议在计算材料成本之后；默认暂停"),
+            new(
+                TaskCode: "QT_MATERIAL_COST_RECALC",
+                TaskName: "重算：材料费",
+                JobName: "material_cost_recalc",
+                TaskType: TaskTypeAssembly,
+                TriggerType: TriggerTypeCron,
+                IntervalSeconds: 0,
+                CronExpression: "0 30 5 3 * ?",
+                TaskStatus: TaskStatusPaused,
+                AssemblyName: "Takt.Infrastructure",
+                ClassName: nameof(TaktMaterialCostRecalculateJobHandler),
+                ExecuteParams: "{\"sourceDatabase\":\"zTakt_000_Dev\"}",
+                Description: "每月 3 日 05:30 按所选会计期间重算材料费：口径同 QT_MATERIAL_COST_BK；已有行把改前、改后的物料描述、物料类型、停产状态、交易数量、交易金额、单位 BOM 成本、总材料费、材料费比率完整追加到 ExtField._bk.material_cost 后再覆盖，没有的行新增；立即执行须选源库+会计期间；建议在新增材料费之后；默认暂停"),
         };
     }
 

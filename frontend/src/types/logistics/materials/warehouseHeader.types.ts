@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { WarehouseBinLocationUpdate } from '@/types/logistics/materials/warehouseBinLocation.types';
 
 /**
  * Takt仓库主数据主表实体（公司级；按工厂划分仓储地点；一对多库位）
@@ -99,7 +100,6 @@ export interface WarehouseHeader extends CompanyDtoBase {
   binLocations?: WarehouseBinLocation[];
 
 }
-
 
 /**
  * WarehouseHeader 分页查询 DTO
@@ -215,7 +215,6 @@ export interface WarehouseHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建WarehouseHeader DTO
  * 对应前端 WarehouseHeaderCreate
@@ -319,7 +318,6 @@ export interface WarehouseHeaderCreate {
 
 }
 
-
 /**
  * 更新WarehouseHeader DTO
  * 继承 TaktWarehouseHeaderCreateDto，添加 WarehouseHeaderId 字段
@@ -335,10 +333,9 @@ export interface WarehouseHeaderUpdate extends WarehouseHeaderCreate {
   /**
    * 库位列表（主子表关系；TaktWarehouseBinLocation）（子表，级联保存）
    */
-  binLocations?: any;
+  binLocations?: WarehouseBinLocationUpdate[];
 
 }
-
 
 /**
  * WarehouseHeader 状态更新 DTO
@@ -358,7 +355,6 @@ export interface WarehouseHeaderStatus {
 
 }
 
-
 /**
  * WarehouseHeader 排序更新 DTO
  * 对应前端 WarehouseHeaderSort
@@ -377,7 +373,6 @@ export interface WarehouseHeaderSort {
 
 }
 
-
 /**
  * WarehouseHeader 内置更新 DTO
  * 对应前端 WarehouseHeaderBuiltIn
@@ -395,7 +390,6 @@ export interface WarehouseHeaderBuiltIn {
   isBuiltIn: number;
 
 }
-
 
 /**
  * WarehouseHeader 导入模板行 DTO
@@ -500,7 +494,6 @@ export interface WarehouseHeaderTemplate {
 
 }
 
-
 /**
  * WarehouseHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 WarehouseHeaderImport
@@ -603,7 +596,6 @@ export interface WarehouseHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * WarehouseHeader 导出 DTO（独立实现，不继承响应 Dto）

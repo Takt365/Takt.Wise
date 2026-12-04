@@ -56,7 +56,7 @@
 
     <!-- 表格 -->
     <TaktSingleTable
-      entity-scope="tenant"
+      entity-scope="tenant-culture"
       :columns="columns"
       :visible-column-keys="visibleColumnKeys"
       :large-screen-column-count="9"
@@ -201,7 +201,7 @@
     />
 
     <TaktColumnDrawer
-      entity-scope="tenant"
+      entity-scope="tenant-culture"
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
@@ -215,6 +215,7 @@
 
 <script setup lang="ts">
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { adaptGeneratedRecord } from '@/utils/taktExternalNormalize'
 /**
  * 用户列表页脚本模块。
  * - API：@/api/identity/user.api；表单子组件为 ./components/UserForm.vue。
@@ -363,7 +364,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => {
+    customRender: ({ record }: { record: Record<string, unknown> }) => {
       return getUserField(record, 'userId') || ''
     }
   },
@@ -495,7 +496,7 @@ type UserTableRow = Record<string, unknown>
  * 将表格行记录收窄为 User
  * @param record 表格行
  */
-const asUserRow = (record: UserTableRow): User => record as unknown as User
+const asUserRow = (record: UserTableRow): User => adaptGeneratedRecord<User>(record)
 
 /** 表格 row-key */
 const userRowKey = (record: UserTableRow) => getUserId(asUserRow(record))
@@ -533,7 +534,7 @@ const isAdminUser = (user: User | null): boolean => {
  * @returns {User} 用户行
  */
 function toUserRecord(record: Record<string, unknown>): User {
-  return record as unknown as User
+  return adaptGeneratedRecord<User>(record)
 }
 
 // 更新/删除按钮禁用状态（表格无选中时自动灰色；基于 selecmedRows 保证与表格勾选一致）
@@ -619,7 +620,7 @@ const loadData = async () => {
 
     dataSource.value = items
     total.value = totalCount
-  } catch (error: any) {
+  } catch (error: unknown) {
     userLogger.error('加载数据失败', { action: 'loadData' }, error)
     message.error(error.message || t('common.feedback.load.data.failed'))
     dataSource.value = []
@@ -751,7 +752,7 @@ const handleDeleteOne = (record: User) => {
         await deleteUserById(getUserId(record))
         message.success(t('common.feedback.deleted'))
         loadData()
-      } catch (error: any) {
+      } catch (error: unknown) {
         message.error(error.message || t('common.feedback.delete.failed'))
       } finally {
         loading.value = false
@@ -788,7 +789,7 @@ const handleDelete = () => {
         selecmedRowKeys.value = []
         selecmedRow.value = null
         loadData()
-      } catch (error: any) {
+      } catch (error: unknown) {
         message.error(error.message || t('common.feedback.delete.failed'))
       } finally {
         loading.value = false
@@ -860,7 +861,7 @@ const handleChangePasswordSubmit = async () => {
     changePasswordVisible.value = false
     currentChangePasswordUser.value = null
     changePasswordFormRef.value?.resetFields()
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error.errorFields) {
       // 表单验证错误
       return
@@ -900,7 +901,7 @@ const handleResetPassword = (record: User) => {
         })
         message.success(t('common.feedback.action.success', { action: t('common.page.button.reset') + ' ' + t('common.page.button.password') }))
         loadData()
-      } catch (error: any) {
+      } catch (error: unknown) {
         message.error(error.message || t('common.feedback.action.failed', { action: t('common.page.button.reset') + ' ' + t('common.page.button.password') }))
       } finally {
         loading.value = false
@@ -927,7 +928,7 @@ const handleUnlock = (record: User) => {
         await unlock({ userId: getUserId(record) })
         message.success(t('common.feedback.action.success', { action: t('common.page.button.unlock') }))
         loadData()
-      } catch (error: any) {
+      } catch (error: unknown) {
         message.error(error.message || t('common.feedback.action.failed', { action: t('common.page.button.unlock') }))
       } finally {
         loading.value = false
@@ -1025,7 +1026,7 @@ const handleExport = async () => {
     }, 100)
     
     message.success(t('common.feedback.export.success'))
-  } catch (error: any) {
+  } catch (error: unknown) {
     userLogger.error('导出失败', { action: 'export' }, error)
     message.error(error.message || t('common.feedback.export.failed'))
   } finally {
@@ -1039,7 +1040,7 @@ const handleAdvancedQuery = () => {
 }
 
 // 高级查询提交
-const handleAdvancedQuerySubmit = (_values?: Record<string, any>) => {
+const handleAdvancedQuerySubmit = (_values?: Record<string, unknown>) => {
   currentPage.value = getTaktDefaultPageIndex()
   loadData()
   advancedQueryVisible.value = false
@@ -1135,7 +1136,7 @@ const handleFormSubmit = async () => {
     
     formVisible.value = false
     loadData()
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error.errorFields) {
       // 表单验证错误
       return

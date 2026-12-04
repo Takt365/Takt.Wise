@@ -90,6 +90,7 @@
  * 来源设变录入：展示尚未导入设变主的来源设变，加载草稿至 ec-form（不落库）
  */
 import { message } from 'ant-design-vue'
+import { readErrorMessage } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import type { SorterResult } from 'ant-design-vue/es/table/interface'
 import { useI18n } from 'vue-i18n'
@@ -346,8 +347,7 @@ async function loadPlantMapping(): Promise<boolean> {
     mappedPlantCode.value = result.plantCode ?? ''
     return !!mappedPlantCode.value
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     mappedPlantCode.value = ''
     mappedCompanyCode.value = ''
     return false
@@ -377,8 +377,7 @@ async function loadData(): Promise<void> {
     dataSource.value = result.data ?? []
     total.value = result.total ?? 0
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
   } finally {
     listLoading.value = false
   }
@@ -490,8 +489,7 @@ async function handleLoadToForm(): Promise<void> {
     }
     emit('draft-ready', formDraft)
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.operation.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.operation.failed')))
   } finally {
     draftLoading.value = false
   }

@@ -19,6 +19,7 @@ import type {
   PurchaseInvoiceLine,
   PurchaseInvoiceLineCreate,
   PurchaseInvoiceLineObsolete,
+  PurchaseInvoiceLineQuery,
   PurchaseInvoiceLineUpdate
 } from '@/types/logistics/procurement/purchaseInvoiceLine.types';
 
@@ -37,7 +38,7 @@ const PURCHASE_INVOICE_LINE_API_BASE = 'TaktPurchaseInvoiceLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseInvoiceLine>>} 分页结果
  */
-export function getPurchaseInvoiceLineList(queryDto: any): Promise<TaktPagedResult<PurchaseInvoiceLine>> {
+export function getPurchaseInvoiceLineList(queryDto: PurchaseInvoiceLineQuery): Promise<TaktPagedResult<PurchaseInvoiceLine>> {
   return request<TaktPagedResult<PurchaseInvoiceLine>>({
     url: `${PURCHASE_INVOICE_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importPurchaseInvoiceLine(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseInvoiceLine(
-  query?: any,
+  query?: PurchaseInvoiceLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -14,6 +14,11 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { SopExecStepUpdate } from '@/types/logistics/manufacturing/sop/execStep.types';
+
+import type { SopExecScanUpdate } from '@/types/logistics/manufacturing/sop/execScan.types';
+
+import type { SopExecArgumentUpdate } from '@/types/logistics/manufacturing/sop/sopExecArgument.types';
 
 /**
  * SOP 工位执行追溯实体
@@ -165,7 +170,6 @@ export interface SopExecHeader extends CompanyDtoBase {
 
 }
 
-
 /**
  * SopExecHeader 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -305,7 +309,6 @@ export interface SopExecQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建SopExecHeader DTO
  * 对应前端 SopExecCreate
@@ -439,7 +442,6 @@ export interface SopExecCreate {
 
 }
 
-
 /**
  * 更新SopExecHeader DTO
  * 继承 TaktSopExecHeaderCreateDto，添加 SopExecHeaderId 字段
@@ -455,20 +457,19 @@ export interface SopExecUpdate extends SopExecCreate {
   /**
    * 工步执行明细（子表，级联保存）
    */
-  steps?: any;
+  steps?: SopExecStepUpdate[];
 
   /**
    * 扫码记录（子表，级联保存）
    */
-  scans?: any;
+  scans?: SopExecScanUpdate[];
 
   /**
    * 作业参数（子表，级联保存）
    */
-  arguments?: any;
+  arguments?: SopExecArgumentUpdate[];
 
 }
-
 
 /**
  * SopExecHeader 状态更新 DTO
@@ -487,7 +488,6 @@ export interface SopExecStatus {
   execStatus: number;
 
 }
-
 
 /**
  * SopExecHeader 导入模板行 DTO
@@ -622,7 +622,6 @@ export interface SopExecTemplate {
 
 }
 
-
 /**
  * SopExecHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SopExecImport
@@ -755,7 +754,6 @@ export interface SopExecImport {
   remark?: string;
 
 }
-
 
 /**
  * SopExecHeader 导出 DTO（独立实现，不继承响应 Dto）

@@ -10,7 +10,6 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-
 /**
  * 服务请求统计查询 DTO（按请求日期区间）
  * 对应前端 ServiceRequestStatQuery
@@ -28,7 +27,6 @@ export interface ServiceRequestStatQuery {
   requestDateEnd?: string;
 
 }
-
 
 /**
  * 服务请求统计 DTO
@@ -48,7 +46,6 @@ export interface ServiceRequestStat {
 
 }
 
-
 /**
  * 服务订单统计查询 DTO（按订单日期区间）
  * 对应前端 ServiceOrderStatQuery
@@ -66,7 +63,6 @@ export interface ServiceOrderStatQuery {
   orderDateEnd?: string;
 
 }
-
 
 /**
  * 服务订单统计 DTO
@@ -91,7 +87,6 @@ export interface ServiceOrderStat {
 
 }
 
-
 /**
  * 服务工单统计查询 DTO（按创建时间区间）
  * 对应前端 ServiceTicketStatQuery
@@ -109,7 +104,6 @@ export interface ServiceTicketStatQuery {
   createdAtEnd?: string;
 
 }
-
 
 /**
  * 服务工单统计 DTO
@@ -139,25 +133,23 @@ export interface ServiceTicketStat {
 
 }
 
-
 /**
- * 服务合同统计查询 DTO（按生效日期区间）
+ * 服务合同统计查询 DTO（按有效起始日区间）
  * 对应前端 ServiceContractStatQuery
  * @description 对应后端 TaktServiceContractStatQueryDto
  */
 export interface ServiceContractStatQuery {
   /**
-   * 生效日期（范围-开始；默认当月 1 日）
+   * 有效起始日（范围-开始；默认当月 1 日）
    */
-  effectiveDateStart?: string;
+  validFromStart?: string;
 
   /**
-   * 生效日期（范围-结束；默认当月最后一日）
+   * 有效起始日（范围-结束；默认当月最后一日）
    */
-  effectiveDateEnd?: string;
+  validFromEnd?: string;
 
 }
-
 
 /**
  * 服务合同统计 DTO

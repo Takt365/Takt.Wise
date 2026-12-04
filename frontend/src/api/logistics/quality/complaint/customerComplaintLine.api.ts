@@ -19,6 +19,7 @@ import type {
   CustomerComplaintLine,
   CustomerComplaintLineCreate,
   CustomerComplaintLineObsolete,
+  CustomerComplaintLineQuery,
   CustomerComplaintLineStatus,
   CustomerComplaintLineUpdate
 } from '@/types/logistics/quality/complaint/customerComplaintLine.types';
@@ -38,7 +39,7 @@ const CUSTOMER_COMPLAINT_ITEM_API_BASE = 'TaktCustomerComplaintLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CustomerComplaintLine>>} 分页结果
  */
-export function getCustomerComplaintLineList(queryDto: any): Promise<TaktPagedResult<CustomerComplaintLine>> {
+export function getCustomerComplaintLineList(queryDto: CustomerComplaintLineQuery): Promise<TaktPagedResult<CustomerComplaintLine>> {
   return request<TaktPagedResult<CustomerComplaintLine>>({
     url: `${CUSTOMER_COMPLAINT_ITEM_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importCustomerComplaintLine(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCustomerComplaintLine(
-  query?: any,
+  query?: CustomerComplaintLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

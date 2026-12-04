@@ -77,12 +77,12 @@ export function buildMenuUploadPath(menu: MenuTree): string {
 }
 
 /**
- * 上传路径规范化（用于兼容旧数据 uploads/humanresource 与 uploads/human-resource）
+ * 上传路径规范化（小写，用于匹配）
  * @param uploadPath 上传路径
- * @returns {string} 去连字符小写
+ * @returns {string} 小写路径
  */
 function normalizeUploadPathForMatch(uploadPath: string): string {
-  return uploadPath.trim().toLowerCase().replace(/-/g, '')
+  return uploadPath.trim().toLowerCase()
 }
 
 /**
@@ -116,9 +116,7 @@ export function resolveUploadPathLabel(
   }
   const normalizedPath = normalizeUploadPathForMatch(path)
   const matched = listRootModuleDirectoryMenus(menus).find(
-    (menu) =>
-      buildMenuUploadPath(menu) === path ||
-      normalizeUploadPathForMatch(buildMenuUploadPath(menu)) === normalizedPath
+    (menu) => normalizeUploadPathForMatch(buildMenuUploadPath(menu)) === normalizedPath
   )
   return matched ? `${getRootMenuLabel(matched)} · ${path}` : path
 }

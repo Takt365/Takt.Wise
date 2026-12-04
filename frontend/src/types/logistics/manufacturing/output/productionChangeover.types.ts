@@ -360,3 +360,134 @@ export interface ProductionChangeoverExport {
 
 }
 
+/**
+ * ProductionChangeoverCreate
+ * @description 对应后端 TaktProductionChangeoverCreateDto
+ */
+export interface ProductionChangeoverCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 生产工厂（回填：随工单） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 生产类别（字典 logistics_manufacturing_prod_category；存 DictValue：EPP/FPP/RWP/MDP/CPP） ///
+   */
+  prodCategory?: string;
+
+  /**
+   * /// 切换类别（字典 logistics_manufacturing_changeover_category；存 DictValue：ASSY/PCBA） ///
+   */
+  changeoverCategory: string;
+
+  /**
+   * /// 生产日期 ///
+   */
+  prodDate: string;
+
+  /**
+   * /// 生产班组（选项 TaktProductionTeams/options，存 TeamCode，ExtValue=PlantCode 按工厂过滤） ///
+   */
+  teamCode?: string;
+
+  /**
+   * /// 当前工单（切换前工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤） ///
+   */
+  currentProdOrderCode: string;
+
+  /**
+   * /// 当前机种（回填：随工单） ///
+   */
+  currentModelCode: string;
+
+  /**
+   * /// 切换后工单（切换目标工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤） ///
+   */
+  changeoverProdOrderCode: string;
+
+  /**
+   * /// 切换后机种（回填：随工单） ///
+   */
+  changeoverModelCode: string;
+
+  /**
+   * /// 切换次数 ///
+   */
+  changeoverCount: number;
+
+  /**
+   * /// 切换时间（单次，单位：分钟） ///
+   */
+  changeoverTime: number;
+
+  /**
+   * /// 仪设时间（仪器/设备设置耗时，单位：分钟） ///
+   */
+  instrumentSetupTime: number;
+
+  /**
+   * /// 切换总时间（单位：分钟） ///
+   */
+  totalChangeoverTime: number;
+
+  /**
+   * /// 读取SOP时间（单位：分钟） ///
+   */
+  readSopTime: number;
+
+  /**
+   * /// 学习时间（切换学习/培训耗时，单位：分钟） ///
+   */
+  learningTime: number;
+
+  /**
+   * /// 人数（参与切换人数） ///
+   */
+  personCount: number;
+
+  /**
+   * /// 学习总时间（单位：分钟） ///
+   */
+  totalLearningTime: number;
+
+  /**
+   * /// SOP总时间（单位：分钟） ///
+   */
+  totalSopTime: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * ProductionChangeoverUpdate
+ * @description 对应后端 TaktProductionChangeoverUpdateDto
+ */
+export interface ProductionChangeoverUpdate extends ProductionChangeoverCreate {
+  /**
+   * /// ProductionChangeoverID（标识要更新的实体） ///
+   */
+  productionChangeoverId: string;
+}

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/identity
 // 文件名称：menu.api.ts
-// 创建时间：2026-06-24
+// 创建时间：2026-11-27
 // 创建人：Takt365(Auto Generated)
 // 功能描述：identity 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -17,7 +17,9 @@ import type {
 } from '@/types/common.types';
 import type {
   Menu,
+  MenuAssignTreeQuery,
   MenuCreate,
+  MenuQuery,
   MenuSort,
   MenuStatus,
   MenuTree,
@@ -39,7 +41,7 @@ const MENU_API_BASE = 'TaktMenus';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Menu>>} 分页结果
  */
-export function getMenuList(queryDto: any): Promise<TaktPagedResult<Menu>> {
+export function getMenuList(queryDto: MenuQuery): Promise<TaktPagedResult<Menu>> {
   return request<TaktPagedResult<Menu>>({
     url: `${MENU_API_BASE}/list`,
     method: 'get',
@@ -73,6 +75,19 @@ export function getMenuTree(parentId: string, includeDisabled: boolean): Promise
       parentId,
       includeDisabled
     },
+  });
+}
+
+/**
+ * 角色菜单分配：互斥懒加载树（未分配 / 已分配各一层）
+ * @param {MenuAssignTreeQuery} queryDto 父级、侧别、已分配 Id
+ * @returns {Promise<MenuTree[]>} 树形一层
+ */
+export function getMenuAssignTree(queryDto: MenuAssignTreeQuery): Promise<MenuTree[]> {
+  return request<MenuTree[]>({
+    url: `${MENU_API_BASE}/assign-tree`,
+    method: 'post',
+    data: queryDto,
   });
 }
 
@@ -160,50 +175,26 @@ export function updateMenuSort(dto: MenuSort): Promise<Menu> {
 
 /**
  * 获取菜单树形选项列表
- * @returns {Promise<TaktTreeSelectOption[]>} 树形选项
- */
-/**
- * 获取菜单树形选项（懒加载：传 parentId 仅一层；不传默认根）
- * @param parentId 父级菜单 Id（string；默认 '0'）
- * @param keyword 可选关键字（当前层 MenuName）
- * @param valueBy 可选：name=按菜单名称作 DictValue（嵌套整树，单据类型用）
+ * @param {string} parentId parentId
+ * @param {string} plantCode plantCode
+ * @param {string} keyword keyword
+ * @param {string} valueBy valueBy
  * @returns {Promise<TaktTreeSelectOption[]>} 树形选项
  */
 export function getMenuTreeOptions(
-  parentId: string = '0',
+  parentId: string,
+  plantCode?: string,
   keyword?: string,
-  valueBy?: string,
+  valueBy?: string
 ): Promise<TaktTreeSelectOption[]> {
   return request<TaktTreeSelectOption[]>({
     url: `${MENU_API_BASE}/tree-options`,
     method: 'get',
     params: {
       parentId,
-      ...(keyword ? { keyword } : {}),
-      ...(valueBy ? { valueBy } : {}),
-    },
-  });
-}
-
-/**
- * 角色菜单分配：互斥懒加载树（一层）
- * @param parentId 父级 Id（'0'=根；根含父在对侧的提升节点）
- * @param assignedSide true=已分配侧；false=未分配侧
- * @param assignedMenuIds 当前已分配菜单 Id
- * @returns {Promise<MenuTree[]>} 一层节点
- */
-export function getMenuAssignTree(
-  parentId: string,
-  assignedSide: boolean,
-  assignedMenuIds: string[],
-): Promise<MenuTree[]> {
-  return request<MenuTree[]>({
-    url: `${MENU_API_BASE}/assign-tree`,
-    method: 'post',
-    data: {
-      parentId,
-      assignedSide,
-      assignedMenuIds,
+      plantCode,
+      keyword,
+      valueBy
     },
   });
 }
@@ -261,7 +252,7 @@ export function importMenu(file: globalThis.File, sheetName?: string): Promise<{
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMenu(
-  query?: any,
+  query?: MenuQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

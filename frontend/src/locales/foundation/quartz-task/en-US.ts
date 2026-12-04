@@ -19,6 +19,11 @@ export default {
       costingMonthPlaceholder: 'Select costing month',
       costingMonthRequired: 'Please select a costing month',
       hint: 'Target database and costing month are both required. Cron without params uses the current month and task ExecuteParams for the database.',
+      sourceModalTitle: 'Select source database and accounting period',
+      accountingPeriod: 'Accounting period',
+      accountingPeriodPlaceholder: 'Select accounting period',
+      accountingPeriodRequired: 'Please select an accounting period',
+      sourceHint: 'Aggregate profit-center vouchers for the selected period and compute material cost. Insert adds new rows only. Recalculate overwrites existing rows and appends a full before/after field log to the extension field.',
       scope: 'This task filters only company {company} and plant {plant}.',
     },
     executeDb: {

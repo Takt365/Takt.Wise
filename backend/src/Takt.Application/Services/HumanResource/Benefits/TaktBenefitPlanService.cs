@@ -363,16 +363,16 @@ public class TaktBenefitPlanService : TaktServiceBase, ITaktBenefitPlanService
             exp = exp.And(x => x.EnrollmentDate <= enrollmentDateEnd);
         }
 
-        if (queryDto?.ExpiryDateStart.HasValue == true)
+        if (queryDto?.ValidToStart.HasValue == true)
         {
-            var expiryDateStart = queryDto.ExpiryDateStart.Value;
-            exp = exp.And(x => x.ExpiryDate >= expiryDateStart);
+            var validToStart = queryDto.ValidToStart.Value;
+            exp = exp.And(x => x.ValidTo >= validToStart);
         }
 
-        if (queryDto?.ExpiryDateEnd.HasValue == true)
+        if (queryDto?.ValidToEnd.HasValue == true)
         {
-            var expiryDateEnd = queryDto.ExpiryDateEnd.Value;
-            exp = exp.And(x => x.ExpiryDate <= expiryDateEnd);
+            var validToEnd = queryDto.ValidToEnd.Value;
+            exp = exp.And(x => x.ValidTo <= validToEnd);
         }
 
         if (queryDto?.CreatedAtStart.HasValue == true)
@@ -445,7 +445,7 @@ public class TaktBenefitPlanService : TaktServiceBase, ITaktBenefitPlanService
         {
             return true;
         }
-        if (queryDto.ExpiryDateStart.HasValue || queryDto.ExpiryDateEnd.HasValue)
+        if (queryDto.ValidToStart.HasValue || queryDto.ValidToEnd.HasValue)
         {
             return true;
         }

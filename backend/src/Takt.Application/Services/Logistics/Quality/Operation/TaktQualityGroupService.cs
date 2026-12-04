@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Quality.Operation
 // 文件名称：TaktQualityGroupService.cs
-// 创建时间：2026-07-09
+// 创建时间：2026-12-04
 // 创建人：Takt365(Cursor AI)
 // 功能描述：质量组主数据应用服务实现
 // 
@@ -55,12 +55,20 @@ public class TaktQualityGroupService : TaktServiceBase, ITaktQualityGroupService
     }
 
     /// <summary>
-    /// 获取质量组主数据列表（分页）
+    /// 获取质量组主数据列表（分页；无业务查询条件时返回空结果）
     /// </summary>
     /// <param name="queryDto">查询DTO</param>
     /// <returns>分页结果</returns>
     public async Task<TaktPagedResult<TaktQualityGroupDto>> GetQualityGroupListAsync(TaktQualityGroupQueryDto queryDto)
     {
+        if (!HasAnyListQueryFilter(queryDto))
+        {
+            return TaktPagedResult<TaktQualityGroupDto>.Create(
+                new List<TaktQualityGroupDto>(),
+                0,
+                queryDto.PageIndex,
+                queryDto.PageSize);
+        }
         var predicate = QueryExpression(queryDto);
         var (data, total) = await _qualityGroupRepository.GetPagedAsync(
             queryDto.PageIndex,
@@ -257,6 +265,31 @@ public class TaktQualityGroupService : TaktServiceBase, ITaktQualityGroupService
     }
 
     /// <summary>
+    /// 更新质量组主数据内置
+    /// </summary>
+    /// <param name="dto">内置 DTO</param>
+    /// <returns>DTO</returns>
+    public async Task<TaktQualityGroupDto> UpdateQualityGroupBuiltInAsync(TaktQualityGroupBuiltInDto dto)
+    {
+        var entity = await _qualityGroupRepository.GetByIdAsync(dto.QualityGroupId);
+        if (entity == null)
+        {
+            throw new TaktBusinessException("质量组主数据不存在");
+        }
+        if (dto.IsBuiltIn is not 0 and not 1)
+        {
+            throw new TaktBusinessException("内置必须为字典 sys_yes_no 合法值（0=否，1=是）");
+        }
+        if (entity.IsBuiltIn == 1 && dto.IsBuiltIn != 1)
+        {
+            throw new TaktBusinessException("不允许取消内置质量组主数据标识");
+        }
+        entity.IsBuiltIn = dto.IsBuiltIn;
+        await _qualityGroupRepository.UpdateAsync(entity);
+        return await GetQualityGroupByIdAsync(dto.QualityGroupId) ?? throw new TaktBusinessException("质量组主数据不存在");
+    }
+
+    /// <summary>
     /// 获取导入模板
     /// </summary>
     /// <param name="sheetName">工作表名称</param>
@@ -287,6 +320,9 @@ public class TaktQualityGroupService : TaktServiceBase, ITaktQualityGroupService
             return (0, 0, errors);
         }
         var importSeenKeys = new HashSet<string>(StringComparer.Ordinal);
+        var importSortMax = await _qualityGroupRepository.GetMaxIntAsync(
+            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode,
+            x => x.SortOrder);
         for (var i = 0; i < rows.Count; i++)
         {
             try
@@ -309,10 +345,8 @@ public class TaktQualityGroupService : TaktServiceBase, ITaktQualityGroupService
                 }
                 if (entity.SortOrder <= 0)
                 {
-                    var maxSort = await _qualityGroupRepository.GetMaxIntAsync(
-                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode,
-                        x => x.SortOrder);
-                    entity.SortOrder = _sortOrderGenerator.GenerateNext(maxSort);
+                    entity.SortOrder = _sortOrderGenerator.GenerateNext(importSortMax);
+                    importSortMax = entity.SortOrder;
                 }
                 await _qualityGroupRepository.CreateAsync(entity);
                 success += 1;
@@ -335,7 +369,15 @@ public class TaktQualityGroupService : TaktServiceBase, ITaktQualityGroupService
     /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportQualityGroupAsync(TaktQualityGroupQueryDto? query = null, string? sheetName = null, string? fileName = null)
     {
-        var predicate = QueryExpression(query ?? new TaktQualityGroupQueryDto());
+        var queryDto = query ?? new TaktQualityGroupQueryDto();
+        if (!HasAnyListQueryFilter(queryDto))
+        {
+            return await TaktExcelHelper.ExportAsync(
+                new List<TaktQualityGroupExportDto>(),
+                sheetName ?? "质量组主数据数据",
+                fileName ?? "质量组主数据导出.xlsx");
+        }
+        var predicate = QueryExpression(queryDto);
         var list = await _qualityGroupRepository.GetListAsync(predicate);
         if (list == null || list.Count == 0)
         {
@@ -364,102 +406,186 @@ public class TaktQualityGroupService : TaktServiceBase, ITaktQualityGroupService
     {
         var exp = Expressionable.Create<TaktQualityGroup>();
 
-        if (!string.IsNullOrEmpty(queryDto?.KeyWords))
+        if (!string.IsNullOrWhiteSpace(queryDto?.KeyWords))
         {
-            var keywords = queryDto.KeyWords;
+            var keywords = queryDto.KeyWords!.Trim();
             exp = exp.And(x =>
-                (x.PlantCode != null && x.PlantCode.Contains(keywords))
-                || SqlFunc.ToString(x.QualityGroupCategory).Contains(keywords)
+                (x.CultureCode != null && x.CultureCode.Contains(keywords))
+                || (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.QualityGroupCode != null && x.QualityGroupCode.Contains(keywords))
                 || (x.QualityGroupName != null && x.QualityGroupName.Contains(keywords))
                 || (x.QualityGroupDescription != null && x.QualityGroupDescription.Contains(keywords))
                 || (x.ContactPhone != null && x.ContactPhone.Contains(keywords))
                 || (x.ContactEmail != null && x.ContactEmail.Contains(keywords))
-                || SqlFunc.ToString(x.IsBuiltIn).Contains(keywords)
-                || SqlFunc.ToString(x.SortOrder).Contains(keywords)
-                || SqlFunc.ToString(x.GroupStatus).Contains(keywords)
-                || (x.CultureCode != null && x.CultureCode.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
-                || SqlFunc.ToString(x.CreatedAt).Contains(keywords)
             );
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.PlantCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.CultureCode))
         {
-            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(queryDto.PlantCode));
+            var cultureCode = queryDto.CultureCode;
+            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(cultureCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlantCode))
+        {
+            var plantCode = queryDto.PlantCode;
+            exp = exp.And(x => x.PlantCode != null && x.PlantCode.Contains(plantCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.QualityGroupCode))
+        {
+            var qualityGroupCode = queryDto.QualityGroupCode;
+            exp = exp.And(x => x.QualityGroupCode != null && x.QualityGroupCode.Contains(qualityGroupCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.QualityGroupName))
+        {
+            var qualityGroupName = queryDto.QualityGroupName;
+            exp = exp.And(x => x.QualityGroupName != null && x.QualityGroupName.Contains(qualityGroupName));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.QualityGroupDescription))
+        {
+            var qualityGroupDescription = queryDto.QualityGroupDescription;
+            exp = exp.And(x => x.QualityGroupDescription != null && x.QualityGroupDescription.Contains(qualityGroupDescription));
         }
 
         if (queryDto?.QualityGroupCategory.HasValue == true)
         {
-            exp = exp.And(x => x.QualityGroupCategory == queryDto.QualityGroupCategory);
+            var qualityGroupCategory = queryDto.QualityGroupCategory.Value;
+            exp = exp.And(x => x.QualityGroupCategory == qualityGroupCategory);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.QualityGroupCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ContactPhone))
         {
-            exp = exp.And(x => x.QualityGroupCode != null && x.QualityGroupCode.Contains(queryDto.QualityGroupCode));
+            var contactPhone = queryDto.ContactPhone;
+            exp = exp.And(x => x.ContactPhone != null && x.ContactPhone.Contains(contactPhone));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.QualityGroupName))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ContactEmail))
         {
-            exp = exp.And(x => x.QualityGroupName != null && x.QualityGroupName.Contains(queryDto.QualityGroupName));
-        }
-
-        if (!string.IsNullOrEmpty(queryDto?.QualityGroupDescription))
-        {
-            exp = exp.And(x => x.QualityGroupDescription != null && x.QualityGroupDescription.Contains(queryDto.QualityGroupDescription));
-        }
-
-        if (!string.IsNullOrEmpty(queryDto?.ContactPhone))
-        {
-            exp = exp.And(x => x.ContactPhone != null && x.ContactPhone.Contains(queryDto.ContactPhone));
-        }
-
-        if (!string.IsNullOrEmpty(queryDto?.ContactEmail))
-        {
-            exp = exp.And(x => x.ContactEmail != null && x.ContactEmail.Contains(queryDto.ContactEmail));
+            var contactEmail = queryDto.ContactEmail;
+            exp = exp.And(x => x.ContactEmail != null && x.ContactEmail.Contains(contactEmail));
         }
 
         if (queryDto?.IsBuiltIn.HasValue == true)
         {
-            exp = exp.And(x => x.IsBuiltIn == queryDto.IsBuiltIn);
+            var isBuiltIn = queryDto.IsBuiltIn.Value;
+            exp = exp.And(x => x.IsBuiltIn == isBuiltIn);
         }
 
         if (queryDto?.SortOrder.HasValue == true)
         {
-            exp = exp.And(x => x.SortOrder == queryDto.SortOrder);
+            var sortOrder = queryDto.SortOrder.Value;
+            exp = exp.And(x => x.SortOrder == sortOrder);
         }
 
         if (queryDto?.GroupStatus.HasValue == true)
         {
-            exp = exp.And(x => x.GroupStatus == queryDto.GroupStatus);
+            var groupStatus = queryDto.GroupStatus.Value;
+            exp = exp.And(x => x.GroupStatus == groupStatus);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.CultureCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ExtField))
         {
-            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(queryDto.CultureCode));
+            var extField = queryDto.ExtField;
+            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(extField));
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.ExtField))
+        if (!string.IsNullOrWhiteSpace(queryDto?.Remark))
         {
-            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(queryDto.ExtField));
-        }
-
-        if (!string.IsNullOrEmpty(queryDto?.Remark))
-        {
-            exp = exp.And(x => x.Remark != null && x.Remark.Contains(queryDto.Remark));
+            var remark = queryDto.Remark;
+            exp = exp.And(x => x.Remark != null && x.Remark.Contains(remark));
         }
 
         if (queryDto?.CreatedAtStart.HasValue == true)
         {
-            exp = exp.And(x => x.CreatedAt >= queryDto.CreatedAtStart);
+            var createdAtStart = queryDto.CreatedAtStart.Value;
+            exp = exp.And(x => x.CreatedAt >= createdAtStart);
         }
 
         if (queryDto?.CreatedAtEnd.HasValue == true)
         {
-            exp = exp.And(x => x.CreatedAt <= queryDto.CreatedAtEnd);
+            var createdAtEnd = queryDto.CreatedAtEnd.Value;
+            exp = exp.And(x => x.CreatedAt <= createdAtEnd);
         }
 
         return exp.ToExpression();
+    }
+
+    /// <summary>
+    /// 是否存在任一业务查询条件（KeyWords / 字段 / 日期范围）；无参时列表与导出返回空，避免全表扫描
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>有条件为 true</returns>
+    private static bool HasAnyListQueryFilter(TaktQualityGroupQueryDto? queryDto)
+    {
+        if (queryDto == null)
+        {
+            return false;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.CultureCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PlantCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.QualityGroupCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.QualityGroupName))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.QualityGroupDescription))
+        {
+            return true;
+        }
+        if (queryDto.QualityGroupCategory.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ContactPhone))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ContactEmail))
+        {
+            return true;
+        }
+        if (queryDto.IsBuiltIn.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.SortOrder.HasValue)
+        {
+            return true;
+        }
+        if (queryDto.GroupStatus.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ExtField))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.Remark))
+        {
+            return true;
+        }
+        if (queryDto.CreatedAtStart.HasValue || queryDto.CreatedAtEnd.HasValue)
+        {
+            return true;
+        }
+        return false;
     }
 }

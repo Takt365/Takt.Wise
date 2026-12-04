@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Output
 // 文件名称：TaktAssyOutputLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：AssyOutputLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktAssyOutputLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -100,13 +100,13 @@ public class TaktAssyOutputLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.assyoutputline.assyoutputheaderid", "zh-HK", "组立日报ID_hk", "组立日报ID（主表主键；与租户、TimePeriod、LineNumber 组成唯一键；序列化为 string 以避免 Javascript 精度问题）"),
 
             // entity.assyoutputline.prodordercode
-            new CultureLineSeedItem("entity.assyoutputline.prodordercode", "en-US", "工单号_us", "工单号（冗余字段,便于查询）"),
+            new CultureLineSeedItem("entity.assyoutputline.prodordercode", "en-US", "工单号_us", "工单号（冗余字段,便于查询；与主表一致）"),
             // entity.assyoutputline.prodordercode
-            new CultureLineSeedItem("entity.assyoutputline.prodordercode", "ja-JP", "工单号_jp", "工单号（冗余字段,便于查询）"),
+            new CultureLineSeedItem("entity.assyoutputline.prodordercode", "ja-JP", "工单号_jp", "工单号（冗余字段,便于查询；与主表一致）"),
             // entity.assyoutputline.prodordercode
-            new CultureLineSeedItem("entity.assyoutputline.prodordercode", "zh-CN", "工单号", "工单号（冗余字段,便于查询）"),
+            new CultureLineSeedItem("entity.assyoutputline.prodordercode", "zh-CN", "工单号", "工单号（冗余字段,便于查询；与主表一致）"),
             // entity.assyoutputline.prodordercode
-            new CultureLineSeedItem("entity.assyoutputline.prodordercode", "zh-HK", "工单号_hk", "工单号（冗余字段,便于查询）"),
+            new CultureLineSeedItem("entity.assyoutputline.prodordercode", "zh-HK", "工单号_hk", "工单号（冗余字段,便于查询；与主表一致）"),
 
             // entity.assyoutputline.linenumber
             new CultureLineSeedItem("entity.assyoutputline.linenumber", "en-US", "行号_us", "行号（项号/序号，固定步长=10；与租户、AssyOutputHeaderId、TimePeriod 组成唯一键）"),
@@ -127,13 +127,13 @@ public class TaktAssyOutputLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.assyoutputline.timeperiod", "zh-HK", "生产时段_hk", "生产时段（固定值；与租户、AssyOutputHeaderId、LineNumber 组成唯一键）"),
 
             // entity.assyoutputline.stdcapacity
-            new CultureLineSeedItem("entity.assyoutputline.stdcapacity", "en-US", "标准产能_us", "标准产能（冗余字段：默认快照主表 StdCapacity；有报工工时时按报工工时÷标准工时×稼动率重算该行）"),
+            new CultureLineSeedItem("entity.assyoutputline.stdcapacity", "en-US", "标准产能_us", "标准产能（冗余字段：默认快照主表 StdCapacity；有报工工时时按报工工时÷标准工时×稼动率重算；试产/返工/改修/清机或常规且 MixedProd≠0 时等于实际生产数量以保证达成率 100%）"),
             // entity.assyoutputline.stdcapacity
-            new CultureLineSeedItem("entity.assyoutputline.stdcapacity", "ja-JP", "标准产能_jp", "标准产能（冗余字段：默认快照主表 StdCapacity；有报工工时时按报工工时÷标准工时×稼动率重算该行）"),
+            new CultureLineSeedItem("entity.assyoutputline.stdcapacity", "ja-JP", "标准产能_jp", "标准产能（冗余字段：默认快照主表 StdCapacity；有报工工时时按报工工时÷标准工时×稼动率重算；试产/返工/改修/清机或常规且 MixedProd≠0 时等于实际生产数量以保证达成率 100%）"),
             // entity.assyoutputline.stdcapacity
-            new CultureLineSeedItem("entity.assyoutputline.stdcapacity", "zh-CN", "标准产能", "标准产能（冗余字段：默认快照主表 StdCapacity；有报工工时时按报工工时÷标准工时×稼动率重算该行）"),
+            new CultureLineSeedItem("entity.assyoutputline.stdcapacity", "zh-CN", "标准产能", "标准产能（冗余字段：默认快照主表 StdCapacity；有报工工时时按报工工时÷标准工时×稼动率重算；试产/返工/改修/清机或常规且 MixedProd≠0 时等于实际生产数量以保证达成率 100%）"),
             // entity.assyoutputline.stdcapacity
-            new CultureLineSeedItem("entity.assyoutputline.stdcapacity", "zh-HK", "标准产能_hk", "标准产能（冗余字段：默认快照主表 StdCapacity；有报工工时时按报工工时÷标准工时×稼动率重算该行）"),
+            new CultureLineSeedItem("entity.assyoutputline.stdcapacity", "zh-HK", "标准产能_hk", "标准产能（冗余字段：默认快照主表 StdCapacity；有报工工时时按报工工时÷标准工时×稼动率重算；试产/返工/改修/清机或常规且 MixedProd≠0 时等于实际生产数量以保证达成率 100%）"),
 
             // entity.assyoutputline.prodactualqty
             new CultureLineSeedItem("entity.assyoutputline.prodactualqty", "en-US", "实际生产数量_us", "实际生产数量"),

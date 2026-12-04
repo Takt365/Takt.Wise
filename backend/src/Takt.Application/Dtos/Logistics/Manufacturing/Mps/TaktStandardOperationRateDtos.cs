@@ -52,14 +52,14 @@ public class TaktStandardOperationRateDto : TaktCompanyDtoBase
     public decimal OperationRate { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 状态（字典 sys_normal_disable；0=禁用，1=启用）
@@ -114,24 +114,24 @@ public class TaktStandardOperationRateQueryDto : TaktPagedQuery
     public decimal? OperationRate { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
-    public DateTime? EffectiveDateStart { get; set; }
+    public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
-    public DateTime? EffectiveDateEnd { get; set; }
+    public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-开始）
+    /// 有效截止日（范围查询-开始）
     /// </summary>
-    public DateTime? ExpiryDateStart { get; set; }
+    public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-结束）
+    /// 有效截止日（范围查询-结束）
     /// </summary>
-    public DateTime? ExpiryDateEnd { get; set; }
+    public DateTime? ValidToEnd { get; set; }
 
     /// <summary>
     /// 状态（字典 sys_normal_disable；0=禁用，1=启用）
@@ -206,14 +206,14 @@ public class TaktStandardOperationRateCreateDto
     public decimal OperationRate { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 状态（字典 sys_normal_disable；0=禁用，1=启用）
@@ -321,14 +321,14 @@ public class TaktStandardOperationRateTemplateDto
     public decimal? OperationRate { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 状态（字典 sys_normal_disable；0=禁用，1=启用）
@@ -388,14 +388,14 @@ public class TaktStandardOperationRateImportDto
     public decimal? OperationRate { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 状态（字典 sys_normal_disable；0=禁用，1=启用）
@@ -456,14 +456,14 @@ public class TaktStandardOperationRateExportDto
     public decimal OperationRate { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    public DateTime EffectiveDate { get; set; }
+    public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ExpiryDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 状态（字典 sys_normal_disable；0=禁用，1=启用）

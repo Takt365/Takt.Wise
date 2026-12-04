@@ -139,6 +139,7 @@
  * Remix 图标选择器：表单控件 + 弹窗分页网格
  */
 import { useI18n } from 'vue-i18n'
+import { getTaktDefaultPageIndex } from '@/utils/taktPaged'
 import { RiApps2Line, RiSearchLine } from '@remixicon/vue'
 import {
   filterRemixIconNames,
@@ -190,7 +191,7 @@ const allNames = ref<string[]>([])
 /** 弹窗内临时选中 */
 const selecmedPreview = ref('')
 /** 当前页 */
-const currentPage = ref(1)
+const currentPage = ref(getTaktDefaultPageIndex())
 /** 每页条数 */
 const pageSize = PAGE_SIZE
 
@@ -221,9 +222,11 @@ const pagedNames = computed(() => {
  * @returns {number} slice 起始
  */
 function checkedPageStart(page: number, size: number, total: number): number {
-  const safePage = Math.max(1, page)
+  const minPage = getTaktDefaultPageIndex()
+  const safePage = Math.max(minPage, page)
   const safeSize = Math.max(1, size)
-  const maxPage = Math.max(1, Math.ceil(total / safeSize) || 1)
+  const pages = Math.ceil(total / safeSize)
+  const maxPage = pages > 0 ? pages : minPage
   const clamped = Math.min(safePage, maxPage)
   return (clamped - 1) * safeSize
 }
@@ -270,7 +273,7 @@ async function openModal(): Promise<void> {
   }
   selecmedPreview.value = String(props.modelValue ?? '').trim()
   keyword.value = ''
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   modalOpen.value = true
   await loadIconNames()
   await preloadPageIcons()
@@ -291,17 +294,19 @@ function handleConfirm(): void {
 }
 
 watch(variant, async () => {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   await loadIconNames()
   await preloadPageIcons()
 })
 
 watch(keyword, () => {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
 })
 
 watch(filteredNames, (list) => {
-  const maxPage = Math.max(1, Math.ceil(list.length / pageSize) || 1)
+  const minPage = getTaktDefaultPageIndex()
+  const pages = Math.ceil(list.length / pageSize)
+  const maxPage = pages > 0 ? pages : minPage
   if (currentPage.value > maxPage) {
     currentPage.value = maxPage
   }

@@ -18,6 +18,7 @@ import type {
 import type {
   EmployeeReassignment,
   EmployeeReassignmentCreate,
+  EmployeeReassignmentQuery,
   EmployeeReassignmentUpdate
 } from '@/types/human-resource/personnel/employeeReassignment.types';
 
@@ -36,7 +37,7 @@ const EMPLOYEE_REASSIGNMENT_API_BASE = 'TaktEmployeeReassignments';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeReassignment>>} 分页结果
  */
-export function getEmployeeReassignmentList(queryDto: any): Promise<TaktPagedResult<EmployeeReassignment>> {
+export function getEmployeeReassignmentList(queryDto: EmployeeReassignmentQuery): Promise<TaktPagedResult<EmployeeReassignment>> {
   return request<TaktPagedResult<EmployeeReassignment>>({
     url: `${EMPLOYEE_REASSIGNMENT_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importEmployeeReassignment(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeReassignment(
-  query?: any,
+  query?: EmployeeReassignmentQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

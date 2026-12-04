@@ -51,10 +51,10 @@ public class TaktBenefitPlan : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "enrollment_date", ColumnDescription = "参与日期", ColumnDataType = "date", IsNullable = false)]
     public DateTime EnrollmentDate { get; set; }
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    [SugarColumn(ColumnName = "expiry_date", ColumnDescription = "失效日期", ColumnDataType = "date", IsNullable = true)]
-    public DateTime? ExpiryDate { get; set; }
+    [SugarColumn(ColumnName = "valid_to", ColumnDescription = "有效截止日", ColumnDataType = "date", IsNullable = false)]
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
     /// <summary>
     /// 状态（字典 humanresource_benefits_benefit_plan_status；0=待生效 1=生效中 2=已失效）
     /// </summary>

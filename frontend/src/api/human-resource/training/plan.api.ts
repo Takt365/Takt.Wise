@@ -18,6 +18,7 @@ import type {
 import type {
   TrainingPlan,
   TrainingPlanCreate,
+  TrainingPlanQuery,
   TrainingPlanStatus,
   TrainingPlanUpdate
 } from '@/types/human-resource/training/plan.types';
@@ -37,7 +38,7 @@ const TRAINING_PLAN_API_BASE = 'TaktTrainingPlans';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<TrainingPlan>>} 分页结果
  */
-export function getTrainingPlanList(queryDto: any): Promise<TaktPagedResult<TrainingPlan>> {
+export function getTrainingPlanList(queryDto: TrainingPlanQuery): Promise<TaktPagedResult<TrainingPlan>> {
   return request<TaktPagedResult<TrainingPlan>>({
     url: `${TRAINING_PLAN_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importTrainingPlan(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTrainingPlan(
-  query?: any,
+  query?: TrainingPlanQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

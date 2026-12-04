@@ -33,6 +33,11 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
     private const int MisfireIgnore = 1;
     private const int MisfireFireAndProceed = 2;
     private const int MisfireDoNothing = 3;
+
+    /// <summary>
+    /// 立即执行使用的 Job 分组后缀。与周期任务分组隔开，暂停/恢复/覆盖周期触发器不会作用到立即执行。
+    /// </summary>
+    private const string ManualGroupSuffix = "_manual";
     private readonly IConfiguration _configuration;
     private readonly TaktQuartzOptions _options;
     private readonly ISchedulerFactory _schedulerFactory;
@@ -57,7 +62,7 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
     }
 
     /// <summary>
-    /// 调度定时任务（新增或覆盖）
+    /// 调度周期任务（只覆盖该任务自己的 JobKey；不碰立即执行分组）
     /// </summary>
     /// <param name="task">定时任务实体</param>
     /// <param name="UserName">触发/创建用户（写入 JobDataMap）</param>
@@ -124,7 +129,7 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
     }
 
     /// <summary>
-    /// 暂停定时任务调度
+    /// 暂停周期触发器（只暂停该 JobKey；立即执行在独立分组，不受影响）
     /// </summary>
     /// <param name="task">定时任务实体</param>
     /// <param name="cancellationToken">取消令牌</param>
@@ -145,7 +150,7 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
     }
 
     /// <summary>
-    /// 立即执行一次定时任务
+    /// 立即执行一次定时任务（独立一次性 Job，暂停的周期触发器不会挡住它）
     /// </summary>
     /// <param name="task">定时任务实体</param>
     /// <param name="UserName">触发用户</param>
@@ -162,21 +167,44 @@ public sealed class TaktQuartzSchedulerManager : ITaktQuartzSchedulerManager
         EnsureEnabled();
         var scheduler = await _schedulerFactory.GetScheduler(cancellationToken);
         var jobKey = BuildJobKey(task);
-        if (await scheduler.GetJobDetail(jobKey, cancellationToken) == null)
-        {
-            await ScheduleQuartzTaskAsync(task, cancellationToken: cancellationToken);
-        }
+        var manualGroup = jobKey.Group + ManualGroupSuffix;
         var effectiveParams = !string.IsNullOrWhiteSpace(executeParams)
             ? executeParams.Trim()
             : (task.ExecuteParams ?? string.Empty);
-        var data = new JobDataMap
+        var periodicRunning = await scheduler.QueryFireInstances(
+            new FireInstanceQuery { Job = jobKey },
+            cancellationToken);
+        if (periodicRunning.Items.Count > 0)
         {
-            { TaktQuartzJobDataKeys.UserName, UserName ?? string.Empty },
-            { TaktQuartzJobDataKeys.ManualTrigger, 1 },
-            { TaktQuartzJobDataKeys.ExecuteParams, effectiveParams },
-        };
-        TaktQuartzJobExecutionLogger.LogManualTrigger(task, UserName, jobKey.ToString());
-        await scheduler.TriggerJob(jobKey, data, cancellationToken);
+            TaktLogger.Information(
+                "[Quartz] 周期任务正在执行，立即执行使用独立分组，互不暂停 TaskId={TaskId}, Code={TaskCode}, PeriodicJob={JobKey}",
+                task.Id,
+                task.TaskCode,
+                jobKey);
+        }
+        // 不挂在周期 Job 上：周期任务暂停时，同组的一次性触发会被存成暂停，Job 体不会进 Execute。
+        // 立即执行使用独立分组 + 非持久并发 Job，不 Resume/Pause 周期触发器。
+        var manualKey = new JobKey($"{jobKey.Name}_now_{DateTime.UtcNow.Ticks}", manualGroup);
+        var manualJob = JobBuilder.Create<TaktQuartzConcurrentJob>()
+            .WithIdentity(manualKey)
+            .StoreDurably(false)
+            .UsingJobData(TaktQuartzJobDataKeys.TenantCode, task.TenantCode ?? string.Empty)
+            .UsingJobData(TaktQuartzJobDataKeys.CompanyCode, task.CompanyCode ?? string.Empty)
+            .UsingJobData(TaktQuartzJobDataKeys.QuartzTaskId, task.Id)
+            .UsingJobData(TaktQuartzJobDataKeys.UserName, UserName ?? string.Empty)
+            .UsingJobData(TaktQuartzJobDataKeys.ManualTrigger, 1)
+            .UsingJobData(TaktQuartzJobDataKeys.ExecuteParams, effectiveParams)
+            .Build();
+        var manualTrigger = TriggerBuilder.Create()
+            .WithIdentity(new TriggerKey(manualKey.Name, manualKey.Group))
+            .ForJob(manualJob)
+            .StartNow()
+            .WithSimpleSchedule(schedule => schedule
+                .WithRepeatCount(0)
+                .WithMisfireInstruction(SimpleTriggerMisfireInstruction.FireNow))
+            .Build();
+        TaktQuartzJobExecutionLogger.LogManualTrigger(task, UserName, manualKey.ToString(), effectiveParams);
+        await scheduler.ScheduleJob(manualJob, manualTrigger, default, cancellationToken);
     }
 
     /// <summary>

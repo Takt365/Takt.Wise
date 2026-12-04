@@ -18,8 +18,9 @@ import type {
 import type {
   OvertimeHeader,
   OvertimeHeaderCreate,
-  OvertimeStatus,
-  OvertimeHeaderUpdate
+  OvertimeHeaderQuery,
+  OvertimeHeaderUpdate,
+  OvertimeStatus
 } from '@/types/human-resource/attendance/overtimeHeader.types';
 
 /**
@@ -37,7 +38,7 @@ const OVERTIME_API_BASE = 'TaktOvertimeHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<OvertimeHeader>>} 分页结果
  */
-export function getOvertimeHeaderList(queryDto: any): Promise<TaktPagedResult<OvertimeHeader>> {
+export function getOvertimeHeaderList(queryDto: OvertimeHeaderQuery): Promise<TaktPagedResult<OvertimeHeader>> {
   return request<TaktPagedResult<OvertimeHeader>>({
     url: `${OVERTIME_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importOvertimeHeader(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportOvertimeHeader(
-  query?: any,
+  query?: OvertimeHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

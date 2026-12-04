@@ -278,21 +278,21 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('sourceBomEffectiveDateStart')">
-      <a-form-item :label="pi.queryLabel('sourceBomEffectiveDateStart')">
+      <div v-show="isFieldVisible('sourceBomValidFromStart')">
+      <a-form-item :label="pi.queryLabel('sourceBomValidFromStart')">
         <a-date-picker
-          v-model:value="advancedQueryForm.sourceBomEffectiveDateStart"
-          :placeholder="pi.queryPh('sourceBomEffectiveDateStart', 'select')"
+          v-model:value="advancedQueryForm.sourceBomValidFromStart"
+          :placeholder="pi.queryPh('sourceBomValidFromStart', 'select')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('sourceBomEffectiveDateEnd')">
-      <a-form-item :label="pi.queryLabel('sourceBomEffectiveDateEnd')">
+      <div v-show="isFieldVisible('sourceBomValidFromEnd')">
+      <a-form-item :label="pi.queryLabel('sourceBomValidFromEnd')">
         <a-date-picker
-          v-model:value="advancedQueryForm.sourceBomEffectiveDateEnd"
-          :placeholder="pi.queryPh('sourceBomEffectiveDateEnd', 'select')"
+          v-model:value="advancedQueryForm.sourceBomValidFromEnd"
+          :placeholder="pi.queryPh('sourceBomValidFromEnd', 'select')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
@@ -391,6 +391,7 @@
  * @module views/logistics/manufacturing/engineering-change/source-ec/components
  */
 import { message } from 'ant-design-vue'
+import { readErrorMessage } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
@@ -771,14 +772,14 @@ const columns = computed<TableColumnsType>(() => [
       String(getSourceEcLineField(record, 'sourceOldPartDisposition') ?? ''),
   },
   {
-    title: pi.label('sourceBomEffectiveDate'),
-    dataIndex: 'sourceBomEffectiveDate',
-    key: 'sourceBomEffectiveDate',
+    title: pi.label('sourceBomValidFrom'),
+    dataIndex: 'sourceBomValidFrom',
+    key: 'sourceBomValidFrom',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: SourceEcLine }) =>
-      String(getSourceEcLineField(record, 'sourceBomEffectiveDate') ?? ''),
+      String(getSourceEcLineField(record, 'sourceBomValidFrom') ?? ''),
   },
   {
     title: pi.label('isObsolete'),
@@ -954,8 +955,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1056,8 +1056,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }

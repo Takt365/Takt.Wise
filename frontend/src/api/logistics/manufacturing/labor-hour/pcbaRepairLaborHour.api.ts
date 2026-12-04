@@ -18,6 +18,7 @@ import type {
 import type {
   PcbaRepairLaborHour,
   PcbaRepairLaborHourCreate,
+  PcbaRepairLaborHourQuery,
   PcbaRepairLaborHourUpdate
 } from '@/types/logistics/manufacturing/labor-hour/pcbaRepairLaborHour.types';
 
@@ -36,7 +37,7 @@ const PCBA_REPAIR_LABOR_HOUR_API_BASE = 'TaktPcbaRepairLaborHours';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PcbaRepairLaborHour>>} 分页结果
  */
-export function getPcbaRepairLaborHourList(queryDto: any): Promise<TaktPagedResult<PcbaRepairLaborHour>> {
+export function getPcbaRepairLaborHourList(queryDto: PcbaRepairLaborHourQuery): Promise<TaktPagedResult<PcbaRepairLaborHour>> {
   return request<TaktPagedResult<PcbaRepairLaborHour>>({
     url: `${PCBA_REPAIR_LABOR_HOUR_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importPcbaRepairLaborHour(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPcbaRepairLaborHour(
-  query?: any,
+  query?: PcbaRepairLaborHourQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

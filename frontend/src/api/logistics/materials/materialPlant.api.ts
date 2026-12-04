@@ -18,6 +18,7 @@ import type {
 import type {
   MaterialPlant,
   MaterialPlantCreate,
+  MaterialPlantQuery,
   MaterialPlantStatus,
   MaterialPlantUpdate
 } from '@/types/logistics/materials/materialPlant.types';
@@ -37,7 +38,7 @@ const MATERIAL_PLANT_API_BASE = 'TaktMaterialPlants';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaterialPlant>>} 分页结果
  */
-export function getMaterialPlantList(queryDto: any): Promise<TaktPagedResult<MaterialPlant>> {
+export function getMaterialPlantList(queryDto: MaterialPlantQuery): Promise<TaktPagedResult<MaterialPlant>> {
   return request<TaktPagedResult<MaterialPlant>>({
     url: `${MATERIAL_PLANT_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importMaterialPlant(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaterialPlant(
-  query?: any,
+  query?: MaterialPlantQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

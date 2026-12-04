@@ -85,7 +85,7 @@ public partial class TaktProductionMonthlyTrendService
     }
 
     /// <summary>
-    /// 组立日报行。计划台数=明细标准产能合计，生产工数=投入工时合计，实绩 ST=工数/实绩台数
+    /// 组立日报行。计划台数=明细标准产能按规则合计（ActualMinutes=0 仅计有产量行；否则一律计入），生产工数=ActualMinutes 合计，实绩 ST=工数/实绩台数
     /// </summary>
     /// <param name="plant">工厂</param>
     /// <param name="start">期间起</param>
@@ -162,7 +162,7 @@ public partial class TaktProductionMonthlyTrendService
     }
 
     /// <summary>
-    /// 按组立日报汇总未作废明细
+    /// 按组立日报汇总未作废明细（计划台数按 ActualMinutes/产量规则过滤标准产能；工数合计 ActualMinutes）
     /// </summary>
     /// <param name="headerIds">主表主键</param>
     /// <returns>主表主键到合计</returns>
@@ -179,21 +179,29 @@ public partial class TaktProductionMonthlyTrendService
         for (var offset = 0; offset < headerIds.Count; offset += batchSize)
         {
             var batch = headerIds.Skip(offset).Take(batchSize).ToList();
-            var sums = await _db.Queryable<TaktAssyOutputLine>()
+            var details = await _db.Queryable<TaktAssyOutputLine>()
                 .Where(d => d.TenantCode == tenant && d.CompanyCode == company && d.IsDeleted == 0 && d.IsObsolete == 0
                     && batch.Contains(d.AssyOutputHeaderId))
-                .GroupBy(d => d.AssyOutputHeaderId)
-                .Select(d => new AssyDetailSum
+                .Select(d => new
                 {
-                    AssyOutputHeaderId = d.AssyOutputHeaderId,
-                    PlanQty = SqlFunc.AggregateSum(d.StdCapacity),
-                    ActualQty = SqlFunc.AggregateSum(d.ProdActualQty),
-                    LaborMinutes = SqlFunc.AggregateSum(d.InputMinutes),
+                    d.AssyOutputHeaderId,
+                    d.StdCapacity,
+                    d.ProdActualQty,
+                    d.ActualMinutes,
                 })
                 .ToListAsync();
-            foreach (var sum in sums)
+            foreach (var group in details.GroupBy(d => d.AssyOutputHeaderId))
             {
-                result[sum.AssyOutputHeaderId] = sum;
+                result[group.Key] = new AssyDetailSum
+                {
+                    AssyOutputHeaderId = group.Key,
+                    PlanQty = group.Sum(d => TaktProductionStatHelper.ResolveAssyPlanQtyContribution(
+                        d.StdCapacity,
+                        d.ActualMinutes,
+                        d.ProdActualQty)),
+                    ActualQty = group.Sum(d => d.ProdActualQty),
+                    LaborMinutes = group.Sum(d => d.ActualMinutes),
+                };
             }
         }
         return result;
@@ -363,7 +371,7 @@ public partial class TaktProductionMonthlyTrendService
         public decimal ActualQty { get; set; }
 
         /// <summary>
-        /// 生产工数
+        /// 生产工数（明细 ActualMinutes 合计）
         /// </summary>
         public decimal LaborMinutes { get; set; }
     }

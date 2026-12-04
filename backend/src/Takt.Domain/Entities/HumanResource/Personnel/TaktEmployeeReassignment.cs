@@ -85,10 +85,10 @@ public class TaktEmployeeReassignment : TaktApprovalEntityBase
     [SugarColumn(ColumnName = "to_post_name", ColumnDescription = "调入岗位名称", ColumnDataType = "nvarchar", Length = 100, IsNullable = true)]
     public string? ToPostName { get; set; }
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    [SugarColumn(ColumnName = "effective_date", ColumnDescription = "生效日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? EffectiveDate { get; set; }
+    [SugarColumn(ColumnName = "valid_from", ColumnDescription = "有效起始日", ColumnDataType = "datetime", IsNullable = true)]
+    public DateTime? ValidFrom { get; set; }
     /// <summary>
     /// 调动原因
     /// </summary>

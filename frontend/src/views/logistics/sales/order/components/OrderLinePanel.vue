@@ -261,24 +261,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('discountRate')">
-      <a-form-item :label="pi.queryLabel('discountRate')">
-        <a-input-number
-          v-model:value="advancedQueryForm.discountRate"
-          :placeholder="pi.queryPh('discountRate', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('discountAmount')">
-      <a-form-item :label="pi.queryLabel('discountAmount')">
-        <a-input-number
-          v-model:value="advancedQueryForm.discountAmount"
-          :placeholder="pi.queryPh('discountAmount', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('taxIncludedAmount')">
       <a-form-item :label="pi.queryLabel('taxIncludedAmount')">
         <a-input-number
@@ -498,6 +480,7 @@
  * @module views/logistics/sales/order/components
  */
 import { message, Modal } from 'ant-design-vue'
+import { readTemplateBlob, readErrorMessage } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
@@ -642,12 +625,6 @@ function hasAnyListQueryFilter(): boolean {
   if (form.salesUnitPrice !== undefined && form.salesUnitPrice !== null) {
     return true
   }
-  if (form.discountRate !== undefined && form.discountRate !== null) {
-    return true
-  }
-  if (form.discountAmount !== undefined && form.discountAmount !== null) {
-    return true
-  }
   if (form.taxIncludedAmount !== undefined && form.taxIncludedAmount !== null) {
     return true
   }
@@ -696,8 +673,6 @@ function createEmptyAdvancedQueryForm() {
     shippedQuantity: undefined as number | undefined,
     salesPerUnit: undefined as number | undefined,
     salesUnitPrice: undefined as number | undefined,
-    discountRate: undefined as number | undefined,
-    discountAmount: undefined as number | undefined,
     taxIncludedAmount: undefined as number | undefined,
     untaxedAmount: undefined as number | undefined,
     taxAmount: undefined as number | undefined,
@@ -924,26 +899,6 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
     customRender: ({ record }: { record: SalesOrderLine }) =>
       String(getSalesOrderLineField(record, 'salesUnitPrice') ?? ''),
-  },
-  {
-    title: pi.label('discountRate'),
-    dataIndex: 'discountRate',
-    key: 'discountRate',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: SalesOrderLine }) =>
-      String(getSalesOrderLineField(record, 'discountRate') ?? ''),
-  },
-  {
-    title: pi.label('discountAmount'),
-    dataIndex: 'discountAmount',
-    key: 'discountAmount',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: SalesOrderLine }) =>
-      String(getSalesOrderLineField(record, 'discountAmount') ?? ''),
   },
   {
     title: pi.label('taxIncludedAmount'),
@@ -1240,12 +1195,6 @@ function buildListQuery(overrides?: Partial<SalesOrderLineQuery>): SalesOrderLin
   if (form.salesUnitPrice !== undefined && form.salesUnitPrice !== null) {
     query.salesUnitPrice = form.salesUnitPrice
   }
-  if (form.discountRate !== undefined && form.discountRate !== null) {
-    query.discountRate = form.discountRate
-  }
-  if (form.discountAmount !== undefined && form.discountAmount !== null) {
-    query.discountAmount = form.discountAmount
-  }
   if (form.taxIncludedAmount !== undefined && form.taxIncludedAmount !== null) {
     query.taxIncludedAmount = form.taxIncludedAmount
   }
@@ -1291,8 +1240,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1475,7 +1423,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getSalesOrderLineTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1531,8 +1479,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }

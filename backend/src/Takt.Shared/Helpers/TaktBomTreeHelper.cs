@@ -121,6 +121,47 @@ public static class TaktBomTreeHelper
     }
 
     /// <summary>
+    /// 报价构成默认排序键比较：产品编码 → 行号 → 层级 → BOM 项目号。
+    /// </summary>
+    /// <param name="productCodeA">产品编码 A</param>
+    /// <param name="lineNumberA">行号 A</param>
+    /// <param name="bomLevelA">层级 A</param>
+    /// <param name="bomItemCodeA">BOM 项目号 A</param>
+    /// <param name="productCodeB">产品编码 B</param>
+    /// <param name="lineNumberB">行号 B</param>
+    /// <param name="bomLevelB">层级 B</param>
+    /// <param name="bomItemCodeB">BOM 项目号 B</param>
+    /// <returns>比较结果</returns>
+    public static int CompareProductLineLevelBomItem(
+        string? productCodeA,
+        int lineNumberA,
+        string? bomLevelA,
+        string? bomItemCodeA,
+        string? productCodeB,
+        int lineNumberB,
+        string? bomLevelB,
+        string? bomItemCodeB)
+    {
+        var productDiff = string.Compare(
+            productCodeA?.Trim() ?? string.Empty,
+            productCodeB?.Trim() ?? string.Empty,
+            StringComparison.OrdinalIgnoreCase);
+        if (productDiff != 0)
+        {
+            return productDiff;
+        }
+        var lineLevelDiff = CompareLineAndLevel(lineNumberA, bomLevelA, lineNumberB, bomLevelB);
+        if (lineLevelDiff != 0)
+        {
+            return lineLevelDiff;
+        }
+        return string.Compare(
+            bomItemCodeA?.Trim() ?? string.Empty,
+            bomItemCodeB?.Trim() ?? string.Empty,
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// 按层级与行号构建树。先排序，再把更深的行挂到最近的较浅祖先下。
     /// </summary>
     /// <typeparam name="T">行数据</typeparam>

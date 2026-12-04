@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { BomMaterialCostLineUpdate } from '@/types/logistics/manufacturing/bom/materialCostItem.types';
 
 /**
  * BOM 物料成本汇总表（由明细按工厂+产品+核算日聚合写入；与明细按产品编码+核算日期关联，子表不存主表 Id） <para>业务唯一键（新增/更新匹配）：TenantCode+CompanyCode+PlantCode+ProductCode+CostingDate；ModelCode/PeriodCode 为业务字段，不参与唯一匹配。</para> <para>软删除：本表 IsDeleted 可为 0/1；列表读隔离不显示已删；合计/重算/机种平均须 includeSoftDeleted 含已删主表。</para>
@@ -94,7 +95,6 @@ export interface BomMaterialCostHeader extends CompanyDtoBase {
   lines?: BomMaterialCostLine[];
 
 }
-
 
 /**
  * BomMaterialCostHeader 分页查询 DTO
@@ -210,7 +210,6 @@ export interface BomMaterialCostHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建BomMaterialCostHeader DTO
  * 对应前端 BomMaterialCostHeaderCreate
@@ -314,7 +313,6 @@ export interface BomMaterialCostHeaderCreate {
 
 }
 
-
 /**
  * 更新BomMaterialCostHeader DTO
  * 继承 TaktBomMaterialCostHeaderCreateDto，添加 BomMaterialCostHeaderId 字段
@@ -330,10 +328,9 @@ export interface BomMaterialCostHeaderUpdate extends BomMaterialCostHeaderCreate
   /**
    * 材料成本明细（按产品编码+核算日期关联；同工厂。子表不存主表 Id）（子表，级联保存）
    */
-  lines?: any;
+  lines?: BomMaterialCostLineUpdate[];
 
 }
-
 
 /**
  * BomMaterialCostHeader 导入模板行 DTO
@@ -438,7 +435,6 @@ export interface BomMaterialCostHeaderTemplate {
 
 }
 
-
 /**
  * BomMaterialCostHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 BomMaterialCostHeaderImport
@@ -541,7 +537,6 @@ export interface BomMaterialCostHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * BomMaterialCostHeader 导出 DTO（独立实现，不继承响应 Dto）

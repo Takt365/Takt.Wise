@@ -18,6 +18,7 @@ import type {
 import type {
   PurchaseGroup,
   PurchaseGroupCreate,
+  PurchaseGroupQuery,
   PurchaseGroupSort,
   PurchaseGroupStatus,
   PurchaseGroupUpdate
@@ -38,7 +39,7 @@ const PURCHASE_GROUP_API_BASE = 'TaktPurchaseGroups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseGroup>>} 分页结果
  */
-export function getPurchaseGroupList(queryDto: any): Promise<TaktPagedResult<PurchaseGroup>> {
+export function getPurchaseGroupList(queryDto: PurchaseGroupQuery): Promise<TaktPagedResult<PurchaseGroup>> {
   return request<TaktPagedResult<PurchaseGroup>>({
     url: `${PURCHASE_GROUP_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importPurchaseGroup(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseGroup(
-  query?: any,
+  query?: PurchaseGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

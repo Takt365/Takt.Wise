@@ -14,6 +14,7 @@ import type {
   ApprovalDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { PurchaseForecastLineUpdate } from '@/types/logistics/procurement/purchaseForecastLine.types';
 
 /**
  * Takt采购预测实体（公司级；我方发给供应商的需求预测，结构对齐 TaktSalesForecastHeader；同编码多版靠发出版本号；不进入我方 MDS/MRP 采购计划）
@@ -139,7 +140,6 @@ export interface PurchaseForecastHeader extends ApprovalDtoBase {
   lines?: PurchaseForecastLine[];
 
 }
-
 
 /**
  * PurchaseForecastHeader 分页查询 DTO
@@ -347,7 +347,6 @@ export interface PurchaseForecastHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建PurchaseForecastHeader DTO
  * 对应前端 PurchaseForecastHeaderCreate
@@ -501,7 +500,6 @@ export interface PurchaseForecastHeaderCreate {
 
 }
 
-
 /**
  * 更新PurchaseForecastHeader DTO
  * 继承 TaktPurchaseForecastHeaderCreateDto，添加 PurchaseForecastHeaderId 字段
@@ -517,10 +515,9 @@ export interface PurchaseForecastHeaderUpdate extends PurchaseForecastHeaderCrea
   /**
    * 采购预测明细列表（主子表；一行=财年×月计划量 001/002/增减；维度在主表）（子表，级联保存）
    */
-  lines?: any;
+  lines?: PurchaseForecastLineUpdate[];
 
 }
-
 
 /**
  * PurchaseForecastHeader 状态更新 DTO
@@ -539,7 +536,6 @@ export interface PurchaseForecastHeaderStatus {
   planStatus: number;
 
 }
-
 
 /**
  * PurchaseForecastHeader 导入模板行 DTO
@@ -691,7 +687,6 @@ export interface PurchaseForecastHeaderTemplate {
 
 }
 
-
 /**
  * PurchaseForecastHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 PurchaseForecastHeaderImport
@@ -841,7 +836,6 @@ export interface PurchaseForecastHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * PurchaseForecastHeader 导出 DTO（独立实现，不继承响应 Dto）

@@ -19,6 +19,7 @@ import type {
   AssyOutputLine,
   AssyOutputLineCreate,
   AssyOutputLineObsolete,
+  AssyOutputLineQuery,
   AssyOutputLineUpdate
 } from '@/types/logistics/manufacturing/output/assyOutputLine.types';
 
@@ -37,7 +38,7 @@ const ASSY_OUTPUT_LINE_API_BASE = 'TaktAssyOutputLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<AssyOutputLine>>} 分页结果
  */
-export function getAssyOutputLineList(queryDto: any): Promise<TaktPagedResult<AssyOutputLine>> {
+export function getAssyOutputLineList(queryDto: AssyOutputLineQuery): Promise<TaktPagedResult<AssyOutputLine>> {
   return request<TaktPagedResult<AssyOutputLine>>({
     url: `${ASSY_OUTPUT_LINE_API_BASE}/list`,
     method: 'get',
@@ -196,7 +197,7 @@ export function importAssyOutputLine(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAssyOutputLine(
-  query?: any,
+  query?: AssyOutputLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

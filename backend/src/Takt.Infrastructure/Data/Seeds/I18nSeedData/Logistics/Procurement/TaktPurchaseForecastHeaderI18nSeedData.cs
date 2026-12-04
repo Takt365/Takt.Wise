@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Procurement
 // 文件名称：TaktPurchaseForecastHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：PurchaseForecastHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPurchaseForecastHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktPurchaseForecastHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.purchaseforecastheader._self
             new CultureLineSeedItem("entity.purchaseforecastheader._self", "en-US", "Purchase Forecast Header Information_us", "实体名称"),
             // entity.purchaseforecastheader._self
-            new CultureLineSeedItem("entity.purchaseforecastheader._self", "ja-JP", "Takt采购预测信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseforecastheader._self", "ja-JP", "采购预测信息_jp", "实体名称"),
             // entity.purchaseforecastheader._self
-            new CultureLineSeedItem("entity.purchaseforecastheader._self", "zh-CN", "Takt采购预测信息", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseforecastheader._self", "zh-CN", "采购预测信息", "实体名称"),
             // entity.purchaseforecastheader._self
-            new CultureLineSeedItem("entity.purchaseforecastheader._self", "zh-HK", "Takt采购预测信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseforecastheader._self", "zh-HK", "采购预测信息_hk", "实体名称"),
 
             // entity.purchaseforecastheader.purchaseforecastcode
             new CultureLineSeedItem("entity.purchaseforecastheader.purchaseforecastcode", "en-US", "采购预测编码_us", "采购预测编码（租户+公司+工厂内与发出版本号组合业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购预测编码规则生成并展示，非手输；单据类型菜单：采购预测）"),
@@ -252,7 +252,7 @@ public class TaktPurchaseForecastHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.purchaseforecastheader.convertedamount
             new CultureLineSeedItem("entity.purchaseforecastheader.convertedamount", "zh-HK", "已转采购金额_hk", "已转采购金额"),
 
-                        // entity.purchaseforecastheader.planneddeliverytime
+            // entity.purchaseforecastheader.planneddeliverytime
             new CultureLineSeedItem("entity.purchaseforecastheader.planneddeliverytime", "en-US", "计划交货时间_us", "计划交货时间（天数，整数；默认 30）"),
             // entity.purchaseforecastheader.planneddeliverytime
             new CultureLineSeedItem("entity.purchaseforecastheader.planneddeliverytime", "ja-JP", "计划交货时间_jp", "计划交货时间（天数，整数；默认 30）"),
@@ -260,15 +260,17 @@ public class TaktPurchaseForecastHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.purchaseforecastheader.planneddeliverytime", "zh-CN", "计划交货时间", "计划交货时间（天数，整数；默认 30）"),
             // entity.purchaseforecastheader.planneddeliverytime
             new CultureLineSeedItem("entity.purchaseforecastheader.planneddeliverytime", "zh-HK", "计划交货时间_hk", "计划交货时间（天数，整数；默认 30）"),
+
             // entity.purchaseforecastheader.minorderquantity
-            new CultureLineSeedItem("entity.purchaseforecastheader.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.purchaseforecastheader.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量，整数）"),
             // entity.purchaseforecastheader.minorderquantity
-            new CultureLineSeedItem("entity.purchaseforecastheader.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.purchaseforecastheader.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量，整数）"),
             // entity.purchaseforecastheader.minorderquantity
-            new CultureLineSeedItem("entity.purchaseforecastheader.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.purchaseforecastheader.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量，整数）"),
             // entity.purchaseforecastheader.minorderquantity
-            new CultureLineSeedItem("entity.purchaseforecastheader.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量）"),
-// entity.purchaseforecastheader.planstatus
+            new CultureLineSeedItem("entity.purchaseforecastheader.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量，整数）"),
+
+            // entity.purchaseforecastheader.planstatus
             new CultureLineSeedItem("entity.purchaseforecastheader.planstatus", "en-US", "计划状态_us", "计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）"),
             // entity.purchaseforecastheader.planstatus
             new CultureLineSeedItem("entity.purchaseforecastheader.planstatus", "ja-JP", "计划状态_jp", "计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）"),

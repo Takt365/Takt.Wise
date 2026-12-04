@@ -34,7 +34,7 @@ DECLARE @base_id BIGINT = DATEDIFF_BIG(MICROSECOND, '1970-01-01', @now) * 1000;
 -- 源表 / 目标表：同名 + 列与实体 TaktTaxCode 一致
 -- {{SourceDatabase}}.dbo.takt_accounting_financial_tax_code → 当前租户库同名表
 -- 业务唯一键：TenantCode + CompanyCode + TaxProcedureCode + TaxCode + TaxCategory
--- tenant/company/plant/culture 取自源表本列；空值丢弃，不回退任务参数
+-- tenant_code 写入时固定为目标库租户；company/plant/culture 取自源表本列，空值丢弃
 
 IF COL_LENGTH(N'{{SourceDatabase}}.dbo.takt_accounting_financial_tax_code', N'tax_procedure_code') IS NULL
   EXEC(N'ALTER TABLE [{{SourceDatabase}}].[dbo].[takt_accounting_financial_tax_code] ADD [tax_procedure_code] VARCHAR(6) NULL');

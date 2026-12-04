@@ -18,6 +18,7 @@ import type {
 import type {
   CostCenter,
   CostCenterCreate,
+  CostCenterQuery,
   CostCenterSort,
   CostCenterStatus,
   CostCenterTree,
@@ -39,7 +40,7 @@ const COST_CENTER_API_BASE = 'TaktCostCenters';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CostCenter>>} 分页结果
  */
-export function getCostCenterList(queryDto: any): Promise<TaktPagedResult<CostCenter>> {
+export function getCostCenterList(queryDto: CostCenterQuery): Promise<TaktPagedResult<CostCenter>> {
   return request<TaktPagedResult<CostCenter>>({
     url: `${COST_CENTER_API_BASE}/list`,
     method: 'get',
@@ -234,7 +235,7 @@ export function importCostCenter(file: globalThis.File, sheetName?: string): Pro
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCostCenter(
-  query?: any,
+  query?: CostCenterQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

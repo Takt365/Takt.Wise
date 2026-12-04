@@ -154,3 +154,250 @@ export interface SalaryItemExport {
 
 }
 
+/**
+ * SalaryItemQuery
+ * @description 对应后端 TaktSalaryItemQueryDto
+ */
+export interface SalaryItemQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 项目编码（租户+公司内唯一） ///
+   */
+  itemCode?: string;
+
+  /**
+   * /// 项目名称 ///
+   */
+  itemName?: string;
+
+  /**
+   * /// 简称 ///
+   */
+  shortName?: string;
+
+  /**
+   * /// 项目类型（字典 humanresource_compensation_salary_item_type：基本工资/岗位工资/津贴/奖金/股权激励等） ///
+   */
+  itemType?: number;
+
+  /**
+   * /// 计算方式（字典 humanresource_compensation_salary_calc_method：固定金额/按比例/按公式） ///
+   */
+  calcMethod?: number;
+
+  /**
+   * /// 关联计算公式步骤 ID（calc_method 为按公式时引用 TaktSalaryFormula 单行；整单核算用 formula_set_code） ///
+   */
+  salaryFormulaId?: string;
+
+  /**
+   * /// 默认金额（元） ///
+   */
+  defaultAmount?: number;
+
+  /**
+   * /// 默认比例（%，0~100） ///
+   */
+  defaultRate?: number;
+
+  /**
+   * /// 默认行权/授予价格（元；item_type 为股权激励时使用） ///
+   */
+  strikePrice?: number;
+
+  /**
+   * /// 默认归属年限（年；item_type 为股权激励时使用） ///
+   */
+  vestingYears?: number;
+
+  /**
+   * /// 是否扣款项（字典 sys_yes_no） ///
+   */
+  isDeduction?: number;
+
+  /**
+   * /// 是否计入应税所得（字典 sys_yes_no） ///
+   */
+  isTaxable?: number;
+
+  /**
+   * /// 是否计入社保基数（字典 sys_yes_no） ///
+   */
+  includeSocialSecurityBase?: number;
+
+  /**
+   * /// 是否计入公积金基数（字典 sys_yes_no） ///
+   */
+  includeHousingFundBase?: number;
+
+  /**
+   * /// 关联工厂 ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 排序号（回填） ///
+   */
+  sortOrder?: number;
+
+  /**
+   * /// 状态（字典 sys_normal_disable） ///
+   */
+  itemStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * SalaryItemCreate
+ * @description 对应后端 TaktSalaryItemCreateDto
+ */
+export interface SalaryItemCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 项目编码（租户+公司内唯一） ///
+   */
+  itemCode: string;
+
+  /**
+   * /// 项目名称 ///
+   */
+  itemName: string;
+
+  /**
+   * /// 简称 ///
+   */
+  shortName?: string;
+
+  /**
+   * /// 项目类型（字典 humanresource_compensation_salary_item_type：基本工资/岗位工资/津贴/奖金/股权激励等） ///
+   */
+  itemType: number;
+
+  /**
+   * /// 计算方式（字典 humanresource_compensation_salary_calc_method：固定金额/按比例/按公式） ///
+   */
+  calcMethod: number;
+
+  /**
+   * /// 关联计算公式步骤 ID（calc_method 为按公式时引用 TaktSalaryFormula 单行；整单核算用 formula_set_code） ///
+   */
+  salaryFormulaId?: string;
+
+  /**
+   * /// 默认金额（元） ///
+   */
+  defaultAmount: number;
+
+  /**
+   * /// 默认比例（%，0~100） ///
+   */
+  defaultRate: number;
+
+  /**
+   * /// 默认行权/授予价格（元；item_type 为股权激励时使用） ///
+   */
+  strikePrice: number;
+
+  /**
+   * /// 默认归属年限（年；item_type 为股权激励时使用） ///
+   */
+  vestingYears: number;
+
+  /**
+   * /// 是否扣款项（字典 sys_yes_no） ///
+   */
+  isDeduction: number;
+
+  /**
+   * /// 是否计入应税所得（字典 sys_yes_no） ///
+   */
+  isTaxable: number;
+
+  /**
+   * /// 是否计入社保基数（字典 sys_yes_no） ///
+   */
+  includeSocialSecurityBase: number;
+
+  /**
+   * /// 是否计入公积金基数（字典 sys_yes_no） ///
+   */
+  includeHousingFundBase: number;
+
+  /**
+   * /// 关联工厂 ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 状态（字典 sys_normal_disable） ///
+   */
+  itemStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * SalaryItemUpdate
+ * @description 对应后端 TaktSalaryItemUpdateDto
+ */
+export interface SalaryItemUpdate extends SalaryItemCreate {
+  /**
+   * /// SalaryItemID（标识要更新的实体） ///
+   */
+  salaryItemId: string;
+}

@@ -339,7 +339,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:mrp:parameter:list";
                 menu.RoutePath = "/logistics/manufacturing/mrp/parameter-setting";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/mrp/parameter/index";
                 menu.SortOrder = 1;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -359,7 +359,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:mrp:period:scheme:list";
                 menu.RoutePath = "/logistics/manufacturing/mrp/period-scheme";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/mrp/period-scheme/index";
                 menu.SortOrder = 2;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -419,7 +419,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:mrp:supply:demand:trace:list";
                 menu.RoutePath = "/logistics/manufacturing/mrp/supply-demand-trace";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/mrp/supply-demand-trace/index";
                 menu.SortOrder = 5;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -479,7 +479,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:mrp:history:list";
                 menu.RoutePath = "/logistics/manufacturing/mrp/history";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/mrp/history/index";
                 menu.SortOrder = 8;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -503,7 +503,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:mps:parameter:list";
                 menu.RoutePath = "/logistics/manufacturing/mps/parameter-setting";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/mps/parameter/index";
                 menu.SortOrder = 1;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -523,7 +523,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:mps:period:scheme:list";
                 menu.RoutePath = "/logistics/manufacturing/mps/period-scheme";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/mps/period-scheme/index";
                 menu.SortOrder = 2;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -563,7 +563,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:mps:run:wizard:list";
                 menu.RoutePath = "/logistics/manufacturing/mps/run-wizard";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/mps/run-wizard/index";
                 menu.SortOrder = 4;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -583,7 +583,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:mps:rough:cut:capacity:list";
                 menu.RoutePath = "/logistics/manufacturing/mps/rough-cut-capacity";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/mps/rough-cut-capacity/index";
                 menu.SortOrder = 5;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -603,7 +603,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:mps:detail:list";
                 menu.RoutePath = "/logistics/manufacturing/mps/detail";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/mps/detail/index";
                 menu.SortOrder = 6;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -623,7 +623,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:mps:release:list";
                 menu.RoutePath = "/logistics/manufacturing/mps/release";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/mps/release/index";
                 menu.SortOrder = 7;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -747,7 +747,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:aps:parameter:list";
                 menu.RoutePath = "/logistics/manufacturing/aps/parameter-setting";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/aps/parameter/index";
                 menu.SortOrder = 1;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -767,7 +767,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:aps:schedule:rule:list";
                 menu.RoutePath = "/logistics/manufacturing/aps/schedule-rule";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/aps/schedule-rule/index";
                 menu.SortOrder = 2;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -807,7 +807,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:aps:resource:load:list";
                 menu.RoutePath = "/logistics/manufacturing/aps/resource-load";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/aps/resource-load/index";
                 menu.SortOrder = 4;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;
@@ -827,7 +827,7 @@ public class TaktMenuLevel4SeedData
                 menu.MenuType = 1;
                 menu.Permission = "logistics:manufacturing:aps:order:split:merge:list";
                 menu.RoutePath = "/logistics/manufacturing/aps/order-split-merge";
-                menu.ComponentPath = "error/coming-soon";
+                menu.ComponentPath = "logistics/manufacturing/aps/order-split-merge/index";
                 menu.SortOrder = 5;
                 menu.MenuStatus = 1;
                 menu.IsVisible = 1;

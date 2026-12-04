@@ -158,3 +158,205 @@ export interface MeetingAttendeeExport {
 
 }
 
+/**
+ * MeetingAttendeeQuery
+ * @description 对应后端 TaktMeetingAttendeeQueryDto
+ */
+export interface MeetingAttendeeQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 会议 ID（选项 TaktMeetings/options；DictValue=Id） ///
+   */
+  meetingHeaderId?: string;
+
+  /**
+   * /// 行号（固定步长=10） ///
+   */
+  lineNumber?: number;
+
+  /**
+   * /// 用户 ID（选项 TaktUsers/options；DictValue=Id） ///
+   */
+  userId?: string;
+
+  /**
+   * /// 用户姓名（冗余字段，便于查询） ///
+   */
+  userName?: string;
+
+  /**
+   * /// 参与角色（字典 routine_meeting_center_attendee_role；0=参会人 1=主持人 2=记录人 3=嘉宾） ///
+   */
+  attendeeRole?: number;
+
+  /**
+   * /// 签到时间（范围查询-开始） ///
+   */
+  checkInTimeStart?: string;
+
+  /**
+   * /// 签到时间（范围查询-结束） ///
+   */
+  checkInTimeEnd?: string;
+
+  /**
+   * /// 签退时间（范围查询-开始） ///
+   */
+  checkOutTimeStart?: string;
+
+  /**
+   * /// 签退时间（范围查询-结束） ///
+   */
+  checkOutTimeEnd?: string;
+
+  /**
+   * /// 签到方式（字典 routine_meeting_center_check_in_method；0=手动 1=扫码 2=人脸 3=门禁） ///
+   */
+  checkInMethod?: number;
+
+  /**
+   * /// 出席状态（字典 routine_meeting_center_attendance_status；0=待确认 1=已出席 2=缺席 3=迟到 4=请假） ///
+   */
+  attendanceStatus?: number;
+
+  /**
+   * /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废） ///
+   */
+  isObsolete?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * MeetingAttendeeCreate
+ * @description 对应后端 TaktMeetingAttendeeCreateDto
+ */
+export interface MeetingAttendeeCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 会议 ID（选项 TaktMeetings/options；DictValue=Id） ///
+   */
+  meetingHeaderId: string;
+
+  /**
+   * /// 行号（固定步长=10） ///
+   */
+  lineNumber: number;
+
+  /**
+   * /// 用户 ID（选项 TaktUsers/options；DictValue=Id） ///
+   */
+  userId: string;
+
+  /**
+   * /// 用户姓名（冗余字段，便于查询） ///
+   */
+  userName: string;
+
+  /**
+   * /// 参与角色（字典 routine_meeting_center_attendee_role；0=参会人 1=主持人 2=记录人 3=嘉宾） ///
+   */
+  attendeeRole: number;
+
+  /**
+   * /// 签到时间 ///
+   */
+  checkInTime?: string;
+
+  /**
+   * /// 签退时间 ///
+   */
+  checkOutTime?: string;
+
+  /**
+   * /// 签到方式（字典 routine_meeting_center_check_in_method；0=手动 1=扫码 2=人脸 3=门禁） ///
+   */
+  checkInMethod: number;
+
+  /**
+   * /// 出席状态（字典 routine_meeting_center_attendance_status；0=待确认 1=已出席 2=缺席 3=迟到 4=请假） ///
+   */
+  attendanceStatus: number;
+
+  /**
+   * /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废） ///
+   */
+  isObsolete: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * MeetingAttendeeUpdate
+ * @description 对应后端 TaktMeetingAttendeeUpdateDto
+ */
+export interface MeetingAttendeeUpdate extends MeetingAttendeeCreate {
+  /**
+   * /// MeetingAttendeeID（标识要更新的实体） ///
+   */
+  meetingAttendeeId: string;
+}

@@ -44,7 +44,7 @@ export interface PurchasePricePeriodPrice {
   priceType: string;
   /** 有效起始日 */
   validFrom: string;
-  /** 有效截至日 */
+  /** 有效截止日 */
   validTo: string;
   /** item / scaleQuantity / scaleValue */
   priceSource: string;

@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Accounting.Controlling
 // 文件名称：TaktCostElementI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：CostElement 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktCostElement 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -91,13 +91,13 @@ public class TaktCostElementI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.costelement._self", "zh-HK", "成本要素信息_hk", "实体名称"),
 
             // entity.costelement.code
-            new CultureLineSeedItem("entity.costelement.code", "en-US", "成本要素编码_us", "成本要素编码（4位，租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本要素编码规则生成并展示，非手输；单据类型菜单：成本要素）"),
+            new CultureLineSeedItem("entity.costelement.code", "en-US", "成本要素编码_us", "成本要素编码（20位，租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本要素编码规则生成并展示，非手输；单据类型菜单：成本要素）"),
             // entity.costelement.code
-            new CultureLineSeedItem("entity.costelement.code", "ja-JP", "成本要素编码_jp", "成本要素编码（4位，租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本要素编码规则生成并展示，非手输；单据类型菜单：成本要素）"),
+            new CultureLineSeedItem("entity.costelement.code", "ja-JP", "成本要素编码_jp", "成本要素编码（20位，租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本要素编码规则生成并展示，非手输；单据类型菜单：成本要素）"),
             // entity.costelement.code
-            new CultureLineSeedItem("entity.costelement.code", "zh-CN", "成本要素编码", "成本要素编码（4位，租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本要素编码规则生成并展示，非手输；单据类型菜单：成本要素）"),
+            new CultureLineSeedItem("entity.costelement.code", "zh-CN", "成本要素编码", "成本要素编码（20位，租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本要素编码规则生成并展示，非手输；单据类型菜单：成本要素）"),
             // entity.costelement.code
-            new CultureLineSeedItem("entity.costelement.code", "zh-HK", "成本要素编码_hk", "成本要素编码（4位，租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本要素编码规则生成并展示，非手输；单据类型菜单：成本要素）"),
+            new CultureLineSeedItem("entity.costelement.code", "zh-HK", "成本要素编码_hk", "成本要素编码（20位，租户+公司内唯一；前端表单选择编码规则后自动通过 TaktNumbering 成本要素编码规则生成并展示，非手输；单据类型菜单：成本要素）"),
 
             // entity.costelement.name
             new CultureLineSeedItem("entity.costelement.name", "en-US", "成本要素名称_us", "成本要素名称"),
@@ -145,22 +145,22 @@ public class TaktCostElementI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.costelement.level", "zh-HK", "成本要素层级_hk", "成本要素层级"),
 
             // entity.costelement.validfrom
-            new CultureLineSeedItem("entity.costelement.validfrom", "en-US", "生效日期_us", "生效日期"),
+            new CultureLineSeedItem("entity.costelement.validfrom", "en-US", "有效起始日_us", "有效起始日"),
             // entity.costelement.validfrom
-            new CultureLineSeedItem("entity.costelement.validfrom", "ja-JP", "生效日期_jp", "生效日期"),
+            new CultureLineSeedItem("entity.costelement.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
             // entity.costelement.validfrom
-            new CultureLineSeedItem("entity.costelement.validfrom", "zh-CN", "生效日期", "生效日期"),
+            new CultureLineSeedItem("entity.costelement.validfrom", "zh-CN", "有效起始日", "有效起始日"),
             // entity.costelement.validfrom
-            new CultureLineSeedItem("entity.costelement.validfrom", "zh-HK", "生效日期_hk", "生效日期"),
+            new CultureLineSeedItem("entity.costelement.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
             // entity.costelement.validto
-            new CultureLineSeedItem("entity.costelement.validto", "en-US", "失效日期_us", "失效日期"),
+            new CultureLineSeedItem("entity.costelement.validto", "en-US", "有效截止日_us", "有效截止日"),
             // entity.costelement.validto
-            new CultureLineSeedItem("entity.costelement.validto", "ja-JP", "失效日期_jp", "失效日期"),
+            new CultureLineSeedItem("entity.costelement.validto", "ja-JP", "有效截止日_jp", "有效截止日"),
             // entity.costelement.validto
-            new CultureLineSeedItem("entity.costelement.validto", "zh-CN", "失效日期", "失效日期"),
+            new CultureLineSeedItem("entity.costelement.validto", "zh-CN", "有效截止日", "有效截止日"),
             // entity.costelement.validto
-            new CultureLineSeedItem("entity.costelement.validto", "zh-HK", "失效日期_hk", "失效日期"),
+            new CultureLineSeedItem("entity.costelement.validto", "zh-HK", "有效截止日_hk", "有效截止日"),
 
             // entity.costelement.sortorder
             new CultureLineSeedItem("entity.costelement.sortorder", "en-US", "排序号_us", "排序号（回填）"),

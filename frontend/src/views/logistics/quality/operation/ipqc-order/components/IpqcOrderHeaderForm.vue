@@ -16,22 +16,199 @@
     layout="horizontal"
     label-align="right"
   >
-    <div :class="formContentClass">
-      <a-row :gutter="24">
-        <a-col :span="12">
-          <a-form-item
-            :label="pi.label('ipqcOrderCode')"
-            name="ipqcOrderCode"
-          >
-            <a-input
-              v-model:value="formState.ipqcOrderCode"
-              :placeholder="t('common.page.form.numberingCodePreview')"
-              disabled
-            />
-          </a-form-item>
-        </a-col>
-      </a-row>
-    </div>
+    <TaktFormTabs v-model:active-key="activeTab" class="ipqc-order-form-tabs">
+      <a-tab-pane
+        key="tab-0"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (1/2)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item :label="pi.label('plantCode')" name="plantCode">
+                <TaktSelect
+                  v-model:value="formState.plantCode"
+                  api-url="TaktPlants/options"
+                  :placeholder="pi.ph('plantCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('cultureCode')" name="cultureCode">
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col v-if="!isEditMode" :span="12">
+              <a-form-item :label="t('common.page.form.numberingRule')" name="numberingRuleCode">
+                <TaktSelect
+                  v-model:value="formState.numberingRuleCode"
+                  api-url="TaktNumberings/options"
+                  :api-params="{ documentType: '制程检验', keyword: 'IPQC检验单编码' }"
+                  :placeholder="t('common.page.form.placeholder.selectonly')"
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('ipqcOrderCode')" name="ipqcOrderCode">
+                <a-input
+                  v-model:value="formState.ipqcOrderCode"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('sourceCode')" name="sourceCode">
+                <TaktSelect
+                  v-model:value="formState.sourceCode"
+                  api-url="TaktProductionOrders/options"
+                  :placeholder="pi.ph('sourceCode')"
+                  :disabled="loading"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('processCode')" name="processCode">
+                <a-input
+                  v-model:value="formState.processCode"
+                  :placeholder="pi.ph('processCode')"
+                  show-count
+                  :maxlength="4"
+                  allow-clear
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('processName')" name="processName">
+                <a-input
+                  v-model:value="formState.processName"
+                  :placeholder="pi.ph('processName')"
+                  show-count
+                  :maxlength="70"
+                  allow-clear
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('inspectionDate')" name="inspectionDate">
+                <a-date-picker
+                  v-model:value="formState.inspectionDate"
+                  :placeholder="pi.ph('inspectionDate')"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('totalProductionQuantity')" name="totalProductionQuantity">
+                <a-input-number
+                  v-model:value="formState.totalProductionQuantity"
+                  disabled
+                  :precision="4"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('judgeStatus')" name="judgeStatus">
+                <TaktSelect
+                  v-model:value="formState.judgeStatus"
+                  dict-type="logistics_quality_judge_status"
+                  :placeholder="pi.ph('judgeStatus')"
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-1"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (2/2)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item :label="pi.label('totalSampleQuantity')" name="totalSampleQuantity">
+                <a-input-number v-model:value="formState.totalSampleQuantity" style="width: 100%" disabled />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('totalQualifiedQuantity')" name="totalQualifiedQuantity">
+                <a-input-number v-model:value="formState.totalQualifiedQuantity" style="width: 100%" disabled />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('totalUnqualifiedQuantity')" name="totalUnqualifiedQuantity">
+                <a-input-number v-model:value="formState.totalUnqualifiedQuantity" style="width: 100%" disabled />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('totalInspectionReturnQuantity')" name="totalInspectionReturnQuantity">
+                <a-input-number v-model:value="formState.totalInspectionReturnQuantity" style="width: 100%" disabled />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('judgeByEmployeeName')" name="judgeByEmployeeName">
+                <a-input
+                  v-model:value="formState.judgeByEmployeeName"
+                  :placeholder="pi.ph('judgeByEmployeeName')"
+                  show-count
+                  :maxlength="80"
+                  allow-clear
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('judgeDate')" name="judgeDate">
+                <a-date-picker
+                  v-model:value="formState.judgeDate"
+                  :placeholder="pi.ph('judgeDate')"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('judgeDescription')" name="judgeDescription">
+                <a-textarea
+                  v-model:value="formState.judgeDescription"
+                  :placeholder="pi.ph('judgeDescription')"
+                  :rows="2"
+                  :maxlength="70"
+                  show-count
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('remark')" name="remark">
+                <a-textarea
+                  v-model:value="formState.remark"
+                  :placeholder="pi.ph('remark')"
+                  :rows="2"
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+    </TaktFormTabs>
     <!-- 下：子表 items -->
     <TaktEditableTable
       ref="ipqcOrderLineTableRef"
@@ -100,6 +277,7 @@
  * @module views/logistics/quality/operation/ipqc-order/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useIpqcOrderHeaderI18n } from '../composables/useIpqcOrderHeaderI18n'
@@ -141,8 +319,31 @@ function applyScopeDefaults(target: Record<string, unknown>, force = false) {
     }
   }
 }
+/** 当前表单 Tab */
+const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = []
+const formFields = [
+  'plantCode',
+  'cultureCode',
+  'numberingRuleCode',
+  'ipqcOrderCode',
+  'sourceCode',
+  'processCode',
+  'processName',
+  'inspectionDate',
+  'totalProductionQuantity',
+  'judgeStatus',
+  'totalSampleQuantity',
+  'totalQualifiedQuantity',
+  'totalUnqualifiedQuantity',
+  'totalInspectionReturnQuantity',
+  'judgeByEmployeeName',
+  'judgeDate',
+  'judgeDescription',
+  'remark',
+]
+/** 主表字段区高度（每 Tab 不超过 10 项） */
+const formContentClass = computed(() => 'takt-form-content-rows-10')
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveNextDetailLineNumber } from '@/utils/taktSequence'
@@ -290,7 +491,7 @@ const ipqcOrderLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<IpqcOrderHeaderCreate & { ipqcOrderHeaderId?: string }> | null | undefined) {
-  const rows_ipqcOrderHeaderItem = ((val as any)?.items ?? []) as Record<string, unknown>[]
+  const rows_ipqcOrderHeaderItem = readUnknownRecordList(copyUnknownRecord(val).items)
   childIpqcOrderLineRows.value = rows_ipqcOrderHeaderItem
 }
 
@@ -357,10 +558,24 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值：IPQC 检验单编码规则 LG-QLT-IPQC-ORD（前缀 25 + 8 位） */
 function applyFormDefaults(target: Record<string, unknown>) {
   target.numberingRuleCode = 'LG-QLT-IPQC-ORD'
+  if (target.sourceCode == null) target.sourceCode = ''
+  if (target.processCode == null) target.processCode = ''
+  if (target.processName == null) target.processName = ''
+  if (target.inspectionDate == null) target.inspectionDate = ''
+  if (target.totalProductionQuantity == null) target.totalProductionQuantity = 0
+  if (target.totalSampleQuantity == null) target.totalSampleQuantity = 0
+  if (target.totalQualifiedQuantity == null) target.totalQualifiedQuantity = 0
+  if (target.totalUnqualifiedQuantity == null) target.totalUnqualifiedQuantity = 0
+  if (target.totalInspectionReturnQuantity == null) target.totalInspectionReturnQuantity = 0
+  if (target.judgeByEmployeeName == null) target.judgeByEmployeeName = ''
+  if (target.judgeDate == null) target.judgeDate = ''
+  if (target.judgeDescription == null) target.judgeDescription = ''
+  if (target.judgeStatus == null) target.judgeStatus = 0
+  if (target.remark == null) target.remark = ''
 }
 
 /** 是否编辑态 */
@@ -377,9 +592,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.ipqcOrderHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).items
+    delete next.items
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -390,7 +605,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -416,6 +631,9 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change',
     },
   ],
+  sourceCode: [{ required: true, message: pi.ph('sourceCode'), trigger: 'change' }],
+  processCode: [{ required: true, message: pi.ph('processCode'), trigger: 'blur' }],
+  processName: [{ required: true, message: pi.ph('processName'), trigger: 'blur' }],
 }))
 
 /** 校验表单（失败 throw，供父级 handleFormSubmit 捕获） */
@@ -426,7 +644,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('sortOrder' in payload) delete payload.sortOrder
 
@@ -443,7 +661,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.ipqcOrderHeaderId)
+  applyScopeDefaults(formState, !props.formData?.ipqcOrderHeaderId)
   childIpqcOrderLineRows.value = []
   ipqcOrderLineTableRef.value?.resetRows?.()
   formRef.value?.clearValidate()

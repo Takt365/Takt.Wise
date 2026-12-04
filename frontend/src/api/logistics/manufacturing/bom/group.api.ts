@@ -18,6 +18,7 @@ import type {
 import type {
   BomGroup,
   BomGroupCreate,
+  BomGroupQuery,
   BomGroupSort,
   BomGroupStatus,
   BomGroupUpdate
@@ -38,7 +39,7 @@ const BOM_GROUP_API_BASE = 'TaktBomGroups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<BomGroup>>} 分页结果
  */
-export function getBomGroupList(queryDto: any): Promise<TaktPagedResult<BomGroup>> {
+export function getBomGroupList(queryDto: BomGroupQuery): Promise<TaktPagedResult<BomGroup>> {
   return request<TaktPagedResult<BomGroup>>({
     url: `${BOM_GROUP_API_BASE}/list`,
     method: 'get',
@@ -219,7 +220,7 @@ export function importBomGroup(file: globalThis.File, sheetName?: string): Promi
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportBomGroup(
-  query?: any,
+  query?: BomGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

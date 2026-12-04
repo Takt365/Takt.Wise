@@ -86,9 +86,9 @@ public class TaktPurchaseConditionHeaderDto : TaktCompanyDtoBase
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 来源采购询价 ID（选项 TaktPurchaseInquiryHeaders/options；DictValue=Id）
@@ -205,12 +205,12 @@ public class TaktPurchaseConditionHeaderQueryDto : TaktPagedQuery
     public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 有效截至日（范围查询-开始）
+    /// 有效截止日（范围查询-开始）
     /// </summary>
     public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 有效截至日（范围查询-结束）
+    /// 有效截止日（范围查询-结束）
     /// </summary>
     public DateTime? ValidToEnd { get; set; }
 
@@ -341,9 +341,9 @@ public class TaktPurchaseConditionHeaderCreateDto
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 来源采购询价 ID（选项 TaktPurchaseInquiryHeaders/options；DictValue=Id）
@@ -483,9 +483,9 @@ public class TaktPurchaseConditionHeaderTemplateDto
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 来源采购询价 ID（选项 TaktPurchaseInquiryHeaders/options；DictValue=Id）
@@ -596,9 +596,9 @@ public class TaktPurchaseConditionHeaderImportDto
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 来源采购询价 ID（选项 TaktPurchaseInquiryHeaders/options；DictValue=Id）
@@ -715,9 +715,9 @@ public class TaktPurchaseConditionHeaderExportDto
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效截至日
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 来源采购询价 ID（选项 TaktPurchaseInquiryHeaders/options；DictValue=Id）

@@ -28,7 +28,7 @@ public static class TaktInitCollectionExtensions
     /// <summary>
     /// 执行 Takt 启动初始化：
     /// 1. TaktOpenIddictContext — 认证库
-    /// 2. TaktSqlSugarContext — 租户业务库与数据表（<c>InitDb</c>）
+    /// 2. TaktCoreContext — 租户业务库与数据表（<c>InitDb</c>）
     /// 3. TaktSeedContext — 业务种子（<c>SeedData</c>）
     /// </summary>
     /// <param name="app">Web 应用</param>
@@ -48,13 +48,13 @@ public static class TaktInitCollectionExtensions
 
         if (initOptions.InitDb)
         {
-            TaktLogger.Information("[Init 2/3] TaktSqlSugarContext — 租户业务库与数据表");
-            TaktSqlSugarContext.InitializeAllTenantDatabases(configuration);
+            TaktLogger.Information("[Init 2/3] TaktCoreContext — 租户业务库与数据表");
+            TaktCoreContext.InitializeAllTenantDatabases(configuration);
             TaktLogger.Information("  ✓ 租户业务库与数据表初始化完成");
         }
         else
         {
-            TaktLogger.Information("[Init 2/3] 跳过 TaktSqlSugarContext（InitDb=false）");
+            TaktLogger.Information("[Init 2/3] 跳过 TaktCoreContext（InitDb=false）");
         }
 
         if (initOptions.SeedData)
@@ -64,7 +64,7 @@ public static class TaktInitCollectionExtensions
                 TaktLogger.Information("[Init 3/3] InitDb=false，种子写入前校验租户库与业务表...");
             }
 
-            TaktSqlSugarContext.EnsureAllTenantDatabasesReady(configuration);
+            TaktCoreContext.EnsureAllTenantDatabasesReady(configuration);
             TaktLogger.Information("[Init 3/3] TaktSeedContext — 业务种子数据");
             var (insertCount, updateCount) = await TaktSeedContext.InitializeSeedDataAsync(serviceProvider);
             TaktLogger.Information("  ✓ 业务种子完成：插入 {InsertCount} 条，更新 {UpdateCount} 条", insertCount, updateCount);

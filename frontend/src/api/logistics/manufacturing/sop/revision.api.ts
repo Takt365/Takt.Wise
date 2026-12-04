@@ -17,7 +17,9 @@ import type {
 } from '@/types/common.types';
 import type {
   SopDocRevision,
+  SopDocRevisionQuery,
   SopRevisionCreate,
+  SopRevisionQuery,
   SopRevisionStatus,
   SopRevisionUpdate
 } from '@/types/logistics/manufacturing/sop/revision.types';
@@ -37,7 +39,7 @@ const SOP_REVISION_API_BASE = 'TaktSopDocRevisions';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopDocRevision>>} 分页结果
  */
-export function getSopRevisionList(queryDto: any): Promise<TaktPagedResult<SopDocRevision>> {
+export function getSopRevisionList(queryDto: SopRevisionQuery): Promise<TaktPagedResult<SopDocRevision>> {
   return request<TaktPagedResult<SopDocRevision>>({
     url: `${SOP_REVISION_API_BASE}/list`,
     method: 'get',
@@ -200,7 +202,7 @@ export function importSopDocRevision(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopDocRevision(
-  query?: any,
+  query?: SopDocRevisionQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

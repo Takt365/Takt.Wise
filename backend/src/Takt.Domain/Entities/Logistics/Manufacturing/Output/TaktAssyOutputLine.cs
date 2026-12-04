@@ -32,7 +32,7 @@ public class TaktAssyOutputLine : TaktCompanyEntityBase
     public long AssyOutputHeaderId { get; set; }
 
     /// <summary>
-    /// 工单号（冗余字段,便于查询）
+    /// 工单号（冗余字段,便于查询；与主表一致）
     /// </summary>
     [SugarColumn(ColumnName = "prod_order_code", ColumnDescription = "工单号", ColumnDataType = "nvarchar", Length = 12, IsNullable = false)]
     public string ProdOrderCode { get; set; } = string.Empty;
@@ -50,7 +50,7 @@ public class TaktAssyOutputLine : TaktCompanyEntityBase
     public string TimePeriod { get; set; } = string.Empty;
 
     /// <summary>
-    /// 标准产能（冗余字段：默认快照主表 StdCapacity；有报工工时时按报工工时÷标准工时×稼动率重算该行）
+    /// 标准产能（冗余字段：默认快照主表 StdCapacity；有报工工时时按报工工时÷标准工时×稼动率重算；试产/返工/改修/清机或常规且 MixedProd≠0 时等于实际生产数量以保证达成率 100%）
     /// </summary>
     [SugarColumn(ColumnName = "std_capacity", ColumnDescription = "标准产能", ColumnDataType = "decimal", Length = 18, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
     public decimal StdCapacity { get; set; } = 0;

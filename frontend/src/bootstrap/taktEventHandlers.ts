@@ -162,16 +162,6 @@ function showAntdMessage(type: NotificationType, content: string, description?: 
 }
 
 /**
- * 空闲超时登出（兼容旧调用方）
- * @param message 提示文案；缺省 layouts.page.session.idlelogout
- * @returns {Promise<void>}
- */
-export async function executeIdleLogoutAsync(message?: string): Promise<void> {
-  const logoutMessage = message ?? translateLocaleMessage('layouts.page.session.idlelogout');
-  executeIdleLogoutNow(logoutMessage);
-}
-
-/**
  * 主动登出（手动 / EventBus user:logout）：先服务端 signOut，再清前端
  * @param payload 登出选项
  * @returns {Promise<void>}

@@ -19,6 +19,7 @@ import type {
   EcAttachment,
   EcAttachmentCreate,
   EcAttachmentObsolete,
+  EcAttachmentQuery,
   EcAttachmentUpdate
 } from '@/types/logistics/manufacturing/engineering-change/ecAttachment.types';
 
@@ -37,7 +38,7 @@ const EC_ATTACHMENT_API_BASE = 'TaktEcAttachments';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcAttachment>>} 分页结果
  */
-export function getEcAttachmentList(queryDto: any): Promise<TaktPagedResult<EcAttachment>> {
+export function getEcAttachmentList(queryDto: EcAttachmentQuery): Promise<TaktPagedResult<EcAttachment>> {
   return request<TaktPagedResult<EcAttachment>>({
     url: `${EC_ATTACHMENT_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importEcAttachment(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEcAttachment(
-  query?: any,
+  query?: EcAttachmentQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

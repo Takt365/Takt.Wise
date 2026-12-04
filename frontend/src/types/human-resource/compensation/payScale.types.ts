@@ -114,3 +114,170 @@ export interface PayScaleExport {
 
 }
 
+/**
+ * PayScaleQuery
+ * @description 对应后端 TaktPayScaleQueryDto
+ */
+export interface PayScaleQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 薪级编码（租户+公司内唯一） ///
+   */
+  scaleCode?: string;
+
+  /**
+   * /// 薪级名称 ///
+   */
+  scaleName?: string;
+
+  /**
+   * /// 等级（数字越大等级越高） ///
+   */
+  gradeLevel?: number;
+
+  /**
+   * /// 下限金额（元） ///
+   */
+  minSalary?: number;
+
+  /**
+   * /// 中位金额（元） ///
+   */
+  midSalary?: number;
+
+  /**
+   * /// 上限金额（元） ///
+   */
+  maxSalary?: number;
+
+  /**
+   * /// 关联工厂 ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 排序号（回填） ///
+   */
+  sortOrder?: number;
+
+  /**
+   * /// 状态（字典 sys_normal_disable） ///
+   */
+  scaleStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * PayScaleCreate
+ * @description 对应后端 TaktPayScaleCreateDto
+ */
+export interface PayScaleCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 薪级编码（租户+公司内唯一） ///
+   */
+  scaleCode: string;
+
+  /**
+   * /// 薪级名称 ///
+   */
+  scaleName: string;
+
+  /**
+   * /// 等级（数字越大等级越高） ///
+   */
+  gradeLevel: number;
+
+  /**
+   * /// 下限金额（元） ///
+   */
+  minSalary: number;
+
+  /**
+   * /// 中位金额（元） ///
+   */
+  midSalary: number;
+
+  /**
+   * /// 上限金额（元） ///
+   */
+  maxSalary: number;
+
+  /**
+   * /// 关联工厂 ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 状态（字典 sys_normal_disable） ///
+   */
+  scaleStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * PayScaleUpdate
+ * @description 对应后端 TaktPayScaleUpdateDto
+ */
+export interface PayScaleUpdate extends PayScaleCreate {
+  /**
+   * /// PayScaleID（标识要更新的实体） ///
+   */
+  payScaleId: string;
+}

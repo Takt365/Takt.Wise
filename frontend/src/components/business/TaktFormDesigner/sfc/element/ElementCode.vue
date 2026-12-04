@@ -79,7 +79,7 @@ function onDownload() {
     font-size: 12px;
     line-height: 1.5;
     code {
-      font-family: ui-monospace, 'SF Mono', Monaco, 'Cascadia Code', monospace;
+      font-family: var(--takt-font-mono);
     }
   }
   .element-code__download {

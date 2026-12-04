@@ -18,6 +18,7 @@ import type {
 import type {
   Numbering,
   NumberingCreate,
+  NumberingQuery,
   NumberingStatus,
   NumberingUpdate
 } from '@/types/foundation/numbering.types';
@@ -37,7 +38,7 @@ const NUMBERING_API_BASE = 'TaktNumberings';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Numbering>>} 分页结果
  */
-export function getNumberingList(queryDto: any): Promise<TaktPagedResult<Numbering>> {
+export function getNumberingList(queryDto: NumberingQuery): Promise<TaktPagedResult<Numbering>> {
   return request<TaktPagedResult<Numbering>>({
     url: `${NUMBERING_API_BASE}/list`,
     method: 'get',
@@ -226,7 +227,7 @@ export function importNumbering(file: globalThis.File, sheetName?: string): Prom
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportNumbering(
-  query?: any,
+  query?: NumberingQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

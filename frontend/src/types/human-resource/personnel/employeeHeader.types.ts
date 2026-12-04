@@ -14,6 +14,29 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { EmployeeAddressUpdate } from '@/types/human-resource/personnel/employeeAddress.types';
+
+import type { EmployeeEducationUpdate } from '@/types/human-resource/personnel/employeeEducation.types';
+
+import type { EmployeeFamilyUpdate } from '@/types/human-resource/personnel/employeeFamily.types';
+
+import type { EmployeeExperienceUpdate } from '@/types/human-resource/personnel/employeeExperience.types';
+
+import type { EmployeeSkillUpdate } from '@/types/human-resource/personnel/employeeSkill.types';
+
+import type { EmployeeContractUpdate } from '@/types/human-resource/personnel/employeeContract.types';
+
+import type { EmployeeJoinedUpdate } from '@/types/human-resource/personnel/employeeJoined.types';
+
+import type { EmployeeOnboardingUpdate } from '@/types/human-resource/personnel/employeeOnboarding.types';
+
+import type { EmployeeReassignmentUpdate } from '@/types/human-resource/personnel/employeeReassignment.types';
+
+import type { EmployeeResignationUpdate } from '@/types/human-resource/personnel/employeeResignation.types';
+
+import type { EmployeeAttachmentUpdate } from '@/types/human-resource/personnel/employeeAttachment.types';
+
+import type { EmployeeDelegationUpdate } from '@/types/human-resource/personnel/employeeDelegation.types';
 
 /**
  * 员工实体（人事主档，公司级档案非审批单） 仅保留身份与档案基本属性；明细见导航子表： 教育→Education；地址→Address；家庭/紧急联系人→Family； 上岗日期/试用/转正/主部门岗位→Joined；离职→Resignation； 合同→Contract；调动→Reassignment；技能→Skill；履历→Experience； 附件→Attachment；代理→Delegation；入职待办→Onboarding
@@ -170,7 +193,6 @@ export interface EmployeeHeader extends CompanyDtoBase {
 
 }
 
-
 /**
  * EmployeeHeader 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -295,7 +317,6 @@ export interface EmployeeHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建EmployeeHeader DTO
  * 对应前端 EmployeeHeaderCreate
@@ -395,12 +416,12 @@ export interface EmployeeHeaderCreate {
   /**
    * 员工部门关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  employeeDeptIds?: any;
+  employeeDeptIds?: string[];
 
   /**
    * 员工岗位关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  employeePostIds?: any;
+  employeePostIds?: string[];
 
   /**
    * 员工地址（家庭/工作/常住）（子表，级联保存）
@@ -474,7 +495,6 @@ export interface EmployeeHeaderCreate {
 
 }
 
-
 /**
  * 更新EmployeeHeader DTO
  * 继承 TaktEmployeeHeaderCreateDto，添加 EmployeeHeaderId 字段
@@ -490,65 +510,64 @@ export interface EmployeeHeaderUpdate extends EmployeeHeaderCreate {
   /**
    * 员工地址（家庭/工作/常住）（子表，级联保存）
    */
-  employeeAddresses?: any;
+  employeeAddresses?: EmployeeAddressUpdate[];
 
   /**
    * 教育经历（含最高学历 IsHighest）（子表，级联保存）
    */
-  employeeEducations?: any;
+  employeeEducations?: EmployeeEducationUpdate[];
 
   /**
    * 家庭成员（含紧急联系人 IsEmergencyContact）（子表，级联保存）
    */
-  employeeFamilies?: any;
+  employeeFamilies?: EmployeeFamilyUpdate[];
 
   /**
    * 外部工作经历（子表，级联保存）
    */
-  employeeExperiences?: any;
+  employeeExperiences?: EmployeeExperienceUpdate[];
 
   /**
    * 技能与证书（子表，级联保存）
    */
-  employeeSkills?: any;
+  employeeSkills?: EmployeeSkillUpdate[];
 
   /**
    * 劳动合同（子表，级联保存）
    */
-  employeeContracts?: any;
+  employeeContracts?: EmployeeContractUpdate[];
 
   /**
    * 入职上岗办理（实际上岗日/试用/转正/部门岗位）（子表，级联保存）
    */
-  employeeJoineds?: any;
+  employeeJoineds?: EmployeeJoinedUpdate[];
 
   /**
    * 入职待办（子表，级联保存）
    */
-  employeeOnboardings?: any;
+  employeeOnboardings?: EmployeeOnboardingUpdate[];
 
   /**
    * 调动记录（子表，级联保存）
    */
-  employeeReassignments?: any;
+  employeeReassignments?: EmployeeReassignmentUpdate[];
 
   /**
    * 离职办理（子表，级联保存）
    */
-  employeeResignations?: any;
+  employeeResignations?: EmployeeResignationUpdate[];
 
   /**
    * 档案附件（子表，级联保存）
    */
-  employeeAttachments?: any;
+  employeeAttachments?: EmployeeAttachmentUpdate[];
 
   /**
    * 员工代理（被代理人视角；外键 OriginalEmployeeHeaderId）（子表，级联保存）
    */
-  employeeDelegations?: any;
+  employeeDelegations?: EmployeeDelegationUpdate[];
 
 }
-
 
 /**
  * EmployeeHeader 状态更新 DTO
@@ -567,7 +586,6 @@ export interface EmployeeStatus {
   maritalStatus: number;
 
 }
-
 
 /**
  * EmployeeHeader 导入模板行 DTO
@@ -668,12 +686,12 @@ export interface EmployeeHeaderTemplate {
   /**
    * 员工部门关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  employeeDeptIds?: any;
+  employeeDeptIds?: string[];
 
   /**
    * 员工岗位关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  employeePostIds?: any;
+  employeePostIds?: string[];
 
   /**
    * 员工地址（家庭/工作/常住）（子表，级联保存）
@@ -746,7 +764,6 @@ export interface EmployeeHeaderTemplate {
   remark?: string;
 
 }
-
 
 /**
  * EmployeeHeader 导入 DTO（独立实现，不继承 TemplateDto）
@@ -847,12 +864,12 @@ export interface EmployeeHeaderImport {
   /**
    * 员工部门关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  employeeDeptIds?: any;
+  employeeDeptIds?: string[];
 
   /**
    * 员工岗位关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  employeePostIds?: any;
+  employeePostIds?: string[];
 
   /**
    * 员工地址（家庭/工作/常住）（子表，级联保存）
@@ -925,7 +942,6 @@ export interface EmployeeHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * EmployeeHeader 导出 DTO（独立实现，不继承响应 Dto）

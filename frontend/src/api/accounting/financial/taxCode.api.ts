@@ -18,6 +18,7 @@ import type {
 import type {
   TaxCode,
   TaxCodeCreate,
+  TaxCodeQuery,
   TaxCodeSort,
   TaxCodeStatus,
   TaxCodeUpdate
@@ -38,7 +39,7 @@ const TAX_CODE_API_BASE = 'TaktTaxCodes';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<TaxCode>>} 分页结果
  */
-export function getTaxCodeList(queryDto: any): Promise<TaktPagedResult<TaxCode>> {
+export function getTaxCodeList(queryDto: TaxCodeQuery): Promise<TaktPagedResult<TaxCode>> {
   return request<TaktPagedResult<TaxCode>>({
     url: `${TAX_CODE_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importTaxCode(file: globalThis.File, sheetName?: string): Promis
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTaxCode(
-  query?: any,
+  query?: TaxCodeQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

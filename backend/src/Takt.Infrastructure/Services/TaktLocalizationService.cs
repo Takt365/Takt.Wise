@@ -47,7 +47,7 @@ public class TaktLocalizationService : ITaktLocalizationService
     /// <summary>
     /// 租户 SqlSugar 上下文（数据库翻译时注入；无 HTTP 场景可为 null）
     /// </summary>
-    private readonly TaktSqlSugarContext? _dbContext;
+    private readonly TaktCoreContext? _dbContext;
 
     /// <summary>
     /// HTTP 上下文访问器（匿名登录页判断是否可连库翻译）
@@ -86,7 +86,7 @@ public class TaktLocalizationService : ITaktLocalizationService
         IStringLocalizerFactory localizerFactory,
         IOptions<TaktLocalizationOptions> options,
         IOptions<TaktTenantContextOptions> tenantContextOptions,
-        TaktSqlSugarContext? dbContext = null,
+        TaktCoreContext? dbContext = null,
         IHttpContextAccessor? httpContextAccessor = null)
     {
         _localizerFactory = localizerFactory;

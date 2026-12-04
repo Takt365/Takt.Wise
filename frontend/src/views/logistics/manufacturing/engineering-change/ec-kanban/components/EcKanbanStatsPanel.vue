@@ -114,7 +114,10 @@ const queryKeyword = ref('')
 /** 录入期间 */
 const entryPeriod = ref<[string, string] | null>(buildDefaultThroughCurrentPeriodRange(3))
 /** 录入期间限制 */
-const entryPeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, { allowCurrentMonth: true })
+const entryPeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, {
+  allowCurrentMonth: true,
+  unlimitedSpan: true,
+})
 /** 统计数据 */
 const boardStat = ref<EcKanbanBoardStat>({
   ecTotal: 0,

@@ -726,9 +726,10 @@ public class TaktProcurementChainOrchestratorService : TaktServiceBase, ITaktPro
                 LineNumber = item.LineNumber,
                 PurchaseRequestCode = request.PurchaseRequestCode,
                 PurchaseRequestLineNumber = item.LineNumber,
-                PricingConditionCode = request.PricingConditionCode,
-                PurchaseConditionCode = item.PurchaseConditionCode,
-                PurchaseConditionLineNumber = item.PurchaseConditionLineNumber,
+                PricingConditionCode = string.IsNullOrWhiteSpace(item.PurchaseConditionCode)
+                    ? request.PricingConditionCode
+                    : item.PurchaseConditionCode,
+                PricingConditionLineNumber = item.PurchaseConditionLineNumber,
                 RequiredArrivalDate = request.RequiredArrivalDate,
                 PlannedDeliveryTime = request.PlannedDeliveryTime <= 0 ? 30 : request.PlannedDeliveryTime,
                 MinOrderQuantity = request.MinOrderQuantity,

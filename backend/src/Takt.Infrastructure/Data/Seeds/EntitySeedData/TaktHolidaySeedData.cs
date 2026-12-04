@@ -4,7 +4,7 @@
 // 文件名称：TaktHolidaySeedData.cs
 // 创建时间：2026-05-27
 // 创建人：Takt365(Cursor AI)
-// 功能描述：2026 年公众假期种子（按 Database:CompanyCodes 各公司及 CultureCode 区域写入；不参与公司域克隆）
+// 功能描述：2026–2027 年公众假期种子（按 Database:CompanyCodes 各公司及 CultureCode 区域写入；不参与公司域克隆）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -23,7 +23,7 @@ using Takt.Shared.Options;
 namespace Takt.Infrastructure.Data.Seeds.EntitySeedData;
 
 /// <summary>
-/// 假日种子数据初始化（2026 年中国 / 美国 / 日本 / 香港公众假期）
+/// 假日种子数据初始化（2026–2027 年中国 / 美国 / 日本 / 香港公众假期）
 /// 各租户库按 <c>CompanyCodes</c> 全部启用公司、按 <c>CultureCode</c> 写入区域假期；幂等：存在则更新，不存在则创建
 /// </summary>
 public class TaktHolidaySeedData : ITaktSeedDataCoordinator
@@ -45,7 +45,7 @@ public class TaktHolidaySeedData : ITaktSeedDataCoordinator
         IServiceProvider serviceProvider,
         string? tenantCode = null)
     {
-        TaktLogger.Information("开始初始化 2026 年公众假期种子数据...");
+        TaktLogger.Information("开始初始化 2026–2027 年公众假期种子数据...");
 
         // 参数验证：必须使用协调器传入的租户编码
         if (string.IsNullOrEmpty(tenantCode))
@@ -121,10 +121,10 @@ public class TaktHolidaySeedData : ITaktSeedDataCoordinator
     {
         var items = company.CultureCode switch
         {
-            "zh-CN" => GetChina2026Items().ToList(),
-            "ja-JP" => GetJapan2026Items().ToList(),
-            "zh-HK" => GetHongKong2026Items().ToList(),
-            "en-US" => GetUnitedStates2026Items().ToList(),
+            "zh-CN" => GetChina2026Items().Concat(GetChina2027Items()).ToList(),
+            "ja-JP" => GetJapan2026Items().Concat(GetJapan2027Items()).ToList(),
+            "zh-HK" => GetHongKong2026Items().Concat(GetHongKong2027Items()).ToList(),
+            "en-US" => GetUnitedStates2026Items().Concat(GetUnitedStates2027Items()).ToList(),
             _ => [],
         };
 
@@ -154,6 +154,28 @@ public class TaktHolidaySeedData : ITaktSeedDataCoordinator
         yield return Item("中秋节", Statutory, D(2026, 9, 25), D(2026, 9, 27), "",
             "中秋快乐", "月圆人团圆，幸福常相伴。", "chinese-red");
         yield return Item("国庆节", Statutory, D(2026, 10, 1), D(2026, 10, 7), "2026-09-20=>2026-10-06;2026-10-10=>2026-10-07",
+            "国庆节快乐", "祝福祖国繁荣昌盛。", "chinese-red");
+    }
+
+    /// <summary>
+    /// 中国 2027 年法定节假日与调休上班日（国务院办公厅国办发明电〔2026〕10号）
+    /// 调休只记录通知写明的上班日及其换休的放假日；法定假日落在周末后的顺延不记入
+    /// </summary>
+    private static IEnumerable<TaktHolidaySeedItem> GetChina2027Items()
+    {
+        yield return Item("元旦", Statutory, D(2027, 1, 1), D(2027, 1, 3), "",
+            "元旦快乐", "新年新气象，万事开头好。", "klein-blue");
+        yield return Item("春节", Statutory, D(2027, 2, 5), D(2027, 2, 13), "2027-01-31=>2027-02-11;2027-02-14=>2027-02-12",
+            "春节快乐", "辞旧迎新，阖家安康。", "chinese-red");
+        yield return Item("清明节", Statutory, D(2027, 4, 3), D(2027, 4, 5), "",
+            "清明安康", "慎终追远，踏青怀思。", "mars-green");
+        yield return Item("劳动节", Statutory, D(2027, 5, 1), D(2027, 5, 5), "2027-05-08=>2027-05-05",
+            "劳动节快乐", "致敬每一位劳动者。", "titian-red");
+        yield return Item("端午节", Statutory, D(2027, 6, 9), D(2027, 6, 9), "",
+            "端午安康", "粽叶飘香，平安顺遂。", "mars-green");
+        yield return Item("中秋节", Statutory, D(2027, 9, 15), D(2027, 9, 15), "",
+            "中秋快乐", "月圆人团圆，幸福常相伴。", "chinese-red");
+        yield return Item("国庆节", Statutory, D(2027, 10, 1), D(2027, 10, 7), "2027-09-26=>2027-10-06;2027-10-09=>2027-10-07",
             "国庆节快乐", "祝福祖国繁荣昌盛。", "chinese-red");
     }
 
@@ -199,6 +221,47 @@ public class TaktHolidaySeedData : ITaktSeedDataCoordinator
     }
 
     /// <summary>
+    /// 香港 2027 年公众假期（政府宪报 General Holidays，共 17 天；年初二逢周日，由年初四补假）
+    /// </summary>
+    private static IEnumerable<TaktHolidaySeedItem> GetHongKong2027Items()
+    {
+        yield return Item("一月一日", Statutory, D(2027, 1, 1), D(2027, 1, 1), "",
+            "元旦快樂", "新年新氣象，萬事開頭好。", "klein-blue");
+        yield return Item("農曆年初一", Statutory, D(2027, 2, 6), D(2027, 2, 6), "",
+            "新春快樂", "辭舊迎新，闔家安康。", "chinese-red");
+        yield return Item("農曆年初三", Statutory, D(2027, 2, 8), D(2027, 2, 8), "",
+            "新春快樂", "吉祥如意，萬事勝意。", "chinese-red");
+        yield return Item("農曆年初四", Statutory, D(2027, 2, 9), D(2027, 2, 9), "",
+            "新春快樂", "福氣滿門，順遂平安。", "chinese-red");
+        yield return Item("耶穌受難節", Statutory, D(2027, 3, 26), D(2027, 3, 26), "",
+            "受難節平安", "靜思默想，願您平安。", "memorial-gray");
+        yield return Item("耶穌受難節翌日", Statutory, D(2027, 3, 27), D(2027, 3, 27), "",
+            "受難節翌日", "延續靜思，願您安寧。", "memorial-gray");
+        yield return Item("復活節星期一", Statutory, D(2027, 3, 29), D(2027, 3, 29), "",
+            "復活節快樂", "新生與希望，願您喜樂。", "klein-blue");
+        yield return Item("清明節", Statutory, D(2027, 4, 5), D(2027, 4, 5), "",
+            "清明安康", "慎終追遠，緬懷先人。", "mars-green");
+        yield return Item("勞動節", Statutory, D(2027, 5, 1), D(2027, 5, 1), "",
+            "勞動節快樂", "致敬每一位勞動者。", "titian-red");
+        yield return Item("佛誕", Statutory, D(2027, 5, 13), D(2027, 5, 13), "",
+            "佛誕吉祥", "願慈悲與智慧常伴左右。", "mars-green");
+        yield return Item("端午節", Statutory, D(2027, 6, 9), D(2027, 6, 9), "",
+            "端午安康", "粽葉飄香，平安順遂。", "mars-green");
+        yield return Item("香港特別行政區成立紀念日", Statutory, D(2027, 7, 1), D(2027, 7, 1), "",
+            "香港回歸紀念", "祝福香港繁榮穩定。", "klein-blue");
+        yield return Item("中秋節翌日", Statutory, D(2027, 9, 16), D(2027, 9, 16), "",
+            "中秋快樂", "月圓人團圓，幸福常相伴。", "chinese-red");
+        yield return Item("國慶日", Statutory, D(2027, 10, 1), D(2027, 10, 1), "",
+            "國慶快樂", "祝福祖國繁榮昌盛。", "chinese-red");
+        yield return Item("重陽節", Statutory, D(2027, 10, 8), D(2027, 10, 8), "",
+            "重陽安康", "敬老尊賢，登高望遠。", "burgundy");
+        yield return Item("聖誕節", Statutory, D(2027, 12, 25), D(2027, 12, 25), "",
+            "聖誕快樂", "平安喜樂，與您同在。", "burgundy");
+        yield return Item("聖誕節後第一個周日", Statutory, D(2027, 12, 27), D(2027, 12, 27), "",
+            "聖誕假期", "延續節日喜悅，願您舒心。", "burgundy");
+    }
+
+    /// <summary>
     /// 美国 2026 年联邦公众假期（OPM 2026 Federal Holiday Schedule；公司 3000）
     /// </summary>
     private static IEnumerable<TaktHolidaySeedItem> GetUnitedStates2026Items()
@@ -224,6 +287,35 @@ public class TaktHolidaySeedData : ITaktSeedDataCoordinator
         yield return Item("Thanksgiving Day", Statutory, D(2026, 11, 26), D(2026, 11, 26), "",
             "Happy Thanksgiving", "Gratitude turns ordinary days into blessings.", "titian-red");
         yield return Item("Christmas Day", Statutory, D(2026, 12, 25), D(2026, 12, 25), "",
+            "Merry Christmas", "Peace and joy to you and yours.", "burgundy");
+    }
+
+    /// <summary>
+    /// 美国 2027 年联邦公众假期（OPM 2027 Federal Holiday Schedule；周末顺延按 5 U.S.C. 6103）
+    /// </summary>
+    private static IEnumerable<TaktHolidaySeedItem> GetUnitedStates2027Items()
+    {
+        yield return Item("New Year's Day", Statutory, D(2027, 1, 1), D(2027, 1, 1), "",
+            "Happy New Year", "Cheers to a fresh start in 2027.", "klein-blue");
+        yield return Item("Martin Luther King Jr. Day", Statutory, D(2027, 1, 18), D(2027, 1, 18), "",
+            "Honoring Dr. King", "Celebrate service, dignity, and justice.", "prussian-blue");
+        yield return Item("Washington's Birthday", Statutory, D(2027, 2, 15), D(2027, 2, 15), "",
+            "Presidents Day", "Reflect on leadership and unity.", "prussian-blue");
+        yield return Item("Memorial Day", Statutory, D(2027, 5, 31), D(2027, 5, 31), "",
+            "Memorial Day", "Remember those who served.", "memorial-gray");
+        yield return Item("Juneteenth National Independence Day (Observed)", Statutory, D(2027, 6, 18), D(2027, 6, 18), "",
+            "Happy Juneteenth", "Freedom, resilience, and progress.", "burgundy");
+        yield return Item("Independence Day (Observed)", Statutory, D(2027, 7, 5), D(2027, 7, 5), "",
+            "Happy Independence Day", "Liberty and unity for all.", "klein-blue");
+        yield return Item("Labor Day", Statutory, D(2027, 9, 6), D(2027, 9, 6), "",
+            "Happy Labor Day", "Honoring the workforce that builds the nation.", "titian-red");
+        yield return Item("Columbus Day", Statutory, D(2027, 10, 11), D(2027, 10, 11), "",
+            "Columbus Day", "A day of reflection and discovery.", "van-dyke-brown");
+        yield return Item("Veterans Day", Statutory, D(2027, 11, 11), D(2027, 11, 11), "",
+            "Veterans Day", "Thank you for your service.", "memorial-gray");
+        yield return Item("Thanksgiving Day", Statutory, D(2027, 11, 25), D(2027, 11, 25), "",
+            "Happy Thanksgiving", "Gratitude turns ordinary days into blessings.", "titian-red");
+        yield return Item("Christmas Day (Observed)", Statutory, D(2027, 12, 24), D(2027, 12, 24), "",
             "Merry Christmas", "Peace and joy to you and yours.", "burgundy");
     }
 
@@ -267,6 +359,47 @@ public class TaktHolidaySeedData : ITaktSeedDataCoordinator
         yield return Item("文化の日", Statutory, D(2026, 11, 3), D(2026, 11, 3), "",
             "文化の日", "自由と平和を愛し、文化を伸ばす。", "bordeaux");
         yield return Item("勤労感謝の日", Statutory, D(2026, 11, 23), D(2026, 11, 23), "",
+            "勤労感謝の日", "勤労をたたえ、生産を祝い、相互に感謝します。", "titian-red");
+    }
+
+    /// <summary>
+    /// 日本 2027 年国民祝日（内阁府令和9年祝日一覧；春分の日为周日，3月22日为振替休日）
+    /// </summary>
+    private static IEnumerable<TaktHolidaySeedItem> GetJapan2027Items()
+    {
+        yield return Item("元日", Statutory, D(2027, 1, 1), D(2027, 1, 1), "",
+            "明けましておめでとうございます", "新しい年のご健勝をお祈りいたします。", "klein-blue");
+        yield return Item("成人の日", Statutory, D(2027, 1, 11), D(2027, 1, 11), "",
+            "成人の日おめでとうございます", "新たな一歩を応援します。", "tiffany-blue");
+        yield return Item("建国記念の日", Statutory, D(2027, 2, 11), D(2027, 2, 11), "",
+            "建国記念の日", "国の発展と平和を願います。", "prussian-blue");
+        yield return Item("天皇誕生日", Statutory, D(2027, 2, 23), D(2027, 2, 23), "",
+            "天皇誕生日", "国の繁栄と国民の幸福を祈念します。", "prussian-blue");
+        yield return Item("春分の日", Statutory, D(2027, 3, 21), D(2027, 3, 21), "",
+            "春分の日", "自然と調和した穏やかな一日を。", "mars-green");
+        yield return Item("振替休日", Statutory, D(2027, 3, 22), D(2027, 3, 22), "",
+            "振替休日", "春分の日の振替休日です。", "memorial-gray");
+        yield return Item("昭和の日", Statutory, D(2027, 4, 29), D(2027, 4, 29), "",
+            "昭和の日", "激動の歴史を振り返り、未来へ。", "van-dyke-brown");
+        yield return Item("憲法記念日", Statutory, D(2027, 5, 3), D(2027, 5, 3), "",
+            "憲法記念日", "平和と民主主義を大切に。", "klein-blue");
+        yield return Item("みどりの日", Statutory, D(2027, 5, 4), D(2027, 5, 4), "",
+            "みどりの日", "自然に親しみ、環境を守りましょう。", "mars-green");
+        yield return Item("こどもの日", Statutory, D(2027, 5, 5), D(2027, 5, 5), "",
+            "こどもの日", "子どもたちの健やかな成長を願います。", "tiffany-blue");
+        yield return Item("海の日", Statutory, D(2027, 7, 19), D(2027, 7, 19), "",
+            "海の日", "海の恩恵に感謝し、豊かな未来へ。", "klein-blue");
+        yield return Item("山の日", Statutory, D(2027, 8, 11), D(2027, 8, 11), "",
+            "山の日", "山岳の恵みと安全な登山を。", "mars-green");
+        yield return Item("敬老の日", Statutory, D(2027, 9, 20), D(2027, 9, 20), "",
+            "敬老の日", "長い年月に感謝し、敬意を表します。", "burgundy");
+        yield return Item("秋分の日", Statutory, D(2027, 9, 23), D(2027, 9, 23), "",
+            "秋分の日", "収穫と調和の季節を迎えます。", "titian-red");
+        yield return Item("スポーツの日", Statutory, D(2027, 10, 11), D(2027, 10, 11), "",
+            "スポーツの日", "スポーツで心身ともに健やかに。", "klein-blue");
+        yield return Item("文化の日", Statutory, D(2027, 11, 3), D(2027, 11, 3), "",
+            "文化の日", "自由と平和を愛し、文化を伸ばす。", "bordeaux");
+        yield return Item("勤労感謝の日", Statutory, D(2027, 11, 23), D(2027, 11, 23), "",
             "勤労感謝の日", "勤労をたたえ、生産を祝い、相互に感謝します。", "titian-red");
     }
 

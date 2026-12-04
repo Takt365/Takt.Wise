@@ -18,6 +18,7 @@ import type {
 import type {
   ProductionPlanHeader,
   ProductionPlanHeaderCreate,
+  ProductionPlanHeaderQuery,
   ProductionPlanHeaderStatus,
   ProductionPlanHeaderUpdate
 } from '@/types/logistics/manufacturing/mrp/productionPlanHeader.types';
@@ -37,7 +38,7 @@ const PRODUCTION_PLAN_API_BASE = 'TaktProductionPlanHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ProductionPlanHeader>>} 分页结果
  */
-export function getProductionPlanHeaderList(queryDto: any): Promise<TaktPagedResult<ProductionPlanHeader>> {
+export function getProductionPlanHeaderList(queryDto: ProductionPlanHeaderQuery): Promise<TaktPagedResult<ProductionPlanHeader>> {
   return request<TaktPagedResult<ProductionPlanHeader>>({
     url: `${PRODUCTION_PLAN_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importProductionPlanHeader(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportProductionPlanHeader(
-  query?: any,
+  query?: ProductionPlanHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

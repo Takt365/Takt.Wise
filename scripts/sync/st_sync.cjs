@@ -4,7 +4,7 @@
 // 文件名称：st_sync.cjs
 // 创建时间：2026-07-07
 // 创建人：Takt365(Cursor AI)
-// 功能描述：标准工时同步（源库工时表 → takt_logistics_manufacturing_bom_standard_operation_time；自动审批；SMT=0.02800/自插=0.04500；effective_date=当前-10天）
+// 功能描述：标准工时同步（源库工时表 → takt_logistics_manufacturing_bom_standard_operation_time；自动审批；SMT=0.02800/自插=0.04500；valid_from=当前-10天；valid_to=9999-12-31 23:59:59；culture_code=zh-CN 对齐 company 2300）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -34,8 +34,12 @@ function makeSyncSql() {
 SET NOCOUNT ON;
 DECLARE @batch_size INT = ${batchSizeValue};
 DECLARE @now DATETIME = GETDATE();
--- 生效日期：当前-10天（与组立日报默认生产日期对齐，保证 by-material 有效期命中）
-DECLARE @effective_date DATE = DATEADD(DAY, -10, CAST(@now AS DATE));
+-- 有效起始日：当前-10天（与组立日报默认生产日期对齐，保证 by-material 有效期命中）
+DECLARE @valid_from DATE = DATEADD(DAY, -10, CAST(@now AS DATE));
+-- 有效截止日：与实体 ValidTo 默认一致（9999-12-31 23:59:59）
+DECLARE @valid_to DATETIME = '9999-12-31 23:59:59';
+-- 区域文化：company_code=2300 ↔ Database:CultureCodes 同序 zh-CN
+DECLARE @culture_code VARCHAR(5) = 'zh-CN';
 DECLARE @base_id BIGINT = DATEDIFF_BIG(MICROSECOND, '1970-01-01', @now) * 1000;
 
 IF OBJECT_ID('tempdb..#st_source') IS NOT NULL DROP TABLE #st_source;
@@ -141,7 +145,9 @@ WHEN MATCHED THEN
     T.[points_unit] = S.[points_unit],
     T.[points_to_minutes_rate] = S.[points_to_minutes_rate],
     T.[converted_minutes] = S.[converted_minutes],
-    T.[effective_date] = @effective_date,
+    T.[valid_from] = @valid_from,
+    T.[valid_to] = @valid_to,
+    T.[culture_code] = @culture_code,
     T.[updated_by] = S.[updated_by],
     T.[updated_at] = @now,
     T.[approved_by] = T.[created_by],
@@ -152,8 +158,8 @@ WHEN NOT MATCHED THEN
     [id],[plant_code],[material_code],[work_center],[operation_desc],
     [standard_minutes],[time_unit],[standard_shorts],[points_unit],
     [points_to_minutes_rate],[converted_minutes],
-    [effective_date],[expiry_date],
-    [tenant_code],[company_code],[ext_field],[remark],
+    [valid_from],[valid_to],
+    [tenant_code],[company_code],[culture_code],[ext_field],[remark],
     [created_by],[created_at],[updated_by],[updated_at],
     [approved_by],[approved_at],[approval_status],
     [is_deleted]
@@ -162,8 +168,8 @@ WHEN NOT MATCHED THEN
     S.[id],S.[plant_code],S.[material_code],S.[work_center],S.[operation_desc],
     S.[standard_minutes],S.[time_unit],S.[standard_shorts],S.[points_unit],
     S.[points_to_minutes_rate],S.[converted_minutes],
-    @effective_date,'9999-12-31',
-    S.[tenant_code],S.[company_code],S.[ext_field],S.[remark],
+    @valid_from,@valid_to,
+    S.[tenant_code],S.[company_code],@culture_code,S.[ext_field],S.[remark],
     S.[updated_by],@now,S.[updated_by],@now,
     S.[updated_by],@now,2,
     0
@@ -284,16 +290,18 @@ SELECT 'UPD', COUNT(*) FROM @merge_actions WHERE [action] = 'UPDATE';
 // ========================================
 
 (async () => {
-  const effectiveDate = new Date();
-  effectiveDate.setDate(effectiveDate.getDate() - 10);
-  const effectiveDateYmd = [
-    effectiveDate.getFullYear(),
-    String(effectiveDate.getMonth() + 1).padStart(2, '0'),
-    String(effectiveDate.getDate()).padStart(2, '0'),
+  const validFrom = new Date();
+  validFrom.setDate(validFrom.getDate() - 10);
+  const validFromYmd = [
+    validFrom.getFullYear(),
+    String(validFrom.getMonth() + 1).padStart(2, '0'),
+    String(validFrom.getDate()).padStart(2, '0'),
   ].join('-');
   console.log('==========================================');
   console.log('  工时同步（自动审批 approved=created）');
-  console.log(`  effective_date: ${effectiveDateYmd}（当前-10天）`);
+  console.log(`  valid_from: ${validFromYmd}（当前-10天）`);
+  console.log('  valid_to: 9999-12-31 23:59:59');
+  console.log('  culture_code: zh-CN（company 2300）');
   console.log(`  BATCH_SIZE: ${formatBatchSizeLabel()}`);
   console.log('==========================================');
 

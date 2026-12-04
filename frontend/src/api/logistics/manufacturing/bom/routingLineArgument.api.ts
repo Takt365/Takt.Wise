@@ -18,6 +18,7 @@ import type {
 import type {
   RoutingLineArgument,
   RoutingLineArgumentCreate,
+  RoutingLineArgumentQuery,
   RoutingLineArgumentSort,
   RoutingLineArgumentUpdate
 } from '@/types/logistics/manufacturing/bom/routingLineArgument.types';
@@ -37,7 +38,7 @@ const ROUTING_LINE_ARGUMENT_API_BASE = 'TaktRoutingLineArguments';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<RoutingLineArgument>>} 分页结果
  */
-export function getRoutingLineArgumentList(queryDto: any): Promise<TaktPagedResult<RoutingLineArgument>> {
+export function getRoutingLineArgumentList(queryDto: RoutingLineArgumentQuery): Promise<TaktPagedResult<RoutingLineArgument>> {
   return request<TaktPagedResult<RoutingLineArgument>>({
     url: `${ROUTING_LINE_ARGUMENT_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importRoutingLineArgument(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportRoutingLineArgument(
-  query?: any,
+  query?: RoutingLineArgumentQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

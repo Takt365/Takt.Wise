@@ -26,7 +26,7 @@ export const BENEFITPLAN_LIST_FIELDS = [
   'benefitItemName',
   'planCode',
   'enrollmentDate',
-  'expiryDate',
+  'validTo',
   'benefitPlanStatus',
 ] as const
 
@@ -41,7 +41,7 @@ export const BENEFITPLAN_PLACEHOLDER = {
   benefitItemId: 'select',
   planCode: 'required',
   enrollmentDate: 'select',
-  expiryDate: 'optional',
+  validTo: 'select',
   benefitPlanStatus: 'select',
   extField: 'optional',
   remark: 'optional',
@@ -59,8 +59,8 @@ export const BENEFITPLAN_QUERY_STRING_FIELDS = [
   'planCode',
   'enrollmentDateStart',
   'enrollmentDateEnd',
-  'expiryDateStart',
-  'expiryDateEnd',
+  'validToStart',
+  'validToEnd',
   'createdAtStart',
   'createdAtEnd',
   'extField',

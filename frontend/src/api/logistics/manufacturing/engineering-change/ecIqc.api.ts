@@ -18,8 +18,10 @@ import type {
 import type {
   EcIqc,
   EcIqcCreate,
-  EcIqcObsolete,
   EcIqcDiscontinuedStatus,
+  EcIqcMasterQuery,
+  EcIqcObsolete,
+  EcIqcQuery,
   EcIqcUpdate
 } from '@/types/logistics/manufacturing/engineering-change/ecIqc.types';
 import type {
@@ -41,7 +43,7 @@ const EC_IQC_API_BASE = 'TaktEcIqcs';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcIqc>>} 分页结果
  */
-export function getEcIqcList(queryDto: any): Promise<TaktPagedResult<EcIqc>> {
+export function getEcIqcList(queryDto: EcIqcQuery): Promise<TaktPagedResult<EcIqc>> {
   return request<TaktPagedResult<EcIqc>>({
     url: `${EC_IQC_API_BASE}/list`,
     method: 'get',
@@ -54,7 +56,7 @@ export function getEcIqcList(queryDto: any): Promise<TaktPagedResult<EcIqc>> {
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcIqcMaster>>} 分页结果
  */
-export function getEcIqcMasterList(queryDto: any): Promise<TaktPagedResult<EcIqcMaster>> {
+export function getEcIqcMasterList(queryDto: EcIqcMasterQuery): Promise<TaktPagedResult<EcIqcMaster>> {
   return request<TaktPagedResult<EcIqcMaster>>({
     url: `${EC_IQC_API_BASE}/masters`,
     method: 'get',
@@ -226,7 +228,7 @@ export function importEcIqc(file: globalThis.File, sheetName?: string): Promise<
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEcIqc(
-  query?: any,
+  query?: EcIqcQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

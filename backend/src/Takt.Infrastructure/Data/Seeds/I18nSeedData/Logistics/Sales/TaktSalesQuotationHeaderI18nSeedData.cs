@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Sales
 // 文件名称：TaktSalesQuotationHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SalesQuotationHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSalesQuotationHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktSalesQuotationHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesquotationheader._self
             new CultureLineSeedItem("entity.salesquotationheader._self", "en-US", "Sales Quotation Header Information_us", "实体名称"),
             // entity.salesquotationheader._self
-            new CultureLineSeedItem("entity.salesquotationheader._self", "ja-JP", "Takt销售报价信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.salesquotationheader._self", "ja-JP", "销售报价信息_jp", "实体名称"),
             // entity.salesquotationheader._self
-            new CultureLineSeedItem("entity.salesquotationheader._self", "zh-CN", "Takt销售报价信息", "实体名称"),
+            new CultureLineSeedItem("entity.salesquotationheader._self", "zh-CN", "销售报价信息", "实体名称"),
             // entity.salesquotationheader._self
-            new CultureLineSeedItem("entity.salesquotationheader._self", "zh-HK", "Takt销售报价信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.salesquotationheader._self", "zh-HK", "销售报价信息_hk", "实体名称"),
 
             // entity.salesquotationheader.salesquotationcode
             new CultureLineSeedItem("entity.salesquotationheader.salesquotationcode", "en-US", "销售报价编码_us", "销售报价编码（租户+公司+工厂内唯一；前缀 45 + 8 位序号；创建时由规则 LG-SLS-QUO 生成，非手输）"),
@@ -127,22 +127,22 @@ public class TaktSalesQuotationHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesquotationheader.quotationdate", "zh-HK", "报价日期_hk", "报价日期"),
 
             // entity.salesquotationheader.validfrom
-            new CultureLineSeedItem("entity.salesquotationheader.validfrom", "en-US", "有效起始日_us", "有效起始日（空则创建时取报价日期）"),
+            new CultureLineSeedItem("entity.salesquotationheader.validfrom", "en-US", "有效起始日_us", "有效起始日（必填；创建缺省取报价日期）"),
             // entity.salesquotationheader.validfrom
-            new CultureLineSeedItem("entity.salesquotationheader.validfrom", "ja-JP", "有效起始日_jp", "有效起始日（空则创建时取报价日期）"),
+            new CultureLineSeedItem("entity.salesquotationheader.validfrom", "ja-JP", "有效起始日_jp", "有效起始日（必填；创建缺省取报价日期）"),
             // entity.salesquotationheader.validfrom
-            new CultureLineSeedItem("entity.salesquotationheader.validfrom", "zh-CN", "有效起始日", "有效起始日（空则创建时取报价日期）"),
+            new CultureLineSeedItem("entity.salesquotationheader.validfrom", "zh-CN", "有效起始日", "有效起始日（必填；创建缺省取报价日期）"),
             // entity.salesquotationheader.validfrom
-            new CultureLineSeedItem("entity.salesquotationheader.validfrom", "zh-HK", "有效起始日_hk", "有效起始日（空则创建时取报价日期）"),
+            new CultureLineSeedItem("entity.salesquotationheader.validfrom", "zh-HK", "有效起始日_hk", "有效起始日（必填；创建缺省取报价日期）"),
 
             // entity.salesquotationheader.validto
-            new CultureLineSeedItem("entity.salesquotationheader.validto", "en-US", "有效截至日_us", "有效截至日（空则创建时取报价日期加一个月再减一天）"),
+            new CultureLineSeedItem("entity.salesquotationheader.validto", "en-US", "有效截止日_us", "有效截止日（必填；默认 9999-12-31 表示长期有效）"),
             // entity.salesquotationheader.validto
-            new CultureLineSeedItem("entity.salesquotationheader.validto", "ja-JP", "有效截至日_jp", "有效截至日（空则创建时取报价日期加一个月再减一天）"),
+            new CultureLineSeedItem("entity.salesquotationheader.validto", "ja-JP", "有效截止日_jp", "有效截止日（必填；默认 9999-12-31 表示长期有效）"),
             // entity.salesquotationheader.validto
-            new CultureLineSeedItem("entity.salesquotationheader.validto", "zh-CN", "有效截至日", "有效截至日（空则创建时取报价日期加一个月再减一天）"),
+            new CultureLineSeedItem("entity.salesquotationheader.validto", "zh-CN", "有效截止日", "有效截止日（必填；默认 9999-12-31 表示长期有效）"),
             // entity.salesquotationheader.validto
-            new CultureLineSeedItem("entity.salesquotationheader.validto", "zh-HK", "有效截至日_hk", "有效截至日（空则创建时取报价日期加一个月再减一天）"),
+            new CultureLineSeedItem("entity.salesquotationheader.validto", "zh-HK", "有效截止日_hk", "有效截止日（必填；默认 9999-12-31 表示长期有效）"),
 
             // entity.salesquotationheader.planneddeliverytime
             new CultureLineSeedItem("entity.salesquotationheader.planneddeliverytime", "en-US", "计划交货时间_us", "计划交货时间（天数，整数；默认 30）"),
@@ -152,14 +152,15 @@ public class TaktSalesQuotationHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesquotationheader.planneddeliverytime", "zh-CN", "计划交货时间", "计划交货时间（天数，整数；默认 30）"),
             // entity.salesquotationheader.planneddeliverytime
             new CultureLineSeedItem("entity.salesquotationheader.planneddeliverytime", "zh-HK", "计划交货时间_hk", "计划交货时间（天数，整数；默认 30）"),
+
             // entity.salesquotationheader.minorderquantity
-            new CultureLineSeedItem("entity.salesquotationheader.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.salesquotationheader.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量，整数）"),
             // entity.salesquotationheader.minorderquantity
-            new CultureLineSeedItem("entity.salesquotationheader.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.salesquotationheader.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量，整数）"),
             // entity.salesquotationheader.minorderquantity
-            new CultureLineSeedItem("entity.salesquotationheader.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.salesquotationheader.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量，整数）"),
             // entity.salesquotationheader.minorderquantity
-            new CultureLineSeedItem("entity.salesquotationheader.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.salesquotationheader.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量，整数）"),
 
             // entity.salesquotationheader.salesgroup
             new CultureLineSeedItem("entity.salesquotationheader.salesgroup", "en-US", "销售组_us", "销售组（选项 TaktSalesGroups/options；DictValue=SalesGroupCode）"),
@@ -198,13 +199,13 @@ public class TaktSalesQuotationHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesquotationheader.pricingconditioncode", "zh-HK", "定价条件编码_hk", "定价条件编码（前端表单选择编码规则后自动通过 TaktNumbering 定价条件编码规则生成并展示，非手输；单据类型菜单：销售报价）"),
 
             // entity.salesquotationheader.totalquantity
-            new CultureLineSeedItem("entity.salesquotationheader.totalquantity", "en-US", "报价总数量_us", "报价总数量（基本单位数量）"),
+            new CultureLineSeedItem("entity.salesquotationheader.totalquantity", "en-US", "报价总数量_us", "报价总数量（未作废明细报价数量合计，小数 4 位，保存时回填）"),
             // entity.salesquotationheader.totalquantity
-            new CultureLineSeedItem("entity.salesquotationheader.totalquantity", "ja-JP", "报价总数量_jp", "报价总数量（基本单位数量）"),
+            new CultureLineSeedItem("entity.salesquotationheader.totalquantity", "ja-JP", "报价总数量_jp", "报价总数量（未作废明细报价数量合计，小数 4 位，保存时回填）"),
             // entity.salesquotationheader.totalquantity
-            new CultureLineSeedItem("entity.salesquotationheader.totalquantity", "zh-CN", "报价总数量", "报价总数量（基本单位数量）"),
+            new CultureLineSeedItem("entity.salesquotationheader.totalquantity", "zh-CN", "报价总数量", "报价总数量（未作废明细报价数量合计，小数 4 位，保存时回填）"),
             // entity.salesquotationheader.totalquantity
-            new CultureLineSeedItem("entity.salesquotationheader.totalquantity", "zh-HK", "报价总数量_hk", "报价总数量（基本单位数量）"),
+            new CultureLineSeedItem("entity.salesquotationheader.totalquantity", "zh-HK", "报价总数量_hk", "报价总数量（未作废明细报价数量合计，小数 4 位，保存时回填）"),
 
             // entity.salesquotationheader.discountamount
             new CultureLineSeedItem("entity.salesquotationheader.discountamount", "en-US", "折扣金额_us", "折扣金额"),
@@ -225,31 +226,22 @@ public class TaktSalesQuotationHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesquotationheader.currencycode", "zh-HK", "结算币种_hk", "结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）"),
 
             // entity.salesquotationheader.taxcode
-            new CultureLineSeedItem("entity.salesquotationheader.taxcode", "en-US", "税码_us", "税码（选项 TaktTaxCodes/options；DictValue=TaxCode）"),
+            new CultureLineSeedItem("entity.salesquotationheader.taxcode", "en-US", "税码_us", "税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）"),
             // entity.salesquotationheader.taxcode
-            new CultureLineSeedItem("entity.salesquotationheader.taxcode", "ja-JP", "税码_jp", "税码（选项 TaktTaxCodes/options；DictValue=TaxCode）"),
+            new CultureLineSeedItem("entity.salesquotationheader.taxcode", "ja-JP", "税码_jp", "税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）"),
             // entity.salesquotationheader.taxcode
-            new CultureLineSeedItem("entity.salesquotationheader.taxcode", "zh-CN", "税码", "税码（选项 TaktTaxCodes/options；DictValue=TaxCode）"),
+            new CultureLineSeedItem("entity.salesquotationheader.taxcode", "zh-CN", "税码", "税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）"),
             // entity.salesquotationheader.taxcode
-            new CultureLineSeedItem("entity.salesquotationheader.taxcode", "zh-HK", "税码_hk", "税码（选项 TaktTaxCodes/options；DictValue=TaxCode）"),
-
-            // entity.salesquotationheader.taxrate
-            new CultureLineSeedItem("entity.salesquotationheader.taxrate", "en-US", "税率_us", "税率（百分比整数；一单一税率；默认 0；由税码 TaxCode 回填，如 J2→13）"),
-            // entity.salesquotationheader.taxrate
-            new CultureLineSeedItem("entity.salesquotationheader.taxrate", "ja-JP", "税率_jp", "税率（百分比整数；一单一税率；默认 0；由税码 TaxCode 回填，如 J2→13）"),
-            // entity.salesquotationheader.taxrate
-            new CultureLineSeedItem("entity.salesquotationheader.taxrate", "zh-CN", "税率", "税率（百分比整数；一单一税率；默认 0；由税码 TaxCode 回填，如 J2→13）"),
-            // entity.salesquotationheader.taxrate
-            new CultureLineSeedItem("entity.salesquotationheader.taxrate", "zh-HK", "税率_hk", "税率（百分比整数；一单一税率；默认 0；由税码 TaxCode 回填，如 J2→13）"),
+            new CultureLineSeedItem("entity.salesquotationheader.taxcode", "zh-HK", "税码_hk", "税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）"),
 
             // entity.salesquotationheader.taxamount
-            new CultureLineSeedItem("entity.salesquotationheader.taxamount", "en-US", "税费_us", "税费"),
+            new CultureLineSeedItem("entity.salesquotationheader.taxamount", "en-US", "税费总金额_us", "税费总金额（未作废明细税费合计，保存时回填，小数 2 位）"),
             // entity.salesquotationheader.taxamount
-            new CultureLineSeedItem("entity.salesquotationheader.taxamount", "ja-JP", "税费_jp", "税费"),
+            new CultureLineSeedItem("entity.salesquotationheader.taxamount", "ja-JP", "税费总金额_jp", "税费总金额（未作废明细税费合计，保存时回填，小数 2 位）"),
             // entity.salesquotationheader.taxamount
-            new CultureLineSeedItem("entity.salesquotationheader.taxamount", "zh-CN", "税费", "税费"),
+            new CultureLineSeedItem("entity.salesquotationheader.taxamount", "zh-CN", "税费总金额", "税费总金额（未作废明细税费合计，保存时回填，小数 2 位）"),
             // entity.salesquotationheader.taxamount
-            new CultureLineSeedItem("entity.salesquotationheader.taxamount", "zh-HK", "税费_hk", "税费"),
+            new CultureLineSeedItem("entity.salesquotationheader.taxamount", "zh-HK", "税费总金额_hk", "税费总金额（未作废明细税费合计，保存时回填，小数 2 位）"),
 
             // entity.salesquotationheader.quotationamountmoving
             new CultureLineSeedItem("entity.salesquotationheader.quotationamountmoving", "en-US", "移动材料金额_us", "移动材料金额（重算回填：各成品报价数量 × 该行参与成本合计的组件移动材料成本）"),
@@ -280,33 +272,56 @@ public class TaktSalesQuotationHeaderI18nSeedData : ITaktSeedDataCoordinator
 
             // entity.salesquotationheader.totalamountmoving
             new CultureLineSeedItem("entity.salesquotationheader.totalamountmoving", "en-US", "移动报价总金额_us", "移动报价总金额（重算回填：各成品按移动报价单价计未税金额之和，四舍五入到分；行折扣规则与报价总金额相同）"),
+            // entity.salesquotationheader.totalamountmoving
             new CultureLineSeedItem("entity.salesquotationheader.totalamountmoving", "ja-JP", "移动报价总金额_jp", "移动报价总金额（重算回填：各成品按移动报价单价计未税金额之和，四舍五入到分；行折扣规则与报价总金额相同）"),
+            // entity.salesquotationheader.totalamountmoving
             new CultureLineSeedItem("entity.salesquotationheader.totalamountmoving", "zh-CN", "移动报价总金额", "移动报价总金额（重算回填：各成品按移动报价单价计未税金额之和，四舍五入到分；行折扣规则与报价总金额相同）"),
+            // entity.salesquotationheader.totalamountmoving
             new CultureLineSeedItem("entity.salesquotationheader.totalamountmoving", "zh-HK", "移动报价总金额_hk", "移动报价总金额（重算回填：各成品按移动报价单价计未税金额之和，四舍五入到分；行折扣规则与报价总金额相同）"),
+
             // entity.salesquotationheader.actualamountmoving
             new CultureLineSeedItem("entity.salesquotationheader.actualamountmoving", "en-US", "移动报价实付金额_us", "移动报价实付金额（重算回填：移动报价总金额 − 主表折扣金额 + 该套税费）"),
+            // entity.salesquotationheader.actualamountmoving
             new CultureLineSeedItem("entity.salesquotationheader.actualamountmoving", "ja-JP", "移动报价实付金额_jp", "移动报价实付金额（重算回填：移动报价总金额 − 主表折扣金额 + 该套税费）"),
+            // entity.salesquotationheader.actualamountmoving
             new CultureLineSeedItem("entity.salesquotationheader.actualamountmoving", "zh-CN", "移动报价实付金额", "移动报价实付金额（重算回填：移动报价总金额 − 主表折扣金额 + 该套税费）"),
+            // entity.salesquotationheader.actualamountmoving
             new CultureLineSeedItem("entity.salesquotationheader.actualamountmoving", "zh-HK", "移动报价实付金额_hk", "移动报价实付金额（重算回填：移动报价总金额 − 主表折扣金额 + 该套税费）"),
+
             // entity.salesquotationheader.totalamountstandard
             new CultureLineSeedItem("entity.salesquotationheader.totalamountstandard", "en-US", "标准报价总金额_us", "标准报价总金额（重算回填：各成品按标准报价单价计未税金额之和，四舍五入到分；行折扣规则与报价总金额相同）"),
+            // entity.salesquotationheader.totalamountstandard
             new CultureLineSeedItem("entity.salesquotationheader.totalamountstandard", "ja-JP", "标准报价总金额_jp", "标准报价总金额（重算回填：各成品按标准报价单价计未税金额之和，四舍五入到分；行折扣规则与报价总金额相同）"),
+            // entity.salesquotationheader.totalamountstandard
             new CultureLineSeedItem("entity.salesquotationheader.totalamountstandard", "zh-CN", "标准报价总金额", "标准报价总金额（重算回填：各成品按标准报价单价计未税金额之和，四舍五入到分；行折扣规则与报价总金额相同）"),
+            // entity.salesquotationheader.totalamountstandard
             new CultureLineSeedItem("entity.salesquotationheader.totalamountstandard", "zh-HK", "标准报价总金额_hk", "标准报价总金额（重算回填：各成品按标准报价单价计未税金额之和，四舍五入到分；行折扣规则与报价总金额相同）"),
+
             // entity.salesquotationheader.actualamountstandard
             new CultureLineSeedItem("entity.salesquotationheader.actualamountstandard", "en-US", "标准报价实付金额_us", "标准报价实付金额（重算回填：标准报价总金额 − 主表折扣金额 + 该套税费）"),
+            // entity.salesquotationheader.actualamountstandard
             new CultureLineSeedItem("entity.salesquotationheader.actualamountstandard", "ja-JP", "标准报价实付金额_jp", "标准报价实付金额（重算回填：标准报价总金额 − 主表折扣金额 + 该套税费）"),
+            // entity.salesquotationheader.actualamountstandard
             new CultureLineSeedItem("entity.salesquotationheader.actualamountstandard", "zh-CN", "标准报价实付金额", "标准报价实付金额（重算回填：标准报价总金额 − 主表折扣金额 + 该套税费）"),
+            // entity.salesquotationheader.actualamountstandard
             new CultureLineSeedItem("entity.salesquotationheader.actualamountstandard", "zh-HK", "标准报价实付金额_hk", "标准报价实付金额（重算回填：标准报价总金额 − 主表折扣金额 + 该套税费）"),
+
             // entity.salesquotationheader.totalamountpurchase
             new CultureLineSeedItem("entity.salesquotationheader.totalamountpurchase", "en-US", "采购报价总金额_us", "采购报价总金额（重算回填：各成品按采购报价单价计未税金额之和，四舍五入到分；行折扣规则与报价总金额相同）"),
+            // entity.salesquotationheader.totalamountpurchase
             new CultureLineSeedItem("entity.salesquotationheader.totalamountpurchase", "ja-JP", "采购报价总金额_jp", "采购报价总金额（重算回填：各成品按采购报价单价计未税金额之和，四舍五入到分；行折扣规则与报价总金额相同）"),
+            // entity.salesquotationheader.totalamountpurchase
             new CultureLineSeedItem("entity.salesquotationheader.totalamountpurchase", "zh-CN", "采购报价总金额", "采购报价总金额（重算回填：各成品按采购报价单价计未税金额之和，四舍五入到分；行折扣规则与报价总金额相同）"),
+            // entity.salesquotationheader.totalamountpurchase
             new CultureLineSeedItem("entity.salesquotationheader.totalamountpurchase", "zh-HK", "采购报价总金额_hk", "采购报价总金额（重算回填：各成品按采购报价单价计未税金额之和，四舍五入到分；行折扣规则与报价总金额相同）"),
+
             // entity.salesquotationheader.actualamountpurchase
             new CultureLineSeedItem("entity.salesquotationheader.actualamountpurchase", "en-US", "采购报价实付金额_us", "采购报价实付金额（重算回填：采购报价总金额 − 主表折扣金额 + 该套税费）"),
+            // entity.salesquotationheader.actualamountpurchase
             new CultureLineSeedItem("entity.salesquotationheader.actualamountpurchase", "ja-JP", "采购报价实付金额_jp", "采购报价实付金额（重算回填：采购报价总金额 − 主表折扣金额 + 该套税费）"),
+            // entity.salesquotationheader.actualamountpurchase
             new CultureLineSeedItem("entity.salesquotationheader.actualamountpurchase", "zh-CN", "采购报价实付金额", "采购报价实付金额（重算回填：采购报价总金额 − 主表折扣金额 + 该套税费）"),
+            // entity.salesquotationheader.actualamountpurchase
             new CultureLineSeedItem("entity.salesquotationheader.actualamountpurchase", "zh-HK", "采购报价实付金额_hk", "采购报价实付金额（重算回填：采购报价总金额 − 主表折扣金额 + 该套税费）"),
 
             // entity.salesquotationheader.laborhourrate
@@ -327,23 +342,14 @@ public class TaktSalesQuotationHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesquotationheader.manufacturinghourrate
             new CultureLineSeedItem("entity.salesquotationheader.manufacturinghourrate", "zh-HK", "制造费率_hk", "制造费率（元/小时；手输快照，BOM 驱动算价用）"),
 
-            // entity.salesquotationheader.costingdate
-            new CultureLineSeedItem("entity.salesquotationheader.costingdate", "en-US", "核算日期_us", "核算日期（匹配 BOM 成本行；空则用报价日期）"),
-            // entity.salesquotationheader.costingdate
-            new CultureLineSeedItem("entity.salesquotationheader.costingdate", "ja-JP", "核算日期_jp", "核算日期（匹配 BOM 成本行；空则用报价日期）"),
-            // entity.salesquotationheader.costingdate
-            new CultureLineSeedItem("entity.salesquotationheader.costingdate", "zh-CN", "核算日期", "核算日期（匹配 BOM 成本行；空则用报价日期）"),
-            // entity.salesquotationheader.costingdate
-            new CultureLineSeedItem("entity.salesquotationheader.costingdate", "zh-HK", "核算日期_hk", "核算日期（匹配 BOM 成本行；空则用报价日期）"),
-
             // entity.salesquotationheader.hassalesorder
-            new CultureLineSeedItem("entity.salesquotationheader.hassalesorder", "en-US", "是否有销售订单_us", "是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后按来源报价回填）"),
+            new CultureLineSeedItem("entity.salesquotationheader.hassalesorder", "en-US", "是否有销售订单_us", "是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后按来源报价回填，一张报价可对应多张订单）"),
             // entity.salesquotationheader.hassalesorder
-            new CultureLineSeedItem("entity.salesquotationheader.hassalesorder", "ja-JP", "是否有销售订单_jp", "是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后按来源报价回填）"),
+            new CultureLineSeedItem("entity.salesquotationheader.hassalesorder", "ja-JP", "是否有销售订单_jp", "是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后按来源报价回填，一张报价可对应多张订单）"),
             // entity.salesquotationheader.hassalesorder
-            new CultureLineSeedItem("entity.salesquotationheader.hassalesorder", "zh-CN", "是否有销售订单", "是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后按来源报价回填）"),
+            new CultureLineSeedItem("entity.salesquotationheader.hassalesorder", "zh-CN", "是否有销售订单", "是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后按来源报价回填，一张报价可对应多张订单）"),
             // entity.salesquotationheader.hassalesorder
-            new CultureLineSeedItem("entity.salesquotationheader.hassalesorder", "zh-HK", "是否有销售订单_hk", "是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后按来源报价回填）"),
+            new CultureLineSeedItem("entity.salesquotationheader.hassalesorder", "zh-HK", "是否有销售订单_hk", "是否有销售订单（字典 sys_yes_no；0=否 1=是；创建销售订单后按来源报价回填，一张报价可对应多张订单）"),
 
             // entity.salesquotationheader.quotationstatus
             new CultureLineSeedItem("entity.salesquotationheader.quotationstatus", "en-US", "报价状态_us", "报价状态（字典 logistics_order_status；字典组 DictGroup=2；0=草稿 1=已发送 2=已接受 3=已拒绝 4=已过期 5=已作废）"),

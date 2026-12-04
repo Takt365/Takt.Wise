@@ -20,7 +20,6 @@ export const QUALITYGROUP_SELF_I18N_KEY = buildEntitySelfI18nKey(QUALITYGROUP_EN
 
 /** 列表业务列（不含主键） */
 export const QUALITYGROUP_LIST_FIELDS = [
-  'plantCode',
   'qualityGroupCode',
   'qualityGroupName',
   'qualityGroupDescription',
@@ -35,12 +34,13 @@ export const QUALITYGROUP_LIST_FIELDS = [
 export const QUALITYGROUP_PLACEHOLDER = {
   tenantCode: 'optional',
   companyCode: 'optional',
-  companyDefaultCulture: 'optional',
-  plantCode: 'select',
-  qualityGroupCategory: 'select',
-  qualityGroupCode: 'required',
+  cultureCode: 'optional',
+  plantCode: 'optional',
+  numberingRuleCode: 'select',
+  qualityGroupCode: 'optional',
   qualityGroupName: 'required',
   qualityGroupDescription: 'optional',
+  qualityGroupCategory: 'select',
   contactPhone: 'optional',
   contactEmail: 'optional',
   isBuiltIn: 'select',
@@ -54,6 +54,7 @@ export type QualityGroupField = keyof typeof QUALITYGROUP_PLACEHOLDER
 
 /** 高级查询可 trim 的字符串字段 */
 export const QUALITYGROUP_QUERY_STRING_FIELDS = [
+  'cultureCode',
   'qualityGroupCode',
   'qualityGroupName',
   'qualityGroupDescription',
@@ -78,7 +79,7 @@ export const QUALITYGROUP_QUERY_FIELDS: readonly QualityGroupQueryField[] = [
 ]
 
 /**
- * 质量组主数据实体字段 i18n：index / group-form 统一入口
+ * 质量组主数据实体字段 i18n：index / QualityGroupForm 统一入口
  */
 export function useQualityGroupI18n() {
   const ef = useEntityFieldI18n(QUALITYGROUP_ENTITY_SLUG)

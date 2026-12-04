@@ -18,6 +18,7 @@ import type {
 import type {
   MeetingRoom,
   MeetingRoomCreate,
+  MeetingRoomQuery,
   MeetingRoomSort,
   MeetingRoomStatus,
   MeetingRoomUpdate
@@ -38,7 +39,7 @@ const MEETING_ROOM_API_BASE = 'TaktMeetingRooms';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MeetingRoom>>} 分页结果
  */
-export function getMeetingRoomList(queryDto: any): Promise<TaktPagedResult<MeetingRoom>> {
+export function getMeetingRoomList(queryDto: MeetingRoomQuery): Promise<TaktPagedResult<MeetingRoom>> {
   return request<TaktPagedResult<MeetingRoom>>({
     url: `${MEETING_ROOM_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importMeetingRoom(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMeetingRoom(
-  query?: any,
+  query?: MeetingRoomQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

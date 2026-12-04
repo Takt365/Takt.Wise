@@ -326,7 +326,7 @@ public class TaktAutofacModule : Autofac.Module
 
         // ========================================
         // 11. 注册 SqlSugar 上下文（HTTP 请求）
-        // TaktSqlSugarContext 用于 HTTP 请求处理
+        // TaktCoreContext 用于 HTTP 请求处理
         // 特点：依赖 HttpContextAccessor 获取用户、租户、公司信息
         // 生命周期：Scoped（每个请求一个实例）
         // ========================================
@@ -340,12 +340,12 @@ public class TaktAutofacModule : Autofac.Module
             {
                 tenantCode = configuration.RequireDatabase().GetSeedTenantCode();
             }
-            return new TaktSqlSugarContext(configuration, tenantCode, httpContextAccessor);
+            return new TaktCoreContext(configuration, tenantCode, httpContextAccessor);
         })
         .AsSelf()
         .InstancePerLifetimeScope();
 
-        builder.Register(ctx => ctx.Resolve<TaktSqlSugarContext>().Db)
+        builder.Register(ctx => ctx.Resolve<TaktCoreContext>().Db)
             .As<ISqlSugarClient>()
             .InstancePerLifetimeScope();
 

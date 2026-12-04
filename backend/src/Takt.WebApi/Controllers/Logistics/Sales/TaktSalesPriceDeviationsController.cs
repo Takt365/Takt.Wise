@@ -161,4 +161,106 @@ public class TaktSalesPriceDeviationsController : TaktControllerBase
             return HandleException(ex);
         }
     }
+
+    /// <summary>
+    /// billing 价偏离客户选项
+    /// </summary>
+    [TaktPermission("logistics:sales:price:deviation:list", "billing价偏离客户选项")]
+    [HttpGet("billing/customer-options")]
+    public async Task<IActionResult> GetSalesBillingPriceDeviationCustomerOptionsAsync(
+        [FromQuery] string? plantCode = null,
+        [FromQuery] string? keyword = null,
+        [FromQuery] DateTime? periodDateStart = null,
+        [FromQuery] DateTime? periodDateEnd = null)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(plantCode) || periodDateStart == null || periodDateEnd == null)
+            {
+                return Success(new List<TaktSelectOption>(), "查询成功");
+            }
+            var result = await _salesPriceDeviationService.GetSalesBillingPriceDeviationCustomerOptionsAsync(
+                plantCode, keyword, periodDateStart, periodDateEnd);
+            return Success(result, "查询成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
+    /// billing 价偏离物料选项
+    /// </summary>
+    [TaktPermission("logistics:sales:price:deviation:list", "billing价偏离物料选项")]
+    [HttpGet("billing/material-options")]
+    public async Task<IActionResult> GetSalesBillingPriceDeviationMaterialOptionsAsync(
+        [FromQuery] string? plantCode = null,
+        [FromQuery] string? keyword = null,
+        [FromQuery] string? customerCode = null,
+        [FromQuery] DateTime? periodDateStart = null,
+        [FromQuery] DateTime? periodDateEnd = null)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(plantCode) || periodDateStart == null || periodDateEnd == null)
+            {
+                return Success(new List<TaktSelectOption>(), "查询成功");
+            }
+            var result = await _salesPriceDeviationService.GetSalesBillingPriceDeviationMaterialOptionsAsync(
+                plantCode, keyword, customerCode, periodDateStart, periodDateEnd);
+            return Success(result, "查询成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
+    /// billing 价偏离分析
+    /// </summary>
+    /// <param name="queryDto">查询条件</param>
+    /// <returns>偏离结果</returns>
+    [TaktPermission("logistics:sales:price:deviation:list", "billing价偏离")]
+    [HttpGet("billing/deviation-analysis")]
+    public async Task<IActionResult> GetSalesBillingPriceDeviationAnalysisAsync(
+        [FromQuery] TaktSalesBillingPriceDeviationQueryDto queryDto)
+    {
+        try
+        {
+            var result = await _salesPriceDeviationService.GetSalesBillingPriceDeviationAnalysisAsync(queryDto);
+            return Success(result, "查询成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
+    /// 导出 billing 价偏离清单
+    /// </summary>
+    /// <param name="queryDto">查询条件</param>
+    /// <param name="sheetName">工作表名</param>
+    /// <param name="exportName">导出文件名</param>
+    /// <returns>Excel 文件</returns>
+    [TaktPermission("logistics:sales:price:deviation:export", "清单导出billing价偏离")]
+    [HttpGet("billing/export")]
+    public async Task<IActionResult> ExportSalesBillingPriceDeviationAnalysisAsync(
+        [FromQuery] TaktSalesBillingPriceDeviationQueryDto queryDto,
+        [FromQuery] string? sheetName = null,
+        [FromQuery] string? exportName = null)
+    {
+        try
+        {
+            var (resultFileName, fileContent) = await _salesPriceDeviationService.ExportSalesBillingPriceDeviationAnalysisAsync(
+                queryDto, sheetName, exportName);
+            return File(fileContent, TaktExcelHelper.ExcelContentType, resultFileName);
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
 }

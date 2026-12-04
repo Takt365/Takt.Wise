@@ -197,13 +197,14 @@
     <!-- 字典数据子表窗口 -->
     <DictLineWindow
       v-model:visible="dictLineWindowVisible"
-      :dict-type="currentDictType"
+      :dict-header="currentDictType"
     />
   </div>
 </template>
 
 <script setup lang="ts">
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import type { FilterValue } from 'ant-design-vue/es/table/interface'
 import { useI18n } from 'vue-i18n'
@@ -774,7 +775,7 @@ const handleFormSubmit = async () => {
     
     formVisible.value = false
     await loadData()
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error?.errorFields) {
       message.warning(t('common.feedback.failed'))
     } else {
@@ -877,7 +878,7 @@ const onClickRow = (record: DictHeader) => {
  * @param record TaktSingleTable 行数据（TableRecord）
  */
 const handleExpand = async (expanded: boolean, record: Record<string, unknown>) => {
-  const row = record as unknown as DictHeader
+  const row = adaptGeneratedRecord<DictHeader>(record)
   if (expanded && row.dictHeaderId) {
     // 手风琴模式：先关闭其他已展开的行
     const currentKey = row.dictHeaderId || ''

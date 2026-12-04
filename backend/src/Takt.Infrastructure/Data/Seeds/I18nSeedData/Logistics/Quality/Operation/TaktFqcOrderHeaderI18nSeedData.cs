@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Quality.Operation
 // 文件名称：TaktFqcOrderHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：FqcOrderHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktFqcOrderHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -109,13 +109,13 @@ public class TaktFqcOrderHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.fqcorderheader.inspectiondate", "zh-HK", "检验日期_hk", "检验日期"),
 
             // entity.fqcorderheader.fqcordercode
-            new CultureLineSeedItem("entity.fqcorderheader.fqcordercode", "en-US", "FQC检验单编码_us", "FQC检验单编码（租户+公司+工厂内唯一，前缀 26 + 8 位序号；创建时由规则 LG-QLT-FQC-ORD 生成，非手输）"),
+            new CultureLineSeedItem("entity.fqcorderheader.fqcordercode", "en-US", "FQC检验单编码_us", "FQC检验单编码（租户+公司+工厂内唯一；前缀 26 + 8 位序号；创建时由规则 LG-QLT-FQC-ORD 生成，非手输）"),
             // entity.fqcorderheader.fqcordercode
-            new CultureLineSeedItem("entity.fqcorderheader.fqcordercode", "ja-JP", "FQC检验单编码_jp", "FQC检验单编码（租户+公司+工厂内唯一，前缀 26 + 8 位序号；创建时由规则 LG-QLT-FQC-ORD 生成，非手输）"),
+            new CultureLineSeedItem("entity.fqcorderheader.fqcordercode", "ja-JP", "FQC检验单编码_jp", "FQC检验单编码（租户+公司+工厂内唯一；前缀 26 + 8 位序号；创建时由规则 LG-QLT-FQC-ORD 生成，非手输）"),
             // entity.fqcorderheader.fqcordercode
-            new CultureLineSeedItem("entity.fqcorderheader.fqcordercode", "zh-CN", "FQC检验单编码", "FQC检验单编码（租户+公司+工厂内唯一，前缀 26 + 8 位序号；创建时由规则 LG-QLT-FQC-ORD 生成，非手输）"),
+            new CultureLineSeedItem("entity.fqcorderheader.fqcordercode", "zh-CN", "FQC检验单编码", "FQC检验单编码（租户+公司+工厂内唯一；前缀 26 + 8 位序号；创建时由规则 LG-QLT-FQC-ORD 生成，非手输）"),
             // entity.fqcorderheader.fqcordercode
-            new CultureLineSeedItem("entity.fqcorderheader.fqcordercode", "zh-HK", "FQC检验单编码_hk", "FQC检验单编码（租户+公司+工厂内唯一，前缀 26 + 8 位序号；创建时由规则 LG-QLT-FQC-ORD 生成，非手输）"),
+            new CultureLineSeedItem("entity.fqcorderheader.fqcordercode", "zh-HK", "FQC检验单编码_hk", "FQC检验单编码（租户+公司+工厂内唯一；前缀 26 + 8 位序号；创建时由规则 LG-QLT-FQC-ORD 生成，非手输）"),
 
             // entity.fqcorderheader.customercode
             new CultureLineSeedItem("entity.fqcorderheader.customercode", "en-US", "客户编码_us", "客户编码（选项 TaktCustomers/options；DictValue=CustomerCode）"),

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/identity
 // 文件名称：tenant.types.ts
-// 创建时间：2026-06-09
+// 创建时间：2026-11-27
 // 创建人：Takt365(Auto Generated)
 // 功能描述：identity 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -18,7 +18,7 @@ import type {
 /**
  * 租户实体 代表系统中的独立租户（第一层数据隔离）
  * 对应前端 TaktTenantDto
- * 继承 TaktTenantCoreDtoBase（组合 4）
+ * 继承 TaktTenantDtoBase
  * 对应前端 Tenant
  * @description 对应后端 TaktTenantDto
  */
@@ -59,19 +59,14 @@ export interface Tenant extends TenantCoreDtoBase {
   contactEmail: string;
 
   /**
-   * 内置（1=是，0=否） 种子租户（000/500/100）为内置，不允许删除
+   * 内置（字典 sys_yes_no；种子租户 000/500/100 为内置，不允许删除）
    */
   isBuiltIn: number;
 
   /**
-   * 状态（1=启用，0=禁用）
+   * 状态（字典 sys_normal_disable）
    */
   tenantStatus: number;
-
-  /**
-   * 可访问该租户的用户关联（RBAC，表 takt_identity_user_tenant） （子表：TaktUserTenant）
-   */
-  userTenants?: UserTenant[];
 
 }
 
@@ -86,11 +81,6 @@ export interface TenantQuery extends TaktPagedQuery {
    * 租户编码
    */
   tenantCode?: string;
-
-  /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant?: string;
 
   /**
    * 租户名称
@@ -133,12 +123,12 @@ export interface TenantQuery extends TaktPagedQuery {
   contactEmail?: string;
 
   /**
-   * 内置（1=是，0=否） 种子租户（000/500/100）为内置，不允许删除
+   * 内置（字典 sys_yes_no；种子租户 000/500/100 为内置，不允许删除）
    */
   isBuiltIn?: number;
 
   /**
-   * 状态（1=启用，0=禁用）
+   * 状态（字典 sys_normal_disable）
    */
   tenantStatus?: number;
 
@@ -155,7 +145,7 @@ export interface TenantQuery extends TaktPagedQuery {
   /**
    * 扩展字段JSON
    */
-  ExtField?: string;
+  extField?: string;
 
   /**
    * 备注（模糊查询）
@@ -174,11 +164,6 @@ export interface TenantCreate {
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
   tenantCode: string;
-
-  /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant: string;
 
   /**
    * 租户名称
@@ -211,24 +196,24 @@ export interface TenantCreate {
   contactEmail: string;
 
   /**
-   * 内置（1=是，0=否） 种子租户（000/500/100）为内置，不允许删除
+   * 内置（字典 sys_yes_no；种子租户 000/500/100 为内置，不允许删除）
    */
   isBuiltIn: number;
 
   /**
-   * 状态（1=启用，0=禁用）
+   * 状态（字典 sys_normal_disable）
    */
   tenantStatus: number;
 
   /**
    * 可访问该租户的用户 ID 列表（RBAC 反向合并，分配走 ITaktRbacService）
    */
-  userIds?: any;
+  userIds?: string[];
 
   /**
    * 扩展字段JSON
    */
-  ExtField?: string;
+  extField?: string;
 
   /**
    * 备注
@@ -263,7 +248,7 @@ export interface TenantStatus {
   tenantId: string;
 
   /**
-   * 状态（1=启用，0=禁用）
+   * 状态（字典 sys_normal_disable）
    */
   tenantStatus: number;
 
@@ -281,14 +266,19 @@ export interface TenantTemplate {
   tenantCode?: string;
 
   /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant?: string;
-
-  /**
    * 租户名称
    */
   tenantName?: string;
+
+  /**
+   * 订阅开始时间
+   */
+  subscriptionStartTime?: string;
+
+  /**
+   * 订阅结束时间（9999/12/31 23:59:59表示长期有效）
+   */
+  subscriptionEndTime?: string;
 
   /**
    * 联系人姓名
@@ -306,19 +296,24 @@ export interface TenantTemplate {
   contactEmail?: string;
 
   /**
-   * 内置（1=是，0=否） 种子租户（000/500/100）为内置，不允许删除
+   * 内置（字典 sys_yes_no；种子租户 000/500/100 为内置，不允许删除）
    */
   isBuiltIn?: number;
 
   /**
-   * 状态（1=启用，0=禁用）
+   * 状态（字典 sys_normal_disable）
    */
   tenantStatus?: number;
 
   /**
+   * 可访问该租户的用户 ID 列表（RBAC 反向合并，分配走 ITaktRbacService）
+   */
+  userIds?: string[];
+
+  /**
    * 扩展字段JSON
    */
-  ExtField?: string;
+  extField?: string;
 
   /**
    * 备注
@@ -339,14 +334,19 @@ export interface TenantImport {
   tenantCode?: string;
 
   /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant?: string;
-
-  /**
    * 租户名称
    */
   tenantName?: string;
+
+  /**
+   * 订阅开始时间
+   */
+  subscriptionStartTime?: string;
+
+  /**
+   * 订阅结束时间（9999/12/31 23:59:59表示长期有效）
+   */
+  subscriptionEndTime?: string;
 
   /**
    * 联系人姓名
@@ -364,19 +364,24 @@ export interface TenantImport {
   contactEmail?: string;
 
   /**
-   * 内置（1=是，0=否） 种子租户（000/500/100）为内置，不允许删除
+   * 内置（字典 sys_yes_no；种子租户 000/500/100 为内置，不允许删除）
    */
   isBuiltIn?: number;
 
   /**
-   * 状态（1=启用，0=禁用）
+   * 状态（字典 sys_normal_disable）
    */
   tenantStatus?: number;
 
   /**
+   * 可访问该租户的用户 ID 列表（RBAC 反向合并，分配走 ITaktRbacService）
+   */
+  userIds?: string[];
+
+  /**
    * 扩展字段JSON
    */
-  ExtField?: string;
+  extField?: string;
 
   /**
    * 备注
@@ -427,19 +432,19 @@ export interface TenantExport {
   contactEmail: string;
 
   /**
-   * 内置（1=是，0=否） 种子租户（000/500/100）为内置，不允许删除
+   * 内置（字典 sys_yes_no；种子租户 000/500/100 为内置，不允许删除）
    */
   isBuiltIn: number;
 
   /**
-   * 状态（1=启用，0=禁用）
+   * 状态（字典 sys_normal_disable）
    */
   tenantStatus: number;
 
   /**
    * 扩展字段JSON
    */
-  ExtField?: string;
+  extField?: string;
 
   /**
    * 备注

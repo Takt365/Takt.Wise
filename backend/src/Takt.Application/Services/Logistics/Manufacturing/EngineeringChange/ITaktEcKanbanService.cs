@@ -21,7 +21,7 @@ namespace Takt.Application.Services.Logistics.Manufacturing.EngineeringChange;
 public interface ITaktEcKanbanService
 {
     /// <summary>
-    /// 获取设变看板列表（分页）
+    /// 获取设变看板列表（分页；粒度由 PanelKey 决定：production=脊柱行，pur/iqc/mc/mtl=本部门业务行；total 与展示行一致）
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
     /// <returns>分页结果</returns>

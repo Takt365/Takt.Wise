@@ -19,6 +19,7 @@ import type {
   NewsFavorite,
   NewsFavoriteCreate,
   NewsFavoriteObsolete,
+  NewsFavoriteQuery,
   NewsFavoriteUpdate
 } from '@/types/routine/news-center/newsFavorite.types';
 
@@ -37,7 +38,7 @@ const NEWS_FAVORITE_API_BASE = 'TaktNewsFavorites';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<NewsFavorite>>} 分页结果
  */
-export function getNewsFavoriteList(queryDto: any): Promise<TaktPagedResult<NewsFavorite>> {
+export function getNewsFavoriteList(queryDto: NewsFavoriteQuery): Promise<TaktPagedResult<NewsFavorite>> {
   return request<TaktPagedResult<NewsFavorite>>({
     url: `${NEWS_FAVORITE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importNewsFavorite(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportNewsFavorite(
-  query?: any,
+  query?: NewsFavoriteQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

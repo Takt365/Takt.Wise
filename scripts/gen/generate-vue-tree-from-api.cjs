@@ -51,6 +51,7 @@ const {
   INDEX_FORM_RESET_NEXT_TICK,
   buildFormResetScopeDefaultsBlock,
   buildVueImportResultUtilImportLine,
+  buildExternalNormalizeImportLine,
   TAKT_FORM_MODAL_WIDTH_IMPORT,
   TAKT_FORM_MODAL_WIDTH_ATTR,
   buildImportModalVueBlock,
@@ -598,7 +599,18 @@ ${(caps.hasCreate || caps.hasUpdate) ? TAKT_FORM_MODAL_WIDTH_IMPORT : ''}import 
 ${(caps.hasCreate || caps.hasUpdate) ? `import ${entityPascal}Form from './components/${entityPascal}Form.vue'\n` : ''}import { ${importApiNames.join(', ')} } from '@/api/${modulePath}/${toFrontendEntityFileCamel(entityKebab)}.api'
 import type { ${entityPascal}, ${caps.entityTreeType}, ${entityPascal}Update } from '@/types/${modulePath}/${toFrontendEntityFileCamel(entityKebab)}.types'
 import type { TreeDropPayload } from '@/components/business/TaktTreeLeftTable/index.vue'
-${indexDictImport}${(caps.hasImport || caps.hasExport) ? "import { taktExcelEntityNames } from '@/utils/naming'\n" : ''}${caps.hasExport ? "import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'\n" : ''}${(caps.hasImport && caps.hasGetTemplate) ? buildVueImportResultUtilImportLine() : ''}${remixIconImport}${needsUserStoreForTreeDrop ? "import { useUserStore } from '@/stores/identity/useUserStore'\n" : ''}
+${indexDictImport}${(caps.hasImport || caps.hasExport) ? "import { taktExcelEntityNames } from '@/utils/naming'\n" : ''}${caps.hasExport ? "import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'\n" : ''}${(caps.hasImport && caps.hasGetTemplate) ? buildVueImportResultUtilImportLine() : ''}${buildExternalNormalizeImportLine([
+  'keepPresent',
+  'readObjectList',
+  'copyUnknownRecord',
+  'readRecordId',
+  'readRecordField',
+  'readErrorMessage',
+  (caps.hasCreate || caps.hasUpdate) ? 'adaptGeneratedRecord' : '',
+  caps.hasDeleteBatch ? 'readRecordIdList' : '',
+  caps.hasExport ? 'readExportDownload' : '',
+  (caps.hasImport && caps.hasGetTemplate) ? 'readTemplateBlob' : '',
+])}${remixIconImport}${needsUserStoreForTreeDrop ? "import { useUserStore } from '@/stores/identity/useUserStore'\n" : ''}
 ${entityI18nIndexImport}
 ${treeStateBlock}
 ${indexDictSetup}
@@ -650,7 +662,7 @@ function filterTreeByKeyword(nodes: TaktLazyTreeNode[], keyword: string): TaktLa
       .map((node) => {
         const title = String(node.title ?? '').toLowerCase()
         const matched = title.includes(k)
-        const filteredChildren = node.children?.length ? filter(node.children as TaktLazyTreeNode[]) : undefined
+        const filteredChildren = node.children?.length ? filter(node.children) : undefined
         const hasMatchInChildren = filteredChildren != null && filteredChildren.length > 0
         if (matched || hasMatchInChildren) {
           if (filteredChildren != null && filteredChildren.length > 0) {
@@ -661,7 +673,7 @@ function filterTreeByKeyword(nodes: TaktLazyTreeNode[], keyword: string): TaktLa
         }
         return null
       })
-      .filter(Boolean) as TaktLazyTreeNode[]
+      .filter(keepPresent)
   }
   return filter(nodes)
 }
@@ -706,9 +718,7 @@ function getSelecmedTreeNodeId(): string | null {
 
 /** 从树 API 响应中取出一层节点 */
 function unwrap${entityPascal}Tree(res: unknown): ${caps.entityTreeType}[] {
-  const resAny = res as { data?: ${caps.entityTreeType}[]; Data?: ${caps.entityTreeType}[] }
-  if (Array.isArray(res)) return res as ${caps.entityTreeType}[]
-  return resAny?.data ?? resAny?.Data ?? []
+  return readObjectList<${caps.entityTreeType}>(res)
 }
 
 /**
@@ -724,7 +734,7 @@ async function loadRightTree() {
   }
   listLoading.value = true
   try {
-    const detail = await ${caps.apiGetById}(selecmedId) as Record<string, unknown>
+    const detail = copyUnknownRecord(await ${caps.apiGetById}(selecmedId))
     const childRows = unwrap${entityPascal}Tree(await ${caps.apiGetTree}(selecmedId, true))
     const mappedChildren = map${entityPascal}RightTreeNodes(childRows)
     const children = mappedChildren.length > 0 ? mappedChildren : undefined
@@ -745,7 +755,7 @@ async function loadRightTree() {
       (children?.length ?? 0) > 0 || root._hasChildren === true ? [selecmedId] : []
   } catch (error: unknown) {
     logger.error('[${entityPascal}] 加载右侧树失败', undefined, error)
-    message.error(getErrorMessage(error, t('common.feedback.load.data.failed')))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     tableTreeData.value = []
   } finally {
     listLoading.value = false
@@ -950,7 +960,7 @@ ${!hasSortOrderInUpdateDto && caps.apiUpdateSort ? `    await ${caps.apiUpdateSo
     message.success(t('common.feedback.updated', { target: pi.self() }))
     await loadData()
   } catch (error: unknown) {
-    message.error(getErrorMessage(error, t('common.feedback.update.failed', { target: pi.self() })))
+    message.error(readErrorMessage(error, t('common.feedback.update.failed', { target: pi.self() })))
     await reloadLeftTreeRoots().catch(() => undefined)
   } finally {
     loading.value = false
@@ -1010,39 +1020,23 @@ const handleTreeSelect = (selecmedKeys: (string | number)[]) => {
 type ${entityPascal}RowRecord = ${entityPascal} | Record<string, unknown>
 
 /** 表格 row-key（优先实体主键字段） */
-const get${entityPascal}Id = (record: ${entityPascal}RowRecord): string => {
-  if (record != null && '${idField}' in record && (record as Record<string, unknown>).${idField} != null) {
-    return String((record as Record<string, unknown>).${idField})
-  }
-  if (record != null && 'id' in record && (record as Record<string, unknown>).id != null) {
-    return String((record as Record<string, unknown>).id)
-  }
-  return ''
-}
+const get${entityPascal}Id = (record: ${entityPascal}RowRecord): string =>
+  readRecordId(record, '${idField}') || readRecordId(record, 'id')
 /** 读取行字段值 */
 const get${entityPascal}Field = (record: ${entityPascal}RowRecord, field: string): unknown =>
-  (record as Record<string, unknown>)?.[field]
+  readRecordField(record, field)
 /** 供 TaktDictTag 等组件使用的标量字典值 */
 const get${entityPascal}DictValue = (
   record: ${entityPascal}RowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
 }
 ${switchListCols.length > 0 ? buildEntityNumericCoerceHelper(entityPascal) : ''}
 ${resetPeriodListMapperBlock}
-
-/** 从异常对象提取用户可见消息 */
-const getErrorMessage = (error: unknown, fallback: string): string => {
-  if (typeof error === 'object' && error !== null && 'message' in error) {
-    const messageText = (error as { message?: unknown }).message
-    if (typeof messageText === 'string' && messageText.trim()) return messageText
-  }
-  return fallback
-}
 
 /** 表格列定义（i18n 随 locale 变化） */
 const columns = ref<TableColumnsType>([])
@@ -1097,7 +1091,7 @@ async function loadData() {
     await reloadLeftTreeRoots()
   } catch (error: unknown) {
     logger.error('[${entityPascal}] 加载树数据失败', undefined, error)
-    message.error(getErrorMessage(error, t('common.feedback.load.data.failed')))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     entityTreeData.value = []
     tableTreeData.value = []
   } finally {
@@ -1116,7 +1110,7 @@ async function refreshAfterMutation() {
     await loadRightTree()
   } catch (error: unknown) {
     logger.error('[${entityPascal}] 刷新失败', undefined, error)
-    message.error(getErrorMessage(error, t('common.feedback.load.data.failed')))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
   } finally {
     loading.value = false
   }
@@ -1170,13 +1164,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-${caps.hasUpdate ? `      await ${caps.apiUpdate}(id, payload as any)
+${caps.hasUpdate ? `      await ${caps.apiUpdate}(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))` : ''}
     } else {
-${caps.hasCreate ? `      await ${caps.apiCreate}(payload as any)
+${caps.hasCreate ? `      await ${caps.apiCreate}(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))` : ''}
     }
     formVisible.value = false
@@ -1201,7 +1195,9 @@ async function handleDeleteOne(record: ${rowRecordType}) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await ${caps.apiDelete}((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await ${caps.apiDelete}(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       await refreshAfterMutation()
     }
@@ -1220,7 +1216,8 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
+      if (ids.length === 0) return
       await ${caps.apiDeleteBatch}(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       await refreshAfterMutation()
@@ -1242,12 +1239,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = \`\${excelNames.fileBase}_\${ts.getFullYear()}\${pad(ts.getMonth() + 1)}\${pad(ts.getDate())}\${pad(ts.getHours())}\${pad(ts.getMinutes())}\${pad(ts.getSeconds())}\`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1260,7 +1258,7 @@ async function handleExport() {
     message.success(t('common.feedback.export.success', { target: pi.self() }))
   } catch (error: unknown) {
     logger.error('[${entityPascal}] 导出失败', undefined, error)
-    message.error(getErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1369,7 +1367,7 @@ function generateTreeFormBase(ctx) {
     .filter((name, idx, arr) => arr.indexOf(name) === idx)
     .join(', ');
   const childFieldStrip = hasMasterDetail
-    ? (fields.masterDetailChildren || []).map((c) => `    delete (next as any).${c.fieldName}`).join('\n')
+    ? (fields.masterDetailChildren || []).map((c) => `    delete next.${c.fieldName}`).join('\n')
     : '';
   const watchSyncChild = hasMasterDetail ? '    syncChildRowsFromFormData(val)\n' : '';
   const resetChildRows = hasMasterDetail
@@ -1454,7 +1452,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
 ${getValuesBody}
 }
 
@@ -1519,8 +1517,8 @@ function normalizeTreeParentId(target: Record<string, unknown>) {
 }
 `;
   let next = content.replace(
-    'const formState = reactive<Record<string, any>>({})',
-    "const formState = reactive<Record<string, any>>({ parentId: '0' })",
+    'const formState = reactive<Record<string, unknown>>({})',
+    "const formState = reactive<Record<string, unknown>>({ parentId: '0' })",
   );
   if (/const FORM_FIELD_DEFAULTS:/.test(next) && !/parentId:\s*'0'/.test(next)) {
     next = next.replace(

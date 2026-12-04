@@ -12,6 +12,8 @@
 
 import request from '@/api/request';
 import type {
+  SalesBillingPriceDeviationQuery,
+  SalesBillingPriceDeviationResult,
   SalesPriceDeviationQuery,
   SalesPriceDeviationResult,
 } from '@/types/logistics/sales/salesPriceDeviation.types';
@@ -73,6 +75,59 @@ export function exportSalesPriceDeviationAnalysis(
 ): Promise<Blob> {
   return request<Blob>({
     url: `${SALES_PRICE_DEVIATION_API_BASE}/export`,
+    method: 'get',
+    params: { ...query, sheetName, exportName },
+    responseType: 'blob',
+    timeout: 180000,
+  });
+}
+
+/**
+ * billing 客户选项 URL
+ * @returns {string} 相对 API 路径
+ */
+export function getSalesBillingPriceDeviationCustomerOptionsUrl(): string {
+  return `${SALES_PRICE_DEVIATION_API_BASE}/billing/customer-options`;
+}
+
+/**
+ * billing 物料选项 URL
+ * @returns {string} 相对 API 路径
+ */
+export function getSalesBillingPriceDeviationMaterialOptionsUrl(): string {
+  return `${SALES_PRICE_DEVIATION_API_BASE}/billing/material-options`;
+}
+
+/**
+ * billing 价偏离分析
+ * @param {SalesBillingPriceDeviationQuery} queryDto 查询条件
+ * @returns {Promise<SalesBillingPriceDeviationResult>} 分析结果
+ */
+export function getSalesBillingPriceDeviationAnalysis(
+  queryDto: SalesBillingPriceDeviationQuery,
+): Promise<SalesBillingPriceDeviationResult> {
+  return request<SalesBillingPriceDeviationResult>({
+    url: `${SALES_PRICE_DEVIATION_API_BASE}/billing/deviation-analysis`,
+    method: 'get',
+    params: queryDto,
+    timeout: 120000,
+  });
+}
+
+/**
+ * 导出 billing 价偏离清单
+ * @param {SalesBillingPriceDeviationQuery} query 查询条件
+ * @param {string} [sheetName] 工作表名
+ * @param {string} [exportName] 导出文件名
+ * @returns {Promise<Blob>} Excel 文件
+ */
+export function exportSalesBillingPriceDeviationAnalysis(
+  query: SalesBillingPriceDeviationQuery,
+  sheetName?: string,
+  exportName?: string,
+): Promise<Blob> {
+  return request<Blob>({
+    url: `${SALES_PRICE_DEVIATION_API_BASE}/billing/export`,
     method: 'get',
     params: { ...query, sheetName, exportName },
     responseType: 'blob',

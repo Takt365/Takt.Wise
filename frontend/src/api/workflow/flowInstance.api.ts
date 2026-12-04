@@ -19,6 +19,7 @@ import type {
   FlowInstance,
   FlowInstanceCreate,
   FlowInstanceEditPayload,
+  FlowInstanceQuery,
   FlowInstanceStatus,
   FlowInstanceUpdate
 } from '@/types/workflow/flowInstance.types';
@@ -38,7 +39,7 @@ const FLOW_INSTANCE_API_BASE = 'TaktFlowInstances';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<FlowInstance>>} 分页结果
  */
-export function getFlowInstanceList(queryDto: any): Promise<TaktPagedResult<FlowInstance>> {
+export function getFlowInstanceList(queryDto: FlowInstanceQuery): Promise<TaktPagedResult<FlowInstance>> {
   return request<TaktPagedResult<FlowInstance>>({
     url: `${FLOW_INSTANCE_API_BASE}/list`,
     method: 'get',
@@ -201,7 +202,7 @@ export function importFlowInstance(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportFlowInstance(
-  query?: any,
+  query?: FlowInstanceQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

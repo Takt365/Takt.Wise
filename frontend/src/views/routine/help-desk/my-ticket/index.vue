@@ -134,6 +134,7 @@
  * @module views/routine/help-desk/my-ticket
  */
 import { message } from 'ant-design-vue'
+import { readErrorMessage } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
@@ -259,8 +260,7 @@ async function loadData() {
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -273,13 +273,13 @@ useTableRefresh(loadData)
 
 /** 查询 */
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 /** 重置 */
 function handleReset() {
   queryKeyword.value = ''
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -291,7 +291,7 @@ function handlePaginationChange(page: number) {
 
 /** 外置分页：改每页条数时回到第 1 页 */
 function handlePaginationSizeChange(_current: number, size: number) {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   pageSize.value = size
   loadData()
 }

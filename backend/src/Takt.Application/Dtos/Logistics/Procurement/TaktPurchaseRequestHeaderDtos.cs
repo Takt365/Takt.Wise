@@ -130,10 +130,6 @@ public class TaktPurchaseRequestHeaderDto : TaktApprovalDtoBase
     /// </summary>
     public string? TaxCode { get; set; } = string.Empty;
 
-    /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int TaxRate { get; set; } = 0;
 
     /// <summary>
     /// 税费（精确到分）
@@ -322,11 +318,6 @@ public class TaktPurchaseRequestHeaderQueryDto : TaktPagedQuery
     public string? TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int? TaxRate { get; set; }
-
-    /// <summary>
     /// 税费（精确到分）
     /// </summary>
     public decimal? TaxAmount { get; set; }
@@ -364,7 +355,7 @@ public class TaktPurchaseRequestHeaderQueryDto : TaktPagedQuery
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 申请状态（字典 sys_approval_status；与 ApprovalStatus 取值一致）
@@ -566,10 +557,6 @@ public class TaktPurchaseRequestHeaderCreateDto
     /// </summary>
     public string? TaxCode { get; set; } = string.Empty;
 
-    /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int TaxRate { get; set; } = 0;
 
     /// <summary>
     /// 税费（精确到分）
@@ -805,11 +792,6 @@ public class TaktPurchaseRequestHeaderTemplateDto
     public string? TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int? TaxRate { get; set; }
-
-    /// <summary>
     /// 税费（精确到分）
     /// </summary>
     public decimal? TaxAmount { get; set; }
@@ -847,7 +829,7 @@ public class TaktPurchaseRequestHeaderTemplateDto
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 申请状态（字典 sys_approval_status；与 ApprovalStatus 取值一致）
@@ -990,11 +972,6 @@ public class TaktPurchaseRequestHeaderImportDto
     public string? TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int? TaxRate { get; set; }
-
-    /// <summary>
     /// 税费（精确到分）
     /// </summary>
     public decimal? TaxAmount { get; set; }
@@ -1032,7 +1009,7 @@ public class TaktPurchaseRequestHeaderImportDto
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 申请状态（字典 sys_approval_status；与 ApprovalStatus 取值一致）
@@ -1180,10 +1157,6 @@ public class TaktPurchaseRequestHeaderExportDto
     /// </summary>
     public string? TaxCode { get; set; } = string.Empty;
 
-    /// <summary>
-    /// 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-    /// </summary>
-    public int TaxRate { get; set; } = 0;
 
     /// <summary>
     /// 税费（精确到分）

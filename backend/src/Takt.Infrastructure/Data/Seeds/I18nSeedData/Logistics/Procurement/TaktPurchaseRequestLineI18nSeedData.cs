@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Procurement
 // 文件名称：TaktPurchaseRequestLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：PurchaseRequestLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPurchaseRequestLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktPurchaseRequestLineI18nSeedData : ITaktSeedDataCoordinator
             // entity.purchaserequestline._self
             new CultureLineSeedItem("entity.purchaserequestline._self", "en-US", "Purchase Request Line Information_us", "实体名称"),
             // entity.purchaserequestline._self
-            new CultureLineSeedItem("entity.purchaserequestline._self", "ja-JP", "Takt采购申请明细信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.purchaserequestline._self", "ja-JP", "采购申请明细信息_jp", "实体名称"),
             // entity.purchaserequestline._self
-            new CultureLineSeedItem("entity.purchaserequestline._self", "zh-CN", "Takt采购申请明细信息", "实体名称"),
+            new CultureLineSeedItem("entity.purchaserequestline._self", "zh-CN", "采购申请明细信息", "实体名称"),
             // entity.purchaserequestline._self
-            new CultureLineSeedItem("entity.purchaserequestline._self", "zh-HK", "Takt采购申请明细信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.purchaserequestline._self", "zh-HK", "采购申请明细信息_hk", "实体名称"),
 
             // entity.purchaserequestline.purchaserequestheaderid
             new CultureLineSeedItem("entity.purchaserequestline.purchaserequestheaderid", "en-US", "采购申请ID_us", "采购申请 ID（选项 TaktPurchaseRequestHeaders/options；DictValue=Id）"),
@@ -107,15 +107,6 @@ public class TaktPurchaseRequestLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.purchaserequestline.purchaserequestcode", "zh-CN", "采购申请编码", "采购申请编码（冗余：按对应 Id 取主数据名称联动）"),
             // entity.purchaserequestline.purchaserequestcode
             new CultureLineSeedItem("entity.purchaserequestline.purchaserequestcode", "zh-HK", "采购申请编码_hk", "采购申请编码（冗余：按对应 Id 取主数据名称联动）"),
-
-            // entity.purchaserequestline.purchaseplanlineid
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseplanlineid", "en-US", "来源采购计划明细ID_us", "来源采购计划明细 ID（MRP 追溯，关联 TaktPurchasePlanLine.Id）"),
-            // entity.purchaserequestline.purchaseplanlineid
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseplanlineid", "ja-JP", "来源采购计划明细ID_jp", "来源采购计划明细 ID（MRP 追溯，关联 TaktPurchasePlanLine.Id）"),
-            // entity.purchaserequestline.purchaseplanlineid
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseplanlineid", "zh-CN", "来源采购计划明细ID", "来源采购计划明细 ID（MRP 追溯，关联 TaktPurchasePlanLine.Id）"),
-            // entity.purchaserequestline.purchaseplanlineid
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseplanlineid", "zh-HK", "来源采购计划明细ID_hk", "来源采购计划明细 ID（MRP 追溯，关联 TaktPurchasePlanLine.Id）"),
 
             // entity.purchaserequestline.linenumber
             new CultureLineSeedItem("entity.purchaserequestline.linenumber", "en-US", "行号_us", "行号（项号/序号，固定步长=10）"),
@@ -181,58 +172,58 @@ public class TaktPurchaseRequestLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.purchaserequestline.requestquantity", "zh-HK", "申请数量_hk", "申请数量（基本单位数量）"),
 
             // entity.purchaserequestline.purchaseinquirycode
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirycode", "en-US", "来源采购询价编码_us", "来源采购询价编码"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirycode", "en-US", "来源采购询价编码_us", "来源采购询价编码（选项 TaktPurchaseInquiryHeaders/options；DictValue=PurchaseInquiryCode）"),
             // entity.purchaserequestline.purchaseinquirycode
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirycode", "ja-JP", "来源采购询价编码_jp", "来源采购询价编码"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirycode", "ja-JP", "来源采购询价编码_jp", "来源采购询价编码（选项 TaktPurchaseInquiryHeaders/options；DictValue=PurchaseInquiryCode）"),
             // entity.purchaserequestline.purchaseinquirycode
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirycode", "zh-CN", "来源采购询价编码", "来源采购询价编码"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirycode", "zh-CN", "来源采购询价编码", "来源采购询价编码（选项 TaktPurchaseInquiryHeaders/options；DictValue=PurchaseInquiryCode）"),
             // entity.purchaserequestline.purchaseinquirycode
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirycode", "zh-HK", "来源采购询价编码_hk", "来源采购询价编码"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirycode", "zh-HK", "来源采购询价编码_hk", "来源采购询价编码（选项 TaktPurchaseInquiryHeaders/options；DictValue=PurchaseInquiryCode）"),
 
             // entity.purchaserequestline.purchaseinquirylinenumber
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirylinenumber", "en-US", "来源采购询价行号_us", "来源采购询价行号"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirylinenumber", "en-US", "来源采购询价行号_us", "来源采购询价行号（对应 TaktPurchaseInquiryLine.LineNumber）"),
             // entity.purchaserequestline.purchaseinquirylinenumber
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirylinenumber", "ja-JP", "来源采购询价行号_jp", "来源采购询价行号"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirylinenumber", "ja-JP", "来源采购询价行号_jp", "来源采购询价行号（对应 TaktPurchaseInquiryLine.LineNumber）"),
             // entity.purchaserequestline.purchaseinquirylinenumber
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirylinenumber", "zh-CN", "来源采购询价行号", "来源采购询价行号"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirylinenumber", "zh-CN", "来源采购询价行号", "来源采购询价行号（对应 TaktPurchaseInquiryLine.LineNumber）"),
             // entity.purchaserequestline.purchaseinquirylinenumber
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirylinenumber", "zh-HK", "来源采购询价行号_hk", "来源采购询价行号"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseinquirylinenumber", "zh-HK", "来源采购询价行号_hk", "来源采购询价行号（对应 TaktPurchaseInquiryLine.LineNumber）"),
 
             // entity.purchaserequestline.purchaseconditioncode
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditioncode", "en-US", "来源采购条件编码_us", "来源采购条件编码"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditioncode", "en-US", "来源采购条件编码_us", "来源采购条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）"),
             // entity.purchaserequestline.purchaseconditioncode
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditioncode", "ja-JP", "来源采购条件编码_jp", "来源采购条件编码"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditioncode", "ja-JP", "来源采购条件编码_jp", "来源采购条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）"),
             // entity.purchaserequestline.purchaseconditioncode
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditioncode", "zh-CN", "来源采购条件编码", "来源采购条件编码"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditioncode", "zh-CN", "来源采购条件编码", "来源采购条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）"),
             // entity.purchaserequestline.purchaseconditioncode
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditioncode", "zh-HK", "来源采购条件编码_hk", "来源采购条件编码"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditioncode", "zh-HK", "来源采购条件编码_hk", "来源采购条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）"),
 
             // entity.purchaserequestline.purchaseconditionlinenumber
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditionlinenumber", "en-US", "来源采购条件行号_us", "来源采购条件行号"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditionlinenumber", "en-US", "来源采购条件行号_us", "来源采购条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）"),
             // entity.purchaserequestline.purchaseconditionlinenumber
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditionlinenumber", "ja-JP", "来源采购条件行号_jp", "来源采购条件行号"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditionlinenumber", "ja-JP", "来源采购条件行号_jp", "来源采购条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）"),
             // entity.purchaserequestline.purchaseconditionlinenumber
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditionlinenumber", "zh-CN", "来源采购条件行号", "来源采购条件行号"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditionlinenumber", "zh-CN", "来源采购条件行号", "来源采购条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）"),
             // entity.purchaserequestline.purchaseconditionlinenumber
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditionlinenumber", "zh-HK", "来源采购条件行号_hk", "来源采购条件行号"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseconditionlinenumber", "zh-HK", "来源采购条件行号_hk", "来源采购条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）"),
 
             // entity.purchaserequestline.purchaseplancode
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseplancode", "en-US", "来源采购计划编码_us", "来源采购计划编码"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseplancode", "en-US", "来源采购计划编码_us", "来源采购计划编码（选项 TaktPurchasePlanHeaders/options；DictValue=PurchasePlanCode）"),
             // entity.purchaserequestline.purchaseplancode
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseplancode", "ja-JP", "来源采购计划编码_jp", "来源采购计划编码"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseplancode", "ja-JP", "来源采购计划编码_jp", "来源采购计划编码（选项 TaktPurchasePlanHeaders/options；DictValue=PurchasePlanCode）"),
             // entity.purchaserequestline.purchaseplancode
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseplancode", "zh-CN", "来源采购计划编码", "来源采购计划编码"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseplancode", "zh-CN", "来源采购计划编码", "来源采购计划编码（选项 TaktPurchasePlanHeaders/options；DictValue=PurchasePlanCode）"),
             // entity.purchaserequestline.purchaseplancode
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseplancode", "zh-HK", "来源采购计划编码_hk", "来源采购计划编码"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseplancode", "zh-HK", "来源采购计划编码_hk", "来源采购计划编码（选项 TaktPurchasePlanHeaders/options；DictValue=PurchasePlanCode）"),
 
             // entity.purchaserequestline.purchaseplanlinenumber
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseplanlinenumber", "en-US", "来源采购计划行号_us", "来源采购计划行号"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseplanlinenumber", "en-US", "来源采购计划行号_us", "来源采购计划行号（对应 TaktPurchasePlanLine.LineNumber）"),
             // entity.purchaserequestline.purchaseplanlinenumber
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseplanlinenumber", "ja-JP", "来源采购计划行号_jp", "来源采购计划行号"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseplanlinenumber", "ja-JP", "来源采购计划行号_jp", "来源采购计划行号（对应 TaktPurchasePlanLine.LineNumber）"),
             // entity.purchaserequestline.purchaseplanlinenumber
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseplanlinenumber", "zh-CN", "来源采购计划行号", "来源采购计划行号"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseplanlinenumber", "zh-CN", "来源采购计划行号", "来源采购计划行号（对应 TaktPurchasePlanLine.LineNumber）"),
             // entity.purchaserequestline.purchaseplanlinenumber
-            new CultureLineSeedItem("entity.purchaserequestline.purchaseplanlinenumber", "zh-HK", "来源采购计划行号_hk", "来源采购计划行号"),
+            new CultureLineSeedItem("entity.purchaserequestline.purchaseplanlinenumber", "zh-HK", "来源采购计划行号_hk", "来源采购计划行号（对应 TaktPurchasePlanLine.LineNumber）"),
 
             // entity.purchaserequestline.convertedquantity
             new CultureLineSeedItem("entity.purchaserequestline.convertedquantity", "en-US", "已转订单数量_us", "已转订单数量（基本单位数量）"),

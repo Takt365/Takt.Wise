@@ -124,3 +124,145 @@ export interface ChangeoverMatrixExport {
 
 }
 
+/**
+ * ChangeoverMatrixQuery
+ * @description 对应后端 TaktChangeoverMatrixQueryDto
+ */
+export interface ChangeoverMatrixQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode） ///
+   */
+  workCenterCode?: string;
+
+  /**
+   * /// 换型前物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode） ///
+   */
+  fromMaterialCode?: string;
+
+  /**
+   * /// 换型后物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode） ///
+   */
+  toMaterialCode?: string;
+
+  /**
+   * /// 换型时间（分钟） ///
+   */
+  changeoverMinutes?: number;
+
+  /**
+   * /// 状态（字典 sys_normal_disable；1=启用，0=禁用） ///
+   */
+  matrixStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * ChangeoverMatrixCreate
+ * @description 对应后端 TaktChangeoverMatrixCreateDto
+ */
+export interface ChangeoverMatrixCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 工作中心编码（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode） ///
+   */
+  workCenterCode: string;
+
+  /**
+   * /// 换型前物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode） ///
+   */
+  fromMaterialCode: string;
+
+  /**
+   * /// 换型后物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode） ///
+   */
+  toMaterialCode: string;
+
+  /**
+   * /// 换型时间（分钟） ///
+   */
+  changeoverMinutes: number;
+
+  /**
+   * /// 状态（字典 sys_normal_disable；1=启用，0=禁用） ///
+   */
+  matrixStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * ChangeoverMatrixUpdate
+ * @description 对应后端 TaktChangeoverMatrixUpdateDto
+ */
+export interface ChangeoverMatrixUpdate extends ChangeoverMatrixCreate {
+  /**
+   * /// ChangeoverMatrixID（标识要更新的实体） ///
+   */
+  changeoverMatrixId: string;
+}

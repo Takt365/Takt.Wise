@@ -19,6 +19,7 @@ import type {
   NewsComment,
   NewsCommentCreate,
   NewsCommentObsolete,
+  NewsCommentQuery,
   NewsCommentStatus,
   NewsCommentTree,
   NewsCommentUpdate
@@ -39,7 +40,7 @@ const NEWS_COMMENT_API_BASE = 'TaktNewsComments';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<NewsComment>>} 分页结果
  */
-export function getNewsCommentList(queryDto: any): Promise<TaktPagedResult<NewsComment>> {
+export function getNewsCommentList(queryDto: NewsCommentQuery): Promise<TaktPagedResult<NewsComment>> {
   return request<TaktPagedResult<NewsComment>>({
     url: `${NEWS_COMMENT_API_BASE}/list`,
     method: 'get',
@@ -226,7 +227,7 @@ export function importNewsComment(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportNewsComment(
-  query?: any,
+  query?: NewsCommentQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

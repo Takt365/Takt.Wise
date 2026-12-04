@@ -18,6 +18,7 @@ import type {
 import type {
   PerfAnalysis,
   PerfAnalysisCreate,
+  PerfAnalysisQuery,
   PerfAnalysisStatus,
   PerfAnalysisUpdate
 } from '@/types/human-resource/performance/perfAnalysis.types';
@@ -37,7 +38,7 @@ const PERF_ANALYSIS_API_BASE = 'TaktPerfAnalyses';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PerfAnalysis>>} 分页结果
  */
-export function getPerfAnalysisList(queryDto: any): Promise<TaktPagedResult<PerfAnalysis>> {
+export function getPerfAnalysisList(queryDto: PerfAnalysisQuery): Promise<TaktPagedResult<PerfAnalysis>> {
   return request<TaktPagedResult<PerfAnalysis>>({
     url: `${PERF_ANALYSIS_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importPerfAnalysis(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPerfAnalysis(
-  query?: any,
+  query?: PerfAnalysisQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

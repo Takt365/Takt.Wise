@@ -457,6 +457,7 @@
  * @module views/logistics/manufacturing/engineering-change/ec-te/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList, readErrorMessage } from '@/utils/taktExternalNormalize'
 import { message, Modal } from 'ant-design-vue'
 import type { TableColumnsType } from 'ant-design-vue'
 import type { Rule } from 'ant-design-vue/es/form'
@@ -814,8 +815,7 @@ async function loadEcDetailPage(ecTeId: string): Promise<void> {
     if (seq !== ecDetailRowsRequestSeq) {
       return
     }
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+        message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     ecDetailPageRows.value = []
     ecDetailServerTotal.value = 0
   } finally {
@@ -1020,8 +1020,7 @@ async function loadPersistedAttachmentRows(ecTeId: string): Promise<void> {
     if (seq !== attachmentRowsRequestSeq) {
       return
     }
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+        message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
   } finally {
     if (seq === attachmentRowsRequestSeq) {
       attachmentRowsLoading.value = false
@@ -1194,14 +1193,14 @@ function resetEcDetailPagination(): void {
 function syncChildRowsFromFormData(val: EcTeFormData | null | undefined) {
   const plantCode = String(val?.plantCode ?? formState.plantCode ?? '')
   const ecCode = String(val?.ecCode ?? val?.ecNo ?? formState.ecCode ?? formState.ecNo ?? '')
-  childEcDetailRows.value = (((val as any)?.ecDetails ?? []) as Record<string, unknown>[]).map((row, index) => ({
+  childEcDetailRows.value = (readUnknownRecordList(copyUnknownRecord(val).ecDetails)).map((row, index) => ({
     ...row,
     plantCode: row.plantCode ?? plantCode,
     ecCode: row.ecCode ?? row.ecNo ?? ecCode,
     __rowKey: row.__rowKey ?? row.ecDetailId ?? `detail-row-${index}`,
   }))
   resetEcDetailPagination()
-  childEcAttachmentRows.value = normalizeAttachmentRows(((val as any)?.attachments ?? []) as Record<string, unknown>[])
+  childEcAttachmentRows.value = normalizeAttachmentRows(readUnknownRecordList(copyUnknownRecord(val).attachments))
   clearAttachmentSelection()
 }
 
@@ -1512,7 +1511,7 @@ function buildSubmitPayload() {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /**
  * 本地当天日期（YYYY-MM-DD）；来源导入录入日期固定为此值
  * @returns 当天日期字符串
@@ -1687,10 +1686,10 @@ watch(
   (val) => {
     if (val?.ecTeId) {
       attachmentRowsTouched.value = false
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-      delete (next as any).ecDetails
-      delete (next as any).attachments
+      delete next.ecDetails
+      delete next.attachments
       normalizeMasterFormFields(next)
       applyScopeDefaults(next)
       applyDefaultEcImplScope(next)
@@ -1707,9 +1706,9 @@ watch(
     } else {
       Object.keys(formState).forEach((k) => delete formState[k])
       if (val && typeof val === 'object' && Object.keys(val).length > 0) {
-        const next = { ...val } as Record<string, unknown>
-        delete (next as any).ecDetails
-        delete (next as any).attachments
+        const next = copyUnknownRecord(val)
+        delete next.ecDetails
+        delete next.attachments
         normalizeMasterFormFields(next)
         Object.assign(formState, next)
         syncChildRowsFromFormData(val)
@@ -1724,7 +1723,7 @@ watch(
         clearAttachmentSelection()
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -1962,7 +1961,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('changeStatus' in payload) {
     const rawchangeStatus = payload.changeStatus
@@ -1998,7 +1997,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.ecTeId)
+  applyScopeDefaults(formState, !props.formData?.ecTeId)
   attachmentRowsTouched.value = false
   const ecId = String(props.formData?.ecTeId ?? '').trim()
   if (ecId && ecId !== '0') {

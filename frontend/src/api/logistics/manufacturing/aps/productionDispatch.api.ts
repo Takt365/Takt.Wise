@@ -18,6 +18,7 @@ import type {
 import type {
   ProductionDispatch,
   ProductionDispatchCreate,
+  ProductionDispatchQuery,
   ProductionDispatchStatus,
   ProductionDispatchUpdate
 } from '@/types/logistics/manufacturing/aps/productionDispatch.types';
@@ -37,7 +38,7 @@ const PRODUCTION_DISPATCH_API_BASE = 'TaktProductionDispatches';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ProductionDispatch>>} 分页结果
  */
-export function getProductionDispatchList(queryDto: any): Promise<TaktPagedResult<ProductionDispatch>> {
+export function getProductionDispatchList(queryDto: ProductionDispatchQuery): Promise<TaktPagedResult<ProductionDispatch>> {
   return request<TaktPagedResult<ProductionDispatch>>({
     url: `${PRODUCTION_DISPATCH_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importProductionDispatch(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportProductionDispatch(
-  query?: any,
+  query?: ProductionDispatchQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

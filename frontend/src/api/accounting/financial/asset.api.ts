@@ -18,6 +18,7 @@ import type {
 import type {
   Asset,
   AssetCreate,
+  AssetQuery,
   AssetStatus,
   AssetUpdate
 } from '@/types/accounting/financial/asset.types';
@@ -37,7 +38,7 @@ const ASSET_API_BASE = 'TaktAssets';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Asset>>} 分页结果
  */
-export function getAssetList(queryDto: any): Promise<TaktPagedResult<Asset>> {
+export function getAssetList(queryDto: AssetQuery): Promise<TaktPagedResult<Asset>> {
   return request<TaktPagedResult<Asset>>({
     url: `${ASSET_API_BASE}/list`,
     method: 'get',
@@ -196,7 +197,7 @@ export function importAsset(file: globalThis.File, sheetName?: string): Promise<
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportAsset(
-  query?: any,
+  query?: AssetQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

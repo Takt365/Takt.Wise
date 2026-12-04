@@ -94,12 +94,12 @@ export interface AccountTitle extends CompanyDtoBase {
   isBank: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 
@@ -115,7 +115,6 @@ export interface AccountTitle extends CompanyDtoBase {
 
 }
 
-
 /**
  * AccountTitle 树形列表/树选择 DTO（含子节点）
  * 对应 GetAccountTitleTreeAsync 等接口
@@ -129,7 +128,6 @@ export interface AccountTitleTree extends AccountTitle {
   children: AccountTitleTree[];
 
 }
-
 
 /**
  * AccountTitle 分页查询 DTO
@@ -224,22 +222,22 @@ export interface AccountTitleQuery extends TaktPagedQuery {
   isBank?: number;
 
   /**
-   * 生效日期（范围查询-开始）
+   * 有效起始日（范围查询-开始）
    */
   validFromStart?: string;
 
   /**
-   * 生效日期（范围查询-结束）
+   * 有效起始日（范围查询-结束）
    */
   validFromEnd?: string;
 
   /**
-   * 失效日期（范围查询-开始）
+   * 有效截止日（范围查询-开始）
    */
   validToStart?: string;
 
   /**
-   * 失效日期（范围查询-结束）
+   * 有效截止日（范围查询-结束）
    */
   validToEnd?: string;
 
@@ -274,7 +272,6 @@ export interface AccountTitleQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建AccountTitle DTO
@@ -363,12 +360,12 @@ export interface AccountTitleCreate {
   isBank: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 
@@ -389,7 +386,6 @@ export interface AccountTitleCreate {
 
 }
 
-
 /**
  * 更新AccountTitle DTO
  * 继承 TaktAccountTitleCreateDto，添加 AccountTitleId 字段
@@ -403,7 +399,6 @@ export interface AccountTitleUpdate extends AccountTitleCreate {
   accountTitleId: string;
 
 }
-
 
 /**
  * AccountTitle 状态更新 DTO
@@ -423,7 +418,6 @@ export interface AccountTitleStatus {
 
 }
 
-
 /**
  * AccountTitle 排序更新 DTO
  * 对应前端 AccountTitleSort
@@ -441,7 +435,6 @@ export interface AccountTitleSort {
   sortOrder: number;
 
 }
-
 
 /**
  * AccountTitle 导入模板行 DTO
@@ -530,12 +523,12 @@ export interface AccountTitleTemplate {
   isBank?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo?: string;
 
@@ -555,7 +548,6 @@ export interface AccountTitleTemplate {
   remark?: string;
 
 }
-
 
 /**
  * AccountTitle 导入 DTO（独立实现，不继承 TemplateDto）
@@ -644,12 +636,12 @@ export interface AccountTitleImport {
   isBank?: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom?: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo?: string;
 
@@ -669,7 +661,6 @@ export interface AccountTitleImport {
   remark?: string;
 
 }
-
 
 /**
  * AccountTitle 导出 DTO（独立实现，不继承响应 Dto）
@@ -763,12 +754,12 @@ export interface AccountTitleExport {
   isBank: number;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
   validFrom: string;
 
   /**
-   * 失效日期
+   * 有效截止日
    */
   validTo: string;
 

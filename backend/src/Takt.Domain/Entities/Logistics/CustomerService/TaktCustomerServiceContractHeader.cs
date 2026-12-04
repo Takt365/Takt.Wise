@@ -24,7 +24,7 @@ namespace Takt.Domain.Entities.Logistics.CustomerService;
 [SugarIndex("ix_takt_logistics_customer_service_contract_header_code_unique", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(PlantCode), OrderByType.Asc, nameof(ServiceContractCode), OrderByType.Asc, true)]
 [SugarIndex("ix_takt_logistics_customer_service_contract_header_client_code", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(ClientCode), OrderByType.Asc, false)]
 [SugarIndex("ix_takt_logistics_customer_service_contract_header_status", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(ContractStatus), OrderByType.Asc, false)]
-[SugarIndex("ix_takt_logistics_customer_service_contract_header_effective_date", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(EffectiveDate), OrderByType.Desc, false)]
+[SugarIndex("ix_takt_logistics_customer_service_contract_header_valid_from", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, nameof(ValidFrom), OrderByType.Desc, false)]
 public class TaktCustomerServiceContractHeader : TaktCompanyEntityBase
 {
 
@@ -71,16 +71,16 @@ public class TaktCustomerServiceContractHeader : TaktCompanyEntityBase
     public DateTime? SignDate { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
-    [SugarColumn(ColumnName = "effective_date", ColumnDescription = "生效日期", ColumnDataType = "datetime", IsNullable = false)]
-    public DateTime EffectiveDate { get; set; } = DateTime.Today;
+    [SugarColumn(ColumnName = "valid_from", ColumnDescription = "有效起始日", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime ValidFrom { get; set; } = DateTime.Today;
 
     /// <summary>
     /// 到期日期
     /// </summary>
-    [SugarColumn(ColumnName = "expiry_date", ColumnDescription = "到期日期", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? ExpiryDate { get; set; }
+    [SugarColumn(ColumnName = "valid_to", ColumnDescription = "到期日期", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 合同金额

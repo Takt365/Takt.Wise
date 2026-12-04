@@ -139,3 +139,165 @@ export interface ProductionTeamExport {
 
 }
 
+/**
+ * ProductionTeamQuery
+ * @description 对应后端 TaktProductionTeamQueryDto
+ */
+export interface ProductionTeamQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 班组编码（唯一标识，例如：1、1SMT1、1SMT2、2自插A 等） ///
+   */
+  teamCode?: string;
+
+  /**
+   * /// 班组名称（显示名称，如：SMT一班、手插二班等） ///
+   */
+  teamName?: string;
+
+  /**
+   * /// 班组分类（字典 logistics_manufacturing_team_category；存 DictValue；A=组立 P=PCBA Q=质检 O=其他；PCBA 线体如 SMT/AI/手插须维护设备组） ///
+   */
+  teamCategory?: string;
+
+  /**
+   * /// 班组长姓名（选项 TaktEmployeeHeaders/options，存员工姓名或工号） ///
+   */
+  teamLeaderName?: string;
+
+  /**
+   * /// 班次（字典 logistics_manufacturing_shift_category；1=早 2=中 3=晚 4=白班 5=夜班） ///
+   */
+  shiftNo?: number;
+
+  /**
+   * /// 启用状态（字典 sys_normal_disable；0=禁用，1=启用） ///
+   */
+  teamStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * ProductionTeamCreate
+ * @description 对应后端 TaktProductionTeamCreateDto
+ */
+export interface ProductionTeamCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 班组编码（唯一标识，例如：1、1SMT1、1SMT2、2自插A 等） ///
+   */
+  teamCode: string;
+
+  /**
+   * /// 班组名称（显示名称，如：SMT一班、手插二班等） ///
+   */
+  teamName: string;
+
+  /**
+   * /// 班组分类（字典 logistics_manufacturing_team_category；存 DictValue；A=组立 P=PCBA Q=质检 O=其他；PCBA 线体如 SMT/AI/手插须维护设备组） ///
+   */
+  teamCategory: string;
+
+  /**
+   * /// 班组长姓名（选项 TaktEmployeeHeaders/options，存员工姓名或工号） ///
+   */
+  teamLeaderName?: string;
+
+  /**
+   * /// 班次（字典 logistics_manufacturing_shift_category；1=早 2=中 3=晚 4=白班 5=夜班） ///
+   */
+  shiftNo: number;
+
+  /**
+   * /// 启用状态（字典 sys_normal_disable；0=禁用，1=启用） ///
+   */
+  teamStatus: number;
+
+  /**
+   * /// 设备组明细（PCBA 线体 SMT/AI/手插等生产设备及台数）（子表，级联保存） ///
+   */
+  teamEquipmentList?: ProductionTeamEquipmentCreate[];
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * ProductionTeamUpdate
+ * @description 对应后端 TaktProductionTeamUpdateDto
+ */
+export interface ProductionTeamUpdate extends ProductionTeamCreate {
+  /**
+   * /// ProductionTeamID（标识要更新的实体） ///
+   */
+  productionTeamId: string;
+
+  /**
+   * /// 设备组明细（PCBA 线体 SMT/AI/手插等生产设备及台数）（子表，级联保存） ///
+   */
+  teamEquipmentList?: ProductionTeamEquipmentUpdate[];
+}

@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { SopDocStepUpdate } from '@/types/logistics/manufacturing/sop/sopDocStep.types';
 
 /**
  * SOP 多语言正文实体
@@ -64,7 +65,6 @@ export interface SopDocContent extends CompanyDtoBase {
   steps?: SopDocStep[];
 
 }
-
 
 /**
  * SopDocContent 分页查询 DTO
@@ -130,7 +130,6 @@ export interface SopContentQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建SopDocContent DTO
  * 对应前端 SopContentCreate
@@ -189,7 +188,6 @@ export interface SopContentCreate {
 
 }
 
-
 /**
  * 更新SopDocContent DTO
  * 继承 TaktSopDocContentCreateDto，添加 SopDocContentId 字段
@@ -205,10 +203,9 @@ export interface SopContentUpdate extends SopContentCreate {
   /**
    * 工步列表（子表，级联保存）
    */
-  steps?: any;
+  steps?: SopDocStepUpdate[];
 
 }
-
 
 /**
  * SopDocContent 导入模板行 DTO
@@ -268,7 +265,6 @@ export interface SopContentTemplate {
 
 }
 
-
 /**
  * SopDocContent 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SopContentImport
@@ -326,7 +322,6 @@ export interface SopContentImport {
   remark?: string;
 
 }
-
 
 /**
  * SopDocContent 导出 DTO（独立实现，不继承响应 Dto）

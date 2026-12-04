@@ -18,6 +18,7 @@ using Takt.Domain.Entities.Logistics.Manufacturing.Bom;
 using Takt.Domain.Entities.Logistics.Materials;
 using Takt.Domain.Interfaces;
 using Takt.Domain.Repositories;
+using Takt.Shared.Exceptions;
 using Takt.Shared.Helpers;
 using Takt.Shared.Models;
 
@@ -30,6 +31,11 @@ namespace Takt.Application.Services.Logistics.Manufacturing.Bom;
 /// </summary>
 public class TaktBomModelCostTrendService : TaktServiceBase, ITaktBomModelCostTrendService
 {
+    /// <summary>
+    /// 未指定机种时查询期间上限（含起止月）。指定机种后不限制期间。
+    /// </summary>
+    private const int MaxPeriodMonthsWithoutModel = 12;
+
     /// <summary>
     /// BOM 成本明细按年分表基表名（与 SugarTable 一致）
     /// </summary>
@@ -184,6 +190,10 @@ public class TaktBomModelCostTrendService : TaktServiceBase, ITaktBomModelCostTr
         var periodOrder = BuildPeriodOrder(rangeStart, rangeEnd);
         var comparePeriod = rangeEnd.ToString("yyyy-MM", CultureInfo.InvariantCulture);
         var modelCode = queryDto.ModelCode?.Trim();
+        if (string.IsNullOrEmpty(modelCode) && periodOrder.Count > MaxPeriodMonthsWithoutModel)
+        {
+            throw new TaktBusinessException($"查询期间不能超过 {MaxPeriodMonthsWithoutModel} 个月");
+        }
         IReadOnlyList<string>? modelFilter = string.IsNullOrEmpty(modelCode) ? null : new[] { modelCode };
         var headers = await LoadCostHeadersAsync(plantCode, modelFilter, rangeStart, rangeEnd, materialType);
         if (headers.Count == 0)

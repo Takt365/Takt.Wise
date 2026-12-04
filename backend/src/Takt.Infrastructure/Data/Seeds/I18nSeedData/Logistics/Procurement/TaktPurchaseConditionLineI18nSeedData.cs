@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Procurement
 // 文件名称：TaktPurchaseConditionLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：PurchaseConditionLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPurchaseConditionLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktPurchaseConditionLineI18nSeedData : ITaktSeedDataCoordinator
             // entity.purchaseconditionline._self
             new CultureLineSeedItem("entity.purchaseconditionline._self", "en-US", "Purchase Condition Line Information_us", "实体名称"),
             // entity.purchaseconditionline._self
-            new CultureLineSeedItem("entity.purchaseconditionline._self", "ja-JP", "Takt采购条件行信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseconditionline._self", "ja-JP", "采购条件行信息_jp", "实体名称"),
             // entity.purchaseconditionline._self
-            new CultureLineSeedItem("entity.purchaseconditionline._self", "zh-CN", "Takt采购条件行信息", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseconditionline._self", "zh-CN", "采购条件行信息", "实体名称"),
             // entity.purchaseconditionline._self
-            new CultureLineSeedItem("entity.purchaseconditionline._self", "zh-HK", "Takt采购条件行信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseconditionline._self", "zh-HK", "采购条件行信息_hk", "实体名称"),
 
             // entity.purchaseconditionline.purchaseconditionheaderid
             new CultureLineSeedItem("entity.purchaseconditionline.purchaseconditionheaderid", "en-US", "采购价格ID_us", "采购价格 ID（主子表关系；选项 TaktPurchaseConditionHeaders/options，DictValue=Id）"),

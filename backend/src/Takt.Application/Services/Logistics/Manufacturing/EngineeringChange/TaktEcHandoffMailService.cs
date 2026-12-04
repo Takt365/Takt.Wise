@@ -93,7 +93,7 @@ public class TaktEcHandoffMailService
     }
 
     /// <summary>
-    /// BOM 生效日前 30 天、后 30 天，对仍未实施的部门按设变组类别再发一封邮件
+    /// BOM 有效起始日前 30 天、后 30 天，对仍未实施的部门按设变组类别再发一封邮件
     /// </summary>
     /// <param name="tenantCode">租户编码</param>
     /// <param name="companyCode">公司代码</param>

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/identity
 // 文件名称：role.types.ts
-// 创建时间：2026-06-24
+// 创建时间：2026-11-27
 // 创建人：Takt365(Auto Generated)
 // 功能描述：identity 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -18,7 +18,7 @@ import type {
 /**
  * 角色实体 代表系统角色（RBAC权限模型）
  * 对应前端 TaktRoleDto
- * 继承 TaktTenantCoreDtoBase（组合 4）
+ * 继承 TaktTenantDtoBase
  * 对应前端 Role
  * @description 对应后端 TaktRoleDto
  */
@@ -44,24 +44,24 @@ export interface Role extends TenantCoreDtoBase {
   dataScope: number;
 
   /**
-   * 排序号
-   */
-  sortOrder: number;
-
-  /**
    * 内置（字典 sys_yes_no；种子角色为内置，不允许删除）
    */
   isBuiltIn: number;
 
   /**
-   * 状态（字典 sys_normal_disable）
-   */
-  roleStatus: number;
-
-  /**
    * 角色描述
    */
   roleDescription?: string;
+
+  /**
+   * 排序号（回填）
+   */
+  sortOrder: number;
+
+  /**
+   * 状态（字典 sys_normal_disable）
+   */
+  roleStatus: number;
 
   /**
    * 角色菜单权限关联（RBAC，表 takt_identity_role_menu） （子表：TaktRoleMenu）
@@ -98,11 +98,6 @@ export interface RoleQuery extends TaktPagedQuery {
   tenantCode?: string;
 
   /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant?: string;
-
-  /**
    * 角色编码（唯一索引：租户内唯一，见 ix_role_code_unique）
    */
   roleCode?: string;
@@ -118,24 +113,24 @@ export interface RoleQuery extends TaktPagedQuery {
   dataScope?: number;
 
   /**
-   * 排序号
-   */
-  sortOrder?: number;
-
-  /**
    * 内置（字典 sys_yes_no；种子角色为内置，不允许删除）
    */
   isBuiltIn?: number;
 
   /**
-   * 状态（字典 sys_normal_disable）
-   */
-  roleStatus?: number;
-
-  /**
    * 角色描述
    */
   roleDescription?: string;
+
+  /**
+   * 排序号（回填）
+   */
+  sortOrder?: number;
+
+  /**
+   * 状态（字典 sys_normal_disable）
+   */
+  roleStatus?: number;
 
   /**
    * 创建时间（范围查询-开始）
@@ -171,11 +166,6 @@ export interface RoleCreate {
   tenantCode: string;
 
   /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant: string;
-
-  /**
    * 角色编码（唯一索引：租户内唯一，见 ix_role_code_unique）
    */
   roleCode: string;
@@ -196,29 +186,29 @@ export interface RoleCreate {
   isBuiltIn: number;
 
   /**
-   * 状态（字典 sys_normal_disable）
-   */
-  roleStatus: number;
-
-  /**
    * 角色描述
    */
   roleDescription?: string;
 
   /**
+   * 状态（字典 sys_normal_disable）
+   */
+  roleStatus: number;
+
+  /**
    * 角色菜单权限关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  roleMenuIds?: any;
+  roleMenuIds?: string[];
 
   /**
    * 角色可访问公司关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  roleCompanyCodes?: any;
+  roleCompanyCodes?: string[];
 
   /**
    * 自定义数据权限关联部门（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  roleDeptIds?: any;
+  roleDeptIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -265,6 +255,24 @@ export interface RoleStatus {
 }
 
 /**
+ * Role 内置更新 DTO
+ * 对应前端 RoleBuiltIn
+ * @description 对应后端 TaktRoleBuiltInDto
+ */
+export interface RoleBuiltIn {
+  /**
+   * RoleID
+   */
+  roleId: string;
+
+  /**
+   * 内置（字典 sys_yes_no；1=是，0=否）
+   */
+  isBuiltIn: number;
+
+}
+
+/**
  * Role 排序更新 DTO
  * 对应前端 RoleSort
  * @description 对应后端 TaktRoleSortDto
@@ -276,7 +284,7 @@ export interface RoleSort {
   roleId: string;
 
   /**
-   * 排序号
+   * 排序号（回填）
    */
   sortOrder: number;
 
@@ -292,11 +300,6 @@ export interface RoleTemplate {
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
   tenantCode?: string;
-
-  /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant?: string;
 
   /**
    * 角色编码（唯一索引：租户内唯一，见 ix_role_code_unique）
@@ -319,29 +322,29 @@ export interface RoleTemplate {
   isBuiltIn?: number;
 
   /**
-   * 状态（字典 sys_normal_disable）
-   */
-  roleStatus?: number;
-
-  /**
    * 角色描述
    */
   roleDescription?: string;
 
   /**
+   * 状态（字典 sys_normal_disable）
+   */
+  roleStatus?: number;
+
+  /**
    * 角色菜单权限关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  roleMenuIds?: any;
+  roleMenuIds?: string[];
 
   /**
    * 角色可访问公司关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  roleCompanyCodes?: any;
+  roleCompanyCodes?: string[];
 
   /**
    * 自定义数据权限关联部门（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  roleDeptIds?: any;
+  roleDeptIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -367,11 +370,6 @@ export interface RoleImport {
   tenantCode?: string;
 
   /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant?: string;
-
-  /**
    * 角色编码（唯一索引：租户内唯一，见 ix_role_code_unique）
    */
   roleCode?: string;
@@ -392,29 +390,29 @@ export interface RoleImport {
   isBuiltIn?: number;
 
   /**
-   * 状态（字典 sys_normal_disable）
-   */
-  roleStatus?: number;
-
-  /**
    * 角色描述
    */
   roleDescription?: string;
 
   /**
+   * 状态（字典 sys_normal_disable）
+   */
+  roleStatus?: number;
+
+  /**
    * 角色菜单权限关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  roleMenuIds?: any;
+  roleMenuIds?: string[];
 
   /**
    * 角色可访问公司关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  roleCompanyCodes?: any;
+  roleCompanyCodes?: string[];
 
   /**
    * 自定义数据权限关联部门（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  roleDeptIds?: any;
+  roleDeptIds?: string[];
 
   /**
    * 扩展字段JSON
@@ -455,24 +453,24 @@ export interface RoleExport {
   dataScope: number;
 
   /**
-   * 排序号
-   */
-  sortOrder: number;
-
-  /**
    * 内置（字典 sys_yes_no；种子角色为内置，不允许删除）
    */
   isBuiltIn: number;
 
   /**
-   * 状态（字典 sys_normal_disable）
-   */
-  roleStatus: number;
-
-  /**
    * 角色描述
    */
   roleDescription?: string;
+
+  /**
+   * 排序号（回填）
+   */
+  sortOrder: number;
+
+  /**
+   * 状态（字典 sys_normal_disable）
+   */
+  roleStatus: number;
 
   /**
    * 扩展字段JSON

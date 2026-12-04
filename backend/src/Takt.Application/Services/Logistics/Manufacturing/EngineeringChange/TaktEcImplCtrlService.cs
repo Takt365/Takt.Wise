@@ -4,7 +4,7 @@
 // 文件名称：TaktEcImplCtrlService.cs
 // 创建时间：2026-06-22
 // 创建人：Takt365(Cursor AI)
-// 功能描述：设变实施管控应用服务实现
+// 功能描述：设变实施管控应用服务实现（列表：计划物料且 ExecContent 不含 EOL/HALB/ROH）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -342,7 +342,7 @@ public class TaktEcImplCtrlService : TaktServiceBase, ITaktEcImplCtrlService
     }
 
     /// <summary>
-    /// 生管执行表条件：未作废。关键字匹配设变单号、机种编码、根物料编码组。
+    /// 生管执行表条件：未作废、计划物料且 ExecContent 不含 EOL/HALB/ROH。关键字匹配设变单号、机种编码、根物料编码组。
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
     /// <returns>表达式</returns>
@@ -350,6 +350,7 @@ public class TaktEcImplCtrlService : TaktServiceBase, ITaktEcImplCtrlService
     {
         var exp = Expressionable.Create<TaktEcPc>();
         exp = exp.And(x => x.IsObsolete == 0);
+        exp = exp.And(TaktEcFertPlannedFilter.ForPc());
         if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
         {
             var keywords = queryDto.KeyWords;
@@ -388,7 +389,7 @@ public class TaktEcImplCtrlService : TaktServiceBase, ITaktEcImplCtrlService
     }
 
     /// <summary>
-    /// 制一执行表条件。机种条件匹配机种编码组，物料条件匹配根物料编码组。
+    /// 制一执行表条件：计划物料且 ExecContent 不含 EOL/HALB/ROH。机种条件匹配机种编码组，物料条件匹配根物料编码组。
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
     /// <returns>表达式</returns>
@@ -396,6 +397,7 @@ public class TaktEcImplCtrlService : TaktServiceBase, ITaktEcImplCtrlService
     {
         var exp = Expressionable.Create<TaktEcMfg1>();
         exp = exp.And(x => x.IsObsolete == 0);
+        exp = exp.And(TaktEcFertPlannedFilter.ForMfg1());
         if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
         {
             var keywords = queryDto.KeyWords;
@@ -434,7 +436,7 @@ public class TaktEcImplCtrlService : TaktServiceBase, ITaktEcImplCtrlService
     }
 
     /// <summary>
-    /// 制二执行表条件。机种条件匹配机种编码组，物料条件匹配根物料编码组。
+    /// 制二执行表条件：计划物料且 ExecContent 不含 EOL/HALB/ROH。机种条件匹配机种编码组，物料条件匹配根物料编码组。
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
     /// <returns>表达式</returns>
@@ -442,6 +444,7 @@ public class TaktEcImplCtrlService : TaktServiceBase, ITaktEcImplCtrlService
     {
         var exp = Expressionable.Create<TaktEcMfg2>();
         exp = exp.And(x => x.IsObsolete == 0);
+        exp = exp.And(TaktEcFertPlannedFilter.ForMfg2());
         if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
         {
             var keywords = queryDto.KeyWords;
@@ -480,7 +483,7 @@ public class TaktEcImplCtrlService : TaktServiceBase, ITaktEcImplCtrlService
     }
 
     /// <summary>
-    /// 品管执行表条件。机种条件匹配机种编码组，物料条件匹配根物料编码组。
+    /// 品管执行表条件：计划物料且 ExecContent 不含 EOL/HALB/ROH。机种条件匹配机种编码组，物料条件匹配根物料编码组。
     /// </summary>
     /// <param name="queryDto">查询 DTO</param>
     /// <returns>表达式</returns>
@@ -488,6 +491,7 @@ public class TaktEcImplCtrlService : TaktServiceBase, ITaktEcImplCtrlService
     {
         var exp = Expressionable.Create<TaktEcQc>();
         exp = exp.And(x => x.IsObsolete == 0);
+        exp = exp.And(TaktEcFertPlannedFilter.ForQc());
         if (!string.IsNullOrWhiteSpace(queryDto.KeyWords))
         {
             var keywords = queryDto.KeyWords;

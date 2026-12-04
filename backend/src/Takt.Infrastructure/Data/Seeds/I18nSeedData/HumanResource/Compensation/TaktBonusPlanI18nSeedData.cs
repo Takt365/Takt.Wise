@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.HumanResource.Compensation
 // 文件名称：TaktBonusPlanI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：BonusPlan 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktBonusPlan 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -144,14 +144,14 @@ public class TaktBonusPlanI18nSeedData : ITaktSeedDataCoordinator
             // entity.bonusplan.defaultamount
             new CultureLineSeedItem("entity.bonusplan.defaultamount", "zh-HK", "默认金额_hk", "默认奖金金额或基数（元）"),
 
-            // entity.bonusplan.effectivedate
-            new CultureLineSeedItem("entity.bonusplan.effectivedate", "en-US", "生效日期_us", "生效日期"),
-            // entity.bonusplan.effectivedate
-            new CultureLineSeedItem("entity.bonusplan.effectivedate", "ja-JP", "生效日期_jp", "生效日期"),
-            // entity.bonusplan.effectivedate
-            new CultureLineSeedItem("entity.bonusplan.effectivedate", "zh-CN", "生效日期", "生效日期"),
-            // entity.bonusplan.effectivedate
-            new CultureLineSeedItem("entity.bonusplan.effectivedate", "zh-HK", "生效日期_hk", "生效日期"),
+            // entity.bonusplan.validfrom
+            new CultureLineSeedItem("entity.bonusplan.validfrom", "en-US", "有效起始日_us", "有效起始日"),
+            // entity.bonusplan.validfrom
+            new CultureLineSeedItem("entity.bonusplan.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
+            // entity.bonusplan.validfrom
+            new CultureLineSeedItem("entity.bonusplan.validfrom", "zh-CN", "有效起始日", "有效起始日"),
+            // entity.bonusplan.validfrom
+            new CultureLineSeedItem("entity.bonusplan.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
             // entity.bonusplan.description
             new CultureLineSeedItem("entity.bonusplan.description", "en-US", "方案说明_us", "方案说明"),

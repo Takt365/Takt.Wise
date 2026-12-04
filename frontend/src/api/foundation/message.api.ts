@@ -19,7 +19,10 @@ import type {
   Message,
   MessageBatchCreate,
   MessageCreate,
-  MessageStatistics
+  MessageQuery,
+  MessageReadQuery,
+  MessageStatistics,
+  MessageUnreadQuery
 } from '@/types/foundation/message.types';
 
 /**
@@ -37,7 +40,7 @@ const MESSAGE_API_BASE = 'TaktMessages';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Message>>} 分页结果
  */
-export function getMessageList(queryDto: any): Promise<TaktPagedResult<Message>> {
+export function getMessageList(queryDto: MessageQuery): Promise<TaktPagedResult<Message>> {
   return request<TaktPagedResult<Message>>({
     url: `${MESSAGE_API_BASE}/list`,
     method: 'get',
@@ -50,7 +53,7 @@ export function getMessageList(queryDto: any): Promise<TaktPagedResult<Message>>
  * @param {any} queryDto 已读列表查询 DTO
  * @returns {Promise<TaktPagedResult<Message>>} 分页结果
  */
-export function getMessageReadList(queryDto: any): Promise<TaktPagedResult<Message>> {
+export function getMessageReadList(queryDto: MessageReadQuery): Promise<TaktPagedResult<Message>> {
   return request<TaktPagedResult<Message>>({
     url: `${MESSAGE_API_BASE}/read-list`,
     method: 'get',
@@ -63,7 +66,7 @@ export function getMessageReadList(queryDto: any): Promise<TaktPagedResult<Messa
  * @param {any} queryDto 未读列表查询 DTO
  * @returns {Promise<TaktPagedResult<Message>>} 分页结果
  */
-export function getMessageUnreadList(queryDto: any): Promise<TaktPagedResult<Message>> {
+export function getMessageUnreadList(queryDto: MessageUnreadQuery): Promise<TaktPagedResult<Message>> {
   return request<TaktPagedResult<Message>>({
     url: `${MESSAGE_API_BASE}/unread-list`,
     method: 'get',
@@ -218,7 +221,7 @@ export function getMessageOptions(
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMessage(
-  query?: any,
+  query?: MessageQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

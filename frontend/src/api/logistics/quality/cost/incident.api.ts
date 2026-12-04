@@ -18,6 +18,7 @@ import type {
 import type {
   QualityIncidentHeader,
   QualityIncidentHeaderCreate,
+  QualityIncidentHeaderQuery,
   QualityIncidentHeaderUpdate
 } from '@/types/logistics/quality/cost/incident.types';
 
@@ -36,7 +37,7 @@ const QUALITY_INCIDENT_API_BASE = 'TaktQualityIncidentHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QualityIncidentHeader>>} 分页结果
  */
-export function getQualityIncidentHeaderList(queryDto: any): Promise<TaktPagedResult<QualityIncidentHeader>> {
+export function getQualityIncidentHeaderList(queryDto: QualityIncidentHeaderQuery): Promise<TaktPagedResult<QualityIncidentHeader>> {
   return request<TaktPagedResult<QualityIncidentHeader>>({
     url: `${QUALITY_INCIDENT_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importQualityIncidentHeader(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQualityIncidentHeader(
-  query?: any,
+  query?: QualityIncidentHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

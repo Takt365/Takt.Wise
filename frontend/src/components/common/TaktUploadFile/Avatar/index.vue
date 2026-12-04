@@ -96,7 +96,6 @@ import TaktCropper from '../cropper/index.vue'
 
 const { t } = useI18n()
 type CustomRequestOptions = Parameters<NonNullable<UploadProps['customRequest']>>[0]
-type UploadResultLike = { url?: string; data?: { url?: string } }
 
 interface Props {
   /** 头像地址 */
@@ -170,8 +169,16 @@ const cropperRef = ref<InstanceType<typeof TaktCropper> | null>(null)
 const currentFile = ref<File | null>(null)
 
 function getUploadUrl(result: unknown, fallbackUrl: string): string {
-  const data = result as UploadResultLike
-  return data?.url ?? data?.data?.url ?? fallbackUrl
+  if (result != null && typeof result === 'object') {
+    const url = Reflect.get(result, 'url')
+    if (typeof url === 'string' && url) return url
+    const data = Reflect.get(result, 'data')
+    if (data != null && typeof data === 'object') {
+      const nested = Reflect.get(data, 'url')
+      if (typeof nested === 'string' && nested) return nested
+    }
+  }
+  return fallbackUrl
 }
 
 function toError(error: unknown): Error {
@@ -211,7 +218,11 @@ const handleBeforeUpload = (file: UploadFile | File) => {
   // 读取图片：校验像素范围后打开裁剪弹窗
   const reader = new FileReader()
   reader.onload = (e) => {
-    const dataUrl = e.target?.result as string
+    const dataUrl = e.target?.result
+    if (typeof dataUrl !== 'string' || !dataUrl) {
+      message.error(t('components.common.page.upload.imagereadfail'))
+      return
+    }
     const probe = new Image()
     probe.onload = () => {
       const w = probe.naturalWidth || probe.width

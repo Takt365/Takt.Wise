@@ -135,8 +135,6 @@ interface Props {
   scroll?: { y?: number | string }
   /** 布局场景（默认 treeLeft，与右表 treeRight 同一套 chrome 预留） */
   scrollLayout?: TaktTableScrollLayout
-  /** 虚拟滚动列表高度(px)；等价于 scroll.y 覆盖（兼容旧用法） */
-  height?: number
   /** 虚拟滚动单项高度(px)，默认 28 与 a-tree 行高对齐，避免展开时逐行测量 */
   itemHeight?: number
   /** 是否开启拖拽排序/变更父节点（由页面控制，与 virtual 独立） */
@@ -216,12 +214,9 @@ const fillHeightScrollYPx = useTaktFillHeightScrollY(viewportRef, {
   recalcToken: computed(() => [props.loading, props.treeData?.length ?? 0, showFooterRemark.value]),
 })
 
-/** 生效 scroll.y：scroll.y > height > 容器实测 */
+/** 生效 scroll.y：scroll.y > 容器实测 */
 const resolvedScrollY = computed(() =>
-  resolveVerticalScrollY(
-    props.scroll?.y ?? (props.height != null && props.height > 0 ? props.height : undefined),
-    fillHeightScrollYPx.value,
-  ),
+  resolveVerticalScrollY(props.scroll?.y, fillHeightScrollYPx.value),
 )
 
 /** 传给 a-tree.height 的像素高度 */

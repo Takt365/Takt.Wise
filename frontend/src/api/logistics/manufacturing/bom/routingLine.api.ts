@@ -19,6 +19,7 @@ import type {
   RoutingLine,
   RoutingLineCreate,
   RoutingLineObsolete,
+  RoutingLineQuery,
   RoutingLineSort,
   RoutingLineUpdate
 } from '@/types/logistics/manufacturing/bom/routingLine.types';
@@ -38,7 +39,7 @@ const ROUTING_ITEM_API_BASE = 'TaktRoutingLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<RoutingLine>>} 分页结果
  */
-export function getRoutingLineList(queryDto: any): Promise<TaktPagedResult<RoutingLine>> {
+export function getRoutingLineList(queryDto: RoutingLineQuery): Promise<TaktPagedResult<RoutingLine>> {
   return request<TaktPagedResult<RoutingLine>>({
     url: `${ROUTING_ITEM_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importRoutingLine(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportRoutingLine(
-  query?: any,
+  query?: RoutingLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -23,12 +23,13 @@ export interface SalesQuotationOperation extends TaktCompanyEntityBase {
   productLineNumber?: number;
   /** 所属成品物料（展示） */
   productMaterialCode?: string;
-  routingCode?: string;
+  /** 工艺路线编码（快照自动生成：成品物料 + 工作中心） */
+  routingCode: string;
   workCenter: string;
   operationDesc?: string;
   standardMinutes: number;
   standardShorts: number;
   convertedMinutes: number;
-  laborCost: number;
-  manufacturingCost: number;
+  /** 核算日期（必填） */
+  costingDate: string;
 }

@@ -78,7 +78,7 @@ public static class TaktEcFlowConstants
     public const string QuartzHandlerEcTaskOverdueScan = "TaktEcExecutionTaskOverdueScanJobHandler";
 
     /// <summary>
-    /// Quartz：BOM 生效日前 30 天、后 30 天提醒未实施部门
+    /// Quartz：BOM 有效起始日前 30 天、后 30 天提醒未实施部门
     /// </summary>
     public const string QuartzHandlerEcBomDateReminderScan = "TaktEcBomDateReminderScanJobHandler";
 

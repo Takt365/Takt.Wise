@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { PcbaOutputLineUpdate } from '@/types/logistics/manufacturing/output/pcbaOutputLine.types';
 
 /**
  * PCBA日报实体 达成率(%) = 明细当日完成数量合计 ÷ 明细人员标准产能合计 × 100%。
@@ -89,7 +90,6 @@ export interface PcbaOutputHeader extends CompanyDtoBase {
   lines?: PcbaOutputLine[];
 
 }
-
 
 /**
  * PcbaOutputHeader 分页查询 DTO
@@ -200,7 +200,6 @@ export interface PcbaOutputHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建PcbaOutputHeader DTO
  * 对应前端 PcbaOutputHeaderCreate
@@ -299,7 +298,6 @@ export interface PcbaOutputHeaderCreate {
 
 }
 
-
 /**
  * 更新PcbaOutputHeader DTO
  * 继承 TaktPcbaOutputHeaderCreateDto，添加 PcbaOutputHeaderId 字段
@@ -315,10 +313,9 @@ export interface PcbaOutputHeaderUpdate extends PcbaOutputHeaderCreate {
   /**
    * PCBA明细列表（子表，级联保存）
    */
-  lines?: any;
+  lines?: PcbaOutputLineUpdate[];
 
 }
-
 
 /**
  * PcbaOutputHeader 导入模板行 DTO
@@ -418,7 +415,6 @@ export interface PcbaOutputHeaderTemplate {
 
 }
 
-
 /**
  * PcbaOutputHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 PcbaOutputHeaderImport
@@ -516,7 +512,6 @@ export interface PcbaOutputHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * PcbaOutputHeader 导出 DTO（独立实现，不继承响应 Dto）

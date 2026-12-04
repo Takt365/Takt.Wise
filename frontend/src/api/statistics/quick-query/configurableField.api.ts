@@ -18,6 +18,7 @@ import type {
 import type {
   ConfigurableField,
   ConfigurableFieldCreate,
+  ConfigurableFieldQuery,
   ConfigurableFieldSort,
   ConfigurableFieldUpdate
 } from '@/types/statistics/quick-query/configurableField.types';
@@ -37,7 +38,7 @@ const CONFIGURABLE_FIELD_API_BASE = 'TaktConfigurableFields';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ConfigurableField>>} 分页结果
  */
-export function getConfigurableFieldList(queryDto: any): Promise<TaktPagedResult<ConfigurableField>> {
+export function getConfigurableFieldList(queryDto: ConfigurableFieldQuery): Promise<TaktPagedResult<ConfigurableField>> {
   return request<TaktPagedResult<ConfigurableField>>({
     url: `${CONFIGURABLE_FIELD_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importConfigurableField(file: globalThis.File, sheetName?: strin
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportConfigurableField(
-  query?: any,
+  query?: ConfigurableFieldQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

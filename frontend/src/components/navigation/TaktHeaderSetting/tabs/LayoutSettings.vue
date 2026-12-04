@@ -152,7 +152,11 @@
 import { RiQuestionLine } from '@remixicon/vue'
 import type { AppSetting } from '@/stores/common/useSettingStore'
 
-const setting = inject<AppSetting>('setting')!
+const injectedSetting = inject<AppSetting>('setting')
+if (!injectedSetting) {
+  throw new Error('AppSetting is not provided')
+}
+const setting = injectedSetting
 
 const emit = defineEmits<{
   'change': []

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/logistics/quality/operation
 // 文件名称：group.api.ts
-// 创建时间：2026-07-09
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/quality/operation 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -18,6 +18,7 @@ import type {
 import type {
   QualityGroup,
   QualityGroupCreate,
+  QualityGroupQuery,
   QualityGroupSort,
   QualityGroupStatus,
   QualityGroupUpdate
@@ -35,10 +36,10 @@ const QUALITY_GROUP_API_BASE = 'TaktQualityGroups';
 
 /**
  * 获取质量组主数据列表（分页）
- * @param {any} queryDto 查询DTO
+ * @param {QualityGroupQuery} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QualityGroup>>} 分页结果
  */
-export function getQualityGroupList(queryDto: any): Promise<TaktPagedResult<QualityGroup>> {
+export function getQualityGroupList(queryDto: QualityGroupQuery): Promise<TaktPagedResult<QualityGroup>> {
   return request<TaktPagedResult<QualityGroup>>({
     url: `${QUALITY_GROUP_API_BASE}/list`,
     method: 'get',
@@ -53,8 +54,11 @@ export function getQualityGroupList(queryDto: any): Promise<TaktPagedResult<Qual
  */
 export function getQualityGroupById(id: string): Promise<QualityGroup> {
   return request<QualityGroup>({
-    url: `${QUALITY_GROUP_API_BASE}/${id}`,
+    url: `${QUALITY_GROUP_API_BASE}/{id:long}`,
     method: 'get',
+    params: {
+      id
+    },
   });
 }
 
@@ -142,9 +146,9 @@ export function updateQualityGroupSort(dto: QualityGroupSort): Promise<QualityGr
 
 /**
  * 获取质量组主数据选项列表
- * @param plantCode 工厂代码（可选）
- * @param keyword 搜索关键字（可选）
- * @param qualityGroupCategory 质量组类别（可选）
+ * @param {string} plantCode 工厂代码（可选，用于按工厂过滤）
+ * @param {string} keyword 搜索关键字（可选，模糊匹配）
+ * @param {number} qualityGroupCategory qualityGroupCategory
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
 export function getQualityGroupOptions(
@@ -152,15 +156,13 @@ export function getQualityGroupOptions(
   keyword?: string,
   qualityGroupCategory?: number
 ): Promise<TaktSelectOption[]> {
-  const plant = plantCode?.trim()
-  const kw = keyword?.trim()
   return request<TaktSelectOption[]>({
     url: `${QUALITY_GROUP_API_BASE}/options`,
     method: 'get',
     params: {
-      ...(plant ? { plantCode: plant } : {}),
-      ...(kw ? { keyword: kw } : {}),
-      ...(qualityGroupCategory != null ? { qualityGroupCategory } : {}),
+      plantCode,
+      keyword,
+      qualityGroupCategory
     },
   });
 }
@@ -212,13 +214,13 @@ export function importQualityGroup(file: globalThis.File, sheetName?: string): P
 
 /**
  * 导出质量组主数据
- * @param {any} query query
+ * @param {QualityGroupQuery} query query
  * @param {string} sheetName sheetName
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQualityGroup(
-  query?: any,
+  query?: QualityGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.CustomerService
 // 文件名称：TaktCustomerServiceContractTicketI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：CustomerServiceContractTicket 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktCustomerServiceContractTicket 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -91,13 +91,13 @@ public class TaktCustomerServiceContractTicketI18nSeedData : ITaktSeedDataCoordi
             new CultureLineSeedItem("entity.customerservicecontractticket._self", "zh-HK", "服务工单信息_hk", "实体名称"),
 
             // entity.customerservicecontractticket.serviceticketcode
-            new CultureLineSeedItem("entity.customerservicecontractticket.serviceticketcode", "en-US", "服务工单编码_us", "服务工单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 服务工单编码规则生成并展示，非手输；单据类型菜单：服务工单）"),
+            new CultureLineSeedItem("entity.customerservicecontractticket.serviceticketcode", "en-US", "服务工单编码_us", "服务工单编码（前缀 51 + 8 位序号，共 10 位，按自然年重置；创建时由规则 LG-SVC-TKT 生成）"),
             // entity.customerservicecontractticket.serviceticketcode
-            new CultureLineSeedItem("entity.customerservicecontractticket.serviceticketcode", "ja-JP", "服务工单编码_jp", "服务工单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 服务工单编码规则生成并展示，非手输；单据类型菜单：服务工单）"),
+            new CultureLineSeedItem("entity.customerservicecontractticket.serviceticketcode", "ja-JP", "服务工单编码_jp", "服务工单编码（前缀 51 + 8 位序号，共 10 位，按自然年重置；创建时由规则 LG-SVC-TKT 生成）"),
             // entity.customerservicecontractticket.serviceticketcode
-            new CultureLineSeedItem("entity.customerservicecontractticket.serviceticketcode", "zh-CN", "服务工单编码", "服务工单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 服务工单编码规则生成并展示，非手输；单据类型菜单：服务工单）"),
+            new CultureLineSeedItem("entity.customerservicecontractticket.serviceticketcode", "zh-CN", "服务工单编码", "服务工单编码（前缀 51 + 8 位序号，共 10 位，按自然年重置；创建时由规则 LG-SVC-TKT 生成）"),
             // entity.customerservicecontractticket.serviceticketcode
-            new CultureLineSeedItem("entity.customerservicecontractticket.serviceticketcode", "zh-HK", "服务工单编码_hk", "服务工单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 服务工单编码规则生成并展示，非手输；单据类型菜单：服务工单）"),
+            new CultureLineSeedItem("entity.customerservicecontractticket.serviceticketcode", "zh-HK", "服务工单编码_hk", "服务工单编码（前缀 51 + 8 位序号，共 10 位，按自然年重置；创建时由规则 LG-SVC-TKT 生成）"),
 
             // entity.customerservicecontractticket.clientcode
             new CultureLineSeedItem("entity.customerservicecontractticket.clientcode", "en-US", "客户端编码_us", "客户端编码（冗余：按合同 CustomerServiceContractHeader.ClientCode 联动；选项 TaktClients/options；DictValue=ClientCode）"),

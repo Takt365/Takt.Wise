@@ -37,7 +37,7 @@ internal static class TaktEcMcQueryHelper
     }
 
     /// <summary>
-    /// 部管执行列表可见：F 且非 C003。同一 EcGrainKey（按成品/按机种/按设变）只留 Id 最大的一行。
+    /// 部管执行列表可见：计划物料且 ExecContent 不含 EOL/HALB/ROH；F 且非 C003。同一 EcGrainKey（按成品/按机种/按设变）只留 Id 最大的一行。
     /// </summary>
     /// <returns>执行表过滤表达式</returns>
     internal static Expression<Func<TaktEcMc, bool>> VisibleExecExpression()
@@ -46,7 +46,9 @@ internal static class TaktEcMcQueryHelper
         var warehouseC003 = TaktEcScopeConstants.NewWarehousePcbaGate;
         var internalScope = TaktEcScopeConstants.Internal;
         var technicalScope = TaktEcScopeConstants.Technical;
-        return x =>
+        var exp = Expressionable.Create<TaktEcMc>();
+        exp = exp.And(TaktEcFertPlannedFilter.ForMc());
+        exp = exp.And(x =>
             (x.EcImplScope == internalScope
                 || x.EcImplScope == technicalScope
                 || (x.EcNewPurchaseType == purchaseTypeF && (x.EcNewWarehouse == null || x.EcNewWarehouse != warehouseC003)))
@@ -59,6 +61,7 @@ internal static class TaktEcMcQueryHelper
                     && s.EcCode == x.EcCode
                     && SqlFunc.ToString(s.EcGrainKey) == SqlFunc.ToString(x.EcGrainKey)
                     && s.Id > x.Id)
-                .Any();
+                .Any());
+        return exp.ToExpression();
     }
 }

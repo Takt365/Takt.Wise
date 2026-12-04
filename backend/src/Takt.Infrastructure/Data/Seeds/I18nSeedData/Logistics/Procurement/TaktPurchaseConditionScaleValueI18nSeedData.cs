@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Procurement
 // 文件名称：TaktPurchaseConditionScaleValueI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：PurchaseConditionScaleValue 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPurchaseConditionScaleValue 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktPurchaseConditionScaleValueI18nSeedData : ITaktSeedDataCoordina
             // entity.purchaseconditionscalevalue._self
             new CultureLineSeedItem("entity.purchaseconditionscalevalue._self", "en-US", "Purchase Condition Scale Value Information_us", "实体名称"),
             // entity.purchaseconditionscalevalue._self
-            new CultureLineSeedItem("entity.purchaseconditionscalevalue._self", "ja-JP", "Takt采购阶梯价格信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseconditionscalevalue._self", "ja-JP", "采购阶梯价格信息_jp", "实体名称"),
             // entity.purchaseconditionscalevalue._self
-            new CultureLineSeedItem("entity.purchaseconditionscalevalue._self", "zh-CN", "Takt采购阶梯价格信息", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseconditionscalevalue._self", "zh-CN", "采购阶梯价格信息", "实体名称"),
             // entity.purchaseconditionscalevalue._self
-            new CultureLineSeedItem("entity.purchaseconditionscalevalue._self", "zh-HK", "Takt采购阶梯价格信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.purchaseconditionscalevalue._self", "zh-HK", "采购阶梯价格信息_hk", "实体名称"),
 
             // entity.purchaseconditionscalevalue.purchaseconditionlineid
             new CultureLineSeedItem("entity.purchaseconditionscalevalue.purchaseconditionlineid", "en-US", "采购条件行ID_us", "采购条件行 ID（主子表关系；选项 TaktPurchaseConditionLines/options，DictValue=Id）"),

@@ -18,6 +18,7 @@ import type {
 import type {
   PurchaseRequestHeader,
   PurchaseRequestHeaderCreate,
+  PurchaseRequestHeaderQuery,
   PurchaseRequestHeaderStatus,
   PurchaseRequestHeaderUpdate
 } from '@/types/logistics/procurement/purchaseRequestHeader.types';
@@ -37,7 +38,7 @@ const PURCHASE_REQUEST_API_BASE = 'TaktPurchaseRequestHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseRequestHeader>>} 分页结果
  */
-export function getPurchaseRequestHeaderList(queryDto: any): Promise<TaktPagedResult<PurchaseRequestHeader>> {
+export function getPurchaseRequestHeaderList(queryDto: PurchaseRequestHeaderQuery): Promise<TaktPagedResult<PurchaseRequestHeader>> {
   return request<TaktPagedResult<PurchaseRequestHeader>>({
     url: `${PURCHASE_REQUEST_API_BASE}/list`,
     method: 'get',
@@ -146,6 +147,55 @@ export function getPurchaseRequestHeaderOptions(plantCode?: string, keyword?: st
   });
 }
 
+/**
+ * 采购申请金额计算入参
+ */
+export interface PurchaseRequestRoundingRequest {
+  /** 税码。为空时按 purchaseRequestHeaderId 读取主表税码 */
+  taxCode?: string
+  /** 采购申请主键 */
+  purchaseRequestHeaderId?: string
+  /** 明细数量、单价、价格单位 */
+  lines: Array<{
+    requestQuantity: number
+    purchasePerUnit: number
+    purchaseRequestUnitPrice: number
+    isObsolete?: number
+  }>
+}
+
+/**
+ * 采购申请金额计算结果
+ */
+export interface PurchaseRequestRoundingResult {
+  /** 申请总数量 */
+  totalQuantity: number
+  /** 申请总金额 */
+  totalAmount: number
+  /** 税费总金额 */
+  taxAmount: number
+  /** 明细金额，顺序与入参一致 */
+  lines: Array<{
+    untaxedAmount: number
+    taxAmount: number
+    taxIncludedAmount: number
+    requestAmount: number
+  }>
+}
+
+/**
+ * 计算采购申请总数量、总金额、税费总金额及明细金额
+ * @param {PurchaseRequestRoundingRequest} dto 税码与明细数量、单价、价格单位
+ * @returns {Promise<PurchaseRequestRoundingResult>} 计算结果
+ */
+export function calculatePurchaseRequestRounding(dto: PurchaseRequestRoundingRequest): Promise<PurchaseRequestRoundingResult> {
+  return request<PurchaseRequestRoundingResult>({
+    url: 'TaktProcurements/purchase-request',
+    method: 'post',
+    data: dto,
+  });
+}
+
 // ========================================
 // 导入导出
 // ========================================
@@ -199,7 +249,7 @@ export function importPurchaseRequestHeader(file: globalThis.File, sheetName?: s
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchaseRequestHeader(
-  query?: any,
+  query?: PurchaseRequestHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

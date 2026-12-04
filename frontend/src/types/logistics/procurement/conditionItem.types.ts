@@ -14,6 +14,9 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { PurchaseConditionScaleQuantityUpdate } from '@/types/logistics/procurement/conditionScaleQuantity.types';
+
+import type { PurchaseConditionScaleValueUpdate } from '@/types/logistics/procurement/conditionScaleValue.types';
 
 /**
  * Takt采购条件行实体（定价记录条件行；主子表：TaktPurchaseConditionHeader → Items → ScaleQuantities / ScaleValues）
@@ -154,7 +157,6 @@ export interface PurchaseConditionLine extends CompanyDtoBase {
   scaleValues?: PurchaseConditionScaleValue[];
 
 }
-
 
 /**
  * PurchaseConditionLine 分页查询 DTO
@@ -315,7 +317,6 @@ export interface PurchaseConditionLineQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建PurchaseConditionLine DTO
  * 对应前端 PurchaseConditionLineCreate
@@ -474,7 +475,6 @@ export interface PurchaseConditionLineCreate {
 
 }
 
-
 /**
  * 更新PurchaseConditionLine DTO
  * 继承 TaktPurchaseConditionLineCreateDto，添加 PurchaseConditionLineId 字段
@@ -490,15 +490,14 @@ export interface PurchaseConditionLineUpdate extends PurchaseConditionLineCreate
   /**
    * 数量等级行列表（主子表关系）（子表，级联保存）
    */
-  scaleQuantities?: any;
+  scaleQuantities?: PurchaseConditionScaleQuantityUpdate[];
 
   /**
    * 价值等级行列表（主子表关系）（子表，级联保存）
    */
-  scaleValues?: any;
+  scaleValues?: PurchaseConditionScaleValueUpdate[];
 
 }
-
 
 /**
  * PurchaseConditionLine 作废/撤销作废 DTO
@@ -517,7 +516,6 @@ export interface PurchaseConditionLineObsolete {
   isObsolete: number;
 
 }
-
 
 /**
  * PurchaseConditionLine 导入模板行 DTO
@@ -677,7 +675,6 @@ export interface PurchaseConditionLineTemplate {
 
 }
 
-
 /**
  * PurchaseConditionLine 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 PurchaseConditionLineImport
@@ -835,7 +832,6 @@ export interface PurchaseConditionLineImport {
   remark?: string;
 
 }
-
 
 /**
  * PurchaseConditionLine 导出 DTO（独立实现，不继承响应 Dto）

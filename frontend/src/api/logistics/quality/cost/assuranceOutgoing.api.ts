@@ -19,6 +19,7 @@ import type {
   QualityAssuranceOutgoing,
   QualityAssuranceOutgoingCreate,
   QualityAssuranceOutgoingObsolete,
+  QualityAssuranceOutgoingQuery,
   QualityAssuranceOutgoingUpdate
 } from '@/types/logistics/quality/cost/assuranceOutgoing.types';
 
@@ -37,7 +38,7 @@ const QUALITY_ASSURANCE_OUTGOING_API_BASE = 'TaktQualityAssuranceOutgoings';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QualityAssuranceOutgoing>>} 分页结果
  */
-export function getQualityAssuranceOutgoingList(queryDto: any): Promise<TaktPagedResult<QualityAssuranceOutgoing>> {
+export function getQualityAssuranceOutgoingList(queryDto: QualityAssuranceOutgoingQuery): Promise<TaktPagedResult<QualityAssuranceOutgoing>> {
   return request<TaktPagedResult<QualityAssuranceOutgoing>>({
     url: `${QUALITY_ASSURANCE_OUTGOING_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importQualityAssuranceOutgoing(file: globalThis.File, sheetName?
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQualityAssuranceOutgoing(
-  query?: any,
+  query?: QualityAssuranceOutgoingQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

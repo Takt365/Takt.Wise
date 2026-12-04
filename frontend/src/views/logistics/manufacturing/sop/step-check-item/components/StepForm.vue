@@ -191,6 +191,7 @@
  * @module views/logistics/manufacturing/sop/step-check-item/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { SopStepCreate } from '@/types/logistics/manufacturing/sop/step.types'
 import { RiQuestionLine } from '@remixicon/vue'
@@ -289,7 +290,7 @@ const sopStepCheckItemFormColumns = computed<TaktEditableTableColumn[]>(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<SopStepCreate & { sopDocStepId?: string }> | null | undefined) {
-  childSopStepCheckItemRows.value = ((val as any)?.checkItems ?? []) as Record<string, unknown>[]
+  childSopStepCheckItemRows.value = readUnknownRecordList(copyUnknownRecord(val).checkItems)
 }
 
 function createDefaultSopStepCheckItemRow(): Record<string, unknown> {
@@ -334,7 +335,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   void target
@@ -353,9 +354,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.sopDocStepId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).checkItems
+    delete next.checkItems
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -366,7 +367,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -436,7 +437,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('stepNo' in payload) {
     const rawstepNo = payload.stepNo
@@ -457,7 +458,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.sopDocStepId)
+  applyScopeDefaults(formState, !props.formData?.sopDocStepId)
   childSopStepCheckItemRows.value = []
   sopStepCheckItemTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

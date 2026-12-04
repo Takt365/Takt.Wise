@@ -31,6 +31,11 @@ public class TaktStandardOperationTimeService : TaktServiceBase, ITaktStandardOp
 {
     private const int MaxStandardOperationTimeRowsByMaterial = 50;
 
+    /// <summary>
+    /// 物料去重选项硬上限（防一次拉爆）
+    /// </summary>
+    private const int MaxStandardOperationTimeMaterialOptions = 2000;
+
     private readonly ITaktApprovalRepository<TaktStandardOperationTime> _standardOperationTimeRepository;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -107,6 +112,51 @@ public class TaktStandardOperationTimeService : TaktServiceBase, ITaktStandardOp
         }).ToList();
     }
 
+    /// <inheritdoc />
+    public async Task<List<TaktSelectOption>> GetStandardOperationTimeMaterialOptionsAsync(
+        string? plantCode = null,
+        string? operationDescContains = null,
+        string? keyword = null,
+        DateTime? prodDate = null)
+    {
+        EnsureThreeLayerContext();
+        var plant = plantCode?.Trim();
+        var descContains = string.IsNullOrWhiteSpace(operationDescContains)
+            ? TaktProductionStatHelper.AssyReworkMaterialOperationDescContains
+            : operationDescContains.Trim();
+        var kw = keyword?.Trim();
+        var validFrom = (prodDate ?? DateTime.Today).Date;
+        var rows = await _standardOperationTimeRepository.GetListAsync(
+            x => x.TenantCode == CurrentTenantCode
+                && x.CompanyCode == CurrentCompanyCode
+                && x.ApprovalStatus == TaktProductionStatHelper.StandardOperationTimeApprovalCompleted
+                && x.ValidFrom <= validFrom
+                && x.ValidTo >= validFrom
+                && x.OperationDesc != null
+                && x.OperationDesc.Contains(descContains)
+                && (string.IsNullOrWhiteSpace(plant) || x.PlantCode == plant)
+                && (string.IsNullOrWhiteSpace(kw) || x.MaterialCode.Contains(kw)),
+            x => x.MaterialCode,
+            false);
+        return rows
+            .Where(x => !string.IsNullOrWhiteSpace(x.MaterialCode))
+            .GroupBy(x => x.MaterialCode.Trim(), StringComparer.OrdinalIgnoreCase)
+            .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+            .Take(MaxStandardOperationTimeMaterialOptions)
+            .Select(g =>
+            {
+                var first = g.First();
+                return new TaktSelectOption
+                {
+                    DictValue = g.Key,
+                    DictLabel = g.Key,
+                    ExtValue = first.PlantCode ?? string.Empty,
+                    ExtLabel = first.OperationDesc ?? string.Empty,
+                };
+            })
+            .ToList();
+    }
+
     /// <summary>
     /// 根据物料编码获取当前有效的标准工时列表
     /// </summary>
@@ -120,6 +170,73 @@ public class TaktStandardOperationTimeService : TaktServiceBase, ITaktStandardOp
         var list = await QueryEffectiveStandardOperationTimesByMaterialAsync(materialCode.Trim(), plantCode?.Trim(), prodDate);
         var effectiveRows = TaktStandardOperationTimeEffectiveResolver.SelectLatestPerWorkCenter(list);
         return effectiveRows.Adapt<List<TaktStandardOperationTimeDto>>();
+    }
+
+    /// <inheritdoc />
+    public async Task<Dictionary<string, List<TaktStandardOperationTimeDto>>> GetStandardOperationTimeByMaterialsAsync(
+        IReadOnlyCollection<string> materialCodes,
+        string? plantCode = null,
+        DateTime? prodDate = null)
+    {
+        ArgumentNullException.ThrowIfNull(materialCodes);
+        EnsureThreeLayerContext();
+        var codes = materialCodes
+            .Where(code => !string.IsNullOrWhiteSpace(code))
+            .Select(code => code.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var result = new Dictionary<string, List<TaktStandardOperationTimeDto>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var code in codes)
+        {
+            result[code] = new List<TaktStandardOperationTimeDto>();
+        }
+        if (codes.Count == 0)
+        {
+            return result;
+        }
+        var validFrom = (prodDate ?? DateTime.Today).Date;
+        var plant = plantCode?.Trim();
+        var rows = await GetEffectiveStandardOperationTimesByMaterialsCoreAsync(codes, plant, validFrom);
+        if (rows.Count == 0 && !string.IsNullOrWhiteSpace(plant))
+        {
+            rows = await GetEffectiveStandardOperationTimesByMaterialsCoreAsync(codes, null, validFrom);
+        }
+        foreach (var group in rows.GroupBy(x => (x.MaterialCode ?? string.Empty).Trim(), StringComparer.OrdinalIgnoreCase))
+        {
+            if (group.Key.Length == 0 || !result.ContainsKey(group.Key))
+            {
+                continue;
+            }
+            var effectiveRows = TaktStandardOperationTimeEffectiveResolver
+                .SelectLatestPerWorkCenter(group.Take(MaxStandardOperationTimeRowsByMaterial))
+                .Adapt<List<TaktStandardOperationTimeDto>>();
+            result[group.Key] = effectiveRows;
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// 多物料有效标准工时（不含工厂回退）
+    /// </summary>
+    /// <param name="materialCodes">物料编码</param>
+    /// <param name="plantCode">工厂（可选）</param>
+    /// <param name="validFrom">有效起始日</param>
+    /// <returns>实体行</returns>
+    private async Task<List<TaktStandardOperationTime>> GetEffectiveStandardOperationTimesByMaterialsCoreAsync(
+        IReadOnlyList<string> materialCodes,
+        string? plantCode,
+        DateTime validFrom)
+    {
+        return await _standardOperationTimeRepository.GetListAsync(
+            x => x.TenantCode == CurrentTenantCode
+                && x.CompanyCode == CurrentCompanyCode
+                && materialCodes.Contains(x.MaterialCode)
+                && x.ApprovalStatus == TaktProductionStatHelper.StandardOperationTimeApprovalCompleted
+                && x.ValidFrom <= validFrom
+                && x.ValidTo >= validFrom
+                && (string.IsNullOrWhiteSpace(plantCode) || x.PlantCode == plantCode),
+            x => x.ValidFrom,
+            true);
     }
 
     /// <summary>
@@ -160,11 +277,11 @@ public class TaktStandardOperationTimeService : TaktServiceBase, ITaktStandardOp
     private async Task<List<TaktStandardOperationTime>> QueryEffectiveStandardOperationTimesByMaterialAsync(string materialCode, string? plantCode, DateTime? prodDate = null)
     {
         EnsureThreeLayerContext();
-        var effectiveDate = (prodDate ?? DateTime.Today).Date;
-        var list = await GetEffectiveStandardOperationTimesByMaterialCoreAsync(materialCode, plantCode, effectiveDate);
+        var validFrom = (prodDate ?? DateTime.Today).Date;
+        var list = await GetEffectiveStandardOperationTimesByMaterialCoreAsync(materialCode, plantCode, validFrom);
         if (list.Count == 0 && !string.IsNullOrWhiteSpace(plantCode))
         {
-            list = await GetEffectiveStandardOperationTimesByMaterialCoreAsync(materialCode, null, effectiveDate);
+            list = await GetEffectiveStandardOperationTimesByMaterialCoreAsync(materialCode, null, validFrom);
         }
         return list.Take(MaxStandardOperationTimeRowsByMaterial).ToList();
     }
@@ -174,22 +291,22 @@ public class TaktStandardOperationTimeService : TaktServiceBase, ITaktStandardOp
     /// </summary>
     /// <param name="materialCode">物料编码（已 trim）</param>
     /// <param name="plantCode">工厂代码（可选，已 trim）</param>
-    /// <param name="effectiveDate">生产日期（仅日期部分）</param>
+    /// <param name="validFrom">生产日期（仅日期部分）</param>
     /// <returns>标准工时实体列表</returns>
     private async Task<List<TaktStandardOperationTime>> GetEffectiveStandardOperationTimesByMaterialCoreAsync(
         string materialCode,
         string? plantCode,
-        DateTime effectiveDate)
+        DateTime validFrom)
     {
         return await _standardOperationTimeRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
                 && x.MaterialCode == materialCode
                 && x.ApprovalStatus == TaktProductionStatHelper.StandardOperationTimeApprovalCompleted
-                && x.EffectiveDate <= effectiveDate
-                && (x.ExpiryDate == null || x.ExpiryDate >= effectiveDate)
+                && x.ValidFrom <= validFrom
+                && x.ValidTo >= validFrom
                 && (string.IsNullOrWhiteSpace(plantCode) || x.PlantCode == plantCode),
-            x => x.EffectiveDate,
+            x => x.ValidFrom,
             true);
     }
 
@@ -424,8 +541,8 @@ public class TaktStandardOperationTimeService : TaktServiceBase, ITaktStandardOp
                 || (x.CultureCode != null && x.CultureCode.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
-                || SqlFunc.ToString(x.EffectiveDate).Contains(keywords)
-                || SqlFunc.ToString(x.ExpiryDate).Contains(keywords)
+                || SqlFunc.ToString(x.ValidFrom).Contains(keywords)
+                || SqlFunc.ToString(x.ValidTo).Contains(keywords)
                 || SqlFunc.ToString(x.CreatedAt).Contains(keywords)
             );
         }
@@ -495,24 +612,24 @@ public class TaktStandardOperationTimeService : TaktServiceBase, ITaktStandardOp
             exp = exp.And(x => x.Remark != null && x.Remark.Contains(queryDto.Remark));
         }
 
-        if (queryDto?.EffectiveDateStart.HasValue == true)
+        if (queryDto?.ValidFromStart.HasValue == true)
         {
-            exp = exp.And(x => x.EffectiveDate >= queryDto.EffectiveDateStart);
+            exp = exp.And(x => x.ValidFrom >= queryDto.ValidFromStart);
         }
 
-        if (queryDto?.EffectiveDateEnd.HasValue == true)
+        if (queryDto?.ValidFromEnd.HasValue == true)
         {
-            exp = exp.And(x => x.EffectiveDate <= queryDto.EffectiveDateEnd);
+            exp = exp.And(x => x.ValidFrom <= queryDto.ValidFromEnd);
         }
 
-        if (queryDto?.ExpiryDateStart.HasValue == true)
+        if (queryDto?.ValidToStart.HasValue == true)
         {
-            exp = exp.And(x => x.ExpiryDate >= queryDto.ExpiryDateStart);
+            exp = exp.And(x => x.ValidTo >= queryDto.ValidToStart);
         }
 
-        if (queryDto?.ExpiryDateEnd.HasValue == true)
+        if (queryDto?.ValidToEnd.HasValue == true)
         {
-            exp = exp.And(x => x.ExpiryDate <= queryDto.ExpiryDateEnd);
+            exp = exp.And(x => x.ValidTo <= queryDto.ValidToEnd);
         }
 
         if (queryDto?.CreatedAtStart.HasValue == true)

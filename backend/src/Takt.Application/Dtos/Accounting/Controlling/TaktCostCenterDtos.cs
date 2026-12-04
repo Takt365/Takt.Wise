@@ -36,7 +36,7 @@ public class TaktCostCenterDto : TaktCompanyDtoBase
     public long CostCenterId { get; set; }
 
     /// <summary>
-    /// 成本中心编码（6 位，与部门编码同长；租户+公司内唯一）
+    /// 成本中心编码（10 位；租户+公司内唯一）
     /// </summary>
     public string CostCenterCode { get; set; } = string.Empty;
 
@@ -84,14 +84,14 @@ public class TaktCostCenterDto : TaktCompanyDtoBase
     public int CostCenterLevel { get; set; } = 0;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 排序号（回填）
@@ -152,7 +152,7 @@ public class TaktCostCenterQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 成本中心编码（6 位，与部门编码同长；租户+公司内唯一）
+    /// 成本中心编码（10 位；租户+公司内唯一）
     /// </summary>
     public string? CostCenterCode { get; set; } = string.Empty;
 
@@ -200,22 +200,22 @@ public class TaktCostCenterQueryDto : TaktPagedQuery
     public int? CostCenterLevel { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
     public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
     public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-开始）
+    /// 有效截止日（范围查询-开始）
     /// </summary>
     public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-结束）
+    /// 有效截止日（范围查询-结束）
     /// </summary>
     public DateTime? ValidToEnd { get; set; }
 
@@ -280,9 +280,9 @@ public class TaktCostCenterCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 成本中心编码（6 位，与部门编码同长；租户+公司内唯一）
+    /// 成本中心编码（10 位；租户+公司内唯一）
     /// </summary>
-    [Required(ErrorMessage = "成本中心编码（6 位，与部门编码同长；租户+公司内唯一）不能为空")]
+    [Required(ErrorMessage = "成本中心编码（10 位；租户+公司内唯一）不能为空")]
     public string CostCenterCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -331,14 +331,14 @@ public class TaktCostCenterCreateDto
     public int CostCenterLevel { get; set; } = 0;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 成本中心状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -455,7 +455,7 @@ public class TaktCostCenterTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 成本中心编码（6 位，与部门编码同长；租户+公司内唯一）
+    /// 成本中心编码（10 位；租户+公司内唯一）
     /// </summary>
     public string? CostCenterCode { get; set; } = string.Empty;
 
@@ -503,14 +503,14 @@ public class TaktCostCenterTemplateDto
     public int? CostCenterLevel { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 成本中心状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -555,7 +555,7 @@ public class TaktCostCenterImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 成本中心编码（6 位，与部门编码同长；租户+公司内唯一）
+    /// 成本中心编码（10 位；租户+公司内唯一）
     /// </summary>
     public string? CostCenterCode { get; set; } = string.Empty;
 
@@ -603,14 +603,14 @@ public class TaktCostCenterImportDto
     public int? CostCenterLevel { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 成本中心状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -661,7 +661,7 @@ public class TaktCostCenterExportDto
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 成本中心编码（6 位，与部门编码同长；租户+公司内唯一）
+    /// 成本中心编码（10 位；租户+公司内唯一）
     /// </summary>
     public string CostCenterCode { get; set; } = string.Empty;
 
@@ -709,14 +709,14 @@ public class TaktCostCenterExportDto
     public int CostCenterLevel { get; set; } = 0;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 排序号（回填）

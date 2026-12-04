@@ -104,16 +104,6 @@ export interface SalesOrderLine extends CompanyDtoBase {
   salesUnitPrice: number;
 
   /**
-   * 折扣率（0-100，表示折扣百分比）
-   */
-  discountRate: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount: number;
-
-  /**
    * 含税金额
    */
   taxIncludedAmount: number;
@@ -179,7 +169,6 @@ export interface SalesOrderLine extends CompanyDtoBase {
   salesOrderHeader?: SalesOrderHeader;
 
 }
-
 
 /**
  * SalesOrderLine 分页查询 DTO
@@ -279,16 +268,6 @@ export interface SalesOrderLineQuery extends TaktPagedQuery {
   salesUnitPrice?: number;
 
   /**
-   * 折扣率（0-100，表示折扣百分比）
-   */
-  discountRate?: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount?: number;
-
-  /**
    * 含税金额
    */
   taxIncludedAmount?: number;
@@ -369,7 +348,6 @@ export interface SalesOrderLineQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建SalesOrderLine DTO
@@ -468,16 +446,6 @@ export interface SalesOrderLineCreate {
   salesUnitPrice: number;
 
   /**
-   * 折扣率（0-100，表示折扣百分比）
-   */
-  discountRate: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount: number;
-
-  /**
    * 含税金额
    */
   taxIncludedAmount: number;
@@ -549,7 +517,6 @@ export interface SalesOrderLineCreate {
 
 }
 
-
 /**
  * 更新SalesOrderLine DTO
  * 继承 TaktSalesOrderLineCreateDto，添加 SalesOrderLineId 字段
@@ -563,7 +530,6 @@ export interface SalesOrderLineUpdate extends SalesOrderLineCreate {
   salesOrderLineId: string;
 
 }
-
 
 /**
  * SalesOrderLine 状态更新 DTO
@@ -583,7 +549,6 @@ export interface SalesOrderLineStatus {
 
 }
 
-
 /**
  * SalesOrderLine 作废/撤销作废 DTO
  * 对应前端 SalesOrderLineObsolete
@@ -601,7 +566,6 @@ export interface SalesOrderLineObsolete {
   isObsolete: number;
 
 }
-
 
 /**
  * SalesOrderLine 导入模板行 DTO
@@ -700,16 +664,6 @@ export interface SalesOrderLineTemplate {
   salesUnitPrice?: number;
 
   /**
-   * 折扣率（0-100，表示折扣百分比）
-   */
-  discountRate?: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount?: number;
-
-  /**
    * 含税金额
    */
   taxIncludedAmount?: number;
@@ -780,7 +734,6 @@ export interface SalesOrderLineTemplate {
   remark?: string;
 
 }
-
 
 /**
  * SalesOrderLine 导入 DTO（独立实现，不继承 TemplateDto）
@@ -879,16 +832,6 @@ export interface SalesOrderLineImport {
   salesUnitPrice?: number;
 
   /**
-   * 折扣率（0-100，表示折扣百分比）
-   */
-  discountRate?: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount?: number;
-
-  /**
    * 含税金额
    */
   taxIncludedAmount?: number;
@@ -959,7 +902,6 @@ export interface SalesOrderLineImport {
   remark?: string;
 
 }
-
 
 /**
  * SalesOrderLine 导出 DTO（独立实现，不继承响应 Dto）
@@ -1056,16 +998,6 @@ export interface SalesOrderLineExport {
    * 销售单价
    */
   salesUnitPrice: number;
-
-  /**
-   * 折扣率（0-100，表示折扣百分比）
-   */
-  discountRate: number;
-
-  /**
-   * 折扣金额（精确到分，存储为整数，单位为分）
-   */
-  discountAmount: number;
 
   /**
    * 含税金额

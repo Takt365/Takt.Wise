@@ -124,6 +124,12 @@ public class TaktApsScheduleHeader : TaktCompanyEntityBase
     public int OptimizationObjective { get; set; } = 0;
 
     /// <summary>
+    /// 排程版本号（从 1 起；数量、时间、优先级、插单、移除须审批，通过后加 1）
+    /// </summary>
+    [SugarColumn(ColumnName = "schedule_version_no", ColumnDescription = "排程版本号", ColumnDataType = "int", IsNullable = false, DefaultValue = "1")]
+    public int ScheduleVersionNo { get; set; } = 1;
+
+    /// <summary>
     /// 排程状态（0=草稿，1=计算中，2=已计算，3=已发布，4=执行中，5=已完成，6=已取消）
     /// </summary>
     [SugarColumn(ColumnName = "schedule_status", ColumnDescription = "排程状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]

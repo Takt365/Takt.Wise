@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { AssyDefectLineUpdate } from '@/types/logistics/manufacturing/defect/assyDefectLine.types';
 
 /**
  * 组立不良日报实体 不良率(%) = (生实实绩 - 无不良数量) ÷ 生实实绩 × 100%；直行率(%) = 无不良数量 ÷ 生实实绩 × 100%。
@@ -94,7 +95,6 @@ export interface AssyDefectHeader extends CompanyDtoBase {
   lines?: AssyDefectLine[];
 
 }
-
 
 /**
  * AssyDefectHeader 分页查询 DTO
@@ -210,7 +210,6 @@ export interface AssyDefectHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建AssyDefectHeader DTO
  * 对应前端 AssyDefectHeaderCreate
@@ -314,7 +313,6 @@ export interface AssyDefectHeaderCreate {
 
 }
 
-
 /**
  * 更新AssyDefectHeader DTO
  * 继承 TaktAssyDefectHeaderCreateDto，添加 AssyDefectHeaderId 字段
@@ -330,10 +328,9 @@ export interface AssyDefectHeaderUpdate extends AssyDefectHeaderCreate {
   /**
    * 组立不良明细列表（子表，级联保存）
    */
-  lines?: any;
+  lines?: AssyDefectLineUpdate[];
 
 }
-
 
 /**
  * AssyDefectHeader 导入模板行 DTO
@@ -438,7 +435,6 @@ export interface AssyDefectHeaderTemplate {
 
 }
 
-
 /**
  * AssyDefectHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 AssyDefectHeaderImport
@@ -541,7 +537,6 @@ export interface AssyDefectHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * AssyDefectHeader 导出 DTO（独立实现，不继承响应 Dto）

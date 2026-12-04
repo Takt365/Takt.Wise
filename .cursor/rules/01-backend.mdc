@@ -148,11 +148,12 @@ HTTP 路由、权限末段与前端 API 完整映射见 `@.cursor/rules/12-crud.
   - **「xxx类型」字段（强制）**：`ColumnDescription` / XML 摘要语义为「…类型」时，属性名**必须**以 `Type` 结尾（如 `生成模板类型` → `GenTemplateType`，列名 `gen_template_type`）；❌ 禁止用 `Category`/`Kind`/`Class` 等代替 `Type`（`DictHeaderCode` 等字典主档编码字段除外）
   - **可不**再加实体前缀（本表语义已足够、或列名已表达领域）：
     - 内容与运营：`Content`、`Summary`、`Description`、`Tags`、`Attachments`
-    - 时间：`PublishTime`、`ExpireTime`、`EffectiveTime`
+    - 时间：`PublishTime`、`ExpireTime`（内容发布/下架时刻；≠ 主数据有效期）
     - 统计：`ViewCount`、`ReadCount` 等
     - 布尔：`IsTop`、`IsScheduled`、`IsRecommended` 等
     - 复合业务：`TargetScope`、`TargetDepartments`、`ParentId`、`SortOrder`、`TopPriority`、`DeptId`
     - 基类：`TenantCode`、`CompanyCode`、`Remark`、`ExtField` 等（见 `TaktEntityBase`）
+  - **有效起始日/有效截止日（强制，全库统一）**：主数据/条件/费率等「有效期」字段一律 **`ValidFrom` / `ValidTo`**（列名 `valid_from` / `valid_to`；前端 `validFrom` / `validTo`；范围查询 `ValidFromStart`/`ValidFromEnd`、`ValidToStart`/`ValidToEnd`）。**`ValidTo` 默认一律 `9999-12-31`（C# `new DateTime(9999, 12, 31, 23, 59, 59)`；前端表单 `'9999-12-31'`）**，表示长期有效；❌ 禁止用 `null`/空表示永久、禁止业务特例默认（如报价「加一个月减一天」）。❌ **禁止** `EffectiveDate` / `ExpiryDate` / `ValidFromDate` / `ValidToDate` 及同义混用；❌ **禁止** 旧名列/属性/兼容视图/双写。复合语义可加业务前缀并以 Valid 结尾（如 `SourceBomValidFrom`、`MaintenanceValidTo`；维保到期仍可空，不强制套本默认）。内容运营下架时刻仍用 `ExpireTime` / `*ExpireTime`，不套用本条。参照：`TaktCostCenter`、`TaktWorkCenterHeader`、`TaktExchangeRate`。
   - **实体属性顺序（标量末段四种，导航属性之前，强制）**：
     - `RelatedPlant` + `SortOrder` + `*Status` → `RelatedPlant` → `SortOrder` → `*Status`
     - `SortOrder` + `*Status` → `SortOrder` → `*Status`

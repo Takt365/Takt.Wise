@@ -18,8 +18,10 @@ import type {
 import type {
   CultureHeader,
   CultureHeaderCreate,
-  CultureSort,
-  CultureHeaderUpdate
+  CultureHeaderQuery,
+  CultureHeaderUpdate,
+  CultureQuery,
+  CultureSort
 } from '@/types/foundation/cultureHeader.types';
 
 /**
@@ -37,7 +39,7 @@ const CULTURE_API_BASE = 'TaktCultureHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CultureHeader>>} 分页结果
  */
-export function getCultureList(queryDto: any): Promise<TaktPagedResult<CultureHeader>> {
+export function getCultureList(queryDto: CultureQuery): Promise<TaktPagedResult<CultureHeader>> {
   return request<TaktPagedResult<CultureHeader>>({
     url: `${CULTURE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +202,7 @@ export function importCultureHeader(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCultureHeader(
-  query?: any,
+  query?: CultureHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

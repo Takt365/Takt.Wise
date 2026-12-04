@@ -98,10 +98,11 @@ public interface ITaktHolidayService
     Task<(string fileName, byte[] fileContent)> ExportHolidayAsync(TaktHolidayQueryDto? query = null, string? sheetName = null, string? fileName = null);
 
     /// <summary>
-    /// 获取服务器当日、指定租户与公司下的假日主题色与问候信息
+    /// 获取服务器当日、指定租户与公司与语言下的假日主题色与问候信息
     /// </summary>
     /// <param name="tenantCode">租户编码（登录页须显式传入，与 X-Tenant-Code 一致）</param>
     /// <param name="companyCode">公司编码（登录预览语言接口解析的默认公司）</param>
+    /// <param name="cultureCode">区域文化（界面语言；假日按语言区分；空则回落公司 CultureCode）</param>
     /// <returns>假日主题 DTO；无匹配记录时 IsHolidayToday 为 false、HolidayTheme 为空</returns>
-    Task<TaktHolidayThemeDto> GetHolidayThemeAsync(string tenantCode, string companyCode);
+    Task<TaktHolidayThemeDto> GetHolidayThemeAsync(string tenantCode, string companyCode, string? cultureCode = null);
 }

@@ -205,6 +205,7 @@
  * 品质成本报告：保证按记录组、问题按机种、事故按废弃组汇总金额
  */
 import { message } from 'ant-design-vue'
+import { readExportDownload } from '@/utils/taktExternalNormalize'
 import { useI18n } from 'vue-i18n'
 import {
   exportQualityCostReport,
@@ -219,11 +220,7 @@ import { useTenantStore } from '@/stores/identity/useTenantStore'
 import type { QualityCostReportRow } from '@/types/logistics/quality/cost/qualityCostReport.types'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { taktTrendExportFileNames } from '@/utils/naming'
-import {
-  ensureTaktPaginationConfigAsync,
-  getTaktDefaultPageIndex,
-  getTaktDefaultPageSize,
-} from '@/utils/taktPaged'
+import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { measureConstrainedTableScrollY, TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 
 const { t } = useI18n()
@@ -259,9 +256,9 @@ const rows = ref<QualityCostReportRow[]>([])
 /** 总行数 */
 const total = ref(0)
 /** 页码 */
-const pageIndex = ref(1)
+const pageIndex = ref(getTaktDefaultPageIndex())
 /** 页大小 */
-const pageSize = ref(20)
+const pageSize = ref(getTaktDefaultPageSize())
 /** 表格容器。写在 v-for 里时 Vue 会收成数组 */
 const tableWrapRef = ref<HTMLElement | HTMLElement[] | null>(null)
 /** 表体高度观察 */
@@ -476,10 +473,11 @@ async function handleExport() {
       sheetName,
       exportName,
     )
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+    const download = readExportDownload(exportMeta)
+    const blob = download.blob
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase,
     })
     const url = window.URL.createObjectURL(blob)

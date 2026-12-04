@@ -19,6 +19,7 @@ import type {
   IqcDefectHandling,
   IqcDefectHandlingCreate,
   IqcDefectHandlingObsolete,
+  IqcDefectHandlingQuery,
   IqcDefectHandlingStatus,
   IqcDefectHandlingUpdate
 } from '@/types/logistics/quality/operation/iqcDefectHandling.types';
@@ -38,7 +39,7 @@ const IQC_DEFECT_HANDLING_API_BASE = 'TaktIqcDefectHandlings';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<IqcDefectHandling>>} 分页结果
  */
-export function getIqcDefectHandlingList(queryDto: any): Promise<TaktPagedResult<IqcDefectHandling>> {
+export function getIqcDefectHandlingList(queryDto: IqcDefectHandlingQuery): Promise<TaktPagedResult<IqcDefectHandling>> {
   return request<TaktPagedResult<IqcDefectHandling>>({
     url: `${IQC_DEFECT_HANDLING_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importIqcDefectHandling(file: globalThis.File, sheetName?: strin
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportIqcDefectHandling(
-  query?: any,
+  query?: IqcDefectHandlingQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

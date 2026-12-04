@@ -85,7 +85,7 @@ CREATE TABLE #source_detail (
   [source_2nd_vendor] NVARCHAR(MAX),
   [source_instruction] NVARCHAR(MAX),
   [source_old_part_disposition] NVARCHAR(MAX),
-  [source_bom_effective_date] DATE,
+  [source_bom_valid_from] DATE,
   [created_at] DATETIME
 );
 
@@ -211,7 +211,7 @@ INSERT INTO #source_detail (
   [source_new_material_code],[source_new_material_description],[source_new_usage_quantity],
   [source_new_item_position],[source_bom_code],
   [source_compatibility],[source_2nd_vendor],[source_instruction],
-  [source_old_part_disposition],[source_bom_effective_date],[created_at]
+  [source_old_part_disposition],[source_bom_valid_from],[created_at]
 )
 SELECT
   S.rn,
@@ -233,7 +233,7 @@ SELECT
   S.source_2nd_vendor,
   S.source_instruction,
   S.source_old_part_disposition,
-  S.source_bom_effective_date,
+  S.source_bom_valid_from,
   S.created_at
 FROM (
   SELECT
@@ -253,7 +253,7 @@ FROM (
     ISNULL(CAST(Sub.[D_SAP_ZPABD_S014] AS NVARCHAR(MAX)), N'') AS source_2nd_vendor,
     ISNULL(CAST(Sub.[D_SAP_ZPABD_S015] AS NVARCHAR(MAX)), N'') AS source_instruction,
     ISNULL(CAST(Sub.[D_SAP_ZPABD_S016] AS NVARCHAR(MAX)), N'') AS source_old_part_disposition,
-    TRY_CONVERT(DATE, NULLIF(LTRIM(RTRIM(Sub.[D_SAP_ZPABD_S017])), N''), 23) AS source_bom_effective_date,
+    TRY_CONVERT(DATE, NULLIF(LTRIM(RTRIM(Sub.[D_SAP_ZPABD_S017])), N''), 23) AS source_bom_valid_from,
     COALESCE(TRY_CAST(Sub.[CreateTime] AS DATETIME), @now) AS created_at,
     ROW_NUMBER() OVER (
       ORDER BY
@@ -619,7 +619,7 @@ DECLARE @detail_before_dedupe INT = (SELECT COUNT(*) FROM #source_detail);
         LTRIM(RTRIM(ISNULL([source_bom_code], N''))),
         LTRIM(RTRIM(ISNULL([source_old_item_position], N''))),
         LTRIM(RTRIM(ISNULL([source_new_item_position], N''))),
-        ISNULL([source_bom_effective_date], CAST('1900-01-01' AS DATE))
+        ISNULL([source_bom_valid_from], CAST('1900-01-01' AS DATE))
       ORDER BY [rn]
     ) AS [bk_rn]
   FROM #source_detail
@@ -664,7 +664,7 @@ RAISERROR(@progress_msg, 10, 1) WITH NOWAIT;
         LEFT(LTRIM(RTRIM(ISNULL(X.[source_bom_code], N''))), 400), N'|',
         LEFT(LTRIM(RTRIM(ISNULL(X.[source_old_item_position], N''))), 400), N'|',
         LEFT(LTRIM(RTRIM(ISNULL(X.[source_new_item_position], N''))), 400), N'|',
-        CONVERT(VARCHAR(10), ISNULL(X.[source_bom_effective_date], CAST('1900-01-01' AS DATE)), 23)
+        CONVERT(VARCHAR(10), ISNULL(X.[source_bom_valid_from], CAST('1900-01-01' AS DATE)), 23)
       )
     ) AS [bk_hash],
     ROW_NUMBER() OVER (
@@ -681,7 +681,7 @@ RAISERROR(@progress_msg, 10, 1) WITH NOWAIT;
             LEFT(LTRIM(RTRIM(ISNULL(X.[source_bom_code], N''))), 400), N'|',
             LEFT(LTRIM(RTRIM(ISNULL(X.[source_old_item_position], N''))), 400), N'|',
             LEFT(LTRIM(RTRIM(ISNULL(X.[source_new_item_position], N''))), 400), N'|',
-            CONVERT(VARCHAR(10), ISNULL(X.[source_bom_effective_date], CAST('1900-01-01' AS DATE)), 23)
+            CONVERT(VARCHAR(10), ISNULL(X.[source_bom_valid_from], CAST('1900-01-01' AS DATE)), 23)
           )
         )
       ORDER BY X.[is_deleted] ASC, X.[id] ASC
@@ -724,7 +724,7 @@ LEFT JOIN #detail_idmap M
         LEFT(LTRIM(RTRIM(ISNULL(S.[source_bom_code], N''))), 400), N'|',
         LEFT(LTRIM(RTRIM(ISNULL(S.[source_old_item_position], N''))), 400), N'|',
         LEFT(LTRIM(RTRIM(ISNULL(S.[source_new_item_position], N''))), 400), N'|',
-        CONVERT(VARCHAR(10), ISNULL(S.[source_bom_effective_date], CAST('1900-01-01' AS DATE)), 23)
+        CONVERT(VARCHAR(10), ISNULL(S.[source_bom_valid_from], CAST('1900-01-01' AS DATE)), 23)
       )
     );
 
@@ -875,7 +875,7 @@ WHEN NOT MATCHED THEN
     [source_new_item_position],[source_bom_code],
     [source_compatibility],[source_2nd_vendor],
     [source_instruction],[source_old_part_disposition],
-    [source_bom_effective_date],[tenant_code],[company_code],[plant_code],[culture_code],
+    [source_bom_valid_from],[tenant_code],[company_code],[plant_code],[culture_code],
     [created_by],[created_at],[updated_by],[updated_at],[is_deleted]
   )
   VALUES (
@@ -889,7 +889,7 @@ WHEN NOT MATCHED THEN
     S.[source_new_item_position],S.[source_bom_code],
     S.[source_compatibility],S.[source_2nd_vendor],
     S.[source_instruction],S.[source_old_part_disposition],
-    S.[source_bom_effective_date],@tenant_code,@company_code,@plant_code,@culture_code,
+    S.[source_bom_valid_from],@tenant_code,@company_code,@plant_code,@culture_code,
     @sync_user_id,COALESCE(S.[created_at], @now),@sync_user_id,@now,0
   )
 OUTPUT S.rn, $action, INSERTED.[id], INSERTED.[source_ec_header_id], INSERTED.[source_old_material_code]

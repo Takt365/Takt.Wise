@@ -19,6 +19,7 @@ import type {
   SerialOutboundLine,
   SerialOutboundLineCreate,
   SerialOutboundLineObsolete,
+  SerialOutboundLineQuery,
   SerialOutboundLineUpdate
 } from '@/types/logistics/serial/outboundLine.types';
 
@@ -37,7 +38,7 @@ const SERIAL_OUTBOUND_ITEM_API_BASE = 'TaktSerialOutboundLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SerialOutboundLine>>} 分页结果
  */
-export function getSerialOutboundLineList(queryDto: any): Promise<TaktPagedResult<SerialOutboundLine>> {
+export function getSerialOutboundLineList(queryDto: SerialOutboundLineQuery): Promise<TaktPagedResult<SerialOutboundLine>> {
   return request<TaktPagedResult<SerialOutboundLine>>({
     url: `${SERIAL_OUTBOUND_ITEM_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importSerialOutboundLine(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSerialOutboundLine(
-  query?: any,
+  query?: SerialOutboundLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

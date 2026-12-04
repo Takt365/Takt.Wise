@@ -56,8 +56,6 @@ public class TaktPurchaseOrderLineDto : TaktCompanyDtoBase
     /// </summary>
     public int LineNumber { get; set; } = 0;
 
-
-
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
@@ -74,16 +72,6 @@ public class TaktPurchaseOrderLineDto : TaktCompanyDtoBase
     public string? MaterialSpecification { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
-    /// </summary>
-    public string? PurchaseConditionCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 采购条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
-    /// </summary>
-    public int? PurchaseConditionLineNumber { get; set; }
-
-    /// <summary>
     /// 供应商物料编码
     /// </summary>
     public string? SupplierMaterialCode { get; set; } = string.Empty;
@@ -97,7 +85,6 @@ public class TaktPurchaseOrderLineDto : TaktCompanyDtoBase
     /// 订购数量（基本单位数量）
     /// </summary>
     public decimal OrderQuantity { get; set; }
-
 
     /// <summary>
     /// 定价条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
@@ -139,7 +126,6 @@ public class TaktPurchaseOrderLineDto : TaktCompanyDtoBase
     /// </summary>
     public int MinOrderQuantity { get; set; } = 0;
 
-
     /// <summary>
     /// 已入库数量（基本单位数量）
     /// </summary>
@@ -166,19 +152,9 @@ public class TaktPurchaseOrderLineDto : TaktCompanyDtoBase
     public decimal PurchaseUnitPrice { get; set; }
 
     /// <summary>
-    /// 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
+    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
     /// </summary>
-    public decimal DiscountRate { get; set; }
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal DiscountAmount { get; set; }
-
-    /// <summary>
-    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
-    /// </summary>
-    public string? TaxCode { get; set; } = string.Empty;
+    public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 含税金额
@@ -293,8 +269,6 @@ public class TaktPurchaseOrderLineQueryDto : TaktPagedQuery
     /// </summary>
     public int? LineNumber { get; set; }
 
-
-
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
@@ -311,16 +285,6 @@ public class TaktPurchaseOrderLineQueryDto : TaktPagedQuery
     public string? MaterialSpecification { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
-    /// </summary>
-    public string? PurchaseConditionCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 采购条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
-    /// </summary>
-    public int? PurchaseConditionLineNumber { get; set; }
-
-    /// <summary>
     /// 供应商物料编码
     /// </summary>
     public string? SupplierMaterialCode { get; set; } = string.Empty;
@@ -334,7 +298,6 @@ public class TaktPurchaseOrderLineQueryDto : TaktPagedQuery
     /// 订购数量（基本单位数量）
     /// </summary>
     public decimal? OrderQuantity { get; set; }
-
 
     /// <summary>
     /// 定价条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
@@ -384,8 +347,7 @@ public class TaktPurchaseOrderLineQueryDto : TaktPagedQuery
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
-
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 已入库数量（基本单位数量）
@@ -413,19 +375,9 @@ public class TaktPurchaseOrderLineQueryDto : TaktPagedQuery
     public decimal? PurchaseUnitPrice { get; set; }
 
     /// <summary>
-    /// 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
+    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
     /// </summary>
-    public decimal? DiscountRate { get; set; }
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal? DiscountAmount { get; set; }
-
-    /// <summary>
-    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
-    /// </summary>
-    public string? TaxCode { get; set; } = string.Empty;
+    public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 含税金额
@@ -564,8 +516,6 @@ public class TaktPurchaseOrderLineCreateDto
     /// </summary>
     public int LineNumber { get; set; } = 0;
 
-
-
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
@@ -583,16 +533,6 @@ public class TaktPurchaseOrderLineCreateDto
     public string? MaterialSpecification { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
-    /// </summary>
-    public string? PurchaseConditionCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 采购条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
-    /// </summary>
-    public int? PurchaseConditionLineNumber { get; set; }
-
-    /// <summary>
     /// 供应商物料编码
     /// </summary>
     public string? SupplierMaterialCode { get; set; } = string.Empty;
@@ -607,7 +547,6 @@ public class TaktPurchaseOrderLineCreateDto
     /// 订购数量（基本单位数量）
     /// </summary>
     public decimal OrderQuantity { get; set; }
-
 
     /// <summary>
     /// 定价条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
@@ -649,7 +588,6 @@ public class TaktPurchaseOrderLineCreateDto
     /// </summary>
     public int MinOrderQuantity { get; set; } = 0;
 
-
     /// <summary>
     /// 已入库数量（基本单位数量）
     /// </summary>
@@ -676,19 +614,9 @@ public class TaktPurchaseOrderLineCreateDto
     public decimal PurchaseUnitPrice { get; set; }
 
     /// <summary>
-    /// 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
+    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
     /// </summary>
-    public decimal DiscountRate { get; set; }
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal DiscountAmount { get; set; }
-
-    /// <summary>
-    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
-    /// </summary>
-    public string? TaxCode { get; set; } = string.Empty;
+    public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 含税金额
@@ -879,8 +807,6 @@ public class TaktPurchaseOrderLineTemplateDto
     /// </summary>
     public int? LineNumber { get; set; }
 
-
-
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
@@ -897,16 +823,6 @@ public class TaktPurchaseOrderLineTemplateDto
     public string? MaterialSpecification { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
-    /// </summary>
-    public string? PurchaseConditionCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 采购条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
-    /// </summary>
-    public int? PurchaseConditionLineNumber { get; set; }
-
-    /// <summary>
     /// 供应商物料编码
     /// </summary>
     public string? SupplierMaterialCode { get; set; } = string.Empty;
@@ -920,7 +836,6 @@ public class TaktPurchaseOrderLineTemplateDto
     /// 订购数量（基本单位数量）
     /// </summary>
     public decimal? OrderQuantity { get; set; }
-
 
     /// <summary>
     /// 定价条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
@@ -960,8 +875,7 @@ public class TaktPurchaseOrderLineTemplateDto
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
-
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 已入库数量（基本单位数量）
@@ -989,19 +903,9 @@ public class TaktPurchaseOrderLineTemplateDto
     public decimal? PurchaseUnitPrice { get; set; }
 
     /// <summary>
-    /// 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
+    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
     /// </summary>
-    public decimal? DiscountRate { get; set; }
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal? DiscountAmount { get; set; }
-
-    /// <summary>
-    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
-    /// </summary>
-    public string? TaxCode { get; set; } = string.Empty;
+    public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 含税金额
@@ -1127,8 +1031,6 @@ public class TaktPurchaseOrderLineImportDto
     /// </summary>
     public int? LineNumber { get; set; }
 
-
-
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
@@ -1145,16 +1047,6 @@ public class TaktPurchaseOrderLineImportDto
     public string? MaterialSpecification { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
-    /// </summary>
-    public string? PurchaseConditionCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 采购条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
-    /// </summary>
-    public int? PurchaseConditionLineNumber { get; set; }
-
-    /// <summary>
     /// 供应商物料编码
     /// </summary>
     public string? SupplierMaterialCode { get; set; } = string.Empty;
@@ -1168,7 +1060,6 @@ public class TaktPurchaseOrderLineImportDto
     /// 订购数量（基本单位数量）
     /// </summary>
     public decimal? OrderQuantity { get; set; }
-
 
     /// <summary>
     /// 定价条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
@@ -1208,8 +1099,7 @@ public class TaktPurchaseOrderLineImportDto
     /// <summary>
     /// 最小起订量（基本单位数量）
     /// </summary>
-    public decimal? MinOrderQuantity { get; set; }
-
+    public int? MinOrderQuantity { get; set; }
 
     /// <summary>
     /// 已入库数量（基本单位数量）
@@ -1237,19 +1127,9 @@ public class TaktPurchaseOrderLineImportDto
     public decimal? PurchaseUnitPrice { get; set; }
 
     /// <summary>
-    /// 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
+    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
     /// </summary>
-    public decimal? DiscountRate { get; set; }
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal? DiscountAmount { get; set; }
-
-    /// <summary>
-    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
-    /// </summary>
-    public string? TaxCode { get; set; } = string.Empty;
+    public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 含税金额
@@ -1375,8 +1255,6 @@ public class TaktPurchaseOrderLineExportDto
     /// </summary>
     public int LineNumber { get; set; } = 0;
 
-
-
     /// <summary>
     /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
     /// </summary>
@@ -1393,16 +1271,6 @@ public class TaktPurchaseOrderLineExportDto
     public string? MaterialSpecification { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
-    /// </summary>
-    public string? PurchaseConditionCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 采购条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
-    /// </summary>
-    public int? PurchaseConditionLineNumber { get; set; }
-
-    /// <summary>
     /// 供应商物料编码
     /// </summary>
     public string? SupplierMaterialCode { get; set; } = string.Empty;
@@ -1416,7 +1284,6 @@ public class TaktPurchaseOrderLineExportDto
     /// 订购数量（基本单位数量）
     /// </summary>
     public decimal OrderQuantity { get; set; }
-
 
     /// <summary>
     /// 定价条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
@@ -1458,7 +1325,6 @@ public class TaktPurchaseOrderLineExportDto
     /// </summary>
     public int MinOrderQuantity { get; set; } = 0;
 
-
     /// <summary>
     /// 已入库数量（基本单位数量）
     /// </summary>
@@ -1485,19 +1351,9 @@ public class TaktPurchaseOrderLineExportDto
     public decimal PurchaseUnitPrice { get; set; }
 
     /// <summary>
-    /// 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
+    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
     /// </summary>
-    public decimal DiscountRate { get; set; }
-
-    /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    public decimal DiscountAmount { get; set; }
-
-    /// <summary>
-    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
-    /// </summary>
-    public string? TaxCode { get; set; } = string.Empty;
+    public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 含税金额

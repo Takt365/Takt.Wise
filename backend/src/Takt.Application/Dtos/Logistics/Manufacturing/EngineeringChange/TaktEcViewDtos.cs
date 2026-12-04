@@ -640,6 +640,11 @@ public class TaktEcKanbanExportDto
 public class TaktEcKanbanQueryDto : TaktPagedQuery
 {
     /// <summary>
+    /// 列表页签（分页粒度）：production=生管脊柱行；pur/iqc/mc/mtl=本部门完整业务行。缺省 production
+    /// </summary>
+    public string? PanelKey { get; set; }
+
+    /// <summary>
     /// 设变单号
     /// </summary>
     public string? EcNo { get; set; }

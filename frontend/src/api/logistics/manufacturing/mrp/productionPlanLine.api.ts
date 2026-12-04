@@ -19,6 +19,7 @@ import type {
   ProductionPlanLine,
   ProductionPlanLineCreate,
   ProductionPlanLineObsolete,
+  ProductionPlanLineQuery,
   ProductionPlanLineUpdate
 } from '@/types/logistics/manufacturing/mrp/productionPlanLine.types';
 
@@ -37,7 +38,7 @@ const PRODUCTION_PLAN_ITEM_API_BASE = 'TaktProductionPlanLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ProductionPlanLine>>} 分页结果
  */
-export function getProductionPlanLineList(queryDto: any): Promise<TaktPagedResult<ProductionPlanLine>> {
+export function getProductionPlanLineList(queryDto: ProductionPlanLineQuery): Promise<TaktPagedResult<ProductionPlanLine>> {
   return request<TaktPagedResult<ProductionPlanLine>>({
     url: `${PRODUCTION_PLAN_ITEM_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importProductionPlanLine(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportProductionPlanLine(
-  query?: any,
+  query?: ProductionPlanLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

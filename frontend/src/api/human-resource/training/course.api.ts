@@ -18,6 +18,7 @@ import type {
 import type {
   TrainingCourse,
   TrainingCourseCreate,
+  TrainingCourseQuery,
   TrainingCourseSort,
   TrainingCourseStatus,
   TrainingCourseUpdate
@@ -38,7 +39,7 @@ const TRAINING_COURSE_API_BASE = 'TaktTrainingCourses';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<TrainingCourse>>} 分页结果
  */
-export function getTrainingCourseList(queryDto: any): Promise<TaktPagedResult<TrainingCourse>> {
+export function getTrainingCourseList(queryDto: TrainingCourseQuery): Promise<TaktPagedResult<TrainingCourse>> {
   return request<TaktPagedResult<TrainingCourse>>({
     url: `${TRAINING_COURSE_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importTrainingCourse(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTrainingCourse(
-  query?: any,
+  query?: TrainingCourseQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

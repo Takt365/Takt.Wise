@@ -445,6 +445,7 @@
  * @module views/logistics/quality/operation/fqc-order-item
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -639,7 +640,7 @@ function syncMasterSelection(record: FqcOrderLineRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as FqcOrderLineRowRecord
+  const row = adaptGeneratedRecord<FqcOrderLineRowRecord>(record)
   const key = getFqcOrderLineId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -669,8 +670,8 @@ async function loadFqcOrderLineDetail(record: FqcOrderLineRowRecord): Promise<Fq
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as FqcOrderLine
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -685,7 +686,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'fqcOrderLineId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'fqcOrderLineId') ?? ''
   },
   {
     title: pi.label('fqcOrderHeaderId'),
@@ -694,7 +695,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'fqcOrderHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'fqcOrderHeaderId') ?? ''
   },
   {
     title: pi.label('fqcOrderCode'),
@@ -703,7 +704,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'fqcOrderCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'fqcOrderCode') ?? ''
   },
   {
     title: pi.label('lineNumber'),
@@ -712,7 +713,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'lineNumber') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'lineNumber') ?? ''
   },
   {
     title: pi.label('materialCode'),
@@ -721,7 +722,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'materialCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'materialCode') ?? ''
   },
   {
     title: pi.label('materialDescription'),
@@ -730,7 +731,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'materialDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'materialDescription') ?? ''
   },
   {
     title: pi.label('prodBatch'),
@@ -739,7 +740,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'prodBatch') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'prodBatch') ?? ''
   },
   {
     title: pi.label('warehouseQuantity'),
@@ -748,7 +749,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'warehouseQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'warehouseQuantity') ?? ''
   },
   {
     title: pi.label('standardCode'),
@@ -757,7 +758,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'standardCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'standardCode') ?? ''
   },
   {
     title: pi.label('samplingSchemeCode'),
@@ -766,7 +767,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'samplingSchemeCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'samplingSchemeCode') ?? ''
   },
   {
     title: pi.label('inspectionMethod'),
@@ -783,7 +784,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'sampleQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'sampleQuantity') ?? ''
   },
   {
     title: pi.label('qualifiedQuantity'),
@@ -792,7 +793,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'qualifiedQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'qualifiedQuantity') ?? ''
   },
   {
     title: pi.label('unqualifiedQuantity'),
@@ -801,7 +802,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'unqualifiedQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'unqualifiedQuantity') ?? ''
   },
   {
     title: pi.label('inspectionReturnQuantity'),
@@ -810,7 +811,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'inspectionReturnQuantity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'inspectionReturnQuantity') ?? ''
   },
   {
     title: pi.label('sampleSerialCode'),
@@ -819,7 +820,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'sampleSerialCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'sampleSerialCode') ?? ''
   },
   {
     title: pi.label('inspectionDescription'),
@@ -828,7 +829,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'inspectionDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'inspectionDescription') ?? ''
   },
   {
     title: pi.label('inspectorBy'),
@@ -837,7 +838,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'inspectorBy') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'inspectorBy') ?? ''
   },
   {
     title: pi.label('inspectionDate'),
@@ -846,7 +847,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFqcOrderLineField(record, 'inspectionDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFqcOrderLineField(record, 'inspectionDate') ?? ''
   },
   {
     title: pi.label('judgeStatus'),
@@ -888,15 +889,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getFqcOrderLineId = (record: FqcOrderLineRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getFqcOrderLineField = (record: any, field: string): any => record?.[field]
+const getFqcOrderLineField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -906,7 +906,7 @@ const getFqcOrderLineDictValue = (
   record: FqcOrderLineRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -947,9 +947,9 @@ async function loadData() {
     const res = await getFqcOrderLineList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[FqcOrderLine] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1039,13 +1039,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateFqcOrderLine(id, payload as any)
+      await updateFqcOrderLine(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createFqcOrderLine(payload as any)
+      await createFqcOrderLine(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1074,7 +1074,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getFqcOrderLineTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1111,12 +1111,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1127,9 +1128,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[FqcOrderLine] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1142,7 +1143,9 @@ async function handleDeleteOne(record: FqcOrderLineRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteFqcOrderLineById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteFqcOrderLineById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1164,7 +1167,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteFqcOrderLineBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []

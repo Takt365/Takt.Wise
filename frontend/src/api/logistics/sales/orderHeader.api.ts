@@ -18,6 +18,7 @@ import type {
 import type {
   SalesOrderHeader,
   SalesOrderHeaderCreate,
+  SalesOrderHeaderQuery,
   SalesOrderHeaderStatus,
   SalesOrderHeaderUpdate
 } from '@/types/logistics/sales/orderHeader.types';
@@ -37,7 +38,7 @@ const SALES_ORDER_HEADER_API_BASE = 'TaktSalesOrderHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesOrderHeader>>} 分页结果
  */
-export function getSalesOrderHeaderList(queryDto: any): Promise<TaktPagedResult<SalesOrderHeader>> {
+export function getSalesOrderHeaderList(queryDto: SalesOrderHeaderQuery): Promise<TaktPagedResult<SalesOrderHeader>> {
   return request<TaktPagedResult<SalesOrderHeader>>({
     url: `${SALES_ORDER_HEADER_API_BASE}/list`,
     method: 'get',
@@ -192,6 +193,57 @@ export function importSalesOrderHeader(file: globalThis.File, sheetName?: string
 }
 
 /**
+ * 销售订单金额计算入参
+ */
+export interface SalesOrderRoundingRequest {
+  /** 税码。为空时按 salesOrderHeaderId 读取主表税码 */
+  taxCode?: string
+  /** 销售订单主键 */
+  salesOrderHeaderId?: string
+  /** 明细数量、单价、价格单位 */
+  lines: Array<{
+    orderQuantity: number
+    salesPerUnit: number
+    salesUnitPrice: number
+    isObsolete?: number
+  }>
+}
+
+/**
+ * 销售订单金额计算结果
+ */
+export interface SalesOrderRoundingResult {
+  /** 订单总数量 */
+  totalQuantity: number
+  /** 订单总金额 */
+  totalAmount: number
+  /** 税费总金额 */
+  taxAmount: number
+  /** 实付金额（订单总金额 + 税费总金额） */
+  actualAmount: number
+  /** 明细金额，顺序与入参一致 */
+  lines: Array<{
+    untaxedAmount: number
+    taxAmount: number
+    taxIncludedAmount: number
+    salesAmount: number
+  }>
+}
+
+/**
+ * 计算销售订单总数量、总金额、税费总金额及明细金额
+ * @param {SalesOrderRoundingRequest} dto 税码与明细数量、单价、价格单位
+ * @returns {Promise<SalesOrderRoundingResult>} 计算结果
+ */
+export function calculateSalesOrderRounding(dto: SalesOrderRoundingRequest): Promise<SalesOrderRoundingResult> {
+  return request<SalesOrderRoundingResult>({
+    url: 'TaktSales/order',
+    method: 'post',
+    data: dto,
+  });
+}
+
+/**
  * 导出销售订单
  * @param {any} query query
  * @param {string} sheetName sheetName
@@ -199,7 +251,7 @@ export function importSalesOrderHeader(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalesOrderHeader(
-  query?: any,
+  query?: SalesOrderHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

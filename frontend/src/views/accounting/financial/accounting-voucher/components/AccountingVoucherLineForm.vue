@@ -541,6 +541,7 @@
  */
 
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useAccountingVoucherLineI18n } from '../composables/useVoucherLineI18n'
 
@@ -612,7 +613,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   debitCreditIndicator: "S",
@@ -643,7 +644,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.accountingVoucherLineId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -655,7 +656,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -862,7 +863,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（含主表外键 accountingVoucherHeaderId） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -1006,7 +1007,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.accountingVoucherLineId)
+  applyScopeDefaults(formState, !props.formData?.accountingVoucherLineId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

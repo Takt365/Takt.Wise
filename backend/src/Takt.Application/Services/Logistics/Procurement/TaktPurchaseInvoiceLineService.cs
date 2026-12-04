@@ -428,6 +428,7 @@ public class TaktPurchaseInvoiceLineService : TaktServiceBase, ITaktPurchaseInvo
                 || (x.PurchaseOrderCode != null && x.PurchaseOrderCode.Contains(keywords))
                 || (x.AccountAssignmentSeq != null && x.AccountAssignmentSeq.Contains(keywords))
                 || (x.MaterialCode != null && x.MaterialCode.Contains(keywords))
+                || (x.MaterialDescription != null && x.MaterialDescription.Contains(keywords))
                 || (x.ValuationArea != null && x.ValuationArea.Contains(keywords))
                 || (x.DebitCreditIndicator != null && x.DebitCreditIndicator.Contains(keywords))
                 || (x.TaxCode != null && x.TaxCode.Contains(keywords))
@@ -505,6 +506,12 @@ public class TaktPurchaseInvoiceLineService : TaktServiceBase, ITaktPurchaseInvo
         {
             var materialCode = queryDto.MaterialCode;
             exp = exp.And(x => x.MaterialCode != null && x.MaterialCode.Contains(materialCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialDescription))
+        {
+            var materialDescription = queryDto.MaterialDescription;
+            exp = exp.And(x => x.MaterialDescription != null && x.MaterialDescription.Contains(materialDescription));
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.ValuationArea))
@@ -756,6 +763,10 @@ public class TaktPurchaseInvoiceLineService : TaktServiceBase, ITaktPurchaseInvo
             return true;
         }
         if (!string.IsNullOrWhiteSpace(queryDto.MaterialCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.MaterialDescription))
         {
             return true;
         }

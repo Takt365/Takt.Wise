@@ -18,6 +18,7 @@ import type {
 import type {
   VisitLog,
   VisitLogCreate,
+  VisitLogQuery,
   VisitLogUpdate
 } from '@/types/statistics/logging/visitLog.types';
 
@@ -36,7 +37,7 @@ const VISIT_LOG_API_BASE = 'TaktVisitLogs';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<VisitLog>>} 分页结果
  */
-export function getVisitLogList(queryDto: any): Promise<TaktPagedResult<VisitLog>> {
+export function getVisitLogList(queryDto: VisitLogQuery): Promise<TaktPagedResult<VisitLog>> {
   return request<TaktPagedResult<VisitLog>>({
     url: `${VISIT_LOG_API_BASE}/list`,
     method: 'get',
@@ -145,7 +146,7 @@ export function getVisitLogOptions(
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportVisitLog(
-  query?: any,
+  query?: VisitLogQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

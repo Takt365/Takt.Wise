@@ -117,8 +117,13 @@ import {
   getProductionTrendPlantOptionsUrl,
 } from '@/api/logistics/manufacturing/output/productionTrend.api'
 
-/** 期间最多 12 个月 */
-const { disabledDate, onCalendarChange, onOpenChange } = useAnalysisPeriodRangeLimit()
+import { TAKT_ANALYSIS_PERIOD_MAX_MONTHS } from '@/views/logistics/manufacturing/bom/material-cost/utils/bomMaterialCostHeaderPeriod'
+
+/** 本月可选；起止跨度不限（仅禁未来月） */
+const { disabledDate, onCalendarChange, onOpenChange } = useAnalysisPeriodRangeLimit(
+  TAKT_ANALYSIS_PERIOD_MAX_MONTHS,
+  { allowCurrentMonth: true, unlimitedSpan: true },
+)
 
 const plantCode = defineModel<string | undefined>('plantCode')
 /** 年月区间 */

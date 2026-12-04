@@ -64,18 +64,6 @@ public class TaktPurchaseOrderLine : TaktCompanyEntityBase
     public string? MaterialSpecification { get; set; }
 
     /// <summary>
-    /// 采购条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
-    /// </summary>
-    [SugarColumn(ColumnName = "purchase_condition_code", ColumnDescription = "采购条件编码", ColumnDataType = "nvarchar", Length = 20, IsNullable = true)]
-    public string? PurchaseConditionCode { get; set; }
-
-    /// <summary>
-    /// 采购条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
-    /// </summary>
-    [SugarColumn(ColumnName = "purchase_condition_line_number", ColumnDescription = "采购条件行号", ColumnDataType = "int", IsNullable = true)]
-    public int? PurchaseConditionLineNumber { get; set; }
-
-    /// <summary>
     /// 供应商物料编码
     /// </summary>
     [SugarColumn(ColumnName = "supplier_material_code", ColumnDescription = "供应商物料编码", ColumnDataType = "nvarchar", Length = 40, IsNullable = true)]
@@ -172,41 +160,29 @@ public class TaktPurchaseOrderLine : TaktCompanyEntityBase
     public decimal PurchaseUnitPrice { get; set; } = 0;
 
     /// <summary>
-    /// 折扣率（字典 logistics_sales_discount_rate_param 预设或手输；0-100，表示折扣百分比）
+    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
     /// </summary>
-    [SugarColumn(ColumnName = "discount_rate", ColumnDescription = "折扣率", ColumnDataType = "decimal", Length = 5, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal DiscountRate { get; set; } = 0;
+    [SugarColumn(ColumnName = "tax_code", ColumnDescription = "税码", ColumnDataType = "nvarchar", Length = 4, IsNullable = false, DefaultValue = "J2")]
+    public string TaxCode { get; set; } = "J2";
 
     /// <summary>
-    /// 折扣金额（精确到分，存储为整数，单位为分）
-    /// </summary>
-    [SugarColumn(ColumnName = "discount_amount", ColumnDescription = "折扣金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
-    public decimal DiscountAmount { get; set; } = 0;
-
-    /// <summary>
-    /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
-    /// </summary>
-    [SugarColumn(ColumnName = "tax_code", ColumnDescription = "税码", ColumnDataType = "nvarchar", Length = 4, IsNullable = true)]
-    public string? TaxCode { get; set; }
-
-    /// <summary>
-    /// 含税金额
+    /// 含税金额（未税金额 + 税费，保存时回填）
     /// </summary>
     [SugarColumn(ColumnName = "tax_included_amount", ColumnDescription = "含税金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
     public decimal TaxIncludedAmount { get; set; } = 0;
     /// <summary>
-    /// 未税金额
+    /// 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
     /// </summary>
     [SugarColumn(ColumnName = "untaxed_amount", ColumnDescription = "未税金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
     public decimal UntaxedAmount { get; set; } = 0;
     /// <summary>
-    /// 税费
+    /// 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
     /// </summary>
     [SugarColumn(ColumnName = "tax_amount", ColumnDescription = "税费", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
     public decimal TaxAmount { get; set; } = 0;
 
     /// <summary>
-    /// 采购金额
+    /// 采购金额（等于未税金额，小数 5 位，保存时回填）
     /// </summary>
     [SugarColumn(ColumnName = "purchase_amount", ColumnDescription = "采购金额", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
     public decimal PurchaseAmount { get; set; } = 0;
@@ -250,7 +226,7 @@ public class TaktPurchaseOrderLine : TaktCompanyEntityBase
     /// <summary>
     /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
     /// </summary>
-    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 4, IsNullable = true)]
+    [SugarColumn(ColumnName = "profit_center_code", ColumnDescription = "利润中心", ColumnDataType = "nvarchar", Length = 10, IsNullable = true)]
     public string? ProfitCenterCode { get; set; }
 
     /// <summary>

@@ -35,6 +35,9 @@
 
 import tailwindcss from '@tailwindcss/vite';
 import { readdirSync, readFileSync } from 'node:fs';
+import https from 'node:https';
+import type { ServerResponse } from 'node:http';
+import type { Socket } from 'node:net';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dayjs from 'dayjs';
@@ -46,6 +49,14 @@ import { AntDesignVueResolver } from 'unplugin-vue-components/resolvers';
 import mkcert from 'vite-plugin-mkcert';
 import { VitePWA } from 'vite-plugin-pwa';
 import { vitePluginLogger } from './src/config/viteDevPlugin.ts';
+
+/** 开发代理复用 HTTPS Agent（限制并发，避免菜单树风暴打满套接字后 ERR_HTTP_HEADERS_SENT 弄死 Vite） */
+const taktDevProxyHttpsAgent = new https.Agent({
+  keepAlive: true,
+  maxSockets: 32,
+  maxFreeSockets: 8,
+  rejectUnauthorized: false,
+});
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -200,52 +211,118 @@ function devServerUrlHintPlugin(useHttps: boolean, port: number, host: string | 
 // ---------------------------------------------------------------------------
 
 /**
- * 为代理附加 X-Forwarded-*（含真实客户端 IP，避免后端只看到 ::1）
+ * 给任意流/套接字挂上空 error 监听，避免 Unhandled 'error' event 直接退出 Node
+ * @param target 可能抛 error 的对象
  */
+function swallowStreamError(target: { on?: (event: string, listener: (...args: unknown[]) => void) => unknown } | null | undefined): void {
+  if (!target || typeof target.on !== 'function') {
+    return;
+  }
+  target.on('error', () => undefined);
+}
+
+/**
+ * 结束代理错误响应（HTTP ServerResponse 或 WS Socket）
+ * @param res 代理 error 回调第三参
+ */
+function endProxyErrorResponse(res: ServerResponse | Socket | undefined): void {
+  if (!res) {
+    return;
+  }
+  try {
+    if ('writableEnded' in res && res.writableEnded) {
+      return;
+    }
+    if ('writeHead' in res && typeof res.writeHead === 'function' && res.headersSent !== true) {
+      res.writeHead(502);
+      res.end();
+      return;
+    }
+    if ('destroy' in res && typeof res.destroy === 'function') {
+      res.destroy();
+      return;
+    }
+    if ('end' in res && typeof res.end === 'function') {
+      res.end();
+    }
+  } catch {
+    // 代理半断开时写响应可能再抛错，忽略以免二次弄死进程
+  }
+}
+
+/**
+ * 为代理附加 X-Forwarded-*（含真实客户端 IP，避免后端只看到 ::1）
+ * @description SignalR /connect 经 Vite 反代时，后端或浏览器断开 WS 会在 TLS socket 上抛
+ *   ECONNRESET（TLSWrap.onStreamRead）。未监听则 Node 以 Unhandled 'error' event 退出，
+ *   表现为必须重新 `npm run dev`。此处吞掉代理链路上的 socket error，并保留 X-Forwarded-*。
+ */
+/**
+ * 安全写代理请求头（连接已销毁 / 已发头时不可再 setHeader，否则 ERR_HTTP_HEADERS_SENT 弄死 Vite）
+ * @param proxyReq 出站代理请求
+ * @param name 头名
+ * @param value 头值
+ */
+function safeProxyReqSetHeader(
+  proxyReq: { setHeader: (name: string, value: string) => void; destroyed?: boolean; headersSent?: boolean },
+  name: string,
+  value: string,
+): void {
+  if (proxyReq.destroyed === true || proxyReq.headersSent === true) {
+    return;
+  }
+  try {
+    proxyReq.setHeader(name, value);
+  } catch {
+    // 半关闭/并发取消时 setHeader 仍可能抛，忽略以免 uncaughtException 退出
+  }
+}
+
 function attachForwardedHeaders(entry: ProxyOptions): void {
   entry.configure = (instance) => {
-    // SignalR WebSocket 被浏览器或后端断开时，http-proxy 会在 TLS socket 上抛出未处理错误
-    // （TLSWrap.onStreamRead）。不接住会打断 Vite 自身的 HMR 连接，客户端整页重载。
     instance.on('error', (err, _req, res) => {
       const message = err instanceof Error ? err.message : String(err);
+      // eslint-disable-next-line no-console -- 开发环境终端调试
       console.info(`[Vite Dev] 代理连接已断开: ${message}`);
-      if (
-        res
-        && 'writeHead' in res
-        && typeof res.writeHead === 'function'
-        && 'headersSent' in res
-        && res.headersSent !== true
-      ) {
-        res.writeHead(502);
-        res.end();
-      }
+      endProxyErrorResponse(res as ServerResponse | Socket | undefined);
     });
-    instance.on('proxyReqWs', (proxyReq, _req, socket) => {
-      socket.on('error', () => undefined);
-      proxyReq.on('error', () => undefined);
+    instance.on('open', (proxySocket) => {
+      swallowStreamError(proxySocket);
+    });
+    instance.on('proxyReqWs', (proxyReq, req, socket) => {
+      swallowStreamError(socket);
+      swallowStreamError(proxyReq);
+      swallowStreamError(req.socket);
+    });
+    instance.on('proxyRes', (proxyRes, req, res) => {
+      swallowStreamError(proxyRes);
+      swallowStreamError(req.socket);
+      swallowStreamError(res);
     });
     instance.on('proxyReq', (proxyReq, req) => {
+      swallowStreamError(proxyReq);
+      swallowStreamError(req.socket);
+
       const host = req.headers.host;
       if (host) {
-        proxyReq.setHeader('X-Forwarded-Host', host);
+        safeProxyReqSetHeader(proxyReq, 'X-Forwarded-Host', host);
       }
 
       const encrypted = (req.socket as { encrypted?: boolean } | undefined)?.encrypted === true;
-      proxyReq.setHeader('X-Forwarded-Proto', encrypted ? 'https' : 'http');
+      safeProxyReqSetHeader(proxyReq, 'X-Forwarded-Proto', encrypted ? 'https' : 'http');
 
       const existingForwarded = req.headers['x-forwarded-for'];
       const socketIp = req.socket?.remoteAddress;
       if (typeof existingForwarded === 'string' && existingForwarded.trim()) {
-        proxyReq.setHeader('X-Forwarded-For', existingForwarded);
+        safeProxyReqSetHeader(proxyReq, 'X-Forwarded-For', existingForwarded);
       } else if (socketIp) {
         // Node 常见 ::ffff:127.0.0.1；原样交给后端 Normalize + 回环回退激活网卡
-        proxyReq.setHeader('X-Forwarded-For', socketIp);
+        safeProxyReqSetHeader(proxyReq, 'X-Forwarded-For', socketIp);
       }
 
       const userAgent = req.headers['user-agent'];
       if (typeof userAgent === 'string' && userAgent.trim()) {
-        proxyReq.setHeader('User-Agent', userAgent);
-        proxyReq.setHeader('X-Takt-User-Agent', userAgent);
+        safeProxyReqSetHeader(proxyReq, 'User-Agent', userAgent);
+        safeProxyReqSetHeader(proxyReq, 'X-Takt-User-Agent', userAgent);
       }
     });
   };
@@ -271,14 +348,21 @@ function buildDevProxy(
   const proxyPathConnect = requireEnv(env, 'VITE_PROXY_PATH_CONNECT');
   const proxyPathHubs = requireEnv(env, 'VITE_PROXY_PATH_HUBS');
 
-  const createBackendProxyEntry = (): ProxyOptions => ({
-    target: proxyTarget,
-    changeOrigin: requireEnvBoolean(env, 'VITE_API_PROXY_CHANGE_ORIGIN'),
-    secure: requireEnvBoolean(env, 'VITE_API_PROXY_SECURE'),
-    ws: true,
-    timeout: 600_000,
-    proxyTimeout: 600_000,
-  });
+  const createBackendProxyEntry = (): ProxyOptions => {
+    const entry: ProxyOptions = {
+      target: proxyTarget,
+      changeOrigin: requireEnvBoolean(env, 'VITE_API_PROXY_CHANGE_ORIGIN'),
+      secure: requireEnvBoolean(env, 'VITE_API_PROXY_SECURE'),
+      ws: true,
+      timeout: 600_000,
+      proxyTimeout: 600_000,
+    };
+    // 仅 HTTPS 后端挂 Agent：降低 http-proxy TLS 半关闭时 ECONNRESET 未监听弄死进程的概率
+    if (proxyTarget.startsWith('https://')) {
+      entry.agent = taktDevProxyHttpsAgent;
+    }
+    return entry;
+  };
 
   const proxy: Record<string, ProxyOptions> = {
     [apiBaseUrl]: createBackendProxyEntry(),

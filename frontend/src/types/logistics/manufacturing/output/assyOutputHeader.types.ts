@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { AssyOutputLineUpdate } from '@/types/logistics/manufacturing/output/assyOutputLine.types';
 
 /**
  * 组立日报（产出）主表实体 <para>业务唯一键：TenantCode+CompanyCode+TeamCode+ProdCategory+ProdDate+ProdOrderCode。</para> 达成率(%) = 明细实际生产数量合计 ÷ 主表标准产能合计 × 100%。
@@ -119,7 +120,6 @@ export interface AssyOutputHeader extends CompanyDtoBase {
   lines?: AssyOutputLine[];
 
 }
-
 
 /**
  * AssyOutputHeader 分页查询 DTO
@@ -260,7 +260,6 @@ export interface AssyOutputHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建AssyOutputHeader DTO
  * 对应前端 AssyOutputHeaderCreate
@@ -389,7 +388,6 @@ export interface AssyOutputHeaderCreate {
 
 }
 
-
 /**
  * 更新AssyOutputHeader DTO
  * 继承 TaktAssyOutputHeaderCreateDto，添加 AssyOutputHeaderId 字段
@@ -405,10 +403,9 @@ export interface AssyOutputHeaderUpdate extends AssyOutputHeaderCreate {
   /**
    * 组立日报明细列表（子表，级联保存）
    */
-  lines?: any;
+  lines?: AssyOutputLineUpdate[];
 
 }
-
 
 /**
  * AssyOutputHeader 导入模板行 DTO
@@ -538,7 +535,6 @@ export interface AssyOutputHeaderTemplate {
 
 }
 
-
 /**
  * AssyOutputHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 AssyOutputHeaderImport
@@ -666,7 +662,6 @@ export interface AssyOutputHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * AssyOutputHeader 导出 DTO（独立实现，不继承响应 Dto）

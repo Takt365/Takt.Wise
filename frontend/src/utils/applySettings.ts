@@ -50,7 +50,7 @@ function applyLayoutSettings(setting: AppSetting): void {
 
 /**
  * 将 AppSetting 中的主题/主色同步到 Pinia Store（与工具栏 toggle 共用一套状态）
- * 生效主色由 theme-color Store 按「系统默认 → 假日适配 → 用户自定义」叠加解析
+ * 生效主色由 theme-color Store 解析：假日主题优先，否则 AppSetting.themeColor
  * @param setting 当前偏好
  */
 function syncThemeStoresFromSetting(setting: AppSetting): void {

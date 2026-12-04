@@ -206,41 +206,41 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('effectiveDateStart')">
-      <a-form-item :label="pi.queryLabel('effectiveDateStart')">
+      <div v-show="isFieldVisible('validFromStart')">
+      <a-form-item :label="pi.queryLabel('validFromStart')">
         <a-date-picker
-          v-model:value="advancedQueryForm.effectiveDateStart"
-          :placeholder="pi.queryPh('effectiveDateStart', 'select')"
+          v-model:value="advancedQueryForm.validFromStart"
+          :placeholder="pi.queryPh('validFromStart', 'select')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('effectiveDateEnd')">
-      <a-form-item :label="pi.queryLabel('effectiveDateEnd')">
+      <div v-show="isFieldVisible('validFromEnd')">
+      <a-form-item :label="pi.queryLabel('validFromEnd')">
         <a-date-picker
-          v-model:value="advancedQueryForm.effectiveDateEnd"
-          :placeholder="pi.queryPh('effectiveDateEnd', 'select')"
+          v-model:value="advancedQueryForm.validFromEnd"
+          :placeholder="pi.queryPh('validFromEnd', 'select')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('expiryDateStart')">
-      <a-form-item :label="pi.queryLabel('expiryDateStart')">
+      <div v-show="isFieldVisible('validToStart')">
+      <a-form-item :label="pi.queryLabel('validToStart')">
         <a-date-picker
-          v-model:value="advancedQueryForm.expiryDateStart"
-          :placeholder="pi.queryPh('expiryDateStart', 'select')"
+          v-model:value="advancedQueryForm.validToStart"
+          :placeholder="pi.queryPh('validToStart', 'select')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('expiryDateEnd')">
-      <a-form-item :label="pi.queryLabel('expiryDateEnd')">
+      <div v-show="isFieldVisible('validToEnd')">
+      <a-form-item :label="pi.queryLabel('validToEnd')">
         <a-date-picker
-          v-model:value="advancedQueryForm.expiryDateEnd"
-          :placeholder="pi.queryPh('expiryDateEnd', 'select')"
+          v-model:value="advancedQueryForm.validToEnd"
+          :placeholder="pi.queryPh('validToEnd', 'select')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
         />
@@ -449,6 +449,7 @@
  * @module views/logistics/manufacturing/bom/routing
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -645,7 +646,7 @@ function syncMasterSelection(record: RoutingHeaderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as RoutingHeaderRowRecord
+  const row = adaptGeneratedRecord<RoutingHeaderRowRecord>(record)
   const key = getRoutingHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -675,8 +676,8 @@ async function loadRoutingHeaderDetail(record: RoutingHeaderRowRecord): Promise<
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as RoutingHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -691,7 +692,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getRoutingHeaderField(record, 'routingHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoutingHeaderField(record, 'routingHeaderId') ?? ''
   },
   {
     title: pi.label('workCenter'),
@@ -700,7 +701,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingHeaderField(record, 'workCenter') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoutingHeaderField(record, 'workCenter') ?? ''
   },
   {
     title: pi.label('routingCode'),
@@ -709,7 +710,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingHeaderField(record, 'routingCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoutingHeaderField(record, 'routingCode') ?? ''
   },
   {
     title: pi.label('routingName'),
@@ -718,7 +719,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingHeaderField(record, 'routingName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoutingHeaderField(record, 'routingName') ?? ''
   },
   {
     title: pi.label('purpose'),
@@ -735,7 +736,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingHeaderField(record, 'materialCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoutingHeaderField(record, 'materialCode') ?? ''
   },
   {
     title: pi.label('version'),
@@ -744,7 +745,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingHeaderField(record, 'version') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoutingHeaderField(record, 'version') ?? ''
   },
   {
     title: pi.label('routingStatus'),
@@ -755,22 +756,22 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
   },
   {
-    title: pi.label('effectiveDate'),
-    dataIndex: 'effectiveDate',
-    key: 'effectiveDate',
+    title: pi.label('validFrom'),
+    dataIndex: 'validFrom',
+    key: 'validFrom',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingHeaderField(record, 'effectiveDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoutingHeaderField(record, 'validFrom') ?? ''
   },
   {
-    title: pi.label('expiryDate'),
-    dataIndex: 'expiryDate',
-    key: 'expiryDate',
+    title: pi.label('validTo'),
+    dataIndex: 'validTo',
+    key: 'validTo',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingHeaderField(record, 'expiryDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoutingHeaderField(record, 'validTo') ?? ''
   },
   {
     title: pi.label('routingDescription'),
@@ -779,7 +780,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoutingHeaderField(record, 'routingDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoutingHeaderField(record, 'routingDescription') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -805,15 +806,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getRoutingHeaderId = (record: RoutingHeaderRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getRoutingHeaderField = (record: any, field: string): any => record?.[field]
+const getRoutingHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -823,7 +823,7 @@ const getRoutingHeaderDictValue = (
   record: RoutingHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -869,9 +869,9 @@ async function loadData() {
     const res = await getRoutingHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[RoutingHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -901,10 +901,10 @@ function handleReset() {
   materialCode: '',
   version: '',
   routingStatus: undefined as number | undefined,
-  effectiveDateStart: '',
-  effectiveDateEnd: '',
-  expiryDateStart: '',
-  expiryDateEnd: '',
+  validFromStart: '',
+  validFromEnd: '',
+  validToStart: '',
+  validToEnd: '',
   routingDescription: '',
   approvalStatus: undefined as number | undefined,
   initiatorId: '',
@@ -962,13 +962,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateRoutingHeader(id, payload as any)
+      await updateRoutingHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createRoutingHeader(payload as any)
+      await createRoutingHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -997,7 +997,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getRoutingHeaderTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1037,12 +1037,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1053,9 +1054,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[RoutingHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1068,7 +1069,9 @@ async function handleDeleteOne(record: RoutingHeaderRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteRoutingHeaderById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteRoutingHeaderById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1090,7 +1093,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteRoutingHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
@@ -1124,10 +1127,10 @@ function handleAdvancedQueryReset() {
   materialCode: '',
   version: '',
   routingStatus: undefined as number | undefined,
-  effectiveDateStart: '',
-  effectiveDateEnd: '',
-  expiryDateStart: '',
-  expiryDateEnd: '',
+  validFromStart: '',
+  validFromEnd: '',
+  validToStart: '',
+  validToEnd: '',
   routingDescription: '',
   approvalStatus: undefined as number | undefined,
   initiatorId: '',

@@ -35,7 +35,7 @@ export const SOURCE_EC_DETAIL_BUSINESS_FIELD_KEYS = [
   'source2ndVendor',
   'SourceInstruction',
   'sourceOldPartDisposition',
-  'sourceBomEffectiveDate',
+  'sourceBomValidFrom',
 ] as const
 
 export type SourceEcLineBusinessFieldKey = (typeof SOURCE_EC_DETAIL_BUSINESS_FIELD_KEYS)[number]
@@ -77,7 +77,7 @@ export const SOURCE_EC_DETAIL_FIELD_META: readonly SourceEcLineFieldMeta[] = [
   { key: 'source2ndVendor', editor: 'input', width: 100, maxLength: 4 },
   { key: 'SourceInstruction', editor: 'input', width: 120, maxLength: 4 },
   { key: 'sourceOldPartDisposition', editor: 'input', width: 120, maxLength: 4 },
-  { key: 'sourceBomEffectiveDate', editor: 'datePicker', width: 120, valueFormat: 'YYYY-MM-DD' },
+  { key: 'sourceBomValidFrom', editor: 'datePicker', width: 120, valueFormat: 'YYYY-MM-DD' },
 ]
 
 /**
@@ -126,7 +126,7 @@ export function buildSourceEcLineListBusinessColumns(
       resizable: true,
       ellipsis: true,
     }
-    if (meta.key === 'sourceBomEffectiveDate') {
+    if (meta.key === 'sourceBomValidFrom') {
       column.sorter = (a: SourceEcLine, b: SourceEcLine) =>
         compareSourceEcLineDateField(getField(a, meta.key), getField(b, meta.key))
     }
@@ -207,6 +207,6 @@ export function createEmptySourceEcLineRow(): Record<string, unknown> {
     source2ndVendor: '',
     SourceInstruction: '',
     sourceOldPartDisposition: '',
-    sourceBomEffectiveDate: '',
+    sourceBomValidFrom: '',
   }
 }

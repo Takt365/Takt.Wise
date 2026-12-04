@@ -19,6 +19,7 @@ import type {
   TrackingLog,
   TrackingLogBatchTrack,
   TrackingLogCreate,
+  TrackingLogQuery,
   TrackingLogTrackResult,
   TrackingLogUpdate
 } from '@/types/statistics/logging/trackingLog.types';
@@ -38,7 +39,7 @@ const TRACKING_LOG_API_BASE = 'TaktTrackingLogs';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<TrackingLog>>} 分页结果
  */
-export function getTrackingLogList(queryDto: any): Promise<TaktPagedResult<TrackingLog>> {
+export function getTrackingLogList(queryDto: TrackingLogQuery): Promise<TaktPagedResult<TrackingLog>> {
   return request<TaktPagedResult<TrackingLog>>({
     url: `${TRACKING_LOG_API_BASE}/list`,
     method: 'get',
@@ -165,7 +166,7 @@ export function trackTrackingLogBatch(dto: TrackingLogBatchTrack): Promise<Track
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTrackingLog(
-  query?: any,
+  query?: TrackingLogQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

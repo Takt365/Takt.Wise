@@ -621,6 +621,7 @@
  * @module views/accounting/financial/countersign
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -853,7 +854,7 @@ function syncMasterSelection(record: CountersignHeaderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as CountersignHeaderRowRecord
+  const row = adaptGeneratedRecord<CountersignHeaderRowRecord>(record)
   const key = getCountersignHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -883,8 +884,8 @@ async function loadCountersignHeaderDetail(record: CountersignHeaderRowRecord): 
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as CountersignHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -899,7 +900,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'countersignHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'countersignHeaderId') ?? ''
   },
   {
     title: pi.label('countersignCode'),
@@ -908,7 +909,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'countersignCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'countersignCode') ?? ''
   },
   {
     title: pi.label('purchaseInquiryHeaderId'),
@@ -917,7 +918,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'purchaseInquiryHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'purchaseInquiryHeaderId') ?? ''
   },
   {
     title: pi.label('purchaseInquiryCode'),
@@ -926,7 +927,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'purchaseInquiryCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'purchaseInquiryCode') ?? ''
   },
   {
     title: pi.label('businessType'),
@@ -943,7 +944,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'businessKey') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'businessKey') ?? ''
   },
   {
     title: pi.label('stepNo'),
@@ -952,7 +953,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'stepNo') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'stepNo') ?? ''
   },
   {
     title: pi.label('countersignDepts'),
@@ -961,7 +962,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'countersignDepts') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'countersignDepts') ?? ''
   },
   {
     title: pi.label('financeDept'),
@@ -970,7 +971,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'financeDept') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'financeDept') ?? ''
   },
   {
     title: pi.label('budgetReviewComment'),
@@ -979,7 +980,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'budgetReviewComment') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'budgetReviewComment') ?? ''
   },
   {
     title: pi.label('executiveOffice'),
@@ -988,7 +989,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'executiveOffice') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'executiveOffice') ?? ''
   },
   {
     title: pi.label('applicantBy'),
@@ -997,7 +998,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'applicantBy') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'applicantBy') ?? ''
   },
   {
     title: pi.label('applicantName'),
@@ -1006,7 +1007,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'applicantName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'applicantName') ?? ''
   },
   {
     title: pi.label('applicationDeptId'),
@@ -1015,7 +1016,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'applicationDeptId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'applicationDeptId') ?? ''
   },
   {
     title: pi.label('applicationDeptName'),
@@ -1024,7 +1025,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'applicationDeptName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'applicationDeptName') ?? ''
   },
   {
     title: pi.label('costBearerDeptId'),
@@ -1033,7 +1034,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'costBearerDeptId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'costBearerDeptId') ?? ''
   },
   {
     title: pi.label('costBearerDeptName'),
@@ -1042,7 +1043,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 160,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'costBearerDeptName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'costBearerDeptName') ?? ''
   },
   {
     title: pi.label('isBudget'),
@@ -1059,7 +1060,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'budgetItemId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'budgetItemId') ?? ''
   },
   {
     title: pi.label('budgetItem'),
@@ -1068,7 +1069,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'budgetItem') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'budgetItem') ?? ''
   },
   {
     title: pi.label('budgetAmount'),
@@ -1077,7 +1078,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'budgetAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'budgetAmount') ?? ''
   },
   {
     title: pi.label('applicationAmount'),
@@ -1086,7 +1087,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'applicationAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'applicationAmount') ?? ''
   },
   {
     title: pi.label('countersignTitle'),
@@ -1095,7 +1096,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'countersignTitle') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'countersignTitle') ?? ''
   },
   {
     title: pi.label('applicationReason'),
@@ -1104,7 +1105,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'applicationReason') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'applicationReason') ?? ''
   },
   {
     title: pi.label('budgetUsageDescription'),
@@ -1113,7 +1114,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'budgetUsageDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'budgetUsageDescription') ?? ''
   },
   {
     title: pi.label('targetAndExpectedBenefit'),
@@ -1122,7 +1123,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'targetAndExpectedBenefit') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'targetAndExpectedBenefit') ?? ''
   },
   {
     title: pi.label('fileName'),
@@ -1131,7 +1132,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'fileName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'fileName') ?? ''
   },
   {
     title: pi.label('accessUrl'),
@@ -1140,7 +1141,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 160,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getCountersignHeaderField(record, 'accessUrl') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getCountersignHeaderField(record, 'accessUrl') ?? ''
   },
   {
     title: pi.label('countersignStatus'),
@@ -1174,15 +1175,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getCountersignHeaderId = (record: CountersignHeaderRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getCountersignHeaderField = (record: any, field: string): any => record?.[field]
+const getCountersignHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -1192,7 +1192,7 @@ const getCountersignHeaderDictValue = (
   record: CountersignHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -1238,9 +1238,9 @@ async function loadData() {
     const res = await getCountersignHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[CountersignHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1304,13 +1304,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateCountersignHeader(id, payload as any)
+      await updateCountersignHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createCountersignHeader(payload as any)
+      await createCountersignHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1339,7 +1339,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getCountersignHeaderTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1379,12 +1379,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1395,9 +1396,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[CountersignHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1410,7 +1411,9 @@ async function handleDeleteOne(record: CountersignHeaderRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteCountersignHeaderById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteCountersignHeaderById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1432,7 +1435,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteCountersignHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []

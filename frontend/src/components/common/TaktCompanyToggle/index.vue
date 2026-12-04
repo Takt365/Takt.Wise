@@ -84,7 +84,7 @@ interface Props {
   showSearch?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   type: 'select',
   trigger: () => ['hover'],
   size: 'middle',

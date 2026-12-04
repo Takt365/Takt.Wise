@@ -134,7 +134,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
             TableName = tableName,
             TableComment = tableComment ?? tableOverrides?.TableComment,
             InDatabase = 0,
-            GenTemplateType = tableOverrides?.GenTemplateType ?? "crud",
+            GenTemplateType = tableOverrides?.GenTemplateType ?? "CRUD",
             EntityClassName = entityClassName,
             GenBusinessName = tableOverrides?.GenBusinessName ?? ToPascalCase(genBusinessNameRaw),
             GenFunctionName = tableOverrides?.GenFunctionName,
@@ -143,7 +143,7 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
             GenPath = tableOverrides?.GenPath ?? "/",
             PermsPrefix = resolvedPermsPrefix,
             MenuButtonGroup = tableOverrides?.MenuButtonGroup,
-            SortType = tableOverrides?.SortType ?? "asc",
+            SortType = tableOverrides?.SortType ?? "ASC",
             SortField = string.IsNullOrWhiteSpace(tableOverrides?.SortField) ? defaultSortField : tableOverrides!.SortField!,
             NamePrefix = tableOverrides?.NamePrefix ?? namePrefix,
             GenModuleName = resolvedGenModuleName,
@@ -180,7 +180,12 @@ public class TaktGenWorkflowService : ITaktGenWorkflowService
             table.IsUseTabs = tableOverrides.IsUseTabs;
             table.TabsFieldCount = tableOverrides.TabsFieldCount;
             if (tableOverrides.OtherGenOptions != null) table.OtherGenOptions = tableOverrides.OtherGenOptions;
+            if (tableOverrides.EntityBaseTier != null) table.EntityBaseTier = tableOverrides.EntityBaseTier;
             if (tableOverrides.MenuButtonGroup != null) table.MenuButtonGroup = tableOverrides.MenuButtonGroup;
+        }
+        if (table.InDatabase == 1)
+        {
+            table.EntityBaseTier = null;
         }
 
         table = await _genHeaderRepository.CreateAsync(table).ConfigureAwait(false);

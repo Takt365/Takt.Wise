@@ -386,14 +386,14 @@ public class TaktGeneralMaterialDto : TaktTenantCoreDtoBase
     public string? AuthorizationGroup { get; set; } = string.Empty;
 
     /// <summary>
-    /// 有效起始日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? ValidFromDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效至/删除日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidToDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -451,12 +451,12 @@ public class TaktGeneralMaterialDto : TaktTenantCoreDtoBase
     public string? CrossDistributionChainStatus { get; set; } = string.Empty;
 
     /// <summary>
-    /// 跨工厂状态生效日期
+    /// 跨工厂状态有效起始日
     /// </summary>
     public DateTime? CrossPlantStatusValidFrom { get; set; }
 
     /// <summary>
-    /// 跨分销链状态生效日期
+    /// 跨分销链状态有效起始日
     /// </summary>
     public DateTime? CrossDistributionStatusValidFrom { get; set; }
 
@@ -1428,24 +1428,24 @@ public class TaktGeneralMaterialQueryDto : TaktPagedQuery
     public string? AuthorizationGroup { get; set; } = string.Empty;
 
     /// <summary>
-    /// 有效起始日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
-    public DateTime? ValidFromDateStart { get; set; }
+    public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 有效起始日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
-    public DateTime? ValidFromDateEnd { get; set; }
+    public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 有效至/删除日期（范围查询-开始）
+    /// 有效截止日（范围查询-开始）
     /// </summary>
-    public DateTime? ValidToDateStart { get; set; }
+    public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 有效至/删除日期（范围查询-结束）
+    /// 有效截止日（范围查询-结束）
     /// </summary>
-    public DateTime? ValidToDateEnd { get; set; }
+    public DateTime? ValidToEnd { get; set; }
 
     /// <summary>
     /// 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -1503,22 +1503,22 @@ public class TaktGeneralMaterialQueryDto : TaktPagedQuery
     public string? CrossDistributionChainStatus { get; set; } = string.Empty;
 
     /// <summary>
-    /// 跨工厂状态生效日期（范围查询-开始）
+    /// 跨工厂状态有效起始日（范围查询-开始）
     /// </summary>
     public DateTime? CrossPlantStatusValidFromStart { get; set; }
 
     /// <summary>
-    /// 跨工厂状态生效日期（范围查询-结束）
+    /// 跨工厂状态有效起始日（范围查询-结束）
     /// </summary>
     public DateTime? CrossPlantStatusValidFromEnd { get; set; }
 
     /// <summary>
-    /// 跨分销链状态生效日期（范围查询-开始）
+    /// 跨分销链状态有效起始日（范围查询-开始）
     /// </summary>
     public DateTime? CrossDistributionStatusValidFromStart { get; set; }
 
     /// <summary>
-    /// 跨分销链状态生效日期（范围查询-结束）
+    /// 跨分销链状态有效起始日（范围查询-结束）
     /// </summary>
     public DateTime? CrossDistributionStatusValidFromEnd { get; set; }
 
@@ -2498,14 +2498,14 @@ public class TaktGeneralMaterialCreateDto
     public string? AuthorizationGroup { get; set; } = string.Empty;
 
     /// <summary>
-    /// 有效起始日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? ValidFromDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效至/删除日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidToDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -2563,12 +2563,12 @@ public class TaktGeneralMaterialCreateDto
     public string? CrossDistributionChainStatus { get; set; } = string.Empty;
 
     /// <summary>
-    /// 跨工厂状态生效日期
+    /// 跨工厂状态有效起始日
     /// </summary>
     public DateTime? CrossPlantStatusValidFrom { get; set; }
 
     /// <summary>
-    /// 跨分销链状态生效日期
+    /// 跨分销链状态有效起始日
     /// </summary>
     public DateTime? CrossDistributionStatusValidFrom { get; set; }
 
@@ -3578,14 +3578,14 @@ public class TaktGeneralMaterialTemplateDto
     public string? AuthorizationGroup { get; set; } = string.Empty;
 
     /// <summary>
-    /// 有效起始日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? ValidFromDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效至/删除日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidToDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -3643,12 +3643,12 @@ public class TaktGeneralMaterialTemplateDto
     public string? CrossDistributionChainStatus { get; set; } = string.Empty;
 
     /// <summary>
-    /// 跨工厂状态生效日期
+    /// 跨工厂状态有效起始日
     /// </summary>
     public DateTime? CrossPlantStatusValidFrom { get; set; }
 
     /// <summary>
-    /// 跨分销链状态生效日期
+    /// 跨分销链状态有效起始日
     /// </summary>
     public DateTime? CrossDistributionStatusValidFrom { get; set; }
 
@@ -4610,14 +4610,14 @@ public class TaktGeneralMaterialImportDto
     public string? AuthorizationGroup { get; set; } = string.Empty;
 
     /// <summary>
-    /// 有效起始日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? ValidFromDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效至/删除日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidToDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -4675,12 +4675,12 @@ public class TaktGeneralMaterialImportDto
     public string? CrossDistributionChainStatus { get; set; } = string.Empty;
 
     /// <summary>
-    /// 跨工厂状态生效日期
+    /// 跨工厂状态有效起始日
     /// </summary>
     public DateTime? CrossPlantStatusValidFrom { get; set; }
 
     /// <summary>
-    /// 跨分销链状态生效日期
+    /// 跨分销链状态有效起始日
     /// </summary>
     public DateTime? CrossDistributionStatusValidFrom { get; set; }
 
@@ -5648,14 +5648,14 @@ public class TaktGeneralMaterialExportDto
     public string? AuthorizationGroup { get; set; } = string.Empty;
 
     /// <summary>
-    /// 有效起始日期
+    /// 有效起始日
     /// </summary>
-    public DateTime? ValidFromDate { get; set; }
+    public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 有效至/删除日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidToDate { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 季节年份（字典 logistics_season_year；DictValue=季节年份）
@@ -5713,12 +5713,12 @@ public class TaktGeneralMaterialExportDto
     public string? CrossDistributionChainStatus { get; set; } = string.Empty;
 
     /// <summary>
-    /// 跨工厂状态生效日期
+    /// 跨工厂状态有效起始日
     /// </summary>
     public DateTime? CrossPlantStatusValidFrom { get; set; }
 
     /// <summary>
-    /// 跨分销链状态生效日期
+    /// 跨分销链状态有效起始日
     /// </summary>
     public DateTime? CrossDistributionStatusValidFrom { get; set; }
 

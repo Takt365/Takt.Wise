@@ -469,6 +469,7 @@
  * @module views/routine/meeting-center/meeting/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { RiQuestionLine } from '@remixicon/vue'
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
@@ -709,7 +710,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.meetingHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
       delete (next as { attendees?: unknown }).attendees
       applyScopeDefaults(next)

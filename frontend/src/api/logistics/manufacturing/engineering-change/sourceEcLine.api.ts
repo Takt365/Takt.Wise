@@ -19,6 +19,7 @@ import type {
   SourceEcLine,
   SourceEcLineCreate,
   SourceEcLineObsolete,
+  SourceEcLineQuery,
   SourceEcLineUpdate
 } from '@/types/logistics/manufacturing/engineering-change/sourceEcLine.types';
 
@@ -37,7 +38,7 @@ const SOURCE_EC_DETAIL_API_BASE = 'TaktSourceEcLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SourceEcLine>>} 分页结果
  */
-export function getSourceEcLineList(queryDto: any): Promise<TaktPagedResult<SourceEcLine>> {
+export function getSourceEcLineList(queryDto: SourceEcLineQuery): Promise<TaktPagedResult<SourceEcLine>> {
   return request<TaktPagedResult<SourceEcLine>>({
     url: `${SOURCE_EC_DETAIL_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importSourceEcLine(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSourceEcLine(
-  query?: any,
+  query?: SourceEcLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

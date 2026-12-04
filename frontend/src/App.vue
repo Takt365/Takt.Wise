@@ -27,10 +27,13 @@ import { useTaktComponentLocale } from '@/composables/useTaktComponentLocale';
 import { useThemeStore } from '@/stores/common/useThemeStore';
 import { useThemeColorStore } from '@/stores/common/useThemeColorStore';
 import { useSettingStore } from '@/stores/common/useSettingStore';
+import { useLocaleStore } from '@/stores/foundation/useLocaleStore';
+import { resolveTaktSansFontFamily } from '@/utils/taktFonts';
 
 const { antDesignVueLocale } = useTaktComponentLocale();
 const themeStore = useThemeStore();
 const themeColorStore = useThemeColorStore();
+const localeStore = useLocaleStore();
 const { setting } = storeToRefs(useSettingStore());
 
 /** Ant Design Vue ConfigProvider 语言包（与 vue-i18n 同步） */
@@ -50,17 +53,20 @@ watch(
       themeStore.resolvedTheme,
       themeColorStore.colorPrimary,
       setting.value.borderRadius,
+      localeStore.currentLocale,
     ] as const,
-  ([resolved, colorPrimary, borderRadius]) => {
+  ([resolved, colorPrimary, borderRadius, cultureCode]) => {
     const algorithm =
       resolved === 'dark'
         ? antdThemeApi.darkAlgorithm
         : antdThemeApi.defaultAlgorithm;
+    const fontFamily = resolveTaktSansFontFamily(String(cultureCode));
     const prev = antdTheme.value;
     if (
       prev.algorithm === algorithm
       && prev.token?.colorPrimary === colorPrimary
       && prev.token?.borderRadius === borderRadius
+      && prev.token?.fontFamily === fontFamily
     ) {
       return;
     }
@@ -69,6 +75,7 @@ watch(
       token: {
         colorPrimary,
         borderRadius,
+        fontFamily,
       },
     };
   },

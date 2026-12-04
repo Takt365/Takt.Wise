@@ -19,6 +19,7 @@ import type {
   QualityAssuranceCustomerResponse,
   QualityAssuranceCustomerResponseCreate,
   QualityAssuranceCustomerResponseObsolete,
+  QualityAssuranceCustomerResponseQuery,
   QualityAssuranceCustomerResponseUpdate
 } from '@/types/logistics/quality/cost/assuranceCustomerResponse.types';
 
@@ -37,7 +38,7 @@ const QUALITY_ASSURANCE_CUSTOMER_RESPONSE_API_BASE = 'TaktQualityAssuranceCustom
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<QualityAssuranceCustomerResponse>>} 分页结果
  */
-export function getQualityAssuranceCustomerResponseList(queryDto: any): Promise<TaktPagedResult<QualityAssuranceCustomerResponse>> {
+export function getQualityAssuranceCustomerResponseList(queryDto: QualityAssuranceCustomerResponseQuery): Promise<TaktPagedResult<QualityAssuranceCustomerResponse>> {
   return request<TaktPagedResult<QualityAssuranceCustomerResponse>>({
     url: `${QUALITY_ASSURANCE_CUSTOMER_RESPONSE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importQualityAssuranceCustomerResponse(file: globalThis.File, sh
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportQualityAssuranceCustomerResponse(
-  query?: any,
+  query?: QualityAssuranceCustomerResponseQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

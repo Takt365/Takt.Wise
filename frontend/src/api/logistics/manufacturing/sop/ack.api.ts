@@ -16,9 +16,11 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SopDocAck,
   SopAckCreate,
-  SopAckUpdate
+  SopAckQuery,
+  SopAckUpdate,
+  SopDocAck,
+  SopDocAckQuery
 } from '@/types/logistics/manufacturing/sop/ack.types';
 
 /**
@@ -36,7 +38,7 @@ const SOP_ACK_API_BASE = 'TaktSopDocAcks';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopDocAck>>} 分页结果
  */
-export function getSopAckList(queryDto: any): Promise<TaktPagedResult<SopDocAck>> {
+export function getSopAckList(queryDto: SopAckQuery): Promise<TaktPagedResult<SopDocAck>> {
   return request<TaktPagedResult<SopDocAck>>({
     url: `${SOP_ACK_API_BASE}/list`,
     method: 'get',
@@ -186,7 +188,7 @@ export function importSopDocAck(file: globalThis.File, sheetName?: string): Prom
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopDocAck(
-  query?: any,
+  query?: SopDocAckQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -181,6 +181,7 @@
  * 流程表单列表页：查询、分页、新增、编辑、删除；弹窗内使用 FormForm 编辑表单与 formConfig。
  */
 import { message, Modal } from 'ant-design-vue'
+import { readTemplateBlob } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
@@ -481,7 +482,7 @@ async function loadData() {
 /** 租户/公司切换时由 bootstrap 发出 table:refresh，自动重载列表 */
 useTableRefresh(loadData)
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -489,7 +490,7 @@ function handleSearch() {
 function handleReset() {
   queryKeyword.value = ''
   advancedQueryForm.value = { formCode: '', formName: '', formStatus: undefined }
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -500,7 +501,7 @@ function handleAdvancedQuery() {
 
 /** 高级查询提交：应用条件、页码置 1、拉取列表并关闭弹窗 */
 function handleAdvancedQuerySubmit() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
   advancedQueryVisible.value = false
 }
@@ -542,7 +543,7 @@ function handlePaginationChange(page: number, size: number) {
 
 /** 每页条数变化：重置到第 1 页并拉取 */
 function handlePaginationSizeChange(_current: number, size: number) {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   pageSize.value = size
   loadData()
 }
@@ -560,7 +561,7 @@ function handleImport() {
 /** 下载导入模板 */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getFlowFormTemplate(sheetName, fileName)
-  return (res as { data?: Blob })?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel */
@@ -584,8 +585,8 @@ async function handleExport() {
   try {
     loading.value = true
     const query: FlowFormQuery = {
-      pageIndex: 1,
-      pageSize: 10000
+      pageIndex: getTaktDefaultPageIndex(),
+      pageSize: 100000
     }
     const formCode = queryKeyword.value || advancedQueryForm.value.formCode
     const formName = queryKeyword.value || advancedQueryForm.value.formName

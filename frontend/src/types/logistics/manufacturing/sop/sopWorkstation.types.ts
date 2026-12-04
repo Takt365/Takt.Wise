@@ -149,3 +149,170 @@ export interface SopWorkstationExport {
 
 }
 
+/**
+ * SopWorkstationQuery
+ * @description 对应后端 TaktSopWorkstationQueryDto
+ */
+export interface SopWorkstationQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 工位编码（工厂内唯一） ///
+   */
+  workstationCode?: string;
+
+  /**
+   * /// 工位名称 ///
+   */
+  workstationName?: string;
+
+  /**
+   * /// 工作中心（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode） ///
+   */
+  workCenter?: string;
+
+  /**
+   * /// 生产班组 ///
+   */
+  productionLine?: string;
+
+  /**
+   * /// 工位类型（字典 sys_workstation_type；1=SMT，2=DIP，3=AI，4=后焊，5=修理，6=组装，7=检验，8=测试，9=包装，10=加工，11=其他） ///
+   */
+  workstationType?: number;
+
+  /**
+   * /// 工艺段类型（字典 logistics_manufacturing_process_segment_type；1=SMT，2=自插，3=手插，4=修正，5=总装） ///
+   */
+  processSegmentType?: number;
+
+  /**
+   * /// 启用状态（字典 sys_normal_disable；0=禁用，1=启用，2=锁定） ///
+   */
+  workstationStatus?: number;
+
+  /**
+   * /// 排序号（回填） ///
+   */
+  sortOrder?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * SopWorkstationCreate
+ * @description 对应后端 TaktSopWorkstationCreateDto
+ */
+export interface SopWorkstationCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 工位编码（工厂内唯一） ///
+   */
+  workstationCode: string;
+
+  /**
+   * /// 工位名称 ///
+   */
+  workstationName: string;
+
+  /**
+   * /// 工作中心（选项 TaktWorkCenterHeaders/options；DictValue=WorkCenterCode） ///
+   */
+  workCenter?: string;
+
+  /**
+   * /// 生产班组 ///
+   */
+  productionLine?: string;
+
+  /**
+   * /// 工位类型（字典 sys_workstation_type；1=SMT，2=DIP，3=AI，4=后焊，5=修理，6=组装，7=检验，8=测试，9=包装，10=加工，11=其他） ///
+   */
+  workstationType: number;
+
+  /**
+   * /// 工艺段类型（字典 logistics_manufacturing_process_segment_type；1=SMT，2=自插，3=手插，4=修正，5=总装） ///
+   */
+  processSegmentType: number;
+
+  /**
+   * /// 启用状态（字典 sys_normal_disable；0=禁用，1=启用，2=锁定） ///
+   */
+  workstationStatus: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * SopWorkstationUpdate
+ * @description 对应后端 TaktSopWorkstationUpdateDto
+ */
+export interface SopWorkstationUpdate extends SopWorkstationCreate {
+  /**
+   * /// SopWorkstationID（标识要更新的实体） ///
+   */
+  sopWorkstationId: string;
+}

@@ -144,7 +144,8 @@
               >
                 <a-input-number
                   v-model:value="formState.taxIncludedAmount"
-                  :placeholder="pi.ph('taxIncludedAmount')"
+                  disabled
+                  :precision="5"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -166,7 +167,8 @@
               >
                 <a-input-number
                   v-model:value="formState.untaxedAmount"
-                  :placeholder="pi.ph('untaxedAmount')"
+                  disabled
+                  :precision="5"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -178,7 +180,8 @@
               >
                 <a-input-number
                   v-model:value="formState.taxAmount"
-                  :placeholder="pi.ph('taxAmount')"
+                  disabled
+                  :precision="5"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -190,7 +193,8 @@
               >
                 <a-input-number
                   v-model:value="formState.inquiryAmount"
-                  :placeholder="pi.ph('inquiryAmount')"
+                  disabled
+                  :precision="5"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -354,7 +358,9 @@
  */
 
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
+import { calculatePurchaseInquiryRounding } from '@/api/logistics/procurement/purchaseInquiryHeader.api'
 import { usePurchaseInquiryLineI18n } from '../composables/usePurchaseInquiryLineI18n'
 
 /** 实体字段 i18n */
@@ -425,11 +431,59 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   purchasePerUnit: 1000
 }
+
+/** 金额计算序号，丢弃过期响应 */
+let purchaseInquiryLineAmountSeq = 0
+
+/**
+ * 按主表税码计算本行未税、税费、含税、询价金额
+ * @returns {Promise<void>}
+ */
+async function applyPurchaseInquiryLineAmounts() {
+  const taxCode = String(props.masterRow?.taxCode ?? '').trim()
+  const purchaseInquiryHeaderId = String(props.masterId ?? '')
+  if (!taxCode && !purchaseInquiryHeaderId) {
+    return
+  }
+  const current = ++purchaseInquiryLineAmountSeq
+  try {
+    const result = await calculatePurchaseInquiryRounding({
+      taxCode,
+      purchaseInquiryHeaderId,
+      lines: [{
+        inquiryQuantity: Number(formState.inquiryQuantity ?? 0),
+        purchasePerUnit: Number(formState.purchasePerUnit ?? 1000),
+        quotedUnitPrice: Number(formState.quotedUnitPrice ?? 0),
+        isObsolete: Number(formState.isObsolete ?? 0),
+      }],
+    })
+    if (current !== purchaseInquiryLineAmountSeq) {
+      return
+    }
+    const line = result.lines[0]
+    if (!line) {
+      return
+    }
+    formState.untaxedAmount = line.untaxedAmount
+    formState.taxAmount = line.taxAmount
+    formState.taxIncludedAmount = line.taxIncludedAmount
+    formState.inquiryAmount = line.inquiryAmount
+  } catch {
+    // 税码未配置时保留原值，保存时由后端提示
+  }
+}
+
+watch(
+  () => [formState.inquiryQuantity, formState.purchasePerUnit, formState.quotedUnitPrice, formState.isObsolete, props.masterId, props.masterRow?.taxCode],
+  () => {
+    void applyPurchaseInquiryLineAmounts()
+  },
+)
 
 /** 写入表单默认值（新增 / resetFields / 弹窗再次打开时） */
 function applyFormDefaults(target: Record<string, unknown>) {
@@ -451,7 +505,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.purchaseInquiryLineId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -463,7 +517,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -616,7 +670,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（含主表外键 purchaseInquiryHeaderId） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -780,7 +834,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.purchaseInquiryLineId)
+  applyScopeDefaults(formState, !props.formData?.purchaseInquiryLineId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

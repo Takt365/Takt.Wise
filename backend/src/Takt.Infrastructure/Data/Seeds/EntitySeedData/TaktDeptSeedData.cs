@@ -576,10 +576,10 @@ public class TaktDeptSeedData : ITaktSeedDataCoordinator
     }
 
     /// <summary>
-    /// 成本中心编码默认与部门编码一致（同长 6）。
+    /// 成本中心编码默认取部门编码（部门编码最长 6；成本中心编码列长 10）。
     /// </summary>
     /// <param name="deptCode">部门编码</param>
-    /// <returns>成本中心编码（与部门编码相同，最多 6 位）</returns>
+    /// <returns>成本中心编码（取部门编码；列长 10）</returns>
     private static string DefaultCostCenterCode(string deptCode)
     {
         var code = (deptCode ?? string.Empty).Trim().ToUpperInvariant();

@@ -39,11 +39,9 @@ export const SALESORDERHEADER_LIST_FIELDS = [
   'purchaseOrderDate',
   'totalQuantity',
   'totalAmount',
-  'discountAmount',
   'currencyCode',
   'exchangeRate',
   'taxCode',
-  'taxRate',
   'taxAmount',
   'actualAmount',
   'shippedQuantity',
@@ -83,11 +81,9 @@ export const SALESORDERHEADER_PLACEHOLDER = {
   purchaseOrderDate: 'optional',
   totalQuantity: 'select',
   totalAmount: 'select',
-  discountAmount: 'select',
   currencyCode: 'select',
   exchangeRate: 'select',
-  taxCode: 'optional',
-  taxRate: 'select',
+  taxCode: 'select',
   taxAmount: 'select',
   actualAmount: 'select',
   shippedQuantity: 'select',
@@ -138,7 +134,7 @@ export const SALESORDERHEADER_QUERY_STRING_FIELDS = [
 
 export type SalesOrderHeaderQueryField =
   | (typeof SALESORDERHEADER_QUERY_STRING_FIELDS)[number]
-  | 'totalQuantity' | 'plannedDeliveryTime' | 'totalAmount' | 'discountAmount' | 'exchangeRate' | 'taxRate' | 'taxAmount' | 'actualAmount' | 'shippedQuantity' | 'shippedAmount' | 'receivedAmount' | 'deliveryMethod' | 'paymentMethod' | 'orderStatus' | 'deliveryStatus'
+  | 'totalQuantity' | 'plannedDeliveryTime' | 'totalAmount' | 'exchangeRate' | 'taxAmount' | 'actualAmount' | 'shippedQuantity' | 'shippedAmount' | 'receivedAmount' | 'deliveryMethod' | 'paymentMethod' | 'orderStatus' | 'deliveryStatus'
 
 /** 高级查询抽屉全部字段（含数值） */
 export const SALESORDERHEADER_QUERY_FIELDS: readonly SalesOrderHeaderQueryField[] = [
@@ -147,9 +143,7 @@ export const SALESORDERHEADER_QUERY_FIELDS: readonly SalesOrderHeaderQueryField[
   'plannedDeliveryTime',
   'minOrderQuantity',
   'totalAmount',
-  'discountAmount',
   'exchangeRate',
-  'taxRate',
   'taxAmount',
   'actualAmount',
   'shippedQuantity',

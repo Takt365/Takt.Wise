@@ -402,6 +402,7 @@
  * @module views/human-resource/personnel/employee-family/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useEmployeeHeaderI18n } from '../composables/useEmployeeHeaderI18n'
 
@@ -515,7 +516,7 @@ const employeeFamilyFormColumns = computed<TaktEditableTableColumn[]>(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<EmployeeHeaderCreate & { employeeHeaderId?: string }> | null | undefined) {
-  const rows_employeeFamily = ((val as any)?.employeeFamilies ?? []) as Record<string, unknown>[]
+  const rows_employeeFamily = readUnknownRecordList(copyUnknownRecord(val).employeeFamilies)
   childEmployeeFamilyRows.value = rows_employeeFamily
 }
 
@@ -562,7 +563,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   isBuiltIn: 0
@@ -586,9 +587,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.employeeHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).employeeFamilies
+    delete next.employeeFamilies
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -599,7 +600,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -748,7 +749,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('gender' in payload) {
     const rawgender = payload.gender
@@ -829,7 +830,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.employeeHeaderId)
+  applyScopeDefaults(formState, !props.formData?.employeeHeaderId)
   childEmployeeFamilyRows.value = []
   employeeFamilyTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

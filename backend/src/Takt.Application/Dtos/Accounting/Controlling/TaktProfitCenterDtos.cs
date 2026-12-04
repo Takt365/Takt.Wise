@@ -36,7 +36,7 @@ public class TaktProfitCenterDto : TaktCompanyDtoBase
     public long ProfitCenterId { get; set; }
 
     /// <summary>
-    /// 利润中心编码（4位，租户+公司内唯一）
+    /// 利润中心编码（10位，租户+公司内唯一）
     /// </summary>
     public string ProfitCenterCode { get; set; } = string.Empty;
 
@@ -79,14 +79,14 @@ public class TaktProfitCenterDto : TaktCompanyDtoBase
     public int ProfitCenterLevel { get; set; } = 1;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 排序号（回填）
@@ -141,7 +141,7 @@ public class TaktProfitCenterQueryDto : TaktPagedQuery
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 利润中心编码（4位，租户+公司内唯一）
+    /// 利润中心编码（10位，租户+公司内唯一）
     /// </summary>
     public string? ProfitCenterCode { get; set; } = string.Empty;
 
@@ -184,22 +184,22 @@ public class TaktProfitCenterQueryDto : TaktPagedQuery
     public int? ProfitCenterLevel { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
     public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
     public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-开始）
+    /// 有效截止日（范围查询-开始）
     /// </summary>
     public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-结束）
+    /// 有效截止日（范围查询-结束）
     /// </summary>
     public DateTime? ValidToEnd { get; set; }
 
@@ -265,9 +265,9 @@ public class TaktProfitCenterCreateDto
 
 
     /// <summary>
-    /// 利润中心编码（4位，租户+公司内唯一）
+    /// 利润中心编码（10位，租户+公司内唯一）
     /// </summary>
-    [Required(ErrorMessage = "利润中心编码（4位，租户+公司内唯一）不能为空")]
+    [Required(ErrorMessage = "利润中心编码（10位，租户+公司内唯一）不能为空")]
     public string ProfitCenterCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -310,14 +310,14 @@ public class TaktProfitCenterCreateDto
     public int ProfitCenterLevel { get; set; } = 0;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 关联工厂（关联 TaktPlant.PlantCode，选项 TaktPlants/options）
@@ -433,7 +433,7 @@ public class TaktProfitCenterTemplateDto
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 利润中心编码（4位，租户+公司内唯一）
+    /// 利润中心编码（10位，租户+公司内唯一）
     /// </summary>
     public string? ProfitCenterCode { get; set; } = string.Empty;
 
@@ -476,14 +476,14 @@ public class TaktProfitCenterTemplateDto
     public int? ProfitCenterLevel { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 关联工厂（关联 TaktPlant.PlantCode，选项 TaktPlants/options）
@@ -527,7 +527,7 @@ public class TaktProfitCenterImportDto
 
 
     /// <summary>
-    /// 利润中心编码（4位，租户+公司内唯一）
+    /// 利润中心编码（10位，租户+公司内唯一）
     /// </summary>
     public string? ProfitCenterCode { get; set; } = string.Empty;
 
@@ -570,14 +570,14 @@ public class TaktProfitCenterImportDto
     public int? ProfitCenterLevel { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 关联工厂（关联 TaktPlant.PlantCode，选项 TaktPlants/options）
@@ -621,7 +621,7 @@ public class TaktProfitCenterExportDto
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 利润中心编码（4位，租户+公司内唯一）
+    /// 利润中心编码（10位，租户+公司内唯一）
     /// </summary>
     public string ProfitCenterCode { get; set; } = string.Empty;
 
@@ -664,14 +664,14 @@ public class TaktProfitCenterExportDto
     public int ProfitCenterLevel { get; set; } = 0;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 关联工厂（关联 TaktPlant.PlantCode，选项 TaktPlants/options）

@@ -18,6 +18,7 @@ import type {
 import type {
   EcNotification,
   EcNotificationCreate,
+  EcNotificationQuery,
   EcNotificationStatus,
   EcNotificationUpdate
 } from '@/types/logistics/manufacturing/engineering-change/ecNotification.types';
@@ -37,7 +38,7 @@ const EC_NOTIFICATION_API_BASE = 'TaktEcNotifications';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcNotification>>} 分页结果
  */
-export function getEcNotificationList(queryDto: any): Promise<TaktPagedResult<EcNotification>> {
+export function getEcNotificationList(queryDto: EcNotificationQuery): Promise<TaktPagedResult<EcNotification>> {
   return request<TaktPagedResult<EcNotification>>({
     url: `${EC_NOTIFICATION_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importEcNotification(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEcNotification(
-  query?: any,
+  query?: EcNotificationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

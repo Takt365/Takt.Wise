@@ -18,6 +18,7 @@ import type {
 import type {
   StaffingRequisition,
   StaffingRequisitionCreate,
+  StaffingRequisitionQuery,
   StaffingRequisitionUpdate
 } from '@/types/human-resource/talent/staffingRequisition.types';
 
@@ -36,7 +37,7 @@ const STAFFING_REQUISITION_API_BASE = 'TaktStaffingRequisitions';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<StaffingRequisition>>} 分页结果
  */
-export function getStaffingRequisitionList(queryDto: any): Promise<TaktPagedResult<StaffingRequisition>> {
+export function getStaffingRequisitionList(queryDto: StaffingRequisitionQuery): Promise<TaktPagedResult<StaffingRequisition>> {
   return request<TaktPagedResult<StaffingRequisition>>({
     url: `${STAFFING_REQUISITION_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importStaffingRequisition(file: globalThis.File, sheetName?: str
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportStaffingRequisition(
-  query?: any,
+  query?: StaffingRequisitionQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -292,6 +292,7 @@
  * @module views/logistics/manufacturing/sop/ack
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -440,7 +441,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'sopDocAckId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSopAckField(record, 'sopDocAckId') ?? ''
   },
   {
     title: t('entity.sopdocack.sopid'),
@@ -449,7 +450,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'sopDocHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSopAckField(record, 'sopDocHeaderId') ?? ''
   },
   {
     title: t('entity.sopdocack.revisionid'),
@@ -458,7 +459,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'sopDocRevisionId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSopAckField(record, 'sopDocRevisionId') ?? ''
   },
   {
     title: t('entity.sopdocack.workstationid'),
@@ -467,7 +468,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'workstationId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSopAckField(record, 'workstationId') ?? ''
   },
   {
     title: t('entity.sopdocack.acknowledgedby'),
@@ -476,7 +477,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'acknowledgedBy') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSopAckField(record, 'acknowledgedBy') ?? ''
   },
   {
     title: t('entity.sopdocack.acknowledgedat'),
@@ -485,7 +486,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'acknowledgedAt') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSopAckField(record, 'acknowledgedAt') ?? ''
   },
   {
     title: t('entity.sopdocack.ackcomment'),
@@ -494,7 +495,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'ackComment') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSopAckField(record, 'ackComment') ?? ''
   },
   {
     title: t('entity.sopdocack.sopdoc'),
@@ -503,7 +504,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'sopDocHeader') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSopAckField(record, 'sopDocHeader') ?? ''
   },
   {
     title: t('entity.sopdocack.revision'),
@@ -512,7 +513,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'revision') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSopAckField(record, 'revision') ?? ''
   },
   {
     title: t('entity.sopdocack.workstation'),
@@ -521,7 +522,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSopAckField(record, 'workstation') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSopAckField(record, 'workstation') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -546,13 +547,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getSopAckId = (record: any): string => record?.[entityIdName] ?? ''
+const getSopAckId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getSopAckField = (record: any, field: string): any => record?.[field]
+const getSopAckField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -599,9 +600,9 @@ async function loadData() {
     const res = await getSopAckList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SopDocAck] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -671,13 +672,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateSopDocAck(id, payload as any)
+      await updateSopDocAck(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.sopdocack._self') }))
     } else {
-      await createSopDocAck(payload as any)
+      await createSopDocAck(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.sopdocack._self') }))
     }
     formVisible.value = false
@@ -703,7 +704,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getSopAckTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件 */
@@ -733,12 +734,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -749,9 +751,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.sopdocack._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SopDocAck] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.sopdocack._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.sopdocack._self') })))
   } finally {
     loading.value = false
   }
@@ -764,7 +766,9 @@ async function handleDeleteOne(record: SopDocAck) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteSopAckById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteSopAckById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.sopdocack._self') }))
       loadData()
     }
@@ -782,7 +786,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteSopAckBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.sopdocack._self') }))
       loadData()

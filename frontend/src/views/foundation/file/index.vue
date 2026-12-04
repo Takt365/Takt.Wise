@@ -413,6 +413,7 @@
 
 <script setup lang="ts">
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize, ensureTaktPaginationConfigAsync } from '@/utils/taktPaged'
+import { readErrorMessage, readExportDownload, readRecordId, readRecordIdList } from '@/utils/taktExternalNormalize'
 /**
  * 文件实体 公司级实体：文件元数据按租户+公司隔离管理页 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
  * @module views/foundation/file
@@ -620,7 +621,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getFileField(record, 'fileId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'fileId') ?? ''
   },
   {
     title: t('entity.file.code'),
@@ -629,7 +630,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'fileCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'fileCode') ?? ''
   },
   {
     title: t('entity.file.hash'),
@@ -638,7 +639,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'fileHash') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'fileHash') ?? ''
   },
   {
     title: t('entity.file.storagetype'),
@@ -679,7 +680,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'downloadCount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'downloadCount') ?? ''
   },
   {
     title: t('entity.file.lastdownloadtime'),
@@ -688,7 +689,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'lastDownloadTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'lastDownloadTime') ?? ''
   },
   {
     title: t('entity.file.name'),
@@ -705,7 +706,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'fileOriginalName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'fileOriginalName') ?? ''
   },
   {
     title: t('entity.file.path'),
@@ -714,7 +715,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'filePath') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'filePath') ?? ''
   },
   {
     title: t('entity.file.size'),
@@ -723,7 +724,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'fileSize') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'fileSize') ?? ''
   },
   {
     title: t('entity.file.type'),
@@ -732,7 +733,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'fileType') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'fileType') ?? ''
   },
   {
     title: t('entity.file.extension'),
@@ -741,7 +742,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'fileExtension') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'fileExtension') ?? ''
   },
 
   {
@@ -751,7 +752,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'fileCategory') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'fileCategory') ?? ''
   },
 
   {
@@ -761,7 +762,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'storageConfig') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'storageConfig') ?? ''
   },
   {
     title: t('entity.file.accessurl'),
@@ -770,7 +771,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'accessUrl') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'accessUrl') ?? ''
   },
 
   {
@@ -780,7 +781,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'fileDescription') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'fileDescription') ?? ''
   },
 
   {
@@ -790,7 +791,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'ipAddress') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'ipAddress') ?? ''
   },
   {
     title: t('entity.file.location'),
@@ -799,7 +800,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getFileField(record, 'location') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getFileField(record, 'location') ?? ''
   },
   CreateActionColumn({
     width: 148,
@@ -825,13 +826,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getFileId = (record: any): string => record?.[entityIdName] ?? ''
+const getFileId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getFileField = (record: any, field: string): any => record?.[field]
+const getFileField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /**
  * 表格展示用文件名（优先原始名）
@@ -987,9 +988,9 @@ async function loadData() {
     const res = await getFileList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[File] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1059,8 +1060,7 @@ async function handleShowDetail(record: File) {
   try {
     detailData.value = await getFileById(id)
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     detailVisible.value = false
   } finally {
     detailLoading.value = false
@@ -1127,12 +1127,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1143,9 +1144,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.file._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[File] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.file._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.file._self') })))
   } finally {
     loading.value = false
   }
@@ -1158,7 +1159,9 @@ async function handleDeleteOne(record: File) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteFileById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteFileById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.file._self') }))
       loadData()
     }
@@ -1176,7 +1179,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteFileBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.file._self') }))
       loadData()

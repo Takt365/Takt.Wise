@@ -18,6 +18,7 @@ import type {
 import type {
   BenefitItem,
   BenefitItemCreate,
+  BenefitItemQuery,
   BenefitItemSort,
   BenefitItemStatus,
   BenefitItemUpdate
@@ -38,7 +39,7 @@ const BENEFIT_ITEM_API_BASE = 'TaktBenefitItems';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<BenefitItem>>} 分页结果
  */
-export function getBenefitItemList(queryDto: any): Promise<TaktPagedResult<BenefitItem>> {
+export function getBenefitItemList(queryDto: BenefitItemQuery): Promise<TaktPagedResult<BenefitItem>> {
   return request<TaktPagedResult<BenefitItem>>({
     url: `${BENEFIT_ITEM_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importBenefitItem(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportBenefitItem(
-  query?: any,
+  query?: BenefitItemQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

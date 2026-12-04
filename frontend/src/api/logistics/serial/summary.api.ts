@@ -18,6 +18,7 @@ import type {
 import type {
   SerialSummary,
   SerialSummaryCreate,
+  SerialSummaryQuery,
   SerialSummaryUpdate
 } from '@/types/logistics/serial/summary.types';
 
@@ -36,7 +37,7 @@ const SERIAL_SUMMARY_API_BASE = 'TaktSerialSummaries';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SerialSummary>>} 分页结果
  */
-export function getSerialSummaryList(queryDto: any): Promise<TaktPagedResult<SerialSummary>> {
+export function getSerialSummaryList(queryDto: SerialSummaryQuery): Promise<TaktPagedResult<SerialSummary>> {
   return request<TaktPagedResult<SerialSummary>>({
     url: `${SERIAL_SUMMARY_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importSerialSummary(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSerialSummary(
-  query?: any,
+  query?: SerialSummaryQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

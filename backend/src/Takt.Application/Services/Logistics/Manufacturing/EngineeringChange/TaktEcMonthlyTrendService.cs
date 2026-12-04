@@ -4,54 +4,46 @@
 // 文件名称：TaktEcMonthlyTrendService.cs
 // 创建时间：2026-07-18
 // 创建人：Takt365(Cursor AI)
-// 功能描述：设变推移转置分析（设变号×部门×月份完成件数；实施推移按部门汇总）
+// 功能描述：设变推移转置分析（部门执行表 ⨝ EcTe，按发行日期 EcIssueDate 与统计同源；设变号×部门×月份执行行件数；实施推移仅 IsImplemented=1 按部门汇总）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-using System.Linq.Expressions;
-using SqlSugar;
-using Takt.Application.Dtos.Logistics.Manufacturing.EngineeringChange;
-using Takt.Domain.Entities.Logistics.Manufacturing.EngineeringChange;
+using Takt.Domain.Entities;
 using Takt.Domain.Interfaces;
 using Takt.Domain.Repositories;
-using Takt.Shared.Helpers;
-using Takt.Shared.Models;
-using Takt.Shared.Options;
 
 namespace Takt.Application.Services.Logistics.Manufacturing.EngineeringChange;
 
 /// <summary>
-/// 设变推移转置分析服务
+/// 设变推移转置分析服务（数据源与设变统计一致：各部门执行表 + 技术主表发行日期）
 /// </summary>
 public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendService
 {
-    private const int CompletedTaskStatus = 2;
-
+    private readonly ISqlSugarClient _db;
     private readonly ITaktCompanyRepository<TaktEcTe> _ecTeRepository;
-    private readonly ITaktCompanyRepository<TaktEcExecutionTask> _ecExecutionTaskRepository;
 
     /// <summary>
     /// 构造函数
     /// </summary>
+    /// <param name="db">SqlSugar 客户端</param>
     /// <param name="ecTeRepository">设变技术课仓储</param>
-    /// <param name="ecExecutionTaskRepository">设变执行任务仓储</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktEcMonthlyTrendService(
+        ISqlSugarClient db,
         ITaktCompanyRepository<TaktEcTe> ecTeRepository,
-        ITaktCompanyRepository<TaktEcExecutionTask> ecExecutionTaskRepository,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
+        _db = db;
         _ecTeRepository = ecTeRepository;
-        _ecExecutionTaskRepository = ecExecutionTaskRepository;
     }
 
     /// <summary>
-    /// 推移查询栏：工厂去重选项（设变主表 PlantCode；执行任务无工厂列）
+    /// 推移查询栏：工厂去重选项（设变主表 PlantCode）
     /// </summary>
     /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
     /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
@@ -59,7 +51,6 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
     public async Task<List<TaktSelectOption>> GetEcMonthlyTrendPlantOptionsAsync(string? plantCode = null, string? keyword = null)
     {
         EnsureThreeLayerContext();
-        // 执行任务无 PlantCode，工厂取自设变主表（与分析 Join 同源）
         var list = await _ecTeRepository.GetListAsync(
             x => x.TenantCode == CurrentTenantCode
                 && x.CompanyCode == CurrentCompanyCode
@@ -77,7 +68,7 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
     }
 
     /// <summary>
-    /// 推移查询栏：按工厂去重部门（级联第 2 级；来自执行任务）
+    /// 推移查询栏：按工厂去重部门（级联第 2 级；来自各部门执行表）
     /// </summary>
     /// <param name="plantCode">工厂代码</param>
     /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
@@ -90,31 +81,20 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
         {
             return new List<TaktSelectOption>();
         }
-        var ecIdList = await LoadEcIdsByPlantAsync(plant);
-        if (ecIdList.Count == 0)
-        {
-            return new List<TaktSelectOption>();
-        }
-        var tasks = await _ecExecutionTaskRepository.GetListAsync(
-            x => x.TenantCode == CurrentTenantCode
-                && x.CompanyCode == CurrentCompanyCode
-                && ecIdList.Contains(x.EcTeId)
-                && x.DeptCode != null
-                && x.DeptCode != string.Empty);
-        return tasks
-            .GroupBy(e => e.DeptCode.Trim(), StringComparer.OrdinalIgnoreCase)
-            .OrderBy(g => g.Key, StringComparer.Ordinal)
-            .Select(g => new TaktSelectOption
+        var deptCodes = await LoadDistinctDeptCodesAsync(plant);
+        return deptCodes
+            .OrderBy(c => c, StringComparer.Ordinal)
+            .Select(c => new TaktSelectOption
             {
-                DictValue = g.Key,
-                DictLabel = g.Key,
-                I18nKey = TaktNamingHelper.OrgDeptResourceKey(g.Key),
+                DictValue = c,
+                DictLabel = c,
+                I18nKey = TaktNamingHelper.OrgDeptResourceKey(c),
             })
             .ToList();
     }
 
     /// <summary>
-    /// 推移查询栏：按工厂+部门去重设变单号（级联第 3 级；部门可空；来自执行任务）
+    /// 推移查询栏：按工厂+部门去重设变单号（级联第 3 级；部门可空；来自各部门执行表）
     /// </summary>
     /// <param name="plantCode">工厂代码</param>
     /// <param name="deptCode">部门编码（可空）</param>
@@ -128,42 +108,22 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
         {
             return new List<TaktSelectOption>();
         }
-        var ecIdList = await LoadEcIdsByPlantAsync(plant);
-        if (ecIdList.Count == 0)
+        var ecCodes = await LoadDistinctEcCodesAsync(plant, deptCode);
+        var kw = keyword?.Trim();
+        if (!string.IsNullOrEmpty(kw))
         {
-            return new List<TaktSelectOption>();
+            ecCodes = ecCodes
+                .Where(c => c.Contains(kw, StringComparison.OrdinalIgnoreCase))
+                .ToList();
         }
-        var trimmedDept = deptCode?.Trim();
-        var tasks = await _ecExecutionTaskRepository.GetListAsync(
-            x => x.TenantCode == CurrentTenantCode
-                && x.CompanyCode == CurrentCompanyCode
-                && ecIdList.Contains(x.EcTeId)
-                && (string.IsNullOrWhiteSpace(trimmedDept) || x.DeptCode == trimmedDept)
-                && x.EcCode != null
-                && x.EcCode != string.Empty);
-        return tasks
-            .GroupBy(e => e.EcCode.Trim(), StringComparer.OrdinalIgnoreCase)
-            .OrderBy(g => g.Key, StringComparer.Ordinal)
-            .Select(g => new TaktSelectOption
+        return ecCodes
+            .OrderBy(c => c, StringComparer.Ordinal)
+            .Select(c => new TaktSelectOption
             {
-                DictValue = g.Key,
-                DictLabel = g.Key,
+                DictValue = c,
+                DictLabel = c,
             })
             .ToList();
-    }
-
-    /// <summary>
-    /// 按工厂加载设变主表 Id 列表（执行任务无工厂列，经 EcTeId 关联）
-    /// </summary>
-    /// <param name="plantCode">工厂代码（已 Trim）</param>
-    /// <returns>设变 Id 列表</returns>
-    private async Task<List<long>> LoadEcIdsByPlantAsync(string plantCode)
-    {
-        var teRecords = await _ecTeRepository.GetListAsync(
-            x => x.TenantCode == CurrentTenantCode
-                && x.CompanyCode == CurrentCompanyCode
-                && x.PlantCode == plantCode);
-        return teRecords.Select(x => x.Id).Distinct().ToList();
     }
 
     /// <summary>
@@ -277,8 +237,12 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
     }
 
     /// <summary>
-    /// ExportEcImplementationMonthlyTrendAnalysisAsync
+    /// 导出月实施推移转置分析 Excel
     /// </summary>
+    /// <param name="query">查询条件</param>
+    /// <param name="sheetName">工作表名称</param>
+    /// <param name="fileName">导出文件名</param>
+    /// <returns>文件名与内容</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportEcImplementationMonthlyTrendAnalysisAsync(
         TaktEcImplementationMonthlyTrendQueryDto query,
         string? sheetName = null,
@@ -324,7 +288,7 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
     }
 
     /// <summary>
-    /// 构建设变推移转置分析全量结果（设变号×部门）
+    /// 构建设变推移转置分析全量结果（设变号×部门；期间=发行日期）
     /// </summary>
     /// <param name="queryDto">查询条件</param>
     /// <returns>内存构建结果</returns>
@@ -345,37 +309,21 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
         }
         var focusPeriod = ResolveFocusPeriod(queryDto.FocusPeriod, periodOrder);
         var rangeEndExclusive = rangeEnd.AddMonths(1);
-        var teRecords = await _ecTeRepository.GetListAsync(
-            BuildEcTeScopeExpression(plantCode, queryDto));
-        if (teRecords.Count == 0)
-        {
-            return EcMonthlyTrendAnalysisBuilt.Empty();
-        }
-        var plantByEcId = teRecords.ToDictionary(g => g.Id, g => g.PlantCode.Trim());
-        var tasks = await _ecExecutionTaskRepository.GetListAsync(
-            BuildEcExecutionTaskTrendExpression(
-                queryDto.DeptCode,
-                queryDto.EcCode,
-                rangeStart,
-                rangeEndExclusive));
-        if (tasks.Count == 0)
-        {
-            return EcMonthlyTrendAnalysisBuilt.Empty();
-        }
-        var periodSet = new HashSet<string>(periodOrder, StringComparer.Ordinal);
-        var snapshots = tasks
-            .Where(t => plantByEcId.ContainsKey(t.EcTeId))
-            .Select(t => new EcCodeDeptTaskSnapshot(
-                plantByEcId[t.EcTeId],
-                t.EcCode?.Trim() ?? string.Empty,
-                t.DeptCode.Trim(),
-                t.CompletedAt!.Value))
-            .Where(t => !string.IsNullOrWhiteSpace(t.EcCode) && !string.IsNullOrWhiteSpace(t.DeptCode))
-            .ToList();
+        var snapshots = await LoadDeptExecTrendSnapshotsAsync(
+            plantCode,
+            rangeStart,
+            rangeEndExclusive,
+            queryDto.DeptCode,
+            queryDto.EcCode,
+            queryDto.EcImplScope,
+            queryDto.ChangeStatus,
+            queryDto.EcStatus,
+            implementedOnly: false);
         if (snapshots.Count == 0)
         {
             return EcMonthlyTrendAnalysisBuilt.Empty();
         }
+        var periodSet = new HashSet<string>(periodOrder, StringComparer.Ordinal);
         var allRows = snapshots
             .GroupBy(
                 t => new EcMonthlyTrendRowKey(t.PlantCode, t.EcCode, t.DeptCode),
@@ -398,7 +346,7 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
     }
 
     /// <summary>
-    /// 构建月实施推移转置分析全量结果（按部门汇总）
+    /// 构建月实施推移转置分析全量结果（按部门汇总；仅已实施行；期间=发行日期）
     /// </summary>
     /// <param name="queryDto">查询条件</param>
     /// <returns>内存构建结果</returns>
@@ -419,42 +367,30 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
         }
         var focusPeriod = ResolveFocusPeriod(queryDto.FocusPeriod, periodOrder);
         var rangeEndExclusive = rangeEnd.AddMonths(1);
-        var teRecords = await _ecTeRepository.GetListAsync(x =>
-            x.TenantCode == CurrentTenantCode
-            && x.CompanyCode == CurrentCompanyCode
-            && x.PlantCode == plantCode);
-        if (teRecords.Count == 0)
-        {
-            return EcImplementationMonthlyTrendAnalysisBuilt.Empty();
-        }
-        var plantByEcId = teRecords.ToDictionary(g => g.Id, g => g.PlantCode.Trim());
-        var tasks = await _ecExecutionTaskRepository.GetListAsync(
-            BuildEcExecutionTaskTrendExpression(
-                queryDto.DeptCode,
-                ecCodeFilter: null,
-                rangeStart,
-                rangeEndExclusive));
-        if (tasks.Count == 0)
+        var snapshots = await LoadDeptExecTrendSnapshotsAsync(
+            plantCode,
+            rangeStart,
+            rangeEndExclusive,
+            queryDto.DeptCode,
+            ecCodeFilter: null,
+            ecImplScope: null,
+            changeStatus: null,
+            ecStatus: null,
+            implementedOnly: true);
+        if (snapshots.Count == 0)
         {
             return EcImplementationMonthlyTrendAnalysisBuilt.Empty();
         }
         var periodSet = new HashSet<string>(periodOrder, StringComparer.Ordinal);
-        var joinedTasks = tasks
-            .Where(t => plantByEcId.ContainsKey(t.EcTeId))
-            .Select(t => new EcImplementationTaskSnapshot(
-                plantByEcId[t.EcTeId],
-                t.DeptCode.Trim(),
-                t.CompletedAt!.Value))
-            .ToList();
-        if (joinedTasks.Count == 0)
-        {
-            return EcImplementationMonthlyTrendAnalysisBuilt.Empty();
-        }
-        var allRows = joinedTasks
+        var allRows = snapshots
             .GroupBy(
                 t => new EcImplementationMonthlyTrendRowKey(t.PlantCode, t.DeptCode),
                 EcImplementationMonthlyTrendRowKeyComparer.Instance)
-            .Select(g => BuildEcImplementationMonthlyTrendRow(g.Key, g.ToList(), periodSet, focusPeriod))
+            .Select(g => BuildEcImplementationMonthlyTrendRow(
+                g.Key,
+                g.Select(s => new EcImplementationTaskSnapshot(s.PlantCode, s.DeptCode, s.EventAt)).ToList(),
+                periodSet,
+                focusPeriod))
             .ToList();
         var filtered = FilterImplementationTrendRows(allRows, queryDto.TrendFilter);
         var ordered = OrderImplementationTrendRows(filtered);
@@ -472,84 +408,255 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
     }
 
     /// <summary>
-    /// 构建设变主表范围筛选（工厂 + 可选实施范围/状态）
+    /// 从 9 课部门执行表加载推移快照（InnerJoin EcTe，期间=EcIssueDate，与设变统计同源）
     /// </summary>
-    /// <param name="plantCode">工厂代码</param>
-    /// <param name="queryDto">查询 DTO</param>
-    /// <returns>表达式</returns>
-    private Expression<Func<TaktEcTe, bool>> BuildEcTeScopeExpression(
+    /// <param name="plantCode">工厂</param>
+    /// <param name="rangeStart">期间起（月初）</param>
+    /// <param name="rangeEndExclusive">期间止（不含）</param>
+    /// <param name="deptCodeFilter">部门编码</param>
+    /// <param name="ecCodeFilter">设变单号（模糊）</param>
+    /// <param name="ecImplScope">实施范围</param>
+    /// <param name="changeStatus">变更状态</param>
+    /// <param name="ecStatus">设变状态</param>
+    /// <param name="implementedOnly">仅已实施行</param>
+    /// <returns>快照列表</returns>
+    private async Task<List<EcDeptExecTrendSnapshot>> LoadDeptExecTrendSnapshotsAsync(
         string plantCode,
-        TaktEcMonthlyTrendQueryDto queryDto)
+        DateTime rangeStart,
+        DateTime rangeEndExclusive,
+        string? deptCodeFilter,
+        string? ecCodeFilter,
+        int? ecImplScope,
+        int? changeStatus,
+        int? ecStatus,
+        bool implementedOnly)
     {
-        var exp = Expressionable.Create<TaktEcTe>();
-        exp = exp.And(x =>
-            x.TenantCode == CurrentTenantCode
-            && x.CompanyCode == CurrentCompanyCode
-            && x.PlantCode == plantCode);
-        if (queryDto.EcImplScope.HasValue)
-        {
-            var ecImplScope = queryDto.EcImplScope.Value;
-            exp = exp.And(x => x.EcImplScope == ecImplScope);
-        }
-        if (queryDto.ChangeStatus.HasValue)
-        {
-            var changeStatus = queryDto.ChangeStatus.Value;
-            exp = exp.And(x => x.ChangeStatus == changeStatus);
-        }
-        if (queryDto.EcStatus.HasValue)
-        {
-            var ecStatus = queryDto.EcStatus.Value;
-            exp = exp.And(x => x.EcStatus == ecStatus);
-        }
-        return exp.ToExpression();
+        var snapshots = new List<EcDeptExecTrendSnapshot>();
+        await AppendDeptExecTrendSnapshotsAsync<TaktEcPur>(snapshots, plantCode, rangeStart, rangeEndExclusive, deptCodeFilter, ecCodeFilter, ecImplScope, changeStatus, ecStatus, implementedOnly);
+        await AppendDeptExecTrendSnapshotsAsync<TaktEcPc>(snapshots, plantCode, rangeStart, rangeEndExclusive, deptCodeFilter, ecCodeFilter, ecImplScope, changeStatus, ecStatus, implementedOnly);
+        await AppendDeptExecTrendSnapshotsAsync<TaktEcIqc>(snapshots, plantCode, rangeStart, rangeEndExclusive, deptCodeFilter, ecCodeFilter, ecImplScope, changeStatus, ecStatus, implementedOnly);
+        await AppendDeptExecTrendSnapshotsAsync<TaktEcMc>(snapshots, plantCode, rangeStart, rangeEndExclusive, deptCodeFilter, ecCodeFilter, ecImplScope, changeStatus, ecStatus, implementedOnly);
+        await AppendDeptExecTrendSnapshotsAsync<TaktEcMtl>(snapshots, plantCode, rangeStart, rangeEndExclusive, deptCodeFilter, ecCodeFilter, ecImplScope, changeStatus, ecStatus, implementedOnly);
+        await AppendDeptExecTrendSnapshotsAsync<TaktEcMfg2>(snapshots, plantCode, rangeStart, rangeEndExclusive, deptCodeFilter, ecCodeFilter, ecImplScope, changeStatus, ecStatus, implementedOnly);
+        await AppendDeptExecTrendSnapshotsAsync<TaktEcMfg1>(snapshots, plantCode, rangeStart, rangeEndExclusive, deptCodeFilter, ecCodeFilter, ecImplScope, changeStatus, ecStatus, implementedOnly);
+        await AppendDeptExecTrendSnapshotsAsync<TaktEcQc>(snapshots, plantCode, rangeStart, rangeEndExclusive, deptCodeFilter, ecCodeFilter, ecImplScope, changeStatus, ecStatus, implementedOnly);
+        await AppendDeptExecTrendSnapshotsAsync<TaktEcMe>(snapshots, plantCode, rangeStart, rangeEndExclusive, deptCodeFilter, ecCodeFilter, ecImplScope, changeStatus, ecStatus, implementedOnly);
+        return snapshots
+            .Where(s => !string.IsNullOrWhiteSpace(s.EcCode) && !string.IsNullOrWhiteSpace(s.DeptCode))
+            .ToList();
     }
 
     /// <summary>
-    /// 构建执行任务推移筛选条件
+    /// 追加单课部门执行表推移快照
     /// </summary>
-    /// <param name="deptCodeFilter">部门编码</param>
-    /// <param name="ecCodeFilter">设变单号</param>
+    /// <typeparam name="T">执行部门实体</typeparam>
+    /// <param name="target">目标列表</param>
+    /// <param name="plantCode">工厂</param>
     /// <param name="rangeStart">期间起</param>
     /// <param name="rangeEndExclusive">期间止（不含）</param>
-    /// <returns>表达式</returns>
-    private Expression<Func<TaktEcExecutionTask, bool>> BuildEcExecutionTaskTrendExpression(
+    /// <param name="deptCodeFilter">部门编码</param>
+    /// <param name="ecCodeFilter">设变单号</param>
+    /// <param name="ecImplScope">实施范围</param>
+    /// <param name="changeStatus">变更状态</param>
+    /// <param name="ecStatus">设变状态</param>
+    /// <param name="implementedOnly">仅已实施</param>
+    private async Task AppendDeptExecTrendSnapshotsAsync<T>(
+        List<EcDeptExecTrendSnapshot> target,
+        string plantCode,
+        DateTime rangeStart,
+        DateTime rangeEndExclusive,
         string? deptCodeFilter,
         string? ecCodeFilter,
-        DateTime rangeStart,
-        DateTime rangeEndExclusive)
+        int? ecImplScope,
+        int? changeStatus,
+        int? ecStatus,
+        bool implementedOnly)
+        where T : TaktCompanyEntityBase, ITaktEcDeptExecEntity, new()
     {
-        var exp = Expressionable.Create<TaktEcExecutionTask>();
-        exp = exp.And(x =>
-            x.TenantCode == CurrentTenantCode
-            && x.CompanyCode == CurrentCompanyCode
-            && x.TaskStatus == CompletedTaskStatus
-            && x.CompletedAt != null
-            && x.CompletedAt >= rangeStart
-            && x.CompletedAt < rangeEndExclusive);
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var query = _db.Queryable<T>()
+            .InnerJoin<TaktEcTe>((x, g) =>
+                x.TenantCode == g.TenantCode
+                && x.CompanyCode == g.CompanyCode
+                && x.PlantCode == g.PlantCode
+                && x.EcCode == g.EcCode)
+            .Where((x, g) =>
+                x.TenantCode == tenant
+                && x.CompanyCode == company
+                && x.PlantCode == plantCode
+                && x.IsDeleted == 0
+                && x.IsObsolete == 0
+                && g.IsDeleted == 0
+                && g.EcIssueDate >= rangeStart
+                && g.EcIssueDate < rangeEndExclusive);
+        if (implementedOnly)
+        {
+            query = query.Where((x, g) => x.IsImplemented == 1);
+        }
         if (!string.IsNullOrWhiteSpace(deptCodeFilter))
         {
             var deptCode = deptCodeFilter.Trim();
-            exp = exp.And(x => x.DeptCode == deptCode);
+            query = query.Where((x, g) => x.DeptCode == deptCode);
         }
         if (!string.IsNullOrWhiteSpace(ecCodeFilter))
         {
             var ecCode = ecCodeFilter.Trim();
-            exp = exp.And(x => x.EcCode != null && x.EcCode.Contains(ecCode));
+            query = query.Where((x, g) => x.EcCode.Contains(ecCode));
         }
-        return exp.ToExpression();
+        if (ecImplScope.HasValue)
+        {
+            var scope = ecImplScope.Value;
+            query = query.Where((x, g) => g.EcImplScope == scope);
+        }
+        if (changeStatus.HasValue)
+        {
+            var status = changeStatus.Value;
+            query = query.Where((x, g) => g.ChangeStatus == status);
+        }
+        if (ecStatus.HasValue)
+        {
+            var status = ecStatus.Value;
+            query = query.Where((x, g) => g.EcStatus == status);
+        }
+        var rows = await query
+            .Select((x, g) => new EcDeptExecTrendSnapshot
+            {
+                PlantCode = g.PlantCode,
+                EcCode = x.EcCode,
+                DeptCode = x.DeptCode,
+                EventAt = g.EcIssueDate,
+            })
+            .ToListAsync();
+        foreach (var row in rows)
+        {
+            row.PlantCode = row.PlantCode?.Trim() ?? string.Empty;
+            row.EcCode = row.EcCode?.Trim() ?? string.Empty;
+            row.DeptCode = row.DeptCode?.Trim() ?? string.Empty;
+            target.Add(row);
+        }
+    }
+
+    /// <summary>
+    /// 按工厂加载去重部门编码（九课执行表）
+    /// </summary>
+    /// <param name="plantCode">工厂</param>
+    /// <returns>部门编码</returns>
+    private async Task<List<string>> LoadDistinctDeptCodesAsync(string plantCode)
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        await CollectDistinctDeptCodesAsync<TaktEcPur>(set, plantCode);
+        await CollectDistinctDeptCodesAsync<TaktEcPc>(set, plantCode);
+        await CollectDistinctDeptCodesAsync<TaktEcIqc>(set, plantCode);
+        await CollectDistinctDeptCodesAsync<TaktEcMc>(set, plantCode);
+        await CollectDistinctDeptCodesAsync<TaktEcMtl>(set, plantCode);
+        await CollectDistinctDeptCodesAsync<TaktEcMfg2>(set, plantCode);
+        await CollectDistinctDeptCodesAsync<TaktEcMfg1>(set, plantCode);
+        await CollectDistinctDeptCodesAsync<TaktEcQc>(set, plantCode);
+        await CollectDistinctDeptCodesAsync<TaktEcMe>(set, plantCode);
+        return set.Where(c => !string.IsNullOrWhiteSpace(c)).ToList();
+    }
+
+    /// <summary>
+    /// 收集单课去重部门编码
+    /// </summary>
+    /// <typeparam name="T">执行部门实体</typeparam>
+    /// <param name="target">目标集合</param>
+    /// <param name="plantCode">工厂</param>
+    private async Task CollectDistinctDeptCodesAsync<T>(HashSet<string> target, string plantCode)
+        where T : TaktCompanyEntityBase, ITaktEcDeptExecEntity, new()
+    {
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var codes = await _db.Queryable<T>()
+            .Where(x =>
+                x.TenantCode == tenant
+                && x.CompanyCode == company
+                && x.PlantCode == plantCode
+                && x.IsDeleted == 0
+                && x.IsObsolete == 0
+                && x.DeptCode != null
+                && x.DeptCode != string.Empty)
+            .GroupBy(x => x.DeptCode)
+            .Select(x => x.DeptCode)
+            .ToListAsync();
+        foreach (var code in codes)
+        {
+            if (!string.IsNullOrWhiteSpace(code))
+            {
+                target.Add(code.Trim());
+            }
+        }
+    }
+
+    /// <summary>
+    /// 按工厂（+可选部门）加载去重设变单号（九课执行表）
+    /// </summary>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="deptCode">部门（可空）</param>
+    /// <returns>设变单号</returns>
+    private async Task<List<string>> LoadDistinctEcCodesAsync(string plantCode, string? deptCode)
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        await CollectDistinctEcCodesAsync<TaktEcPur>(set, plantCode, deptCode);
+        await CollectDistinctEcCodesAsync<TaktEcPc>(set, plantCode, deptCode);
+        await CollectDistinctEcCodesAsync<TaktEcIqc>(set, plantCode, deptCode);
+        await CollectDistinctEcCodesAsync<TaktEcMc>(set, plantCode, deptCode);
+        await CollectDistinctEcCodesAsync<TaktEcMtl>(set, plantCode, deptCode);
+        await CollectDistinctEcCodesAsync<TaktEcMfg2>(set, plantCode, deptCode);
+        await CollectDistinctEcCodesAsync<TaktEcMfg1>(set, plantCode, deptCode);
+        await CollectDistinctEcCodesAsync<TaktEcQc>(set, plantCode, deptCode);
+        await CollectDistinctEcCodesAsync<TaktEcMe>(set, plantCode, deptCode);
+        return set.Where(c => !string.IsNullOrWhiteSpace(c)).ToList();
+    }
+
+    /// <summary>
+    /// 收集单课去重设变单号
+    /// </summary>
+    /// <typeparam name="T">执行部门实体</typeparam>
+    /// <param name="target">目标集合</param>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="deptCode">部门（可空）</param>
+    private async Task CollectDistinctEcCodesAsync<T>(HashSet<string> target, string plantCode, string? deptCode)
+        where T : TaktCompanyEntityBase, ITaktEcDeptExecEntity, new()
+    {
+        var tenant = CurrentTenantCode;
+        var company = CurrentCompanyCode;
+        var trimmedDept = deptCode?.Trim();
+        var query = _db.Queryable<T>()
+            .Where(x =>
+                x.TenantCode == tenant
+                && x.CompanyCode == company
+                && x.PlantCode == plantCode
+                && x.IsDeleted == 0
+                && x.IsObsolete == 0
+                && x.EcCode != null
+                && x.EcCode != string.Empty);
+        if (!string.IsNullOrWhiteSpace(trimmedDept))
+        {
+            query = query.Where(x => x.DeptCode == trimmedDept);
+        }
+        var codes = await query.GroupBy(x => x.EcCode).Select(x => x.EcCode).ToListAsync();
+        foreach (var code in codes)
+        {
+            if (!string.IsNullOrWhiteSpace(code))
+            {
+                target.Add(code.Trim());
+            }
+        }
     }
 
     /// <summary>
     /// 构建单行设变推移（设变号×部门）
     /// </summary>
     /// <param name="key">行键</param>
-    /// <param name="groupRows">同键完成任务</param>
+    /// <param name="groupRows">同键执行行快照</param>
     /// <param name="periodSet">展示期间集合</param>
     /// <param name="focusPeriod">关注期间</param>
     /// <returns>转置行</returns>
     private static TaktEcMonthlyTrendDto BuildEcMonthlyTrendRow(
         EcMonthlyTrendRowKey key,
-        IReadOnlyList<EcCodeDeptTaskSnapshot> groupRows,
+        IReadOnlyList<EcDeptExecTrendSnapshot> groupRows,
         IReadOnlySet<string> periodSet,
         string? focusPeriod)
     {
@@ -561,7 +668,7 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
             Trend = "none",
         };
         foreach (var period in groupRows
-                     .Select(r => new DateTime(r.CompletedAt.Year, r.CompletedAt.Month, 1).ToString("yyyy-MM"))
+                     .Select(r => new DateTime(r.EventAt.Year, r.EventAt.Month, 1).ToString("yyyy-MM"))
                      .Where(periodSet.Contains)
                      .GroupBy(p => p, StringComparer.Ordinal))
         {
@@ -575,7 +682,7 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
     /// 构建单行月实施推移
     /// </summary>
     /// <param name="key">行键</param>
-    /// <param name="groupRows">同键完成任务</param>
+    /// <param name="groupRows">同键已实施快照</param>
     /// <param name="periodSet">展示期间集合</param>
     /// <param name="focusPeriod">关注期间</param>
     /// <returns>转置行</returns>
@@ -900,13 +1007,7 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
         public static EcMonthlyTrendRowKeyComparer Instance { get; } = new();
 
         /// <summary>
-        /// 月生产推移行键比较器
-        /// </summary>
-        /// <summary>
-        /// 单例
-        /// </summary>
-        /// <summary>
-        /// 判断两行键是否相等（工厂/机种/产出类别，忽略大小写）
+        /// 判断两行键是否相等
         /// </summary>
         /// <param name="x">左值</param>
         /// <param name="y">右值</param>
@@ -923,7 +1024,7 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
         }
 
         /// <summary>
-        /// 计算行键哈希（工厂/机种/产出类别大写）
+        /// 计算行键哈希
         /// </summary>
         /// <param name="obj">行键</param>
         /// <returns>哈希码</returns>
@@ -935,17 +1036,30 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
     }
 
     /// <summary>
-    /// 设变号×部门任务快照
+    /// 部门执行行推移快照（事件日=EcIssueDate；供 SqlSugar Select 投影）
     /// </summary>
-    /// <param name="PlantCode">工厂代码</param>
-    /// <param name="EcCode">设变单号</param>
-    /// <param name="DeptCode">部门编码</param>
-    /// <param name="CompletedAt">完成时间</param>
-    private sealed record EcCodeDeptTaskSnapshot(
-        string PlantCode,
-        string EcCode,
-        string DeptCode,
-        DateTime CompletedAt);
+    private sealed class EcDeptExecTrendSnapshot
+    {
+        /// <summary>
+        /// 工厂代码
+        /// </summary>
+        public string PlantCode { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 设变单号
+        /// </summary>
+        public string EcCode { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 部门编码
+        /// </summary>
+        public string DeptCode { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 事件日（发行日期）
+        /// </summary>
+        public DateTime EventAt { get; set; }
+    }
 
     /// <summary>
     /// 设变推移分析构建结果
@@ -1017,13 +1131,7 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
         public static EcImplementationMonthlyTrendRowKeyComparer Instance { get; } = new();
 
         /// <summary>
-        /// 月生产推移行键比较器
-        /// </summary>
-        /// <summary>
-        /// 单例
-        /// </summary>
-        /// <summary>
-        /// 判断两行键是否相等（工厂/机种/产出类别，忽略大小写）
+        /// 判断两行键是否相等
         /// </summary>
         /// <param name="x">左值</param>
         /// <param name="y">右值</param>
@@ -1039,7 +1147,7 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
         }
 
         /// <summary>
-        /// 计算行键哈希（工厂/机种/产出类别大写）
+        /// 计算行键哈希
         /// </summary>
         /// <param name="obj">行键</param>
         /// <returns>哈希码</returns>
@@ -1048,11 +1156,11 @@ public class TaktEcMonthlyTrendService : TaktServiceBase, ITaktEcMonthlyTrendSer
     }
 
     /// <summary>
-    /// 月实施推移任务快照
+    /// 月实施推移快照（CompletedAt 存发行日期，兼容原桶算法）
     /// </summary>
     /// <param name="PlantCode">工厂代码</param>
     /// <param name="DeptCode">部门编码</param>
-    /// <param name="CompletedAt">完成时间</param>
+    /// <param name="CompletedAt">事件日</param>
     private sealed record EcImplementationTaskSnapshot(string PlantCode, string DeptCode, DateTime CompletedAt);
 
     /// <summary>

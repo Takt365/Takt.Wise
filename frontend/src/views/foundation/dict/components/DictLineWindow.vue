@@ -301,7 +301,6 @@ import type { DictLine, DictLineQuery, DictLineCreate, DictLineUpdate } from '@/
 import { CreateActionColumn } from '@/components/business/TaktActionColumn'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
-
 const { t } = useI18n()
 
 /** 高级查询抽屉：`DictLineQuery` 中 `dictLabel`/`dictValue` 为可选时推断为 `string | undefined`，与 `a-input` 在 exactOptionalPropertyTypes 下不兼容；表单内固定为 `string`（空串表示未填）。 */
@@ -401,8 +400,8 @@ const formRef = ref<InstanceType<typeof DictLineForm> | null>(null)
 // 高级查询
 const advancedQueryVisible = ref(false)
 const advancedQueryForm = reactive<DictLineAdvancedQueryFormState>({
-  pageIndex: 1,
-  pageSize: 20,
+  pageIndex: getTaktDefaultPageIndex(),
+  pageSize: getTaktDefaultPageSize(),
   keyWords: '',
   dictHeaderId: '',
   dictHeaderCode: '',
@@ -611,11 +610,11 @@ const initWindow = () => {
   
   // 重置查询条件
   queryKeyword.value = ''
-  currentPage.value = 1
-  pageSize.value = 20
+  currentPage.value = getTaktDefaultPageIndex()
+  pageSize.value = getTaktDefaultPageSize()
   Object.assign(advancedQueryForm, {
-    pageIndex: 1,
-    pageSize: 20,
+    pageIndex: getTaktDefaultPageIndex(),
+    pageSize: getTaktDefaultPageSize(),
     keyWords: '',
     dictHeaderId: props.dictHeader.dictHeaderId,
     dictHeaderCode: props.dictHeader.dictHeaderCode,
@@ -660,14 +659,14 @@ const loadData = async () => {
 
 // 搜索
 const handleSearch = () => {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
 // 重置
 const handleReset = () => {
   queryKeyword.value = ''
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   Object.assign(advancedQueryForm, {
     keyWords: '',
     dictLabel: '',
@@ -779,8 +778,8 @@ const handleExport = async () => {
     loading.value = true
     const query: DictLineQuery = {
       ...advancedQueryForm,
-      pageIndex: 1,
-      pageSize: 10000,
+      pageIndex: getTaktDefaultPageIndex(),
+      pageSize: 100000,
       keyWords: queryKeyword.value ?? '',
       dictHeaderId: props.dictHeader.dictHeaderId
     }
@@ -817,7 +816,7 @@ const handleAdvancedQuery = () => {
 
 const handleAdvancedQuerySubmit = () => {
   advancedQueryVisible.value = false
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -869,7 +868,7 @@ const handleFormSubmit = async () => {
     
     formVisible.value = false
     await loadData()
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error?.errorFields) {
       message.warning(t('common.feedback.failed'))
     } else {

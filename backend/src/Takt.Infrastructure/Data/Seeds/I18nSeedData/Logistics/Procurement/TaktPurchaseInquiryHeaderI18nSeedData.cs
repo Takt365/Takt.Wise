@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Procurement
 // 文件名称：TaktPurchaseInquiryHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：PurchaseInquiryHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktPurchaseInquiryHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -190,31 +190,22 @@ public class TaktPurchaseInquiryHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.purchaseinquiryheader.currencycode", "zh-HK", "结算币种_hk", "结算币种（字典 accounting_financial_currency_code；DictValue=CNY/USD 等；一单一币种）"),
 
             // entity.purchaseinquiryheader.taxcode
-            new CultureLineSeedItem("entity.purchaseinquiryheader.taxcode", "en-US", "税码_us", "税码（选项 TaktTaxCodes/options；DictValue=TaxCode）"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.taxcode", "en-US", "税码_us", "税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）"),
             // entity.purchaseinquiryheader.taxcode
-            new CultureLineSeedItem("entity.purchaseinquiryheader.taxcode", "ja-JP", "税码_jp", "税码（选项 TaktTaxCodes/options；DictValue=TaxCode）"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.taxcode", "ja-JP", "税码_jp", "税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）"),
             // entity.purchaseinquiryheader.taxcode
-            new CultureLineSeedItem("entity.purchaseinquiryheader.taxcode", "zh-CN", "税码", "税码（选项 TaktTaxCodes/options；DictValue=TaxCode）"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.taxcode", "zh-CN", "税码", "税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）"),
             // entity.purchaseinquiryheader.taxcode
-            new CultureLineSeedItem("entity.purchaseinquiryheader.taxcode", "zh-HK", "税码_hk", "税码（选项 TaktTaxCodes/options；DictValue=TaxCode）"),
-
-            // entity.purchaseinquiryheader.taxrate
-            new CultureLineSeedItem("entity.purchaseinquiryheader.taxrate", "en-US", "税率_us", "税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）"),
-            // entity.purchaseinquiryheader.taxrate
-            new CultureLineSeedItem("entity.purchaseinquiryheader.taxrate", "ja-JP", "税率_jp", "税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）"),
-            // entity.purchaseinquiryheader.taxrate
-            new CultureLineSeedItem("entity.purchaseinquiryheader.taxrate", "zh-CN", "税率", "税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）"),
-            // entity.purchaseinquiryheader.taxrate
-            new CultureLineSeedItem("entity.purchaseinquiryheader.taxrate", "zh-HK", "税率_hk", "税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.taxcode", "zh-HK", "税码_hk", "税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）"),
 
             // entity.purchaseinquiryheader.taxamount
-            new CultureLineSeedItem("entity.purchaseinquiryheader.taxamount", "en-US", "税费_us", "税费"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.taxamount", "en-US", "税费总金额_us", "税费总金额（未作废明细税费合计，保存时回填，小数 2 位）"),
             // entity.purchaseinquiryheader.taxamount
-            new CultureLineSeedItem("entity.purchaseinquiryheader.taxamount", "ja-JP", "税费_jp", "税费"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.taxamount", "ja-JP", "税费总金额_jp", "税费总金额（未作废明细税费合计，保存时回填，小数 2 位）"),
             // entity.purchaseinquiryheader.taxamount
-            new CultureLineSeedItem("entity.purchaseinquiryheader.taxamount", "zh-CN", "税费", "税费"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.taxamount", "zh-CN", "税费总金额", "税费总金额（未作废明细税费合计，保存时回填，小数 2 位）"),
             // entity.purchaseinquiryheader.taxamount
-            new CultureLineSeedItem("entity.purchaseinquiryheader.taxamount", "zh-HK", "税费_hk", "税费"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.taxamount", "zh-HK", "税费总金额_hk", "税费总金额（未作废明细税费合计，保存时回填，小数 2 位）"),
 
             // entity.purchaseinquiryheader.paymentmode
             new CultureLineSeedItem("entity.purchaseinquiryheader.paymentmode", "en-US", "付款方式_us", "付款方式（字典 accounting_payment_method；DictValue=H/U/I/J/K/L/O；H=现金 U=银行转账 I=自动转账 J=自动支票 K=支票 L=电汇香港 O=电汇海外）"),
@@ -235,22 +226,22 @@ public class TaktPurchaseInquiryHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.purchaseinquiryheader.chainscheme", "zh-HK", "采购链路方案_hk", "采购链路方案（字典 logistics_procurement_chain_scheme；1=方案一含报销，2=方案二仅 PO）"),
 
             // entity.purchaseinquiryheader.totalquantity
-            new CultureLineSeedItem("entity.purchaseinquiryheader.totalquantity", "en-US", "询价总数量_us", "询价总数量（基本单位数量）"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.totalquantity", "en-US", "询价总数量_us", "询价总数量（未作废明细询价数量合计，小数 4 位，保存时回填）"),
             // entity.purchaseinquiryheader.totalquantity
-            new CultureLineSeedItem("entity.purchaseinquiryheader.totalquantity", "ja-JP", "询价总数量_jp", "询价总数量（基本单位数量）"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.totalquantity", "ja-JP", "询价总数量_jp", "询价总数量（未作废明细询价数量合计，小数 4 位，保存时回填）"),
             // entity.purchaseinquiryheader.totalquantity
-            new CultureLineSeedItem("entity.purchaseinquiryheader.totalquantity", "zh-CN", "询价总数量", "询价总数量（基本单位数量）"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.totalquantity", "zh-CN", "询价总数量", "询价总数量（未作废明细询价数量合计，小数 4 位，保存时回填）"),
             // entity.purchaseinquiryheader.totalquantity
-            new CultureLineSeedItem("entity.purchaseinquiryheader.totalquantity", "zh-HK", "询价总数量_hk", "询价总数量（基本单位数量）"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.totalquantity", "zh-HK", "询价总数量_hk", "询价总数量（未作废明细询价数量合计，小数 4 位，保存时回填）"),
 
             // entity.purchaseinquiryheader.totalamount
-            new CultureLineSeedItem("entity.purchaseinquiryheader.totalamount", "en-US", "询价总金额_us", "询价总金额"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.totalamount", "en-US", "询价总金额_us", "询价总金额（未作废明细询价金额合计，小数 2 位，保存时回填）"),
             // entity.purchaseinquiryheader.totalamount
-            new CultureLineSeedItem("entity.purchaseinquiryheader.totalamount", "ja-JP", "询价总金额_jp", "询价总金额"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.totalamount", "ja-JP", "询价总金额_jp", "询价总金额（未作废明细询价金额合计，小数 2 位，保存时回填）"),
             // entity.purchaseinquiryheader.totalamount
-            new CultureLineSeedItem("entity.purchaseinquiryheader.totalamount", "zh-CN", "询价总金额", "询价总金额"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.totalamount", "zh-CN", "询价总金额", "询价总金额（未作废明细询价金额合计，小数 2 位，保存时回填）"),
             // entity.purchaseinquiryheader.totalamount
-            new CultureLineSeedItem("entity.purchaseinquiryheader.totalamount", "zh-HK", "询价总金额_hk", "询价总金额"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.totalamount", "zh-HK", "询价总金额_hk", "询价总金额（未作废明细询价金额合计，小数 2 位，保存时回填）"),
 
             // entity.purchaseinquiryheader.convertedquantity
             new CultureLineSeedItem("entity.purchaseinquiryheader.convertedquantity", "en-US", "已转价格数量_us", "已转价格数量（基本单位数量）"),
@@ -279,7 +270,7 @@ public class TaktPurchaseInquiryHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.purchaseinquiryheader.inquiryreason
             new CultureLineSeedItem("entity.purchaseinquiryheader.inquiryreason", "zh-HK", "询价原因_hk", "询价原因"),
 
-                        // entity.purchaseinquiryheader.planneddeliverytime
+            // entity.purchaseinquiryheader.planneddeliverytime
             new CultureLineSeedItem("entity.purchaseinquiryheader.planneddeliverytime", "en-US", "计划交货时间_us", "计划交货时间（天数，整数；默认 30）"),
             // entity.purchaseinquiryheader.planneddeliverytime
             new CultureLineSeedItem("entity.purchaseinquiryheader.planneddeliverytime", "ja-JP", "计划交货时间_jp", "计划交货时间（天数，整数；默认 30）"),
@@ -287,15 +278,17 @@ public class TaktPurchaseInquiryHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.purchaseinquiryheader.planneddeliverytime", "zh-CN", "计划交货时间", "计划交货时间（天数，整数；默认 30）"),
             // entity.purchaseinquiryheader.planneddeliverytime
             new CultureLineSeedItem("entity.purchaseinquiryheader.planneddeliverytime", "zh-HK", "计划交货时间_hk", "计划交货时间（天数，整数；默认 30）"),
+
             // entity.purchaseinquiryheader.minorderquantity
-            new CultureLineSeedItem("entity.purchaseinquiryheader.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.minorderquantity", "en-US", "最小起订量_us", "最小起订量（基本单位数量，整数）"),
             // entity.purchaseinquiryheader.minorderquantity
-            new CultureLineSeedItem("entity.purchaseinquiryheader.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.minorderquantity", "ja-JP", "最小起订量_jp", "最小起订量（基本单位数量，整数）"),
             // entity.purchaseinquiryheader.minorderquantity
-            new CultureLineSeedItem("entity.purchaseinquiryheader.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量）"),
+            new CultureLineSeedItem("entity.purchaseinquiryheader.minorderquantity", "zh-CN", "最小起订量", "最小起订量（基本单位数量，整数）"),
             // entity.purchaseinquiryheader.minorderquantity
-            new CultureLineSeedItem("entity.purchaseinquiryheader.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量）"),
-// entity.purchaseinquiryheader.inquirystatus
+            new CultureLineSeedItem("entity.purchaseinquiryheader.minorderquantity", "zh-HK", "最小起订量_hk", "最小起订量（基本单位数量，整数）"),
+
+            // entity.purchaseinquiryheader.inquirystatus
             new CultureLineSeedItem("entity.purchaseinquiryheader.inquirystatus", "en-US", "询价状态_us", "询价状态（字典 sys_normal_disable；1=启用，0=禁用）"),
             // entity.purchaseinquiryheader.inquirystatus
             new CultureLineSeedItem("entity.purchaseinquiryheader.inquirystatus", "ja-JP", "询价状态_jp", "询价状态（字典 sys_normal_disable；1=启用，0=禁用）"),

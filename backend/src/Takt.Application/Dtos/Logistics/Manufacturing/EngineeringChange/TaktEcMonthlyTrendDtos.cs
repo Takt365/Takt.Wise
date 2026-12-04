@@ -4,7 +4,7 @@
 // 文件名称：TaktEcMonthlyTrendDtos.cs
 // 创建时间：2026-07-18
 // 创建人：Takt365(Cursor AI)
-// 功能描述：设变推移转置分析 DTO（设变号×部门×月份完成件数）
+// 功能描述：设变推移转置分析 DTO（设变号×部门×月份执行行件数；期间=发行日期）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -78,7 +78,7 @@ public class TaktEcMonthlyTrendQueryDto : TaktPagedQuery
 }
 
 /// <summary>
-/// 设变推移转置行（行=工厂+设变号+部门，列=各月完成任务件数）
+/// 设变推移转置行（行=工厂+设变号+部门，列=各月执行行件数；按 EcIssueDate）
 /// </summary>
 public class TaktEcMonthlyTrendDto
 {
@@ -98,7 +98,7 @@ public class TaktEcMonthlyTrendDto
     public string DeptCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 各期间完成件数（键 yyyy-MM，按 CompletedAt）
+    /// 各期间执行行件数（键 yyyy-MM，按 EcIssueDate）
     /// </summary>
     public Dictionary<string, int> PeriodValues { get; set; } = new(StringComparer.Ordinal);
 

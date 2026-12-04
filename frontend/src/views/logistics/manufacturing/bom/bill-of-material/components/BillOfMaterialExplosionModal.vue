@@ -74,6 +74,7 @@
  * @module views/logistics/manufacturing/bom/bill-of-material/components/bill-of-material-explosion-modal
  */
 import { message } from 'ant-design-vue'
+import { readErrorMessage } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
 import { getBillOfMaterialHeaderExplosion } from '@/api/logistics/manufacturing/bom/billOfMaterialHeaderExplosion.api'
@@ -251,8 +252,7 @@ async function loadExplosion() {
     }))
     currentPage.value = getTaktDefaultPageIndex()
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     explosionLines.value = []
     summary.value = null
   } finally {

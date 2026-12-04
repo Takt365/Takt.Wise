@@ -68,6 +68,7 @@
       :data-source="dataSource"
       :loading="loading"
       :stripe="true"
+      :virtual="true"
       :row-key="getEcDetailId"
       :row-selection="rowSelection"
       :custom-row="onClickRow"
@@ -143,6 +144,7 @@
  * 设变实施管控列表页
  */
 import '../ec-list-layout.css'
+import { adaptGeneratedRecord } from '@/utils/taktExternalNormalize'
 import { message } from 'ant-design-vue';
 import type { TableColumnsType } from 'ant-design-vue';
 import { RiEditLine } from '@remixicon/vue';
@@ -157,6 +159,11 @@ import { CreateActionColumn } from '@/components/business/TaktActionColumn/index
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth';
 import { getEcImplCtrlList, updateEcImplCtrl, exportEcImplCtrlData } from '@/api/logistics/manufacturing/engineering-change/ecImplCtrl.api';
 import type { EcImplCtrl, EcImplCtrlQuery, EcImplCtrlUpdate } from '@/types/logistics/manufacturing/engineering-change/ecImplCtrl.types';
+import {
+  ensureTaktPaginationConfigAsync,
+  getTaktDefaultPageIndex,
+  getTaktDefaultPageSize,
+} from '@/utils/taktPaged';
 import { useEcDetailI18n, ECDETAIL_COLUMN_WIDTH } from '@/views/logistics/manufacturing/engineering-change/ec-te/composables/useEcDetailI18n';
 import TaktDictTag from '@/components/common/TaktDictTag/index.vue';
 import ImplCtrlForm from './components/ImplCtrlForm.vue';
@@ -167,18 +174,21 @@ const pi = useEcDetailI18n();
 const loading = ref(false);
 /** 当前页签执行表行 */
 const dataSource = ref<EcImplCtrl[]>([]);
-/** 当前页 */
-const currentPage = ref(1);
+/** 当前页码 */
+const currentPage = ref(getTaktDefaultPageIndex());
 /** 每页条数 */
-const pageSize = ref(20);
-/** 总数 */
+const pageSize = ref(getTaktDefaultPageSize());
+/** 分页 total */
 const total = ref(0);
 /** 关键词，放在查询栏最后 */
 const queryKeyword = ref('');
 /** 录入期间，截止本月 */
 const entryPeriod = ref<[string, string] | null>(buildDefaultThroughCurrentPeriodRange(3));
-/** 录入期间可选到本月，最多 12 个月 */
-const entryPeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, { allowCurrentMonth: true });
+/** 录入期间可选到本月，跨度不限 */
+const entryPeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, {
+  allowCurrentMonth: true,
+  unlimitedSpan: true,
+});
 /** 选中行 keys */
 const selecmedRowKeys = ref<(string | number)[]>([]);
 /** 选中行 */
@@ -209,7 +219,7 @@ const implCtrlTabItems = computed<TaktPaneTabItem[]>(() => [
   { key: 'qc', label: t(`${IMPL_CTRL_PAGE}.qc`) },
 ])
 watch(implCtrlTab, () => {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   selecmedRowKeys.value = []
   selecmedRows.value = []
   if (hasListQuery()) {
@@ -249,7 +259,7 @@ const columns = computed<TableColumnsType>(() => [
         const value = record[field];
         if (field === 'ecControlScope') {
           return h(TaktDictTag, {
-            dictHeader: 'logistics_manufacturing_ec_control_scope_category',
+            dictType: 'logistics_manufacturing_ec_control_scope_category',
             value: value as string | number | undefined,
           });
         }
@@ -399,7 +409,7 @@ function clearList(): void {
   selecmedRowKeys.value = [];
   selecmedRows.value = [];
 }
-/** 有查询条件时才加载列表 */
+/** 加载分页列表 */
 async function loadData() {
   if (!hasListQuery()) {
     clearList();
@@ -414,8 +424,11 @@ async function loadData() {
     loading.value = false;
   }
 }
-/** 搜索 */
-function handleSearch() { currentPage.value = 1; loadData(); }
+/** 快捷查询 */
+function handleSearch() {
+  currentPage.value = getTaktDefaultPageIndex();
+  loadData();
+}
 /** 重置 */
 /**
  * 录入期间转成技术主表日期起止。结束日取该月最后一天
@@ -439,11 +452,11 @@ function entryPeriodToQuery(range: [string, string] | null): { ecEntryDateStart?
   };
 }
 
-/** 重置（关键字由 TaktQueryBar 清空） */
+/** 重置查询条件并刷新列表 */
 function handleReset() {
   entryPeriod.value = buildDefaultThroughCurrentPeriodRange(3);
   advancedQueryForm.value = createEmptyAdvancedQueryForm();
-  currentPage.value = 1;
+  currentPage.value = getTaktDefaultPageIndex();
   loadData();
 }
 /** 打开高级查询 */
@@ -453,24 +466,28 @@ function handleAdvancedQuery() {
 /** 提交高级查询 */
 function handleAdvancedQuerySubmit() {
   advancedQueryVisible.value = false;
-  currentPage.value = 1;
+  currentPage.value = getTaktDefaultPageIndex();
   loadData();
 }
 /** 重置高级查询 */
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = createEmptyAdvancedQueryForm();
-  currentPage.value = 1;
+  currentPage.value = getTaktDefaultPageIndex();
   loadData();
 }
-/** 分页变化 */
-function handlePaginationChange() { loadData(); }
+/**
+ * 分页变更（v-model 已同步页码与 pageSize）
+ */
+function handlePaginationChange() {
+  loadData();
+}
 /** 表格变化 */
 function handleTableChange() {}
 /** 列宽变化 */
 function handleResizeColumn() {}
 /** 行点击 */
 function onClickRow(record: Record<string, unknown>) {
-  return { onClick: () => { const id = getEcDetailId(record); selecmedRowKeys.value = [id]; selecmedRows.value = [record as unknown as EcImplCtrl]; } };
+  return { onClick: () => { const id = getEcDetailId(record); selecmedRowKeys.value = [id]; selecmedRows.value = [adaptGeneratedRecord<EcImplCtrl>(record)]; } };
 }
 /**
  * 打开当前行的实施管控编辑
@@ -525,5 +542,11 @@ async function handleExport() {
     loading.value = false;
   }
 }
+/** 租户/公司切换时由 bootstrap 发出 table:refresh，自动重载列表 */
 useTableRefresh(loadData);
+/** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
+onMounted(async () => {
+  await ensureTaktPaginationConfigAsync();
+  loadData();
+});
 </script>

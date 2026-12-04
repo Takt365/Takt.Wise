@@ -19,6 +19,7 @@ import type {
   WarehouseBinLocation,
   WarehouseBinLocationCreate,
   WarehouseBinLocationObsolete,
+  WarehouseBinLocationQuery,
   WarehouseBinLocationUpdate
 } from '@/types/logistics/materials/warehouseBinLocation.types';
 
@@ -37,7 +38,7 @@ const WAREHOUSE_BIN_LOCATION_API_BASE = 'TaktWarehouseBinLocations';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<WarehouseBinLocation>>} 分页结果
  */
-export function getWarehouseBinLocationList(queryDto: any): Promise<TaktPagedResult<WarehouseBinLocation>> {
+export function getWarehouseBinLocationList(queryDto: WarehouseBinLocationQuery): Promise<TaktPagedResult<WarehouseBinLocation>> {
   return request<TaktPagedResult<WarehouseBinLocation>>({
     url: `${WAREHOUSE_BIN_LOCATION_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importWarehouseBinLocation(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportWarehouseBinLocation(
-  query?: any,
+  query?: WarehouseBinLocationQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -47,14 +47,14 @@ public class TaktSamplingSchemeDto : TaktCompanyDtoBase
     public string SamplingSchemeName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 抽样方案类型（字典 logistics_quality_sampling_scheme_type）
+    /// 抽样方案类型（0=计数型 1=计量型 2=计数调整型 3=计量调整型；非字典）
     /// </summary>
-    public int SamplingSchemeType { get; set; } = 0;
+    public int SamplingSchemeType { get; set; } = 2;
 
     /// <summary>
-    /// 抽样标准（字典 logistics_quality_sampling_standard）
+    /// 抽样标准（标准名称全文，如 GB/T 2828.1-2012、ISO 2859-1:2026；存业务表非字典）
     /// </summary>
-    public int SamplingStandard { get; set; } = 0;
+    public string SamplingStandard { get; set; } = string.Empty;
 
     /// <summary>
     /// 检验水平（字典 logistics_quality_inspection_level）
@@ -159,14 +159,14 @@ public class TaktSamplingSchemeQueryDto : TaktPagedQuery
     public string? SamplingSchemeName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 抽样方案类型（字典 logistics_quality_sampling_scheme_type）
+    /// 抽样方案类型（0=计数型 1=计量型 2=计数调整型 3=计量调整型；非字典）
     /// </summary>
     public int? SamplingSchemeType { get; set; }
 
     /// <summary>
-    /// 抽样标准（字典 logistics_quality_sampling_standard）
+    /// 抽样标准（标准名称全文，如 GB/T 2828.1-2012、ISO 2859-1:2026；存业务表非字典）
     /// </summary>
-    public int? SamplingStandard { get; set; }
+    public string? SamplingStandard { get; set; }
 
     /// <summary>
     /// 检验水平（字典 logistics_quality_inspection_level）
@@ -292,14 +292,14 @@ public class TaktSamplingSchemeCreateDto
     public string SamplingSchemeName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 抽样方案类型（字典 logistics_quality_sampling_scheme_type）
+    /// 抽样方案类型（0=计数型 1=计量型 2=计数调整型 3=计量调整型；非字典）
     /// </summary>
-    public int SamplingSchemeType { get; set; } = 0;
+    public int SamplingSchemeType { get; set; } = 2;
 
     /// <summary>
-    /// 抽样标准（字典 logistics_quality_sampling_standard）
+    /// 抽样标准（标准名称全文，如 GB/T 2828.1-2012、ISO 2859-1:2026；存业务表非字典）
     /// </summary>
-    public int SamplingStandard { get; set; } = 0;
+    public string SamplingStandard { get; set; } = string.Empty;
 
     /// <summary>
     /// 检验水平（字典 logistics_quality_inspection_level）
@@ -457,14 +457,14 @@ public class TaktSamplingSchemeTemplateDto
     public string? SamplingSchemeName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 抽样方案类型（字典 logistics_quality_sampling_scheme_type）
+    /// 抽样方案类型（0=计数型 1=计量型 2=计数调整型 3=计量调整型；非字典）
     /// </summary>
     public int? SamplingSchemeType { get; set; }
 
     /// <summary>
-    /// 抽样标准（字典 logistics_quality_sampling_standard）
+    /// 抽样标准（标准名称全文，如 GB/T 2828.1-2012、ISO 2859-1:2026；存业务表非字典）
     /// </summary>
-    public int? SamplingStandard { get; set; }
+    public string? SamplingStandard { get; set; }
 
     /// <summary>
     /// 检验水平（字典 logistics_quality_inspection_level）
@@ -574,14 +574,14 @@ public class TaktSamplingSchemeImportDto
     public string? SamplingSchemeName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 抽样方案类型（字典 logistics_quality_sampling_scheme_type）
+    /// 抽样方案类型（0=计数型 1=计量型 2=计数调整型 3=计量调整型；非字典）
     /// </summary>
     public int? SamplingSchemeType { get; set; }
 
     /// <summary>
-    /// 抽样标准（字典 logistics_quality_sampling_standard）
+    /// 抽样标准（标准名称全文，如 GB/T 2828.1-2012、ISO 2859-1:2026；存业务表非字典）
     /// </summary>
-    public int? SamplingStandard { get; set; }
+    public string? SamplingStandard { get; set; }
 
     /// <summary>
     /// 检验水平（字典 logistics_quality_inspection_level）
@@ -692,14 +692,14 @@ public class TaktSamplingSchemeExportDto
     public string SamplingSchemeName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 抽样方案类型（字典 logistics_quality_sampling_scheme_type）
+    /// 抽样方案类型（0=计数型 1=计量型 2=计数调整型 3=计量调整型；非字典）
     /// </summary>
-    public int SamplingSchemeType { get; set; } = 0;
+    public int SamplingSchemeType { get; set; } = 2;
 
     /// <summary>
-    /// 抽样标准（字典 logistics_quality_sampling_standard）
+    /// 抽样标准（标准名称全文，如 GB/T 2828.1-2012、ISO 2859-1:2026；存业务表非字典）
     /// </summary>
-    public int SamplingStandard { get; set; } = 0;
+    public string SamplingStandard { get; set; } = string.Empty;
 
     /// <summary>
     /// 检验水平（字典 logistics_quality_inspection_level）

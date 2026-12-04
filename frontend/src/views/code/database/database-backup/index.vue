@@ -273,6 +273,7 @@
  * @module views/code/database/databaseBackup.types
  */
 import { message, Modal } from 'ant-design-vue'
+import { readRecordId } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -498,8 +499,7 @@ const columns = computed<TableColumnsType>(() => [
  * @param record 行数据
  */
 function getDatabaseBackupId(record: DatabaseBackupRowRecord): string {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 
 /**

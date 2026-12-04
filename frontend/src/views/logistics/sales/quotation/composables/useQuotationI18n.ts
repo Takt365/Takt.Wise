@@ -36,7 +36,6 @@ export const SALESQUOTATION_LIST_FIELDS = [
   'discountAmount',
   'currencyCode',
   'taxCode',
-  'taxRate',
   'taxAmount',
   'quotationAmountMoving',
   'totalAmountMoving',
@@ -49,7 +48,6 @@ export const SALESQUOTATION_LIST_FIELDS = [
   'actualAmountPurchase',
   'laborHourRate',
   'manufacturingHourRate',
-  'costingDate',
   'hasSalesOrder',
   'quotationStatus',
 ] as const
@@ -64,8 +62,8 @@ export const SALESQUOTATION_PLACEHOLDER = {
   customerCode: 'select',
   customerName1: 'optional',
   quotationDate: 'select',
-  validFrom: 'optional',
-  validTo: 'optional',
+  validFrom: 'select',
+  validTo: 'select',
   plannedDeliveryTime: 'optional',
   minOrderQuantity: 'optional',
   salesGroup: 'optional',
@@ -76,7 +74,6 @@ export const SALESQUOTATION_PLACEHOLDER = {
   discountAmount: 'select',
   currencyCode: 'select',
   taxCode: 'optional',
-  taxRate: 'select',
   taxAmount: 'select',
   quotationAmountMoving: 'optional',
   totalAmountMoving: 'optional',
@@ -89,7 +86,6 @@ export const SALESQUOTATION_PLACEHOLDER = {
   actualAmountPurchase: 'optional',
   laborHourRate: 'select',
   manufacturingHourRate: 'select',
-  costingDate: 'optional',
   hasSalesOrder: 'select',
   quotationStatus: 'select',
   extField: 'optional',
@@ -124,7 +120,7 @@ export const SALESQUOTATION_QUERY_STRING_FIELDS = [
 
 export type SalesQuotationQueryField =
   | (typeof SALESQUOTATION_QUERY_STRING_FIELDS)[number]
-  | 'salesQuotationType' | 'totalQuantity' | 'discountAmount' | 'taxRate' | 'taxAmount' | 'plannedDeliveryTime' | 'hasSalesOrder' | 'quotationStatus'
+  | 'salesQuotationType' | 'totalQuantity' | 'discountAmount' | 'taxAmount' | 'plannedDeliveryTime' | 'hasSalesOrder' | 'quotationStatus'
 
 /** 高级查询抽屉全部字段（含数值） */
 export const SALESQUOTATION_QUERY_FIELDS: readonly SalesQuotationQueryField[] = [
@@ -132,7 +128,6 @@ export const SALESQUOTATION_QUERY_FIELDS: readonly SalesQuotationQueryField[] = 
   'salesQuotationType',
   'totalQuantity',
   'discountAmount',
-  'taxRate',
   'taxAmount',
   'plannedDeliveryTime',
   'minOrderQuantity',

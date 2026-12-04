@@ -304,6 +304,7 @@
 
 <script setup lang="ts">
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 /**
  * 职位发布管理页 · 由 generate-vue-from-api 根据 types/api 生成
  * @module views/human-resource/talent/job-posting
@@ -401,7 +402,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getJobPostingField(record, 'jobPostingId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getJobPostingField(record, 'jobPostingId') ?? ''
   },
   {
     title: t('entity.jobposting.staffingrequisitionid'),
@@ -410,7 +411,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getJobPostingField(record, 'staffingRequisitionId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getJobPostingField(record, 'staffingRequisitionId') ?? ''
   },
   {
     title: t('entity.jobposting.staffingrequisitionname'),
@@ -419,7 +420,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getJobPostingField(record, 'staffingRequisitionName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getJobPostingField(record, 'staffingRequisitionName') ?? ''
   },
   {
     title: t('entity.jobposting.postingcode'),
@@ -428,7 +429,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getJobPostingField(record, 'postingCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getJobPostingField(record, 'postingCode') ?? ''
   },
   {
     title: t('entity.jobposting.title'),
@@ -437,7 +438,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getJobPostingField(record, 'jobPostingTitle') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getJobPostingField(record, 'jobPostingTitle') ?? ''
   },
   {
     title: t('entity.jobposting.postingstatus'),
@@ -446,7 +447,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getJobPostingField(record, 'postingStatus') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getJobPostingField(record, 'postingStatus') ?? ''
   },
   {
     title: t('entity.jobposting.publishdate'),
@@ -455,7 +456,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getJobPostingField(record, 'publishDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getJobPostingField(record, 'publishDate') ?? ''
   },
   {
     title: t('entity.jobposting.opendate'),
@@ -464,7 +465,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getJobPostingField(record, 'openDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getJobPostingField(record, 'openDate') ?? ''
   },
   {
     title: t('entity.jobposting.closedate'),
@@ -473,7 +474,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getJobPostingField(record, 'closeDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getJobPostingField(record, 'closeDate') ?? ''
   },
   {
     title: t('entity.jobposting.publishchannel'),
@@ -482,7 +483,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getJobPostingField(record, 'publishChannel') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getJobPostingField(record, 'publishChannel') ?? ''
   },
   {
     title: t('entity.jobposting.reason'),
@@ -491,7 +492,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getJobPostingField(record, 'reason') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getJobPostingField(record, 'reason') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -515,8 +516,8 @@ const columns = computed<TableColumnsType>(() => [
   })
 ])
 
-const getJobPostingId = (record: any): string => record?.[entityIdName] ?? ''
-const getJobPostingField = (record: any, field: string): any => record?.[field]
+const getJobPostingId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
+const getJobPostingField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
@@ -569,9 +570,9 @@ async function loadData() {
     const res = await getJobPostingList(params)
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[JobPosting] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -584,7 +585,7 @@ useTableRefresh(loadData)
 
 /** 快捷查询 */
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -608,7 +609,7 @@ function handleReset() {
   ExtField: '',
   remark: '',
   }
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -640,13 +641,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateJobPosting(id, payload as any)
+      await updateJobPosting(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.jobposting._self') }))
     } else {
-      await createJobPosting(payload as any)
+      await createJobPosting(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.jobposting._self') }))
     }
     formVisible.value = false
@@ -665,7 +666,7 @@ function handleImport() {
 
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getJobPostingTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 async function handleImportFile(file: File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
@@ -696,12 +697,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -712,9 +714,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.jobposting._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[JobPosting] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.jobposting._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.jobposting._self') })))
   } finally {
     loading.value = false
   }
@@ -726,7 +728,9 @@ async function handleDeleteOne(record: JobPosting) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteJobPostingById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteJobPostingById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.jobposting._self') }))
       loadData()
     }
@@ -743,7 +747,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteJobPostingBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.jobposting._self') }))
       loadData()
@@ -756,7 +760,7 @@ function handleAdvancedQuery() {
 
 function handleAdvancedQuerySubmit() {
   advancedQueryVisible.value = false
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -805,7 +809,7 @@ function handlePaginationChange(page: number) {
 }
 function handlePaginationSizeChange(_current: number, size: number) {
   pageSize.value = size
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 </script>

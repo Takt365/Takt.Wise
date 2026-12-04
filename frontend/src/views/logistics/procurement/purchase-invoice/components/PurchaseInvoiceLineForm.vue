@@ -118,6 +118,20 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
+                :label="pi.label('materialDescription')"
+                name="materialDescription"
+              >
+                <a-input
+                  v-model:value="formState.materialDescription"
+                  :placeholder="pi.ph('materialDescription')"
+                  show-count
+                  :maxlength="40"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
                 :label="pi.label('valuationArea')"
                 name="valuationArea"
               >
@@ -598,6 +612,7 @@
  */
 
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { usePurchaseInvoiceLineI18n } from '../composables/usePurchaseInvoiceLineI18n'
 
@@ -644,7 +659,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNumber","purchaseOrderCode","purchaseOrderLine","accountAssignmentSeq","materialCode","valuationArea","amount","debitCreditIndicator","taxCode","quantity","orderUnit","poPriceQuantity","poPriceUnit","valuatedStockQuantity","previousPeriodStock","baseUnit","valuationClass","updatePoHistoryFlag","subsequentDebitCredit","blockReasonPrice","blockReasonQuantity","blockReasonQuality","blockReasonEnhanced","valueString","referenceCode","conditionType","totalValuatedStockValue","previousPeriodValue","referenceDocumentCode","referenceDocumentYear","referenceDocumentItem","stockManagedMaterialCode","itemText","materialDocumentLine","isObsolete"]
+const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNumber","purchaseOrderCode","purchaseOrderLine","accountAssignmentSeq","materialCode","materialDescription","valuationArea","amount","debitCreditIndicator","taxCode","quantity","orderUnit","poPriceQuantity","poPriceUnit","valuatedStockQuantity","previousPeriodStock","baseUnit","valuationClass","updatePoHistoryFlag","subsequentDebitCredit","blockReasonPrice","blockReasonQuantity","blockReasonQuality","blockReasonEnhanced","valueString","referenceCode","conditionType","totalValuatedStockValue","previousPeriodValue","referenceDocumentCode","referenceDocumentYear","referenceDocumentItem","stockManagedMaterialCode","itemText","materialDocumentLine","isObsolete"]
 
 
 
@@ -669,7 +684,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   void target
@@ -690,7 +705,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.purchaseInvoiceLineId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -702,7 +717,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -756,7 +771,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO（含主表外键 purchaseInvoiceHeaderId） */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -920,7 +935,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.purchaseInvoiceLineId)
+  applyScopeDefaults(formState, !props.formData?.purchaseInvoiceLineId)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

@@ -437,6 +437,7 @@
  * @module views/logistics/manufacturing/output/assy-output
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -679,7 +680,7 @@ function syncMasterSelection(record: AssyOutputHeaderRowRecord | null) {
  * @param record 主表行
  */
 function handleMasterSelect(record: Record<string, unknown>) {
-  const row = record as unknown as AssyOutputHeaderRowRecord
+  const row = adaptGeneratedRecord<AssyOutputHeaderRowRecord>(record)
   const key = getAssyOutputHeaderId(row)
   selecmedRowKeys.value = [key]
   selecmedRows.value = [row]
@@ -709,8 +710,8 @@ async function loadAssyOutputHeaderDetail(record: AssyOutputHeaderRowRecord): Pr
       dataSource.value[index] = { ...dataSource.value[index], ...detail } as AssyOutputHeader
     }
     return detail
-  } catch (error: any) {
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+  } catch (error: unknown) {
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     return null
   }
 }
@@ -725,7 +726,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'assyOutputHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'assyOutputHeaderId') ?? ''
   },
   {
     title: pi.label('prodCategory'),
@@ -742,7 +743,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'prodDate') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'prodDate') ?? ''
   },
   {
     title: pi.label('teamCode'),
@@ -751,7 +752,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'teamCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'teamCode') ?? ''
   },
   {
     title: pi.label('directLabor'),
@@ -760,7 +761,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'directLabor') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'directLabor') ?? ''
   },
   {
     title: pi.label('indirectLabor'),
@@ -769,7 +770,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'indirectLabor') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'indirectLabor') ?? ''
   },
   {
     title: pi.label('shiftNo'),
@@ -786,7 +787,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 140,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'teamLeaderName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'teamLeaderName') ?? ''
   },
   {
     title: pi.label('prodOrderType'),
@@ -795,7 +796,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'prodOrderType') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'prodOrderType') ?? ''
   },
   {
     title: pi.label('prodOrderCode'),
@@ -804,7 +805,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'prodOrderCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'prodOrderCode') ?? ''
   },
   {
     title: pi.label('modelCode'),
@@ -813,7 +814,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'modelCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'modelCode') ?? ''
   },
   {
     title: pi.label('materialCode'),
@@ -822,7 +823,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'materialCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'materialCode') ?? ''
   },
   {
     title: pi.label('prodBatch'),
@@ -831,7 +832,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'prodBatch') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'prodBatch') ?? ''
   },
   {
     title: pi.label('prodOrderQty'),
@@ -840,7 +841,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'prodOrderQty') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'prodOrderQty') ?? ''
   },
   {
     title: pi.label('serialCode'),
@@ -849,7 +850,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'serialCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'serialCode') ?? ''
   },
   {
     title: pi.label('stdMinutes'),
@@ -858,7 +859,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'stdMinutes') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'stdMinutes') ?? ''
   },
   {
     title: pi.label('stdCapacity'),
@@ -867,7 +868,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getAssyOutputHeaderField(record, 'stdCapacity') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getAssyOutputHeaderField(record, 'stdCapacity') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -893,15 +894,14 @@ const columns = computed<TableColumnsType>(() => [
 
 /** 表格 row-key（优先实体主键字段） */
 const getAssyOutputHeaderId = (record: AssyOutputHeaderRowRecord): string => {
-  const id = (record as Record<string, unknown>)?.[entityIdName]
-  return id != null ? String(id) : ''
+  return readRecordId(record, entityIdName)
 }
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getAssyOutputHeaderField = (record: any, field: string): any => record?.[field]
+const getAssyOutputHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -911,7 +911,7 @@ const getAssyOutputHeaderDictValue = (
   record: AssyOutputHeaderRowRecord,
   field: string,
 ): string | number | undefined => {
-  const value = (record as Record<string, unknown>)?.[field]
+  const value = readRecordField(record, field)
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' || typeof value === 'number') return value
   return String(value)
@@ -957,9 +957,9 @@ async function loadData() {
     const res = await getAssyOutputHeaderList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[AssyOutputHeader] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -1049,13 +1049,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateAssyOutputHeader(id, payload as any)
+      await updateAssyOutputHeader(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
     } else {
-      await createAssyOutputHeader(payload as any)
+      await createAssyOutputHeader(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
     }
     formVisible.value = false
@@ -1086,7 +1086,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getAssyOutputHeaderTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
@@ -1126,12 +1126,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -1142,9 +1143,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: pi.self() }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[AssyOutputHeader] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: pi.self() }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: pi.self() })))
   } finally {
     loading.value = false
   }
@@ -1157,7 +1158,9 @@ async function handleDeleteOne(record: AssyOutputHeaderRowRecord) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteAssyOutputHeaderById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteAssyOutputHeaderById(id)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
       selecmedRows.value = []
@@ -1179,7 +1182,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteAssyOutputHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []

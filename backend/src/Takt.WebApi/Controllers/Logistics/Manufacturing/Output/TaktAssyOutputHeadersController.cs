@@ -119,6 +119,26 @@ public class TaktAssyOutputHeadersController : TaktControllerBase
     }
 
     /// <summary>
+    /// 预览下一组立返工工单号（LG-APS-ASSY-RWP：64+5位序号，1～29999，不重置；不落库）
+    /// </summary>
+    /// <param name="prodDate">生产日期（可选）</param>
+    /// <returns>工单号</returns>
+    [TaktPermission("logistics:manufacturing:output:mfg1:query", "组立返工下一工单号")]
+    [HttpGet("next-rework-prod-order-code")]
+    public async Task<IActionResult> GetAssyOutputHeaderNextReworkProdOrderCodeAsync([FromQuery] DateTime? prodDate = null)
+    {
+        try
+        {
+            var result = await _assyOutputHeaderService.GetAssyOutputHeaderNextReworkProdOrderCodeAsync(prodDate);
+            return Success(result, "查询成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
     /// 创建组立日报
     /// </summary>
     /// <param name="dto">创建DTO</param>

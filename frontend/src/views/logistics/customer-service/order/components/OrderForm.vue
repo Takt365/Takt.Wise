@@ -441,6 +441,7 @@
  * @module views/logistics/customer-service/order/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useCustomerServiceOrderI18n } from '../composables/useOrderI18n'
 
@@ -503,7 +504,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   target.numberingRuleCode = 'LG-SVC-ORD'
@@ -529,7 +530,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.customerServiceContractOrderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -541,7 +542,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -675,7 +676,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('orderType' in payload) {
     const raworderType = payload.orderType
@@ -758,7 +759,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.customerServiceContractOrderId)
+  applyScopeDefaults(formState, !props.formData?.customerServiceContractOrderId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

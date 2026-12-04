@@ -360,6 +360,7 @@
  * @module views/human-resource/benefits/social-insurance
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -556,7 +557,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'socialInsuranceId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'socialInsuranceId') ?? ''
   },
   {
     title: t('entity.socialinsurance.benefititemid'),
@@ -565,7 +566,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'benefitItemId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'benefitItemId') ?? ''
   },
   {
     title: t('entity.socialinsurance.employeeid'),
@@ -574,7 +575,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'employeeHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'employeeHeaderId') ?? ''
   },
   {
     title: t('entity.socialinsurance.employeename'),
@@ -583,7 +584,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'employeeName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'employeeName') ?? ''
   },
   {
     title: t('entity.socialinsurance.payperiod'),
@@ -592,7 +593,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'payPeriod') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'payPeriod') ?? ''
   },
   {
     title: t('entity.socialinsurance.socialsecuritybase'),
@@ -601,7 +602,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'socialSecurityBase') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'socialSecurityBase') ?? ''
   },
   {
     title: t('entity.socialinsurance.pensionamount'),
@@ -610,7 +611,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'pensionAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'pensionAmount') ?? ''
   },
   {
     title: t('entity.socialinsurance.medicalamount'),
@@ -619,7 +620,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'medicalAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'medicalAmount') ?? ''
   },
   {
     title: t('entity.socialinsurance.unemploymentamount'),
@@ -628,7 +629,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'unemploymentAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'unemploymentAmount') ?? ''
   },
   {
     title: t('entity.socialinsurance.injuryamount'),
@@ -637,7 +638,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'injuryAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'injuryAmount') ?? ''
   },
   {
     title: t('entity.socialinsurance.maternityamount'),
@@ -646,7 +647,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'maternityAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'maternityAmount') ?? ''
   },
   {
     title: t('entity.socialinsurance.housingfundbase'),
@@ -655,7 +656,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'housingFundBase') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'housingFundBase') ?? ''
   },
   {
     title: t('entity.socialinsurance.housingfundamount'),
@@ -664,7 +665,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'housingFundAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'housingFundAmount') ?? ''
   },
   {
     title: t('entity.socialinsurance.totalamount'),
@@ -673,7 +674,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'totalAmount') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'totalAmount') ?? ''
   },
   {
     title: t('entity.socialinsurance.paystatus'),
@@ -690,7 +691,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getSocialInsuranceField(record, 'plantCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSocialInsuranceField(record, 'plantCode') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -715,13 +716,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getSocialInsuranceId = (record: any): string => record?.[entityIdName] ?? ''
+const getSocialInsuranceId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getSocialInsuranceField = (record: any, field: string): any => record?.[field]
+const getSocialInsuranceField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -768,9 +769,9 @@ async function loadData() {
     const res = await getSocialInsuranceList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SocialInsurance] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -848,13 +849,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateSocialInsurance(id, payload as any)
+      await updateSocialInsurance(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.socialinsurance._self') }))
     } else {
-      await createSocialInsurance(payload as any)
+      await createSocialInsurance(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.socialinsurance._self') }))
     }
     formVisible.value = false
@@ -880,7 +881,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getSocialInsuranceTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件 */
@@ -910,12 +911,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -926,9 +928,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.socialinsurance._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[SocialInsurance] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.socialinsurance._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.socialinsurance._self') })))
   } finally {
     loading.value = false
   }
@@ -941,7 +943,9 @@ async function handleDeleteOne(record: SocialInsurance) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteSocialInsuranceById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteSocialInsuranceById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.socialinsurance._self') }))
       loadData()
     }
@@ -959,7 +963,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteSocialInsuranceBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.socialinsurance._self') }))
       loadData()

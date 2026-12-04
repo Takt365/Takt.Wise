@@ -33,6 +33,7 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
     private readonly ITaktCompanyRepository<TaktProductionPlanLine> _productionPlanLineRepository;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
+    private readonly ITaktProductionPlanChangeService _productionPlanChangeService;
 
     /// <summary>
     /// 构造函数
@@ -41,6 +42,7 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
     /// <param name="productionPlanLineRepository">ProductionPlanLine仓储</param>
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="productionPlanChangeService">生产计划变更履历</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktProductionPlanHeaderService(
@@ -48,6 +50,7 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
         ITaktCompanyRepository<TaktProductionPlanLine> productionPlanLineRepository,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
+        ITaktProductionPlanChangeService productionPlanChangeService,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -56,6 +59,7 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
         _productionPlanLineRepository = productionPlanLineRepository;
         _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
+        _productionPlanChangeService = productionPlanChangeService;
     }
 
     /// <summary>
@@ -138,6 +142,10 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
         {
             throw new TaktBusinessException("生产计划的PlantCode、ProductionPlanCode、PlanDate已存在");
         }
+        if (entity.PlanVersionNo < 1)
+        {
+            entity.PlanVersionNo = 1;
+        }
         entity = await _productionPlanHeaderRepository.CreateAsync(entity);
                 await SaveProductionPlanHeaderChildrenAsync(entity, dto);
         return await GetProductionPlanHeaderByIdAsync(entity.Id) ?? entity.Adapt<TaktProductionPlanHeaderDto>();
@@ -156,7 +164,9 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
         {
             throw new TaktBusinessException("生产计划不存在");
         }
+        var planVersionNo = entity.PlanVersionNo;
         dto.Adapt(entity);
+        entity.PlanVersionNo = planVersionNo < 1 ? 1 : planVersionNo;
         var isUnique_ix_takt_logistics_manufacturing_mrp_production_plan_unique = await _uniqueValidator.IsUniqueAsync(
             _productionPlanHeaderRepository,
             x => x.PlantCode == entity.PlantCode
@@ -391,6 +401,11 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
         }
         if (itemsForSave is not { Count: > 0 })
         {
+            var activeLines = await _productionPlanLineRepository.GetListAsync(x => x.ProductionPlanHeaderId == entity.Id && x.IsObsolete == 0);
+            if (activeLines.Count > 0)
+            {
+                throw new TaktBusinessException("移除生产计划明细须提交变更审批");
+            }
             await MarkProductionPlanHeaderItemsObsoleteAsync(entity.Id);
             return;
         }
@@ -427,6 +442,12 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
                         throw new TaktBusinessException("生产计划明细不属于当前主表（ProductionPlanLineId={childDto.ProductionPlanLineId}）");
                     }
                     submittedIds.Add(childDto.ProductionPlanLineId);
+                    if (childDto.PlanQuantity != target.PlanQuantity
+                        || childDto.PlannedStartDate != target.PlannedStartDate
+                        || childDto.PlannedEndDate != target.PlannedEndDate)
+                    {
+                        throw new TaktBusinessException("生产计划数量和计划日期不能直接修改，请提交变更审批");
+                    }
                     var isUniqueUpdate_ix_takt_logistics_manufacturing_mrp_production_plan_item_line_unique = await _uniqueValidator.IsUniqueAsync(
                         _productionPlanLineRepository,
                         x => x.ProductionPlanHeaderId == x.ProductionPlanHeaderId
@@ -454,6 +475,10 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
                     {
                         throw new TaktBusinessException("生产计划明细的ProductionPlanHeaderId、LineNumber、MaterialCode已存在");
                     }
+                    if (existingList.Any(x => x.IsObsolete == 0))
+                    {
+                        throw new TaktBusinessException("插单须提交变更审批");
+                    }
                     var child = childDto.Adapt<TaktProductionPlanLine>();
                     child.Id = 0;
                     child.ProductionPlanHeaderId = entity.Id;
@@ -462,10 +487,9 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
                 }
             }
             var toObsolete = existingList.Where(x => !submittedIds.Contains(x.Id) && x.IsObsolete == 0).ToList();
-            foreach (var removed in toObsolete)
+            if (toObsolete.Count > 0)
             {
-                removed.IsObsolete = 1;
-                await _productionPlanLineRepository.UpdateAsync(removed);
+                throw new TaktBusinessException("移除生产计划明细须提交变更审批");
             }
             if (toCreate.Count > 0)
             {
@@ -485,6 +509,10 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
                     }
                 }
                 await _productionPlanLineRepository.CreateRangeAsync(toCreate);
+                foreach (var child in toCreate)
+                {
+                    await _productionPlanChangeService.RecordProductionPlanBaselineAsync(child);
+                }
             }
         }
     }

@@ -288,6 +288,7 @@
 
 <script setup lang="ts">
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 /**
  * 加班申请明细管理页 · 由 generate-vue-from-api 根据 types/api 生成
  * @module views/human-resource/attendance/overtimeHeader-item
@@ -381,7 +382,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getOvertimeLineField(record, 'overtimeLineId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOvertimeLineField(record, 'overtimeLineId') ?? ''
   },
   {
     title: t('entity.overtimeLine.overtimeid'),
@@ -390,7 +391,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeLineField(record, 'overtimeHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOvertimeLineField(record, 'overtimeHeaderId') ?? ''
   },
   {
     title: t('entity.overtimeLine.overtimename'),
@@ -399,7 +400,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeLineField(record, 'overtimeHeaderName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOvertimeLineField(record, 'overtimeHeaderName') ?? ''
   },
   {
     title: t('entity.overtimeLine.linenumber'),
@@ -408,7 +409,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeLineField(record, 'lineNumber') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOvertimeLineField(record, 'lineNumber') ?? ''
   },
   {
     title: t('entity.overtimeLine.employeeid'),
@@ -417,7 +418,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeLineField(record, 'employeeHeaderId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOvertimeLineField(record, 'employeeHeaderId') ?? ''
   },
   {
     title: t('entity.overtimeLine.employeename'),
@@ -426,7 +427,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeLineField(record, 'employeeName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOvertimeLineField(record, 'employeeName') ?? ''
   },
   {
     title: t('entity.overtimeLine.plannedhours'),
@@ -435,7 +436,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeLineField(record, 'plannedHours') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOvertimeLineField(record, 'plannedHours') ?? ''
   },
   {
     title: t('entity.overtimeLine.actualstarttime'),
@@ -444,7 +445,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeLineField(record, 'actualStartTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOvertimeLineField(record, 'actualStartTime') ?? ''
   },
   {
     title: t('entity.overtimeLine.actualendtime'),
@@ -453,7 +454,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeLineField(record, 'actualEndTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOvertimeLineField(record, 'actualEndTime') ?? ''
   },
   {
     title: t('entity.overtimeLine.actualhours'),
@@ -462,7 +463,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeLineField(record, 'actualHours') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOvertimeLineField(record, 'actualHours') ?? ''
   },
   {
     title: t('entity.overtimeLine.overtimeHeader'),
@@ -471,7 +472,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getOvertimeLineField(record, 'overtimeHeader') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getOvertimeLineField(record, 'overtimeHeader') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -495,8 +496,8 @@ const columns = computed<TableColumnsType>(() => [
   })
 ])
 
-const getOvertimeLineId = (record: any): string => record?.[entityIdName] ?? ''
-const getOvertimeLineField = (record: any, field: string): any => record?.[field]
+const getOvertimeLineId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
+const getOvertimeLineField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 const rowSelection = computed(() => ({
   selecmedRowKeys: selecmedRowKeys.value,
@@ -549,9 +550,9 @@ async function loadData() {
     const res = await getOvertimeLineList(params)
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[OvertimeLine] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -564,7 +565,7 @@ useTableRefresh(loadData)
 
 /** 快捷查询 */
 function handleSearch() {
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -586,7 +587,7 @@ function handleReset() {
   ExtField: '',
   remark: '',
   }
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -618,13 +619,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateOvertimeLine(id, payload as any)
+      await updateOvertimeLine(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.overtimeLine._self') }))
     } else {
-      await createOvertimeLine(payload as any)
+      await createOvertimeLine(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.overtimeLine._self') }))
     }
     formVisible.value = false
@@ -643,7 +644,7 @@ function handleImport() {
 
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getOvertimeLineTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 async function handleImportFile(file: File, sheetName?: string): Promise<{ success: number; fail: number; errors: string[] }> {
@@ -674,12 +675,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -690,9 +692,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.overtimeLine._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[OvertimeLine] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.overtimeLine._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.overtimeLine._self') })))
   } finally {
     loading.value = false
   }
@@ -704,7 +706,9 @@ async function handleDeleteOne(record: OvertimeLine) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteOvertimeLineById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteOvertimeLineById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.overtimeLine._self') }))
       loadData()
     }
@@ -721,7 +725,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteOvertimeLineBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.overtimeLine._self') }))
       loadData()
@@ -734,7 +738,7 @@ function handleAdvancedQuery() {
 
 function handleAdvancedQuerySubmit() {
   advancedQueryVisible.value = false
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 
@@ -781,7 +785,7 @@ function handlePaginationChange(page: number) {
 }
 function handlePaginationSizeChange(_current: number, size: number) {
   pageSize.value = size
-  currentPage.value = 1
+  currentPage.value = getTaktDefaultPageIndex()
   loadData()
 }
 </script>

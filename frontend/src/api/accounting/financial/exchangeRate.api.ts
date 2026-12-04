@@ -18,6 +18,7 @@ import type {
 import type {
   ExchangeRate,
   ExchangeRateCreate,
+  ExchangeRateQuery,
   ExchangeRateStatus,
   ExchangeRateUpdate
 } from '@/types/accounting/financial/exchangeRate.types';
@@ -37,7 +38,7 @@ const EXCHANGE_RATE_API_BASE = 'TaktExchangeRates';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ExchangeRate>>} 分页结果
  */
-export function getExchangeRateList(queryDto: any): Promise<TaktPagedResult<ExchangeRate>> {
+export function getExchangeRateList(queryDto: ExchangeRateQuery): Promise<TaktPagedResult<ExchangeRate>> {
   return request<TaktPagedResult<ExchangeRate>>({
     url: `${EXCHANGE_RATE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importExchangeRate(file: globalThis.File, sheetName?: string): P
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportExchangeRate(
-  query?: any,
+  query?: ExchangeRateQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

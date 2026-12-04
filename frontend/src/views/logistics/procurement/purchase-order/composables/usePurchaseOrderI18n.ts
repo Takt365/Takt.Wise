@@ -30,11 +30,9 @@ export const PURCHASEORDERHEADER_LIST_FIELDS = [
   'pricingProcedure',
   'totalQuantity',
   'totalAmount',
-  'discountAmount',
   'currencyCode',
   'exchangeRate',
   'taxCode',
-  'taxRate',
   'taxAmount',
   'actualAmount',
   'paymentMethod',
@@ -61,11 +59,9 @@ export const PURCHASEORDERHEADER_PLACEHOLDER = {
   pricingProcedure: 'optional',
   totalQuantity: 'select',
   totalAmount: 'select',
-  discountAmount: 'select',
   currencyCode: 'select',
   exchangeRate: 'select',
-  taxCode: 'optional',
-  taxRate: 'select',
+  taxCode: 'select',
   taxAmount: 'select',
   actualAmount: 'select',
   paymentMethod: 'select',
@@ -103,16 +99,14 @@ export const PURCHASEORDERHEADER_QUERY_STRING_FIELDS = [
 
 export type PurchaseOrderHeaderQueryField =
   | (typeof PURCHASEORDERHEADER_QUERY_STRING_FIELDS)[number]
-  | 'totalQuantity' | 'totalAmount' | 'discountAmount' | 'exchangeRate' | 'taxRate' | 'taxAmount' | 'actualAmount' | 'paymentMethod' | 'deliveryMethod' | 'orderStatus' | 'deliveryStatus'
+  | 'totalQuantity' | 'totalAmount' | 'exchangeRate' | 'taxAmount' | 'actualAmount' | 'paymentMethod' | 'deliveryMethod' | 'orderStatus' | 'deliveryStatus'
 
 /** 高级查询抽屉全部字段（含数值） */
 export const PURCHASEORDERHEADER_QUERY_FIELDS: readonly PurchaseOrderHeaderQueryField[] = [
   ...PURCHASEORDERHEADER_QUERY_STRING_FIELDS,
   'totalQuantity',
   'totalAmount',
-  'discountAmount',
   'exchangeRate',
-  'taxRate',
   'taxAmount',
   'actualAmount',
   'paymentMethod',

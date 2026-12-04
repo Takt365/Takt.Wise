@@ -16,14 +16,16 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
+  SalesQuotationConvertToOrder,
   SalesQuotationHeader,
   SalesQuotationHeaderCreate,
+  SalesQuotationHeaderQuery,
   SalesQuotationHeaderStatus,
   SalesQuotationHeaderUpdate,
-  SalesQuotationConvertToOrder,
   SalesQuotationMaterialBreakdown,
   SalesQuotationModelBreakdown,
   SalesQuotationProductProfit,
+  SalesQuotationQuery
 } from '@/types/logistics/sales/quotationHeader.types';
 import type { SalesQuotationComponent } from '@/types/logistics/sales/quotationComponent.types';
 import type { SalesQuotationOperation } from '@/types/logistics/sales/quotationOperation.types';
@@ -47,7 +49,7 @@ const SALES_QUOTATION_API_BASE = 'TaktSalesQuotationHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesQuotationHeader>>} 分页结果
  */
-export function getSalesQuotationList(queryDto: any): Promise<TaktPagedResult<SalesQuotationHeader>> {
+export function getSalesQuotationList(queryDto: SalesQuotationQuery): Promise<TaktPagedResult<SalesQuotationHeader>> {
   return request<TaktPagedResult<SalesQuotationHeader>>({
     url: `${SALES_QUOTATION_API_BASE}/list`,
     method: 'get',
@@ -145,8 +147,8 @@ export function getSalesQuotationOperationsByProductId(productId: string): Promi
  * @returns {Promise<SalesQuotationMaterialBreakdown>} 构成、工序、模具
  */
 /**
- * 按机种预览上月成品/半成品、各自 BOM、工序和去重模具
- * @param params 机种、工厂和费率
+ * 按机种预览上月成品/半成品；includeBomDetails=true 时再带 BOM/工序/模具
+ * @param params 机种、工厂、费率；includeBomDetails 默认 true
  * @returns {Promise<SalesQuotationModelBreakdown>} 成品行、组件、工序、模具
  */
 export function previewSalesQuotationModelBreakdown(params: {
@@ -154,6 +156,14 @@ export function previewSalesQuotationModelBreakdown(params: {
   plantCode: string
   laborHourRate?: number
   manufacturingHourRate?: number
+  /** false=仅成品行（选机种）；true=切到构成/工序/模具后再拉 */
+  includeBomDetails?: boolean
+  /** 构成页码（从 1） */
+  componentPageIndex?: number
+  /** 构成每页大小 */
+  componentPageSize?: number
+  /** true=仅采购件 F 判定行（共通/专用详情） */
+  shareJudgmentOnly?: boolean
 }): Promise<SalesQuotationModelBreakdown> {
   return request<SalesQuotationModelBreakdown>({
     url: `${SALES_QUOTATION_API_BASE}/model-breakdown`,
@@ -310,6 +320,75 @@ export function getSalesQuotationOptions(plantCode?: string, keyword?: string): 
   });
 }
 
+/**
+ * 销售报价金额计算入参
+ */
+export interface SalesQuotationRoundingRequest {
+  /** 税码。为空时按 salesQuotationHeaderId 读取主表税码 */
+  taxCode?: string
+  /** 销售报价主键 */
+  salesQuotationHeaderId?: string
+  /** 主表折扣金额 */
+  discountAmount?: number
+  /** 明细数量、单价、折扣 */
+  lines: Array<{
+    quotationQuantity: number
+    salesPerUnit: number
+    quotationUnitPrice: number
+    quotationUnitPriceMoving?: number
+    quotationUnitPriceStandard?: number
+    quotationUnitPricePurchase?: number
+    discountRate?: number
+    discountAmount?: number
+    isObsolete?: number
+  }>
+}
+
+/**
+ * 销售报价金额计算结果
+ */
+export interface SalesQuotationRoundingResult {
+  /** 报价总数量 */
+  totalQuantity: number
+  /** 税费总金额 */
+  taxAmount: number
+  /** 移动报价总金额 */
+  totalAmountMoving: number
+  /** 移动报价实付金额 */
+  actualAmountMoving: number
+  /** 标准报价总金额 */
+  totalAmountStandard: number
+  /** 标准报价实付金额 */
+  actualAmountStandard: number
+  /** 采购报价总金额 */
+  totalAmountPurchase: number
+  /** 采购报价实付金额 */
+  actualAmountPurchase: number
+  /** 明细金额，顺序与入参一致 */
+  lines: Array<{
+    discountAmount: number
+    untaxedAmount: number
+    taxAmount: number
+    taxIncludedAmount: number
+    quotationAmountMoving: number
+    quotationAmountStandard: number
+    quotationAmountPurchase: number
+  }>
+}
+
+/**
+ * 计算销售报价总数量、税费总金额、三套报价金额及明细金额
+ * @param {SalesQuotationRoundingRequest} dto 税码、主表折扣与明细数量、单价、折扣
+ * @returns {Promise<SalesQuotationRoundingResult>} 计算结果
+ */
+export function calculateSalesQuotationRounding(dto: SalesQuotationRoundingRequest): Promise<SalesQuotationRoundingResult> {
+  return request<SalesQuotationRoundingResult>({
+    url: 'TaktSales/quotation',
+    method: 'post',
+    data: dto,
+  });
+}
+
 // ========================================
 // 导入导出
 // ========================================
@@ -363,7 +442,7 @@ export function importSalesQuotationHeader(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalesQuotationHeader(
-  query?: any,
+  query?: SalesQuotationHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

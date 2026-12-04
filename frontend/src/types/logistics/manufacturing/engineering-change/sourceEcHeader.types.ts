@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { SourceEcLineUpdate } from '@/types/logistics/manufacturing/engineering-change/sourceEcLine.types';
 
 /**
  * 设变来源明细列表
@@ -169,7 +170,6 @@ export interface SourceEcHeader extends CompanyDtoBase {
   sourceEcDetails?: SourceEcLine[];
 
 }
-
 
 /**
  * SourceEcHeader 分页查询 DTO
@@ -360,7 +360,6 @@ export interface SourceEcHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建SourceEcHeader DTO
  * 对应前端 SourceEcHeaderCreate
@@ -539,7 +538,6 @@ export interface SourceEcHeaderCreate {
 
 }
 
-
 /**
  * 更新SourceEcHeader DTO
  * 继承 TaktSourceEcHeaderCreateDto，添加 SourceEcHeaderId 字段
@@ -555,10 +553,9 @@ export interface SourceEcHeaderUpdate extends SourceEcHeaderCreate {
   /**
    * 设变来源明细列表（子表，级联保存）
    */
-  sourceEcDetails?: any;
+  sourceEcDetails?: SourceEcLineUpdate[];
 
 }
-
 
 /**
  * SourceEcHeader 状态更新 DTO
@@ -577,7 +574,6 @@ export interface SourceEcHeaderStatus {
   sourceStatus: string;
 
 }
-
 
 /**
  * SourceEcHeader 导入模板行 DTO
@@ -757,7 +753,6 @@ export interface SourceEcHeaderTemplate {
 
 }
 
-
 /**
  * SourceEcHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SourceEcHeaderImport
@@ -935,7 +930,6 @@ export interface SourceEcHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * SourceEcHeader 导出 DTO（独立实现，不继承响应 Dto）

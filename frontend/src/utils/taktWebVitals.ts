@@ -174,7 +174,3 @@ export function resolveClsTrackingLevel(
   return 0;
 }
 
-/** @deprecated 使用 isWebVitalMsAtOrAboveWarn */
-export function isWebVitalAboveThreshold(valueMs: number, warnMs: number): boolean {
-  return isWebVitalMsAtOrAboveWarn(valueMs, warnMs);
-}

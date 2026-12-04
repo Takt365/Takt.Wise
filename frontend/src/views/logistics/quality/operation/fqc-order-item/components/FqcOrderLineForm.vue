@@ -230,6 +230,7 @@
  * @module views/logistics/quality/operation/fqc-order-item/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useFqcOrderLineI18n } from '../composables/useFqcOrderLineI18n'
 
@@ -441,7 +442,7 @@ const fqcDefectHandlingFormColumns = computed<TaktEditableTableColumn[]>(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<FqcOrderLineCreate & { fqcOrderLineId?: string }> | null | undefined) {
-  const rows_fqcDefectHandling = ((val as any)?.defectHandlings ?? []) as Record<string, unknown>[]
+  const rows_fqcDefectHandling = readUnknownRecordList(copyUnknownRecord(val).defectHandlings)
   childFqcDefectHandlingRows.value = rows_fqcDefectHandling
 }
 
@@ -511,7 +512,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   inspectionMethod: 2,
@@ -536,9 +537,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.fqcOrderLineId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).defectHandlings
+    delete next.defectHandlings
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -549,7 +550,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -745,7 +746,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
   if ('lineNumber' in payload) {
     const rawlineNumber = payload.lineNumber
@@ -794,7 +795,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.fqcOrderLineId)
+  applyScopeDefaults(formState, !props.formData?.fqcOrderLineId)
   childFqcDefectHandlingRows.value = []
   fqcDefectHandlingTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

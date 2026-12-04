@@ -54,7 +54,7 @@ export interface SourceOfSupply extends CompanyDtoBase {
   validFrom: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo: string;
 
@@ -135,7 +135,6 @@ export interface SourceOfSupply extends CompanyDtoBase {
 
 }
 
-
 /**
  * SourceOfSupply 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -194,12 +193,12 @@ export interface SourceOfSupplyQuery extends TaktPagedQuery {
   validFromEnd?: string;
 
   /**
-   * 有效截至日（范围查询-开始）
+   * 有效截止日（范围查询-开始）
    */
   validToStart?: string;
 
   /**
-   * 有效截至日（范围查询-结束）
+   * 有效截止日（范围查询-结束）
    */
   validToEnd?: string;
 
@@ -300,7 +299,6 @@ export interface SourceOfSupplyQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建SourceOfSupply DTO
  * 对应前端 SourceOfSupplyCreate
@@ -353,7 +351,7 @@ export interface SourceOfSupplyCreate {
   validFrom: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo: string;
 
@@ -444,7 +442,6 @@ export interface SourceOfSupplyCreate {
 
 }
 
-
 /**
  * 更新SourceOfSupply DTO
  * 继承 TaktSourceOfSupplyCreateDto，添加 SourceOfSupplyId 字段
@@ -458,7 +455,6 @@ export interface SourceOfSupplyUpdate extends SourceOfSupplyCreate {
   sourceOfSupplyId: string;
 
 }
-
 
 /**
  * SourceOfSupply 导入模板行 DTO
@@ -512,7 +508,7 @@ export interface SourceOfSupplyTemplate {
   validFrom?: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo?: string;
 
@@ -602,7 +598,6 @@ export interface SourceOfSupplyTemplate {
   remark?: string;
 
 }
-
 
 /**
  * SourceOfSupply 导入 DTO（独立实现，不继承 TemplateDto）
@@ -656,7 +651,7 @@ export interface SourceOfSupplyImport {
   validFrom?: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo?: string;
 
@@ -747,7 +742,6 @@ export interface SourceOfSupplyImport {
 
 }
 
-
 /**
  * SourceOfSupply 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 SourceOfSupplyExport
@@ -800,7 +794,7 @@ export interface SourceOfSupplyExport {
   validFrom: string;
 
   /**
-   * 有效截至日
+   * 有效截止日
    */
   validTo: string;
 

@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { AccountingVoucherLineUpdate } from '@/types/accounting/financial/voucherLine.types';
 
 /**
  * 会计凭证主表（含分录明细）
@@ -154,7 +155,6 @@ export interface AccountingVoucherHeader extends CompanyDtoBase {
   accountingVoucherLines?: AccountingVoucherLine[];
 
 }
-
 
 /**
  * AccountingVoucherHeader 分页查询 DTO
@@ -335,7 +335,6 @@ export interface AccountingVoucherHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建AccountingVoucherHeader DTO
  * 对应前端 AccountingVoucherHeaderCreate
@@ -504,7 +503,6 @@ export interface AccountingVoucherHeaderCreate {
 
 }
 
-
 /**
  * 更新AccountingVoucherHeader DTO
  * 继承 TaktAccountingVoucherHeaderCreateDto，添加 AccountingVoucherHeaderId 字段
@@ -520,10 +518,9 @@ export interface AccountingVoucherHeaderUpdate extends AccountingVoucherHeaderCr
   /**
    * 会计凭证分录明细列表（主子表关系）（子表，级联保存）
    */
-  accountingVoucherLines?: any;
+  accountingVoucherLines?: AccountingVoucherLineUpdate[];
 
 }
-
 
 /**
  * AccountingVoucherHeader 导入模板行 DTO
@@ -688,7 +685,6 @@ export interface AccountingVoucherHeaderTemplate {
 
 }
 
-
 /**
  * AccountingVoucherHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 AccountingVoucherHeaderImport
@@ -851,7 +847,6 @@ export interface AccountingVoucherHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * AccountingVoucherHeader 导出 DTO（独立实现，不继承响应 Dto）

@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { SalesBillingLineUpdate } from '@/types/logistics/sales/billingLine.types';
 
 /**
  * Takt销售开票主表实体（公司级）
@@ -224,7 +225,6 @@ export interface SalesBillingHeader extends CompanyDtoBase {
   lines?: SalesBillingLine[];
 
 }
-
 
 /**
  * SalesBillingHeader 分页查询 DTO
@@ -475,7 +475,6 @@ export interface SalesBillingHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建SalesBillingHeader DTO
  * 对应前端 SalesBillingHeaderCreate
@@ -714,7 +713,6 @@ export interface SalesBillingHeaderCreate {
 
 }
 
-
 /**
  * 更新SalesBillingHeader DTO
  * 继承 TaktSalesBillingHeaderCreateDto，添加 SalesBillingHeaderId 字段
@@ -730,10 +728,9 @@ export interface SalesBillingHeaderUpdate extends SalesBillingHeaderCreate {
   /**
    * 销售开票明细列表（主子表关系）（子表，级联保存）
    */
-  lines?: any;
+  lines?: SalesBillingLineUpdate[];
 
 }
-
 
 /**
  * SalesBillingHeader 状态更新 DTO
@@ -752,7 +749,6 @@ export interface SalesBillingHeaderStatus {
   postingStatus: string;
 
 }
-
 
 /**
  * SalesBillingHeader 导入模板行 DTO
@@ -987,7 +983,6 @@ export interface SalesBillingHeaderTemplate {
 
 }
 
-
 /**
  * SalesBillingHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SalesBillingHeaderImport
@@ -1220,7 +1215,6 @@ export interface SalesBillingHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * SalesBillingHeader 导出 DTO（独立实现，不继承响应 Dto）

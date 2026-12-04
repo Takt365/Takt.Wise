@@ -18,6 +18,7 @@ import type {
 import type {
   FlowScheme,
   FlowSchemeCreate,
+  FlowSchemeQuery,
   FlowSchemeSort,
   FlowSchemeStatus,
   FlowSchemeUpdate
@@ -38,7 +39,7 @@ const FLOW_SCHEME_API_BASE = 'TaktFlowSchemes';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<FlowScheme>>} 分页结果
  */
-export function getFlowSchemeList(queryDto: any): Promise<TaktPagedResult<FlowScheme>> {
+export function getFlowSchemeList(queryDto: FlowSchemeQuery): Promise<TaktPagedResult<FlowScheme>> {
   return request<TaktPagedResult<FlowScheme>>({
     url: `${FLOW_SCHEME_API_BASE}/list`,
     method: 'get',
@@ -214,7 +215,7 @@ export function importFlowScheme(file: globalThis.File, sheetName?: string): Pro
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportFlowScheme(
-  query?: any,
+  query?: FlowSchemeQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

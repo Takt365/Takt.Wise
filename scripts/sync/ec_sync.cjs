@@ -81,7 +81,7 @@ CREATE TABLE #source_detail (
   source_2nd_vendor NVARCHAR(MAX),
   source_instruction NVARCHAR(MAX),
   source_old_part_disposition NVARCHAR(MAX),
-  source_bom_effective_date DATE,
+  source_bom_valid_from DATE,
   created_at DATETIME
 );
 CREATE TABLE #main_inserted (id BIGINT, source_ec_no NVARCHAR(100));
@@ -158,7 +158,7 @@ INSERT INTO #source_detail (
   source_new_item_position, source_bom_code,
   source_compatibility, source_2nd_vendor,
   source_instruction, source_old_part_disposition,
-  source_bom_effective_date, created_at
+  source_bom_valid_from, created_at
 )
 SELECT
   LTRIM(RTRIM(S.[D_SAP_ZPABD_S001])),
@@ -192,7 +192,7 @@ INSERT INTO [takt_logistics_manufacturing_ec_source_detail]
  [source_new_item_position],[source_bom_code],
  [source_compatibility],[source_2nd_vendor],
  [source_instruction],[source_old_part_disposition],
- [source_bom_effective_date],[tenant_code],[company_code],
+ [source_bom_valid_from],[tenant_code],[company_code],
  [created_by],[created_at],[updated_by],[updated_at],[is_deleted])
 OUTPUT INSERTED.[id], INSERTED.[source_ec_header_id], INSERTED.[source_old_material_code] INTO #detail_inserted
 SELECT
@@ -213,7 +213,7 @@ SELECT
   D.source_2nd_vendor,
   D.source_instruction,
   D.source_old_part_disposition,
-  D.source_bom_effective_date,
+  D.source_bom_valid_from,
   '000', '2300', '900001', COALESCE(D.created_at, GETDATE()), '900001', GETDATE(), 0
 FROM #source_detail D
 INNER JOIN [takt_logistics_manufacturing_ec_source] M

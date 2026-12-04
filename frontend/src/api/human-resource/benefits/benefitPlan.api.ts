@@ -18,6 +18,7 @@ import type {
 import type {
   BenefitPlan,
   BenefitPlanCreate,
+  BenefitPlanQuery,
   BenefitPlanStatus,
   BenefitPlanUpdate
 } from '@/types/human-resource/benefits/benefitPlan.types';
@@ -37,7 +38,7 @@ const BENEFIT_PLAN_API_BASE = 'TaktBenefitPlans';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<BenefitPlan>>} 分页结果
  */
-export function getBenefitPlanList(queryDto: any): Promise<TaktPagedResult<BenefitPlan>> {
+export function getBenefitPlanList(queryDto: BenefitPlanQuery): Promise<TaktPagedResult<BenefitPlan>> {
   return request<TaktPagedResult<BenefitPlan>>({
     url: `${BENEFIT_PLAN_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importBenefitPlan(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportBenefitPlan(
-  query?: any,
+  query?: BenefitPlanQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

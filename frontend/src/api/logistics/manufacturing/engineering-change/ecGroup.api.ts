@@ -18,6 +18,7 @@ import type {
 import type {
   EcGroup,
   EcGroupCreate,
+  EcGroupQuery,
   EcGroupSort,
   EcGroupStatus,
   EcGroupUpdate
@@ -38,7 +39,7 @@ const EC_GROUP_API_BASE = 'TaktEcGroups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EcGroup>>} 分页结果
  */
-export function getEcGroupList(queryDto: any): Promise<TaktPagedResult<EcGroup>> {
+export function getEcGroupList(queryDto: EcGroupQuery): Promise<TaktPagedResult<EcGroup>> {
   return request<TaktPagedResult<EcGroup>>({
     url: `${EC_GROUP_API_BASE}/list`,
     method: 'get',
@@ -219,7 +220,7 @@ export function importEcGroup(file: globalThis.File, sheetName?: string): Promis
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEcGroup(
-  query?: any,
+  query?: EcGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

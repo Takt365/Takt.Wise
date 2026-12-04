@@ -44,7 +44,9 @@ alwaysApply: true
 | 部门编码 | `dept_code`（组织部门；≠ 编码规则字典短码） | **6** |
 | 部门简称 / ISO 编码 | `dept_short_name` / `iso_code`（二者一致） | **6** / **6** |
 | 部门名称1 / 部门名称2 | `dept_name1` / `dept_name2` | **40** / **70** |
-| 成本中心编码 | `cost_center_code`、费用单 `cost_center`（与部门编码同长） | **6** |
+| 成本中心编码 | `cost_center_code`、费用单 `cost_center` | **10** |
+| 利润中心编码 | `profit_center_code`、物料工厂/进销存 `profit_center` | **10** |
+| 成本要素编码 | `cost_element_code` | **20** |
 | **员工姓名** | `employee_name`；冗余列（`*employee_name`、与 `TaktEmployeeHeader.EmployeeName` 联动的责任人/验收人等） | **80**（校验 **2–80**） |
 
 属性名：单表结算/报告币种一律 **`CurrencyCode`**；多角色保留前缀且以 **`CurrencyCode` 结尾**（如 `ScaleCurrencyCode`）。❌ 禁止 `Currency`、`CostCurrency`、`ConditionCurrency` 等无 `Code` 后缀。
@@ -91,7 +93,7 @@ alwaysApply: true
 
 | 字段语义 | 典型列名 | Length |
 |----------|----------|--------|
-| 生产工单 / APS 订单 / 计划订单编码 | `prod_order_code`、`aps_order_code`、`planned_order_code`、`work_order_code`（生产工单） | **12** |
+| 生产工单 / APS 订单 / 计划订单编码 | `prod_order_code`、`aps_order_code`、`planned_order_code`、`work_order_code`（生产工单） | **12**（组立 44/54/64、PCBA 47/57/67 +5位序号=7，序号 1～29999 不重置；规则 LG-APS-ASSY-* / LG-APS-PCBA-*） |
 | MDS / 销售预测 / MPS / MRP 编码 | `mds_code`、`sales_plan_code`、`mps_code`、`material_requirements_planning_code` | **20** |
 | 生产类别 | `prod_category` | **4** |
 | 生产班组 / 班组编码 | `team_code`、`team_code`、`production_team`、`production_line`、`production_line_code` | **8** |
@@ -166,6 +168,8 @@ alwaysApply: true
 - **字典项标签/值** `dict_label` / `dict_value`：**40**；**扩展标签/值** `ext_label` / `ext_value`：**140**
 - **本地化名称** `native_name`：**40**
 - **员工姓名** `employee_name`（及同义冗余）：**80**（校验 2–80）
+- **成本中心 / 利润中心编码**：**10**（含费用单 `cost_center`、物料工厂与进销存 `profit_center`）
+- **成本要素编码** `cost_element_code`：**20**
 - **物料编码特例**：`manufacturer_material_code` / `seller_material_code` = **40**；本厂 `material_code` / `internal_material_code` = **20**——禁止混用
 - 改某一语义长度：必须全库同义列一并改齐（含冗余码、来源码）
 - 生成脚本产出 Length 与本章冲突时，**以本章为准**手工或脚本修正

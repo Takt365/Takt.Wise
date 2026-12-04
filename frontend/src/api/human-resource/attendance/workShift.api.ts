@@ -18,6 +18,7 @@ import type {
 import type {
   WorkShift,
   WorkShiftCreate,
+  WorkShiftQuery,
   WorkShiftSort,
   WorkShiftUpdate
 } from '@/types/human-resource/attendance/workShift.types';
@@ -37,7 +38,7 @@ const WORK_SHIFT_API_BASE = 'TaktWorkShifts';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<WorkShift>>} 分页结果
  */
-export function getWorkShiftList(queryDto: any): Promise<TaktPagedResult<WorkShift>> {
+export function getWorkShiftList(queryDto: WorkShiftQuery): Promise<TaktPagedResult<WorkShift>> {
   return request<TaktPagedResult<WorkShift>>({
     url: `${WORK_SHIFT_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importWorkShift(file: globalThis.File, sheetName?: string): Prom
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportWorkShift(
-  query?: any,
+  query?: WorkShiftQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

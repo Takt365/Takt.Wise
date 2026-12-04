@@ -33,6 +33,7 @@ public class TaktApsScheduleLineService : TaktServiceBase, ITaktApsScheduleLineS
     private readonly ITaktCompanyRepository<TaktApsScheduleHeader> _apsScheduleHeaderRepository;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
+    private readonly ITaktApsScheduleChangeService _apsScheduleChangeService;
 
     /// <summary>
     /// 构造函数
@@ -41,6 +42,7 @@ public class TaktApsScheduleLineService : TaktServiceBase, ITaktApsScheduleLineS
     /// <param name="apsScheduleHeaderRepository">APS排程主仓储</param>
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="apsScheduleChangeService">APS排程变更履历</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktApsScheduleLineService(
@@ -48,6 +50,7 @@ public class TaktApsScheduleLineService : TaktServiceBase, ITaktApsScheduleLineS
         ITaktCompanyRepository<TaktApsScheduleHeader> apsScheduleHeaderRepository,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
+        ITaktApsScheduleChangeService apsScheduleChangeService,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -56,6 +59,7 @@ public class TaktApsScheduleLineService : TaktServiceBase, ITaktApsScheduleLineS
         _apsScheduleHeaderRepository = apsScheduleHeaderRepository;
         _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
+        _apsScheduleChangeService = apsScheduleChangeService;
     }
 
     /// <summary>
@@ -146,7 +150,15 @@ public class TaktApsScheduleLineService : TaktServiceBase, ITaktApsScheduleLineS
             var businessCode = !string.IsNullOrWhiteSpace(entity.ApsScheduleCode) ? entity.ApsScheduleCode : entity.ApsScheduleHeaderId.ToString();
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
+        var schedule = await _apsScheduleHeaderRepository.GetByIdAsync(entity.ApsScheduleHeaderId);
+        var siblings = await _apsScheduleLineRepository.GetListAsync(
+            x => x.ApsScheduleHeaderId == entity.ApsScheduleHeaderId && x.IsObsolete == 0);
+        if (schedule?.ScheduleType == TaktApsScheduleChange.RushScheduleType || siblings.Count > 0)
+        {
+            throw new TaktBusinessException("插单须提交变更审批");
+        }
         entity = await _apsScheduleLineRepository.CreateAsync(entity);
+        await _apsScheduleChangeService.RecordApsScheduleBaselineAsync(entity);
         return await GetApsScheduleLineByIdAsync(entity.Id) ?? entity.Adapt<TaktApsScheduleLineDto>();
     }
 
@@ -162,6 +174,13 @@ public class TaktApsScheduleLineService : TaktServiceBase, ITaktApsScheduleLineS
         if (entity == null)
         {
             throw new TaktBusinessException("APS排程明细不存在");
+        }
+        if (dto.PlanQuantity != entity.PlanQuantity
+            || dto.PlanStartTime != entity.PlanStartTime
+            || dto.PlanEndTime != entity.PlanEndTime
+            || dto.Priority != entity.Priority)
+        {
+            throw new TaktBusinessException("排程数量、时间和优先级不能直接修改，请提交变更审批");
         }
         dto.Adapt(entity);
         await StampApsScheduleLineApsScheduleHeaderAsync(entity, dto);
@@ -198,8 +217,7 @@ public class TaktApsScheduleLineService : TaktServiceBase, ITaktApsScheduleLineS
         {
             throw new TaktBusinessException("APS排程明细已作废");
         }
-        entity.IsObsolete = 1;
-        await _apsScheduleLineRepository.UpdateAsync(entity);
+        throw new TaktBusinessException("移除排程明细须提交变更审批");
     }
 
     /// <summary>
@@ -289,6 +307,7 @@ public class TaktApsScheduleLineService : TaktServiceBase, ITaktApsScheduleLineS
             return (0, 0, errors);
         }
         var importSeenKeys = new HashSet<string>(StringComparer.Ordinal);
+        var openHeaders = new HashSet<long>();
         for (var i = 0; i < rows.Count; i++)
         {
             try
@@ -317,7 +336,19 @@ public class TaktApsScheduleLineService : TaktServiceBase, ITaktApsScheduleLineS
                     var businessCode = !string.IsNullOrWhiteSpace(entity.ApsScheduleCode) ? entity.ApsScheduleCode : entity.ApsScheduleHeaderId.ToString();
                     entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
                 }
+                if (!openHeaders.Contains(entity.ApsScheduleHeaderId))
+                {
+                    var schedule = await _apsScheduleHeaderRepository.GetByIdAsync(entity.ApsScheduleHeaderId);
+                    var siblings = await _apsScheduleLineRepository.GetListAsync(
+                        x => x.ApsScheduleHeaderId == entity.ApsScheduleHeaderId && x.IsObsolete == 0);
+                    if (schedule?.ScheduleType == TaktApsScheduleChange.RushScheduleType || siblings.Count > 0)
+                    {
+                        throw new TaktBusinessException("插单须提交变更审批");
+                    }
+                    openHeaders.Add(entity.ApsScheduleHeaderId);
+                }
                 await _apsScheduleLineRepository.CreateAsync(entity);
+                await _apsScheduleChangeService.RecordApsScheduleBaselineAsync(entity);
                 success += 1;
             }
             catch (Exception ex)

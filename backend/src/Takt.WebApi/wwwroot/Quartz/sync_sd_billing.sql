@@ -37,7 +37,7 @@ DECLARE @ddl NVARCHAR(500);
 -- 主表唯一键：Tenant+Company+billing_document_code
 -- 明细唯一键：sales_billing_header_id+line_number
 -- 源明细 FK：先按 billing_document_code 回填 sales_billing_header_id，再 SH.id=R.sales_billing_header_id 装入
--- tenant/company/plant/culture：优先源表本列；为空时回退任务参数 {{TenantCode}}/{{CompanyCode}}/{{PlantCode}}/{{CultureCode}}
+-- tenant_code 写入时固定为目标库租户；company/plant/culture 优先源表本列，为空时回退任务参数
 -- （SAP 暂存常见主表隔离列空、明细有值，不回退会导致主表装入 0、明细 keys 巨大）
 
 IF COL_LENGTH(N'dbo.takt_logistics_sales_billing_header', N'posted_by') IS NULL

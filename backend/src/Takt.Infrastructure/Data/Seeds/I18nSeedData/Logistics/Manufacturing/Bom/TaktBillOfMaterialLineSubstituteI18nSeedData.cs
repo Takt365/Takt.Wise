@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Bom
 // 文件名称：TaktBillOfMaterialLineSubstituteI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：BillOfMaterialLineSubstitute 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktBillOfMaterialLineSubstitute 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -207,23 +207,23 @@ public class TaktBillOfMaterialLineSubstituteI18nSeedData : ITaktSeedDataCoordin
             // entity.billofmateriallinesubstitute.isenabled
             new CultureLineSeedItem("entity.billofmateriallinesubstitute.isenabled", "zh-HK", "是否启用_hk", "是否启用（0=否，1=是，字典 sys_yes_no）"),
 
-            // entity.billofmateriallinesubstitute.effectivedate
-            new CultureLineSeedItem("entity.billofmateriallinesubstitute.effectivedate", "en-US", "生效日期_us", "生效日期"),
-            // entity.billofmateriallinesubstitute.effectivedate
-            new CultureLineSeedItem("entity.billofmateriallinesubstitute.effectivedate", "ja-JP", "生效日期_jp", "生效日期"),
-            // entity.billofmateriallinesubstitute.effectivedate
-            new CultureLineSeedItem("entity.billofmateriallinesubstitute.effectivedate", "zh-CN", "生效日期", "生效日期"),
-            // entity.billofmateriallinesubstitute.effectivedate
-            new CultureLineSeedItem("entity.billofmateriallinesubstitute.effectivedate", "zh-HK", "生效日期_hk", "生效日期"),
+            // entity.billofmateriallinesubstitute.validfrom
+            new CultureLineSeedItem("entity.billofmateriallinesubstitute.validfrom", "en-US", "有效起始日_us", "有效起始日"),
+            // entity.billofmateriallinesubstitute.validfrom
+            new CultureLineSeedItem("entity.billofmateriallinesubstitute.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
+            // entity.billofmateriallinesubstitute.validfrom
+            new CultureLineSeedItem("entity.billofmateriallinesubstitute.validfrom", "zh-CN", "有效起始日", "有效起始日"),
+            // entity.billofmateriallinesubstitute.validfrom
+            new CultureLineSeedItem("entity.billofmateriallinesubstitute.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
-            // entity.billofmateriallinesubstitute.expirydate
-            new CultureLineSeedItem("entity.billofmateriallinesubstitute.expirydate", "en-US", "失效日期_us", "失效日期（为空表示永久有效）"),
-            // entity.billofmateriallinesubstitute.expirydate
-            new CultureLineSeedItem("entity.billofmateriallinesubstitute.expirydate", "ja-JP", "失效日期_jp", "失效日期（为空表示永久有效）"),
-            // entity.billofmateriallinesubstitute.expirydate
-            new CultureLineSeedItem("entity.billofmateriallinesubstitute.expirydate", "zh-CN", "失效日期", "失效日期（为空表示永久有效）"),
-            // entity.billofmateriallinesubstitute.expirydate
-            new CultureLineSeedItem("entity.billofmateriallinesubstitute.expirydate", "zh-HK", "失效日期_hk", "失效日期（为空表示永久有效）"),
+            // entity.billofmateriallinesubstitute.validto
+            new CultureLineSeedItem("entity.billofmateriallinesubstitute.validto", "en-US", "有效截止日_us", "有效截止日（默认 9999-12-31，表示长期有效）"),
+            // entity.billofmateriallinesubstitute.validto
+            new CultureLineSeedItem("entity.billofmateriallinesubstitute.validto", "ja-JP", "有效截止日_jp", "有效截止日（默认 9999-12-31，表示长期有效）"),
+            // entity.billofmateriallinesubstitute.validto
+            new CultureLineSeedItem("entity.billofmateriallinesubstitute.validto", "zh-CN", "有效截止日", "有效截止日（默认 9999-12-31，表示长期有效）"),
+            // entity.billofmateriallinesubstitute.validto
+            new CultureLineSeedItem("entity.billofmateriallinesubstitute.validto", "zh-HK", "有效截止日_hk", "有效截止日（默认 9999-12-31，表示长期有效）"),
 
             // entity.billofmateriallinesubstitute.isobsolete
             new CultureLineSeedItem("entity.billofmateriallinesubstitute.isobsolete", "en-US", "是否作废_us", "是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）"),

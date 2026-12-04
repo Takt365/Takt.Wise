@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Procurement
 // 文件名称：TaktSupplierI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：Supplier 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSupplier 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,29 +84,29 @@ public class TaktSupplierI18nSeedData : ITaktSeedDataCoordinator
             // entity.supplier._self
             new CultureLineSeedItem("entity.supplier._self", "en-US", "Supplier Information_us", "实体名称"),
             // entity.supplier._self
-            new CultureLineSeedItem("entity.supplier._self", "ja-JP", "Takt供货商信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.supplier._self", "ja-JP", "供货商信息_jp", "实体名称"),
             // entity.supplier._self
-            new CultureLineSeedItem("entity.supplier._self", "zh-CN", "Takt供货商信息", "实体名称"),
+            new CultureLineSeedItem("entity.supplier._self", "zh-CN", "供货商信息", "实体名称"),
             // entity.supplier._self
-            new CultureLineSeedItem("entity.supplier._self", "zh-HK", "Takt供货商信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.supplier._self", "zh-HK", "供货商信息_hk", "实体名称"),
 
             // entity.supplier.code
-            new CultureLineSeedItem("entity.supplier.code", "en-US", "供应商_us", "供应商（与租户、公司、采购组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 供应商编码规则生成并展示，非手输；单据类型菜单：供应商）"),
+            new CultureLineSeedItem("entity.supplier.code", "en-US", "供应商_us", "供应商（按账户组自动取号：H10 国内、H20 国外、H30 转厂、H40 杂项、H90 专用；均为前缀 + 4 位序号）"),
             // entity.supplier.code
-            new CultureLineSeedItem("entity.supplier.code", "ja-JP", "供应商_jp", "供应商（与租户、公司、采购组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 供应商编码规则生成并展示，非手输；单据类型菜单：供应商）"),
+            new CultureLineSeedItem("entity.supplier.code", "ja-JP", "供应商_jp", "供应商（按账户组自动取号：H10 国内、H20 国外、H30 转厂、H40 杂项、H90 专用；均为前缀 + 4 位序号）"),
             // entity.supplier.code
-            new CultureLineSeedItem("entity.supplier.code", "zh-CN", "供应商", "供应商（与租户、公司、采购组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 供应商编码规则生成并展示，非手输；单据类型菜单：供应商）"),
+            new CultureLineSeedItem("entity.supplier.code", "zh-CN", "供应商", "供应商（按账户组自动取号：H10 国内、H20 国外、H30 转厂、H40 杂项、H90 专用；均为前缀 + 4 位序号）"),
             // entity.supplier.code
-            new CultureLineSeedItem("entity.supplier.code", "zh-HK", "供应商_hk", "供应商（与租户、公司、采购组织共同唯一；前端表单选择编码规则后自动通过 TaktNumbering 供应商编码规则生成并展示，非手输；单据类型菜单：供应商）"),
+            new CultureLineSeedItem("entity.supplier.code", "zh-HK", "供应商_hk", "供应商（按账户组自动取号：H10 国内、H20 国外、H30 转厂、H40 杂项、H90 专用；均为前缀 + 4 位序号）"),
 
             // entity.supplier.accountgroup
-            new CultureLineSeedItem("entity.supplier.accountgroup", "en-US", "账户组_us", "账户组"),
+            new CultureLineSeedItem("entity.supplier.accountgroup", "en-US", "账户组_us", "账户组（字典 logistics_procurement_supplier_account_group；H10=国内 H20=国外 H30=转厂 H40=杂项 H90=专用）"),
             // entity.supplier.accountgroup
-            new CultureLineSeedItem("entity.supplier.accountgroup", "ja-JP", "账户组_jp", "账户组"),
+            new CultureLineSeedItem("entity.supplier.accountgroup", "ja-JP", "账户组_jp", "账户组（字典 logistics_procurement_supplier_account_group；H10=国内 H20=国外 H30=转厂 H40=杂项 H90=专用）"),
             // entity.supplier.accountgroup
-            new CultureLineSeedItem("entity.supplier.accountgroup", "zh-CN", "账户组", "账户组"),
+            new CultureLineSeedItem("entity.supplier.accountgroup", "zh-CN", "账户组", "账户组（字典 logistics_procurement_supplier_account_group；H10=国内 H20=国外 H30=转厂 H40=杂项 H90=专用）"),
             // entity.supplier.accountgroup
-            new CultureLineSeedItem("entity.supplier.accountgroup", "zh-HK", "账户组_hk", "账户组"),
+            new CultureLineSeedItem("entity.supplier.accountgroup", "zh-HK", "账户组_hk", "账户组（字典 logistics_procurement_supplier_account_group；H10=国内 H20=国外 H30=转厂 H40=杂项 H90=专用）"),
 
             // entity.supplier.title
             new CultureLineSeedItem("entity.supplier.title", "en-US", "称谓_us", "称谓（字典 logistics_sales_customer_title；1=公司 2=先生 3=夫人 4=先生和夫人）"),

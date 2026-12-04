@@ -14,6 +14,7 @@ import type {
   ApprovalDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { SalesForecastLineUpdate } from '@/types/logistics/manufacturing/mds/salesForecastLine.types';
 
 /**
  * Takt销售预测实体（公司级；客户发给我方的销售预测，可进 MDS；同编码多版靠接收版本号）
@@ -144,7 +145,6 @@ export interface SalesForecastHeader extends ApprovalDtoBase {
   lines?: SalesForecastLine[];
 
 }
-
 
 /**
  * SalesForecastHeader 分页查询 DTO
@@ -360,7 +360,6 @@ export interface SalesForecastHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建SalesForecastHeader DTO
  * 对应前端 SalesForecastHeaderCreate
@@ -519,7 +518,6 @@ export interface SalesForecastHeaderCreate {
 
 }
 
-
 /**
  * 更新SalesForecastHeader DTO
  * 继承 TaktSalesForecastHeaderCreateDto，添加 SalesForecastHeaderId 字段
@@ -535,10 +533,9 @@ export interface SalesForecastHeaderUpdate extends SalesForecastHeaderCreate {
   /**
    * 销售预测明细列表（主子表；一行=财年×月×版本，版本号 1～20；维度在主表）（子表，级联保存）
    */
-  lines?: any;
+  lines?: SalesForecastLineUpdate[];
 
 }
-
 
 /**
  * SalesForecastHeader 状态更新 DTO
@@ -557,7 +554,6 @@ export interface SalesForecastHeaderStatus {
   planStatus: number;
 
 }
-
 
 /**
  * SalesForecastHeader 导入模板行 DTO
@@ -717,7 +713,6 @@ export interface SalesForecastHeaderTemplate {
 
 }
 
-
 /**
  * SalesForecastHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SalesForecastHeaderImport
@@ -875,7 +870,6 @@ export interface SalesForecastHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * SalesForecastHeader 导出 DTO（独立实现，不继承响应 Dto）

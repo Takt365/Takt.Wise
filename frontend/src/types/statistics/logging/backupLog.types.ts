@@ -245,3 +245,234 @@ export interface BackupLogExport {
 
 }
 
+/**
+ * BackupLogQuery
+ * @description 对应后端 TaktBackupLogQueryDto
+ */
+export interface BackupLogQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司代码 ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；公司合并口径可用约定码） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 备份种类（小写，如 database / file / config） ///
+   */
+  backupKind?: string;
+
+  /**
+   * /// 来源业务键（备份配置 Id、任务号等，统一字符串） ///
+   */
+  sourceId?: string;
+
+  /**
+   * /// 来源编码快照（配置编码、任务编码等） ///
+   */
+  sourceCode?: string;
+
+  /**
+   * /// 目标名称（库展示名、目标标签等） ///
+   */
+  targetName?: string;
+
+  /**
+   * /// 目标范围（可选；如租户码、公司码、路径根等） ///
+   */
+  targetScope?: string;
+
+  /**
+   * /// 同步模式快照（1=完整 2=增量；其它场景可按业务约定） ///
+   */
+  syncMode?: number;
+
+  /**
+   * /// 执行方式快照（1=立即 2=后台） ///
+   */
+  executeMode?: number;
+
+  /**
+   * /// 路径类型快照（1=本地 2=网络 3=FTP；无路径场景为 0） ///
+   */
+  pathType?: number;
+
+  /**
+   * /// 执行后结果路径 ///
+   */
+  resultPath?: string;
+
+  /**
+   * /// 结果大小（字节） ///
+   */
+  fileSizeBytes?: string;
+
+  /**
+   * /// 运行状态（0=进行中 1=成功 2=失败） ///
+   */
+  runStatus?: number;
+
+  /**
+   * /// 失败错误信息 ///
+   */
+  errorMessage?: string;
+
+  /**
+   * /// 开始时间（范围查询-开始） ///
+   */
+  startedAtStart?: string;
+
+  /**
+   * /// 开始时间（范围查询-结束） ///
+   */
+  startedAtEnd?: string;
+
+  /**
+   * /// 结束时间（范围查询-开始） ///
+   */
+  finishedAtStart?: string;
+
+  /**
+   * /// 结束时间（范围查询-结束） ///
+   */
+  finishedAtEnd?: string;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * BackupLogCreate
+ * @description 对应后端 TaktBackupLogCreateDto
+ */
+export interface BackupLogCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；公司合并口径可用约定码） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 备份种类（小写，如 database / file / config） ///
+   */
+  backupKind: string;
+
+  /**
+   * /// 来源业务键（备份配置 Id、任务号等，统一字符串） ///
+   */
+  sourceId: string;
+
+  /**
+   * /// 来源编码快照（配置编码、任务编码等） ///
+   */
+  sourceCode: string;
+
+  /**
+   * /// 目标名称（库展示名、目标标签等） ///
+   */
+  targetName: string;
+
+  /**
+   * /// 目标范围（可选；如租户码、公司码、路径根等） ///
+   */
+  targetScope: string;
+
+  /**
+   * /// 同步模式快照（1=完整 2=增量；其它场景可按业务约定） ///
+   */
+  syncMode: number;
+
+  /**
+   * /// 执行方式快照（1=立即 2=后台） ///
+   */
+  executeMode: number;
+
+  /**
+   * /// 路径类型快照（1=本地 2=网络 3=FTP；无路径场景为 0） ///
+   */
+  pathType: number;
+
+  /**
+   * /// 执行后结果路径 ///
+   */
+  resultPath?: string;
+
+  /**
+   * /// 结果大小（字节） ///
+   */
+  fileSizeBytes: string;
+
+  /**
+   * /// 运行状态（0=进行中 1=成功 2=失败） ///
+   */
+  runStatus: number;
+
+  /**
+   * /// 失败错误信息 ///
+   */
+  errorMessage?: string;
+
+  /**
+   * /// 开始时间 ///
+   */
+  startedAt: string;
+
+  /**
+   * /// 结束时间 ///
+   */
+  finishedAt?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}

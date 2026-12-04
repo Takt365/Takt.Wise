@@ -411,16 +411,43 @@ const saveTabsToStorage = () => {
   }
 }
 
+function readStoredTab(raw: unknown): StoredTab | null {
+  if (raw == null || typeof raw !== 'object') return null
+  const key = Reflect.get(raw, 'key')
+  const title = Reflect.get(raw, 'title')
+  const path = Reflect.get(raw, 'path')
+  const closable = Reflect.get(raw, 'closable')
+  return {
+    key: typeof key === 'string' ? key : '',
+    title: typeof title === 'string' ? title : '',
+    path: typeof path === 'string' ? path : '',
+    closable: typeof closable === 'boolean' ? closable : undefined,
+  }
+}
+
+function readStoredTabsPayload(raw: unknown): { tabs: StoredTab[]; activeKey: string } | null {
+  if (raw == null || typeof raw !== 'object') return null
+  const tabsRaw = Reflect.get(raw, 'tabs')
+  if (!Array.isArray(tabsRaw)) return null
+  const activeKey = Reflect.get(raw, 'activeKey')
+  return {
+    tabs: tabsRaw.flatMap((item) => {
+      const tab = readStoredTab(item)
+      return tab ? [tab] : []
+    }),
+    activeKey: typeof activeKey === 'string' ? activeKey : '',
+  }
+}
+
 // 从 localStorage 恢复标签页
 const loadTabsFromStorage = () => {
   if (settingSafe.value.persistTabs) {
     const stored = localStorage.getItem(TAKT_TABS_STORAGE_KEY)
     if (stored) {
       try {
-        const data = JSON.parse(stored)
-        if (data.tabs && Array.isArray(data.tabs)) {
+        const payload = readStoredTabsPayload(JSON.parse(stored))
+        if (payload) {
           const landingPath = '/dashboard/workspace'
-          // 纠正历史错误路径；丢弃已隐藏的 /home（HOME 菜单 MenuStatus/IsVisible=0）
           const normalizeTabPath = (path: string): string | null => {
             const p = String(path || '').trim()
             if (!p || p === '/home' || p.startsWith('/home/')) {
@@ -431,25 +458,22 @@ const loadTabsFromStorage = () => {
             }
             return p
           }
-          tabsList.value = data.tabs
-            .map((tab: StoredTab) => {
-              const path = normalizeTabPath(tab.path || tab.key)
-              if (!path) {
-                return null
-              }
-              return {
-                key: path,
-                title: path === landingPath
-                  ? (findMenuByPath(menuStore.menuList, landingPath)?.menuName || tab.title)
-                  : tab.title,
-                path,
-                closable: path === landingPath ? false : tab.closable !== false,
-                icon: undefined
-              }
+          const restored: Tab[] = []
+          for (const tab of payload.tabs) {
+            const path = normalizeTabPath(tab.path || tab.key)
+            if (!path) continue
+            restored.push({
+              key: path,
+              title: path === landingPath
+                ? (findMenuByPath(menuStore.menuList, landingPath)?.menuName || tab.title)
+                : tab.title,
+              path,
+              closable: path === landingPath ? false : tab.closable !== false,
+              icon: undefined,
             })
-            .filter(Boolean) as typeof tabsList.value
-          // 恢复活动标签
-          const active = normalizeTabPath(String(data.activeKey || ''))
+          }
+          tabsList.value = restored
+          const active = normalizeTabPath(payload.activeKey)
           if (active && tabsList.value.find(t => t.key === active)) {
             activeKey.value = active
             router.push(active)

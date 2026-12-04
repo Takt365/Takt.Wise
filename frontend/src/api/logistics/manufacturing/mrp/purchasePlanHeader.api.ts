@@ -18,6 +18,7 @@ import type {
 import type {
   PurchasePlanHeader,
   PurchasePlanHeaderCreate,
+  PurchasePlanHeaderQuery,
   PurchasePlanHeaderStatus,
   PurchasePlanHeaderUpdate
 } from '@/types/logistics/manufacturing/mrp/purchasePlanHeader.types';
@@ -37,7 +38,7 @@ const PURCHASE_PLAN_API_BASE = 'TaktPurchasePlanHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchasePlanHeader>>} 分页结果
  */
-export function getPurchasePlanHeaderList(queryDto: any): Promise<TaktPagedResult<PurchasePlanHeader>> {
+export function getPurchasePlanHeaderList(queryDto: PurchasePlanHeaderQuery): Promise<TaktPagedResult<PurchasePlanHeader>> {
   return request<TaktPagedResult<PurchasePlanHeader>>({
     url: `${PURCHASE_PLAN_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importPurchasePlanHeader(file: globalThis.File, sheetName?: stri
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPurchasePlanHeader(
-  query?: any,
+  query?: PurchasePlanHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

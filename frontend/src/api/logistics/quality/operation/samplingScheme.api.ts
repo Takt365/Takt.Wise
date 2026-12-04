@@ -18,6 +18,7 @@ import type {
 import type {
   SamplingScheme,
   SamplingSchemeCreate,
+  SamplingSchemeQuery,
   SamplingSchemeStatus,
   SamplingSchemeUpdate
 } from '@/types/logistics/quality/operation/samplingScheme.types';
@@ -37,7 +38,7 @@ const SAMPLING_SCHEME_API_BASE = 'TaktSamplingSchemes';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SamplingScheme>>} 分页结果
  */
-export function getSamplingSchemeList(queryDto: any): Promise<TaktPagedResult<SamplingScheme>> {
+export function getSamplingSchemeList(queryDto: SamplingSchemeQuery): Promise<TaktPagedResult<SamplingScheme>> {
   return request<TaktPagedResult<SamplingScheme>>({
     url: `${SAMPLING_SCHEME_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importSamplingScheme(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSamplingScheme(
-  query?: any,
+  query?: SamplingSchemeQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

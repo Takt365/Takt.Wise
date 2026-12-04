@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { PurchaseInquiryLineUpdate } from '@/types/logistics/procurement/purchaseInquiryLine.types';
 
 /**
  * 采购询价实体
@@ -89,11 +90,6 @@ export interface PurchaseInquiryHeader extends CompanyDtoBase {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
-
-  /**
    * 税费
    */
   taxAmount: number;
@@ -149,7 +145,6 @@ export interface PurchaseInquiryHeader extends CompanyDtoBase {
   lines?: PurchaseInquiryLine[];
 
 }
-
 
 /**
  * PurchaseInquiryHeader 分页查询 DTO
@@ -249,11 +244,6 @@ export interface PurchaseInquiryHeaderQuery extends TaktPagedQuery {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
-
-  /**
    * 税费
    */
   taxAmount?: number;
@@ -326,7 +316,6 @@ export interface PurchaseInquiryHeaderQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建PurchaseInquiryHeader DTO
@@ -420,11 +409,6 @@ export interface PurchaseInquiryHeaderCreate {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
-
-  /**
    * 税费
    */
   taxAmount: number;
@@ -491,7 +475,6 @@ export interface PurchaseInquiryHeaderCreate {
 
 }
 
-
 /**
  * 更新PurchaseInquiryHeader DTO
  * 继承 TaktPurchaseInquiryHeaderCreateDto，添加 PurchaseInquiryHeaderId 字段
@@ -507,10 +490,9 @@ export interface PurchaseInquiryHeaderUpdate extends PurchaseInquiryHeaderCreate
   /**
    * 采购询价明细列表（主子表关系）（子表，级联保存）
    */
-  lines?: any;
+  lines?: PurchaseInquiryLineUpdate[];
 
 }
-
 
 /**
  * PurchaseInquiryHeader 状态更新 DTO
@@ -529,7 +511,6 @@ export interface PurchaseInquiryHeaderStatus {
   inquiryStatus: number;
 
 }
-
 
 /**
  * PurchaseInquiryHeader 导入模板行 DTO
@@ -618,11 +599,6 @@ export interface PurchaseInquiryHeaderTemplate {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
-
-  /**
    * 税费
    */
   taxAmount?: number;
@@ -690,7 +666,6 @@ export interface PurchaseInquiryHeaderTemplate {
   remark?: string;
 
 }
-
 
 /**
  * PurchaseInquiryHeader 导入 DTO（独立实现，不继承 TemplateDto）
@@ -779,11 +754,6 @@ export interface PurchaseInquiryHeaderImport {
   taxCode?: string;
 
   /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate?: number;
-
-  /**
    * 税费
    */
   taxAmount?: number;
@@ -851,7 +821,6 @@ export interface PurchaseInquiryHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * PurchaseInquiryHeader 导出 DTO（独立实现，不继承响应 Dto）
@@ -938,11 +907,6 @@ export interface PurchaseInquiryHeaderExport {
    * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
    */
   taxCode?: string;
-
-  /**
-   * 税率（百分比整数；一单一税率；由税码 TaxCode 回填，如 J2→13）
-   */
-  taxRate: number;
 
   /**
    * 税费

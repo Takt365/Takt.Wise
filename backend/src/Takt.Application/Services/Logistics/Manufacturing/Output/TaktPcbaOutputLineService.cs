@@ -151,6 +151,11 @@ public class TaktPcbaOutputLineService : TaktServiceBase, ITaktPcbaOutputLineSer
             entity.LineNumber = _lineNumberGenerator.GenerateNext(businessCode, maxLine);
         }
         entity = await _pcbaOutputLineRepository.CreateAsync(entity);
+        await TaktPcbaOutputLineDerivedFieldsHelper.RefreshTotalCompletedBucketsForDetailsAsync(
+            _pcbaOutputLineRepository,
+            CurrentTenantCode,
+            CurrentCompanyCode,
+            new[] { entity });
         return await GetPcbaOutputLineByIdAsync(entity.Id) ?? entity.Adapt<TaktPcbaOutputLineDto>();
     }
 
@@ -167,6 +172,7 @@ public class TaktPcbaOutputLineService : TaktServiceBase, ITaktPcbaOutputLineSer
         {
             throw new TaktBusinessException("PCBA日报明细不存在");
         }
+        var priorBucket = TaktPcbaOutputLineDerivedFieldsHelper.CloneCompletionBucketIdentity(entity);
         dto.Adapt(entity);
         await StampPcbaOutputLinePcbaOutputHeaderAsync(entity, dto);
         var isUnique_ix_takt_logistics_manufacturing_output_pcba_line_unique = await _uniqueValidator.IsUniqueAsync(
@@ -183,6 +189,11 @@ public class TaktPcbaOutputLineService : TaktServiceBase, ITaktPcbaOutputLineSer
             throw new TaktBusinessException("PCBA日报明细的PcbaOutputHeaderId、TeamCode、ShiftNo、PcbBoardType、PanelSide、LineNumber已存在");
         }
         await _pcbaOutputLineRepository.UpdateAsync(entity);
+        await TaktPcbaOutputLineDerivedFieldsHelper.RefreshTotalCompletedBucketsForDetailsAsync(
+            _pcbaOutputLineRepository,
+            CurrentTenantCode,
+            CurrentCompanyCode,
+            new[] { priorBucket, entity });
         return await GetPcbaOutputLineByIdAsync(id) ?? throw new TaktBusinessException("PCBA日报明细不存在");
     }
 
@@ -208,6 +219,11 @@ public class TaktPcbaOutputLineService : TaktServiceBase, ITaktPcbaOutputLineSer
         }
         entity.IsObsolete = 1;
         await _pcbaOutputLineRepository.UpdateAsync(entity);
+        await TaktPcbaOutputLineDerivedFieldsHelper.RefreshTotalCompletedBucketsForDetailsAsync(
+            _pcbaOutputLineRepository,
+            CurrentTenantCode,
+            CurrentCompanyCode,
+            new[] { entity });
     }
 
     /// <summary>
@@ -263,6 +279,11 @@ public class TaktPcbaOutputLineService : TaktServiceBase, ITaktPcbaOutputLineSer
         }
         entity.IsObsolete = dto.IsObsolete;
         await _pcbaOutputLineRepository.UpdateAsync(entity);
+        await TaktPcbaOutputLineDerivedFieldsHelper.RefreshTotalCompletedBucketsForDetailsAsync(
+            _pcbaOutputLineRepository,
+            CurrentTenantCode,
+            CurrentCompanyCode,
+            new[] { entity });
         return await GetPcbaOutputLineByIdAsync(dto.PcbaOutputLineId) ?? throw new TaktBusinessException("PCBA日报明细不存在");
     }
 

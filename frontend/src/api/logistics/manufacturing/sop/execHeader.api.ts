@@ -16,8 +16,10 @@ import type {
   TaktSelectOption
 } from '@/types/common.types';
 import type {
-  SopExecHeader,
   SopExecCreate,
+  SopExecHeader,
+  SopExecHeaderQuery,
+  SopExecQuery,
   SopExecStatus,
   SopExecUpdate
 } from '@/types/logistics/manufacturing/sop/execHeader.types';
@@ -37,7 +39,7 @@ const SOP_EXEC_API_BASE = 'TaktSopExecHeaders';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopExecHeader>>} 分页结果
  */
-export function getSopExecList(queryDto: any): Promise<TaktPagedResult<SopExecHeader>> {
+export function getSopExecList(queryDto: SopExecQuery): Promise<TaktPagedResult<SopExecHeader>> {
   return request<TaktPagedResult<SopExecHeader>>({
     url: `${SOP_EXEC_API_BASE}/list`,
     method: 'get',
@@ -200,7 +202,7 @@ export function importSopExecHeader(file: globalThis.File, sheetName?: string): 
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopExecHeader(
-  query?: any,
+  query?: SopExecHeaderQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

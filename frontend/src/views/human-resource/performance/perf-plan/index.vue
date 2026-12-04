@@ -362,6 +362,7 @@
  * @module views/human-resource/performance/perf-plan
  */
 import { message, Modal } from 'ant-design-vue'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -541,7 +542,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'perfPlanId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'perfPlanId') ?? ''
   },
   {
     title: t('entity.perfplan.schemecode'),
@@ -550,7 +551,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'schemeCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'schemeCode') ?? ''
   },
   {
     title: t('entity.perfplan.schemename'),
@@ -559,7 +560,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'schemeName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'schemeName') ?? ''
   },
   {
     title: t('entity.perfplan.applicabledepartment'),
@@ -568,7 +569,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'applicableDepartment') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'applicableDepartment') ?? ''
   },
   {
     title: t('entity.perfplan.cycletype'),
@@ -577,7 +578,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'cycleType') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'cycleType') ?? ''
   },
   {
     title: t('entity.perfplan.scoringstandard'),
@@ -586,7 +587,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'scoringStandard') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'scoringStandard') ?? ''
   },
   {
     title: t('entity.perfplan.selfevaluationweight'),
@@ -595,7 +596,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'selfEvaluationWeight') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'selfEvaluationWeight') ?? ''
   },
   {
     title: t('entity.perfplan.supervisorweight'),
@@ -604,7 +605,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'supervisorWeight') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'supervisorWeight') ?? ''
   },
   {
     title: t('entity.perfplan.metriccode'),
@@ -613,7 +614,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'metricCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'metricCode') ?? ''
   },
   {
     title: t('entity.perfplan.metricname'),
@@ -622,7 +623,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'metricName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'metricName') ?? ''
   },
   {
     title: t('entity.perfplan.category'),
@@ -631,7 +632,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'category') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'category') ?? ''
   },
   {
     title: t('entity.perfplan.metrictype'),
@@ -640,7 +641,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'metricType') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'metricType') ?? ''
   },
   {
     title: t('entity.perfplan.scoringcriteria'),
@@ -649,7 +650,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'scoringCriteria') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'scoringCriteria') ?? ''
   },
   {
     title: t('entity.perfplan.standardweight'),
@@ -658,7 +659,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'standardWeight') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'standardWeight') ?? ''
   },
   {
     title: t('entity.perfplan.schememetricstatus'),
@@ -667,7 +668,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'perfPlanStatus') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'perfPlanStatus') ?? ''
   },
   {
     title: t('entity.perfplan.relatedplant'),
@@ -676,7 +677,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getPerfPlanField(record, 'plantCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getPerfPlanField(record, 'plantCode') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -701,13 +702,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getPerfPlanId = (record: any): string => record?.[entityIdName] ?? ''
+const getPerfPlanId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getPerfPlanField = (record: any, field: string): any => record?.[field]
+const getPerfPlanField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -754,9 +755,9 @@ async function loadData() {
     const res = await getPerfPlanList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[PerfPlan] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -834,13 +835,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updatePerfPlan(id, payload as any)
+      await updatePerfPlan(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.perfplan._self') }))
     } else {
-      await createPerfPlan(payload as any)
+      await createPerfPlan(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.perfplan._self') }))
     }
     formVisible.value = false
@@ -866,7 +867,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getPerfPlanTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件 */
@@ -896,12 +897,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -912,9 +914,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.perfplan._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[PerfPlan] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.perfplan._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.perfplan._self') })))
   } finally {
     loading.value = false
   }
@@ -927,7 +929,9 @@ async function handleDeleteOne(record: PerfPlan) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deletePerfPlanById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deletePerfPlanById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.perfplan._self') }))
       loadData()
     }
@@ -945,7 +949,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deletePerfPlanBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.perfplan._self') }))
       loadData()

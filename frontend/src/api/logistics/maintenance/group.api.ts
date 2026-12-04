@@ -18,6 +18,7 @@ import type {
 import type {
   MaintenanceGroup,
   MaintenanceGroupCreate,
+  MaintenanceGroupQuery,
   MaintenanceGroupSort,
   MaintenanceGroupStatus,
   MaintenanceGroupUpdate
@@ -38,7 +39,7 @@ const MAINTENANCE_GROUP_API_BASE = 'TaktMaintenanceGroups';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<MaintenanceGroup>>} 分页结果
  */
-export function getMaintenanceGroupList(queryDto: any): Promise<TaktPagedResult<MaintenanceGroup>> {
+export function getMaintenanceGroupList(queryDto: MaintenanceGroupQuery): Promise<TaktPagedResult<MaintenanceGroup>> {
   return request<TaktPagedResult<MaintenanceGroup>>({
     url: `${MAINTENANCE_GROUP_API_BASE}/list`,
     method: 'get',
@@ -213,7 +214,7 @@ export function importMaintenanceGroup(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportMaintenanceGroup(
-  query?: any,
+  query?: MaintenanceGroupQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -989,12 +989,12 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('validFromDate')"
-                name="validFromDate"
+                :label="pi.label('validFrom')"
+                name="validFrom"
               >
                 <a-date-picker
-                  v-model:value="formState.validFromDate"
-                  :placeholder="pi.ph('validFromDate')"
+                  v-model:value="formState.validFrom"
+                  :placeholder="pi.ph('validFrom')"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -1002,12 +1002,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('validToDate')"
-                name="validToDate"
+                :label="pi.label('validTo')"
+                name="validTo"
               >
                 <a-date-picker
-                  v-model:value="formState.validToDate"
-                  :placeholder="pi.ph('validToDate')"
+                  v-model:value="formState.validTo"
+                  :placeholder="pi.ph('validTo')"
                   value-format="YYYY-MM-DD"
                   style="width: 100%"
                 />
@@ -2880,6 +2880,7 @@
  * @module views/logistics/materials/general-material/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useGeneralMaterialI18n } from '../composables/useGeneralMaterialI18n'
 
@@ -2926,9 +2927,10 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
+  validTo: '9999-12-31',
   materialType: "ROH",
   packagingMaterialType: "ROH",
   countryOfOrigin: "CN"
@@ -2952,7 +2954,7 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.generalMaterialId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
       applyScopeDefaults(next)
@@ -2964,7 +2966,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -3027,7 +3029,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('grossWeight' in payload) {
     const rawgrossWeight = payload.grossWeight
@@ -3140,7 +3142,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.generalMaterialId)
+  applyScopeDefaults(formState, !props.formData?.generalMaterialId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

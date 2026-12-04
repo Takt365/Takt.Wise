@@ -128,3 +128,140 @@ export interface ConfigurableSourceExport {
 
 }
 
+/**
+ * ConfigurableSourceQuery
+ * @description 对应后端 TaktConfigurableSourceQueryDto
+ */
+export interface ConfigurableSourceQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 关联定制报表主表 ID（主子表关系） ///
+   */
+  configurableId?: string;
+
+  /**
+   * /// 数据源别名（如 A、B、C，用于 JOIN 与字段引用） ///
+   */
+  sourceAlias?: string;
+
+  /**
+   * /// 物理表名（须为 takt_ 前缀业务表，运行时白名单校验） ///
+   */
+  tableName?: string;
+
+  /**
+   * /// 是否主表（驱动 FROM 的第一张表） ///
+   */
+  isPrimary?: number;
+
+  /**
+   * /// 排序号（回填）（多表 FROM 顺序） ///
+   */
+  sortOrder?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * ConfigurableSourceCreate
+ * @description 对应后端 TaktConfigurableSourceCreateDto
+ */
+export interface ConfigurableSourceCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// 关联定制报表主表 ID（主子表关系） ///
+   */
+  configurableId: string;
+
+  /**
+   * /// 数据源别名（如 A、B、C，用于 JOIN 与字段引用） ///
+   */
+  sourceAlias: string;
+
+  /**
+   * /// 物理表名（须为 takt_ 前缀业务表，运行时白名单校验） ///
+   */
+  tableName: string;
+
+  /**
+   * /// 是否主表（驱动 FROM 的第一张表） ///
+   */
+  isPrimary: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * ConfigurableSourceUpdate
+ * @description 对应后端 TaktConfigurableSourceUpdateDto
+ */
+export interface ConfigurableSourceUpdate extends ConfigurableSourceCreate {
+  /**
+   * /// ConfigurableSourceID（标识要更新的实体） ///
+   */
+  configurableSourceId: string;
+}

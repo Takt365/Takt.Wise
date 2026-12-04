@@ -18,6 +18,7 @@ import type {
 import type {
   EmployeeFamily,
   EmployeeFamilyCreate,
+  EmployeeFamilyQuery,
   EmployeeFamilyUpdate
 } from '@/types/human-resource/personnel/employeeFamily.types';
 
@@ -36,7 +37,7 @@ const EMPLOYEE_FAMILY_API_BASE = 'TaktEmployeeFamilies';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<EmployeeFamily>>} 分页结果
  */
-export function getEmployeeFamilyList(queryDto: any): Promise<TaktPagedResult<EmployeeFamily>> {
+export function getEmployeeFamilyList(queryDto: EmployeeFamilyQuery): Promise<TaktPagedResult<EmployeeFamily>> {
   return request<TaktPagedResult<EmployeeFamily>>({
     url: `${EMPLOYEE_FAMILY_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importEmployeeFamily(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportEmployeeFamily(
-  query?: any,
+  query?: EmployeeFamilyQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

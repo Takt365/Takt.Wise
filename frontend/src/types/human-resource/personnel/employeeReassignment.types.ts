@@ -89,9 +89,9 @@ export interface EmployeeReassignment extends ApprovalDtoBase {
   toPostName?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
    * 调动原因
@@ -104,7 +104,6 @@ export interface EmployeeReassignment extends ApprovalDtoBase {
   employee?: EmployeeHeader;
 
 }
-
 
 /**
  * EmployeeReassignment 分页查询 DTO
@@ -194,14 +193,14 @@ export interface EmployeeReassignmentQuery extends TaktPagedQuery {
   toPostName?: string;
 
   /**
-   * 生效日期（范围查询-开始）
+   * 有效起始日（范围查询-开始）
    */
-  effectiveDateStart?: string;
+  validFromStart?: string;
 
   /**
-   * 生效日期（范围查询-结束）
+   * 有效起始日（范围查询-结束）
    */
-  effectiveDateEnd?: string;
+  validFromEnd?: string;
 
   /**
    * 调动原因
@@ -269,7 +268,6 @@ export interface EmployeeReassignmentQuery extends TaktPagedQuery {
   remark?: string;
 
 }
-
 
 /**
  * 创建EmployeeReassignment DTO
@@ -358,9 +356,9 @@ export interface EmployeeReassignmentCreate {
   toPostName?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
    * 调动原因
@@ -379,7 +377,6 @@ export interface EmployeeReassignmentCreate {
 
 }
 
-
 /**
  * 更新EmployeeReassignment DTO
  * 继承 TaktEmployeeReassignmentCreateDto，添加 EmployeeReassignmentId 字段
@@ -393,7 +390,6 @@ export interface EmployeeReassignmentUpdate extends EmployeeReassignmentCreate {
   employeeReassignmentId: string;
 
 }
-
 
 /**
  * EmployeeReassignment 导入模板行 DTO
@@ -482,9 +478,9 @@ export interface EmployeeReassignmentTemplate {
   toPostName?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
    * 调动原因
@@ -502,7 +498,6 @@ export interface EmployeeReassignmentTemplate {
   remark?: string;
 
 }
-
 
 /**
  * EmployeeReassignment 导入 DTO（独立实现，不继承 TemplateDto）
@@ -591,9 +586,9 @@ export interface EmployeeReassignmentImport {
   toPostName?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
    * 调动原因
@@ -611,7 +606,6 @@ export interface EmployeeReassignmentImport {
   remark?: string;
 
 }
-
 
 /**
  * EmployeeReassignment 导出 DTO（独立实现，不继承响应 Dto）
@@ -700,9 +694,9 @@ export interface EmployeeReassignmentExport {
   toPostName?: string;
 
   /**
-   * 生效日期
+   * 有效起始日
    */
-  effectiveDate?: string;
+  validFrom?: string;
 
   /**
    * 调动原因

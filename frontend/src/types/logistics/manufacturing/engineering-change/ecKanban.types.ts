@@ -187,6 +187,10 @@ export interface EcKanban extends CompanyDtoBase {
 }
 
 export interface EcKanbanQuery extends TaktPagedQuery {
+  /**
+   * 列表页签（分页粒度）：production=生管脊柱行；pur/iqc/mc/mtl=本部门业务行
+   */
+  panelKey?: 'production' | 'pur' | 'iqc' | 'mc' | 'mtl';
   ecCode?: string;
   changeStatus?: number;
   ecStatus?: number;

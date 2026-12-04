@@ -18,6 +18,7 @@ import type {
 import type {
   TrainingAttendee,
   TrainingAttendeeCreate,
+  TrainingAttendeeQuery,
   TrainingAttendeeStatus,
   TrainingAttendeeUpdate
 } from '@/types/human-resource/training/trainingAttendee.types';
@@ -37,7 +38,7 @@ const TRAINING_ATTENDEE_API_BASE = 'TaktTrainingAttendees';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<TrainingAttendee>>} 分页结果
  */
-export function getTrainingAttendeeList(queryDto: any): Promise<TaktPagedResult<TrainingAttendee>> {
+export function getTrainingAttendeeList(queryDto: TrainingAttendeeQuery): Promise<TaktPagedResult<TrainingAttendee>> {
   return request<TaktPagedResult<TrainingAttendee>>({
     url: `${TRAINING_ATTENDEE_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importTrainingAttendee(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportTrainingAttendee(
-  query?: any,
+  query?: TrainingAttendeeQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

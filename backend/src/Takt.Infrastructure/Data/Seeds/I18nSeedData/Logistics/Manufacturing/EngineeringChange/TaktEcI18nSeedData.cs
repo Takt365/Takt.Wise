@@ -162,14 +162,14 @@ public class TaktEcI18nSeedData : ITaktSeedDataCoordinator
             // entity.ec.scope
             new CultureLineSeedItem("entity.ec.scope", "zh-HK", "實施範圍", "实施范围（字典 logistics_manufacturing_ec_impl_scope_category；1=全仕向，2=部管，3=内部，4=技术）"),
 
-            // entity.ec.effectivedate
-            new CultureLineSeedItem("entity.ec.effectivedate", "en-US", "生效日期_us", "生效日期"),
-            // entity.ec.effectivedate
-            new CultureLineSeedItem("entity.ec.effectivedate", "ja-JP", "生效日期_jp", "生效日期"),
-            // entity.ec.effectivedate
-            new CultureLineSeedItem("entity.ec.effectivedate", "zh-CN", "生效日期", "生效日期"),
-            // entity.ec.effectivedate
-            new CultureLineSeedItem("entity.ec.effectivedate", "zh-HK", "生效日期_hk", "生效日期"),
+            // entity.ec.validfrom
+            new CultureLineSeedItem("entity.ec.validfrom", "en-US", "有效起始日_us", "有效起始日"),
+            // entity.ec.validfrom
+            new CultureLineSeedItem("entity.ec.validfrom", "ja-JP", "有效起始日_jp", "有效起始日"),
+            // entity.ec.validfrom
+            new CultureLineSeedItem("entity.ec.validfrom", "zh-CN", "有效起始日", "有效起始日"),
+            // entity.ec.validfrom
+            new CultureLineSeedItem("entity.ec.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
             // entity.ec.entrydate
             new CultureLineSeedItem("entity.ec.entrydate", "en-US", "录入日期_us", "录入日期"),

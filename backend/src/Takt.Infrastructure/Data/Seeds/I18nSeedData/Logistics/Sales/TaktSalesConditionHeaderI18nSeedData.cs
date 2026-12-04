@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Sales
 // 文件名称：TaktSalesConditionHeaderI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SalesConditionHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSalesConditionHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,20 +84,20 @@ public class TaktSalesConditionHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesconditionheader._self
             new CultureLineSeedItem("entity.salesconditionheader._self", "en-US", "Sales Condition Header Information_us", "实体名称"),
             // entity.salesconditionheader._self
-            new CultureLineSeedItem("entity.salesconditionheader._self", "ja-JP", "Takt销售条件信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.salesconditionheader._self", "ja-JP", "销售条件信息_jp", "实体名称"),
             // entity.salesconditionheader._self
-            new CultureLineSeedItem("entity.salesconditionheader._self", "zh-CN", "Takt销售条件信息", "实体名称"),
+            new CultureLineSeedItem("entity.salesconditionheader._self", "zh-CN", "销售条件信息", "实体名称"),
             // entity.salesconditionheader._self
-            new CultureLineSeedItem("entity.salesconditionheader._self", "zh-HK", "Takt销售条件信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.salesconditionheader._self", "zh-HK", "销售条件信息_hk", "实体名称"),
 
             // entity.salesconditionheader.salesconditioncode
-            new CultureLineSeedItem("entity.salesconditionheader.salesconditioncode", "en-US", "定价条件编码_us", "定价条件编码（租户+公司+工厂内唯一；长度 20；前缀 44 + 8 位序号；创建时由规则 LG-SLS-PRC 生成，非手输）"),
+            new CultureLineSeedItem("entity.salesconditionheader.salesconditioncode", "en-US", "定价条件编码_us", "定价条件编码（租户+公司+工厂内唯一；前缀 44 + 8 位序号；创建时由规则 LG-SLS-PRC 生成，非手输）"),
             // entity.salesconditionheader.salesconditioncode
-            new CultureLineSeedItem("entity.salesconditionheader.salesconditioncode", "ja-JP", "定价条件编码_jp", "定价条件编码（租户+公司+工厂内唯一；长度 20；前缀 44 + 8 位序号；创建时由规则 LG-SLS-PRC 生成，非手输）"),
+            new CultureLineSeedItem("entity.salesconditionheader.salesconditioncode", "ja-JP", "定价条件编码_jp", "定价条件编码（租户+公司+工厂内唯一；前缀 44 + 8 位序号；创建时由规则 LG-SLS-PRC 生成，非手输）"),
             // entity.salesconditionheader.salesconditioncode
-            new CultureLineSeedItem("entity.salesconditionheader.salesconditioncode", "zh-CN", "定价条件编码", "定价条件编码（租户+公司+工厂内唯一；长度 20；前缀 44 + 8 位序号；创建时由规则 LG-SLS-PRC 生成，非手输）"),
+            new CultureLineSeedItem("entity.salesconditionheader.salesconditioncode", "zh-CN", "定价条件编码", "定价条件编码（租户+公司+工厂内唯一；前缀 44 + 8 位序号；创建时由规则 LG-SLS-PRC 生成，非手输）"),
             // entity.salesconditionheader.salesconditioncode
-            new CultureLineSeedItem("entity.salesconditionheader.salesconditioncode", "zh-HK", "定价条件编码_hk", "定价条件编码（租户+公司+工厂内唯一；长度 20；前缀 44 + 8 位序号；创建时由规则 LG-SLS-PRC 生成，非手输）"),
+            new CultureLineSeedItem("entity.salesconditionheader.salesconditioncode", "zh-HK", "定价条件编码_hk", "定价条件编码（租户+公司+工厂内唯一；前缀 44 + 8 位序号；创建时由规则 LG-SLS-PRC 生成，非手输）"),
 
             // entity.salesconditionheader.pricetype
             new CultureLineSeedItem("entity.salesconditionheader.pricetype", "en-US", "条件类型_us", "条件类型（字典 logistics_procurement_price_type；PB00=采购总价 Gross Price，PR00=基本价格 Base Price，MWST=销项税/增值税，MWRK=不可抵扣进项税，NLXV=购置税）"),
@@ -181,13 +181,13 @@ public class TaktSalesConditionHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesconditionheader.validfrom", "zh-HK", "有效起始日_hk", "有效起始日"),
 
             // entity.salesconditionheader.validto
-            new CultureLineSeedItem("entity.salesconditionheader.validto", "en-US", "有效截至日_us", "有效截至日"),
+            new CultureLineSeedItem("entity.salesconditionheader.validto", "en-US", "有效截止日_us", "有效截止日"),
             // entity.salesconditionheader.validto
-            new CultureLineSeedItem("entity.salesconditionheader.validto", "ja-JP", "有效截至日_jp", "有效截至日"),
+            new CultureLineSeedItem("entity.salesconditionheader.validto", "ja-JP", "有效截止日_jp", "有效截止日"),
             // entity.salesconditionheader.validto
-            new CultureLineSeedItem("entity.salesconditionheader.validto", "zh-CN", "有效截至日", "有效截至日"),
+            new CultureLineSeedItem("entity.salesconditionheader.validto", "zh-CN", "有效截止日", "有效截止日"),
             // entity.salesconditionheader.validto
-            new CultureLineSeedItem("entity.salesconditionheader.validto", "zh-HK", "有效截至日_hk", "有效截至日"),
+            new CultureLineSeedItem("entity.salesconditionheader.validto", "zh-HK", "有效截止日_hk", "有效截止日"),
 
             // entity.salesconditionheader.salesquotationheaderid
             new CultureLineSeedItem("entity.salesconditionheader.salesquotationheaderid", "en-US", "来源销售报价ID_us", "来源销售报价 ID（选项 TaktSalesQuotationHeaders/options；DictValue=Id；对应采购侧来源询价）"),

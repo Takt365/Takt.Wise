@@ -217,12 +217,12 @@ export interface CpuInfo {
   /**
    * 核心数
    */
-  numberOfCores: any;
+  numberOfCores: number;
 
   /**
    * 逻辑处理器数
    */
-  numberOfLogicalProcessors: any;
+  numberOfLogicalProcessors: number;
 
   /**
    * 处理器 ID
@@ -283,7 +283,7 @@ export interface GpuInfo {
   /**
    * 显存大小（字节）
    */
-  adapterRam: any;
+  adapterRam: string;
 
   /**
    * 驱动版本
@@ -302,32 +302,32 @@ export interface MemoryInfo {
   /**
    * 总物理内存（字节）
    */
-  totalPhysicalMemory: any;
+  totalPhysicalMemory: string;
 
   /**
    * 可用物理内存（字节）
    */
-  availablePhysicalMemory: any;
+  availablePhysicalMemory: string;
 
   /**
    * 已用物理内存（字节）
    */
-  usedPhysicalMemory: any;
+  usedPhysicalMemory: string;
 
   /**
    * 总虚拟内存（字节）
    */
-  totalVirtualMemory: any;
+  totalVirtualMemory: string;
 
   /**
    * 可用虚拟内存（字节）
    */
-  availableVirtualMemory: any;
+  availableVirtualMemory: string;
 
   /**
    * 已用虚拟内存（字节）
    */
-  usedVirtualMemory: any;
+  usedVirtualMemory: string;
 
 }
 
@@ -344,12 +344,12 @@ export interface MemoryModule {
   /**
    * 容量（字节）
    */
-  capacity: any;
+  capacity: string;
 
   /**
    * 频率（MHz）
    */
-  speed: any;
+  speed: number;
 
   /**
    * 制造商
@@ -398,17 +398,17 @@ export interface DriveInfo {
   /**
    * 总容量（字节）
    */
-  totalSize: any;
+  totalSize: string;
 
   /**
    * 可用空间（字节）
    */
-  freeSpace: any;
+  freeSpace: string;
 
   /**
    * 已用空间（字节）
    */
-  usedSpace: any;
+  usedSpace: string;
 
   /**
    * 磁盘序列号
@@ -452,7 +452,7 @@ export interface NetworkAdapter {
   /**
    * 速度（比特/秒）
    */
-  speed: any;
+  speed: string;
 
   /**
    * 联网状态：Down / NoInternet / DnsFault / Online
@@ -593,7 +593,7 @@ export interface AppStatus {
   /**
    * 运行时长
    */
-  uptime: any;
+  uptime: string;
 
   /**
    * .NET 版本

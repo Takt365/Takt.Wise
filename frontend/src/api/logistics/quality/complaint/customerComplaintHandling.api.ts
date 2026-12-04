@@ -18,6 +18,7 @@ import type {
 import type {
   CustomerComplaintHandling,
   CustomerComplaintHandlingCreate,
+  CustomerComplaintHandlingQuery,
   CustomerComplaintHandlingStatus,
   CustomerComplaintHandlingUpdate
 } from '@/types/logistics/quality/complaint/customerComplaintHandling.types';
@@ -37,7 +38,7 @@ const CUSTOMER_COMPLAINT_HANDLING_API_BASE = 'TaktCustomerComplaintHandlings';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<CustomerComplaintHandling>>} 分页结果
  */
-export function getCustomerComplaintHandlingList(queryDto: any): Promise<TaktPagedResult<CustomerComplaintHandling>> {
+export function getCustomerComplaintHandlingList(queryDto: CustomerComplaintHandlingQuery): Promise<TaktPagedResult<CustomerComplaintHandling>> {
   return request<TaktPagedResult<CustomerComplaintHandling>>({
     url: `${CUSTOMER_COMPLAINT_HANDLING_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importCustomerComplaintHandling(file: globalThis.File, sheetName
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportCustomerComplaintHandling(
-  query?: any,
+  query?: CustomerComplaintHandlingQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -18,6 +18,7 @@ import type {
 import type {
   SopExecScan,
   SopExecScanCreate,
+  SopExecScanQuery,
   SopExecScanUpdate
 } from '@/types/logistics/manufacturing/sop/execScan.types';
 
@@ -36,7 +37,7 @@ const SOP_EXEC_SCAN_API_BASE = 'TaktSopExecScans';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopExecScan>>} 分页结果
  */
-export function getSopExecScanList(queryDto: any): Promise<TaktPagedResult<SopExecScan>> {
+export function getSopExecScanList(queryDto: SopExecScanQuery): Promise<TaktPagedResult<SopExecScan>> {
   return request<TaktPagedResult<SopExecScan>>({
     url: `${SOP_EXEC_SCAN_API_BASE}/list`,
     method: 'get',
@@ -186,7 +187,7 @@ export function importSopExecScan(file: globalThis.File, sheetName?: string): Pr
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopExecScan(
-  query?: any,
+  query?: SopExecScanQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

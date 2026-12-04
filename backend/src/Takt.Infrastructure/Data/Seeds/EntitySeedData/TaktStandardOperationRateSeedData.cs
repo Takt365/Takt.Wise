@@ -184,8 +184,8 @@ public class TaktStandardOperationRateSeedData : ITaktSeedDataCoordinator
                 FinancialYear = fiscalYear.FinancialYear,
                 OperationType = OperationTypePersonnel,
                 OperationRate = DefaultOperationRate,
-                EffectiveDate = fiscalYear.EffectiveDate,
-                ExpiryDate = fiscalYear.ExpiryDate,
+                ValidFrom = fiscalYear.ValidFrom,
+                ValidTo = fiscalYear.ValidTo,
                 RateStatus = StatusEnabled,
                 CultureCode = cultureCode
             };
@@ -204,14 +204,14 @@ public class TaktStandardOperationRateSeedData : ITaktSeedDataCoordinator
             rate.OperationRate = DefaultOperationRate;
             needUpdate = true;
         }
-        if (rate.EffectiveDate.Date != fiscalYear.EffectiveDate.Date)
+        if (rate.ValidFrom.Date != fiscalYear.ValidFrom.Date)
         {
-            rate.EffectiveDate = fiscalYear.EffectiveDate;
+            rate.ValidFrom = fiscalYear.ValidFrom;
             needUpdate = true;
         }
-        if (rate.ExpiryDate?.Date != fiscalYear.ExpiryDate.Date)
+        if (rate.ValidTo.Date != fiscalYear.ValidTo.Date)
         {
-            rate.ExpiryDate = fiscalYear.ExpiryDate;
+            rate.ValidTo = fiscalYear.ValidTo;
             needUpdate = true;
         }
         if (rate.RateStatus != StatusEnabled)
@@ -232,11 +232,11 @@ public class TaktStandardOperationRateSeedData : ITaktSeedDataCoordinator
     /// </summary>
     /// <param name="FinancialYear">财务年度编码（如 FY2027）</param>
     /// <param name="LegacyFinancialYearSuffix">历史 4 位末年年号（迁移用，如 2027）</param>
-    /// <param name="EffectiveDate">生效日期（FY 起始日：上年 4/1，如 FY2027 为 2026/4/1）</param>
-    /// <param name="ExpiryDate">失效日期（FY 结束日：当年 3/31，如 FY2027 为 2027/3/31）</param>
+    /// <param name="ValidFrom">有效起始日（FY 起始日：上年 4/1，如 FY2027 为 2026/4/1）</param>
+    /// <param name="ValidTo">有效截止日（FY 结束日：当年 3/31，如 FY2027 为 2027/3/31）</param>
     private sealed record FiscalYearSeedItem(
         string FinancialYear,
         string LegacyFinancialYearSuffix,
-        DateTime EffectiveDate,
-        DateTime ExpiryDate);
+        DateTime ValidFrom,
+        DateTime ValidTo);
 }

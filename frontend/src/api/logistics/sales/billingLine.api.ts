@@ -19,6 +19,7 @@ import type {
   SalesBillingLine,
   SalesBillingLineCreate,
   SalesBillingLineObsolete,
+  SalesBillingLineQuery,
   SalesBillingLineUpdate
 } from '@/types/logistics/sales/billingLine.types';
 
@@ -37,7 +38,7 @@ const SALES_BILLING_LINE_API_BASE = 'TaktSalesBillingLines';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesBillingLine>>} 分页结果
  */
-export function getSalesBillingLineList(queryDto: any): Promise<TaktPagedResult<SalesBillingLine>> {
+export function getSalesBillingLineList(queryDto: SalesBillingLineQuery): Promise<TaktPagedResult<SalesBillingLine>> {
   return request<TaktPagedResult<SalesBillingLine>>({
     url: `${SALES_BILLING_LINE_API_BASE}/list`,
     method: 'get',
@@ -199,7 +200,7 @@ export function importSalesBillingLine(file: globalThis.File, sheetName?: string
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSalesBillingLine(
-  query?: any,
+  query?: SalesBillingLineQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

@@ -367,3 +367,140 @@ export interface MessageStatistics {
   unreadCount: number;
 }
 
+/**
+ * MessageQuery
+ * @description 对应后端 TaktMessageQueryDto
+ */
+export interface MessageQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// 发送者用户（选项 TaktUsers/options；DictValue=Id） ///
+   */
+  fromUserId?: string;
+
+  /**
+   * /// 发送者用户名（冗余：按 FromUserId 取 TaktUser.UserName 联动） ///
+   */
+  fromUserName?: string;
+
+  /**
+   * /// 接收者用户（选项 TaktUsers/options；DictValue=Id） ///
+   */
+  toUserId?: string;
+
+  /**
+   * /// 接收者用户名（冗余：按 ToUserId 取 TaktUser.UserName 联动） ///
+   */
+  toUserName?: string;
+
+  /**
+   * /// 消息标题 ///
+   */
+  messageTitle?: string;
+
+  /**
+   * /// 消息内容 ///
+   */
+  messageContent?: string;
+
+  /**
+   * /// 消息类型（字典 sys_message_type 的 DictValue，如 text、system、multimedia） ///
+   */
+  messageType?: string;
+
+  /**
+   * /// 消息分组（字典 sys_message_group 的 DictValue，如 collaboration、message、reminder） ///
+   */
+  messageGroup?: string;
+
+  /**
+   * /// 读取时间（范围查询-开始） ///
+   */
+  readTimeStart?: string;
+
+  /**
+   * /// 读取时间（范围查询-结束） ///
+   */
+  readTimeEnd?: string;
+
+  /**
+   * /// 发送时间（范围查询-开始） ///
+   */
+  sendTimeStart?: string;
+
+  /**
+   * /// 发送时间（范围查询-结束） ///
+   */
+  sendTimeEnd?: string;
+
+  /**
+   * /// 抄送（0=否，1=是） ///
+   */
+  isCc?: number;
+
+  /**
+   * /// 文件名称（原始文件名，长度对齐 TaktFile.FileName） ///
+   */
+  fileName?: string;
+
+  /**
+   * /// 访问地址（文件访问 URL，长度对齐 TaktFile.AccessUrl） ///
+   */
+  accessUrl?: string;
+
+  /**
+   * /// 消息扩展数据（JSON） ///
+   */
+  messageExtData?: string;
+
+  /**
+   * /// 读取状态（0=未读 1=已读） ///
+   */
+  readStatus?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * MessageInboxListQuery
+ * @description 对应后端 TaktMessageInboxListQueryDto
+ */
+export interface MessageInboxListQuery extends MessageQuery {
+}

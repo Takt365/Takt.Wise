@@ -36,7 +36,7 @@ public class TaktCostElementDto : TaktCompanyDtoBase
     public long CostElementId { get; set; }
 
     /// <summary>
-    /// 成本要素编码（4位，租户+公司内唯一）
+    /// 成本要素编码（20位，租户+公司内唯一）
     /// </summary>
     public string CostElementCode { get; set; } = string.Empty;
 
@@ -67,14 +67,14 @@ public class TaktCostElementDto : TaktCompanyDtoBase
     public int CostElementLevel { get; set; } = 0;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 排序号（回填）
@@ -135,7 +135,7 @@ public class TaktCostElementQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 成本要素编码（4位，租户+公司内唯一）
+    /// 成本要素编码（20位，租户+公司内唯一）
     /// </summary>
     public string? CostElementCode { get; set; } = string.Empty;
 
@@ -166,22 +166,22 @@ public class TaktCostElementQueryDto : TaktPagedQuery
     public int? CostElementLevel { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-开始）
+    /// 有效起始日（范围查询-开始）
     /// </summary>
     public DateTime? ValidFromStart { get; set; }
 
     /// <summary>
-    /// 生效日期（范围查询-结束）
+    /// 有效起始日（范围查询-结束）
     /// </summary>
     public DateTime? ValidFromEnd { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-开始）
+    /// 有效截止日（范围查询-开始）
     /// </summary>
     public DateTime? ValidToStart { get; set; }
 
     /// <summary>
-    /// 失效日期（范围查询-结束）
+    /// 有效截止日（范围查询-结束）
     /// </summary>
     public DateTime? ValidToEnd { get; set; }
 
@@ -246,9 +246,9 @@ public class TaktCostElementCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 成本要素编码（4位，租户+公司内唯一）
+    /// 成本要素编码（20位，租户+公司内唯一）
     /// </summary>
-    [Required(ErrorMessage = "成本要素编码（4位，租户+公司内唯一）不能为空")]
+    [Required(ErrorMessage = "成本要素编码（20位，租户+公司内唯一）不能为空")]
     public string CostElementCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -279,14 +279,14 @@ public class TaktCostElementCreateDto
     public int CostElementLevel { get; set; } = 0;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 成本要素状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -403,7 +403,7 @@ public class TaktCostElementTemplateDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 成本要素编码（4位，租户+公司内唯一）
+    /// 成本要素编码（20位，租户+公司内唯一）
     /// </summary>
     public string? CostElementCode { get; set; } = string.Empty;
 
@@ -434,14 +434,14 @@ public class TaktCostElementTemplateDto
     public int? CostElementLevel { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 成本要素状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -486,7 +486,7 @@ public class TaktCostElementImportDto
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 成本要素编码（4位，租户+公司内唯一）
+    /// 成本要素编码（20位，租户+公司内唯一）
     /// </summary>
     public string? CostElementCode { get; set; } = string.Empty;
 
@@ -517,14 +517,14 @@ public class TaktCostElementImportDto
     public int? CostElementLevel { get; set; }
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime? ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; }
+    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 成本要素状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -575,7 +575,7 @@ public class TaktCostElementExportDto
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 成本要素编码（4位，租户+公司内唯一）
+    /// 成本要素编码（20位，租户+公司内唯一）
     /// </summary>
     public string CostElementCode { get; set; } = string.Empty;
 
@@ -606,14 +606,14 @@ public class TaktCostElementExportDto
     public int CostElementLevel { get; set; } = 0;
 
     /// <summary>
-    /// 生效日期
+    /// 有效起始日
     /// </summary>
     public DateTime ValidFrom { get; set; }
 
     /// <summary>
-    /// 失效日期
+    /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; }
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
 
     /// <summary>
     /// 排序号（回填）

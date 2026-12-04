@@ -451,8 +451,11 @@ const rightTabItems = computed<TaktPaneTabItem[]>(() => [
 
 /** 设变主表录入期间，截止本月 */
 const teEntryPeriod = ref<[string, string] | null>(null)
-/** 录入期间可选到本月，最多 12 个月 */
-const entryPeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, { allowCurrentMonth: true })
+/** 录入期间可选到本月，跨度不限 */
+const entryPeriodLimit = useAnalysisPeriodRangeLimit(TAKT_ANALYSIS_PERIOD_MAX_MONTHS, {
+  allowCurrentMonth: true,
+  unlimitedSpan: true,
+})
 /** 设变主表关键词 */
 const teKeyword = ref('')
 /** 设变主表 loading */

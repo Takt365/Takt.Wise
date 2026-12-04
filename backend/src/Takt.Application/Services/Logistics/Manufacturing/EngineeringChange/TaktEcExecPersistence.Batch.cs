@@ -702,6 +702,7 @@ public partial class TaktEcExecPersistence
     /// 写入自动完成：实施、当天日期、批次与执行内容。
     /// 停产：执行内容为「全仕向:按成品:EOL」等三段文案，批次全部 EOL。
     /// 不管理：执行内容与批次均为 HALB/ROH（禁止三段物料类型文案）。
+    /// 制一/制二/品管：生产日期=当天；制一/品管班组=1～15，制二班组=SMT1;AI1;MI1;RWC1；品管另写检验日期/检验批次。
     /// </summary>
     /// <param name="exec">部门执行实体</param>
     /// <param name="isNew">是否新建</param>
@@ -722,6 +723,8 @@ public partial class TaktEcExecPersistence
         ArgumentException.ThrowIfNullOrWhiteSpace(marker);
         var today = DateTime.Today;
         var batchMarker = TaktEcScopeConstants.ResolveBatchMarkerFromExecContent(marker);
+        var mfg1Teams = TaktEcScopeConstants.Mfg1AllProductionTeams;
+        var mfg2Teams = TaktEcScopeConstants.Mfg2AllProductionTeams;
         TaktEcDeptEntityHelper.SetIsImplemented(exec, 1);
         TaktEcDeptEntityHelper.SetExecContent(exec, marker, overwrite: true);
         switch (exec)
@@ -750,16 +753,23 @@ public partial class TaktEcExecPersistence
             case TaktEcMfg2 row:
                 row.ScheduledDate = today;
                 row.ScheduledBatch = batchMarker;
+                row.ProductionDate = today;
+                row.ProductionTeam = mfg2Teams;
                 row.ProductionBatch = batchMarker;
                 break;
             case TaktEcMfg1 row:
                 row.ScheduledDate = today;
                 row.ScheduledBatch = batchMarker;
+                row.ProductionDate = today;
+                row.ProductionTeam = mfg1Teams;
                 row.ProductionBatch = batchMarker;
                 break;
             case TaktEcQc row:
                 row.InspectionDate = today;
                 row.InspectionBatch = batchMarker;
+                row.ProductionDate = today;
+                row.ProductionTeam = mfg1Teams;
+                row.ProductionBatch = batchMarker;
                 break;
         }
     }

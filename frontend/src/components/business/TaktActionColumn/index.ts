@@ -93,7 +93,15 @@ export function CreateActionColumn<TRow = ActionRecord>(
 
   const permissionStore = usePermissionStore();
 
-  const toRow = (record: ActionRecord): TRow => record as unknown as TRow;
+  const isCallerRow = (record: ActionRecord): record is ActionRecord & TRow =>
+    record != null && typeof record === 'object'
+
+  const toRow = (record: ActionRecord): TRow => {
+    if (!isCallerRow(record)) {
+      throw new Error('action column record is empty')
+    }
+    return record
+  }
 
   return {
     key: 'action',

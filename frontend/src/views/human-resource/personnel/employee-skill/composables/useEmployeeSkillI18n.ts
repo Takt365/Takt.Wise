@@ -28,7 +28,7 @@ export const EMPLOYEESKILL_LIST_FIELDS = [
   'certificateName',
   'certificateCode',
   'obtainedDate',
-  'expiryDate',
+  'validTo',
 ] as const
 
 /** 明细右栏 panel 默认展示列（不含主键 id；含 action） */
@@ -41,7 +41,7 @@ export const EMPLOYEESKILL_DEFAULT_VISIBLE_COLUMN_KEYS = [
   'certificateName',
   'certificateCode',
   'obtainedDate',
-  'expiryDate',
+  'validTo',
   'action',
 ] as const
 
@@ -62,7 +62,7 @@ export const EMPLOYEESKILL_PLACEHOLDER = {
   certificateName: 'optional',
   certificateCode: 'optional',
   obtainedDate: 'optional',
-  expiryDate: 'optional',
+  validTo: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
 /** 表单 ph() 可接受的字段（与 PLACEHOLDER 键一致，避免与 LIST_FIELDS 导航列混用） */
@@ -78,8 +78,8 @@ export const EMPLOYEESKILL_QUERY_STRING_FIELDS = [
   'certificateCode',
   'obtainedDateStart',
   'obtainedDateEnd',
-  'expiryDateStart',
-  'expiryDateEnd',
+  'validToStart',
+  'validToEnd',
   'createdAtStart',
   'createdAtEnd',
   'extField',

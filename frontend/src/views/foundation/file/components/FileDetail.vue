@@ -271,6 +271,7 @@
  * @module views/foundation/file/components
  */
 import { message } from 'ant-design-vue'
+import { readErrorMessage } from '@/utils/taktExternalNormalize'
 import { useI18n } from 'vue-i18n'
 import { downloadFileById } from '@/api/foundation/file.api'
 import type { File } from '@/types/foundation/file.types'
@@ -456,8 +457,7 @@ async function handleDownloadDetailFile() {
     }
     emit('downloaded', fileId)
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.failed')))
   } finally {
     downloadLoading.value = false
   }

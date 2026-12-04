@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Mds
 // 文件名称：TaktSalesForecastLineI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SalesForecastLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSalesForecastLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -84,11 +84,11 @@ public class TaktSalesForecastLineI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesforecastline._self
             new CultureLineSeedItem("entity.salesforecastline._self", "en-US", "Sales Forecast Line Information_us", "实体名称"),
             // entity.salesforecastline._self
-            new CultureLineSeedItem("entity.salesforecastline._self", "ja-JP", "Takt销售预测明细信息_jp", "实体名称"),
+            new CultureLineSeedItem("entity.salesforecastline._self", "ja-JP", "销售预测明细信息_jp", "实体名称"),
             // entity.salesforecastline._self
-            new CultureLineSeedItem("entity.salesforecastline._self", "zh-CN", "Takt销售预测明细信息", "实体名称"),
+            new CultureLineSeedItem("entity.salesforecastline._self", "zh-CN", "销售预测明细信息", "实体名称"),
             // entity.salesforecastline._self
-            new CultureLineSeedItem("entity.salesforecastline._self", "zh-HK", "Takt销售预测明细信息_hk", "实体名称"),
+            new CultureLineSeedItem("entity.salesforecastline._self", "zh-HK", "销售预测明细信息_hk", "实体名称"),
 
             // entity.salesforecastline.salesforecastheaderid
             new CultureLineSeedItem("entity.salesforecastline.salesforecastheaderid", "en-US", "销售预测ID_us", "销售预测ID（主子表关系，序列化为 string 以避免 Javascript 精度问题）"),
@@ -100,13 +100,13 @@ public class TaktSalesForecastLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesforecastline.salesforecastheaderid", "zh-HK", "销售预测ID_hk", "销售预测ID（主子表关系，序列化为 string 以避免 Javascript 精度问题）"),
 
             // entity.salesforecastline.salesforecastcode
-            new CultureLineSeedItem("entity.salesforecastline.salesforecastcode", "en-US", "销售预测编码_us", "销售预测编码（冗余：按对应 Id 取主数据名称联动）"),
+            new CultureLineSeedItem("entity.salesforecastline.salesforecastcode", "en-US", "销售预测编码_us", "销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）"),
             // entity.salesforecastline.salesforecastcode
-            new CultureLineSeedItem("entity.salesforecastline.salesforecastcode", "ja-JP", "销售预测编码_jp", "销售预测编码（冗余：按对应 Id 取主数据名称联动）"),
+            new CultureLineSeedItem("entity.salesforecastline.salesforecastcode", "ja-JP", "销售预测编码_jp", "销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）"),
             // entity.salesforecastline.salesforecastcode
-            new CultureLineSeedItem("entity.salesforecastline.salesforecastcode", "zh-CN", "销售预测编码", "销售预测编码（冗余：按对应 Id 取主数据名称联动）"),
+            new CultureLineSeedItem("entity.salesforecastline.salesforecastcode", "zh-CN", "销售预测编码", "销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）"),
             // entity.salesforecastline.salesforecastcode
-            new CultureLineSeedItem("entity.salesforecastline.salesforecastcode", "zh-HK", "销售预测编码_hk", "销售预测编码（冗余：按对应 Id 取主数据名称联动）"),
+            new CultureLineSeedItem("entity.salesforecastline.salesforecastcode", "zh-HK", "销售预测编码_hk", "销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）"),
 
             // entity.salesforecastline.linenumber
             new CultureLineSeedItem("entity.salesforecastline.linenumber", "en-US", "行号_us", "行号（固定步长=10）"),
@@ -117,77 +117,68 @@ public class TaktSalesForecastLineI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesforecastline.linenumber
             new CultureLineSeedItem("entity.salesforecastline.linenumber", "zh-HK", "行号_hk", "行号（固定步长=10）"),
 
-            // entity.salesforecastline.fiscalyear
-            new CultureLineSeedItem("entity.salesforecastline.fiscalyear", "en-US", "财年_us", "财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）"),
-            // entity.salesforecastline.fiscalyear
-            new CultureLineSeedItem("entity.salesforecastline.fiscalyear", "ja-JP", "财年_jp", "财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）"),
-            // entity.salesforecastline.fiscalyear
-            new CultureLineSeedItem("entity.salesforecastline.fiscalyear", "zh-CN", "财年", "财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）"),
-            // entity.salesforecastline.fiscalyear
-            new CultureLineSeedItem("entity.salesforecastline.fiscalyear", "zh-HK", "财年_hk", "财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）"),
+            // entity.salesforecastline.productcategorycode
+            new CultureLineSeedItem("entity.salesforecastline.productcategorycode", "en-US", "产品类别_us", "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=产品类别编码）"),
+            // entity.salesforecastline.productcategorycode
+            new CultureLineSeedItem("entity.salesforecastline.productcategorycode", "ja-JP", "产品类别_jp", "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=产品类别编码）"),
+            // entity.salesforecastline.productcategorycode
+            new CultureLineSeedItem("entity.salesforecastline.productcategorycode", "zh-CN", "产品类别", "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=产品类别编码）"),
+            // entity.salesforecastline.productcategorycode
+            new CultureLineSeedItem("entity.salesforecastline.productcategorycode", "zh-HK", "产品类别_hk", "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=产品类别编码）"),
 
-            // entity.salesforecastline.planmonth
-            new CultureLineSeedItem("entity.salesforecastline.planmonth", "en-US", "计划月份_us", "计划月份（1～12）"),
-            // entity.salesforecastline.planmonth
-            new CultureLineSeedItem("entity.salesforecastline.planmonth", "ja-JP", "计划月份_jp", "计划月份（1～12）"),
-            // entity.salesforecastline.planmonth
-            new CultureLineSeedItem("entity.salesforecastline.planmonth", "zh-CN", "计划月份", "计划月份（1～12）"),
-            // entity.salesforecastline.planmonth
-            new CultureLineSeedItem("entity.salesforecastline.planmonth", "zh-HK", "计划月份_hk", "计划月份（1～12）"),
+            // entity.salesforecastline.profitcentercode
+            new CultureLineSeedItem("entity.salesforecastline.profitcentercode", "en-US", "利润中心_us", "利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）"),
+            // entity.salesforecastline.profitcentercode
+            new CultureLineSeedItem("entity.salesforecastline.profitcentercode", "ja-JP", "利润中心_jp", "利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）"),
+            // entity.salesforecastline.profitcentercode
+            new CultureLineSeedItem("entity.salesforecastline.profitcentercode", "zh-CN", "利润中心", "利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）"),
+            // entity.salesforecastline.profitcentercode
+            new CultureLineSeedItem("entity.salesforecastline.profitcentercode", "zh-HK", "利润中心_hk", "利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）"),
 
-            // entity.salesforecastline.versionno
-            new CultureLineSeedItem("entity.salesforecastline.versionno", "en-US", "版本号_us", "版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）"),
-            // entity.salesforecastline.versionno
-            new CultureLineSeedItem("entity.salesforecastline.versionno", "ja-JP", "版本号_jp", "版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）"),
-            // entity.salesforecastline.versionno
-            new CultureLineSeedItem("entity.salesforecastline.versionno", "zh-CN", "版本号", "版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）"),
-            // entity.salesforecastline.versionno
-            new CultureLineSeedItem("entity.salesforecastline.versionno", "zh-HK", "版本号_hk", "版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）"),
+            // entity.salesforecastline.modelcode
+            new CultureLineSeedItem("entity.salesforecastline.modelcode", "en-US", "机种编码_us", "机种编码"),
+            // entity.salesforecastline.modelcode
+            new CultureLineSeedItem("entity.salesforecastline.modelcode", "ja-JP", "机种编码_jp", "机种编码"),
+            // entity.salesforecastline.modelcode
+            new CultureLineSeedItem("entity.salesforecastline.modelcode", "zh-CN", "机种编码", "机种编码"),
+            // entity.salesforecastline.modelcode
+            new CultureLineSeedItem("entity.salesforecastline.modelcode", "zh-HK", "机种编码_hk", "机种编码"),
+
+            // entity.salesforecastline.materialcode
+            new CultureLineSeedItem("entity.salesforecastline.materialcode", "en-US", "物料编码_us", "物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）"),
+            // entity.salesforecastline.materialcode
+            new CultureLineSeedItem("entity.salesforecastline.materialcode", "ja-JP", "物料编码_jp", "物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）"),
+            // entity.salesforecastline.materialcode
+            new CultureLineSeedItem("entity.salesforecastline.materialcode", "zh-CN", "物料编码", "物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）"),
+            // entity.salesforecastline.materialcode
+            new CultureLineSeedItem("entity.salesforecastline.materialcode", "zh-HK", "物料编码_hk", "物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）"),
+
+            // entity.salesforecastline.materialdescription
+            new CultureLineSeedItem("entity.salesforecastline.materialdescription", "en-US", "物料描述_us", "物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）"),
+            // entity.salesforecastline.materialdescription
+            new CultureLineSeedItem("entity.salesforecastline.materialdescription", "ja-JP", "物料描述_jp", "物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）"),
+            // entity.salesforecastline.materialdescription
+            new CultureLineSeedItem("entity.salesforecastline.materialdescription", "zh-CN", "物料描述", "物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）"),
+            // entity.salesforecastline.materialdescription
+            new CultureLineSeedItem("entity.salesforecastline.materialdescription", "zh-HK", "物料描述_hk", "物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）"),
 
             // entity.salesforecastline.planquantity
-            new CultureLineSeedItem("entity.salesforecastline.planquantity", "en-US", "计划数量_us", "计划数量（本版本）"),
+            new CultureLineSeedItem("entity.salesforecastline.planquantity", "en-US", "预测数量_us", "预测数量（本主表财年、计划月份下的销售数量）"),
             // entity.salesforecastline.planquantity
-            new CultureLineSeedItem("entity.salesforecastline.planquantity", "ja-JP", "计划数量_jp", "计划数量（本版本）"),
+            new CultureLineSeedItem("entity.salesforecastline.planquantity", "ja-JP", "预测数量_jp", "预测数量（本主表财年、计划月份下的销售数量）"),
             // entity.salesforecastline.planquantity
-            new CultureLineSeedItem("entity.salesforecastline.planquantity", "zh-CN", "计划数量", "计划数量（本版本）"),
+            new CultureLineSeedItem("entity.salesforecastline.planquantity", "zh-CN", "预测数量", "预测数量（本主表财年、计划月份下的销售数量）"),
             // entity.salesforecastline.planquantity
-            new CultureLineSeedItem("entity.salesforecastline.planquantity", "zh-HK", "计划数量_hk", "计划数量（本版本）"),
+            new CultureLineSeedItem("entity.salesforecastline.planquantity", "zh-HK", "预测数量_hk", "预测数量（本主表财年、计划月份下的销售数量）"),
 
             // entity.salesforecastline.planquantitydelta
-            new CultureLineSeedItem("entity.salesforecastline.planquantitydelta", "en-US", "计划增减_us", "计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）"),
+            new CultureLineSeedItem("entity.salesforecastline.planquantitydelta", "en-US", "预测增减_us", "预测增减（本版本数量减上一版本同物料数量）"),
             // entity.salesforecastline.planquantitydelta
-            new CultureLineSeedItem("entity.salesforecastline.planquantitydelta", "ja-JP", "计划增减_jp", "计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）"),
+            new CultureLineSeedItem("entity.salesforecastline.planquantitydelta", "ja-JP", "预测增减_jp", "预测增减（本版本数量减上一版本同物料数量）"),
             // entity.salesforecastline.planquantitydelta
-            new CultureLineSeedItem("entity.salesforecastline.planquantitydelta", "zh-CN", "计划增减", "计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）"),
+            new CultureLineSeedItem("entity.salesforecastline.planquantitydelta", "zh-CN", "预测增减", "预测增减（本版本数量减上一版本同物料数量）"),
             // entity.salesforecastline.planquantitydelta
-            new CultureLineSeedItem("entity.salesforecastline.planquantitydelta", "zh-HK", "计划增减_hk", "计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）"),
-
-            // entity.salesforecastline.convertedquantity
-            new CultureLineSeedItem("entity.salesforecastline.convertedquantity", "en-US", "已转生产销售数量_us", "已转生产/销售数量（基本单位数量）"),
-            // entity.salesforecastline.convertedquantity
-            new CultureLineSeedItem("entity.salesforecastline.convertedquantity", "ja-JP", "已转生产销售数量_jp", "已转生产/销售数量（基本单位数量）"),
-            // entity.salesforecastline.convertedquantity
-            new CultureLineSeedItem("entity.salesforecastline.convertedquantity", "zh-CN", "已转生产销售数量", "已转生产/销售数量（基本单位数量）"),
-            // entity.salesforecastline.convertedquantity
-            new CultureLineSeedItem("entity.salesforecastline.convertedquantity", "zh-HK", "已转生产销售数量_hk", "已转生产/销售数量（基本单位数量）"),
-
-            // entity.salesforecastline.estimatedunitprice
-            new CultureLineSeedItem("entity.salesforecastline.estimatedunitprice", "en-US", "预计单价_us", "预计单价"),
-            // entity.salesforecastline.estimatedunitprice
-            new CultureLineSeedItem("entity.salesforecastline.estimatedunitprice", "ja-JP", "预计单价_jp", "预计单价"),
-            // entity.salesforecastline.estimatedunitprice
-            new CultureLineSeedItem("entity.salesforecastline.estimatedunitprice", "zh-CN", "预计单价", "预计单价"),
-            // entity.salesforecastline.estimatedunitprice
-            new CultureLineSeedItem("entity.salesforecastline.estimatedunitprice", "zh-HK", "预计单价_hk", "预计单价"),
-
-            // entity.salesforecastline.estimatedamount
-            new CultureLineSeedItem("entity.salesforecastline.estimatedamount", "en-US", "预计金额_us", "预计金额"),
-            // entity.salesforecastline.estimatedamount
-            new CultureLineSeedItem("entity.salesforecastline.estimatedamount", "ja-JP", "预计金额_jp", "预计金额"),
-            // entity.salesforecastline.estimatedamount
-            new CultureLineSeedItem("entity.salesforecastline.estimatedamount", "zh-CN", "预计金额", "预计金额"),
-            // entity.salesforecastline.estimatedamount
-            new CultureLineSeedItem("entity.salesforecastline.estimatedamount", "zh-HK", "预计金额_hk", "预计金额"),
+            new CultureLineSeedItem("entity.salesforecastline.planquantitydelta", "zh-HK", "预测增减_hk", "预测增减（本版本数量减上一版本同物料数量）"),
 
             // entity.salesforecastline.isobsolete
             new CultureLineSeedItem("entity.salesforecastline.isobsolete", "en-US", "是否作废_us", "是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）"),

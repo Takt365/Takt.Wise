@@ -143,18 +143,26 @@ public interface ITaktSalesQuotationHeaderService
         decimal manufacturingHourRate);
 
     /// <summary>
-    /// 按机种预览上月成品/半成品行、各自 BOM、工序和去重模具
+    /// 按机种预览上月成品/半成品行；includeBomDetails=true 时再带 BOM（分页）、工序和去重模具
     /// </summary>
     /// <param name="modelCode">机种编码</param>
     /// <param name="plantCode">工厂</param>
     /// <param name="laborHourRate">人工小时费率</param>
     /// <param name="manufacturingHourRate">制造小时费率</param>
-    /// <returns>成品行、组件、工序、模具</returns>
+    /// <param name="includeBomDetails">是否返回构成/工序/模具（false 仅成品行）</param>
+    /// <param name="componentPageIndex">构成页码（从 1）</param>
+    /// <param name="componentPageSize">构成每页大小</param>
+    /// <param name="shareJudgmentOnly">true=仅返回采购件 F 判定行（共通/专用详情用）</param>
+    /// <returns>成品行、组件（当前页）、工序、模具</returns>
     Task<TaktSalesQuotationModelBreakdownDto> PreviewSalesQuotationModelBreakdownAsync(
         string modelCode,
         string plantCode,
         decimal laborHourRate,
-        decimal manufacturingHourRate);
+        decimal manufacturingHourRate,
+        bool includeBomDetails = true,
+        int componentPageIndex = 1,
+        int componentPageSize = 100,
+        bool shareJudgmentOnly = false);
 
     /// <summary>
     /// 保存成品行模具明细（整表替换）并触发重算

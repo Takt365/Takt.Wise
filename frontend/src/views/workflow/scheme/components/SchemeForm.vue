@@ -28,7 +28,7 @@
         v-show="currentStep === 0"
         class="step-content"
       >
-        <TaktFlowBasicSetting v-model:form="form" />
+        <TaktFlowBasicSetting :form="form" @update:form="applyBasicForm" />
       </div>
       <!-- 步骤2：单选 关联表单 / 新建表单，均用 TaktFormDesigner 展示与设计 -->
       <div
@@ -190,6 +190,14 @@ interface Props {
 const props = defineProps<Props>()
 const form = props.form
 
+/**
+ * 基础信息子组件回写：合并进页面传入的同一 form 对象
+ * @param next 合并后的表单
+ */
+function applyBasicForm(next: FlowSchemeFormModel) {
+  Object.assign(form, next)
+}
+
 // 是否编辑（有 flowSchemeId 为编辑，反之为新增）
 const isEdit = computed(() => !!form.flowSchemeId)
 // 当前步骤
@@ -268,7 +276,7 @@ const loadFormDetailIntoDesigner = async () => {
     const detail = await getFlowFormById(String(id))
     const raw = detail.formConfig
     formDesignConfig.value = typeof raw === 'string' && raw?.trim() ? raw : ''
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[Scheme Form] 加载表单详情失败:', error)
     formDesignConfig.value = ''
   }
@@ -284,7 +292,7 @@ const loadFormList = async () => {
     if (list.length === 0) linkFormMode.value = 'new'
     else if (linkFormMode.value === 'link' && form.formId) await loadFormDetailIntoDesigner()
     else if (linkFormMode.value === 'new') formDesignConfig.value = ''
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[Scheme Form] 加载表单列表失败:', error)
   } finally {
     formListLoading.value = false

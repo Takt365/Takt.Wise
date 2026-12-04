@@ -14,6 +14,10 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { SalesConditionScaleQuantityUpdate } from '@/types/logistics/sales/conditionScaleQuantity.types';
+
+import type { SalesConditionScaleValueUpdate } from '@/types/logistics/sales/conditionScaleValue.types';
+
 
 /**
  * Takt销售条件行实体（定价记录条件行；主子表：TaktSalesConditionHeader → Items → ScaleQuantities / ScaleValues）
@@ -490,12 +494,12 @@ export interface SalesConditionLineUpdate extends SalesConditionLineCreate {
   /**
    * 数量等级行列表（主子表关系）（子表，级联保存）
    */
-  scaleQuantities?: any;
+  scaleQuantities?: SalesConditionScaleQuantityUpdate[];
 
   /**
    * 价值等级行列表（主子表关系）（子表，级联保存）
    */
-  scaleValues?: any;
+  scaleValues?: SalesConditionScaleValueUpdate[];
 
 }
 

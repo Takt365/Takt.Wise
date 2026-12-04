@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.HumanResource.Compensation
 // 文件名称：TaktSalaryFormulaI18nSeedData.cs
-// 创建时间：2026-11-16
+// 创建时间：2026-12-04
 // 创建人：Takt365(Auto Generated)
-// 功能描述：SalaryFormula 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktSalaryFormula 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -171,23 +171,23 @@ public class TaktSalaryFormulaI18nSeedData : ITaktSeedDataCoordinator
             // entity.salaryformula.stepdescription
             new CultureLineSeedItem("entity.salaryformula.stepdescription", "zh-HK", "步骤说明_hk", "步骤说明（可读描述，如「应发=基本+绩效+加班费+补贴」）"),
 
-            // entity.salaryformula.effectivedate
-            new CultureLineSeedItem("entity.salaryformula.effectivedate", "en-US", "生效日期_us", "方案生效日期（同 set_code 各行应一致）"),
-            // entity.salaryformula.effectivedate
-            new CultureLineSeedItem("entity.salaryformula.effectivedate", "ja-JP", "生效日期_jp", "方案生效日期（同 set_code 各行应一致）"),
-            // entity.salaryformula.effectivedate
-            new CultureLineSeedItem("entity.salaryformula.effectivedate", "zh-CN", "生效日期", "方案生效日期（同 set_code 各行应一致）"),
-            // entity.salaryformula.effectivedate
-            new CultureLineSeedItem("entity.salaryformula.effectivedate", "zh-HK", "生效日期_hk", "方案生效日期（同 set_code 各行应一致）"),
+            // entity.salaryformula.validfrom
+            new CultureLineSeedItem("entity.salaryformula.validfrom", "en-US", "有效起始日_us", "方案有效起始日（同 set_code 各行应一致）"),
+            // entity.salaryformula.validfrom
+            new CultureLineSeedItem("entity.salaryformula.validfrom", "ja-JP", "有效起始日_jp", "方案有效起始日（同 set_code 各行应一致）"),
+            // entity.salaryformula.validfrom
+            new CultureLineSeedItem("entity.salaryformula.validfrom", "zh-CN", "有效起始日", "方案有效起始日（同 set_code 各行应一致）"),
+            // entity.salaryformula.validfrom
+            new CultureLineSeedItem("entity.salaryformula.validfrom", "zh-HK", "有效起始日_hk", "方案有效起始日（同 set_code 各行应一致）"),
 
-            // entity.salaryformula.expirydate
-            new CultureLineSeedItem("entity.salaryformula.expirydate", "en-US", "失效日期_us", "方案失效日期"),
-            // entity.salaryformula.expirydate
-            new CultureLineSeedItem("entity.salaryformula.expirydate", "ja-JP", "失效日期_jp", "方案失效日期"),
-            // entity.salaryformula.expirydate
-            new CultureLineSeedItem("entity.salaryformula.expirydate", "zh-CN", "失效日期", "方案失效日期"),
-            // entity.salaryformula.expirydate
-            new CultureLineSeedItem("entity.salaryformula.expirydate", "zh-HK", "失效日期_hk", "方案失效日期"),
+            // entity.salaryformula.validto
+            new CultureLineSeedItem("entity.salaryformula.validto", "en-US", "有效截止日_us", "方案有效截止日"),
+            // entity.salaryformula.validto
+            new CultureLineSeedItem("entity.salaryformula.validto", "ja-JP", "有效截止日_jp", "方案有效截止日"),
+            // entity.salaryformula.validto
+            new CultureLineSeedItem("entity.salaryformula.validto", "zh-CN", "有效截止日", "方案有效截止日"),
+            // entity.salaryformula.validto
+            new CultureLineSeedItem("entity.salaryformula.validto", "zh-HK", "有效截止日_hk", "方案有效截止日"),
 
             // entity.salaryformula.sortorder
             new CultureLineSeedItem("entity.salaryformula.sortorder", "en-US", "执行顺序_us", "执行顺序（同一 set_code 内从小到大；应发=1 … 实发=5）"),

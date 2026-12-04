@@ -156,7 +156,7 @@
         <div class="mt-4 border-t border-border pt-4">
           <a-row :gutter="24">
             <a-col :span="24">
-              <a-form-item :label="t('statistics.quickquery.configurable.page.designer.section.datasource')">
+              <a-form-item :label="t('statistics.quick-query.configurable.page.designer.section.datasource')">
                 <div class="flex flex-col gap-1">
                   <a-select
                     v-model:value="sourceType"
@@ -167,7 +167,7 @@
                     @change="handleSourceTypeChange"
                   />
                   <p v-if="sourceTypeLocked" class="text-xs text-text-secondary">
-                    {{ t('statistics.quickquery.configurable.page.designer.sourcetype.locked') }}
+                    {{ t('statistics.quick-query.configurable.page.designer.sourcetype.locked') }}
                   </p>
                 </div>
               </a-form-item>
@@ -177,7 +177,7 @@
           <template v-if="isSingleTableMode">
             <a-row :gutter="24">
               <a-col :span="12">
-                <a-form-item :label="t('statistics.quickquery.configurable.page.field.tenant')">
+                <a-form-item :label="t('statistics.quick-query.configurable.page.field.tenant')">
                   <a-select
                     v-model:value="primaryCatalogTenant"
                     :loading="databaseInfoLoading"
@@ -200,7 +200,7 @@
                 </a-form-item>
               </a-col>
               <a-col :span="12">
-                <a-form-item :label="t('statistics.quickquery.configurable.page.field.database')">
+                <a-form-item :label="t('statistics.quick-query.configurable.page.field.database')">
                   <span class="text-sm text-text">{{ resolveDatabaseDisplayName(primaryCatalogTenant) }}</span>
                 </a-form-item>
               </a-col>
@@ -208,7 +208,7 @@
 
             <a-row :gutter="24">
               <a-col :span="24">
-                <a-form-item :label="t('statistics.quickquery.configurable.page.designer.tableview')">
+                <a-form-item :label="t('statistics.quick-query.configurable.page.designer.tableview')">
                   <a-select
                     v-model:value="primaryTableName"
                     :loading="isTablesLoading(primaryCatalogTenant)"
@@ -218,7 +218,7 @@
                     allow-clear
                     size="small"
                     class="w-full"
-                    :placeholder="t('common.page.form.placeholder.select', { field: t('statistics.quickquery.configurable.page.designer.tableview') })"
+                    :placeholder="t('common.page.form.placeholder.select', { field: t('statistics.quick-query.configurable.page.designer.tableview') })"
                     @change="handlePrimaryTableChange"
                   >
                     <a-select-option
@@ -242,7 +242,7 @@
       <div class="p-4">
         <a-row :gutter="24">
           <a-col :span="12">
-            <a-form-item :label="t('statistics.quickquery.configurable.page.field.tenant')">
+            <a-form-item :label="t('statistics.quick-query.configurable.page.field.tenant')">
               <a-select
                 v-model:value="primaryCatalogTenant"
                 :loading="databaseInfoLoading"
@@ -264,17 +264,17 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item :label="t('statistics.quickquery.configurable.page.field.database')">
+            <a-form-item :label="t('statistics.quick-query.configurable.page.field.database')">
               <span class="text-sm text-text">{{ resolveDatabaseDisplayName(primaryCatalogTenant) }}</span>
             </a-form-item>
           </a-col>
         </a-row>
         <div class="mt-2 text-sm font-medium text-text">
-          {{ t('statistics.quickquery.configurable.page.designer.section.tabledata') }}
+          {{ t('statistics.quick-query.configurable.page.designer.section.tabledata') }}
         </div>
         <a-row :gutter="24">
           <a-col :span="12">
-            <a-form-item :label="t('statistics.quickquery.configurable.page.designer.join.primarytable')">
+            <a-form-item :label="t('statistics.quick-query.configurable.page.designer.join.primarytable')">
               <div class="flex flex-wrap items-center gap-2">
                 <a-select
                   v-model:value="primaryTableName"
@@ -284,7 +284,7 @@
                   allow-clear
                   size="small"
                   class="min-w-0 flex-1"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('statistics.quickquery.configurable.page.designer.tableview') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('statistics.quick-query.configurable.page.designer.tableview') })"
                   @change="handlePrimaryTableChange"
                 >
                   <a-select-option
@@ -302,7 +302,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item :label="t('statistics.quickquery.configurable.page.designer.join.jointable')">
+            <a-form-item :label="t('statistics.quick-query.configurable.page.designer.join.jointable')">
               <div class="flex flex-wrap items-center gap-2">
                 <a-select
                   v-model:value="joinTableName"
@@ -312,7 +312,7 @@
                   allow-clear
                   size="small"
                   class="min-w-0 flex-1"
-                  :placeholder="t('common.page.form.placeholder.select', { field: t('statistics.quickquery.configurable.page.designer.join.jointable') })"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('statistics.quick-query.configurable.page.designer.join.jointable') })"
                   @change="handleJoinTableChange"
                 >
                   <a-select-option
@@ -340,7 +340,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="24">
-            <a-form-item :label="t('statistics.quickquery.configurable.page.designer.join.condition')">
+            <a-form-item :label="t('statistics.quick-query.configurable.page.designer.join.condition')">
               <div class="flex flex-wrap items-center gap-2">
                 <a-select
                   v-model:value="joinLeftColumn"
@@ -393,7 +393,7 @@
         <a-spin :spinning="fieldTreeLoading">
           <a-empty
             v-if="!fieldTreeLoading && !hasFieldTreeSources"
-            :description="t('statistics.quickquery.configurable.page.designer.fieldtree.empty')"
+            :description="t('statistics.quick-query.configurable.page.designer.fieldtree.empty')"
           />
           <a-table
             v-else
@@ -457,7 +457,7 @@
           :header="t('entity.configurablejoin._self')"
         >
           <p class="mb-2 text-xs text-text-secondary">
-            {{ t('statistics.quickquery.configurable.page.designer.join.summaryreadonly') }}
+            {{ t('statistics.quick-query.configurable.page.designer.join.summaryreadonly') }}
           </p>
           <a-table
             :columns="joinReadonlyColumns"
@@ -607,7 +607,7 @@
         :disabled="currentStepIndex === 0"
         @click="goPrevStep"
       >
-        {{ t('statistics.quickquery.configurable.page.designer.prevstep') }}
+        {{ t('statistics.quick-query.configurable.page.designer.prevstep') }}
       </a-button>
       <div class="flex gap-2">
         <a-button
@@ -619,10 +619,10 @@
         >
           <template v-if="currentSopDocStepId === 'join'">
             <RiCheckLine class="takt-remix-icon mr-1" />
-            {{ t('statistics.quickquery.configurable.page.designer.confirm') }}
+            {{ t('statistics.quick-query.configurable.page.designer.confirm') }}
           </template>
           <template v-else>
-            {{ t('statistics.quickquery.configurable.page.designer.nextstep') }}
+            {{ t('statistics.quick-query.configurable.page.designer.nextstep') }}
           </template>
         </a-button>
       </div>
@@ -636,6 +636,7 @@
  * 定制报表全栈设计器：主表 + 六子表、分步向导；defineExpose validate/getValues/resetFields
  */
 import { message } from 'ant-design-vue'
+import { readRecordField, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { SelectValue } from 'ant-design-vue/es/select'
@@ -679,7 +680,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 */
 const formRef = ref()
 /** 主表表单模型（TaktConfigurable） */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 是否编辑态 */
 const isEditMode = computed(() => !!props.formData?.configurableId)
 useTaktFormNumbering({
@@ -837,28 +838,28 @@ function applyCreateFieldDefaults(target: Record<string, unknown>) {
 function syncChildRowsFromFormData(
   val: Partial<ConfigurableCreate & { configurableId?: string }> | null | undefined
 ) {
-  sourceRows.value = ((val as any)?.sources ?? []).map((item: Record<string, unknown>, index: number) => ({
+  sourceRows.value = readUnknownRecordList(readRecordField(val, 'sources')).map((item: Record<string, unknown>, index: number) => ({
     ...item,
     __catalogTenantCode: item.__catalogTenantCode ?? tenantStore.tenantCode,
     __rowKey: item.configurableSourceId ?? `new-${index}`,
   }))
-  joinRows.value = ((val as any)?.joins ?? []).map((item: Record<string, unknown>, index: number) => ({
+  joinRows.value = readUnknownRecordList(readRecordField(val, 'joins')).map((item: Record<string, unknown>, index: number) => ({
     ...item,
     __rowKey: item.configurableJoinId ?? `new-${index}`,
   }))
-  fieldRows.value = ((val as any)?.fields ?? []).map((item: Record<string, unknown>, index: number) => ({
+  fieldRows.value = readUnknownRecordList(readRecordField(val, 'fields')).map((item: Record<string, unknown>, index: number) => ({
     ...item,
     __rowKey: item.configurableFieldId ?? `new-${index}`,
   }))
-  selectionRows.value = ((val as any)?.selections ?? []).map((item: Record<string, unknown>, index: number) => ({
+  selectionRows.value = readUnknownRecordList(readRecordField(val, 'selections')).map((item: Record<string, unknown>, index: number) => ({
     ...item,
     __rowKey: item.configurableSelectionId ?? `new-${index}`,
   }))
-  groupByRows.value = ((val as any)?.groupBys ?? []).map((item: Record<string, unknown>, index: number) => ({
+  groupByRows.value = readUnknownRecordList(readRecordField(val, 'groupBys')).map((item: Record<string, unknown>, index: number) => ({
     ...item,
     __rowKey: item.configurableGroupById ?? `new-${index}`,
   }))
-  orderByRows.value = ((val as any)?.orderBys ?? []).map((item: Record<string, unknown>, index: number) => ({
+  orderByRows.value = readUnknownRecordList(readRecordField(val, 'orderBys')).map((item: Record<string, unknown>, index: number) => ({
     ...item,
     __rowKey: item.configurableOrderById ?? `new-${index}`,
   }))
@@ -1030,15 +1031,15 @@ const isSingleTableMode = computed(() => sourceType.value === 'table')
 const wizardSteps = computed((): SqviWizardStepItem[] => {
   if (isJoinMode.value) {
     return [
-      { id: 'basic', title: t('statistics.quickquery.configurable.page.designer.steps.basicinfo') },
-      { id: 'join', title: t('statistics.quickquery.configurable.page.designer.steps.joindesign') },
-      { id: 'fields', title: t('statistics.quickquery.configurable.page.designer.steps.datalist') },
-      { id: 'advanced', title: t('statistics.quickquery.configurable.page.designer.steps.advanced') }]
+      { id: 'basic', title: t('statistics.quick-query.configurable.page.designer.steps.basicinfo') },
+      { id: 'join', title: t('statistics.quick-query.configurable.page.designer.steps.joindesign') },
+      { id: 'fields', title: t('statistics.quick-query.configurable.page.designer.steps.datalist') },
+      { id: 'advanced', title: t('statistics.quick-query.configurable.page.designer.steps.advanced') }]
   }
   return [
-    { id: 'basic', title: t('statistics.quickquery.configurable.page.designer.steps.basicinfo') },
-    { id: 'fields', title: t('statistics.quickquery.configurable.page.designer.steps.datalist') },
-    { id: 'advanced', title: t('statistics.quickquery.configurable.page.designer.steps.advanced') }]
+    { id: 'basic', title: t('statistics.quick-query.configurable.page.designer.steps.basicinfo') },
+    { id: 'fields', title: t('statistics.quick-query.configurable.page.designer.steps.datalist') },
+    { id: 'advanced', title: t('statistics.quick-query.configurable.page.designer.steps.advanced') }]
 })
 
 /** 当前步骤标识 */
@@ -1053,11 +1054,11 @@ const maxWizardStepIndex = computed(() => Math.max(0, wizardSteps.value.length -
 const sourceTypeOptions = computed(() => [
   {
     value: 'table',
-    label: t('statistics.quickquery.configurable.page.designer.sourcetype.table'),
+    label: t('statistics.quick-query.configurable.page.designer.sourcetype.table'),
   },
   {
     value: 'join',
-    label: t('statistics.quickquery.configurable.page.designer.sourcetype.join'),
+    label: t('statistics.quick-query.configurable.page.designer.sourcetype.join'),
   }])
 
 /** 比较符下拉 */
@@ -1081,34 +1082,34 @@ const joinColumnOptions = computed(() =>
 
 /** 关联类型选项（与 TaktStatQueryBuilder JoinType 一致） */
 const joinTypeOptions = computed(() => [
-  { value: 1, label: t('statistics.quickquery.configurable.page.designer.jointype.inner') },
-  { value: 2, label: t('statistics.quickquery.configurable.page.designer.jointype.left') },
-  { value: 3, label: t('statistics.quickquery.configurable.page.designer.jointype.right') },
-  { value: 4, label: t('statistics.quickquery.configurable.page.designer.jointype.full') }])
+  { value: 1, label: t('statistics.quick-query.configurable.page.designer.jointype.inner') },
+  { value: 2, label: t('statistics.quick-query.configurable.page.designer.jointype.left') },
+  { value: 3, label: t('statistics.quick-query.configurable.page.designer.jointype.right') },
+  { value: 4, label: t('statistics.quick-query.configurable.page.designer.jointype.full') }])
 
 /** 步骤 3 字段树表列（快速查询：字段清单(描述) / 清单字段 / 选择字段 / 字段名称） */
 const fieldTreeColumns = computed(() => [
   {
-    title: t('statistics.quickquery.configurable.page.designer.fieldtree.datafield'),
+    title: t('statistics.quick-query.configurable.page.designer.fieldtree.datafield'),
     dataIndex: 'title',
     key: 'title',
     width: 320,
     ellipsis: true,
   },
   {
-    title: t('statistics.quickquery.configurable.page.designer.fieldtree.outputlist'),
+    title: t('statistics.quick-query.configurable.page.designer.fieldtree.outputlist'),
     key: 'output',
     width: 96,
     align: 'center' as const,
   },
   {
-    title: t('statistics.quickquery.configurable.page.designer.fieldtree.selectionfield'),
+    title: t('statistics.quick-query.configurable.page.designer.fieldtree.selectionfield'),
     key: 'selection',
     width: 96,
     align: 'center' as const,
   },
   {
-    title: t('statistics.quickquery.configurable.page.designer.fieldtree.fieldname'),
+    title: t('statistics.quick-query.configurable.page.designer.fieldtree.fieldname'),
     key: 'technical',
     width: 220,
   }])
@@ -1172,7 +1173,7 @@ const fieldTreeData = computed((): SqviFieldTreeNode[] => {
     {
       key: 'root',
       nodeType: 'root',
-      title: t('statistics.quickquery.configurable.page.designer.fieldtree.root'),
+      title: t('statistics.quick-query.configurable.page.designer.fieldtree.root'),
       children: sourceNodes,
     }]
 })
@@ -1329,7 +1330,7 @@ function validateStepBeforeLeave(sopDocStepId: SqviWizardStepId): boolean {
       if (!tenantCode) {
         message.warning(
           t('common.page.form.placeholder.select', {
-            field: t('statistics.quickquery.configurable.page.field.tenant'),
+            field: t('statistics.quick-query.configurable.page.field.tenant'),
           })
         )
         return false
@@ -1338,13 +1339,13 @@ function validateStepBeforeLeave(sopDocStepId: SqviWizardStepId): boolean {
       if (!primaryTableName.value?.trim()) {
         message.warning(
           t('common.page.form.placeholder.select', {
-            field: t('statistics.quickquery.configurable.page.designer.tableview'),
+            field: t('statistics.quick-query.configurable.page.designer.tableview'),
           })
         )
         return false
       }
       if (!writePrimarySourceRow()) {
-        message.warning(t('statistics.quickquery.configurable.page.designer.fieldtree.sourcenotready'))
+        message.warning(t('statistics.quick-query.configurable.page.designer.fieldtree.sourcenotready'))
         return false
       }
     }
@@ -1354,7 +1355,7 @@ function validateStepBeforeLeave(sopDocStepId: SqviWizardStepId): boolean {
     if (!primaryTableName.value?.trim()) {
       message.warning(
         t('common.page.form.placeholder.select', {
-          field: t('statistics.quickquery.configurable.page.designer.tableview'),
+          field: t('statistics.quick-query.configurable.page.designer.tableview'),
         })
       )
       return false
@@ -1362,7 +1363,7 @@ function validateStepBeforeLeave(sopDocStepId: SqviWizardStepId): boolean {
     if (!joinTableName.value?.trim()) {
       message.warning(
         t('common.page.form.placeholder.select', {
-          field: t('statistics.quickquery.configurable.page.designer.join.jointable'),
+          field: t('statistics.quick-query.configurable.page.designer.join.jointable'),
         })
       )
       return false
@@ -1372,13 +1373,13 @@ function validateStepBeforeLeave(sopDocStepId: SqviWizardStepId): boolean {
   if (sopDocStepId === 'fields') {
     const hasVisible = fieldRows.value.some((row) => Number(row.isVisible) === 1)
     if (!hasVisible) {
-      message.warning(t('statistics.quickquery.configurable.page.designer.novisiblefield'))
+      message.warning(t('statistics.quick-query.configurable.page.designer.novisiblefield'))
       return false
     }
     return true
   }
   if (sopDocStepId === 'advanced' && isJoinMode.value && joinRows.value.length === 0) {
-    message.warning(t('statistics.quickquery.configurable.page.designer.join.conditionrequired'))
+    message.warning(t('statistics.quick-query.configurable.page.designer.join.conditionrequired'))
     return false
   }
   return true
@@ -1522,7 +1523,7 @@ function handleSourceTypeChange(value: SelectValue): void {
   }
   if (value === 'table') {
     switchToSingleTableMode()
-    message.info(t('statistics.quickquery.configurable.page.designer.sourcetype.clearedjoin'))
+    message.info(t('statistics.quick-query.configurable.page.designer.sourcetype.clearedjoin'))
   } else {
     joinTableAlias.value = joinTableAlias.value?.trim() || 'B'
   }
@@ -2230,15 +2231,15 @@ function applyTableJoin(): boolean {
   const leftCol = joinLeftColumn.value?.trim()
   const rightCol = joinRightColumn.value?.trim()
   if (!tenantCode || !leftTable || !rightTable) {
-    message.warning(t('statistics.quickquery.configurable.page.designer.join.incomplete'))
+    message.warning(t('statistics.quick-query.configurable.page.designer.join.incomplete'))
     return false
   }
   if (!leftCol || !rightCol) {
-    message.warning(t('statistics.quickquery.configurable.page.designer.join.conditionrequired'))
+    message.warning(t('statistics.quick-query.configurable.page.designer.join.conditionrequired'))
     return false
   }
   if (leftTable === rightTable && leftAlias === rightAlias) {
-    message.warning(t('statistics.quickquery.configurable.page.designer.join.samealias'))
+    message.warning(t('statistics.quick-query.configurable.page.designer.join.samealias'))
     return false
   }
   applyPrimarySource()
@@ -2423,12 +2424,12 @@ function hydrateFromFormData(
   const isEdit = Boolean((val as any)?.configurableId)
   const next = val ? { ...val } : {}
   Object.keys(formState).forEach((k) => delete formState[k])
-  delete (next as any).sources
-  delete (next as any).joins
-  delete (next as any).fields
-  delete (next as any).selections
-  delete (next as any).groupBys
-  delete (next as any).orderBys
+  delete next.sources
+  delete next.joins
+  delete next.fields
+  delete next.selections
+  delete next.groupBys
+  delete next.orderBys
   applyScopeDefaults(next)
   applyCreateFieldDefaults(next)
   Object.assign(formState, next)

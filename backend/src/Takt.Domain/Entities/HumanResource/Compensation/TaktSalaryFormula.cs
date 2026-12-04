@@ -77,15 +77,15 @@ public class TaktSalaryFormula : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "step_description", ColumnDescription = "步骤说明", ColumnDataType = "nvarchar", Length = 500, IsNullable = true)]
     public string? StepDescription { get; set; }
     /// <summary>
-    /// 方案生效日期（同 set_code 各行应一致）
+    /// 方案有效起始日（同 set_code 各行应一致）
     /// </summary>
-    [SugarColumn(ColumnName = "effective_date", ColumnDescription = "生效日期", ColumnDataType = "date", IsNullable = false)]
-    public DateTime EffectiveDate { get; set; }
+    [SugarColumn(ColumnName = "valid_from", ColumnDescription = "有效起始日", ColumnDataType = "date", IsNullable = false)]
+    public DateTime ValidFrom { get; set; }
     /// <summary>
-    /// 方案失效日期
+    /// 方案有效截止日
     /// </summary>
-    [SugarColumn(ColumnName = "expiry_date", ColumnDescription = "失效日期", ColumnDataType = "date", IsNullable = true)]
-    public DateTime? ExpiryDate { get; set; }
+    [SugarColumn(ColumnName = "valid_to", ColumnDescription = "有效截止日", ColumnDataType = "date", IsNullable = false)]
+    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
     /// <summary>
     /// 执行顺序（同一 set_code 内从小到大；应发=1 … 实发=5）
     /// </summary>

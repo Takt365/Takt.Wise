@@ -230,6 +230,7 @@
  * @module views/logistics/manufacturing/sop/sop-doc/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord, readRecordField, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { SopDocCreate, SopRevisionCreate, SopDocRevision } from '@/types/logistics/manufacturing/sop/sopDocHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
@@ -287,7 +288,7 @@ const sopRevisionFormColumns = computed(() => [
 
 /** 编辑态从 formData 同步各子表行 */
 function syncChildRowsFromFormData(val: Partial<SopDocCreate & { sopDocHeaderId?: string }> | null | undefined) {
-  childSopRevisionRows.value = ((val as any)?.revisions ?? []).map((item: Record<string, unknown>, index: number) => ({
+  childSopRevisionRows.value = readUnknownRecordList(readRecordField(val, 'revisions')).map((item: Record<string, unknown>, index: number) => ({
     ...item,
     __rowKey: item.sopDocRevisionId ?? `new-${index}`,
   }))
@@ -329,7 +330,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
   void target
@@ -348,9 +349,9 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.sopDocHeaderId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-    delete (next as any).revisions
+    delete next.revisions
       applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -361,7 +362,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -438,7 +439,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload()
   if ('sopStatus' in payload) {
     const rawsopStatus = payload.sopStatus

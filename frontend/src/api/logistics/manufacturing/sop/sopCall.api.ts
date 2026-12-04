@@ -18,6 +18,7 @@ import type {
 import type {
   SopCall,
   SopCallCreate,
+  SopCallQuery,
   SopCallStatus,
   SopCallUpdate
 } from '@/types/logistics/manufacturing/sop/sopCall.types';
@@ -37,7 +38,7 @@ const SOP_CALL_API_BASE = 'TaktSopCalls';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SopCall>>} 分页结果
  */
-export function getSopCallList(queryDto: any): Promise<TaktPagedResult<SopCall>> {
+export function getSopCallList(queryDto: SopCallQuery): Promise<TaktPagedResult<SopCall>> {
   return request<TaktPagedResult<SopCall>>({
     url: `${SOP_CALL_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importSopCall(file: globalThis.File, sheetName?: string): Promis
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportSopCall(
-  query?: any,
+  query?: SopCallQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

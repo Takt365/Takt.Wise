@@ -21,13 +21,13 @@ namespace Takt.Infrastructure.Repositories;
 /// </summary>
 public class TaktEmployeeProfileResolver : ITaktEmployeeProfileResolver
 {
-    private readonly TaktSqlSugarContext _dbContext;
+    private readonly TaktCoreContext _dbContext;
 
     /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="dbContext">SqlSugar 上下文</param>
-    public TaktEmployeeProfileResolver(TaktSqlSugarContext dbContext)
+    public TaktEmployeeProfileResolver(TaktCoreContext dbContext)
     {
         _dbContext = dbContext;
     }

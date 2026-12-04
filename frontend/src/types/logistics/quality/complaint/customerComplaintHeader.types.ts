@@ -14,6 +14,7 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { CustomerComplaintLineUpdate } from '@/types/logistics/quality/complaint/customerComplaintLine.types';
 
 /**
  * 客诉主表实体
@@ -129,7 +130,6 @@ export interface CustomerComplaintHeader extends CompanyDtoBase {
   items?: CustomerComplaintLine[];
 
 }
-
 
 /**
  * CustomerComplaintHeader 分页查询 DTO
@@ -290,7 +290,6 @@ export interface CustomerComplaintHeaderQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建CustomerComplaintHeader DTO
  * 对应前端 CustomerComplaintHeaderCreate
@@ -424,7 +423,6 @@ export interface CustomerComplaintHeaderCreate {
 
 }
 
-
 /**
  * 更新CustomerComplaintHeader DTO
  * 继承 TaktCustomerComplaintHeaderCreateDto，添加 CustomerComplaintHeaderId 字段
@@ -440,10 +438,9 @@ export interface CustomerComplaintHeaderUpdate extends CustomerComplaintHeaderCr
   /**
    * 客诉明细列表（主子表关系）（子表，级联保存）
    */
-  items?: any;
+  items?: CustomerComplaintLineUpdate[];
 
 }
-
 
 /**
  * CustomerComplaintHeader 状态更新 DTO
@@ -463,7 +460,6 @@ export interface CustomerComplaintHeaderStatus {
 
 }
 
-
 /**
  * CustomerComplaintHeader 排序更新 DTO
  * 对应前端 CustomerComplaintHeaderSort
@@ -481,7 +477,6 @@ export interface CustomerComplaintHeaderSort {
   sortOrder: number;
 
 }
-
 
 /**
  * CustomerComplaintHeader 导入模板行 DTO
@@ -616,7 +611,6 @@ export interface CustomerComplaintHeaderTemplate {
 
 }
 
-
 /**
  * CustomerComplaintHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 CustomerComplaintHeaderImport
@@ -749,7 +743,6 @@ export interface CustomerComplaintHeaderImport {
   remark?: string;
 
 }
-
 
 /**
  * CustomerComplaintHeader 导出 DTO（独立实现，不继承响应 Dto）

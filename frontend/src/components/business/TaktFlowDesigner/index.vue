@@ -112,9 +112,19 @@ import { zoomInit, resetImage, wheelZoomFunc } from './config/taktFlowZoom'
 import type { GraphNode, GraphEdge } from './config/taktFlowTreeGraphConvert'
 import type { FlowTreeNode } from './config/taktFlowTree'
 
+function isGraphNode(value: unknown): value is GraphNode {
+  if (value == null || typeof value !== 'object') return false
+  return typeof Reflect.get(value, 'id') === 'string' && typeof Reflect.get(value, 'type') === 'string'
+}
+
+function isGraphEdge(value: unknown): value is GraphEdge {
+  if (value == null || typeof value !== 'object') return false
+  return typeof Reflect.get(value, 'from') === 'string' && typeof Reflect.get(value, 'to') === 'string'
+}
+
 /** 深拷贝流程树，避免与父级 modelValue 共享引用导致联动覆盖 */
 function cloneFlowTree(tree: FlowTreeNode): FlowTreeNode {
-  return JSON.parse(JSON.stringify(tree)) as FlowTreeNode
+  return structuredClone(tree)
 }
 
 const { t } = useI18n()
@@ -219,12 +229,13 @@ function parseProcessContent(val: string): { nodes: GraphNode[]; edges: GraphEdg
     }
     if (parsed == null || typeof parsed !== 'object') return { nodes: [], edges: [] }
     if (isDesignerFlowTreeRoot(parsed)) {
-      return { nodes: [], edges: [], flowTree: parsed as FlowTreeNode }
+      return { nodes: [], edges: [], flowTree: parsed }
     }
-    const obj = parsed as { nodes?: unknown[]; edges?: unknown[]; flowTree?: unknown; FlowTree?: unknown }
-    const nodes = (Array.isArray(obj.nodes) ? obj.nodes : []) as GraphNode[]
-    const edges = (Array.isArray(obj.edges) ? obj.edges : []) as GraphEdge[]
-    const rawFt = obj.flowTree ?? obj.FlowTree
+    const nodesRaw = Reflect.get(parsed, 'nodes')
+    const edgesRaw = Reflect.get(parsed, 'edges')
+    const nodes = Array.isArray(nodesRaw) ? nodesRaw.filter(isGraphNode) : []
+    const edges = Array.isArray(edgesRaw) ? edgesRaw.filter(isGraphEdge) : []
+    const rawFt = Reflect.get(parsed, 'flowTree') ?? Reflect.get(parsed, 'FlowTree')
     const flowTree =
       rawFt != null && typeof rawFt === 'object' && isDesignerFlowTreeRoot(rawFt) ? (rawFt) : null
     return { nodes, edges, flowTree }

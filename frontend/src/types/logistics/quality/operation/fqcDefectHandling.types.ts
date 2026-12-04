@@ -348,3 +348,375 @@ export interface FqcDefectHandlingExport {
 
 }
 
+/**
+ * FqcDefectHandlingQuery
+ * @description 对应后端 TaktFqcDefectHandlingQueryDto
+ */
+export interface FqcDefectHandlingQuery extends TaktPagedQuery {
+  /**
+   * /// 租户编码 ///
+   */
+  tenantCode?: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode?: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode?: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode） ///
+   */
+  plantCode?: string;
+
+  /**
+   * /// FQC不良处理编码 ///
+   */
+  fqcDefectHandlingCode?: string;
+
+  /**
+   * /// FQC检验单明细 ID（选项 TaktFqcOrderLines/options；DictValue=Id） ///
+   */
+  fqcOrderLineId?: string;
+
+  /**
+   * /// FQC检验单编码（冗余字段，便于查询） ///
+   */
+  fqcOrderCode?: string;
+
+  /**
+   * /// 行号（项号/序号，固定步长=10） ///
+   */
+  lineNumber?: number;
+
+  /**
+   * /// 不良类型（字典 logistics_quality_defect_type） ///
+   */
+  defectType?: number;
+
+  /**
+   * /// 不良现象编码 ///
+   */
+  defectCode?: string;
+
+  /**
+   * /// 不良现象描述 ///
+   */
+  defectDescription?: string;
+
+  /**
+   * /// 不良数量 ///
+   */
+  defectQuantity?: number;
+
+  /**
+   * /// 处理方式（字典 logistics_quality_defect_handling_method） ///
+   */
+  handlingMethod?: number;
+
+  /**
+   * /// 处理说明 ///
+   */
+  handlingDescription?: string;
+
+  /**
+   * /// 责任部门（选项 TaktDepts/tree-options；DictValue=DeptCode） ///
+   */
+  responsibleDeptName?: string;
+
+  /**
+   * /// 责任组编码（选项 TaktQualityGroups/options?qualityGroupCategory=3；DictValue=QualityGroupCode） ///
+   */
+  responsibleGroupCode?: string;
+
+  /**
+   * /// 责任组名称（冗余：按 ResponsibleGroupCode 取 TaktQualityGroups.QualityGroupName 联动） ///
+   */
+  responsibleGroupName?: string;
+
+  /**
+   * /// 处理组编码（选项 TaktQualityGroups/options?qualityGroupCategory=4；DictValue=QualityGroupCode） ///
+   */
+  handlerGroupCode?: string;
+
+  /**
+   * /// 处理组名称（冗余：按 HandlerGroupCode 取 TaktQualityGroups.QualityGroupName 联动） ///
+   */
+  handlerGroupName?: string;
+
+  /**
+   * /// 处理时间（范围查询-开始） ///
+   */
+  handlingAtStart?: string;
+
+  /**
+   * /// 处理时间（范围查询-结束） ///
+   */
+  handlingAtEnd?: string;
+
+  /**
+   * /// 验证部门（选项 TaktDepts/tree-options；DictValue=Id） ///
+   */
+  verifyDeptId?: string;
+
+  /**
+   * /// 验证部门名称（冗余：按 VerifyDeptId 取 TaktDept.DeptName1 联动） ///
+   */
+  verifyDeptName?: string;
+
+  /**
+   * /// 质量负责人组编码（选项 TaktQualityGroups/options?qualityGroupCategory=5；DictValue=QualityGroupCode） ///
+   */
+  qualityOwnerGroupCode?: string;
+
+  /**
+   * /// 质量负责人组名称（冗余：按 QualityOwnerGroupCode 取 TaktQualityGroups.QualityGroupName 联动） ///
+   */
+  qualityOwnerGroupName?: string;
+
+  /**
+   * /// 验证时间（范围查询-开始） ///
+   */
+  verifyAtStart?: string;
+
+  /**
+   * /// 验证时间（范围查询-结束） ///
+   */
+  verifyAtEnd?: string;
+
+  /**
+   * /// 验证结果（字典 logistics_quality_defect_verify_status；0=待验证 1=合格 2=不合格） ///
+   */
+  verifyStatus?: number;
+
+  /**
+   * /// 预防措施/纠正措施 ///
+   */
+  correctiveAction?: string;
+
+  /**
+   * /// 不良图片（JSON格式，存储不良图片URL列表） ///
+   */
+  defectImages?: string;
+
+  /**
+   * /// 附件 （JSON列表形式，由TaktFile 统一上传到服务器） ///
+   */
+  attachments?: string;
+
+  /**
+   * /// 处理状态（字典 logistics_quality_defect_handling_status） ///
+   */
+  handlingStatus?: number;
+
+  /**
+   * /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废） ///
+   */
+  isObsolete?: number;
+
+  /**
+   * /// 创建时间（范围查询-开始） ///
+   */
+  createdAtStart?: string;
+
+  /**
+   * /// 创建时间（范围查询-结束） ///
+   */
+  createdAtEnd?: string;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注（模糊查询） ///
+   */
+  remark?: string;
+}
+
+/**
+ * FqcDefectHandlingCreate
+ * @description 对应后端 TaktFqcDefectHandlingCreateDto
+ */
+export interface FqcDefectHandlingCreate {
+  /**
+   * /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code） ///
+   */
+  tenantCode: string;
+
+  /**
+   * /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode） ///
+   */
+  companyCode: string;
+
+  /**
+   * /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容） ///
+   */
+  cultureCode: string;
+
+  /**
+   * /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入） ///
+   */
+  plantCode: string;
+
+  /**
+   * /// FQC不良处理编码 ///
+   */
+  fqcDefectHandlingCode: string;
+
+  /**
+   * /// FQC检验单明细 ID（选项 TaktFqcOrderLines/options；DictValue=Id） ///
+   */
+  fqcOrderLineId: string;
+
+  /**
+   * /// FQC检验单编码（冗余字段，便于查询） ///
+   */
+  fqcOrderCode: string;
+
+  /**
+   * /// 行号（项号/序号，固定步长=10） ///
+   */
+  lineNumber: number;
+
+  /**
+   * /// 不良类型（字典 logistics_quality_defect_type） ///
+   */
+  defectType: number;
+
+  /**
+   * /// 不良现象编码 ///
+   */
+  defectCode: string;
+
+  /**
+   * /// 不良现象描述 ///
+   */
+  defectDescription: string;
+
+  /**
+   * /// 不良数量 ///
+   */
+  defectQuantity: number;
+
+  /**
+   * /// 处理方式（字典 logistics_quality_defect_handling_method） ///
+   */
+  handlingMethod: number;
+
+  /**
+   * /// 处理说明 ///
+   */
+  handlingDescription?: string;
+
+  /**
+   * /// 责任部门（选项 TaktDepts/tree-options；DictValue=DeptCode） ///
+   */
+  responsibleDeptName?: string;
+
+  /**
+   * /// 责任组编码（选项 TaktQualityGroups/options?qualityGroupCategory=3；DictValue=QualityGroupCode） ///
+   */
+  responsibleGroupCode?: string;
+
+  /**
+   * /// 责任组名称（冗余：按 ResponsibleGroupCode 取 TaktQualityGroups.QualityGroupName 联动） ///
+   */
+  responsibleGroupName?: string;
+
+  /**
+   * /// 处理组编码（选项 TaktQualityGroups/options?qualityGroupCategory=4；DictValue=QualityGroupCode） ///
+   */
+  handlerGroupCode?: string;
+
+  /**
+   * /// 处理组名称（冗余：按 HandlerGroupCode 取 TaktQualityGroups.QualityGroupName 联动） ///
+   */
+  handlerGroupName?: string;
+
+  /**
+   * /// 处理时间 ///
+   */
+  handlingAt?: string;
+
+  /**
+   * /// 验证部门（选项 TaktDepts/tree-options；DictValue=Id） ///
+   */
+  verifyDeptId?: string;
+
+  /**
+   * /// 验证部门名称（冗余：按 VerifyDeptId 取 TaktDept.DeptName1 联动） ///
+   */
+  verifyDeptName?: string;
+
+  /**
+   * /// 质量负责人组编码（选项 TaktQualityGroups/options?qualityGroupCategory=5；DictValue=QualityGroupCode） ///
+   */
+  qualityOwnerGroupCode?: string;
+
+  /**
+   * /// 质量负责人组名称（冗余：按 QualityOwnerGroupCode 取 TaktQualityGroups.QualityGroupName 联动） ///
+   */
+  qualityOwnerGroupName?: string;
+
+  /**
+   * /// 验证时间 ///
+   */
+  verifyAt?: string;
+
+  /**
+   * /// 验证结果（字典 logistics_quality_defect_verify_status；0=待验证 1=合格 2=不合格） ///
+   */
+  verifyStatus: number;
+
+  /**
+   * /// 预防措施/纠正措施 ///
+   */
+  correctiveAction?: string;
+
+  /**
+   * /// 不良图片（JSON格式，存储不良图片URL列表） ///
+   */
+  defectImages?: string;
+
+  /**
+   * /// 附件 （JSON列表形式，由TaktFile 统一上传到服务器） ///
+   */
+  attachments?: string;
+
+  /**
+   * /// 处理状态（字典 logistics_quality_defect_handling_status） ///
+   */
+  handlingStatus: number;
+
+  /**
+   * /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废） ///
+   */
+  isObsolete: number;
+
+  /**
+   * /// 扩展字段JSON ///
+   */
+  extField?: string;
+
+  /**
+   * /// 备注 ///
+   */
+  remark?: string;
+}
+
+/**
+ * FqcDefectHandlingUpdate
+ * @description 对应后端 TaktFqcDefectHandlingUpdateDto
+ */
+export interface FqcDefectHandlingUpdate extends FqcDefectHandlingCreate {
+  /**
+   * /// FqcDefectHandlingID（标识要更新的实体） ///
+   */
+  fqcDefectHandlingId: string;
+}

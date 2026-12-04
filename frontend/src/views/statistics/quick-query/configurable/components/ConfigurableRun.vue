@@ -37,7 +37,7 @@
               <template #icon>
                 <RiSearchLine class="takt-remix-icon" />
               </template>
-              {{ t('statistics.quickquery.configurable.page.query') }}
+              {{ t('statistics.quick-query.configurable.page.query') }}
             </a-button>
             <a-button
               class="takt-button-reset"
@@ -59,13 +59,13 @@
               <template #icon>
                 <RiExportLine class="takt-remix-icon" />
               </template>
-              {{ t('statistics.quickquery.configurable.page.exportdata') }}
+              {{ t('statistics.quick-query.configurable.page.exportdata') }}
             </a-button>
             <a-button class="takt-button-return" @click="handleBack">
               <template #icon>
                 <RiArrowLeftLine class="takt-remix-icon" />
               </template>
-              {{ t('statistics.quickquery.configurable.page.runpage.backtolist') }}
+              {{ t('statistics.quick-query.configurable.page.runpage.backtolist') }}
             </a-button>
           </a-space>
         </div>
@@ -78,10 +78,10 @@
         class="mb-4"
       >
         <a-radio-button value="selection">
-          {{ t('statistics.quickquery.configurable.page.selectionscreen') }}
+          {{ t('statistics.quick-query.configurable.page.selectionscreen') }}
         </a-radio-button>
         <a-radio-button value="result">
-          {{ t('statistics.quickquery.configurable.page.resulttitle') }}
+          {{ t('statistics.quick-query.configurable.page.resulttitle') }}
         </a-radio-button>
       </a-radio-group>
       <div v-show="activeTabKey === 'selection'">
@@ -91,13 +91,13 @@
               class="grid grid-cols-[minmax(8rem,10rem)_minmax(8rem,9rem)_1fr] border-b border-border bg-page font-medium text-text"
             >
               <div class="border-r border-border px-3 py-2">
-                {{ t('statistics.quickquery.configurable.page.runpage.col.label') }}
+                {{ t('statistics.quick-query.configurable.page.runpage.col.label') }}
               </div>
               <div class="border-r border-border px-3 py-2">
-                {{ t('statistics.quickquery.configurable.page.runpage.col.operator') }}
+                {{ t('statistics.quick-query.configurable.page.runpage.col.operator') }}
               </div>
               <div class="px-3 py-2">
-                {{ t('statistics.quickquery.configurable.page.runpage.col.input') }}
+                {{ t('statistics.quick-query.configurable.page.runpage.col.input') }}
               </div>
             </div>
             <div
@@ -148,7 +148,7 @@
                     v-model="selectionForm[record.formKey].valueTo"
                     type="text"
                     class="min-w-0 flex-1 rounded-md border border-border bg-container px-2 py-1.5 text-sm text-text outline-none focus:border-primary"
-                    :placeholder="t('statistics.quickquery.configurable.page.valueto')"
+                    :placeholder="t('statistics.quick-query.configurable.page.valueto')"
                   />
                 </div>
                 <input
@@ -162,7 +162,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <span class="text-sm text-text">
-              {{ t('statistics.quickquery.configurable.page.rowlimit') }}
+              {{ t('statistics.quick-query.configurable.page.rowlimit') }}
             </span>
             <input
               v-model.number="rowLimit"
@@ -194,7 +194,7 @@
             @show-size-change="handleResultPageSizeChange"
           />
         </div>
-        <a-empty v-else :description="t('statistics.quickquery.configurable.page.runpage.resultempty')" />
+        <a-empty v-else :description="t('statistics.quick-query.configurable.page.runpage.resultempty')" />
       </div>
     </a-spin>
   </div>

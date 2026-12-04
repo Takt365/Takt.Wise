@@ -232,6 +232,7 @@
  * BOM 零价格清单 + 原 BOM计算操作（计算/重算/平均/回填采购价/最近采购成本）
  */
 import { message, Modal } from 'ant-design-vue'
+import { readErrorMessage, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import type { ToolBarAction } from '@/components/business/TaktToolsBar/index.vue'
 import { useI18n } from 'vue-i18n'
@@ -735,8 +736,7 @@ async function loadData() {
     total.value = res.paged?.total ?? res.componentCount ?? 0
     productCount.value = res.productCodes?.length ?? 0
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     rows.value = []
     total.value = 0
     productCount.value = 0
@@ -853,8 +853,7 @@ async function handleSumOrRecalculate(forceRecalculate: boolean): Promise<void> 
       : `${localePrefix}.costSumSubmitted`
     message.success(t(msgKey, { month: submitted.processedMonth }))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.costRecalculateFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.costRecalculateFailed`)))
   } finally {
     sumPending.value = false
   }
@@ -894,8 +893,7 @@ async function handleAverage(): Promise<void> {
       }),
     )
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.costAverageFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.costAverageFailed`)))
   } finally {
     averagePending.value = false
   }
@@ -918,8 +916,7 @@ async function handlePurchaseConditionHeaderBackfill(): Promise<void> {
       }),
     )
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.purchaseConditionHeaderBackfillFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.purchaseConditionHeaderBackfillFailed`)))
   } finally {
     purchaseBackfillPending.value = false
   }
@@ -960,8 +957,7 @@ function handleStandardPriceBackfill() {
         )
         await loadData()
       } catch (error: unknown) {
-        const err = error as { message?: string }
-        message.error(err?.message || t(`${localePrefix}.standardPriceBackfillFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.standardPriceBackfillFailed`)))
       } finally {
         standardBackfillPending.value = false
       }
@@ -1010,8 +1006,7 @@ function handleBackfillMovingPriceBatch() {
         )
         await loadData()
       } catch (error: unknown) {
-        const err = error as { message?: string }
-        message.error(err?.message || t(`${localePrefix}.movingPriceBackfillFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.movingPriceBackfillFailed`)))
       } finally {
         movingBackfillBatchPending.value = false
       }
@@ -1065,8 +1060,7 @@ async function handleBackfillMovingPrice(record: BomMaterialZeroPrice) {
         )
         await loadData()
       } catch (error: unknown) {
-        const err = error as { message?: string }
-        message.error(err?.message || t(`${localePrefix}.movingPriceBackfillFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.movingPriceBackfillFailed`)))
       } finally {
         movingBackfillComponentCode.value = ''
       }
@@ -1155,8 +1149,7 @@ async function handleManualMovingSubmit() {
     manualMovingVisible.value = false
     await loadData()
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.movingPriceManualFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.movingPriceManualFailed`)))
   } finally {
     manualMovingPending.value = false
   }
@@ -1178,8 +1171,7 @@ async function handleLatestPurchaseCost(): Promise<void> {
       }),
     )
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.latestPurchaseCostFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.latestPurchaseCostFailed`)))
   } finally {
     latestPurchaseCostPending.value = false
   }
@@ -1201,8 +1193,7 @@ async function handleStandardCost(): Promise<void> {
       }),
     )
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.standardCostFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.standardCostFailed`)))
   } finally {
     standardCostPending.value = false
   }
@@ -1249,8 +1240,7 @@ async function handleMarkPcbSect(): Promise<void> {
       }),
     )
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.pcbSectMarkFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.pcbSectMarkFailed`)))
   } finally {
     pcbSectMarkPending.value = false
   }
@@ -1291,8 +1281,7 @@ async function handleStripLeadingZeros(): Promise<void> {
     )
     await loadData()
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.stripLeadingZerosFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.stripLeadingZerosFailed`)))
   } finally {
     stripLeadingZeroPending.value = false
   }
@@ -1317,10 +1306,11 @@ async function handleExport() {
       excelNames.sheet,
       `${excelNames.fileBase}_${plant}_${month}`,
     )
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as unknown as Blob)
+    const download = readExportDownload(exportMeta)
+    const blob = download.blob
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase: `${excelNames.fileBase}_${plant}_${month}`,
     })
     const url = window.URL.createObjectURL(blob)
@@ -1334,8 +1324,7 @@ async function handleExport() {
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t(`${localePrefix}.exportSuccess`))
   } catch (error: unknown) {
-    const err = error as { message?: string }
-    message.error(err?.message || t(`${localePrefix}.exportFailed`))
+    message.error(readErrorMessage(error, t(`${localePrefix}.exportFailed`)))
   } finally {
     exportLoading.value = false
   }

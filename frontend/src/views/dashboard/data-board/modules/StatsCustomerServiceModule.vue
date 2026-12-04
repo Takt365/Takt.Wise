@@ -180,8 +180,8 @@ async function loadData(): Promise<void> {
         canContract,
         'serviceContractStat',
         () => loadServiceStat<ServiceContractStat>(DASHBOARD_STATS_API.serviceContractStat, {
-          effectiveDateStart: month.start,
-          effectiveDateEnd: month.end,
+          validFromStart: month.start,
+          validFromEnd: month.end,
         }).then((res) => res ?? { ...EMPTY_CONTRACT_STAT }),
         { ...EMPTY_CONTRACT_STAT },
       ),

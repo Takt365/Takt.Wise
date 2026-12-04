@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/identity
 // 文件名称：user.types.ts
-// 创建时间：2026-09-11
+// 创建时间：2026-11-27
 // 创建人：Takt365(Auto Generated)
 // 功能描述：identity 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -116,20 +116,19 @@ export interface User extends TenantCultureDtoBase {
   /**
    * 角色 ID 列表（填充字段）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 角色名称列表（填充字段）
    */
-  roleNames?: any;
+  roleNames?: string[];
 
   /**
    * 可访问公司编码列表（填充字段）
    */
-  companyCodes?: any;
+  companyCodes?: string[];
 
 }
-
 
 /**
  * User 分页查询 DTO
@@ -250,7 +249,6 @@ export interface UserQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建User DTO
  * 对应前端 UserCreate
@@ -310,17 +308,17 @@ export interface UserCreate {
   /**
    * 用户角色关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 用户可访问租户关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  tenantCodes?: any;
+  tenantCodes?: string[];
 
   /**
    * 用户可访问公司关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  companyCodes?: any;
+  companyCodes?: string[];
 
   /**
    * 扩展字段JSON
@@ -333,7 +331,6 @@ export interface UserCreate {
   remark?: string;
 
 }
-
 
 /**
  * 更新User DTO
@@ -348,7 +345,6 @@ export interface UserUpdate extends UserCreate {
   userId: string;
 
 }
-
 
 /**
  * User 状态更新 DTO
@@ -367,7 +363,6 @@ export interface UserStatus {
   userStatus: number;
 
 }
-
 
 /**
  * User 导入模板行 DTO
@@ -428,17 +423,17 @@ export interface UserTemplate {
   /**
    * 用户角色关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 用户可访问租户关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  tenantCodes?: any;
+  tenantCodes?: string[];
 
   /**
    * 用户可访问公司关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  companyCodes?: any;
+  companyCodes?: string[];
 
   /**
    * 扩展字段JSON
@@ -451,7 +446,6 @@ export interface UserTemplate {
   remark?: string;
 
 }
-
 
 /**
  * User 导入 DTO（独立实现，不继承 TemplateDto）
@@ -527,17 +521,17 @@ export interface UserImport {
   /**
    * 用户角色关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  roleIds?: any;
+  roleIds?: string[];
 
   /**
    * 用户可访问租户关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  tenantCodes?: any;
+  tenantCodes?: string[];
 
   /**
    * 用户可访问公司关联（RBAC 全量覆盖，分配走 ITaktRbacService）
    */
-  companyCodes?: any;
+  companyCodes?: string[];
 
   /**
    * 扩展字段JSON
@@ -550,7 +544,6 @@ export interface UserImport {
   remark?: string;
 
 }
-
 
 /**
  * User 导出 DTO（独立实现，不继承响应 Dto）
@@ -670,7 +663,6 @@ export interface UserExport {
 
 }
 
-
 /**
  * 创建用户 DTO（与 TaktUserCreateDto 同义，供服务/控制器引用）
  * 对应前端 CreateUser
@@ -679,7 +671,6 @@ export interface UserExport {
 export interface CreateUser extends UserCreate {
 }
 
-
 /**
  * 更新用户 DTO（与 TaktUserUpdateDto 同义，供服务/控制器引用）
  * 对应前端 UpdateUser
@@ -687,7 +678,6 @@ export interface CreateUser extends UserCreate {
  */
 export interface UpdateUser extends UserUpdate {
 }
-
 
 /**
  * 重置密码 DTO（管理员按 UserId 重置）
@@ -706,7 +696,6 @@ export interface ResetPassword {
   newPassword: string;
 
 }
-
 
 /**
  * 修改密码 DTO（当前登录用户修改自己的密码）
@@ -732,56 +721,63 @@ export interface ChangePassword {
 }
 
 /**
- * 当前登录用户更新头像 DTO
- * @description 对应后端 TaktUpdateMyAvatarDto；空串清除头像
+ * 当前登录用户更新头像 DTO（写入关联员工 Avatar；空串表示清除）
+ * 对应前端 UpdateMyAvatar
+ * @description 对应后端 TaktUpdateMyAvatarDto
  */
 export interface UpdateMyAvatar {
   /**
-   * 头像访问 URL（空或空白表示清除）
+   * 头像访问 URL（空或空白表示清除；最长 500，与员工 Avatar 列一致）
    */
-  avatar?: string | null;
+  avatar?: string;
+
 }
 
 /**
  * 当前登录用户更新个人资料 DTO
- * @description 对应后端 TaktUpdateMyProfileDto；仅 NickName→用户表，Mobile/Email→员工表
+ * NickName → takt_identity_user；Mobile/Email → 当前会话公司下解析后的 takt_human_resource_personnel_employee_header（姓名/性别不可自助修改）
+ * 对应前端 UpdateMyProfile
+ * @description 对应后端 TaktUpdateMyProfileDto
  */
 export interface UpdateMyProfile {
   /**
-   * 昵称（TaktUser.NickName）
+   * 昵称（落库 TaktUser.NickName；2–20 位）
    */
   nickName: string;
 
   /**
-   * 手机号码（TaktEmployeeHeader.Mobile）
+   * 手机号码（落库 TaktEmployeeHeader.Mobile；已绑定员工时必填）
    */
-  mobile?: string | null;
+  mobile?: string;
 
   /**
-   * 电子邮箱（TaktEmployeeHeader.Email）
+   * 电子邮箱（落库 TaktEmployeeHeader.Email；已绑定员工时必填）
    */
-  email?: string | null;
+  email?: string;
+
 }
 
 /**
- * 个人资料更新结果
+ * 当前登录用户更新个人资料结果（便于前端同步 userInfo，无需整份 /me 重载）
+ * 对应前端 UpdateMyProfileResult
  * @description 对应后端 TaktUpdateMyProfileResultDto
  */
 export interface UpdateMyProfileResult {
   /**
-   * 昵称
+   * 昵称（TaktUser）
    */
   nickName: string;
 
   /**
-   * 手机
+   * 手机号码（TaktEmployeeHeader）
    */
-  mobile?: string | null;
+  mobile?: string;
 
   /**
-   * 邮箱
+   * 电子邮箱（TaktEmployeeHeader）
    */
-  email?: string | null;
+  email?: string;
+
 }
 
 /**
@@ -796,7 +792,6 @@ export interface ForgotPassword {
   userNameOrEmail: string;
 
 }
-
 
 /**
  * 忘记密码结果 DTO
@@ -820,7 +815,6 @@ export interface ForgotPasswordResult {
   message?: string;
 
 }
-
 
 /**
  * 解锁用户 DTO

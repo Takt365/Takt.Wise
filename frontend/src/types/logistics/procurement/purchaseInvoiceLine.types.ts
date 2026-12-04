@@ -69,6 +69,11 @@ export interface PurchaseInvoiceLine extends CompanyDtoBase {
   materialCode?: string;
 
   /**
+   * 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+   */
+  materialDescription?: string;
+
+  /**
    * 评估范围
    */
   valuationArea?: string;
@@ -225,7 +230,6 @@ export interface PurchaseInvoiceLine extends CompanyDtoBase {
 
 }
 
-
 /**
  * PurchaseInvoiceLine 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -287,6 +291,11 @@ export interface PurchaseInvoiceLineQuery extends TaktPagedQuery {
    * 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
    */
   materialCode?: string;
+
+  /**
+   * 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+   */
+  materialDescription?: string;
 
   /**
    * 评估范围
@@ -460,7 +469,6 @@ export interface PurchaseInvoiceLineQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建PurchaseInvoiceLine DTO
  * 对应前端 PurchaseInvoiceLineCreate
@@ -521,6 +529,11 @@ export interface PurchaseInvoiceLineCreate {
    * 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
    */
   materialCode?: string;
+
+  /**
+   * 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+   */
+  materialDescription?: string;
 
   /**
    * 评估范围
@@ -684,7 +697,6 @@ export interface PurchaseInvoiceLineCreate {
 
 }
 
-
 /**
  * 更新PurchaseInvoiceLine DTO
  * 继承 TaktPurchaseInvoiceLineCreateDto，添加 PurchaseInvoiceLineId 字段
@@ -698,7 +710,6 @@ export interface PurchaseInvoiceLineUpdate extends PurchaseInvoiceLineCreate {
   purchaseInvoiceLineId: string;
 
 }
-
 
 /**
  * PurchaseInvoiceLine 作废/撤销作废 DTO
@@ -717,7 +728,6 @@ export interface PurchaseInvoiceLineObsolete {
   isObsolete: number;
 
 }
-
 
 /**
  * PurchaseInvoiceLine 导入模板行 DTO
@@ -781,6 +791,11 @@ export interface PurchaseInvoiceLineTemplate {
   materialCode?: string;
 
   /**
+   * 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+   */
+  materialDescription?: string;
+
+  /**
    * 评估范围
    */
   valuationArea?: string;
@@ -941,7 +956,6 @@ export interface PurchaseInvoiceLineTemplate {
   remark?: string;
 
 }
-
 
 /**
  * PurchaseInvoiceLine 导入 DTO（独立实现，不继承 TemplateDto）
@@ -1005,6 +1019,11 @@ export interface PurchaseInvoiceLineImport {
   materialCode?: string;
 
   /**
+   * 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+   */
+  materialDescription?: string;
+
+  /**
    * 评估范围
    */
   valuationArea?: string;
@@ -1166,7 +1185,6 @@ export interface PurchaseInvoiceLineImport {
 
 }
 
-
 /**
  * PurchaseInvoiceLine 导出 DTO（独立实现，不继承响应 Dto）
  * 对应前端 PurchaseInvoiceLineExport
@@ -1227,6 +1245,11 @@ export interface PurchaseInvoiceLineExport {
    * 物料（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode）
    */
   materialCode?: string;
+
+  /**
+   * 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
+   */
+  materialDescription?: string;
 
   /**
    * 评估范围

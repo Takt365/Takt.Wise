@@ -318,6 +318,7 @@
  * @module views/foundation/numbering/components
  */
 import { useI18n } from 'vue-i18n'
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { NumberingCreate } from '@/types/foundation/numbering.types'
 import { RiQuestionLine } from '@remixicon/vue'
@@ -382,7 +383,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** a-form 实例 ref */
 const formRef = ref()
 /** 表单双向绑定模型 */
-const formState = reactive<Record<string, any>>({})
+const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   dateFormat: "yyyyMMddHH",
@@ -395,32 +396,21 @@ const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
 function applyFormDefaults(target: Record<string, unknown>) {
   Object.assign(target, FORM_FIELD_DEFAULTS)
 }
-/** resetPeriod：后端 legacy 与字典 dictValue 归一化（None|Annually|Monthly|Daily） */
-const RESET_PERIOD_TO_DICT: Record<string, string> = {
-  none: 'None',
-  annually: 'Annually',
-  year: 'Annually',
-  yearly: 'Annually',
-  monthly: 'Monthly',
-  month: 'Monthly',
-  daily: 'Daily',
-  day: 'Daily',
-  hour: 'Daily',
-  hourly: 'Daily',
-}
+/** resetPeriod：字典 sys_reset_period dictValue（None|Annually|Quarterly|Weekly|Monthly|Daily） */
+const RESET_PERIOD_DICT_VALUES = new Set(['None', 'Annually', 'Quarterly', 'Weekly', 'Monthly', 'Daily'])
 
-/** 编辑回填：归一化为 sys_reset_period dictValue */
+/** 编辑回填：仅接受字典 dictValue */
 function normalizeResetPeriodForForm(value: unknown): string {
   const fallback = String(FORM_FIELD_DEFAULTS.resetPeriod ?? 'None')
-  const key = String(value ?? fallback).trim().toLowerCase()
-  return RESET_PERIOD_TO_DICT[key] ?? (typeof value === 'string' && value.trim() ? value.trim() : fallback)
+  const raw = typeof value === 'string' ? value.trim() : ''
+  return RESET_PERIOD_DICT_VALUES.has(raw) ? raw : fallback
 }
 
 /** 提交：与实体 reset_period、字典 sys_reset_period 一致 */
 function normalizeResetPeriodForSubmit(value: unknown): string {
   const fallback = String(FORM_FIELD_DEFAULTS.resetPeriod ?? 'None')
-  const key = String(value ?? '').trim().toLowerCase()
-  return RESET_PERIOD_TO_DICT[key] ?? (typeof value === 'string' && value.trim() ? value.trim() : fallback)
+  const raw = typeof value === 'string' ? value.trim() : ''
+  return RESET_PERIOD_DICT_VALUES.has(raw) ? raw : fallback
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
@@ -436,10 +426,10 @@ watch(
   () => props.formData,
   (val) => {
     if (val?.numberingId) {
-      const next = { ...val } as Record<string, unknown>
+      const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      if ('resetPeriod' in next) next.resetPeriod = normalizeResetPeriodForForm((next as Record<string, unknown>).resetPeriod)
+      if ('resetPeriod' in next) next.resetPeriod = normalizeResetPeriodForForm(next.resetPeriod)
       applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
@@ -449,7 +439,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
-      applyScopeDefaults(formState as Record<string, unknown>, true)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },
@@ -572,7 +562,7 @@ async function validate() {
 }
 
 /** 映射为 Create/Update DTO */
-function getValues(): Record<string, any> {
+function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('resetPeriod' in payload) payload.resetPeriod = normalizeResetPeriodForSubmit(payload.resetPeriod)
   if ('sequenceLength' in payload) {
@@ -602,7 +592,7 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState as Record<string, unknown>, !props.formData?.numberingId)
+  applyScopeDefaults(formState, !props.formData?.numberingId)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

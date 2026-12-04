@@ -55,7 +55,7 @@
     <!-- 表格 -->
     <TaktSingleTable
       :columns="columns"
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       :visible-column-keys="visibleColumnKeys"
       :id-column-key="'roleId'"
       table-mode="single"
@@ -240,10 +240,10 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('ExtField')">
+      <div v-show="isFieldVisible('extField')">
       <a-form-item :label="t('common.page.entity.extfield')">
         <a-input
-          v-model:value="advancedQueryForm.ExtField"
+          v-model:value="advancedQueryForm.extField"
           :placeholder="t('common.page.form.placeholder.required', { field: t('common.page.entity.extfield') })"
           allow-clear
         />
@@ -290,7 +290,7 @@
       :checked-keys="visibleColumnKeys"
       :id-column-key="'roleId'"
       :action-column-key="'action'"
-      entity-scope="tenant"
+      entity-scope="tenant-core"
       table-mode="single"
       @update:checked-keys="handleColumnKeysChange"
       @reset="handleColumnSettingReset"
@@ -300,6 +300,7 @@
 
 <script setup lang="ts">
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 /**
  * 角色实体 代表系统角色管理页 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
  * @module views/identity/role
@@ -371,7 +372,7 @@ const advancedQueryForm = ref({
   description: '',
   createdAtStart: '',
   createdAtEnd: '',
-  ExtField: '',
+  extField: '',
   remark: '',
 })
 /** 高级查询字段元数据（列显隐配置） */
@@ -385,7 +386,7 @@ const queryFieldsMeta = computed(() => [
   { key: 'description', label: t('entity.role.description') },
   { key: 'createdAtStart', label: t('common.page.entity.createdatstart') },
   { key: 'createdAtEnd', label: t('common.page.entity.createdatend') },
-  { key: 'ExtField', label: t('common.page.entity.extfield') },
+  { key: 'extField', label: t('common.page.entity.extfield') },
   { key: 'remark', label: t('common.page.entity.remark') }])
 /** 高级查询当前可见字段 key */
 const visibleQueryFieldKeys = ref<string[]>([])
@@ -419,7 +420,7 @@ type RoleQueryTrimmedKey =
   | 'description'
   | 'createdAtStart'
   | 'createdAtEnd'
-  | 'ExtField'
+  | 'extField'
   | 'remark'
 
 function buildListQuery(overrides?: Partial<RoleQuery>): RoleQuery {
@@ -444,7 +445,7 @@ function buildListQuery(overrides?: Partial<RoleQuery>): RoleQuery {
   assignTrimmed('description', form.description)
   assignTrimmed('createdAtStart', form.createdAtStart)
   assignTrimmed('createdAtEnd', form.createdAtEnd)
-  assignTrimmed('ExtField', form.ExtField)
+  assignTrimmed('extField', form.extField)
   assignTrimmed('remark', form.remark)
   if (form.dataScope !== undefined && form.dataScope !== null) {
     query.dataScope = form.dataScope
@@ -477,7 +478,7 @@ const columns = computed<TableColumnsType>(() => [
     resizable: true,
     ellipsis: true,
     fixed: 'left',
-    customRender: ({ record }: { record: any }) => getRoleField(record, 'roleId') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoleField(record, 'roleId') ?? ''
   },
   {
     title: t('entity.role.code'),
@@ -486,7 +487,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoleField(record, 'roleCode') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoleField(record, 'roleCode') ?? ''
   },
   {
     title: t('entity.role.name'),
@@ -495,7 +496,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoleField(record, 'roleName') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoleField(record, 'roleName') ?? ''
   },
   {
     title: t('entity.role.datascope'),
@@ -528,7 +529,7 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: any }) => getRoleField(record, 'description') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getRoleField(record, 'description') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -569,13 +570,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getRoleId = (record: any): string => record?.[entityIdName] ?? ''
+const getRoleId = (record: Record<string, unknown>): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getRoleField = (record: any, field: string): any => record?.[field]
+const getRoleField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
 
 /** 打开分配角色可访问公司弹窗 */
 function handleAssignRoleCompanies(record: Role) {
@@ -639,9 +640,9 @@ async function loadData() {
     const res = await getRoleList(buildListQuery())
     dataSource.value = res.data ?? []
     total.value = res.total ?? 0
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[Role] 加载数据失败', { error })
-    message.error(error?.message || t('common.feedback.load.data.failed'))
+    message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
     dataSource.value = []
     total.value = 0
   } finally {
@@ -730,7 +731,7 @@ function handleReset() {
   description: '',
   createdAtStart: '',
   createdAtEnd: '',
-  ExtField: '',
+  extField: '',
   remark: '',
   }
   currentPage.value = getTaktDefaultPageIndex()
@@ -769,13 +770,13 @@ async function handleFormSubmit() {
   }
   formLoading.value = true
   try {
-    const payload = refInst.getValues?.() ?? { ...(formData.value as any) }
-    const id = (formData.value as any)?.[entityIdName]
+    const payload = refInst.getValues?.() ?? copyUnknownRecord(formData.value)
+    const id = readRecordId(formData.value, entityIdName)
     if (id) {
-      await updateRole(id, payload as any)
+      await updateRole(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: t('entity.role._self') }))
     } else {
-      await createRole(payload as any)
+      await createRole(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: t('entity.role._self') }))
     }
     formVisible.value = false
@@ -797,7 +798,7 @@ function handleImport() {
 /** 下载导入模板 Excel */
 async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
   const res = await getRoleTemplate(sheetName, fileName)
-  return (res as any)?.data ?? res
+  return readTemplateBlob(res)
 }
 
 /** 上传并导入 Excel 文件 */
@@ -827,12 +828,13 @@ async function handleExport() {
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
     const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as any).contentDisposition ?? null,
-      contentType: (exportMeta as any).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase
     })
-    const blob = (exportMeta as any).blob ?? exportMeta
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -843,9 +845,9 @@ async function handleExport() {
     document.body.removeChild(link)
     setTimeout(() => window.URL.revokeObjectURL(url), 100)
     message.success(t('common.feedback.export.success', { target: t('entity.role._self') }))
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger.error('[Role] 导出失败', { error })
-    message.error(error?.message || t('common.feedback.export.failed', { target: t('entity.role._self') }))
+    message.error(readErrorMessage(error, t('common.feedback.export.failed', { target: t('entity.role._self') })))
   } finally {
     loading.value = false
   }
@@ -858,7 +860,9 @@ async function handleDeleteOne(record: Role) {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      await deleteRoleById((record as any)[entityIdName])
+      const id = readRecordId(record, entityIdName)
+      if (!id) return
+      await deleteRoleById(id)
       message.success(t('common.feedback.deleted', { target: t('entity.role._self') }))
       loadData()
     }
@@ -876,7 +880,7 @@ async function handleDelete() {
     okText: t('common.page.button.delete'),
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
-      const ids = selecmedRows.value.map((r: any) => r[entityIdName]).filter(Boolean)
+      const ids = readRecordIdList(selecmedRows.value, entityIdName)
       await deleteRoleBatch(ids)
       message.success(t('common.feedback.deleted', { target: t('entity.role._self') }))
       loadData()
@@ -906,7 +910,7 @@ function handleAdvancedQueryReset() {
   description: '',
   createdAtStart: '',
   createdAtEnd: '',
-  ExtField: '',
+  extField: '',
   remark: '',
   }
 }

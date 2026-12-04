@@ -24,13 +24,13 @@ namespace Takt.Infrastructure.Services;
 /// </summary>
 public sealed class TaktStatQueryExecutor : ITaktStatQueryExecutor
 {
-    private readonly TaktSqlSugarContext _dbContext;
+    private readonly TaktCoreContext _dbContext;
 
     /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="dbContext">租户 SqlSugar 上下文</param>
-    public TaktStatQueryExecutor(TaktSqlSugarContext dbContext)
+    public TaktStatQueryExecutor(TaktCoreContext dbContext)
     {
         _dbContext = dbContext;
     }

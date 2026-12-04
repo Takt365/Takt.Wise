@@ -18,6 +18,7 @@ import type {
 import type {
   ManufacturerMaterial,
   ManufacturerMaterialCreate,
+  ManufacturerMaterialQuery,
   ManufacturerMaterialUpdate
 } from '@/types/logistics/procurement/manufacturerMaterial.types';
 
@@ -36,7 +37,7 @@ const MANUFACTURER_MATERIAL_API_BASE = 'TaktManufacturerMaterials';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ManufacturerMaterial>>} 分页结果
  */
-export function getManufacturerMaterialList(queryDto: any): Promise<TaktPagedResult<ManufacturerMaterial>> {
+export function getManufacturerMaterialList(queryDto: ManufacturerMaterialQuery): Promise<TaktPagedResult<ManufacturerMaterial>> {
   return request<TaktPagedResult<ManufacturerMaterial>>({
     url: `${MANUFACTURER_MATERIAL_API_BASE}/list`,
     method: 'get',
@@ -185,7 +186,7 @@ export function importManufacturerMaterial(file: globalThis.File, sheetName?: st
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportManufacturerMaterial(
-  query?: any,
+  query?: ManufacturerMaterialQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

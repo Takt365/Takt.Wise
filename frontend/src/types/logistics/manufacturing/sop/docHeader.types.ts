@@ -14,6 +14,7 @@ import type {
   ApprovalDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
+import type { SopDocRevisionUpdate } from '@/types/logistics/manufacturing/sop/sopDocRevision.types';
 
 /**
  * SOP 文档头实体。FlowInstanceId 由业务在发起流程后写入；审批状态见 ApprovalStatus。
@@ -94,7 +95,6 @@ export interface SopDocHeader extends ApprovalDtoBase {
   revisions?: SopDocRevision[];
 
 }
-
 
 /**
  * SopDocHeader 分页查询 DTO
@@ -220,7 +220,6 @@ export interface SopDocQuery extends TaktPagedQuery {
 
 }
 
-
 /**
  * 创建SopDocHeader DTO
  * 对应前端 SopDocCreate
@@ -299,7 +298,6 @@ export interface SopDocCreate {
 
 }
 
-
 /**
  * 更新SopDocHeader DTO
  * 继承 TaktSopDocHeaderCreateDto，添加 SopDocHeaderId 字段
@@ -315,10 +313,9 @@ export interface SopDocUpdate extends SopDocCreate {
   /**
    * 版本列表（子表，级联保存）
    */
-  revisions?: any;
+  revisions?: SopDocRevisionUpdate[];
 
 }
-
 
 /**
  * SopDocHeader 状态更新 DTO
@@ -337,7 +334,6 @@ export interface SopDocStatus {
   sopStatus: number;
 
 }
-
 
 /**
  * SopDocHeader 导入模板行 DTO
@@ -417,7 +413,6 @@ export interface SopDocTemplate {
 
 }
 
-
 /**
  * SopDocHeader 导入 DTO（独立实现，不继承 TemplateDto）
  * 对应前端 SopDocImport
@@ -495,7 +490,6 @@ export interface SopDocImport {
   remark?: string;
 
 }
-
 
 /**
  * SopDocHeader 导出 DTO（独立实现，不继承响应 Dto）

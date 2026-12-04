@@ -340,11 +340,10 @@ export interface TaktTreeSelectOption extends TaktSelectOption {
 }
 
 /**
- * 租户级实体基类
+ * 租户组合 1 实体基类
  * 对应后端 TaktTenantEntityBase / TaktTenantDtoBase
- * 字段序对齐 Domain CodeFirst：id → relatedPlant → cultureCode → tenantCode …
+ * 字段序对齐 Domain CodeFirst：id → relatedPlant → tenantCode → cultureCode → extField …
  * 仅租户隔离 + RelatedPlant + CultureCode（不含公司隔离）
- * 适用于用户、角色、菜单等跨公司共享的实体
  */
 export interface TaktTenantEntityBase {
   /**
@@ -358,14 +357,14 @@ export interface TaktTenantEntityBase {
   relatedPlant: string;
 
   /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-   */
-  cultureCode: string;
-
-  /**
    * 租户编码
    */
   tenantCode: string;
+
+  /**
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+   */
+  cultureCode: string;
 
   /**
    * 扩展字段JSON
@@ -605,57 +604,31 @@ export interface TaktApprovalEntityBase {
 }
 
 /**
- * 租户组合 4 DTO 基类（对应后端 TaktTenantCoreDtoBase：无关联工厂、无语言）
+ * 租户组合 4 DTO（TaktTenantCoreDtoBase / TaktTenantCoreEntityBase）
+ * 字段：tenantCode → extField → remark → 审计（无 relatedPlant、无 cultureCode）
  */
-export type TenantCoreDtoBase = {
-  /**
-   * 租户编码
-   */
-  tenantCode: string;
-} & Omit<TaktTenantEntityBase, 'id' | 'relatedPlant' | 'cultureCode' | 'tenantCode'>;
+export type TenantCoreDtoBase = Omit<
+  TaktTenantEntityBase,
+  'id' | 'relatedPlant' | 'cultureCode'
+>;
 
 /**
- * 租户组合 2 DTO 基类（对应后端 TaktTenantCultureDtoBase：无关联工厂、有语言）
+ * 租户组合 2 DTO（TaktTenantCultureDtoBase / TaktTenantCultureEntityBase）
+ * 字段：tenantCode → cultureCode → extField → remark → 审计（无 relatedPlant）
  */
-export type TenantCultureDtoBase = {
-  /**
-   * 租户编码
-   */
-  tenantCode: string;
-  /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-   */
-  cultureCode: string;
-} & Omit<TaktTenantEntityBase, 'id' | 'relatedPlant' | 'cultureCode' | 'tenantCode'>;
+export type TenantCultureDtoBase = Omit<TaktTenantEntityBase, 'id' | 'relatedPlant'>;
 
 /**
- * 租户组合 3 DTO 基类（对应后端 TaktTenantPlantDtoBase：有关联工厂、无语言）
+ * 租户组合 3 DTO（TaktTenantPlantDtoBase / TaktTenantPlantEntityBase）
+ * 字段：relatedPlant → tenantCode → extField → remark → 审计（无 cultureCode）
  */
-export type TenantPlantDtoBase = {
-  /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant: string;
-  /**
-   * 租户编码
-   */
-  tenantCode: string;
-} & Omit<TaktTenantEntityBase, 'id' | 'relatedPlant' | 'cultureCode' | 'tenantCode'>;
+export type TenantPlantDtoBase = Omit<TaktTenantEntityBase, 'id' | 'cultureCode'>;
 
 /**
- * 租户级 DTO 基类（对应后端 TaktTenantDtoBase，公共字段对齐 TaktTenantEntityBase，不含实体主键 id）
- * 无 id 时 relatedPlant 仍居首（对齐 Domain：主键后即关联工厂）
+ * 租户组合 1 DTO（TaktTenantDtoBase / TaktTenantEntityBase，不含 id）
+ * 字段：relatedPlant → tenantCode → cultureCode → extField → remark → 审计
  */
-export type TenantDtoBase = {
-  /**
-   * 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）
-   */
-  relatedPlant: string;
-  /**
-   * 租户编码
-   */
-  tenantCode: string;
-} & Omit<TaktTenantEntityBase, 'id' | 'relatedPlant' | 'tenantCode'>;
+export type TenantDtoBase = Omit<TaktTenantEntityBase, 'id'>;
 
 /**
  * 公司级 DTO 基类（对应后端 TaktCompanyDtoBase）

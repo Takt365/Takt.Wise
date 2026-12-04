@@ -18,6 +18,7 @@ import type {
 import type {
   Payroll,
   PayrollCreate,
+  PayrollQuery,
   PayrollStatus,
   PayrollUpdate
 } from '@/types/human-resource/compensation/payroll.types';
@@ -37,7 +38,7 @@ const PAYROLL_API_BASE = 'TaktPayrolls';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<Payroll>>} 分页结果
  */
-export function getPayrollList(queryDto: any): Promise<TaktPagedResult<Payroll>> {
+export function getPayrollList(queryDto: PayrollQuery): Promise<TaktPagedResult<Payroll>> {
   return request<TaktPagedResult<Payroll>>({
     url: `${PAYROLL_API_BASE}/list`,
     method: 'get',
@@ -200,7 +201,7 @@ export function importPayroll(file: globalThis.File, sheetName?: string): Promis
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportPayroll(
-  query?: any,
+  query?: PayrollQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

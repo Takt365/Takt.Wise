@@ -18,6 +18,7 @@ import type {
 import type {
   UserPreference,
   UserPreferenceCreate,
+  UserPreferenceQuery,
   UserPreferenceStatus,
   UserPreferenceUpdate
 } from '@/types/identity/userPreference.types';
@@ -37,7 +38,7 @@ const USER_PREFERENCE_API_BASE = 'TaktUserPreferences';
  * @param {any} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<UserPreference>>} 分页结果
  */
-export function getUserPreferenceList(queryDto: any): Promise<TaktPagedResult<UserPreference>> {
+export function getUserPreferenceList(queryDto: UserPreferenceQuery): Promise<TaktPagedResult<UserPreference>> {
   return request<TaktPagedResult<UserPreference>>({
     url: `${USER_PREFERENCE_API_BASE}/list`,
     method: 'get',
@@ -220,7 +221,7 @@ export function importUserPreference(file: globalThis.File, sheetName?: string):
  * @returns {Promise<Blob>} Excel文件
  */
 export function exportUserPreference(
-  query?: any,
+  query?: UserPreferenceQuery,
   sheetName?: string,
   exportName?: string
 ): Promise<Blob> {

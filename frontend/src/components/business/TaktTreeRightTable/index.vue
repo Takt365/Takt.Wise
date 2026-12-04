@@ -492,7 +492,7 @@ const tableBodyStyle = computed(() => {
   return { '--takt-table-scroll-y': px } as Record<string, string>
 })
 
-const handleTableChange = (pagination: TablePaginationConfig, filters: Record<string, FilterValue | null>, sorter: SorterResult<any> | SorterResult<any>[], _extra: TableCurrentDataSource<any>) => {
+const handleTableChange = (pagination: TablePaginationConfig, filters: Record<string, FilterValue | null>, sorter: SorterResult<TableRecord> | SorterResult<TableRecord>[], _extra: TableCurrentDataSource<TableRecord>) => {
   const finalSorter = Array.isArray(sorter) ? sorter[0] : sorter
   emit('change',
     { current: pagination.current, pageSize: pagination.pageSize, total: pagination.total } as TablePagination,
@@ -506,11 +506,14 @@ const handleTableChange = (pagination: TablePaginationConfig, filters: Record<st
  * @param w 新宽度
  * @param col 当前列
  */
-const handleResizeColumn = (w: number, col: ColumnType<any>) => {
+const handleResizeColumn = (w: number, col: ColumnType<unknown>) => {
   if (!applyResizeColumnWidth(w, col)) {
     return
   }
-  emit('resize-column', w, col as any)
+  const width = col.width
+  emit('resize-column', w, {
+    width: typeof width === 'number' || typeof width === 'string' ? width : undefined,
+  })
 }
 
 </script>
@@ -549,59 +552,17 @@ const handleResizeColumn = (w: number, col: ColumnType<any>) => {
   height: 100%;
 }
 
-.takt-tree-right-table__body :deep(.ant-table-container) {
-  min-width: 0;
-}
-
-.takt-tree-right-table__body--fixed-y :deep(.ant-table-container) {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  height: 100%;
-}
-
-/** scroll.y 兜底：空数据/少行时亦保持固定表体高度（不随数据撑开） */
-.takt-tree-right-table__body--fixed-y :deep(.ant-table-header) {
-  overflow-y: scroll !important;
-  scrollbar-gutter: stable;
-  scrollbar-width: none;
-}
-
-.takt-tree-right-table__body--fixed-y :deep(.ant-table-header::-webkit-scrollbar) {
-  width: 0;
-  height: 0;
-}
-
+/**
+ * 规范：撑满视口；height 与 scroll.y 同值（由测量算准）。
+ */
 .takt-tree-right-table__body--fixed-y :deep(.ant-table-body) {
-  min-height: var(--takt-table-scroll-y);
-  max-height: var(--takt-table-scroll-y);
-  overflow-x: auto !important;
-  overflow-y: scroll !important;
-  scrollbar-gutter: stable;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.takt-tree-right-table__body--fixed-y :deep(.ant-table-tbody-virtual-scrollbar-horizontal) {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  height: 10px !important;
-  bottom: 0 !important;
-  z-index: 10;
-  pointer-events: auto !important;
-}
-
-.takt-tree-right-table__body--fixed-y :deep(.ant-table-tbody-virtual-scrollbar-horizontal .ant-table-tbody-virtual-scrollbar-thumb) {
-  height: 8px !important;
-  border-radius: 4px;
-}
-
-.takt-tree-right-table__body--fixed-y :deep(.ant-table-tbody-virtual-holder) {
-  min-width: 0;
+  height: var(--takt-table-scroll-y) !important;
+  min-height: var(--takt-table-scroll-y) !important;
+  max-height: var(--takt-table-scroll-y) !important;
 }
 
 .takt-tree-right-table__body--fixed-y :deep(.ant-table-placeholder) {
-  min-height: calc(var(--takt-table-scroll-y) - 8px);
+  height: var(--takt-table-scroll-y);
+  min-height: var(--takt-table-scroll-y);
 }
 </style>

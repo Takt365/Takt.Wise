@@ -36,7 +36,7 @@ DECLARE @base_id BIGINT = DATEDIFF_BIG(MICROSECOND, '1970-01-01', @now) * 1000;
 -- 主表唯一键：Tenant+Company+accounting_voucher_code
 -- 明细唯一键：accounting_voucher_header_id+line_number
 -- 源明细 FK：先按 accounting_voucher_code 回填 accounting_voucher_header_id，再 SH.id=R.accounting_voucher_header_id 装入
--- tenant/company/plant/culture：优先源表本列；为空时回退任务参数
+-- tenant_code 写入时固定为目标库租户；company/plant/culture 优先源表本列，为空时回退任务参数
 
 IF OBJECT_ID('tempdb..#hdr') IS NOT NULL DROP TABLE #hdr;
 IF OBJECT_ID('tempdb..#item') IS NOT NULL DROP TABLE #item;
